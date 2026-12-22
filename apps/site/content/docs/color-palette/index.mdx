@@ -12,7 +12,7 @@ import demo from "@/pages/examples/color-palette/demo.tsx?raw";
   <ColorPaletteDemo />
 </ComponentPreview>
 
-Documents store a color by its name (`red`), not its value, so a palette can change and every document follows. This file is the palette the [Color Menu](/docs/color-menu/) offers and the [Page Editor](/docs/page-editor/) pastes into: nine colors, each with a text and a background value for light and dark. Each text color reads at 4.5:1 on the default background. Edit it, or pass your own.
+The nine colors the [Color Menu](/docs/color-menu/) offers and the [Page Editor](/docs/page-editor/) matches when pasting. Each has text and background values for light and dark, and each text color has 4.5:1 contrast on the default background. Documents store a color by name (`red`), so changing the palette updates every document.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Documents store a color by its name (`red`), not its value, so a palette can cha
 
 <PackageManagers dlx="shadcn@latest add @editor/color-palette" />
 
-Adds `components/ui/color-palette.tsx` and installs the packages and items it uses.
+Adds `components/ui/color-palette.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -56,7 +56,7 @@ Adds `components/ui/color-palette.tsx` and installs the packages and items it us
 
 ## Usage
 
-Render `PaletteStyle` once, where colored text is shown, editable or not. It writes each color as `--editor-color-<name>` and `--editor-background-<name>`, which `color`'s marks resolve to:
+Render `PaletteStyle` once wherever colored text appears, editable or not. It sets each color as `--editor-color-<name>` and `--editor-background-<name>`, which the `color` marks use:
 
 ```tsx
 import { PaletteStyle } from "@/components/ui/color-palette";
@@ -82,11 +82,11 @@ export const palette: Palette = {
 };
 ```
 
-The same palette goes to `ColorMenu` and `BlockHandle` as `palette`, and to `pageSetup({ palette })`, which matches pasted colors to their nearest and writes copied ones out for apps without these variables.
+Pass the same palette to `ColorMenu`, `BlockHandle` and `pageSetup({ palette })`. The page setup matches pasted colors to the nearest one, and writes copied colors as values for other apps.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### PaletteStyle
 

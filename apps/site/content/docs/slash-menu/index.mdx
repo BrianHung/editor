@@ -62,7 +62,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `/`. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`; the editor needs nothing more.
+The menu opens on `/`. While mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`. The editor needs nothing else.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -77,11 +77,15 @@ const basic = basicSetup();
 </Editor.Root>;
 ```
 
-The arrow keys move through the items while focus stays in the text. Enter picks one; Escape closes the menu and keeps what you typed. The menu offers the editor's block types: each extension adds its own to the `blockType` facet from `@editor-components/extensions/block-types` (`heading` a heading of each level, `table` a table, `columns` two to five columns), so it offers what the editor has and nothing else. With the basic extension that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider, each with the Markdown that makes it as you type (`##`, `[]`) at its row's end. The menu closes two characters past the last match. A block's Turn into and the toolbar's block menu read the same block types. Each names the node it makes and the attributes that tell it apart (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema rather than from ids, and Text is always first when the schema has a `paragraph`, a CRDT binding's too.
+The arrow keys move through the items while focus stays in the text. Enter picks one. Escape closes the menu and keeps the typed text. The menu closes two characters past the last match.
+
+The menu offers the editor's block types. Each extension adds its own to the `blockType` [facet](/docs/concepts/#facets) from `@editor-components/extensions/block-types`. With the basic extension, that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider. Each row shows its Markdown shortcut (`##`, `[]`).
+
+Turn into and the toolbar's block menu read the same block types. Each names its node and attributes (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema. Text is first whenever the schema has a `paragraph`, including a CRDT binding's.
 
 ## Composition
 
-`SlashMenu` is `useSlashCompletions()` and an arrangement of `AutocompleteMenu`'s parts, as are the `@` and `:` menus. Arrange them yourself for another look, another popover or another place:
+`SlashMenu` is `useSlashCompletions()` plus `AutocompleteMenu`'s parts, like the `@` and `:` menus. Arrange the parts yourself for another look or placement:
 
 ```tsx
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
@@ -115,13 +119,13 @@ function MySlashMenu() {
 
 <AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
 
-`AutocompleteMenu` on its own is the common arrangement, a card of rows that closes when nothing matches: `<AutocompleteMenu aria-label="Commands" trigger="!" />`, with a row of your own as `children`. `MenuPlacement` sets where every menu inside it opens: a message box opens its menus above itself with it.
+`AutocompleteMenu` alone is a card of rows that closes when nothing matches: `<AutocompleteMenu aria-label="Commands" trigger="!" />`, with your own row as `children`. `MenuPlacement` sets where every menu inside it opens, such as above a message box.
 
 ## Examples
 
 ### In a popover of your own
 
-`useAutocompleteMenu()` gives a popover of yours what the `Content` reads: `open`, the query's `anchor`, `popupProps` and `close`. Here the slash menu's rows open to the right of the query, under the app's heading, in a Base UI `Popover`:
+`useAutocompleteMenu()` gives your popover what `Content` reads: `open`, the query's `anchor`, `popupProps` and `close`. Here the rows open to the right of the query in a Base UI `Popover`:
 
 <ComponentPreview code={popoverDemo}>
   <SlashMenuInPopover />
@@ -129,7 +133,7 @@ function MySlashMenu() {
 
 ### Your own blocks
 
-A block of your own is a node and a block type that your extension adds; the `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names one in `lib/editor-icons.tsx`:
+Your own block is a node and a block type that your extension adds. The `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names an icon in `lib/editor-icons.tsx`:
 
 <ComponentPreview code={ownBlockDemo}>
   <SlashMenuOwnBlock />
@@ -137,7 +141,7 @@ A block of your own is a node and a block type that your extension adds; the `/`
 
 ### Blocks the app chooses
 
-`filter` is the app's to change: here checkboxes, one per group the editor's block types fall in, decide what the menu offers. Keep `filter` stable (`useCallback`) so it changes only when the choice does.
+The app can change `filter`. Here a checkbox for each group of block types decides what the menu offers. Keep `filter` stable with `useCallback`.
 
 <ComponentPreview code={controlledDemo}>
   <SlashMenuControlled />
@@ -145,7 +149,7 @@ A block of your own is a node and a block type that your extension adds; the `/`
 
 ### Compact
 
-`--editor-menu-item-height` and `--editor-icon-size` make it smaller, and a class hides its Markdown hints. The menu portals out of the editor, so `PortalContainerProvider` puts it in an element under the same variables.
+`--editor-menu-item-height` and `--editor-icon-size` make it smaller, and a class hides the Markdown hints. The menu renders outside the editor, so `PortalContainerProvider` puts it in an element with the same variables.
 
 <ComponentPreview code={compactDemo}>
   <CompactSlashMenu />
@@ -153,7 +157,7 @@ A block of your own is a node and a block type that your extension adds; the `/`
 
 ### Fewer blocks
 
-`filter` offers some of them; the editor's [phrases](/docs/translating/) say them in other words:
+`filter` limits the blocks. The editor's [phrases](/docs/translating/) rename them:
 
 ```tsx
 import type { BlockType } from "@editor-components/extensions/block-types";
@@ -167,7 +171,7 @@ const noMath = (type: BlockType) => type.group !== "math";
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### SlashMenu
 
@@ -183,12 +187,12 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="autocomplete" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="slash-menu" />

@@ -12,7 +12,11 @@ import demo from "@/pages/examples/editor-menu/demo.tsx?raw";
   <EditorMenuDemo />
 </ComponentPreview>
 
-The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/docs/color-menu/), a message box's + button and the media controls open. It builds on your shadcn [Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu): the root, trigger, groups and submenus are yours, so Base UI handles the keys (arrows, Home, End, type-ahead, Escape), focus and dismissal. The popup and rows are the editor's: the popup portals into the editor's portal container and can open against an anchor that isn't its trigger (the caret, a block), and it is drawn in your theme's `--popover` and `--accent`, its rows `--editor-menu-item-height` tall. A menu's own size is plain CSS on its `data-menu`: `[data-menu="color"] { --editor-menu-width: 220px }`. Rows line up with the [Autocomplete Menu](/docs/autocomplete-menu/)'s.
+The menu the toolbar, [Block Menu](/docs/block-menu/), [Color Menu](/docs/color-menu/), a message box's + and the media controls open.
+
+It builds on your shadcn [Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu), so Base UI handles keys, focus and dismissal. The editor supplies the popup and rows. The popup renders in the editor's portal container and can open at an anchor other than its trigger, such as the caret. It uses `--popover` and `--accent`, with rows `--editor-menu-item-height` tall, matching the [Autocomplete Menu](/docs/autocomplete-menu/).
+
+Size one menu with CSS on its `data-menu`: `[data-menu="color"] { --editor-menu-width: 220px }`.
 
 ## Installation
 
@@ -22,7 +26,7 @@ The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/do
 
 <PackageManagers dlx="shadcn@latest add @editor/editor-menu" />
 
-Adds `components/ui/editor-menu.tsx` and shadcn's `dropdown-menu`, and installs the packages and items it uses.
+Adds `components/ui/editor-menu.tsx` and shadcn's `dropdown-menu`, and installs the packages it uses.
 
 </TabPanel>
 
@@ -116,7 +120,9 @@ import {
 
 <AttrTable head={["Part", "What it is"]} rows={api.editorMenuParts} />
 
-`useMenuFocus()` sends focus back to the text after a pick, and to the button after Escape in a menu the keys opened: pass its `onOpenChange` to `EditorMenu` and its `finalFocus` to `EditorMenuContent`. A radio item stays open after a pick, as Base UI's do, for a menu that sets several things; give a menu of one choice, such as a model picker, `closeOnClick` on its items:
+`useMenuFocus()` returns focus to the text after a pick, or to the button after Escape in a menu opened from the keyboard. Pass its `onOpenChange` to `EditorMenu` and `finalFocus` to `EditorMenuContent`.
+
+A radio item keeps the menu open after a pick. For a single-choice menu, such as a model picker, add `closeOnClick` to its items:
 
 ```tsx
 import { useState } from "react";
@@ -151,11 +157,11 @@ function ModelMenu() {
 }
 ```
 
-`useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.
+`useMenuFilter()` filters a menu from a search field at its top, as in the Block Menu.
 
 ## Editor Popover [#editor-popover]
 
-`EditorPopoverContent` is the popup every editor popover opens in: Base UI's positioner and popup inside your shadcn `Popover`, placed against an `anchor` the editor gives (the selection, a link, a block) rather than a trigger, with collision props, and portalled into the editor's container. It draws nothing of its own, so give it the surface you want. The menus, the link popover and the comment box are built on it; add it alone for a popover of your own:
+`EditorPopoverContent` is the popup every editor popover opens in, inside your shadcn `Popover`. It opens at an `anchor` from the editor, such as the selection or a block, instead of a trigger, and renders in the editor's portal container. It draws no surface of its own. The menus, link popover and comment box use it. Add it alone for your own popover:
 
 <PackageManagers dlx="shadcn@latest add @editor/editor-popover" />
 
@@ -172,7 +178,7 @@ import { EditorPopoverContent } from "@/components/ui/editor-popover";
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### EditorMenuContent
 
@@ -230,6 +236,6 @@ The other parts take their Base UI part's props.
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="editor-menu" />

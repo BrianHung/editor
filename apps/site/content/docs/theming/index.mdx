@@ -1,15 +1,15 @@
 ---
 title: Theming
-description: shadcn's variables, the editor's own sizes, dark mode, the product looks, and restyling a component end to end.
+description: Colors, sizes, dark mode and looks, from shadcn's variables and the editor's tokens.
 ---
 
 import * as api from "@/docs/api";
 
-The editor takes your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables directly, so there is nothing to map: change `--primary` and the links, carets and selection follow; change `--popover` and every menu does. [Styling](/docs/styling/) covers which stylesheets to import; this page covers the look.
+The editor uses your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables directly. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
 
 ## shadcn's variables
 
-These are the ones the parts read, each with a neutral fallback for an app without shadcn:
+The parts read these variables, each with a neutral fallback for apps without shadcn:
 
 <AttrTable head={["Variable", "What reads it"]} rows={api.tokens.slice(0, 3)} />
 
@@ -22,7 +22,7 @@ These are the ones the parts read, each with a neutral fallback for an app witho
 
 ## The editor's own tokens
 
-What shadcn has no variable for, the editor names itself: the text's typeface and size, the room between blocks, icon and row sizes, a page's column. There are about thirty, in `@editor-components/react/tokens.css`, each in the lowest cascade layer, so a value you set wins whatever order the files load in. Set one on `:root` to change it everywhere, or on an element to change it inside that element only:
+A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn has no variable for: typeface, text size, block spacing, icon and row sizes. The thirty or so tokens are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
 
 ```css
 .compact-editor {
@@ -32,11 +32,11 @@ What shadcn has no variable for, the editor names itself: the text's typeface an
 }
 ```
 
-The tokens that start unset fall back as their row says; the tint on selected blocks, `--editor-selected`, is `--primary` at 12%. Code's colors and the values parts set as they run are listed too. Every one is in the [reference](#reference) below. With Tailwind CSS, `@editor-components/react/theme.css` adds utilities for them (`font-editor`, `size-(--editor-icon-size)`).
+The [reference](#reference) lists every token's fallback, such as `--editor-selected`, `--primary` at 12%. With Tailwind CSS, `theme.css` adds utilities such as `font-editor`.
 
 ## Dark mode
 
-The fallbacks use `light-dark()`, so they follow the `color-scheme` of the element they are in. With shadcn/ui there is nothing to add: its `.dark` class sets its variables, and the editor reads them.
+The fallbacks use `light-dark()`, so they follow the element's `color-scheme`. With shadcn/ui, nothing more is needed: its `.dark` class sets its variables, and the editor reads them.
 
 ```css
 :root {
@@ -50,7 +50,7 @@ The fallbacks use `light-dark()`, so they follow the `color-scheme` of the eleme
 
 ## Floating parts
 
-Menus, toolbars and popovers render in a portal, at the end of `document.body` by default. A variable set on `:root` reaches them; one set on an element doesn't, because the portal is outside it. Give them a container inside the themed element:
+Menus and popovers render in a portal at the end of `document.body`, outside any themed element. Give them a container inside it:
 
 ```tsx
 import { useState } from "react";
@@ -78,7 +78,7 @@ export function ThemedEditor() {
 
 ## Product looks
 
-The package ships only the neutral look. The [recipes](/docs/recipes/) measured against Notion, Linear, Slack, Claude and ChatGPT are registry blocks: each installs its stylesheet beside its components, scoped to a class, and you edit it as your own.
+The packages ship only the neutral look. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are registry items. Each installs a stylesheet scoped to a class, for you to edit.
 
 <AttrTable head={["Block", "Stylesheet and class"]} rows={api.shippedStyles} />
 
@@ -90,13 +90,13 @@ npx shadcn@latest add @editor/notion-page
 <div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
 ```
 
-Write your own the same way: a class that sets shadcn's variables and the editor's tokens, plus rules for what they don't reach. The [gallery](/gallery/) shows each look on every component.
+To write your own look, set shadcn's variables and the editor's tokens on a class. The [gallery](/gallery/) shows each look on every component.
 
 ## Restyling a component
 
-Take the slash menu, and change it three ways, from the least to the most code.
+There are three ways to restyle the slash menu, from the least code to the most.
 
-**1. Variables.** The menu's surface is shadcn's popover, its highlighted row `--accent`, its corners `--radius`:
+**1. Variables.** The menu's surface reads `--popover`, its highlighted row `--accent`, and its corners `--radius`:
 
 ```css
 .my-editor {
@@ -107,7 +107,7 @@ Take the slash menu, and change it three ways, from the least to the most code.
 }
 ```
 
-**2. State attributes.** Every part names itself with `data-slot` and shows its state as `data-*` attributes, so plain CSS can reach what variables don't. The [Autocomplete parts](/docs/autocomplete-menu/#built-on-useautocomplete) list them:
+**2. State attributes.** Parts show their name in `data-slot` and their state in `data-*` attributes, which [Autocomplete](/docs/autocomplete-menu/#built-on-useautocomplete) lists:
 
 ```css
 [data-slot="autocomplete-item"][data-highlighted] {
@@ -119,7 +119,7 @@ Take the slash menu, and change it three ways, from the least to the most code.
 }
 ```
 
-**3. The source.** The registry's component is a file in your project (`components/ui/slash-menu.tsx`). Change its markup or classes directly; it's yours. Or build your own menu on the [headless parts](/docs/autocomplete-menu/#built-on-useautocomplete), as the registry's is.
+**3. The source.** Edit `components/ui/slash-menu.tsx` directly, or build your own menu on the [parts](/docs/autocomplete-menu/#built-on-useautocomplete).
 
 ## Reference
 

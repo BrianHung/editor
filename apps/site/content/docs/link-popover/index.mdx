@@ -1,6 +1,6 @@
 ---
 title: Link Popover
-description: The link at the cursor, to open, copy, edit or remove, and a card for the link or mention under the pointer.
+description: Opens, copies, edits or removes the link at the cursor, and previews the link or mention under the pointer.
 ---
 
 import * as api from "@/docs/api";
@@ -54,17 +54,17 @@ import partsDemo from "@/pages/examples/link-popover-parts/demo.tsx?raw";
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/link-popover" />
 
-`linkPopover()` holds whether the link editor is open, with `linkPopover.openEditor`, `linkPopover.closeEditor` and `linkPopover.isEditorOpen(state)`, and binds ⌘K to the named command `linkPopover.edit`: `linkPopover.edit.keys(["Mod-Shift-k"])` moves it and `linkPopover.edit.keys([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
+`linkPopover()` tracks whether the link editor is open (`linkPopover.openEditor`, `linkPopover.closeEditor`, `linkPopover.isEditorOpen(state)`). It binds ⌘K to the named command `linkPopover.edit`; `.keys(["Mod-Shift-k"])` rebinds it and `.keys([])` removes it ([Keymap](/docs/keymap/)). `/react` adds `useLinkPopover()` and the `LinkPopover.*` parts.
 
 </TabPanel>
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/).
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ## Usage
 
@@ -78,13 +78,13 @@ import { LinkPopover } from "@/components/ui/link-popover";
 </Editor.Root>;
 ```
 
-The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
+The popover appears while the cursor is in a link. ⌘K edits the link, or adds one to the selected text. A URL pasted over selected text links it. Only http, https, mailto, tel and relative links are kept.
 
-The popover adds `linkPopover()` to the editor while it is mounted. To open the link editor from a button of your own, run `linkPopover.openEditor`. To build your own popover, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
+While mounted, the popover adds `linkPopover()` to the editor. A button of your own opens the link editor with `linkPopover.openEditor`.
 
 ## Composition
 
-`LinkPopover` goes inside the editor. It is the registry's arrangement of `@editor-components/link-popover/react`'s headless parts, which a popover of your own composes the same way:
+`LinkPopover` arranges the parts from `@editor-components/link-popover/react`. A popover of your own composes them the same way:
 
 ```tsx
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
@@ -109,13 +109,13 @@ function MyLinkPopover() {
 }
 ```
 
-Position it with your own popover, anchored to the link; the registry's is your shadcn `Popover`, with Base UI's positioner for the anchor, and its buttons and field your `Button` and `Input`.
+Anchor it to the link with your own popover. The registry's uses your shadcn `Popover`, `Button` and `Input`.
 
 ## Examples
 
 ### Link preview
 
-A card for the link or mention the pointer rests on, or the mention the selection is on, holding what you choose.
+A card for the link or mention under the pointer, or the mention at the selection.
 
 <ComponentPreview code={previewDemo}>
   <LinkPreviewDemo />
@@ -139,13 +139,15 @@ import { LinkPreview } from "@/components/ui/link-preview";
 </Editor.Root>;
 ```
 
-The lookup starts as soon as the pointer rests on a link or mention, and the card opens once it has rested half a second and the content is ready: once, at its final size, never empty. A pointer that passes by opens nothing. A lookup slower than that gets up to `maxWait` (a second) more, after which the card opens with `fallback` until it settles. Each link's or mention's content is kept, so the next card opens right after the delay. Moving to another link or mention while a card shows switches as soon as the new content is ready. The card stays while the pointer is on it. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape closes either. Screens without hover get cards only from the selection.
+The lookup starts when the pointer rests on a target. The card opens after half a second, at its final size, once the content is ready. A passing pointer opens nothing. A slow lookup gets up to `maxWait` (one second) more, then the card shows `fallback` until content arrives. Content is cached, so a second visit opens right after the delay.
 
-A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, or null for no card. To build your own card, `useLinkPreview()` gives the target, the target the pointer is resting on before the card opens (to start loading), and an anchor; `linkPopover.previewTargetAt(view, element)` reads a target with no React.
+Moving to another target switches once its content is ready. The card stays open while the pointer is on it. Typing closes a card the pointer opened; one the selection opened follows the selection. Escape closes either. Without hover, only the selection opens cards.
+
+A mention has `id`, `mentionKind` and `label`; a link has `href` and `text`. Return a promise, or null for no card. For your own card, `useLinkPreview()` returns the target, an anchor, and the pending target so loading can start early. `linkPopover.previewTargetAt(view, element)` reads a target without React.
 
 #### A page's preview
 
-`PagePreview` draws a linked page small: a read-only editor of its content at 40% scale, fading out at the bottom. Give it the page's content and, so its blocks draw as on the page, the page's extensions.
+`PagePreview` shows a linked page as a read-only editor at 40% scale, fading at the bottom. Give it the page's content and extensions.
 
 <PackageManagers dlx="shadcn@latest add @editor/page-preview" />
 
@@ -171,7 +173,7 @@ const extension = pageSetup();
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### LinkPopover
 
@@ -191,31 +193,31 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useLinkPopover`](/docs/link-popover/#built-on-uselinkpopover), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useLinkPopover`](/docs/link-popover/#built-on-uselinkpopover) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="linkPopover" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="link-popover" />
 
 ### Built on `useLinkPopover`
 
-The parts of a popover that edits a link (⌘K) or shows the one at the cursor: the address field, Open, Edit, Copy and Remove. They render no styles and position nothing; state is in ARIA and `data-*` attributes. Link Popover puts them in a Base UI popover.
+The parts of a popover that shows or edits the link at the cursor: the address field, Open, Edit, Copy and Remove. They render no styles, position nothing, and show state in ARIA and `data-*` attributes.
 
 <ComponentPreview code={partsDemo}>
   <LinkPopoverPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+Install the parts alone:
 
 <PackageManagers install="@editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions @base-ui/react" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Arrange the parts:
 
 ```tsx
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
@@ -256,13 +258,13 @@ const link = useLinkPopover();
 
 #### Root
 
-Gives the parts the popover from `useLinkPopover`, so the component that made it can position it.
+Passes `useLinkPopover`'s result to the parts.
 
 <PropsTable rows={api.linkPopoverRootProps} />
 
 #### Input
 
-The href field, focused with its text selected as it mounts. Enter submits (`enterHref`'s, when it gives one), Escape closes and gives the text its focus back. `aria-invalid` and `data-invalid` after an href that isn't a link.
+The address field, focused and selected on mount. Enter submits, using `enterHref`'s result if any. Escape closes and returns focus to the text. An address that isn't a link sets `aria-invalid` and `data-invalid`.
 
 <PropsTable rows={api.linkPopoverInputProps} />
 
@@ -270,7 +272,7 @@ The href field, focused with its text selected as it mounts. Enter submits (`ent
 
 #### Open
 
-The link itself, opening in a new tab. Its text is the href unless you give children. Renders nothing for an href `link.isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
+The link, opening in a new tab. Its text is the href unless you give children. It renders nothing for an href `link.isSafeURL` refuses, such as `javascript:`.
 
 <PropsTable rows={api.linkPopoverOpenProps} />
 
@@ -284,13 +286,13 @@ Switches to edit mode. Disabled in an editor that can't be changed.
 
 #### Remove
 
-Takes the link off, all of it. Disabled in an editor that can't be changed.
+Removes the whole link. Disabled in an editor that can't be changed.
 
 <PropsTable rows={api.linkPopoverRemoveProps} />
 
 #### Copy
 
-Copies the href. `data-copied` for two seconds after.
+Copies the href, then has `data-copied` for two seconds.
 
 <PropsTable rows={api.linkPopoverCopyProps} />
 

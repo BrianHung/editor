@@ -1,6 +1,6 @@
 ---
 title: Message Composer
-description: A message box from parts, inside any editor. The editor holds the text, its keys and its files; the text, the send button and controls of your own go anywhere inside the box.
+description: A message box built from parts, inside any editor.
 ---
 
 import * as api from "@/docs/api";
@@ -75,7 +75,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`MessageComposer` is the box, a part inside an editor. `Editor.Root` holds the text, and its extension says what the box is: `composer()` the key that sends, the pending send, the edit mode and the tray of files, and `message()` a message's schema. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside the box, in the order you want.
+`MessageComposer` is the box, inside an editor. `composer()` adds the send key, pending sends, edit mode and the file tray; `message()` adds a message's schema. `MessageComposer.Content` is the text. Buttons, controls and menus go anywhere inside the box.
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -99,11 +99,11 @@ const extension = union(composer(), message());
 </Editor.Root>;
 ```
 
-`message` and `MessageComposer` live in the `message-composer` files you copied, not in a package.
+`message` and `MessageComposer` come from the `message-composer` files you copied, not from a package.
 
-The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
+`onSend` receives the text (line breaks as `\n`), the document and the files, and the box empties. If it returns a promise, the send stays pending until it settles, and a rejection restores the text. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
 
-The children are yours: there is no model picker part, no toolbar part. A control of your own reaches the box through `useComposer()` (its state, and `send()`, `addFiles()`, `setContent()`), anywhere under the editor, inside the box or not, and the editor through `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`.
+A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addFiles()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
 
 ```tsx
 import { useComposer } from "@/components/message-composer";
@@ -121,7 +121,7 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 
 ## Composition
 
-The box goes inside an editor; every other part, and any control of yours, goes inside the box:
+The box goes inside an editor. Every other part, and any control of yours, goes inside the box:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -145,13 +145,13 @@ import { MessageComposer } from "@/components/message-composer";
 
 <AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
 
-Send, Stop, Cancel, Attach and Expand are your shadcn `Button` (`components/ui/button`), rendered through the headless part, Send a `--primary` circle over its variant. Restyle them as you would any `Button`: a `className` merges over theirs.
+Send, Stop, Cancel, Attach and Expand render your shadcn `Button` (`components/ui/button`). Send is a `--primary` circle. Restyle them as you would any `Button`; a `className` merges over theirs.
 
 ## Examples
 
 ### A control of your own
 
-A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `autocompletion.openWith("/")`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
+A select reads the text with `useEditorState`. A button opens the `/` menu with `autocompletion.openWith("/")`. Menus come from the editor's completion sources, not the box.
 
 <ComponentPreview code={customControls}>
   <CustomControlsDemo />
@@ -175,7 +175,7 @@ function SlashButton() {
 
 ### Keys
 
-Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviors in the editor's extension:
+Enter sends, Shift+Enter starts a new line, and Escape cancels an edit. To send with ⌘Enter, add these to the editor's extension:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -190,11 +190,11 @@ const extension = union(composer(), composer.sendOnModEnter(), composer.newLineO
 </Editor.Root>;
 ```
 
-Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build other send keys from the same parts.
+Enter then starts a new line. Each key runs a named command. [Keymap](/docs/keymap/) shows how to move or unbind one, and how to build other send keys.
 
 ### Menus
 
-The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge; an element of yours works too:
+The `/`, `@` and `:` menus open at the caret. `menuAnchor="box"` opens them at the edge of the box. An element of yours also works:
 
 <ComponentPreview code={menuAnchor}>
   <MenuAnchorDemo />
@@ -204,11 +204,11 @@ The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` open
 <MessageComposer menuAnchor="box">…</MessageComposer>
 ```
 
-A menu of your own reads it from `useComposer()` and gives it to its positioner, calling both hooks every render: `const { menuAnchor } = useComposer(); const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`. Or wrap the menu in `<MenuPlacement anchor={menuAnchor}>`, as `MessageComposer` does.
+A menu of your own passes `anchor={menuAnchor ?? anchor}` to its positioner, from `useComposer()` and `useAutocomplete()`. Or wrap it in `<MenuPlacement anchor={menuAnchor}>`.
 
 ### Attachments
 
-With `composer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `composer.trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(composer.trayFocusRequested, …)`.
+With `composer({ attachments: true })` and `upload`, pasted, dropped and picked files go to a tray above the text. Each uploads right away, with a progress bar. The message sends once all uploads finish. A tray of your own hears ← with `useEffectListener(composer.trayFocusRequested, …)`.
 
 <ComponentPreview code={attachments}>
   <AttachmentsDemo />
@@ -241,13 +241,15 @@ const extension = union(composer({ attachments: true }), message());
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. `<MessageComposer.Attach />` is the attach button: it opens the system's picker and puts the files in the tray, and isn't there in a box made without `attachments` (`useComposer().canAttach`). A button of your own calls `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`. A picker of your own adds files with `useComposer().addFiles(files)`.
+`upload` is the same `MediaUpload` an image block takes. It reports `onProgress`, stops when `signal` aborts, and resolves with `{ src }`. Without `upload`, each attachment's `src` is null and the app sends the `file` itself.
 
-The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `composer.uploadProgressOf(view)` is a store to subscribe to.
+`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addFiles(files)`.
+
+The tray's files are not part of the text, so undo doesn't affect them. Upload progress is outside the editor's state, so it never redraws the text. Outside React, subscribe to `composer.uploadProgressOf(view)`.
 
 ### Long pastes
 
-With `composer.pasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
+With `composer.pasteAsAttachment({ minLength })`, a long paste goes to the tray as `Pasted text.txt`. `PastedAttachment` draws it, and its Edit button puts it back as text:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -267,7 +269,7 @@ const extension = union(composer({ attachments: true }), message(), composer.pas
 
 ### Streaming replies
 
-While a reply streams, set `streaming`: the box keeps its text but doesn't send, and `Send` turns into `Stop`, which calls `onStop`.
+While a reply streams, set `streaming`. The box keeps its text but doesn't send, and `Send` becomes `Stop`, which calls `onStop`.
 
 ```tsx
 <MessageComposer streaming={replying} onStop={stopReply} onSend={({ text }) => post(text)}>…</MessageComposer>
@@ -289,11 +291,11 @@ While a reply streams, set `streaming`: the box keeps its text but doesn't send,
 </Editor.Root>
 ```
 
-Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on the text as on an input, focuses it as it mounts (after the box too, as a reply field shown on demand), and puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
+Escape cancels. The send key saves and leaves the text in place. `autoFocus` focuses the text on mount, with the caret at the end; `autoFocus="start"` puts it at the start. In an opening popover, it retries until the text can take focus.
 
 ### Edit your last message
 
-↑ in an empty box edits your last message, as in a chat app: `composer.editLastOnArrowUp()` in the box's extension calls `onEditLast`, and the app opens that message in an edit box of its own. Save and Cancel close it, and the channel's box takes focus back:
+↑ in an empty box edits your last message. `composer.editLastOnArrowUp()` calls `onEditLast`, and the app opens that message in its own edit box. Save and Cancel close it, and focus returns to the main box:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -359,11 +361,11 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
 }
 ```
 
-`onEditLast` runs only while the box is empty; with no message of yours to edit, leave `editing` null and ↑ does nothing more. The edit box's `defaultContent` is the message's document, so marks, lists and mentions come back as they were sent.
+`onEditLast` runs only while the box is empty. The edit box's `defaultContent` is the message's document, so formatting and mentions come back as sent.
 
 ### Rules about sending
 
-Every send runs the named command `composer.send`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
+Every send runs the named command `composer.send`, from the key, `MessageComposer.Send` or `useComposer().send()`. To hold a message back, add `composer.sendRule.of(rule)`. The rule returns the reason the message can't send, or null. `onRefused` receives the reason when someone tries:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -376,13 +378,13 @@ const extension = union(composer(), composer.sendRule.of((state) => (state.doc.t
 <MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
 
-A rule only answers: whatever asks whether the box can send (`composer.canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `composer.canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.
+A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.canSend` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
 
-What a key means besides sending is a key handler, `composer.send.keyHandlers.of(fn)`, which the button never runs: with `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+`composer.send.keyHandlers.of(fn)` gives the send key another meaning, which the button ignores. With `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
 ### In an editor of yours
 
-The box is a part, so it works in any editor that has `composer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
+The box works in any editor with `composer()`: one with your own schema that has a message's nodes, or a ProseMirror view you own under `Editor.Provider`. The parts from `@editor-components/composer/react` take the same props:
 
 <ComponentPreview code={ownedView}>
   <OwnedViewDemo />
@@ -405,11 +407,11 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and reconfigure it (`view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`), which is not an edit.
+Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composerConfig.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`. This is not an edit.
 
 ### Layouts from state
 
-The box has its state as `data-*` attributes and is a Tailwind group named `composer`, so a layout is CSS on the parts. ChatGPT's box is one row until the text wraps, then gives the text a row of its own:
+The box is a Tailwind group named `composer` with its state in `data-*` attributes, so a layout is CSS. This box is one row until the text wraps:
 
 ```tsx
 <MessageComposer className="flex-row flex-wrap items-center">
@@ -421,7 +423,7 @@ The box has its state as `data-*` attributes and is a Tailwind group named `comp
 
 ### Hosts
 
-The [recipes](/docs/recipes/) `slack-composer`, `chatgpt-composer` and `claude-composer` are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part. Each composes its own keys from the same [key behaviors](/docs/keymap/).
+The [recipes](/docs/recipes/) `slack-composer`, `chatgpt-composer` and `claude-composer` compose the same parts with each product's controls. Their model menus are plain Base UI controls in the footer. Their keys come from the same [key behaviors](/docs/keymap/).
 
 <CodeTabs collapse={20}>
   <Code title="components/slack-composer.tsx" label="Slack" code={slack} />
@@ -429,11 +431,11 @@ The [recipes](/docs/recipes/) `slack-composer`, `chatgpt-composer` and `claude-c
   <Code title="components/claude-composer.tsx" label="Claude" code={claude} />
 </CodeTabs>
 
-For comments on an issue or a page, see [Comment Composer](/docs/comment-composer/). To show the messages sent, and replies streaming in, see [Message](/docs/message/).
+For comments, see [Comment Composer](/docs/comment-composer/). To show sent messages and streaming replies, see [Message](/docs/message/).
 
 ## Link Dialog [#link-dialog]
 
-`LinkDialog` asks for a link's text and address in a modal, on your shadcn `Dialog`, `Input` and `Button`, in place of the popover by the text: ⌘K and the toolbar's link button open it over the selection or the link at the caret, and Save puts the text in, linked, as one edit. Render it inside the editor:
+`LinkDialog` edits a link's text and address in a modal, built on your shadcn `Dialog`, `Input` and `Button`. ⌘K and the toolbar's link button open it. Save applies the change as one edit. Render it inside the editor:
 
 <PackageManagers dlx="shadcn@latest add @editor/link-dialog" />
 
@@ -449,7 +451,7 @@ import { MessageComposer } from "@/components/message-composer";
 
 ## Model Menu [#model-menu]
 
-A few choices like an AI model, each a label and an aside over its description, the one in use checked: `ModelMenuItems` as a menu's radio rows, in an `EditorMenuContent`, or `ModelList` as a panel's radio group. The choices are data:
+A short list of choices, such as models, each with a label and a description. `ModelMenuItems` renders radio rows in an `EditorMenuContent`; `ModelList` renders a radio group. The choices are data:
 
 <PackageManagers dlx="shadcn@latest add @editor/model-menu" />
 
@@ -466,7 +468,7 @@ const MODELS: ModelOption[] = [
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### MessageComposer
 
@@ -476,7 +478,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 <AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
 
-Each renders a `div` (`Send` and `Cancel` a `button`) and takes its props and `className`. The headless parts, without styles, are `Composer.*` from `@editor-components/composer/react`.
+Each renders a `div`, except `Send` and `Cancel`, which render a `button`. The unstyled parts are `Composer.*` from `@editor-components/composer/react`.
 
 ### State
 
@@ -546,35 +548,35 @@ From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
 
 ### Commands
 
-From `@editor-components/composer`, for `useCommand()`. The keys' named commands and behaviors are in [Keymap](/docs/keymap/).
+From `@editor-components/composer`, for `useCommand()`. The key commands are in [Keymap](/docs/keymap/).
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
 
 ### Tokens
 
-The box is drawn in shadcn's variables (`--background`, `--border`, `--ring`, `--radius`, `--primary` for Send); `--editor-composer-max-height` is how tall its text grows before it scrolls. A host's look sets these, or rules on the box's `data-slot`s, never a check for which host the box is in. See [Theming](/docs/theming/).
+The box uses shadcn's `--background`, `--border`, `--ring`, `--radius` and `--primary`. `--editor-composer-max-height` sets how tall the text grows before it scrolls. See [Theming](/docs/theming/).
 
 ### Data attributes
 
-Built on [`useComposer`](/docs/message-composer/#built-on-usecomposer), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useComposer`](/docs/message-composer/#built-on-usecomposer) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="composer" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="message-composer" />
 
 ### Built on `useComposer`
 
-The parts of a box you write a message in. `Composer.Root` sends on its keys and empties after a send; its state (empty, focused, pending, editing) is in `data-*` attributes. They render no styles. Message Composer is built on them.
+The unstyled parts of a message box. `Composer.Root` sends on its keys and empties after a send. Its state (empty, focused, pending, editing) is in `data-*` attributes. Message Composer is built on them.
 
 <ComponentPreview code={partsDemo}>
   <ComposerPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+To use the parts without the registry's component:
 
 <PackageManagers install="@editor-components/composer @editor-components/basic @editor-components/react @editor-components/core @editor-components/extensions @editor-components/media" />
 
@@ -645,7 +647,7 @@ const composer = useComposer();
 
 #### Root
 
-A message box's layout inside an editor with `composer()`, connecting what the box calls and setting its state as `data-*` attributes.
+The box, inside an editor with `composer()`. It connects the box's handlers and sets its state as `data-*` attributes.
 
 <PropsTable rows={api.composerRootProps} />
 
@@ -653,7 +655,7 @@ A message box's layout inside an editor with `composer()`, connecting what the b
 
 #### Header
 
-Above the text: a formatting toolbar, files attached, the message being replied to.
+Above the text: a formatting toolbar, attached files, or the message being replied to.
 
 <PropsTable rows={api.composerHeaderProps} />
 
@@ -661,7 +663,7 @@ Above the text: a formatting toolbar, files attached, the message being replied 
 
 #### Content
 
-The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its own, and focused as it mounts with `autoFocus`. For a view you own and draw yourself, leave it out, and focus your view yourself.
+The text, as `Editor.Content`, named by the placeholder unless it has an `aria-label`. For a view you draw yourself, leave it out.
 
 <PropsTable rows={api.composerContentProps} />
 
@@ -691,7 +693,7 @@ The buttons at the end: a model picker, then `Send`.
 
 #### Send
 
-Sends the message, or saves the edit: named Send, or Save while editing ([phrases](/docs/translating/)). It runs `composer.send`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message one of the `composer.sendRule` holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
+Sends the message, or saves the edit. Its name is Send, or Save while editing ([phrases](/docs/translating/)). It runs `composer.send`. It is disabled when there is nothing to send or a send is pending (`data-pending`). When a send rule refuses, it stays enabled with `data-refused`.
 
 <PropsTable rows={api.composerSendProps} />
 
@@ -699,7 +701,7 @@ Sends the message, or saves the edit: named Send, or Save while editing ([phrase
 
 #### Cancel
 
-Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing.
+Leaves the edit without saving, calling `onCancel` as Escape does. Renders only while editing.
 
 <PropsTable rows={api.composerCancelProps} />
 
@@ -707,7 +709,7 @@ Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while edi
 
 #### Stop
 
-Stops a streaming reply: `onStop`, as the `composer.stopReply` command does. Drawn only while `streaming` is set, when the box doesn't send; put it where Send goes. Named "Stop"; pressing it leaves focus in the text.
+Stops a streaming reply with `onStop`, as `composer.stopReply` does. Renders only while `streaming` is set; put it where Send goes.
 
 <PropsTable rows={api.composerStopProps} />
 
@@ -715,7 +717,7 @@ Stops a streaming reply: `onStop`, as the `composer.stopReply` command does. Dra
 
 #### Expand
 
-Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets `data-expanded` on `Composer.Root`, for the style to make it taller. The box goes back to its size when it is emptied, as a send leaves it.
+A toggle (`aria-pressed`) that sets `data-expanded` on `Composer.Root`, so a style can make the box taller. The box returns to its size when it empties, as after a send.
 
 <PropsTable rows={api.composerExpandProps} />
 
@@ -723,7 +725,7 @@ Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets 
 
 #### Attachments
 
-The tray: the files that go with the message, as a list, drawn only while there are any. From the start of the text, ← or ↑ goes into it, to the last file (`composer.focusAttachments`); in it the arrows, Home and End move between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to the text. Each item is a `Composer.Attachment`.
+The tray of the message's files, rendered only while there are any. From the start of the text, ← or ↑ moves to the last file (`composer.focusAttachments`). The arrows, Home and End move between files; Backspace or Delete removes one. Escape, or → past the last file, returns to the text.
 
 <PropsTable rows={api.composerAttachmentsProps} />
 
@@ -731,7 +733,7 @@ The tray: the files that go with the message, as a list, drawn only while there 
 
 #### Attachment
 
-One file in the tray: a list item the arrows focus, named by the file. `data-status` is `uploading`, `failed` or `done`, and `data-image` is set when it has a preview. Without children, its preview, name, size, progress, error, retry and remove.
+One file in the tray. `data-status` is `uploading`, `failed` or `done`; `data-image` is set when it has a preview. Without children, it renders every attachment part.
 
 <PropsTable rows={api.composerAttachmentProps} />
 
@@ -739,7 +741,7 @@ One file in the tray: a list item the arrows focus, named by the file. `data-sta
 
 #### AttachmentPreview
 
-An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon).
+An image's thumbnail. For other files it renders its children, such as an icon, or nothing.
 
 <PropsTable rows={api.composerAttachmentPreviewProps} />
 
@@ -763,7 +765,7 @@ The file's size: `24.5 KB`.
 
 #### AttachmentProgress
 
-A `<progress>` while it uploads, indeterminate until the upload says how far it has got.
+A `<progress>` while the file uploads. It is indeterminate until the upload reports progress.
 
 <PropsTable rows={api.composerAttachmentProgressProps} />
 
@@ -771,7 +773,7 @@ A `<progress>` while it uploads, indeterminate until the upload says how far it 
 
 #### AttachmentError
 
-Says the upload failed, as an alert; drawn only then.
+An alert that the upload failed. Renders only then.
 
 <PropsTable rows={api.composerAttachmentErrorProps} />
 
@@ -779,7 +781,7 @@ Says the upload failed, as an alert; drawn only then.
 
 #### AttachmentRetry
 
-Uploads it again; drawn only once its upload failed. Named "Retry" and the file's name.
+Uploads the file again. Renders only after a failed upload. Its name is "Retry" and the file's name.
 
 <PropsTable rows={api.composerAttachmentRetryProps} />
 
@@ -787,7 +789,7 @@ Uploads it again; drawn only once its upload failed. Named "Retry" and the file'
 
 #### AttachmentRemove
 
-Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name.
+Removes the file from the tray and stops its upload. Focus returns to the text. Its name is "Remove" and the file's name.
 
 <PropsTable rows={api.composerAttachmentRemoveProps} />
 
@@ -795,7 +797,7 @@ Takes it out of the tray, stopping its upload; focus goes back to the text. Name
 
 #### AttachmentLines
 
-How many lines a pasted text has, for its chip: "400 lines".
+The line count of a pasted text: "400 lines".
 
 <PropsTable rows={api.composerAttachmentLinesProps} />
 
@@ -803,7 +805,7 @@ How many lines a pasted text has, for its chip: "400 lines".
 
 #### AttachmentEdit
 
-Puts a pasted text back into the box as text and takes it out of the tray (`composer.convertAttachmentToText`). Drawn only for a file whose text is read; named "Edit" and the file's name.
+Moves a pasted text from the tray back into the box (`composer.convertAttachmentToText`). Renders only for a file whose text is readable. Its name is "Edit" and the file's name.
 
 <PropsTable rows={api.composerAttachmentEditProps} />
 

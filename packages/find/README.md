@@ -1,6 +1,6 @@
 # @editor-components/find
 
-Find and replace for `@editor-components/core`, on [prosemirror-search](https://github.com/ProseMirror/prosemirror-search). Matches are marked in the text as you type, with options for matching case, whole words and regular expressions, and a replacement can be applied to one match or to all of them at once.
+Find and replace for `@editor-components/core`, built on [prosemirror-search](https://github.com/ProseMirror/prosemirror-search). Matches are marked as you type. Options match case, whole words or a regular expression. A replacement applies to one match or to all.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Find and replace for `@editor-components/core`, on [prosemirror-search](https://
 npm install @editor-components/find prosemirror-search
 ```
 
-The `/react` entry also needs `@base-ui/react`, a peer, so an app that already uses Base UI keeps one copy.
+The `/react` entry also needs `@base-ui/react`, as a peer dependency.
 
 ## Usage
 
@@ -62,11 +62,11 @@ Show the bar while `find.open` is true, in a popover or anywhere else. Its field
 | F6 | Text or open find bar | Moves focus to the find field, or from the bar back to the text, as between a page's landmarks. |
 | Escape | Text or find bar | Closes find, leaving the current match selected, and returns focus to the text. |
 
-The current match is the selection: next and previous select a match, wrapping around, and it scrolls into view.
+The current match is the selection. Next and previous select a match, wrap around, and scroll it into view.
 
 ## Matches
 
-prosemirror-search marks each match with the class `ProseMirror-search-match`, and the selected one with `ProseMirror-active-search-match` instead. Style them by those classes:
+Each match has the class `ProseMirror-search-match`. The selected one has `ProseMirror-active-search-match` instead.
 
 ```css
 .ProseMirror-search-match { background: color-mix(in oklab, Highlight 25%, transparent); }
@@ -77,23 +77,23 @@ Matches stay within a block.
 
 ## State and commands
 
-`findOf(state)` returns `{ open, query, replacement, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
+`findOf(state)` returns `{ open, query, replacement, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order. `current` is the selected match's index, or -1 when the selection isn't a match. `error` describes a regular expression that doesn't compile.
 
-- `find.open` opens find on the selected text, or else the last query, selects the first match from the selection on, and asks for the find field. `find.openWith(query)` opens it on `query`.
-- `find.setQuery(query, options?)` looks for `query`, with `{ caseSensitive, wholeWord, regex }` changed as given.
-- `findNext` and `findPrev`, prosemirror-search's own commands, select the next and previous match.
+- `find.open` opens find on the selected text, or else the last query. It selects the first match after the selection and focuses the find field. `find.openWith(query)` opens it on `query`.
+- `find.setQuery(query, options?)` looks for `query`, changing `{ caseSensitive, wholeWord, regex }` as given.
+- `findNext` and `findPrev`, from prosemirror-search, select the next and previous match.
 - `find.setReplacement(text)` sets what a match is replaced with.
-- `find.replace` replaces the selected match with it and selects the next.
-- `find.replaceAll` replaces every match in one change, which a single undo reverts.
+- `find.replace` replaces the selected match and selects the next.
+- `find.replaceAll` replaces every match in one undo step.
 - `find.close` closes find.
 
-A replacement can refer to the match with `$&`, to groups of a regular expression with `$1`, and to a dollar sign with `$$`.
+In a replacement, `$&` is the match, `$1` a regular expression's group, and `$$` a dollar sign.
 
 ## React
 
-`useFind()` returns the find state with actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `total` is how many matches there are, and `canReplace` whether there is one to replace and the mode can edit (Replace and Replace all are off otherwise). `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
+`useFind()` returns the find state with these actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open and focus the field) and `close({ focus })`. `total` is the number of matches. `canReplace` is true when there is a match and the mode allows editing. `anchor` positions a popover. `inputRef` is the field `show` focuses; `Find.Input` attaches it.
 
-The `Find` parts are built on Base UI (`useRender`, and `Toggle` for the options) and render no classes. The count is announced through a polite live region in `Find.Root`. Style them by `data-slot` and their state attributes.
+The `Find` parts are built on Base UI (`useRender`, and `Toggle` for the options) and render no classes. `Find.Root` announces the count in a polite live region. Style the parts by `data-slot` and their state attributes.
 
 | Part | Element | State |
 |---|---|---|
@@ -106,7 +106,7 @@ The `Find` parts are built on Base UI (`useRender`, and `Toggle` for the options
 | `Find.Toggle` | Toggle button for `option`, with `aria-pressed` | `data-option`, `data-selected` |
 | `Find.Close` | Button | |
 
-The parts' words are phrases, translated with core's `phrases` facet: `phrases.of({ Find: "Rechercher", "$1 of $2": "$1 sur $2" })`. The count reads, and is announced, as `"$1 of $2"` or `"No results"`.
+The parts' text is phrases, translated with core's `phrases` facet: `phrases.of({ Find: "Rechercher", "$1 of $2": "$1 sur $2" })`. The count reads `"$1 of $2"` or `"No results"`.
 
 ## License
 

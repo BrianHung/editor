@@ -7,7 +7,7 @@ import * as api from "@/docs/api";
 import { EditorPartsDemo } from "@/pages/examples/editor-parts/demo";
 import demo from "@/pages/examples/editor-parts/demo.tsx?raw";
 
-`Editor.Root` holds an editor's state and gives it to every part and hook inside; `Editor.Content` is the text. They render no styles: the text's state is in ARIA and `data-*` attributes. [Installation](/docs/installation/#headless-parts) shows them in an app.
+`Editor.Root` holds an editor's state and shares it with every part and hook inside. `Editor.Content` is the text. Both render no styles and show the text's state in ARIA and `data-*` attributes. [Installation](/docs/installation/#parts) shows them in an app.
 
 <ComponentPreview code={demo}>
   <EditorPartsDemo />
@@ -32,11 +32,11 @@ const basic = basicSetup();
 </Editor.Root>;
 ```
 
-`Editor.Static` renders a document without a view, for a page that only shows it. `Editor.Provider` gives the parts a view and state you made yourself.
+`Editor.Static` renders a document without a view, for a page that only displays it. `Editor.Provider` gives the parts a view and state that you create.
 
 ## Hook
 
-Inside `Editor.Root`, hooks read the editor: `useEditorState` re-renders when what it selects changes, `useEditorView` gives the view, and `useCommand` runs a command. `keepFocus()` keeps the selection in the text while the button is pressed.
+Inside `Editor.Root`, hooks read the editor. `useEditorState` re-renders when the selected value changes, `useEditorView` returns the view, and `useCommand` runs a command. `keepFocus()` keeps the selection in the text while a button is pressed.
 
 ```tsx
 import { isActive, toggleMark } from "@editor-components/core";
@@ -59,13 +59,13 @@ function BoldButton() {
 
 ### Root
 
-The editor: a ProseMirror state made from `extension`, and its view, for the parts inside: `<Editor.Content>` for the text, and any toolbar or menu, which read the state with `useEditorState` and run commands on the view.
+The editor: a state made from `extension`, and its view. Parts inside it, such as `<Editor.Content>` and any toolbar or menu, read the state with `useEditorState` and run commands on the view.
 
 <PropsTable rows={api.editorRootProps} />
 
 ### Content
 
-The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`, read-only in the `"comment"` and `"view"` modes.
+The editable text, with `role="textbox"`, `aria-multiline` and `[data-slot=editor-content]`. It is read-only in the `"comment"` and `"view"` modes.
 
 <PropsTable rows={api.editorContentProps} />
 
@@ -73,12 +73,12 @@ The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor
 
 ### Provider
 
-The hooks and parts for a view you own rather than one `Editor.Root` mounts; render it with the view's state on every change.
+Provides hooks and parts for a view you own, instead of one `Editor.Root` mounts. Render it with the view's state on every change.
 
 <PropsTable rows={api.editorProviderProps} />
 
 ### Static
 
-A document drawn, not edited, with an editor's node views and styles and no `EditorView`; put `Editor.Content` inside.
+A document displayed, not edited, with an editor's node views and styles and no view. Put `Editor.Content` inside.
 
 <PropsTable rows={api.editorStaticProps} />

@@ -1,6 +1,6 @@
 ---
 title: Video
-description: Video files in the browser's own player, uploaded or linked, with a caption, alignment and a width. Links to video sites become embeds.
+description: Uploaded or linked video files in the browser's player, with a caption, alignment and width.
 ---
 
 import * as api from "@/docs/api";
@@ -21,7 +21,7 @@ import media from "@/registry/media-controls.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/video-controls" />
 
-Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs their packages.
 
 </TabPanel>
 
@@ -52,11 +52,11 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/media" />
 
-The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
+The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
 
 </TabPanel>
 
@@ -84,17 +84,17 @@ const extension = union(
 </Editor.Root>
 ```
 
-Without `upload`, files become `data:` URLs, so the document holds the video itself. Videos are large: pass your own.
+Without `upload`, files become `data:` URLs stored in the document. Videos are large, so pass your own `upload`.
 
 <AttrTable head={["Input", "Result"]} rows={api.videoInput} />
 
-The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`. In HTML it is `<figure data-node="video" data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
+The node is `video`, and its caption is its inline content. Its attributes are `src`, `poster`, `title`, `width`, `align`, `aspectRatio`, `layout` and `upload` (see [Media blocks](#media-blocks)). In HTML it is `<figure data-node="video" data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`. A bare `<video>` also parses as one. Only `http(s)`, `blob:` and `data:video` sources play.
 
-A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
+A link to a video site is not a playable file. In the video picker, it becomes an embed when the editor has [Embed](/docs/embed/).
 
 ## Composition
 
-A video has the same two layers as an [image](/docs/image/#composition): `VideoView`, a node view on the `MediaBlock` parts (`video({ component })` from `/react` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+A video has the same two layers as an [image](/docs/image/#composition). `VideoView` is a node view on the `MediaBlock` parts; `video({ component })` from `/react` takes your own. `VideoControls` is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
 
 ```tsx
 import { useVideoToolbar } from "@editor-components/media/react";
@@ -113,23 +113,29 @@ export function MyVideoToolbar() {
 }
 ```
 
-`VideoPicker` is `MediaPicker`, with an Upload and a Link tab, on `useVideoPicker()`.
+`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `useVideoPicker()`.
 
 ## Examples
 
 ### Media blocks
 
-Images, videos, files and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a picker for its source and the same keys, and all but files have a caption, a width and an alignment.
+Images, videos, files and embeds are media blocks from `@editor-components/media`. Each is selected as a whole and has a source picker and the same keys. All but files have a caption, a width and an alignment.
 
-A media block's place is three attributes, each about one thing. `align` is where a block narrower than its column sits: `start`, `center` (the default) or `end`, logical sides that mirror on a right-to-left page. `width` is how wide it is: CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for its natural width. `layout` is how far past the text column it reaches on a page, `wide` or `full`, set with `blockWidth.set` as for code blocks and columns. `aspectRatio` is its shape, width over height, so it keeps its box before its file loads: taken from the file as its upload starts, or from a link's source, by the peer that put it in.
+Three attributes place a media block:
 
-A file uploads into a block that is already in the document. Its `upload` attribute holds the upload's id until it is done, so every peer sees it uploading rather than empty; the peer uploading it also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block as it was, with Retry on that peer. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
+- `align` positions a block narrower than its column: `start`, `center` (the default) or `end`. The sides mirror on a right-to-left page.
+- `width` is CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for the natural width.
+- `layout` is `wide` or `full` on a page, set with `blockWidth.set` as for code blocks and columns.
+
+`aspectRatio` is width over height, so the block keeps its size before the file loads. The peer that inserts it reads it from the file or the link.
+
+A file uploads into a block already in the document. Its `upload` attribute holds the upload's id until it finishes, so every peer sees it uploading. The uploading peer also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block unchanged, with Retry on that peer. `useMediaToolbar` and `useMediaPicker` work for every media block, and the `MediaBlock` parts draw your own.
 
 <DefList rows={api.mediaCommands} />
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### video
 
@@ -149,12 +155,12 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useMediaBlock`](/docs/image/#built-on-usemediablock), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mediaBlock" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="video" />

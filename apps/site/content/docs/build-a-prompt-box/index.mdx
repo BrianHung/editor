@@ -6,7 +6,7 @@ description: "A prompt box for a model or agent: Markdown, / commands, a + menu 
 import { PromptBoxDemo } from "@/pages/examples/guide-prompt-box/demo";
 import demo from "@/pages/examples/guide-prompt-box/demo.tsx?raw";
 
-The box you prompt a model or an agent in: Enter sends, Stop ends the reply, and the model and its mode sit under the box.
+A box for prompting a model or an agent. Enter sends, Stop ends the reply, and the model and mode pickers sit below the box.
 
 <ComponentPreview code={demo}>
   <PromptBoxDemo />
@@ -32,13 +32,13 @@ Then copy the code above into `components/prompt-box.tsx`.
 
 </TabPanels>
 
-Or install a finished block, with voice buttons and `@` menus, in either arrangement:
+Or install a finished prompt box, with voice buttons and `@` menus, in either layout:
 
 <PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
 
 <PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). Claude's look is the `claude-composer` block's `claude.css`, scoped to `.style-claude` (ChatGPT's is the `chatgpt-composer` block's `chatgpt.css`): it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The finished boxes' looks are `claude.css`, scoped to `.style-claude`, and `chatgpt.css`. Without them, the components use the neutral look in your shadcn/ui theme.
 
 ## What's in it
 
@@ -57,6 +57,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). Claude's
 
 ## Notes
 
-- **A source that calls into React state is added by a part.** `CommandMenu` adds the `/` source with `useExtension` while it is mounted, so a command can call `setTool`; the rest of the extension stays one value made outside the component. See [Autocomplete Menu](/docs/autocomplete-menu/).
-- **Keys the app keeps.** A command that returns true has handled its key, so `Prec.high(keymap.of({ "Mod-b": () => true }))` stops bold, and `linkPopover.edit.keys([])` unbinds `⌘K`. See [Keymap](/docs/keymap/).
-- **Wire it to a model.** `useConversation` stands in for your stream; [AI chat](/docs/ai-chat/) connects the box to the AI SDK.
+- **A component adds a source that uses React state.** `CommandMenu` adds the `/` source with `useExtension` while mounted, so a command can call `setTool`. The rest of the extension is created once, outside the component. See [Autocomplete Menu](/docs/autocomplete-menu/).
+- **Keys the app keeps.** A command that returns true handles its key. `Prec.high(keymap.of({ "Mod-b": () => true }))` stops bold, and `linkPopover.edit.keys([])` unbinds `⌘K`. See [Keymap](/docs/keymap/).
+- **Connect a model.** `useConversation` stands in for your stream. [AI chat](/docs/ai-chat/) connects the box to the AI SDK.

@@ -12,7 +12,14 @@ import source from "@/registry/date-picker.tsx?raw";
   <DatePickerDemo />
 </ComponentPreview>
 
-Opens under a date mention when it is clicked, when one is selected and Enter is pressed, or when one is put in with `/date`. At its top the date written out, with a field for its time while it has one; under it the [Editor Calendar](/docs/editor-calendar/), which picks a range while the date has an end; then switches for End date and Include time, and selects for the format and the time zone. A day picked for a date with neither an end nor a time closes it. The [Mention Menu](/docs/mention-menu/)'s dates and the [Page Editor](/docs/page-editor/) use it.
+A picker that opens under a date mention when it is clicked, selected with Enter, or inserted with `/date`. It shows:
+
+- The date written out, with a time field when the date has a time.
+- The [Editor Calendar](/docs/editor-calendar/), which picks a range when the date has an end.
+- Switches for End date and Include time.
+- Menus for the format and the time zone.
+
+For a date with no end or time, picking a day closes it. The [Mention Menu](/docs/mention-menu/) and [Page Editor](/docs/page-editor/) use it.
 
 ## Installation
 
@@ -22,7 +29,7 @@ Opens under a date mention when it is clicked, when one is selected and Enter is
 
 <PackageManagers dlx="shadcn@latest add @editor/date-picker" />
 
-Adds `components/ui/date-picker.tsx` and installs the packages and items it uses.
+Adds `components/ui/date-picker.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -75,11 +82,11 @@ export function Notes() {
 }
 ```
 
-Its words and weeks follow `dateMentions({ locale })`; its look is the editor's menus'.
+Its words and weeks follow `dateMentions({ locale })`. It is styled like the editor's menus.
 
 ## Composition
 
-`DatePicker` is one part, inside `Editor.Root`, after the content:
+`DatePicker` is a single part. Place it inside `Editor.Root`, after the content:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -99,12 +106,12 @@ import { DatePicker } from "@/components/ui/date-picker";
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 <PropsTable rows={api.datePickerProps} />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="date-picker" />

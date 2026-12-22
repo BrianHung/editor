@@ -1,6 +1,6 @@
 ---
 title: File
-description: A file on its own line, as its icon, name and size. Clicking it downloads the file. Paste, drop, upload or link one, and watch it upload.
+description: Shows a file on its own line with its icon, name and size. A click downloads it. Paste, drop, upload or link a file, and see its upload progress.
 ---
 
 import * as api from "@/docs/api";
@@ -52,11 +52,11 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/media" />
 
-The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views, `MediaBlock.FileRow` and `useFileBlock` for a view of your own, and `useFilePicker`.
+The package has the media nodes, uploads and commands. `/react` adds the views, `useFilePicker`, and `MediaBlock.FileRow` and `useFileBlock` for your own view.
 
 </TabPanel>
 
@@ -87,17 +87,17 @@ const extension = union(
 </Editor.Root>
 ```
 
-`mediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps, may report `onProgress({ loaded, total })`, and should stop when `signal` aborts: the block was deleted or undone. Without it, files become `data:` URLs, so the document holds the file itself.
+`mediaUpload` receives every pasted, dropped or chosen file, images and videos included. It returns the URL the block keeps and may report `onProgress({ loaded, total })`. It stops when `signal` aborts, after the block is deleted or undone. Without it, files become `data:` URLs inside the document.
 
 <AttrTable head={["Input", "Result"]} rows={api.fileInput} />
 
-The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `upload`. In HTML it is `<div data-node="file" data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
+The node is `file`, an atom with `src`, `name`, `size` in bytes, `mimeType` and `upload`. In HTML it's `<div data-node="file" data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, which is what counts and copies.
 
-While a file uploads, the block is already in the document with its name and size, and its `upload` attribute says so, so a collaborator sees it uploading. The progress and a failure live beside the document, on the peer that uploads it.
+An uploading file is already in the document, with its name, size and an `upload` attribute, so collaborators see it uploading. Progress and failures stay on the uploading peer.
 
 ## Composition
 
-`fileBlock()` draws a file with `FileBlock`, a node view on the headless `MediaBlock` parts: the file's icon, name and size in the frame, and its upload's status. `FilePicker` is a Base UI popover on `useFilePicker()`, for a file block waiting for its file:
+`fileBlock()` draws a file with `FileBlock`, a node view on the `MediaBlock` parts. The frame holds the file's icon, name and size, and its upload status. `FilePicker` is a Base UI popover on `useFilePicker()` for a file block that has no file yet:
 
 ```tsx
 import { MediaBlock, useFileBlock } from "@editor-components/media/react";
@@ -125,7 +125,7 @@ export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### file
 
@@ -149,12 +149,12 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useMediaBlock`](/docs/image/#built-on-usemediablock), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mediaBlock" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="file" />

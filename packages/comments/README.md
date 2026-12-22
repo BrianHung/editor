@@ -1,6 +1,6 @@
 # @editor-components/comments
 
-Comment anchors for `@editor-components/core`: ranges of text that follow every edit. The threads, and where they're stored, belong to your app.
+Comment anchors for `@editor-components/core`: ranges of text that follow every edit. Your app owns the threads and their storage.
 
 ## Installation
 
@@ -50,11 +50,15 @@ export function Page() {
 }
 ```
 
-Load the anchors your app has with `comments.set(anchors)` once the editor is ready, and again whenever they change in storage.
+Load your app's anchors with `comments.set(anchors)` when the editor is ready, and again when they change in storage.
 
 ## Anchors
 
-An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, including another peer's. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`; so does one on a table row or column that is moved (`table.moveLine`), or a block moved, as each is deleted and inserted again. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text, and so does undoing one that cut only an end of it, such as a selection from inside the comment to past it, or backspacing from inside its end: the plugin keeps the anchors at each document this peer's edits went through (the last 100, as prosemirror-history keeps 100 events), rebased over other peers' edits as the history rebases its own, and an undo or redo that brings back one of those documents brings back its anchors exactly. Another peer's undo reaches this peer as an ordinary edit, so the anchor here stays cut; the undoing peer reports it whole (`onChange`), for your app to load.
+An anchor is `{ id, from, to }`. It is mapped through every transaction, including other peers'. Text typed at either edge stays outside it.
+
+When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. Moving a block, or a table row or column (`table.moveLine`), orphans its anchors the same way. An orphaned anchor isn't removed, so your app decides what happens to the thread.
+
+Undo restores an anchor exactly, for this peer's last 100 edits. Another peer's undo arrives as an ordinary edit, so the anchor here stays cut; the undoing peer reports it whole through `onChange`.
 
 Adding, moving and removing anchors isn't part of the undo history.
 
@@ -72,18 +76,18 @@ Adding, moving and removing anchors isn't part of the undo history.
 
 ## Storing comments
 
-`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `comments.add` and `comments.remove`. Another peer's edit moves the anchors here too, but it isn't reported, and `comments.set` never is. So, with several peers, each change is written once, by the peer that made it.
+`onChange(comments)` reports only this peer's changes: its edits that move or orphan an anchor, `comments.add` and `comments.remove`. Other peers' edits and `comments.set` aren't reported. So each change is written once, by the peer that made it.
 
-How to store anchors depends on your storage:
+Store anchors to suit your storage:
 
 - **Positions in a document you save whole**, such as JSON on a server with one writer at a time: store what `onChange` reports, and load it with `comments.set`.
-- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors (a Yjs relative position, an Automerge cursor), which follow concurrent edits by themselves. Create the thread and its cursors when someone comments, then resolve the cursors to positions and call `comments.set` after every change to the document or the threads. Leave `onChange` out: nothing needs writing back. This also suits a binding that replaces the whole document on a remote change, which no position can be mapped through.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, such as a Yjs relative position, which follow concurrent edits. Create the cursors when someone comments. After each change to the document or the threads, resolve them to positions and call `comments.set`. Leave out `onChange`. This also suits a binding that replaces the whole document on a remote change.
 
-Positions stored in a CRDT from several writers can't merge: two peers editing at once would each write their own. Use cursors there.
+Positions stored in a CRDT by several writers can't merge, so use cursors there.
 
 ## Styling
 
-Commented text is wrapped in an inline decoration with `data-comment`, and the ids of every comment on it in `data-comment-ids`. Where comments overlap, the text splits into pieces that each list all of theirs. The active comment's pieces have `data-active`. Clicking commented text makes its comment active (the shortest, where several cover it), and clicking other text clears it.
+Commented text is wrapped in a decoration with `data-comment`, and its comments' ids in `data-comment-ids`. Overlapping comments split the text into pieces that list every id. The active comment's pieces have `data-active`. Clicking commented text activates its shortest comment; clicking other text clears it.
 
 ```css
 [data-comment] {
@@ -99,7 +103,7 @@ Commented text is wrapped in an inline decoration with `data-comment`, and the i
 
 `useComments()` from `@editor-components/comments/react` returns:
 
-- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text each time it's asked. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
+- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text on each read. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
 - `active`: the active comment's id, or null.
 - `setActive(id | null)` and `remove(id)`.
 

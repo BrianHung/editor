@@ -1,6 +1,6 @@
 ---
 title: Find and Replace
-description: Find in the text with ⌘F, with options for case, whole words and regular expressions.
+description: Finds and replaces text with ⌘F, with options for case, whole words and regular expressions.
 ---
 
 import * as api from "@/docs/api";
@@ -52,17 +52,17 @@ Adds `components/ui/find-bar.tsx`, with your shadcn `button`, `input-group` and 
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/find" />
 
-`@editor-components/find/react` has `useFind()` and the unstyled `Find` parts, on Base UI, for a bar of your own: `<Find.Root value={useFind()}>`. Their words are [phrases](/docs/translating/), English until translated.
+`/react` has `useFind()` and the `Find` parts, on Base UI, for your own bar: `<Find.Root value={useFind()}>`. Their text is [phrases](/docs/translating/).
 
 </TabPanel>
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/).
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ## Usage
 
@@ -83,15 +83,15 @@ const extension = union(basicSetup(), find());
 </Editor.Root>
 ```
 
-`findHighlights` colors the matches. prosemirror-search marks each with the class `ProseMirror-search-match`, and the selected one with `ProseMirror-active-search-match`.
+`findHighlights` colors matches, which have the class `ProseMirror-search-match`; the selected one has `ProseMirror-active-search-match`.
 
 <AttrTable head={["Keys", "Action"]} rows={api.findKeys} />
 
-Next and previous wrap around, and the current match scrolls into view. Matches stay within a block. In regular expression mode, a replacement can use `$&`, `$1` and `$<name>`.
+Next and previous wrap and scroll the match into view. Matches stay within a block. With regular expressions, a replacement can use `$&`, `$1` and `$<name>`.
 
 ## Composition
 
-`FindBar` puts the headless `Find` parts from `@editor-components/find/react` in a popover at the editor's top corner. Assemble them yourself for a bar of your own:
+`FindBar` puts the `Find` parts in a popover at the editor's top corner. Arrange them for your own bar:
 
 ```tsx
 import { Find, useFind } from "@editor-components/find/react";
@@ -119,7 +119,7 @@ export function MyFindBar() {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### FindBar [#find-bar]
 
@@ -131,31 +131,31 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useFind`](/docs/find/#built-on-usefind), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useFind`](/docs/find/#built-on-usefind) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="find" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="find" />
 
 ### Built on `useFind`
 
-The parts of a find bar over `find()`: the query and replacement fields, the case, whole-word and regular-expression toggles, the count and the buttons. They render no styles; state is in ARIA and `data-*` attributes. Find puts them in a popover.
+The parts of a find bar: the fields, toggles, count and buttons. They render no styles and show state in ARIA and `data-*` attributes.
 
 <ComponentPreview code={partsDemo}>
   <FindPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+Install the parts alone:
 
 <PackageManagers install="@editor-components/find @editor-components/react @editor-components/core @base-ui/react" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Arrange the parts:
 
 ```tsx
 import { Find, useFind } from "@editor-components/find/react";
@@ -195,7 +195,7 @@ const find = useFind();
 
 #### Root
 
-A find bar: a search landmark holding the replacement text and announcing the count, with `data-open`, `data-empty` and `data-invalid`.
+A search landmark that holds the replacement text and announces the count, with `data-open`, `data-empty` and `data-invalid`.
 
 <PropsTable rows={api.findRootProps} />
 
@@ -203,7 +203,7 @@ A find bar: a search landmark holding the replacement text and announcing the co
 
 #### Input
 
-The find field. Enter goes to the next match and Shift-Enter to the previous. It takes focus, with its text selected, when find opens and each time it is asked for (⌘F).
+The find field. Enter goes to the next match, Shift-Enter the previous. It takes focus, text selected, on each ⌘F.
 
 <PropsTable rows={api.findInputProps} />
 
@@ -211,7 +211,7 @@ The find field. Enter goes to the next match and Shift-Enter to the previous. It
 
 #### ReplaceInput
 
-The replacement field. Enter replaces the current match; ⌘Enter replaces them all.
+The replace field. Enter replaces the current match, and ⌘Enter replaces all matches.
 
 <PropsTable rows={api.findReplaceInputProps} />
 
@@ -219,7 +219,7 @@ The replacement field. Enter replaces the current match; ⌘Enter replaces them 
 
 #### Count
 
-Where the current match is among them: "3 of 12", "No results", or nothing without a query. `data-empty` while a query has no matches. The Root announces the same text.
+"3 of 12", "No results", or nothing without a query. `data-empty` while nothing matches. The Root announces the same text.
 
 <PropsTable rows={api.findCountProps} />
 
@@ -227,37 +227,37 @@ Where the current match is among them: "3 of 12", "No results", or nothing witho
 
 #### Next
 
-Goes to the next match, wrapping around. Disabled while there are none.
+Goes to the next match, wrapping. Disabled with no matches.
 
 <PropsTable rows={api.findNextProps} />
 
 #### Previous
 
-Goes to the previous match, wrapping around. Disabled while there are none.
+Goes to the previous match, wrapping. Disabled with no matches.
 
 <PropsTable rows={api.findPreviousProps} />
 
 #### Replace
 
-Replaces the current match with the replacement text. Disabled while there are no matches.
+Replaces the current match. Disabled with no matches.
 
 <PropsTable rows={api.findReplaceProps} />
 
 #### ReplaceAll
 
-Replaces every match, as one undoable change. Disabled while there are no matches.
+Replaces every match as one undo step. Disabled with no matches.
 
 <PropsTable rows={api.findReplaceAllProps} />
 
 #### Close
 
-Closes find and gives the text its focus back, with the current match selected.
+Closes find and returns focus to the text, with the current match selected.
 
 <PropsTable rows={api.findCloseProps} />
 
 #### Toggle
 
-Turns an option on and off: Base UI's `Toggle`, with `aria-pressed`, `data-pressed` and `data-selected` while on.
+Turns an option on or off: Base UI's `Toggle`, with `aria-pressed`, `data-pressed` and `data-selected` while on.
 
 <PropsTable rows={api.findToggleProps} />
 

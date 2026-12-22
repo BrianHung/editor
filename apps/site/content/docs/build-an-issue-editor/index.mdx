@@ -6,7 +6,7 @@ description: "An issue description with a / menu, mentions of issues and people,
 import { IssueEditorDemo } from "@/pages/examples/guide-issue-editor/demo";
 import demo from "@/pages/examples/guide-issue-editor/demo.tsx?raw";
 
-An issue's description, written in Markdown with `/` and `@`, and a comment box under it where `⌘Enter` sends.
+An issue description written in Markdown, with `/` and `@` menus, and a comment box below where `⌘Enter` sends.
 
 <ComponentPreview code={demo}>
   <IssueEditorDemo />
@@ -32,11 +32,11 @@ Then copy the code above into `components/issue-editor.tsx`.
 
 </TabPanels>
 
-Or install the finished block, with its breadcrumb, properties and activity:
+Or install the finished issue page, with a breadcrumb, properties and activity:
 
 <PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). Linear's look is the `linear-issue` block's `linear.css`, scoped to `.style-linear`: it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The finished page's look is `linear.css`, scoped to `.style-linear`. Without it, the components use the neutral look in your shadcn/ui theme.
 
 ## What's in it
 
@@ -54,6 +54,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). Linear's
 
 ## Notes
 
-- **Options reach the features inside a bundle.** `pageSetup()` is an array of features, and `blockquote`, `codeBlock` and `blockKeys` are their options; `codeBlock.leaveOnTripleEnter()` is a member, one behaviour taken on its own. See [Extensions](/docs/extensions/).
-- **`Prec.high` on the keymap.** The page binds `⌘⇧9` to a quote; the higher precedence puts the numbered list first. See [Keymap](/docs/keymap/).
-- **Two editors, two extensions.** The comment box is a second `Editor.Root` with its own extension, each made once outside the component.
+- **Options reach the extensions inside a bundle.** `pageSetup()` is an array of extensions, and `blockquote`, `codeBlock` and `blockKeys` are their options. `codeBlock.leaveOnTripleEnter()` adds one behavior on its own. See [Extensions](/docs/extensions/).
+- **`Prec.high` on the keymap.** The page binds `⌘⇧9` to a quote. The higher precedence makes it a numbered list instead. See [Keymap](/docs/keymap/).
+- **Two editors.** The comment box is a second `Editor.Root` with its own extension. Create each extension once, outside the component.

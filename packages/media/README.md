@@ -1,6 +1,6 @@
 # @editor-components/media
 
-Images, videos and files for `@editor-components/core`, and the layer every media block shares, embeds included. A media block is selected whole and has an optional caption, a width and an alignment. It can have a picker for its source and take files that upload into it. Each block stores its shape, so it keeps its box before its file loads.
+Images, videos and files for `@editor-components/core`, and the layer all media blocks share, embeds included. A media block is selected as a whole, and has an optional caption, a width, an alignment, a source picker and uploads. It stores its shape, so it keeps its size before its file loads.
 
 ## Installation
 
@@ -18,7 +18,7 @@ import { file, image, video } from "@editor-components/media/react";
 
 const extension = union(
   basicSetup(),
-  // Each from `/react`: the root entry's feature, drawn with React.
+  // Each from `/react`: the root entry's extension, drawn with React.
   image(),
   video(),
   file(),
@@ -27,7 +27,7 @@ const extension = union(
 );
 ```
 
-Add only the kinds you need. A file goes to the first kind that takes it: an image file to `image`, a video file to `video`, and any other file to `file`, which takes what the others turn down.
+Add only the kinds you need. A file goes to the first kind that accepts it; `file` takes anything.
 
 | Input | Result |
 |---|---|
@@ -42,7 +42,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Prec.high`, so one above it rebinds them: `Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption }))`.
+The keys are a keymap at `Prec.high`. A keymap above it rebinds them: `Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption }))`.
 
 ## Nodes
 
@@ -53,7 +53,7 @@ The keys are a keymap at `Prec.high`, so one above it rebinds them: `Prec.highes
 | `video` | `src`, `poster`, `title`, and the shared ones below | `<figure data-node="video"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` reads in too |
 | `file` | `src`, `name`, `size` in bytes, `mimeType`, `upload` | `<div data-node="file" data-size data-mime-type><a href download>name</a></div>` |
 
-`image` and `video` have a caption, their inline content. `src` is empty while a block waits for its source. `alt` is `null` until someone writes it, and `""` for a decorative image. Only `http:`, `https:`, `blob:` and `data:` sources of the right kind are kept; an image may also have a relative address.
+`image` and `video` have a caption as their inline content. `src` is empty while a block waits for its source. `alt` is `null` until someone writes it, and `""` for a decorative image. Only `http:`, `https:`, `blob:` and `data:` sources of the right kind are kept. An image may also have a relative address.
 
 Every captioned media block has:
 
@@ -66,17 +66,17 @@ Every captioned media block has:
 | `upload` | An id, or `null` | The upload filling the block in, from when the block goes in until its source does; it stays after a failure, for the uploader's Retry. |
 | `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
 
-`aspectRatio` comes from the file as its upload starts, or from the source when a link goes in, measured off the page by the peer that put it in. A block with no width also takes the natural width then, as its `width`, unless its spec has `naturalWidth`, which leaves `width` `null`. HTML with `width` and `height` gives it too.
+`aspectRatio` is measured from the file or link when the block is added, or read from HTML `width` and `height`. A block with no width also stores its natural width, unless its spec has `naturalWidth`.
 
 ## Uploads
 
-`mediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
+`mediaUpload(upload)` sets where media files go, whether pasted, dropped or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it runs, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, takes precedence. Without either, files become `data:` URLs.
 
-A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. Nothing is written while it runs: progress stays on this peer, every upload's in one transaction a frame. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step. Those writes are the upload's, not the person's (`mode.bookkeeping`): every mode lets them through, and the suggest mode makes them rather than suggest them.
+A block is added when its upload starts. Its `upload` attributes hold the upload's id and file name until it finishes, so every peer sees "Uploading… photo.png". The uploading peer also shows the file and its progress, which is never written to the document. The finished address is written outside undo history, so one undo removes the block. These writes are bookkeeping (`mode.bookkeeping`): every mode allows them, and suggest mode doesn't turn them into suggestions.
 
 ### Presence: who is still uploading
 
-Whether an upload is still going isn't in the document. It is presence, like a cursor: it ends when its peer does. `uploadPresence.of({ publish, read, subscribe })` connects it to the binding's (a Yjs or Loro awareness, automerge-repo's `Presence`):
+Whether an upload is still running is presence, like a cursor, not part of the document. `uploadPresence.of({ publish, read, subscribe })` connects it to the binding's presence, such as a Yjs or Loro awareness or automerge-repo's `Presence`:
 
 | Member | Does |
 |---|---|
@@ -84,9 +84,9 @@ Whether an upload is still going isn't in the document. It is presence, like a c
 | `read()` | Every other peer's uploads, or `null` while this peer can't see the others (connecting or offline). |
 | `subscribe(changed)` | Calls `changed` whenever `read()` may give something else; returns what stops it. |
 
-A block another peer marks is `uploading` or `failed` as that peer's presence says, and `stale` ("Upload didn't finish", with Remove) once no peer's presence lists it: its uploader closed the page, or dropped off and its presence timed out. No clock decides it, so a peer that is offline itself (`read()` gives `null`) keeps what it last knew rather than take everyone as gone. An upload comes into its uploader's presence before the change that marks its block goes out, and leaves it five seconds after it is over, so a peer that hears presence before the document never sees it unfinished.
+Another peer's upload is `uploading` or `failed`, as its presence says. It becomes `stale` ("Upload didn't finish", with Remove) once no peer lists it. An offline peer (`read()` returns `null`) keeps what it last knew. An upload stays in presence until five seconds after it ends, so peers never see a finished upload as stale.
 
-With Yjs, the uploads go in a field of the awareness; y-protocols drops a client's state when it disconnects or goes 30 seconds without a heartbeat:
+With Yjs, the uploads go in a field of the awareness. y-protocols drops a client's state when it disconnects or misses heartbeats for 30 seconds:
 
 ```ts
 import { uploadPresence, type UploadPresenceEntry } from "@editor-components/media";
@@ -104,7 +104,7 @@ uploadPresence.of({
 });
 ```
 
-With automerge-repo, they go on a channel of the document's `Presence`, which forgets a peer on its goodbye or when its heartbeats stop:
+With automerge-repo, they go on a channel of the document's `Presence`, which forgets a peer when it says goodbye or its heartbeats stop:
 
 ```ts fragment
 const presence = new Presence<{ uploads?: UploadPresenceEntry[] }>({ handle });
@@ -121,7 +121,7 @@ uploadPresence.of({
 });
 ```
 
-Without an `uploadPresence`, the editor takes itself as the only one writing: a block marked as uploading that it isn't uploading itself, left by a page closed or reloaded mid-upload, shows "Upload didn't finish" with Remove. A collaborative editor wants presence, or each peer sees the others' uploads that way.
+Without `uploadPresence`, the editor assumes it is the only writer. Any upload it isn't running, such as one left by a reload, shows "Upload didn't finish" with Remove. A collaborative editor needs presence, or peers see each other's uploads this way.
 
 | Event | Result |
 |---|---|
@@ -134,9 +134,9 @@ Without an `uploadPresence`, the editor takes itself as the only one writing: a 
 | A file replaces a block's source (`mediaBlock.replace(view, file, pos?)`) | The new source and the file's attributes are one undo step |
 | The editor is in the comment or view mode | Nothing uploads |
 
-`useMediaBlock()` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
+`useMediaBlock()` returns a block's upload, or `null`: `status` (`uploading`, `failed` or `stale`), `local`, the file's `name`, and on the uploading peer `preview` and `progress`.
 
-Files pasted and dropped come in through `filePasteHandler` and `fileDropHandler` (`@editor-components/extensions/files`), at high precedence. A handler of your own above them sees the files first.
+Pasted and dropped files go through `filePasteHandler` and `fileDropHandler` (`@editor-components/extensions/files`), at high precedence. Your own handler above them sees the files first.
 
 ## A media block of your own
 
@@ -177,7 +177,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
 | `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
 
-`mediaBlock.attrs` adds `width`, `align` and `aspectRatio`, and `mediaBlock.uploadAttrs` adds `upload` and `uploadName`. `mediaBlock.parseFigure(element)` and `mediaBlock.figureAttrs(attrs)` read and write them on a `<figure>`, and `mediaBlock.parseWidth`, `mediaBlock.parseSize` and `mediaBlock.parseAlign` read one attribute's value, for a node of your own that stores them elsewhere (an embed's frame).
+`mediaBlock.attrs` adds `width`, `align` and `aspectRatio`; `mediaBlock.uploadAttrs` adds `upload` and `uploadName`. `mediaBlock.parseFigure(element)` and `mediaBlock.figureAttrs(attrs)` read and write them on a `<figure>`. `mediaBlock.parseWidth`, `parseSize` and `parseAlign` read single values stored elsewhere, such as on an embed's frame.
 
 ### Pasted links
 
@@ -187,11 +187,11 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`mediaBlock.pasteURL(view, url)` runs these steps, and `mediaBlock.isSafeSrc(src, kind?)` says whether a block may load an address.
+`mediaBlock.pasteURL(view, url)` runs these steps. `mediaBlock.isSafeSrc(src, kind?)` says whether a block may load an address.
 
 ## Commands
 
-Every command that takes `pos` works on the selected block when `pos` is left out. One that takes nothing else is the command for the selected block, with an `…At(pos)` creator for another.
+A command that takes `pos` acts on the selected block when `pos` is omitted. A command with no other arguments acts on the selected block, and has an `…At(pos)` form for another block.
 
 | Command | Does |
 |---|---|
@@ -204,13 +204,13 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `mediaBlock.upload(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `mediaBlock.insert`) |
 | `image.insertInline(attrs)` | An image in the line, in place of the selection |
 
-`mediaBlock.attrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
+`mediaBlock.attrsOf(node)` reads a block's `width`, `align` and `aspectRatio`. `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 
 ## React
 
-`@editor-components/media/react` has `image()`, `video()` and `file()` drawn with React: the root entry's features with their views (`image.views()`, `video.views()`, `file.views()` alone). Each takes `{ component }` for a view of your own.
+`@editor-components/media/react` has `image()`, `video()` and `file()` drawn with React: the root entry's extensions with their views. The views alone are `image.views()`, `video.views()` and `file.views()`. Each takes `{ component }` for your own view.
 
-The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`, over `useMediaBlock()`, which reads the block the part is in. They have no style of their own. The root has these attributes:
+The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`. They use `useMediaBlock()`, which reads the block the part is in, and have no styles. The root has these attributes:
 
 - `data-slot="media-block"`, and the kind's attribute (`data-node="image"`).
 - `data-align`, and `data-layout` past the text column.
@@ -219,15 +219,15 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`, its children after the link), and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part in shadcn's variables (`--border`, `--muted`, `--muted-foreground`, `--radius`). Its words are phrases, translated with core's `phrases` facet.
+`Status` shows progress and the file name, or Retry and Remove after a failure. For your own status, `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove`. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`). `useFileBlock()` returns its state and actions: `download`, `rename`, `replace`, `retry`, `remove`. `@editor-components/media/styles.css` styles every part with shadcn's variables. The text is phrases, translated with core's `phrases` facet.
 
-Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centered block grows on both sides.
+Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 
-`useMediaToolbar({ types? })` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text. `useVideoToolbar`, `useVideoPicker` and `useFilePicker` are the same for their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` build toolbars, pickers and a file menu from them, on Base UI.
+`useMediaToolbar({ types? })` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text; `useVideoToolbar`, `useVideoPicker` and `useFilePicker` cover their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), `image()`, `video()` and `file()` bring their Markdown rules (`image.markdown` and the others): an image is `![alt](src "title")`, in a `:::figure{width align}` container with its caption when it has one; videos and files are containers, `:::video{src}` and `:::file{src name}`. Aspect ratios and uploads in progress are left out.
+With [`@editor-components/markdown`](../markdown/README.md), `image()`, `video()` and `file()` bring their Markdown rules (`image.markdown` and the others). An image is `![alt](src "title")`, inside a `:::figure{width align}` container when it has a caption. Videos and files are containers: `:::video{src}` and `:::file{src name}`. Aspect ratios and uploads in progress are left out.
 
 ## License
 

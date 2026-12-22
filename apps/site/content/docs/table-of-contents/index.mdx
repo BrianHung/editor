@@ -1,6 +1,6 @@
 ---
 title: Table of Contents
-description: A block that lists the page's headings and an outline at its right edge, both drawn from the headings as they are.
+description: A block that lists the page's headings, and an outline at the page's edge.
 ---
 
 import * as api from "@/docs/api";
@@ -21,7 +21,7 @@ import outline from "@/registry/page-outline.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/table-of-contents @editor/page-outline" />
 
-Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`, and installs the packages they use.
+Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`, and installs their packages.
 
 </TabPanel>
 
@@ -52,11 +52,11 @@ Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`,
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/toc" />
 
-The package alone is the block, the headings and the commands, with no React. `@editor-components/toc/react` adds a view of the block, `TableOfContentsView`, and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/toc/styles.css` draws the view, so it needs no CSS of yours (see [The package's own block](#the-packages-own-block)).
+The package has the block, the headings and the commands, without React. `@editor-components/toc/react` adds the `TableOfContentsView` block view and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/toc/styles.css` styles the view ([The package's own block](#the-packages-own-block)).
 
 </TabPanel>
 
@@ -92,17 +92,17 @@ export function Page() {
 }
 ```
 
-`blockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `tableOfContents.insert`.
+`blockIds()` gives each heading a stable id. The block, `table_of_contents`, has no content of its own. It is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `tableOfContents.insert`.
 
-Clicking a heading in the block or the outline puts the cursor at its start and scrolls it into view, 4rem below the top of the box it scrolls in. Until the next edit or selection, the heading has `data-toc-target`.
+Clicking a heading in the block or the outline moves the cursor to it and scrolls it to 4rem below the top. Until the next edit or selection, the heading has `data-toc-target`.
 
-`PageOutline` shows a short line for each heading, longer for larger ones, with the heading being read lit: the last one above a line a third of the way down. Pointing at the lines opens the list of headings. The list is a `<nav>` of links in the tab order, so tabbing to it opens it too.
+`PageOutline` shows a line per heading, longer for higher levels, and highlights the one being read. Hovering or focusing it opens the list, a `<nav>` of links.
 
-A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that holds blocks is listed by the words of its first block.
+A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that contains blocks is listed by its first block's text.
 
 ## Composition
 
-The block is a node view, `TableOfContents`, drawn from `useTableOfContents()`; `PageOutline` is a separate part, beside the text, drawn from `useHeadings()` and `useActiveHeading()`:
+The block is a node view, `TableOfContents`, built on `useTableOfContents()`. `PageOutline` is a separate part beside the text, built on `useHeadings()` and `useActiveHeading()`:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -114,13 +114,13 @@ import { PageOutline } from "@/components/ui/page-outline";
 </Editor.Root>;
 ```
 
-[Your own block](#your-own-block) shows the block's parts: a `nav`, and a link per heading from `getLinkProps(heading)`.
+[Your own block](#your-own-block) shows the block's parts: a `nav` with a link per heading from `getLinkProps(heading)`.
 
 ## Examples
 
 ### The package's own block
 
-Without the registry's component, `tableOfContents()` from `@editor-components/toc/react` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
+Without the registry's component, `tableOfContents()` from `@editor-components/toc/react` draws the block with `TableOfContentsView`. `@editor-components/toc/styles.css` (or `content.css`) styles it like the registry's: one link per line, truncated, shaded on hover, underlined and indented by depth. Set the tokens instead of copying CSS.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -137,11 +137,11 @@ const extension = union(basicSetup(), blockIds(), tableOfContents());
 @import "@editor-components/toc/styles.css";
 ```
 
-The links are in `--muted-foreground` unless the block has a color (`setTableOfContentsColor`), underlined in `--border`, and filled `--accent` under the pointer. The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[data-slot=toc-link]` with `data-level` and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`. Every rule is in the `editor-components.toc` layer, so CSS of your own wins.
+Links use `--muted-foreground` unless the block has a color (`setTableOfContentsColor`), `--border` for the underline and `--accent` on hover. The view is `[data-node=table_of_contents]` with `data-empty`, holding `[data-slot=toc-link]` (with `data-level` and `--editor-toc-depth`), `[data-slot=toc-link-text]` and `[data-slot=toc-empty]`. The rules are in the `editor-components.toc` layer, so your CSS wins.
 
 ### Your own block
 
-`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `tableOfContents({ filter })` from `/react` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `tableOfContents.headingPosOf(state, heading)` is where it is now.
+`useTableOfContents()` gives the headings, the block's color and `getLinkProps(heading)`: a link's `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `filter` on `useTableOfContents` or `tableOfContents` keeps some headings; `(heading) => heading.level > 1` leaves out a page's title. The list changes only when a heading does. `tableOfContents.headingPosOf(state, heading)` returns a heading's current position.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -168,7 +168,7 @@ const extension = union(basicSetup(), tableOfContents({ component: TableOfConten
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### Functions
 
@@ -188,6 +188,6 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="table-of-contents" />

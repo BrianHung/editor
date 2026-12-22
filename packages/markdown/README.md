@@ -1,6 +1,6 @@
 # @editor-components/markdown
 
-Markdown in and out for `@editor-components/core`: a `Markdown` that serializes and parses documents, built from each package's rules, pasting Markdown, and copying as Markdown. It is built on [prosemirror-markdown](https://github.com/ProseMirror/prosemirror-markdown) and [markdown-it](https://github.com/markdown-it/markdown-it). Each package adds the rules for its own nodes through a facet, and a node of your own adds its rule the same way.
+Reads and writes Markdown for `@editor-components/core` documents, and pastes and copies it. It is built on [prosemirror-markdown](https://github.com/ProseMirror/prosemirror-markdown) and [markdown-it](https://github.com/markdown-it/markdown-it). Each package adds rules for its own nodes through a facet, and a node of your own adds its rule the same way.
 
 ## Installation
 
@@ -10,7 +10,7 @@ npm install @editor-components/markdown prosemirror-markdown
 
 ## Usage
 
-Each feature brings its own Markdown rules, so there is nothing to add for them:
+Each extension brings its own Markdown rules:
 
 ```ts
 import { createState, union } from "@editor-components/core";
@@ -26,9 +26,9 @@ const text = markdown.serialize(state.doc);
 const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 ```
 
-`markdownOf(state)` is the editor's `Markdown`, built once for its configuration from the rules its extension added (the `markdownRules` facet). It is prosemirror-markdown's own pieces, made the way prosemirror-markdown makes its default ones: `markdown.serializer` is a `MarkdownSerializer` of the rules' node and mark writers, and `markdown.parser` a `MarkdownParser` of their token specs. `new Markdown(schema, rules)` builds one from rules you hold, with no editor. A rule for a node the schema doesn't have is skipped.
+`markdownOf(state)` returns the editor's `Markdown`, built once from the rules in its `markdownRules` facet. `markdown.serializer` is a prosemirror-markdown `MarkdownSerializer`, and `markdown.parser` a `MarkdownParser`. `new Markdown(schema, rules)` builds one without an editor. A rule for a node the schema lacks is skipped.
 
-A feature's rules are a member of it, for a schema of your own that wants them without the feature: a value where they take no options (`heading.markdown`, `table.markdown`, `image.markdown`), and a function of the feature's options where they read some (`codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`). They and the `markdownRules` facet load no markdown-it: the facet and the syntax helpers are in `@editor-components/markdown/rules`, and only `markdownOf` (this package's root entry) loads markdown-it.
+Each extension exposes its rules as a member, for a schema that wants them without the extension. Rules without options are a value (`heading.markdown`, `table.markdown`, `image.markdown`). Rules with options are a function (`codeBlock.markdown({ captions })`, `color.markdown({ highlight })`, `mentions.markdown({ kinds })`). The rules, the facet and the syntax helpers live in `@editor-components/markdown/rules`, which doesn't load markdown-it. Only the root entry, with `markdownOf`, loads it.
 
 | Feature | Its Markdown |
 |---|---|
@@ -45,12 +45,19 @@ A feature's rules are a member of it, for a schema of your own that wants them w
 
 ## Reading and writing
 
-`markdown.serialize(doc)` writes GitHub's Markdown where it has the syntax. Where it has none, there are two fallbacks:
+`markdown.serialize(doc)` writes GitHub's Markdown where it has the syntax. Otherwise it falls back in two ways:
 
-- A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
-- Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
+- A block becomes a container, the directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. An outer container has a longer fence, so containers nest.
+- Inline content becomes the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
-`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter is found as YAML front matter is: `---` on the first line, to the next line of `---` or `...`, its first line a key or a `#` comment, at least one line a key, and every other unindented line a key, a comment or a key's `- ` item, as in a YAML mapping. It goes to the rules that read it (its top-level `key: value` lines, each value JSON or text; nested lists and mappings aren't read) and is dropped otherwise. A `---` anywhere else, or one followed by a blank line, a list, prose or only headings (`---`, `# Title`, `---`), is a rule, and a rule that opens a document is written `***`.
+`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. Text no rule reads is kept, not rejected:
+
+- A block of HTML becomes an `html` code block, or a paragraph if the schema has no code blocks.
+- Unknown inline HTML, such as `<kbd>`, stays as its text.
+- Inline syntax for a node the schema lacks stays as source, delimiters included (`$x^2$` with block equations only).
+- HTML comments are dropped.
+
+Front matter is YAML between a first-line `---` and the next `---` or `...`, with at least one key. Its top-level `key: value` lines go to the rules that read them, each value JSON or text. Nested lists and mappings aren't read, and unread front matter is dropped. Any other `---` is a horizontal rule, as is one followed by a blank line, a list, prose or only headings (`---`, `# Title`, `---`). A rule at the start of a document is written `***`.
 
 ### Per node
 
@@ -82,7 +89,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | suggestions (`insertion`, `deletion`, `modification`) | Not written: their text is written as it is, inserted and deleted alike | The suggestions |
 | Any block's id, alignment, color and layout (`wide`, `full`) | Not written | All of them |
 
-Block ids are left out: a document read from Markdown is new content, and `blockIds` gives its blocks ids.
+Block ids are left out. A document read from Markdown is new content, and `blockIds` gives its blocks ids.
 
 ## Streaming
 
@@ -94,7 +101,7 @@ for await (const chunk of reply) render(stream.push(chunk));
 render(stream.done());
 ```
 
-`streamMarkdown(markdown)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` ``, link or `$$` equation is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
+`streamMarkdown(markdown)` parses Markdown as it arrives, such as a model's reply. `push(chunk)` adds text and returns the document so far. Only blocks still being written are parsed again, so earlier blocks stay the same nodes. The block being written parses as it will when finished: an open `**`, `` ` ``, link or `$$` equation is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` returns the document exactly as `markdown.parse` parses the whole text, keeping nodes that parse the same. `@editor-components/message` displays it.
 
 ## The clipboard
 
@@ -105,12 +112,12 @@ import { markdownCopy, markdownPaste } from "@editor-components/markdown";
 union(extension, markdownPaste(), markdownCopy());
 ```
 
-- `markdownPaste({ test? })`: pasted plain text that reads as Markdown (`looksLikeMarkdown`) becomes blocks, read by the same rules. HTML on the clipboard is pasted as it is, and so is text pasted as plain text (⌘⇧V) or into code.
-- `markdownCopy()`: the clipboard's plain text is what was copied, as Markdown; part of one block is its words, with their marks, without the block's syntax (`## `, a fence). The HTML on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
+- `markdownPaste({ test? })` turns pasted plain text that looks like Markdown (`looksLikeMarkdown`) into blocks. HTML pastes as it is, as does text pasted as plain text (⌘⇧V) or into code.
+- `markdownCopy()` puts the copy on the clipboard as Markdown plain text. Part of one block copies its words and marks, without the block's syntax (`## `, a fence). The clipboard's HTML is unchanged. Without it, the plain text has no Markdown.
 
 ## A rule of your own
 
-A rule maps node and mark names to prosemirror-markdown's serializers, and markdown-it's token names to its parse specs. `markdownRules.of(rule)` adds one, and the first rule for a name wins, so a higher-precedence rule (`Prec.high(markdownRules.of(rule))`) replaces a package's.
+A rule maps node and mark names to prosemirror-markdown's writers, and markdown-it's token names to parse specs. `markdownRules.of(rule)` adds one. The first rule for a name wins, so `Prec.high(markdownRules.of(rule))` replaces a package's.
 
 ```ts
 import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
@@ -137,21 +144,17 @@ markdownRules.of({
 | `escapeAfter` | A first character of text written as a reference right after a node, by node name: `{ math_inline: /\d/ }`, as an equation's closing `$` doesn't close before a digit |
 | `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them, `data` being its top-level `key: value` lines |
 
-The syntax helpers the packages use are exported from `@editor-components/markdown/rules`:
+`@editor-components/markdown/rules` exports the syntax helpers the packages use:
 
-- `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close`; rules asking for one name share it, by markdown-it's rule names.
+- `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close` tokens. Rules that ask for the same name share one.
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
-- `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
-- `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, written by a `MarkdownSerializerState` of its own with `state`'s writers and options, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out.
-- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
-- `delimiterFlanks(state, mark, parent, index)` is what the opening and closing delimiters of a mark's run will stand between, as written (`"space"`, `"punctuation"`, `"word"`, or `"other"` beside an inline node): a mark writer uses a delimiter only where CommonMark reads it one way, and the element otherwise. Before writing, whitespace is moved out of exactly the marks whose delimiters would stand against it, so what is written reads back to the same document.
-- `closedBefore(state)` is the mark delimiters closed right before what is written next (`**`), for a mark writer whose delimiter would join them into one run (emphasis opens with `_` there).
-- `skipBlankLine(state)` puts the next block on the next line, with no blank line between, for a tight list's item whose blocks markdown-it reads as two without one (a fence beside a paragraph).
-
-## Why prosemirror-markdown
-
-It writes and reads ProseMirror documents directly, with our node names, and markdown-it has maintained plugins for what GitHub adds: task lists, alerts, containers, and math through `@mdit/plugin-tex`. `@handlewithcare/remark-prosemirror` (0.1) takes the mdast route instead. It needs unified, remark-parse, remark-stringify, remark-gfm and remark-directive on top, and `hast-util-from-html`, which brings parse5, for the same documents.
+- `writeContainer(state, node, name, attrs, body?)` writes a container with a fence longer than any inside it.
+- `inlineMarkdown(state, node, escaping)` returns a node's inline content as Markdown, with `escaping` escaped throughout. A table cell uses it to escape every `|`.
+- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` cover the rest. `closingToken` finds the token that closes an open one, for a core rule.
+- `delimiterFlanks(state, mark, parent, index)` returns what a mark's opening and closing delimiters will stand between: `"space"`, `"punctuation"`, `"word"`, or `"other"` beside an inline node. A mark writer uses a delimiter only where CommonMark reads it one way, and the HTML element otherwise. Whitespace at a mark's edge is moved outside it first, so the output reads back as the same document.
+- `closedBefore(state)` returns the mark delimiters closed right before the next output (`**`). A mark writer uses it to avoid joining delimiters into one run; emphasis opens with `_` there.
+- `skipBlankLine(state)` puts the next block on the next line, with no blank line. A tight list item needs it where markdown-it would otherwise read two blocks as one (a fence beside a paragraph).
 
 ## License
 

@@ -1,6 +1,6 @@
 ---
 title: Toggle Heading
-description: A heading whose blocks fold away under it.
+description: A heading that folds away the blocks under it.
 ---
 
 import * as api from "@/docs/api";
@@ -15,9 +15,9 @@ import demo from "@/pages/examples/toggle-heading/demo.tsx?raw";
 
 <PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
 
-`basicSetup()` includes toggle headings. To add them to an editor of your own, give it `collapsibleHeading()` with `heading()`.
+`basicSetup()` includes toggle headings. To add them to another editor, add `collapsibleHeading()` with `heading()`.
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). The arrow and the line in an empty toggle are in `@editor-components/extensions/styles.css`.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The styles for the arrow and an empty toggle's line are in `@editor-components/extensions/styles.css`.
 
 ## Usage
 
@@ -27,17 +27,17 @@ import { collapsibleHeading } from "@editor-components/extensions/toggle-heading
 collapsibleHeading.set({ level: 2 })(view.state, view.dispatch);
 ```
 
-The slash menu's basic blocks offer Toggle heading 1, 2 and 3, and the block handle and the formatting toolbar offer them under Turn into.
+The slash menu offers Toggle heading 1, 2 and 3, and Turn into offers them too.
 
 <AttrTable head={["Keys", "Action"]} rows={api.toggleHeadingKeys} />
 
-A toggle heading is a `toggle_heading` node: a `heading`, then the blocks inside. Its heading is an ordinary `heading`, so an outline of the page still finds it.
+A `toggle_heading` node holds a `heading`, then the blocks it folds. The heading is ordinary, so a page outline includes it.
 
-Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the page. Copying a folded toggle copies what is inside, and selecting text inside one unfolds it.
+Folding is kept in the editor's state, not the document. Copying a folded toggle copies its contents, and selecting text inside unfolds it.
 
 ## Composition
 
-A toggle heading needs only the extension; the arrow is drawn beside its heading. In the document it is a `toggle_heading` node, a `heading` and then the blocks it folds:
+A toggle heading needs only the extension, which draws the arrow beside the heading:
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -54,7 +54,7 @@ const basic = basicSetup();
 
 ### Styling
 
-The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`, for toggle lists too. Its hover fill is shadcn's `--accent`; restyle it with a rule on those attributes, in a layer after `editor-components`:
+The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`. The hover fill is `--accent`. Restyle with a rule in a layer after `editor-components`:
 
 ```css
 [data-slot="toggle-button"] {

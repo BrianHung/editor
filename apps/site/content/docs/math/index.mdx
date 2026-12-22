@@ -1,6 +1,6 @@
 ---
 title: Math
-description: Inline and block equations in TeX, rendered with KaTeX and edited in a popover or in place.
+description: Adds inline and block equations in TeX, rendered with KaTeX and edited in a popover or in place.
 ---
 
 import * as api from "@/docs/api";
@@ -52,17 +52,17 @@ Adds `components/ui/math-editor.tsx`, with your shadcn `button`, `popover` and `
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/math" />
 
-The package alone is the nodes, input rules and commands, with no React. `@editor-components/math/react` adds the KaTeX views and the unstyled `MathEditor` parts.
+The package has the nodes, input rules and commands. `/react` adds the KaTeX views and the `MathEditor` parts.
 
 </TabPanel>
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`, and loads with the first equation drawn, in a chunk of its own; until then an equation shows its TeX.
+Set up the stylesheets as [Installation](/docs/installation/) describes, plus `@import "@editor-components/math/katex.css";`. KaTeX loads in its own chunk with the first equation, which shows its TeX until then.
 
 ## Usage
 
@@ -85,17 +85,17 @@ const extension = union(basicSetup(), math());
 
 <AttrTable head={["Input", "Result"]} rows={api.math} />
 
-A dollar sign is a delimiter only where Markdown math reads one, so prose with prices stays prose: the opening `$` has no backslash, letter or digit before it and no space after it, the closing one no space or backslash before it, and neither is in code. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.
+A `$` starts math only as Markdown math reads it, so prices stay text. The opening `$` has no backslash, letter or digit before it and no space after. The closing `$` has no space or backslash before it. Neither is in code. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.
 
-While an equation is open, each change to its TeX is an edit of the document: the equation previews it, and ⌘Z undoes it in the editor's history. TeX that doesn't parse marks the equation invalid, with KaTeX's message.
+Each change to an open equation's TeX edits the document, previews, and undoes with ⌘Z. TeX that doesn't parse marks it invalid, with KaTeX's message.
 
 <AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
 
-The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
+The nodes are `math_inline` and `math_block`. Their text is the TeX, so concurrent edits merge by character. In HTML they're `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Copied plain text wraps equations in dollar signs. KaTeX's MathML names each equation for screen readers.
 
 ## Composition
 
-`MathEditor` is the headless `MathEditor` parts from `@editor-components/math/react`, rendered as your `Textarea` and `Button`, in a popover anchored to the open equation:
+`MathEditor` renders the `MathEditor` parts from `@editor-components/math/react` as your `Textarea` and `Button`, in a popover anchored to the open equation:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -123,7 +123,7 @@ export function MyMathEditor() {
 
 ### Edited in place
 
-`math({ edit: "in-place" })` edits an equation's TeX in the line: its source stands where it was while the cursor is in it, and a block equation previews under its source. No popover is needed.
+`math({ edit: "in-place" })` shows an equation's TeX in place while the cursor is in it, with a block equation's preview below. No popover is needed.
 
 <ComponentPreview code={demo}>
   <MathInPlaceDemo />
@@ -135,7 +135,7 @@ const extension = union(basicSetup(), math({ edit: "in-place" }));
 
 ### Block equations only
 
-`math({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no Inline equation in the `/` menu. It is for documents that can't hold an inline node with text of its own, such as a CRDT that stores a line as text with marks. Dollars in a line stay text, pasted inline math comes in as its TeX, and Markdown's `$x^2$` reads back as that text, dollars and all.
+`math({ inline: false })` drops `math_inline`, the `$x^2$` rules, ⌘⌥E and the `/` menu's Inline equation. Use it when a line can't hold an inline node with its own text, as in a CRDT that stores lines as marked text. Pasted inline math and Markdown's `$x^2$` arrive as plain text.
 
 <ComponentPreview code={demo}>
   <MathBlockDemo />
@@ -145,11 +145,11 @@ const extension = union(basicSetup(), math({ edit: "in-place" }));
 const extension = union(basicSetup(), math({ inline: false }));
 ```
 
-The two kinds of equation are one feature, opened, edited and closed by one plugin and its keys, so leaving one out is an option of `math` rather than a second extension to combine. `math()` from `/react` draws whichever nodes the schema has.
+One plugin handles both kinds, so leaving one out is an option, not a separate extension. `math()` from `/react` draws whichever nodes the schema has.
 
 ### Your own popover
 
-`useMathEditor()` gives `open` and an `anchor` for a popover of your own; put the parts inside it.
+`useMathEditor()` returns `open` and an `anchor` for your own popover:
 
 ```tsx
 import { MathEditor, useMathEditor } from "@editor-components/math/react";
@@ -167,11 +167,11 @@ function EquationPopover() {
 }
 ```
 
-The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
+The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-invalid` and `data-editing` (`"popover"` or `"in-place"`). Inside are `[data-slot=math-render]` and `[data-slot=math-source]`, the TeX shown while editing in place.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### MathEditor [#math-editor]
 
@@ -183,31 +183,31 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useMathEditor`](/docs/math/#built-on-usematheditor), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useMathEditor`](/docs/math/#built-on-usematheditor) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mathEditor" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="math" />
 
 ### Built on `useMathEditor`
 
-The parts of the editor an equation opens: its TeX field, the parse error, and Done. They render no styles and position nothing. Math puts them in a Base UI popover at the equation.
+The parts of an equation's editor: the TeX field, the parse error and Done. They render no styles and position nothing.
 
 <ComponentPreview code={partsDemo}>
   <MathEditorPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+Install the parts alone:
 
 <PackageManagers install="@editor-components/math @editor-components/react @editor-components/core" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Arrange the parts:
 
 ```tsx
 import { MathEditor, useMathEditor } from "@editor-components/math/react";
@@ -225,7 +225,7 @@ function MyMathEditor() {
 }
 ```
 
-Anchor it at the hook's `anchor`. The editor needs `math()`; with `math({ edit: "in-place" })` equations are edited where they are, and this never opens.
+Anchor it at `anchor`. The editor needs `math()`. With `edit: "in-place"`, this never opens.
 
 #### Hook
 
@@ -241,7 +241,7 @@ const { open, anchor, close } = useMathEditor();
 
 #### Input
 
-The open equation's TeX source, for a popover of your own: each change is an edit of the document, and Enter, Escape or an arrow past either end closes it.
+The open equation's TeX. Each change edits the document. Enter, Escape, or an arrow key past either end closes it.
 
 <PropsTable rows={api.mathEditorInputProps} />
 
@@ -255,7 +255,7 @@ Closes the equation, as Enter does.
 
 #### ErrorMessage
 
-KaTeX's message when the source doesn't parse; renders nothing when it does.
+KaTeX's message when the TeX doesn't parse, or nothing.
 
 <PropsTable rows={api.mathEditorErrorMessageProps} />
 

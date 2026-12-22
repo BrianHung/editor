@@ -9,7 +9,7 @@ import * as api from "@/docs/api";
 
 ## Introduction
 
-Editor Components is a rich-text editor for React made of small parts: extensions that add nodes, marks and keys, headless React parts that render no styles, and styled components you copy into your project with the shadcn/ui CLI. The editor is ProseMirror's own state and view, so any ProseMirror command or plugin works with it.
+Editor Components is a rich-text editor for React, built on ProseMirror. It comes in three layers: [extensions](/docs/concepts/#extensions) that add content and keys, unstyled React [parts](/docs/concepts/#parts-and-styles), and styled components you copy into your project with the shadcn/ui CLI. Any ProseMirror command or plugin works with it.
 
 </Section>
 
@@ -17,9 +17,9 @@ Editor Components is a rich-text editor for React made of small parts: extension
 
 ## Get started
 
-Add the page editor with the shadcn/ui CLI. In a project without shadcn/ui, set it up first with `npx shadcn@latest init`; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for Next.js, Vite and the rest.
+Add the page editor with the shadcn/ui CLI. In a project without shadcn/ui, run `npx shadcn@latest init` first. It needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up.
 
-Name the registry in `components.json` once, as the namespace `@editor`:
+Add the registry to `components.json` once, as the namespace `@editor`:
 
 ```json title="components.json"
 {
@@ -33,7 +33,7 @@ Then add the page editor:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-The CLI also adds `@editor/init`, which imports the editor's stylesheets into your CSS. Its first line puts the editor's layers between Tailwind's base and its utilities ([Installation](/docs/installation/#components)):
+The CLI also adds `@editor/init`, which imports the editor's stylesheets into your CSS. The first line places the editor's styles between Tailwind's base and its utilities ([Installation](/docs/installation/#components)):
 
 ```css title="app/globals.css"
 @layer theme, base, components, editor-components, utilities;
@@ -53,7 +53,7 @@ export default function Page() {
 }
 ```
 
-[Installation](/docs/installation/) covers manual setup and the headless parts. [Styling](/docs/styling/) covers plain CSS, Tailwind CSS and StyleX.
+[Installation](/docs/installation/) covers manual setup and the unstyled parts. [Styling](/docs/styling/) covers plain CSS, Tailwind CSS and StyleX.
 
 </Section>
 
@@ -69,7 +69,7 @@ export default function Page() {
 
 ## Packages
 
-Each feature is its own package; install only the ones you use.
+Install only the packages you use.
 
 <AttrTable head={["Package", "Contents"]} rows={api.packages} />
 

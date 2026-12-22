@@ -1,6 +1,6 @@
 ---
 title: AI Edit
-description: Ask AI on a selection. Pick or type an edit, watch the reply stream in under the selection, then replace the selection with it, insert it below, try again or discard it.
+description: Ask AI to edit a selection. Pick or type an edit, watch the reply stream in, then replace the selection, insert below, try again or discard.
 ---
 
 import * as api from "@/docs/api";
@@ -68,17 +68,17 @@ const transport = new DefaultChatTransport({ api: "/api/edit" });
 </PageEditor.Root>;
 ```
 
-`AiEdit.Trigger` is Ask AI in the formatting toolbar, enabled while there is a selection the page can edit. It opens an [editor menu](/docs/editor-menu/) under the selection: a field, then the edits. Typing filters the edits and adds Ask AI with what you typed; the arrows move between them and Enter picks one. The editor's extension needs Markdown rules; `pageSetup()` has them.
+`AiEdit.Trigger` is the Ask AI button in the formatting toolbar, enabled when there is an editable selection. It opens an [editor menu](/docs/editor-menu/) with a field and a list of edits. Typing filters the list and adds an Ask AI item for the typed text. The editor needs Markdown rules, which `pageSetup()` includes.
 
 ## Examples
 
 ### How it works
 
-- **Asking.** The selection is written as Markdown by the editor's own rules (`selectionMarkdown(state)`). The message is the instruction, a blank line, then that Markdown (`aiEditPrompt`), sent with `useChat`.
-- **The reply** streams in under the selection as a [Message](/docs/message/), so lists, code and marks read as they will once in the page. Stop ends it.
-- **Replace selection** and **Insert below** read the reply with the editor's Markdown rules (`insertMarkdown`, over `markdownSlice`), as a paste of it is, so it lands as nodes. Replace keeps the paragraph around the selection, on a page with a title too; Insert below puts the reply's blocks after the selection's block. Both are offered only once a reply is in and has text.
+- **Asking.** `useChat` sends the instruction, a blank line, then the selection as Markdown (`aiEditPrompt`, `selectionMarkdown`).
+- **The reply** streams in below the selection as a [Message](/docs/message/). Stop ends it.
+- **Replace selection** and **Insert below** parse the reply as nodes (`insertMarkdown`). Replace keeps the paragraph around the selection. Insert below adds the reply's blocks after the selection's block. Both appear once a complete reply has text.
 - **A failed request** shows its error, with Try again and Discard.
-- **Try again** calls `regenerate()`; the field asks a follow-up on the same selection. **Discard** and Escape close it and give the page focus back.
+- **Try again** calls `regenerate()`, and the field asks a follow-up. **Discard** and Escape close the menu and return focus.
 
 The route reads the instruction and the selection from the last message:
 
@@ -96,11 +96,11 @@ export async function POST(request: Request) {
 }
 ```
 
-A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model instead: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
+A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
 
 ### Edits
 
-`edits` sets the list shown before anything is typed. `aiEdits` is the default:
+`edits` sets the list shown before typing. The default is `aiEdits`:
 
 ```tsx
 import { DefaultChatTransport } from "ai";
@@ -115,7 +115,7 @@ const transport = new DefaultChatTransport({ api: "/api/edit" });
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### AiEdit
 

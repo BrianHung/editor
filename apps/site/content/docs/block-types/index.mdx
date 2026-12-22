@@ -12,7 +12,7 @@ import demo from "@/pages/examples/block-types/demo.tsx?raw";
   <BlockTypesDemo />
 </ComponentPreview>
 
-Each extension adds its block types to `blockType` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
+The icons, labels and order of the editor's block types, read by the [Slash Menu](/docs/slash-menu/), [Block Menu](/docs/block-menu/) and [Formatting Toolbar](/docs/formatting-toolbar/). Each extension adds its block types, with their names, Markdown, keys and commands, to the `blockType` facet from `@editor-components/extensions/block-types`.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Each extension adds its block types to `blockType` (from `@editor-components/ext
 
 <PackageManagers dlx="shadcn@latest add @editor/block-types" />
 
-Adds `components/ui/block-types.tsx` and installs the packages and items it uses.
+Adds `components/ui/block-types.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -74,7 +74,7 @@ export function TurnIntoList() {
 }
 ```
 
-`useBlockTypes()` is the block types the editor offers; `useBlockChoices()` is the same as rows, in Turn into's order (`turnIntoOrder`), each with a label and an icon. `currentChoice(state, choices)` is the row the selection is in. All three come from the file this page adds, not the package:
+From the file this page adds: `useBlockTypes()` returns the editor's block types, and `useBlockChoices()` returns them as rows with labels and icons, in Turn into's order (`turnIntoOrder`). `currentChoice(state, choices)` returns the row holding the selection.
 
 ```tsx
 import { currentChoice, useBlockChoices, useBlockTypes } from "@/components/ui/block-types";
@@ -82,7 +82,7 @@ import { currentChoice, useBlockChoices, useBlockTypes } from "@/components/ui/b
 
 ## Composition
 
-A block type's title and description are [phrases](/docs/translating/): a translation of "Heading 1" in the editor's `phrases` names it in every menu that lists it, and the English title still finds it.
+A block type's title and description are [phrases](/docs/translating/). Translating "Heading 1" renames it in every menu; searching in English still finds it.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -91,13 +91,13 @@ import { phrases, union } from "@editor-components/core";
 const extension = union(basicSetup(), phrases.of({ "Heading 1": "Titre 1" }));
 ```
 
-A style that names some types its own way passes `looks`, keyed by id, to `useBlockChoices({ looks })`: a label, a shortcut or an icon in place of the default.
+`useBlockChoices({ looks })`, keyed by id, replaces a type's label, keys or icon.
 
 ## Examples
 
 ### Block type ids
 
-A type's `id` names the kind of block, whichever extension makes it: a nested list's bulleted list and a flat list's are both `bulleted-list`. `useBlockChoices({ ids })`, `looks` and the Formatting Toolbar's `BlockTypeButton` take these:
+A type's `id` names the kind of block, whichever extension makes it: nested and flat bulleted lists are both `bulleted-list`. `useBlockChoices({ ids })`, `looks` and `BlockTypeButton` take these ids:
 
 | Id | Block | From |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ A type's `id` names the kind of block, whichever extension makes it: a nested li
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### useBlockChoices
 

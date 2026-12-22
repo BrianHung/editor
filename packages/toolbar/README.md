@@ -1,6 +1,6 @@
 # @editor-components/toolbar
 
-Toolbars for an `@editor-components/react` editor: headless parts whose buttons run commands and show what's on, and a toolbar over the selected text.
+Toolbars for an `@editor-components/react` editor. The parts' buttons run commands and show what is active. A second toolbar appears over selected text.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Toolbars for an `@editor-components/react` editor: headless parts whose buttons 
 npm install @editor-components/toolbar @editor-components/react @editor-components/core @base-ui/react
 ```
 
-`@base-ui/react` is a peer, so an app that already uses Base UI keeps one copy.
+`@base-ui/react` is a peer dependency.
 
 ## Usage
 
@@ -34,11 +34,11 @@ export function App() {
 }
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are Base UI's `Toolbar` parts: the arrow keys move between buttons, and Tab leaves; keys typed in a field inside it stay with the field. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button is checked by asking its command without `dispatch`, as prosemirror-menu's `enable` does. One whose command doesn't apply, or any in a mode that can't edit (`"comment"`, `"view"`) unless it is `keepsDocument` (its command leaves the document alone: a Comment button), is `aria-disabled` and stays reachable. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are Base UI `Toolbar` parts. Arrow keys move between buttons and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. An active button has `aria-pressed` and `data-active`. A button whose command doesn't apply is `aria-disabled` but reachable. In `"comment"` and `"view"` modes every button is, unless it is `keepsDocument`, like Comment. The parts render no styles.
 
 ## Over the selection
 
-Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether a toolbar over the selected text should show, and gives its `anchor`, or `endAnchor` for where the selection ends, for a popover of your own.
+Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether to show a toolbar over the selected text. It returns an `anchor` for your popover, and `endAnchor` for the selection's end.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -62,9 +62,11 @@ function Bubble() {
 }
 ```
 
-The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (the named command `bubbleMenu.focus`), and Escape returns it. Move it with `bubbleMenu.focus.keys(["Mod-Shift-y"])` in the extension, or take it off with `bubbleMenu.focus.keys([])`. The command asks with an event, `bubbleMenu.focusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While something is selected the editable's `aria-keyshortcuts` names the keys it is bound to (core's `Command.keysOf(state, bubbleMenu.focus)`), so a screen reader can tell of them.
+The toolbar shows when text outside code is selected, the editor or toolbar has focus, and the pointer is up; `shouldShow(state)` overrides this. It shows in `"comment"` mode but never in `"view"`. Spread `popupProps` on the popover. Spread `partProps` on any popup the toolbar opens in its own portal, so moving focus there doesn't close the toolbar.
 
-`useBubblePlacement(menu, { placement, offset, dock })` says where it goes, as a positioner's props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`): `"after"` the selection (the default), `"above"` it, or `"beside"` the text column, level with the selection, while what the text scrolls in has room for the popup's width (measured again as it changes), and after the selection where it hasn't. Where `dock` matches (a phone, `"(max-width: 639px)"`, by default) it docks at the foot of the visual viewport, above the keyboard. `hidesWithAnchor` says whether to hide it once the selection scrolls away; spread `ref` on the popup.
+Alt+F10 in the text moves focus into the toolbar, and Escape returns it. It is the named command `bubbleMenu.focus`. Rebind it with `bubbleMenu.focus.keys(["Mod-Shift-y"])`, or remove it with `bubbleMenu.focus.keys([])`. The command sends the event `bubbleMenu.focusRequested`, which `useBubbleMenu` handles. Your own toolbar listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While text is selected, the editable's `aria-keyshortcuts` names the bound keys (`Command.keysOf(state, bubbleMenu.focus)`) for screen readers.
+
+`useBubblePlacement(menu, { placement, offset, dock })` returns positioner props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`). `placement` is `"after"` the selection (the default), `"above"` it, or `"beside"` the text column. `"beside"` falls back to `"after"` when the scroll container is too narrow for the popup. Where the `dock` media query matches, `"(max-width: 639px)"` by default, the toolbar docks at the bottom of the visual viewport, above the keyboard. `hidesWithAnchor` says whether to hide it once the selection scrolls away. Spread `ref` on the popup.
 
 ```tsx fragment
 const menu = useBubbleMenu();

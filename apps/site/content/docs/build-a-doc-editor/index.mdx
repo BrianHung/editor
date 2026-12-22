@@ -6,7 +6,7 @@ description: "A page for writing docs: blocks, a / menu, a toolbar, mentions and
 import { DocEditorDemo } from "@/pages/examples/guide-doc-editor/demo";
 import demo from "@/pages/examples/guide-doc-editor/demo.tsx?raw";
 
-A page you write docs in: type Markdown or press `/` for blocks, drag them by the handle, select text to format or comment on it.
+A page for writing docs. Type Markdown or `/` to add blocks, drag a block by its handle, and select text to format or comment on it.
 
 <ComponentPreview code={demo}>
   <DocEditorDemo />
@@ -32,11 +32,11 @@ Then copy the code above into `components/doc-editor.tsx`.
 
 </TabPanels>
 
-Or install the finished block, with its sidebar, top bar and outline:
+Or install the finished page, with a sidebar, top bar and outline:
 
 <PackageManagers dlx="shadcn@latest add @editor/notion-page" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). Notion's look is the `notion-page` block's `notion.css`, scoped to `.style-notion`: it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The finished page's look is `notion.css`, scoped to `.style-notion`. Without it, the components use the neutral look in your shadcn/ui theme.
 
 ## What's in it
 
@@ -55,6 +55,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). Notion's
 
 ## Notes
 
-- **`Prec.high` on the keymap.** The page already binds `⌘⌥4` to Heading 4; where two extensions want the same key, the higher precedence runs first. See [Keymap](/docs/keymap/).
-- **The threads are yours.** `comments()` only marks the commented text, and the mark follows it through edits; `post` keeps the threads by comment id in your app's state. See [Comments](/docs/comments/).
-- **In another language.** `phrases.of` maps the English words to yours, and a phrase you leave out stays English; [Translating the editor](/docs/translating/) has an example in German.
+- **`Prec.high` on the keymap.** The page binds `⌘⌥4` to Heading 4. When two extensions bind the same key, the higher precedence runs first. See [Keymap](/docs/keymap/).
+- **Your app keeps the threads.** `comments()` anchors the commented text through edits, and `post` stores each thread by comment id. See [Comments](/docs/comments/).
+- **Other languages.** `phrases.of` maps the English text to yours. See [Translating the editor](/docs/translating/).

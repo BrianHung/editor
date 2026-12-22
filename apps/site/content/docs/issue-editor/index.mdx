@@ -1,6 +1,6 @@
 ---
 title: Issue Editor
-description: A worked composition of an issue view, with a title, a description, a column of properties and a comment thread.
+description: An example issue view with a title, a description, a column of properties and a comment thread.
 ---
 
 import { IssueEditorDemo } from "@/pages/examples/issue-editor/demo";
@@ -12,19 +12,19 @@ import comments from "@/pages/examples/issue-editor/parts/comments.tsx?raw";
   <IssueEditorDemo />
 </ComponentPreview>
 
-An issue view built from the registry's parts, with nothing new. The title and description are one [Page Editor](/docs/page-editor/), with the [Slash Menu](/docs/slash-menu/), `@` [mentions](/docs/mention-menu/) of people and other issues, and the [Formatting Toolbar](/docs/formatting-toolbar/). Beside it is a column of properties made from [Editor Menu](/docs/editor-menu/) and [Editor Calendar](/docs/editor-calendar/). Under it is a thread of [Messages](/docs/message/) with a [Comment Composer](/docs/comment-composer/) for the next one.
+An issue view composed only from registry components. The title and description are one [Page Editor](/docs/page-editor/), with the [Slash Menu](/docs/slash-menu/), `@` [mentions](/docs/mention-menu/) of people and other issues, and the [Formatting Toolbar](/docs/formatting-toolbar/). Beside it, [Editor Menu](/docs/editor-menu/) and [Editor Calendar](/docs/editor-calendar/) make a column of properties. Below it, [Messages](/docs/message/) form a thread, with a [Comment Composer](/docs/comment-composer/) for the next one.
 
 ## Installation
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/comment-composer @editor/message" />
 
-Adds the items it composes; the page editor brings the editor menu, the calendar and the mention menu with it. To add them by hand, install their packages and copy each item from its page:
+Adds the components it uses; the page editor brings the editor menu, calendar and mention menu. By hand, install their packages and copy each from its page:
 
 <RegistryInstall items="page-editor,comment-composer,message" />
 
 <RegistryNeeds items="page-editor,comment-composer,message" />
 
-Then copy the three files below into your app and change them as you like. They are an example, not a registry item.
+Then copy the three files below into your app and change them as needed. They're an example, not a registry item.
 
 <CodeTabs collapse={12}>
   <Code title="issue-editor.tsx" label="issue-editor.tsx" code={demo} />
@@ -67,6 +67,6 @@ const comment = commentComposer();
 
 ## How it fits together
 
-- **The app owns the state.** The title and description are the page's document: the title is its first node (`pageSetup({ title })`), so it undoes and syncs with the rest. Read the document with `onDocChange`. The properties are the app's own state, never in the document. Each control is a menu that calls back with the new value.
-- **An issue mention is a node.** `@` lists people and issues from the `mentions` sections the app passes. Picking an issue stores its `id`, `kind: "issue"` and `identifier` (such as `ENG-41`) in a mention node. The app resolves the id to the issue's current title and status when it shows or links it. See [Mentions](/docs/mention-menu/).
-- **Comments are separate documents.** The composer's `onSend` gives each comment as its own document. The app stores it, and draws it with `Message`. Comments are outside the description, so editing the issue never touches them. To anchor a comment to text in the description, see [Comment Composer](/docs/comment-composer/).
+- **The app owns the state.** The title and description are the page's document. The title is its first node (`pageSetup({ title })`), so it undoes and syncs with the rest. Read the document with `onDocChange`. The properties are app state, outside the document. Each control is a menu that calls back with the new value.
+- **An issue mention is a node.** `@` lists people and issues from the `mentions` sections the app passes. Picking an issue stores its `id`, `kind: "issue"` and `identifier`, such as `ENG-41`, in a mention node. The app looks up the issue's current title and status when it shows or links it. See [Mentions](/docs/mention-menu/).
+- **Comments are separate documents.** The composer's `onSend` returns each comment as its own document. The app stores it and draws it with `Message`. Editing the issue never touches comments. To anchor a comment to text in the description, see [Comment Composer](/docs/comment-composer/).

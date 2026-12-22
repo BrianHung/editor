@@ -1,13 +1,13 @@
 ---
 title: Comments
-description: Comment anchors, ranges of text that follow every edit, and a hook to show each comment's thread beside its text.
+description: Anchors comments to ranges of text that follow every edit, with a hook to show each thread beside its text.
 ---
 
 ## Installation
 
 <PackageManagers install="@editor-components/comments" />
 
-`content.css` already highlights commented text. With the packages' styles imported one by one, add this one:
+`content.css` highlights commented text. If you import each package's styles separately, add this one:
 
 ```css title="app/globals.css"
 @import "@editor-components/comments/styles.css";
@@ -15,7 +15,7 @@ description: Comment anchors, ranges of text that follow every edit, and a hook 
 
 ## Usage
 
-`comments` keeps the anchors, `comments.add(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
+`comments.add(id)` anchors a comment to the selection. `useComments()` reads the anchors, each with an `anchor` element for positioning its thread. Your app stores the threads:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -57,7 +57,7 @@ export function Page() {
 }
 ```
 
-Load the anchors your app has with `comments.set(anchors)`. `useCommandEffect` inside `Editor.Root` runs it once the editor is ready, and again when the anchors change in storage:
+Load saved anchors with `comments.set(anchors)`, run by `useCommandEffect` when the editor is ready and when the anchors change:
 
 ```tsx
 import { type CommentAnchor, comments } from "@editor-components/comments";
@@ -69,33 +69,33 @@ function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
 }
 ```
 
-With the [Page Editor](/docs/page-editor/#comments), pass the extension and anchor the comment in `onCommentSend`.
+With the [Page Editor](/docs/page-editor/#comments), pass the extension and add the anchor in `onCommentSend`.
 
 ## Examples
 
 ### Anchors
 
-An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, another peer's included, so adding one never changes the document. Text typed at either edge stays outside it.
+An anchor is `{ id, from, to }`. It lives in plugin state, not the document, and follows every edit. Text typed at either edge stays outside it.
 
-When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text. Adding, moving and removing anchors isn't part of the undo history.
+When its text is deleted, the anchor collapses and is reported with `orphaned: true`, so your app decides what happens to the thread. Undo restores it. Anchor changes aren't in the undo history.
 
 ### Storing comments
 
-`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `comments.add` and `comments.remove`. Another peer's edit moves the anchors here too but isn't reported, so with several peers each change is written once, by the peer that made it.
+`onChange(comments)` reports only this peer's changes: `comments.add`, `comments.remove`, and its edits that move or orphan an anchor. Each change is saved once, by the peer that made it.
 
-- **A document you save whole**, such as JSON on a server: store what `onChange` reports, and load it with `comments.set`.
-- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, which follow concurrent edits by themselves. When the document or the threads change, resolve the cursors to positions and call `comments.set`. Leave `onChange` out.
+- **A document saved whole**, such as JSON on a server: store what `onChange` reports, and load it with `comments.set`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as CRDT cursors, which follow concurrent edits. When the document or threads change, resolve the cursors to positions and call `comments.set`. Leave out `onChange`.
 
 ### Styling
 
-Commented text has `data-comment`, and the ids of every comment on it in `data-comment-ids`. The active comment's text has `data-active`. Clicking commented text makes its comment active, and clicking other text clears it.
+Commented text has `data-comment` and `data-comment-ids`; the active comment's text also has `data-active`. Clicking commented text makes its comment active; clicking elsewhere clears it.
 
-The styles tint both yellow, the active one more. Restyle them with a rule of your own on those attributes:
+The default styles tint both yellow. Restyle them with a rule on those attributes:
 
 ```css
 [data-slot="editor-content"] [data-comment] {
   background: color-mix(in oklab, #f5c400 25%, transparent);
-  /* A line under it, as Notion draws one. */
+  /* An underline. */
   border-bottom: 2px solid rgb(255 212 0 / 0.56);
 }
 [data-slot="editor-content"] [data-comment][data-active] {
@@ -117,6 +117,6 @@ The styles tint both yellow, the active one more. Restyle them with a rule of yo
 | `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
 | `comments.at(state, pos)` | The comments whose text covers `pos`. |
 
-`useComments()` returns `comments`, each with an `anchor` for a popover or a margin (`anchor?.getBoundingClientRect().top`), `active`, `setActive(id | null)` and `remove(id)`. It re-renders only when an anchor moves or the active comment changes.
+`useComments()` returns `comments`, `active`, `setActive(id | null)` and `remove(id)`. Each comment has an `anchor` for positioning a popover or margin note (`anchor?.getBoundingClientRect().top`). It re-renders only when an anchor moves or the active comment changes.
 
-The registry's `CommentThreads` (`@editor/comment-threads`) is built on it: a count beside each commented block in the page's right margin, and the thread of the comment clicked under its text. Its `container` is the page's scroller, which needs `@container`: the counts show once it is at least 640px wide, as Notion's do, and on a narrower page a click on the commented text still opens its thread. The width is a container query's breakpoint (`@min-[640px]` on `[data-slot=comment-threads-margin]`), which can't read a CSS variable, so it is a class to change in your copy rather than a token.
+The registry's `CommentThreads` (`@editor/comment-threads`) builds on it. It shows a count beside each commented block in the right margin, and a thread below its text on click. Its `container` is the page's scroll container, which needs `@container`. The counts show at 640px and wider; on a narrower page, clicking commented text still opens the thread. The breakpoint is a class (`@min-[640px]` on `[data-slot=comment-threads-margin]`), since container queries can't read CSS variables.

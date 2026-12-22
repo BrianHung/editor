@@ -1,6 +1,6 @@
 ---
 title: Emoji
-description: Emoji by shortcode, from a menu or from a picker, stored as plain Unicode text.
+description: Inserts emoji by shortcode, from a menu or a picker, and stores them as plain Unicode text.
 ---
 
 import * as api from "@/docs/api";
@@ -52,17 +52,17 @@ Add `emoji-picker` (the picker) the same way.
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
 
-`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `emoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds the `:` completions to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `emojiCompletions()` in its state and call the hook all the same. A `:shortcode:` typed counts as a use of its emoji, as one picked from the list does. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
+`useEmojiCompletions(options?)` from `/react` gives your own menu the `:` completions from the first `:xx`. It loads the emoji data on mount, even with `emoji({ lazy: true })`, and sets how many emoji show and how they match. Under `Editor.Root`, it adds the completions to `@editor-components/autocomplete`. For your own view under `Editor.Provider`, add `emojiCompletions()` to its state and call the hook. Typing a `:shortcode:` counts as a use, as a pick does. The package also has the `EmojiPicker` parts from [emoji-components](https://emoji.brianhung.me).
 
 </TabPanel>
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/).
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ## Usage
 
@@ -90,11 +90,11 @@ const extension = union(basicSetup(), emoji());
 
 <AttrTable head={["Input", "Result"]} rows={api.emojiInput} />
 
-Shortcodes convert at the start of a block or after a space or an opening bracket, so times such as `10:30:` stay as text. Emoji are stored as text, so the document reads the same in HTML, Markdown and plain text. The emoji data loads from jsDelivr the first time it is needed.
+A shortcode converts at a block's start or after a space or opening bracket, so `10:30:` stays text. Emoji are stored as text, the same in HTML, Markdown and plain text. The data loads from jsDelivr when first needed.
 
 ## Composition
 
-`EmojiMenu` is the [`AutocompleteMenu`](/docs/autocomplete-menu/) parts, opened by `:`, with the completions `useEmojiCompletions()` adds. `EmojiPickerButton` is your shadcn `Popover` holding `EmojiPicker`:
+`EmojiMenu` arranges the [`AutocompleteMenu`](/docs/autocomplete-menu/) parts, opens on `:`, and lists the completions from `useEmojiCompletions()`. `EmojiPickerButton` is your shadcn `Popover` with `EmojiPicker` inside:
 
 ```tsx
 import { useEmojiCompletions } from "@editor-components/emoji/react";
@@ -119,7 +119,7 @@ export function MyEmojiMenu() {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### EmojiMenu [#emoji-menu]
 
@@ -127,7 +127,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### EmojiPickerButton [#emoji-picker]
 
-From `@editor/emoji-picker`: a button that opens the picker (`EmojiPickerPanel`) in your shadcn `Popover`, for a toolbar or a message box; a pick goes in at the selection.
+A button from `@editor/emoji-picker` that opens `EmojiPickerPanel` in your shadcn `Popover`, for a toolbar or a message box. A pick goes in at the selection.
 
 <PropsTable rows={api.emojiPickerButtonProps} />
 
@@ -145,12 +145,12 @@ From `@editor/emoji-picker`: a button that opens the picker (`EmojiPickerPanel`)
 
 ### Data attributes
 
-Built on [`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="autocomplete" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="emoji" />

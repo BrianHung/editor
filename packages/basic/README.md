@@ -1,6 +1,6 @@
 # @editor-components/basic
 
-A ready editor for `@editor-components/core`: the blocks, marks, keys and clipboard of `@editor-components/extensions`, with code blocks from `@editor-components/code-block`, in one extension.
+A complete editor setup in one extension: the blocks, marks, keys and clipboard of `@editor-components/extensions`, plus code blocks.
 
 ## Installation
 
@@ -17,13 +17,13 @@ import { createState } from "@editor-components/core";
 const state = createState(basicSetup());
 ```
 
-`basicSetup()` has every block and mark in `@editor-components/extensions` but callouts, and code blocks, the keys that move and duplicate blocks, the gap cursor, where a drag will drop, a click below the last block to keep writing, and copy and paste with Word, Google Docs and Notion. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. For a smaller editor, pick extensions from `@editor-components/extensions` instead.
+`basicSetup()` has every block and mark in `@editor-components/extensions` except callouts. It adds code blocks, keys to move and duplicate blocks, the gap cursor, a drop indicator, click-below-to-write, and copy and paste with Word, Google Docs and Notion. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. For a smaller editor, pick extensions from `@editor-components/extensions` instead.
 
-`" ` makes a quote and `> ` a toggle list. Lists are nested: ProseMirror's list schema, with to-dos and toggle lists of their own.
+`" ` makes a quote and `> ` a toggle list. Lists use ProseMirror's nested list schema, with separate nodes for to-dos and toggle lists.
 
 ## Customizing basicSetup: copy it
 
-`basicSetup()` takes no options, as CodeMirror's `basicSetup` doesn't. To change a feature's options, use flat lists or leave a feature out, copy its list of features ([`src/index.ts`](./src/index.ts)) into your own code and edit it there:
+`basicSetup()` takes no options. To change an extension's options, use flat lists or leave an extension out, copy its list ([`src/index.ts`](./src/index.ts)) into your code and edit it:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -43,6 +43,6 @@ export const mySetup = () =>
   );
 ```
 
-Each feature is its own function with its own options, so an editor's setup is a list you own, not a second set of options for every feature in it.
+Each extension has its own options, so a setup is a list you own rather than one more layer of options.
 
-This package sits above the others: it depends on `extensions` and `code-block`, so neither depends on it.
+This package depends on `extensions` and `code-block`; neither depends on it.

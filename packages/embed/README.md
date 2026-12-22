@@ -1,6 +1,6 @@
 # @editor-components/embed
 
-Embedded pages and link cards for `@editor-components/core`: an `embed` node that frames a page from a provider you pass in a sandboxed iframe, and a `bookmark` node that shows a link as a card. The package names no site: which links embed is yours to say.
+Embedded pages and link cards for `@editor-components/core`. An `embed` node shows a page in a sandboxed iframe, from a provider you pass in. A `bookmark` node shows a link as a card. The package names no sites; you choose which links embed.
 
 ## Installation
 
@@ -29,7 +29,7 @@ export function Page() {
 }
 ```
 
-The registry's `embed-controls` adds the link field and the toolbar on a selected embed, built on `useEmbedPicker` and `useEmbedToolbar`, and its `paste-menu` the menu under a pasted link. Its `slash-menu` has an "Embed" item.
+The registry's `embed-controls` adds the link field and the toolbar on a selected embed, built on `useEmbedPicker` and `useEmbedToolbar`. Its `paste-menu` adds the menu under a pasted link, and its `slash-menu` has an "Embed" item.
 
 | Input | Result |
 |---|---|
@@ -38,19 +38,21 @@ The registry's `embed-controls` adds the link field and the toolbar on a selecte
 
 Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.
 
-The paste menu is `link.pasteChoice` from `@editor-components/extensions/link`: `embed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `link.pasteAs("embed")` makes one. `embed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
+The paste menu is `link.pasteChoice` from `@editor-components/extensions/link`. `embed()` adds Bookmark and Embed choices for a link alone on its line. `embed({ paste: "embed" })` embeds a supported link at once instead, and `paste: "link"` offers neither. Without `providers`, nothing embeds, and a pasted link is offered as a bookmark or a link.
 
-Commands: `embed.insert(url)`, `embed.insertBookmark(url)`, `embed.setAttrs(attrs, pos?)` and `embed.convert(to, pos?)`; the paste menu's choices are `link.pasteAs("bookmark")` and `link.pasteAs("embed")`. To set a link, open the picker or remove a block, use the media commands (`mediaBlock.setLink`, `mediaBlock.openPicker`, `mediaBlock.remove`), which work on any media block.
+Commands: `embed.insert(url)`, `embed.insertBookmark(url)`, `embed.setAttrs(attrs, pos?)`, `embed.convert(to, pos?)`, and the paste choices `link.pasteAs("bookmark")` and `link.pasteAs("embed")`. The media commands (`mediaBlock.setLink`, `mediaBlock.openPicker`, `mediaBlock.remove`) set a link, open the picker or remove a block.
 
 ## Nodes
 
-`embed` stores only its link and its box: `url` (the link as given), `width` (CSS pixels, a percentage of the column, or `null` for the column's width), `aspectRatio` (its provider's shape when it goes in, for a frame that keeps one), `height` (for a frame with a fixed height), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`); see `@editor-components/media`. What the frame loads, its provider and its sandbox are worked out from the link each time it is drawn. `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed of its address.
+`embed` stores only its link and box: `url`, `width` (pixels, a percentage, or `null` for the column's width), `aspectRatio`, `height`, `align` (`start`, `center`, `end`) and `layout` (`null`, `wide` or `full`). The frame's address, provider and sandbox come from the link each time it is drawn. `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both keep their caption as inline content, and both read and write `<figure>` HTML. A pasted `<iframe>` with an `https:` source becomes an embed of its address.
 
-`embed()` from `@editor-components/embed/react` is the root `embed()` with React views; from the root entry, the nodes render as their HTML. `embed({ component, bookmark })` there (or `embed.views({ component, bookmark })` beside the root one) takes views of your own. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/embed/styles.css` styles them, with `@editor-components/media/styles.css`, in shadcn's variables (`--border`, `--muted`, `--radius`). A bookmark is `data-loading` only while your `fetchBookmark` looks it up; with no title it shows its host. Its words are phrases, translated with core's `phrases` facet.
+`embed()` from `@editor-components/embed/react` adds React views: the frame, resize handles, card and caption placeholder. From the root entry, the nodes render as HTML. `embed({ component, bookmark })`, or `embed.views({ component, bookmark })`, takes your own views.
+
+The views are unstyled. `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`. It also has `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/embed/styles.css`, with `@editor-components/media/styles.css`, styles them with shadcn/ui's variables. A bookmark is `data-loading` while `fetchBookmark` runs, and shows its host until it has a title. The text is phrases, translated with core's `phrases` facet.
 
 ## Providers
 
-A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `embed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProvider.of(provider)`.
+A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }`, or `null`. Pass providers to `embed({ providers })` in the order to try them; the first match wins. Or add one with `embedProvider.of(provider)`.
 
 ```ts
 import { embed, type EmbedProvider } from "@editor-components/embed";
@@ -70,27 +72,27 @@ const loom: EmbedProvider = {
 embed({ providers: [loom] });
 ```
 
-The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out. Each is plain TypeScript whose only import is `EmbedProvider`'s type, and `embed-providers` imports the eight from beside it, so they work copied into any folder of any app, with shadcn or without. The package ships no providers, on any entry: which sites your pages frame, and with what permissions, is your app's policy, and a site that changes its links is a change to your copy, not a release to wait for.
+The registry has a provider for each common site, each explaining the permissions it asks for: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`. `embed-providers` lists all eight. Once copied, a provider is your code to edit. Each is plain TypeScript that imports only the `EmbedProvider` type, so it works in any app. The package ships no providers: which sites your pages frame is your app's policy.
 
 ```bash
 npx shadcn@latest add @editor/embed-provider-youtube
 ```
 
-`embed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
+`embed({ generic: true })` also embeds any `https:` page no provider takes. It is off by default: most sites refuse to be framed, and an arbitrary page is the least trusted content.
 
 ## Security
 
-Every frame is built from the link by a provider you chose, each time it is drawn; a document holds no frame address to trust. An embed whose link no provider takes shows its link instead of a frame. These hold for any provider, whoever wrote it:
+A provider you chose builds each frame from the link when it is drawn, so a document holds no frame address to trust. An embed no provider takes shows its link. These rules hold for every provider:
 
 - Only `https:` links reach a provider. `javascript:`, `data:`, `http:`, links with credentials or control characters, and hosts without a dot are rejected.
 - A `src` a provider returns that isn't such an `https:` address is refused: the link doesn't embed.
-- Every frame has the provider's `sandbox`, and never `allow-top-navigation` (in any form), `allow-modals` or `allow-downloads`, whatever it asks for: an embed can't navigate your page, block it with a dialog or start a download.
-- `allow-same-origin` is removed when a frame would be on your page's own origin, so it can't reach into the page.
-- `allow` names features only (`fullscreen`), so each is granted to the frame's own origin, never to a list of origins or `*`.
-- `referrerpolicy="strict-origin-when-cross-origin"` sends a provider only your origin, never the page's path.
-- `loading="lazy"` loads a frame only when it comes near the screen.
+- Every frame has the provider's `sandbox`, but never `allow-top-navigation` (in any form), `allow-modals` or `allow-downloads`. An embed can't navigate your page, show a dialog or start a download.
+- `allow-same-origin` is removed when a frame would share your page's origin.
+- `allow` names features only (`fullscreen`), granted to the frame's own origin, never to other origins or `*`.
+- `referrerpolicy="strict-origin-when-cross-origin"` sends a provider your origin, never the page's path.
+- `loading="lazy"` loads a frame only when it nears the screen.
 
-The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
+The schema's `toDOM` writes an embed's link and box without a frame, since a node alone doesn't know the editor's providers. For saved HTML with frames, use `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Its frames drop `allow-same-origin` and keep the same `referrerpolicy` and `loading`. A link no provider takes is saved as a link. Parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it.
 
 ## Bookmarks
 
@@ -105,11 +107,11 @@ embed({
 });
 ```
 
-The embed package makes no network requests of its own. `fetchBookmark` is asked about a link when a bookmark of it without a title is put in, once at a time, and what it returns is written outside the undo history. A link it returns `null` for gets an empty title, so the card shows its host and isn't asked about again; a lookup that rejects (offline) leaves the title out, so the next bookmark of the link put in asks again. An image or icon given as a path (`/og.png`) is resolved against the bookmark's link, and only `https:` addresses are kept, as the Markdown reader resolves them too. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
+The package makes no network requests itself. `fetchBookmark` runs, one at a time, when a bookmark without a title is inserted, and its result skips the undo history. `null` sets an empty title, so the card shows its host and isn't looked up again. A rejection leaves the title unset, so the next insert tries again. Paths such as `/og.png` resolve against the link; only `https:` addresses are kept. Look pages up on your server, since browsers can't read most sites' metadata.
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), `embed()` brings its Markdown rules (`embed.markdown`): embeds and bookmarks are containers with their link and caption: `:::embed{url width height}`, `:::bookmark{url title}`. An embed's aspect ratio is left out.
+With [`@editor-components/markdown`](../markdown/README.md), `embed()` brings its Markdown rules (`embed.markdown`). Embeds and bookmarks are containers with their link and caption: `:::embed{url width height}`, `:::bookmark{url title}`. The aspect ratio is left out.
 
 ## License
 

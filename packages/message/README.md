@@ -1,6 +1,6 @@
 # @editor-components/message
 
-A message shown, not edited: a finished message, or an AI reply still streaming in as Markdown, drawn with the same schema and node views as the box that wrote it. Mentions, emoji, links, lists, code blocks with Copy and math look as they did in the composer, because they are the same nodes drawn by the same components and styles.
+Displays a message that people read but don't edit: a sent message, or a model's reply streaming in as Markdown. It uses the same schema and node views as the box that wrote it, so mentions, emoji, links, lists, code blocks and math look the same in both.
 
 ## Installation
 
@@ -8,11 +8,11 @@ A message shown, not edited: a finished message, or an AI reply still streaming 
 npm install @editor-components/message @editor-components/core @editor-components/markdown @editor-components/react
 ```
 
-`@editor-components/react` and `@handlewithcare/react-prosemirror` are for `/react`. Without React, the package gives `copyOf` alone.
+`/react` needs `@editor-components/react` and `@handlewithcare/react-prosemirror`. Without React, the package provides only `copyOf`.
 
 ## Usage
 
-Make the message's extension once, outside the component: the composer's nodes and marks, and the node views you want drawn (`codeBlock.views()` for a header with Copy). Each feature brings its own Markdown rules. Every message drawn with the same extension value shares one schema and one Markdown parser.
+Create the message's extension once, outside the component. It holds the composer's nodes and marks, and the node views to draw (`codeBlock.views()` for a header with Copy). Each extension brings its own Markdown rules. Messages that share an extension value share one schema and one Markdown parser.
 
 ```tsx
 import { codeBlock } from "@editor-components/code-block/react";
@@ -46,39 +46,39 @@ function Conversation({ turns }: { turns: Turn[] }) {
 }
 ```
 
-- `content` is a ProseMirror document (a composer's `onSend` gives one) or its JSON. A document from another schema with the same nodes, such as the box's, is read into the message's.
-- `markdown` is Markdown, read by the extension's rules.
-- `streaming` says more of `markdown` is coming. Give the whole text so far each time, with more on the end.
-  - Only the block being written is read again. The blocks before it are the same nodes, so React keeps their elements: nothing finished flashes or mounts again.
-  - The block being written reads as it will once finished. An open `**`, `*`, `_`, `~~` or `` ` `` is closed, and a link's text shows before its URL arrives. A line that is only a marker so far (`-`, `1.`, `#`, `>`, a fence's first backticks) waits for its text. An open code fence shows its code as it comes.
+- `content` is a ProseMirror document, such as the one a composer's `onSend` passes, or its JSON. A document from another schema with the same nodes is converted to the message's schema.
+- `markdown` is Markdown, parsed by the extension's rules.
+- `streaming` means more of `markdown` is coming. Pass the whole text so far each time.
+  - Only the block being written is parsed again. React keeps the earlier blocks' elements, so finished text never flashes or remounts.
+  - The block being written displays as it will when finished. An open `**`, `*`, `_`, `~~` or `` ` `` is closed, and a link's text shows before its URL arrives. A line that is only a marker so far (`-`, `1.`, `#`, `>`, a fence's first backticks) waits for its text. An open code fence shows its code as it arrives.
   - The root has `data-streaming`, and a caret, `[data-slot=message-caret]`, follows the last character.
-  - When `streaming` turns false, the message is read exactly as `Markdown.parse` reads it, and the blocks that read the same keep their elements.
+  - When `streaming` becomes false, the message is parsed exactly as `Markdown.parse` parses it. Blocks that parse the same keep their elements.
 
-`Message.Root` is `[data-slot=message]`. Put `Message.Content` inside for the text, and anything of yours around it: a name, a time, actions. `useMessage()` gives any part inside the message's `doc` and `streaming`.
+`Message.Root` is `[data-slot=message]`. Put `Message.Content` inside for the text, and your own name, time or actions around it. `useMessage()` returns the message's `doc` and `streaming` to any part inside it.
 
 ## No editor view
 
-A message is drawn with `Editor.Static` from `@editor-components/react`: react-prosemirror's static mode, with the extension's node views as React components and no `EditorView`. A list of hundreds of messages costs a React tree each, not a view, a DOM observer and a selection each. It renders on a server too: `renderToString` gives the message's HTML.
+A message renders with `Editor.Static` from `@editor-components/react`. This is react-prosemirror's static mode: node views render as React components, with no `EditorView`. Each message costs a React tree, not a view, DOM observer and selection. It also renders on a server: `renderToString` returns the message's HTML.
 
-Node views run as they do in an editor. Their editing parts aren't there:
+Node views run as in an editor, without their editing parts:
 
 - `useEditable()` is false and `useMode()` is `"view"`.
 - `useEditorView()` is null.
 - `Editor.Content` has `contenteditable="false"` and no textbox role.
 
-A code block's Copy works, and its language menu and Wrap don't show.
+A code block shows Copy, but not its language menu or Wrap.
 
 ## Selection and copy
 
-The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with each mention as its text. Either way the HTML goes beside it, for an editor to paste with its marks and mentions.
+Text selects as on any page. Copying inside one block copies that block's text, such as a code block's exact code without its header. Copying across blocks copies Markdown, with each mention as its text. HTML is copied too, so an editor pastes the marks and mentions.
 
-`copyOf(range, { root, schema, markdown? })` is the same without React: it returns `{ text, html }` for a DOM range inside a message's content, or null when the range leaves it.
+`copyOf(range, { root, schema, markdown? })` does the same without React. It returns `{ text, html }` for a DOM range inside a message's content, or null when the range extends outside it.
 
 ## Styling
 
-`Message.Content` is `[data-slot=editor-content]`, so `base.css`, each package's `styles.css` and a style (`.style-<name>`) draw it as they draw the composer's text. This package's `styles.css`, in the `editor-components.message` layer, adds a dot after the text while more is coming, which pulses, still under reduced motion. The text takes the editor's own type (`--editor-font`, `--editor-font-size`, `--editor-block-gap`); a look sets a message's on `[data-slot=message]`.
+`Message.Content` is `[data-slot=editor-content]`, so `base.css`, each package's `styles.css` and a look (`.style-<name>`) style it like the composer's text. This package's `styles.css`, in the `editor-components.message` layer, adds a pulsing dot after the text while more is coming. The dot stays under reduced motion. The text uses the editor's tokens (`--editor-font`, `--editor-font-size`, `--editor-block-gap`); a look sets them on `[data-slot=message]`.
 
-The registry's `message` item is a styled `Message`, plain or in a bubble, and `messageView(options)`: `message-composer`'s `message(options)` with its Markdown rules and code blocks drawn with Copy.
+The registry's `message` component is a styled `Message`, plain or in a bubble. It also provides `messageView(options)`: `message-composer`'s `message(options)` with Markdown rules and code blocks with Copy.
 
 ## Entry points
 

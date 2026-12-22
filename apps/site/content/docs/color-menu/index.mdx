@@ -12,7 +12,9 @@ import demo from "@/pages/examples/color-menu/demo.tsx?raw";
   <ColorMenuDemo />
 </ComponentPreview>
 
-The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `color`, which `basicSetup` has. The colors are the [Color Palette](/docs/color-palette/)'s.
+A menu of text and background colors. It is the Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/).
+
+Colors from the [Color Palette](/docs/color-palette/) appear as radio items under "Text color" and "Background color", with the last pick under "Last used". Picking one colors the selection and returns focus to the text. It needs the `color` extension, which `basicSetup` includes.
 
 ## Installation
 
@@ -22,7 +24,7 @@ The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the 
 
 <PackageManagers dlx="shadcn@latest add @editor/color-menu" />
 
-Adds `components/ui/color-menu.tsx` and installs the packages and items it uses.
+Adds `components/ui/color-menu.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -65,11 +67,11 @@ import { ColorMenu } from "@/components/ui/color-menu";
 </Toolbar.Root>;
 ```
 
-`lastColorKey()` makes ⌘⇧H apply the color picked last; before any pick, `color`'s yellow background.
+`lastColorKey()` makes ⌘⇧H apply the last color picked, or the yellow background before any pick.
 
 ## Composition
 
-`ColorItems` are the menu's items alone, for a menu or submenu of your own:
+`ColorItems` are the menu's items without the menu, for your own menu or submenu:
 
 ```tsx
 import { color } from "@editor-components/extensions/color";
@@ -100,11 +102,11 @@ function MyColorMenu() {
 }
 ```
 
-The colors picked lately are the editor's own state: `color.remember` from `@editor-components/extensions/color` notes a pick for "Last used", and `color.recentOf(state)` reads them. `ColorSwatch` draws one color as a letter over its background.
+Recent colors are in the editor's state: `color.remember` records a pick, and `color.recentOf(state)` reads them. `ColorSwatch` draws a color as a letter over its background.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### ColorMenu
 
@@ -120,6 +122,6 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="color-menu" />

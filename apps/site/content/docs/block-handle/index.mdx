@@ -74,11 +74,15 @@ import { BlockHandle } from "@/components/ui/block-handle";
 </Editor.Root>;
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `blockHandle.openMenu`, which `blockHandle.openMenu.keys(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Move to (with `moveTo`, your places), Delete, Comment (with `onComment`), Suggest edits (with `suggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`blockActions.add` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block; a line shows where it will drop.
+
+Click ⋮⋮, or press ⌘/, to open the [Block Menu](/docs/block-menu/). The key is the command `blockHandle.openMenu`; `blockHandle.openMenu.keys(keys)` changes it. Props add Move to (`moveTo`), Comment (`onComment`), Suggest edits (`suggestEdits`), your own actions (`children`) and who last edited the block (`lastEdited`).
+
+\+ adds a block below and types `/` in it. Beside a list item or to-do, the new block joins that list (`blockActions.add` from `@editor-components/extensions/block-actions`).
 
 ## Composition
 
-`BlockHandle` is an arrangement of its parts. Arrange them yourself to leave out +, or to give the handle a menu of your own:
+Arrange the parts yourself to leave out + or use your own menu:
 
 ```tsx
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -99,17 +103,17 @@ import { BlockMenuItems } from "@/components/ui/block-menu";
 
 <AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
 
-The registry's parts are styled ones over the headless parts of `@editor-components/block-handle/react`, which render no classes and position nothing, for a handle built on another popover:
+They style the parts of `@editor-components/block-handle/react`, which render no classes and position nothing, for a handle in another popover:
 
 <AttrTable head={["Part", "What it is"]} rows={api.blockHandleHeadlessParts} />
 
-Both take `render`, as Base UI's parts do, and say their words as [phrases](/docs/translating/) ("Add a block below", "Block options").
+Both take `render`, as Base UI's parts do. Their labels are [phrases](/docs/translating/).
 
 ## Examples
 
 ### A menu of your own
 
-The handle here has no +, and its menu is the app's: three actions on `useBlockMenu().block`, with `onBlock` from `block-menu` running each command on the whole block.
+This handle has no + and its own menu. Each action reads `useBlockMenu().block`; `onBlock` runs the command on the whole block.
 
 <ComponentPreview code={ownMenuDemo}>
   <BlockHandleWithOwnMenu />
@@ -146,11 +150,11 @@ function ShortMenu() {
 </BlockHandle.Root>
 ```
 
-The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `BlockHandle` binds; call it beside a handle of your own that keeps them.
+`BlockHandle` binds the menu's keys with `useBlockMenuKeys()`. Call it beside your own handle to keep them.
 
 ### Actions that change the app
 
-`children` adds actions to the default menu, in a group of their own. Here Pin to the top writes the block's text into the app's own state, which the list above the editor shows; `lastEdited` fills the menu's footer.
+`children` adds actions to the default menu, in their own group. Here, Pin to the top copies the block's text into the app's list above the editor. `lastEdited` fills the footer.
 
 <ComponentPreview code={appActionsDemo}>
   <BlockHandleAppActions />
@@ -158,7 +162,7 @@ The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `
 
 ### Restyled
 
-The drop line and selected blocks are `--primary` and the handle's dots `--muted-foreground`, so shadcn's variables on a wrapping element restyle them inside it alone; the round corners are a class. `slash={false}` makes + add an empty block without opening a slash menu.
+The drop line and selected blocks use `--primary`; the dots use `--muted-foreground`. Set them on a wrapping element to restyle what is inside. `slash={false}` makes + add an empty block without opening the slash menu.
 
 <ComponentPreview code={restyledDemo}>
   <BlockHandleRestyled />
@@ -166,7 +170,7 @@ The drop line and selected blocks are `--primary` and the handle's dots `--muted
 
 ### Selecting several blocks
 
-With `blockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-selected`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
+`blockSelection` from `@editor-components/block-selection` selects whole blocks instead of text. Selected blocks get `data-block-selected`, shaded with `--editor-selected` by its `styles.css`. A selected block's handle acts on all of them: dragging moves them together, and menu actions apply to each.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -178,13 +182,17 @@ const blocks = union(basicSetup(), blockSelection());
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />
 
-`useSelectedBlocks()` from `@editor-components/block-selection/react` gives the selected blocks and their count, or null while the selection is text. They are the selection's own: both items of a list are two blocks, not the list.
+`useSelectedBlocks()` from `/react` returns the selected blocks and their count, or null for a text selection. Both items of a list are two blocks, not the list.
 
-Input the keys don't see can't erase selected blocks: an IME composition starts after them (a desktop IME's keydown, or Safari's `compositionstart`, which comes first there), and Android's Backspace, whose keydown is 229 for every key, deletes them through `beforeinput`.
+Input-method typing starts after selected blocks instead of erasing them. On Android, Backspace deletes them.
 
-A box dragged from the margin is measured against the editor's text inside its padding, so in a page with room around its text, a box in that room selects the blocks beside it, and a box only above or below them selects none.
+A box dragged in the margin beside the text selects the blocks next to it. A box only above or below them selects none.
 
-`BlockSelection` is a ProseMirror `Selection`, exported as prosemirror-state exports `NodeSelection`. `BlockSelection.create(doc, anchor, head?)` selects from the block starting at `anchor` to the sibling starting at `head`, and throws a `RangeError` for positions that don't start sibling blocks, as `NodeSelection.create` does. Positions that may be anywhere (a peer's, a saved one) go through `BlockSelection.between($anchor, $head)`, as `TextSelection.between` takes them: it selects the blocks the two are in, siblings in their nearest shared parent that holds blocks, keeping the direction, and is null only when nothing lies between. Its JSON, `{ type: "block", anchor, head }`, reads back through `Selection.fromJSON`.
+`BlockSelection` is a ProseMirror `Selection`, like `NodeSelection`.
+
+- `BlockSelection.create(doc, anchor, head?)` selects from the block at `anchor` to the sibling at `head`. It throws a `RangeError` if the positions don't start sibling blocks.
+- `BlockSelection.between($anchor, $head)` takes any two positions, such as saved ones. It selects the sibling blocks containing them, keeping the direction, and returns null only when nothing lies between.
+- Its JSON, `{ type: "block", anchor, head }`, reads back through `Selection.fromJSON`.
 
 ```ts
 import { BlockSelection, isBlockSelection } from "@editor-components/block-selection";
@@ -195,7 +203,7 @@ if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ n
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### BlockHandle
 
@@ -227,31 +235,31 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useBlockHandle`](/docs/block-handle/#built-on-useblockhandle), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useBlockHandle`](/docs/block-handle/#built-on-useblockhandle) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="blockHandle" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="block-handle" />
 
 ### Built on `useBlockHandle`
 
-The handle's buttons: + adds a block below, and the drag button moves the block and opens its menu. They render no styles and position nothing, and take `render` as Base UI's parts do. Block Handle puts them in a popover with a menu.
+The handle's unstyled buttons: + adds a block below, and the drag button moves the block and opens its menu.
 
 <ComponentPreview code={partsDemo}>
   <BlockHandlePartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+To use the parts without the component, install:
 
 <PackageManagers install="@editor-components/block-handle @editor-components/react @editor-components/core @editor-components/extensions" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Import the parts and put them together:
 
 ```tsx
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
@@ -286,13 +294,13 @@ const handle = useBlockHandle();
 
 #### Root
 
-Gives the parts the handle from `useBlockHandle`. It renders nothing of its own and positions nothing: put the parts in a popover of yours, open while `open` and anchored to `anchor`, with `popupProps` on its popup.
+Gives the parts the handle from `useBlockHandle`. Put them in your own popover, open while `open`, at `anchor`, with `popupProps` on its popup.
 
 <PropsTable rows={api.blockHandleRootProps} />
 
 #### Add
 
-The + beside the block: a click adds an empty block below it (⌥-click, above), another item of its kind beside a list item, and puts the cursor in it. A press keeps the text's focus. `data-slot="block-handle-add"`.
+The +. A click adds an empty block below, or another item beside a list item, and moves the cursor there. ⌥-click adds above. It keeps the text's focus.
 
 <PropsTable rows={api.blockHandleAddProps} />
 
@@ -300,7 +308,7 @@ The + beside the block: a click adds an empty block below it (⌥-click, above),
 
 #### Drag
 
-The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may start a drag) selects the block and opens its menu (`setMenuOpen(true)`), or leaves it closed when the press found it open. `data-slot="block-handle-drag"`, `data-dragging` while a block is dragged.
+The ⋮⋮. Dragging it moves the block, with `data-dragging` set. A click selects the block and toggles its menu (`setMenuOpen`).
 
 <PropsTable rows={api.blockHandleDragProps} />
 

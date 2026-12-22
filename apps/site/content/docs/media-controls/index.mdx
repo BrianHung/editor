@@ -1,6 +1,6 @@
 ---
 title: Media Controls
-description: The parts image, video and embed controls are made of, a toolbar in a block's corner and a picker under an empty block.
+description: A toolbar in a media block's corner and a picker under an empty block, used by the image, video and embed controls.
 ---
 
 import * as api from "@/docs/api";
@@ -12,7 +12,7 @@ import demo from "@/pages/examples/media-controls/demo.tsx?raw";
   <MediaControlsDemo />
 </ComponentPreview>
 
-[Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/)'s cover picker compose these parts. The toolbar sits inside a media block's top corner while the pointer is on it or it is selected whole; Alt+F10 from the text moves focus into it, and Escape goes back. The picker opens flush under an empty block, with tabs (Upload, Link) over their panels. Both are popovers anchored to the block, their buttons and fields your shadcn `Button` and `Input`, in shadcn's popover colours.
+The [Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/) cover picker use these parts. The toolbar sits in a media block's top corner on hover or selection. Alt+F10 focuses it, and Escape returns. The picker opens under an empty block, with Upload and Link tabs. Both are popovers built from your shadcn `Button` and `Input`.
 
 ## Installation
 
@@ -22,7 +22,7 @@ import demo from "@/pages/examples/media-controls/demo.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/media-controls" />
 
-Adds `components/ui/media-controls.tsx`, with your shadcn `button`, `input` and `popover` if you don't have them, and installs the packages and items it uses.
+Adds `components/ui/media-controls.tsx`, plus your shadcn `button`, `input` and `popover` if you don't have them. It installs the packages and items it uses.
 
 </TabPanel>
 
@@ -56,7 +56,7 @@ Adds `components/ui/media-controls.tsx`, with your shadcn `button`, `input` and 
 
 ## Usage
 
-A toolbar for a kind of media block, from the block's state in `@editor-components/media/react`:
+A toolbar for one kind of media block, using the block's state from `@editor-components/media/react`:
 
 ```tsx
 import { useMediaToolbar } from "@editor-components/media/react";
@@ -124,7 +124,7 @@ function Controls() {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### MediaToolbar
 
@@ -176,6 +176,6 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="media-controls" />

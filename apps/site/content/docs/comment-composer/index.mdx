@@ -66,11 +66,11 @@ const comment = commentComposer();
 </Editor.Root>;
 ```
 
-It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `commentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`composer.sendOnModEnter()` and `composer.newLineOnEnter()`). Menus open under the line.
+It arranges `MessageComposer`'s parts for a comment: the text, your actions, Cancel while editing, and Send. It goes inside your editor, whose extension is `commentComposer()`. ⌘Enter sends and Enter starts a new line (`composer.sendOnModEnter()`, `composer.newLineOnEnter()`). Menus open below the line.
 
 ## Composition
 
-`CommentComposer` is the box, inside the editor's `Editor.Root`; your menus and actions go inside it:
+Your menus and actions go inside `CommentComposer`:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -90,7 +90,7 @@ const comment = commentComposer();
 
 ### Send on Enter, text only
 
-A comment that sends with Enter and holds no blocks, only text, marks and mentions. The editor's extension sends with Enter and narrows the schema; an extension of your own starts with `composer()`:
+A comment that sends with Enter and holds only text, marks and mentions. Your own extension starts with `composer()`:
 
 <ComponentPreview code={demo}>
   <NotionCommentDemo />
@@ -125,11 +125,11 @@ const comment = commentComposer();
 </Editor.Root>
 ```
 
-Send becomes Save, Cancel shows, and Escape cancels.
+Send becomes Save, and Cancel or Escape cancels.
 
 ## Comment Threads [#comment-threads]
 
-`CommentThreads` shows a page's comments (`comments` from [`@editor-components/comments`](/docs/comments/)) with threads your app keeps: a count in the margin beside each block with any, and the thread of the comment clicked under its text, with a box to reply. Render it inside the editor, given the page's scroller for the counts:
+`CommentThreads` shows a page's [comments](/docs/comments/) with threads your app stores. A count appears in the margin beside each commented block. Clicking a comment shows its thread under the text, with a reply box. Render it inside the editor, with the page's scrolling element as `container`:
 
 <PackageManagers dlx="shadcn@latest add @editor/comment-threads" />
 
@@ -143,7 +143,7 @@ const threads: Threads = new Map();
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### CommentComposer
 
@@ -155,12 +155,12 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useComposer`](/docs/message-composer/#built-on-usecomposer), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useComposer`](/docs/message-composer/#built-on-usecomposer) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="composer" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="comment-composer" />

@@ -1,6 +1,6 @@
 ---
 title: Message
-description: A message shown, finished or streaming in as Markdown, with the same schema and node views as the composer that wrote it, and no editor view.
+description: A read-only message, finished or streaming in as Markdown, drawn with the composer's schema.
 ---
 
 import * as api from "@/docs/api";
@@ -30,7 +30,7 @@ import partsDemo from "@/pages/examples/message-parts/demo.tsx?raw";
 
 <Step title="Add the message composer.">
 
-As in [Message Composer](/docs/message-composer/): a message is drawn with the same nodes and marks the box writes.
+As in [Message Composer](/docs/message-composer/). A message uses the same nodes and marks the box writes.
 
 </Step>
 
@@ -80,13 +80,13 @@ const messages = messageView();
 </>;
 ```
 
-A message takes what it shows as `content`, a ProseMirror document (the composer's `onSend` gives one) or its JSON, or as `markdown`. Either way it is drawn with the extension's node views: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `messageView` the same options as the box's `message`, so a sent message holds what the box could write.
+A message takes `content`, a ProseMirror document or its JSON, as the composer's `onSend` gives it. Or it takes `markdown`. The extension's node views draw it: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `messageView` the same options as the box's `message`.
 
-There is no `EditorView`. The message is drawn by `Editor.Static`, react-prosemirror's static mode, so a conversation of hundreds of messages costs a React tree each, and a server renders it to HTML.
+There is no editor view. `Editor.Static` draws the message, so each message costs only a React tree, and a server can render it to HTML.
 
 ## Composition
 
-`Message` is the registry's arrangement of the package's headless parts: a root, and the text inside it. For your own, put a name, a time or actions around the text:
+`Message` arranges the package's parts: a root and the text inside it. For your own, put a name, a time or actions around the text:
 
 ```tsx
 import { Message, useMessage } from "@editor-components/message/react";
@@ -111,27 +111,27 @@ function CopyReply() {
 }
 ```
 
-`Message.Content` is `[data-slot=editor-content]`, drawn by the same styles as the composer's text. A message takes the editor's type (`--editor-font`, `--editor-font-size`, `--editor-block-gap`); a look restyles it, the caret and the bubble with rules on `[data-slot=message]`.
+`Message.Content` is `[data-slot=editor-content]`, with the same styles as the composer's text. It reads `--editor-font`, `--editor-font-size` and `--editor-block-gap`. Style the bubble and caret with rules on `[data-slot=message]`.
 
 ## Examples
 
 ### Streaming
 
-While `streaming`, give `markdown` the whole reply so far each time, with more on the end:
+While `streaming`, pass the whole reply so far to `markdown` each time:
 
-- Only the block being written is read again. Finished blocks are the same nodes, so React keeps their elements and nothing flashes.
-- The block being written reads as it will once finished. An open `**`, `*`, `` ` `` or link is closed as it is drawn. A line that is only `-`, `1.` or `#` so far waits for its text. An open code fence shows its code as it comes.
+- Only the last block is parsed again. Finished blocks keep their elements, so nothing flashes.
+- The last block looks as it will when finished. An open `**`, `*`, `` ` `` or link is closed. A line of only `-`, `1.` or `#` waits for its text. An open code fence shows its code.
 - The root has `data-streaming`, and a caret, `[data-slot=message-caret]`, follows the last character.
 
-When `streaming` turns false, the reply is read exactly as `Markdown.parse` reads it. In a 5,000-token stream, reading each token takes about 0.02ms, and reading and drawing it about 2ms.
+When `streaming` becomes false, the reply is parsed exactly as `Markdown.parse` parses it. In a 5,000-token stream, parsing takes about 0.02ms per token, and parsing and drawing about 2ms.
 
 ### Copying
 
-The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with mentions as their text. The HTML goes beside it, for an editor to paste with its marks and mentions.
+The text selects like any page. Copying inside one block gives its text; a code block gives its code, without its header. Copying across blocks gives Markdown, with mentions as text, plus HTML that an editor pastes with formatting and mentions.
 
 ## Chat Thread [#chat-thread]
 
-`ChatThread` is a conversation: the person's messages in bubbles under the files they went with, replies as text across the row, kept scrolled to the latest as a reply streams in. `useSimulatedChat(initial, reply)` stands in for a model until you swap in the AI SDK's `useChat` ([AI Chat](/docs/ai-chat/)):
+`ChatThread` shows a conversation. The person's messages are bubbles under their files, and replies span the row. It stays scrolled to the latest reply as it streams. `useSimulatedChat(initial, reply)` stands in for a model until you use the AI SDK's `useChat` ([AI Chat](/docs/ai-chat/)):
 
 <PackageManagers dlx="shadcn@latest add @editor/chat-thread" />
 
@@ -149,7 +149,7 @@ export function Conversation() {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### Message
 
@@ -169,25 +169,25 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useMessage`](/docs/message/#built-on-usemessage), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useMessage`](/docs/message/#built-on-usemessage) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="message" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="message" />
 
 ### Built on `useMessage`
 
-`Message.Root` reads a message (a document, or Markdown as it streams in) and `Message.Content` draws it, read-only. They render no styles; `data-streaming` marks a message still arriving. Message is built on them.
+`Message.Root` reads a message, as a document or as streaming Markdown, and `Message.Content` draws it. They are unstyled; `data-streaming` marks a message still arriving. Message is built on them.
 
 <ComponentPreview code={partsDemo}>
   <MessagePartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+To use the parts without the registry's component:
 
 <PackageManagers install="@editor-components/message @editor-components/basic @editor-components/react @editor-components/core @editor-components/markdown @editor-components/extensions @editor-components/code-block" />
 
@@ -221,7 +221,7 @@ const { doc, markdown, streaming } = useMessage();
 
 #### Root
 
-A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the schema and node views of the box that wrote it.
+A read-only message from a document or Markdown, drawn under `Editor.Static` with the composer's schema and node views.
 
 <PropsTable rows={api.messageRootProps} />
 
@@ -229,6 +229,6 @@ A message shown and not edited, from a document or Markdown, drawn under `Editor
 
 #### Content
 
-The message's text: an `Editor.Content`, so `[data-slot=editor-content]`, drawn by the same styles as the composer's text (`base.css` and each package's `styles.css`). Its text selects as any page's; copied from inside one block it is that block's text (a code block's code, exactly), and across blocks Markdown, with the HTML for an editor to paste with its marks and mentions.
+The message's text, as `Editor.Content` (`[data-slot=editor-content]`). It uses the composer's styles: `base.css` and each package's `styles.css`. Copying works as in [Copying](#copying).
 
 <PropsTable rows={api.messageContentProps} />

@@ -20,7 +20,7 @@ import source from "@/registry/page-header.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/page-header" />
 
-Adds `components/ui/page-header.tsx`, with its pickers and settings menu, and installs the packages it uses.
+Adds `components/ui/page-header.tsx` with its pickers and settings menu, and installs its packages.
 
 </TabPanel>
 
@@ -50,11 +50,11 @@ Adds `components/ui/page-header.tsx`, with its pickers and settings menu, and in
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/page" />
 
-`@editor-components/page/react` has the unstyled `PageHeader` parts and the `usePageHeader()` and `usePageAttrs()` hooks, for a header of your own.
+For a header of your own, `@editor-components/page/react` has the `PageHeader` parts and the `usePageHeader()` and `usePageAttrs()` hooks.
 
 </TabPanel>
 
@@ -64,7 +64,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The title is the page's first node, and the cover, icon, typeface and text size are the `doc` node's attributes. Give the editor both:
+The title is the page's first node. The cover, icon, typeface and text size are attributes of the `doc` node. Give the editor both:
 
 ```tsx
 import { pageSetup, PageEditor } from "@/components/page-editor";
@@ -80,13 +80,13 @@ const setup = pageSetup({ title: "Untitled" });
 </PageEditor.Root>
 ```
 
-Without `PageEditor`, add `pageAttrs()` and `pageTitle()` from `@editor-components/page`, and put `PageHeader` inside `Editor.Root`, just before `Editor.Content`.
+Without `PageEditor`, add `pageAttrs()` and `pageTitle()` from `@editor-components/page`. Put `PageHeader` inside `Editor.Root`, directly before `Editor.Content`.
 
-Add icon and Add cover show while the pointer is on the header or the title, and pick an emoji and a cover from the gallery. The icon opens a picker of emoji or an image link. The cover has Change cover and Reposition: drag the image, or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width; `PageAppearanceItems` puts the same items in a menu of your own.
+Add icon and Add cover appear on hover and pick from the gallery. The icon opens a picker for an emoji or an image link. To reposition the cover, drag it or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width. `PageAppearanceItems` puts the same items in your own menu.
 
 ## Composition
 
-The header goes in the page editor's root, right before the text; the settings menu anywhere inside it:
+The header goes before the text; the settings menu goes anywhere in the root:
 
 ```tsx
 import { pageSetup, PageEditor } from "@/components/page-editor";
@@ -106,7 +106,7 @@ const setup = pageSetup({ title: "Untitled" });
 
 ### Settings
 
-The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `pageAttrs.set` changes any of them in one step:
+The settings save with the document's JSON, undo like any edit, and merge separately in collaboration. `pageAttrs.set` changes any of them in one step:
 
 ```ts
 import { pageAttrsOf, pageAttrs } from "@editor-components/page";
@@ -117,13 +117,13 @@ pageAttrsOf(view.state).font; // "serif"
 
 <AttrTable head={["Setting", "Default", "What it does"]} rows={api.pageAttrs} />
 
-The editor's element gets `data-font` and `data-small-text`, which the stylesheet reads. The title is a mark-free `<h1 data-node="title">`; HTML without one puts its first line of text in the title.
+The editor's element has `data-font` and `data-small-text` for the stylesheet. The title is an unformatted `<h1 data-node="title">`. In HTML without one, the first line becomes the title.
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.pageHeaderTokens} />
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### PageHeader
 
@@ -151,6 +151,6 @@ Takes no props.
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="page-header" />

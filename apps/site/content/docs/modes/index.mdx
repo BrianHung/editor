@@ -1,6 +1,6 @@
 ---
 title: Modes
-description: Editing, suggesting, commenting and viewing, as a shared document's access levels. One mode value, switched while the editor runs; one guard keeps the document unchanged where it should be.
+description: Edit, suggest, comment and view modes, the access levels of a shared document.
 ---
 
 import * as api from "@/docs/api";
@@ -13,7 +13,7 @@ import demo from "@/pages/examples/modes/demo.tsx?raw";
 
 ## Usage
 
-`Editor.Root` takes the mode as a prop, and it can change while the editor runs:
+A mode sets what people may do. `Editor.Root` takes it as a prop, which can change while the editor runs:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -23,7 +23,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Root>
 ```
 
-Outside React, `mode` puts it in the extension and the `setMode` command changes it. It is held in a [compartment](/docs/concepts/#compartments) and reconfigured in a transaction, so plugins keep their state:
+Outside React, `mode` adds it to the extension and the `setMode` command changes it. The mode is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state when it changes:
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
@@ -40,17 +40,17 @@ setMode("edit")(view.state, view.dispatch);
 
 ## One guard
 
-A single `filterTransaction` enforces the mode, whatever dispatched the change: a key, a paste, a drop, a menu or a command run from code. Parts don't each check for themselves; they read the mode only to hide what would edit (`useEditable()`, `useMode()`). The guard lets through:
+One `filterTransaction` enforces the mode for every change, from keys, pastes, menus or code. Parts read the mode only to hide editing controls (`useEditable()`, `useMode()`). The guard allows:
 
-- anything that leaves the document alone: the selection, a comment's anchor, a toggle folded (folding is the reader's own and never written to the document);
-- another peer's edits (`isRemoteTransaction` from `@editor-components/core/binding`), so in comment and view the document still follows the others;
-- a change marked `mode.allowDocChange(tr)`: the app's own, such as loading a newer version.
+- changes that leave the document alone: the selection, a comment's anchor, or folding a toggle
+- other peers' edits (`isRemoteTransaction` from `@editor-components/core/binding`), so the document stays in sync in comment and view modes
+- a change marked with `mode.allowDocChange(tr)`, such as the app loading a newer version
 
-In comment and view the text is not editable (`contenteditable="false"`) but keeps a `tabindex`, so it takes focus and its text can be selected and copied. It has `aria-readonly="true"`, every mode puts `data-mode` on it, and `Editor.Content` describes the mode with `aria-description`, a [phrase](/docs/translating/) ("Viewing only").
+In comment and view modes, the text isn't editable but stays focusable, so people can select and copy it. It has `aria-readonly="true"`. Every mode sets `data-mode`, and `Editor.Content` describes the mode in `aria-description` with a [phrase](/docs/translating/) ("Viewing only").
 
 ## Commenting
 
-Comments come from `@editor-components/comments`: anchors that map through every edit, kept in plugin state, so adding one never changes the document. In the comment mode the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
+Comments come from `@editor-components/comments` and never change the document. In comment mode, the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
 
 ```tsx
 import { comments } from "@editor-components/comments";
@@ -60,11 +60,11 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 <BubbleToolbar actions={<Toolbar.Button keepsDocument command={comments.add(newId())}>Comment</Toolbar.Button>} />
 ```
 
-A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comment says `keepsDocument`, since adding a comment leaves the document alone, and stays enabled. Replies and resolving are the app's: a thread is stored under the comment's id, and resolving removes its anchor (`comments.remove`).
+A `Toolbar.Button` is disabled in modes that can't edit. Comment has `keepsDocument`, so it stays enabled. Your app handles replies, and resolving removes the anchor (`comments.remove`).
 
 ## Suggesting
 
-`suggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
+In suggest mode, `suggestions()` from `@editor-components/review` records each edit as a suggestion, using [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes). Insertions are marked `<ins>`, deletions stay and are marked `<del>`, and format changes are modifications. Every peer sees the marks. Someone in edit mode accepts or rejects them:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -80,9 +80,9 @@ review.rejectAll(view.state, view.dispatch);
 suggestions.propose(heading.set({ level: 2 }))(view.state, view.dispatch);
 ```
 
-A review of the changes since an earlier version (`review`, `review.show(before)`) lists its changed blocks in `review.changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
+A review of changes since an earlier version (`review.show(before)`) also appears in `review.changesOf`, with `source: "diff"`, so one review bar handles both (`useReview` from `@editor-components/review/react`).
 
-The edit is rewritten before it is applied, in a dispatch filter (`dispatchFilter`): `Editor.Root` runs them on every dispatch, and so does `dispatchTransaction` from `@editor-components/core/binding`, which a plain view takes as its own. Without `suggestions`, the suggest mode changes nothing.
+A `dispatchFilter` rewrites each edit before it applies. `Editor.Root` and `dispatchTransaction` from `@editor-components/core/binding` run it. Without `suggestions`, suggest mode changes nothing.
 
 ## API Reference
 

@@ -5,7 +5,7 @@ description: Nodes, marks, plugins and keys as values, combined with union().
 
 import * as api from "@/docs/api";
 
-An extension is a value: nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds them and has no UI; it works with any ProseMirror view.
+An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds extensions, has no UI, and works with any ProseMirror view.
 
 <PackageManagers install="@editor-components/core" />
 
@@ -22,17 +22,17 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view.state, "strong");
 ```
 
-`dispatchTransaction` from `@editor-components/core/binding` runs the extensions' dispatch filters and records what the view applies, so `transactionListener` and `onEffect` hear it. `Editor.Root` does both itself.
+`dispatchTransaction` from `@editor-components/core/binding` runs dispatch filters and records transactions for `transactionListener` and `onEffect`. `Editor.Root` does this for you.
 
-## Parts
+## What an extension holds
 
-Each part adds one kind of thing to the editor.
+Each of these adds one kind of thing to the editor.
 
 <DefList rows={api.extensionParts} />
 
 ## Facets and commands
 
-Extension points that any package can define, and commands that extensions add handlers to.
+Facets that any package can define, and commands that extensions add handlers to.
 
 <DefList rows={api.extensionPoints} />
 
@@ -44,7 +44,7 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 
 ## Nodes and marks
 
-`@editor-components/extensions` has one extension per feature. `basicSetup()`, from its own package `@editor-components/basic`, includes them all, and code blocks from `@editor-components/code-block`. Feature packages depend on `extensions`, never the reverse.
+`@editor-components/extensions` holds the common nodes and marks, one extension each. `basicSetup()` from `@editor-components/basic` includes them all, plus code blocks from `@editor-components/code-block`. Other packages depend on `extensions`, never the reverse.
 
 <PackageManagers install="@editor-components/extensions @editor-components/core" />
 
@@ -63,17 +63,17 @@ const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 bold.toggle(view.state, view.dispatch);
 ```
 
-Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are ProseMirror `Command`s: `bold.toggle` is one, and a command that takes arguments is a creator that returns one, `heading.set({ level: 2 })`.
+Each extension has its own entry point, such as `@editor-components/extensions/bold`, so a bundle holds only what you import. `bold.toggle` is a command; `heading.set({ level: 2 })` returns one.
 
-Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
+Node and mark names match ProseMirror's, such as `bullet_list` and `strong`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
-Some are left out of `basicSetup()` for you to add. `typography()` turns `->` and the like into arrows and signs. `focusMode()` fades every block but the one being written in, while it is on: `focusMode.set(on)` and `focusMode.toggle` turn it on and off. Markdown in and out, and pasting Markdown, are in [`@editor-components/markdown`](/docs/markdown/).
+`basicSetup()` leaves out two. `typography()` turns `->` and similar into arrows and signs. `focusMode()` fades every block but the current one; `focusMode.set(on)` and `focusMode.toggle` switch it. Markdown is in [`@editor-components/markdown`](/docs/markdown/).
 
 ### Colors
 
-`color()`, part of `basicSetup()`, gives text a color and a background, set apart. Each is stored as written: a palette's name or any CSS color. The package has no list of colors.
+`color()`, in `basicSetup()`, sets text and background colors. Each is stored as written: a palette name or any CSS color.
 
 ```tsx
 import { color } from "@editor-components/extensions/color";
@@ -91,9 +91,9 @@ function ColorButtons() {
 }
 ```
 
-`"#e03e3e"` is drawn as it is; `"yellow"` as `var(--editor-background-yellow)`.
+`"#e03e3e"` draws as is; `"yellow"` draws as `var(--editor-background-yellow)`.
 
-A name is drawn from CSS variables your app sets: `--editor-color-<name>` and `--editor-background-<name>`. Write them by hand, or from a palette with `color.paletteCSS`, which uses `light-dark()` so the `color-scheme` picks light or dark. Light and dark are never stored in the document.
+A name reads the CSS variables `--editor-color-<name>` and `--editor-background-<name>`, which your app sets. `color.paletteCSS` writes them from a palette with `light-dark()`, so the document never stores light or dark values.
 
 ```ts
 import { type Palette, color } from "@editor-components/extensions/color";
@@ -104,17 +104,22 @@ const palette: Palette = {
 const css = color.paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
 ```
 
-Pass `resolve` to `color` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `color.setBlock({ background: "gray" })` on the innermost block that takes them, the one `color.blockOf` reads. `color.set`, `color.setBackground` and `color.setBlock` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
+Options for `color`:
 
-`htmlOf(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+- `resolve` converts values to CSS your own way.
+- `blocks`, such as `["paragraph", "heading"]`, lists blocks that take a color of their own. `color.setBlock({ background: "gray" })` sets it on the innermost such block, the one `color.blockOf` returns.
+
+The color commands fail when nothing would change. The `color-menu` component lists a palette's colors, and `color-palette` is a starting palette.
+
+`htmlOf(doc)` writes a document as HTML, with or without a DOM, so a server can render a read-only page: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />`, styled by the editor's stylesheets. React node views use their `toDOM` there. For HTML read elsewhere, such as an email, write colors for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 ## React
 
-`@editor-components/react` is the parts and hooks over ProseMirror's state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
+`@editor-components/react` provides the parts and hooks over the editor's state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
 
 <DefList rows={api.parts} />
 
-`useEditorState` re-renders a component only when its selected value changes, so a toolbar button doesn't render on every keystroke. Pass `equal` (`shallowEqual`, say) when `select` returns a new object each time.
+`useEditorState` re-renders only when its selected value changes. Pass `equal`, such as `shallowEqual`, when `select` returns a new object each time.
 
 <DefList rows={api.hooks} />
 

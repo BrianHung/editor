@@ -1,6 +1,6 @@
 ---
 title: Formatting Toolbar
-description: Buttons for bold, italic and the other marks, as a row or over the selected text.
+description: Buttons for bold, italic and other formatting, in a row or over the selected text.
 ---
 
 import * as api from "@/docs/api";
@@ -62,11 +62,11 @@ import partsDemo from "@/pages/examples/toolbar-parts/demo.tsx?raw";
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/).
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ## Usage
 
-`FormattingToolbar` is a row of mark buttons and color, or the buttons you give it. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+`FormattingToolbar` is a row of mark buttons and a color menu. `BubbleToolbar` appears after selected text with Turn into, the marks, link, equation, color, clear formatting, quote, code block, lists and, with `onComment`, Comment. Its menus open on hover.
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -79,11 +79,11 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 </Editor.Root>;
 ```
 
-Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `bubbleMenu.focus`, which `bubbleMenu.focus.keys(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `bubbleMenu.focusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(bubbleMenu.focusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
+The arrow keys move between buttons, and Tab leaves. Alt+F10 in the text focuses the bubble toolbar, and Escape returns. Alt+F10 is the named command `bubbleMenu.focus`, rebound with `bubbleMenu.focus.keys(keys)`. It sends the event `bubbleMenu.focusRequested`; a toolbar of your own listens with `useEffectListener(bubbleMenu.focusRequested, …)`. A second Escape selects the block. Buttons for marks the schema lacks are left out.
 
 ## Composition
 
-`FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
+Children replace `FormattingToolbar`'s default row. This one has lists and a link, and no color:
 
 ```tsx
 import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
@@ -97,9 +97,9 @@ import { openLink } from "@/components/ui/link-popover";
 </FormattingToolbar>;
 ```
 
-`ListButtons` is a button for each list the editor has: bulleted, numbered and to-do. `BlockTypeButton id="heading-2"` is one for any [block type](/docs/block-types/#block-type-ids): on while the selection is in one, and pressed again, back to text. `ColorMenu` (from `@/components/ui/color-menu`) is the color menu, given `className={toolbarButton}`. A link is `LinkButton`, not a mark: `marks={["link"]}` offers nothing.
+`ListButtons` has a button per list type the editor has. `BlockTypeButton id="heading-2"` sets any [block type](/docs/block-types/#block-type-ids), and pressed again, returns to text. For color, use `ColorMenu` from `@/components/ui/color-menu` with `className={toolbarButton}`. Links use `LinkButton`; `marks={["link"]}` offers nothing.
 
-`BubbleToolbar`'s default row is its parts; give your own as its children, in any order, with your actions after them:
+`BubbleToolbar` takes its buttons as children too, with your actions after them:
 
 ```tsx
 import {
@@ -125,7 +125,7 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>
 ```
 
-A button's tooltip reads its keys from the editor: each mark's `command` is a named command, and `EditorTooltip command={strike.toggle}` shows whatever `strike.toggle.keys(["Mod-Shift-x"])` bound, so a label can't name a key that does nothing. Wrap a toolbar in `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` to spell keys out. The rest go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
+Tooltips read keys from the editor, so `EditorTooltip command={strike.toggle}` shows whatever `strike.toggle.keys(["Mod-Shift-x"])` bound. `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` spells keys out. Buttons that don't fit go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
 
 ```tsx
 import { BlockItem, BubbleToolbar, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";
@@ -141,13 +141,13 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>;
 ```
 
-In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's pressed or the text is formatted (`*bold*` typed, a list started); then its buttons unfold in its place, the last one folding them again.
+`FormattingToolbar collapsible` shows one `Aa` button until it's pressed or the text gets formatting. Then its buttons unfold, and the last one folds them again.
 
 ## Examples
 
 ### Over the selection
 
-`BubbleToolbar` is the same buttons, shown only while text is selected. `placement="above"` centres it over the selection instead of after it:
+`placement="above"` centers `BubbleToolbar` over the selection:
 
 <ComponentPreview code={bubbleDemo}>
   <BubbleToolbarAbove />
@@ -155,7 +155,7 @@ In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's 
 
 ### A button of your own
 
-`Toolbar.Button` runs any ProseMirror command and is disabled when the command wouldn't apply. Give it the registry's `toolbarButton` classes and it sits in the row like the marks:
+`Toolbar.Button` runs any ProseMirror command and disables itself when the command can't apply. The `toolbarButton` classes match it to the mark buttons:
 
 <ComponentPreview code={ownButtonDemo}>
   <ToolbarWithOwnButton />
@@ -163,7 +163,7 @@ In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's 
 
 ### Restyled
 
-Variables set on an element restyle every toolbar inside it and nothing else: here larger buttons (`--editor-toolbar-button-size`) with an accent of their own (`--accent`), and round corners from a class.
+Variables on an element restyle the toolbars inside it: `--editor-toolbar-button-size`, `--accent`, and a class for round corners.
 
 <ComponentPreview code={restyledDemo}>
   <RestyledToolbar />
@@ -171,7 +171,7 @@ Variables set on an element restyle every toolbar inside it and nothing else: he
 
 ### Your own buttons
 
-Fewer buttons, and an action of yours:
+Fewer buttons and an action of your own:
 
 ```tsx
 import { BlockMenu, BubbleToolbar, LinkButton, MarkButtons } from "@/components/ui/formatting-toolbar";
@@ -184,9 +184,9 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>;
 ```
 
-## Toolbar Buttons [#toolbar-buttons]
+## Toolbar buttons [#toolbar-buttons]
 
-The toolbar's buttons, each shown only when the editor's schema has what it makes: `MarkButtons`, `BlockTypeButton`, `ListButtons`, `LinkButton`, `QuoteButton`, `CodeBlockButton`, `HighlightButton`, `EquationButton`, `ClearFormattingButton`, with `ToolbarSeparator` and the `toolbarButton` classes. `formatting-toolbar.tsx` re-exports them; add them alone for a toolbar of your own on `Toolbar` from `@editor-components/toolbar/react`:
+`MarkButtons`, `BlockTypeButton`, `ListButtons`, `LinkButton`, `QuoteButton`, `CodeBlockButton`, `HighlightButton`, `EquationButton`, `ClearFormattingButton`, `ToolbarSeparator` and the `toolbarButton` classes. Each shows only when the schema has what it makes. `formatting-toolbar.tsx` re-exports them. Add them alone for a toolbar on `Toolbar` from `@editor-components/toolbar/react`:
 
 <PackageManagers dlx="shadcn@latest add @editor/toolbar-buttons" />
 
@@ -201,9 +201,9 @@ import { ListButtons, MarkButtons, ToolbarSeparator } from "@/components/ui/tool
 </Toolbar.Root>;
 ```
 
-## Toolbar Menus [#toolbar-menus]
+## Toolbar menus [#toolbar-menus]
 
-The toolbar's buttons that open a menu: `BlockMenu` (the block types, or some of them, as Turn into or a list menu) and `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s for what doesn't fit in the row, with `BubblePartProvider` and `useBubblePart` to keep a bubble toolbar open while focus is in one. Re-exported from `formatting-toolbar.tsx` too:
+Buttons that open a menu. `BlockMenu` lists block types, as Turn into or a list menu. `ToolbarMenu` holds what doesn't fit in the row. `BubblePartProvider` and `useBubblePart` keep a bubble toolbar open while focus is in a menu. `formatting-toolbar.tsx` re-exports them:
 
 <PackageManagers dlx="shadcn@latest add @editor/toolbar-menus" />
 
@@ -221,7 +221,7 @@ import { BlockItem, BlockMenu, MarkItem, ToolbarMenu } from "@/components/ui/too
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### FormattingToolbar
 
@@ -289,31 +289,31 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useBubbleMenu`](/docs/formatting-toolbar/#built-on-usebubblemenu), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useBubbleMenu`](/docs/formatting-toolbar/#built-on-usebubblemenu) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="toolbar" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="formatting-toolbar" />
 
 ### Built on `useBubbleMenu`
 
-A row of controls with WAI-ARIA's toolbar keys: arrows move between them, Tab leaves. A button runs a ProseMirror command and never takes focus from the text. They render no styles; state is in ARIA and `data-*` attributes. Formatting Toolbar is built on them.
+A row of controls with the WAI-ARIA toolbar keys. A button runs a ProseMirror command without taking focus from the text. The parts render no styles and show state in ARIA and `data-*` attributes.
 
 <ComponentPreview code={partsDemo}>
   <ToolbarPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+Install the parts alone:
 
 <PackageManagers install="@editor-components/toolbar @editor-components/react @editor-components/core @base-ui/react" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Arrange the parts:
 
 ```tsx
 import { setBlockType } from "@editor-components/core";
@@ -332,7 +332,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 
 #### Hook
 
-`useBubbleMenu` places a toolbar after the selection; the editor needs `bubbleMenu()`.
+`useBubbleMenu` places a toolbar after the selection. The editor needs `bubbleMenu()`.
 
 ```tsx
 import { useBubbleMenu } from "@editor-components/toolbar/react";
@@ -346,7 +346,7 @@ const menu = useBubbleMenu();
 
 ##### Styling a state
 
-A pressed button is `[data-active]`, and one whose command doesn't apply is `[data-disabled]`:
+Pressed buttons have `[data-active]`; unavailable ones have `[data-disabled]`:
 
 ```css
 [data-slot="toolbar-button"][data-active] { color: var(--primary); }
@@ -357,7 +357,7 @@ A pressed button is `[data-active]`, and one whose command doesn't apply is `[da
 
 #### Root
 
-A row of controls: Base UI's `Toolbar.Root`, so Tab leaves it and coming back returns to the button last focused. Give it an `aria-label`. Keys typed in a field inside it stay with the field.
+Base UI's `Toolbar.Root`. Tab leaves, and returning focuses the last focused button. Give it an `aria-label`. Keys typed in a field inside it stay with the field.
 
 <PropsTable rows={api.toolbarRootProps} />
 
@@ -365,7 +365,7 @@ A row of controls: Base UI's `Toolbar.Root`, so Tab leaves it and coming back re
 
 #### Group
 
-Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`.
+Related controls inside a `Root`: Base UI's `Toolbar.Group`, named by its `aria-label`.
 
 <PropsTable rows={api.toolbarGroupProps} />
 
@@ -373,7 +373,7 @@ Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role
 
 #### Button
 
-Runs a command on the view. Pressing it never takes focus or the selection from the text, so the command acts on what is selected. When the command doesn't apply, or the mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends. Inside a `Root` it is Base UI's `Toolbar.Button`, `focusableWhenDisabled`.
+Runs a command on the selection without taking focus from the text. It's `aria-disabled` when the command can't apply, or the mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`. `aria-disabled` keeps it reachable by the arrow keys, as WAI-ARIA recommends. Inside a `Root`, it's Base UI's `Toolbar.Button` with `focusableWhenDisabled`.
 
 <PropsTable rows={api.toolbarButtonProps} />
 
@@ -381,7 +381,7 @@ Runs a command on the view. Pressing it never takes focus or the selection from 
 
 #### Mark
 
-Toggles a mark, pressed while it is on the selection.
+Toggles a mark, pressed while the selection has it.
 
 <PropsTable rows={api.toolbarMarkProps} />
 
@@ -389,7 +389,7 @@ Toggles a mark, pressed while it is on the selection.
 
 #### Block
 
-Turns the selected blocks into a type, pressed while they are that type.
+Sets the selected blocks' type, pressed while they have it.
 
 <PropsTable rows={api.toolbarBlockProps} />
 
@@ -397,7 +397,7 @@ Turns the selected blocks into a type, pressed while they are that type.
 
 #### Separator
 
-A line between groups of buttons: Base UI's `Toolbar.Separator`, across the toolbar's direction.
+A line between groups: Base UI's `Toolbar.Separator`.
 
 <PropsTable rows={api.toolbarSeparatorProps} />
 

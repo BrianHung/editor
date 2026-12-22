@@ -1,6 +1,6 @@
 # @editor-components/extensions
 
-Nodes, marks, keys and input rules for `@editor-components/core`, one extension per feature.
+Nodes, marks, keys and input rules for `@editor-components/core`, each in its own extension.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 npm install @editor-components/extensions @editor-components/core
 ```
 
-For every feature at once, with code blocks, use [`@editor-components/basic`](../basic/README.md).
+For all of them at once, with code blocks, use [`@editor-components/basic`](../basic/README.md).
 
 ## Usage
 
@@ -26,11 +26,11 @@ const extension = union(doc(), paragraph(), list(), bold(), link(), history());
 bold.toggle(view.state, view.dispatch);
 ```
 
-Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`bold.toggle`); one that does is a creator that returns one (`heading.set({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
+Each extension has its own entry point, such as `@editor-components/extensions/bold`, `/list` or `/link`. The package has no root entry, so importing one extension never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`bold.toggle`). One that takes arguments is a function that returns one (`heading.set({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
 
-The marks' and lists' toggles are named commands with their keys: `strike.toggle.keys(["Mod-Shift-x"])` moves one, and `Command.keysOf(state, bold.toggle)` names its keys for a tooltip, so the tooltip names the key the editor has. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
+Mark and list toggles are named commands with keys. `strike.toggle.keys(["Mod-Shift-x"])` changes a key, and `Command.keysOf(state, bold.toggle)` reads a command's keys, so a tooltip shows the key the editor uses. `bold({ delimiters: ["**", "*"] })` with `italic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type.
 
-Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `paragraph()` and `list()`. A to-do is a `checklist_item` block of its own. `flatList()` is the other model: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)). For it in place of `basicSetup()`'s lists, copy `basicSetup()`'s features and put `flatList()` where `list()`, `collapsibleList()` and `checklist()` are.
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `paragraph()` and `list()`. A to-do is a separate `checklist_item` block. `flatList()` is the other model: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)). To use it in place of `basicSetup()`'s lists, copy `basicSetup()`'s extensions and put `flatList()` where `list()`, `collapsibleList()` and `checklist()` are.
 
 | Extension | What it adds |
 |---|---|
@@ -67,13 +67,13 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `invisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `invisibleCharacters.set(visible)`, `invisibleCharacters.toggle`, `invisibleCharacters.isVisible(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `typography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
-Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature brings its own Markdown rules, also a member of it (`heading.markdown`, `color.markdown({ highlight })`), with no markdown-it loaded.
+Markdown paste, import and export are in [`@editor-components/markdown`](../markdown/README.md). Each extension carries its own Markdown rules as a member (`heading.markdown`, `color.markdown({ highlight })`), without loading markdown-it.
 
-`blockquote({ trigger: ">" })` gives `> ` to quotes, as Markdown does; `basicSetup()` has `blockquote({ trigger: '"' })`, so there `" ` makes a quote and `> ` a toggle list. Copy its features to change that.
+`blockquote({ trigger: ">" })` makes `> ` start a quote, as in Markdown. `basicSetup()` uses `blockquote({ trigger: '"' })`, so there `" ` makes a quote and `> ` a toggle list. Copy its extensions to change that.
 
 ### Typography
 
-`typography({ rules? })` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `inputRule.of` binds it once), with or without `history`. None runs while an IME composes; each runs on what the IME gave once it ends, and only on ASCII signs and digits, so full-width ones typed in Chinese or Japanese stay. The groups Notion has are on unless their option is `false`:
+`typography({ rules? })` replaces typed characters with typographic ones, except in code. Backspace right after a replacement undoes it. Rules wait for input method composition to end, and skip full-width characters. These groups are on unless set to `false`:
 
 | Rule | Typed | Becomes |
 |---|---|---|
@@ -85,7 +85,7 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 | `"symbols"` | `(c)` `(r)` `(tm)` | © ® ™, in either case |
 | `"fractions"` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
 
-Three more, which Notion doesn't have, are made only when `rules` has them:
+These are off unless `rules` includes them:
 
 | Rule | Typed | Becomes |
 |---|---|---|
@@ -93,37 +93,37 @@ Three more, which Notion doesn't have, are made only when `rules` has them:
 | `"multiplication"` | `2x3` `4 x 4` | 2×3 4 × 4, as the second number's first digit is typed, with a space on both sides of the `x` or neither. Never in a word (`a2x3`, `v1x2`) or a hex number (`0x1F`); after Han, kana or Hangul, which have no spaces, a number is a word of its own (`尺寸2×3`) |
 | `"superscripts"` | `^2` `^3` | ² ³ |
 
-`typography({ rules: typography.defaultRules.filter((rule) => rule !== "quotes" && rule !== "symbols") })` keeps straight quotes and `(c)`; `typography({ rules: [...typography.defaultRules, "guillemets", "multiplication", "superscripts"] })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
+`typography({ rules: typography.defaultRules.filter((rule) => rule !== "quotes" && rule !== "symbols") })` keeps straight quotes and `(c)`. `typography({ rules: [...typography.defaultRules, "guillemets", "multiplication", "superscripts"] })` turns on every rule.
 
 ### Invisible characters
 
-`invisibleCharacters({ visible? })` shows what is otherwise blank, as Tiptap's InvisibleCharacters does: each space as ·, each line break (`hard_break`, or whichever node is the schema's `linebreakReplacement`) as ¬ and the end of each text block as ¶. They are decorations, so the document, the selection and what is copied never change. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`; `@editor-components/extensions/styles.css` draws its glyph with CSS in `--muted-foreground`. A transaction maps them, and redraws only the text blocks it wrote; one that only changes marks or attributes redraws none, and another peer's edit that y-prosemirror brings in as the whole document replaced redraws only the block it changed (core's `changedMapping`).
+`invisibleCharacters({ visible? })` shows each space as ·, each line break (`hard_break`, or the schema's `linebreakReplacement`) as ¬, and the end of each text block as ¶. They are decorations, so the document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`, drawn by `@editor-components/extensions/styles.css`.
+
+In a long document (past about 10,000 positions), they are drawn only near the visible area, so a keystroke on a 100,000-word document costs 0.05 ms rather than 0.48 ms. Without layout, as in a test's DOM, the whole document is drawn.
+
+They show from the start unless `visible: false`. `invisibleCharacters.set(visible)` and `invisibleCharacters.toggle` show and hide them, and `invisibleCharacters.isVisible(state)` reports whether they show.
 
 ### Markdown marks
 
-`markdownMarks({ delimiters?, show? })` keeps the Markdown that marks text in sight, as a plain-text composer does: bold reads `**bold**`, still bold, with the asterisks dimmed. With `show: "at-caret"` they show only around the marked runs the caret is in or beside, or the selection touches, as a composer that hides its Markdown until you edit it does; `"always"` is the default. `delimiters` maps a mark's name to what is drawn before and after each run of it (default `strong` `**`, `em` `*`, `code` `` ` ``, `strike` `~~`); a mark it leaves out shows none. Nested marks nest their delimiters as Markdown writes them. Each is a `[data-slot="editor-markdown-mark"]` widget with a `data-edge` of `open` or `close`, in `--muted-foreground`; the document, the selection, what is copied and what serializes never change. Shown always, a transaction maps them and redraws only the text blocks it touched; at the caret, they are drawn for the one or two text blocks the selection is in.
-
-A space each is an element, so a long document (past about 10,000 positions, a few screens of text) is drawn only on screen and as much again either side, at least 2,000 positions. The editor measures what is on screen (`posAtCoords` at the top and bottom of the window) once a frame after a scroll, a resize or an edit, and draws more only when what is on screen isn't drawn yet. An editor with no layout to measure, as in a test's DOM, draws the whole document. On a document of 100,000 words, this takes making the state from 226 ms to what it costs without them, a keystroke from 0.48 to 0.05 ms, and another peer's keystroke through y-prosemirror from 181 to 0.2 ms.
-
-They show from the start unless `visible: false`. `invisibleCharacters.set(visible)` and `invisibleCharacters.toggle` show and hide them, and `invisibleCharacters.isVisible(state)` says whether they show.
+`markdownMarks({ delimiters?, show? })` shows the Markdown around marked text: bold reads `**bold**`, with dimmed asterisks. With `show: "at-caret"`, rather than the default `"always"`, they show only where the caret or selection touches marked text. `delimiters` maps a mark name to what is drawn around it (default `strong` `**`, `em` `*`, `code` `` ` ``, `strike` `~~`); other marks show nothing. Each is a `[data-slot="editor-markdown-mark"]` widget with a `data-edge` of `open` or `close`. They are decorations, so the document never changes.
 
 ### Lists
 
-`list.continue` is the list's Enter: it starts the next item, or moves an empty one out a level. `list.continueOrLeave` takes an empty one out of every list instead, as a chat box's Enter does. Its Tab and Shift+Tab are core's `indent` and `outdent`.
+`list.continue` is the list's Enter: it starts the next item, or moves an empty one out a level. `list.continueOrLeave` takes an empty item out of every list instead, which suits a message box. Tab and Shift+Tab are core's `indent` and `outdent`.
 
 ### Links
 
-`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `link.set(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `link.remove` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
+`linkAt(state, range?)` returns `{ from, to, href }` for the link at the cursor, selection or `range`, or null. `link.set(href, { title? })` links the selected text, or changes the address of the link at the cursor, keeping its title unless given one. `link.remove` removes the link at the cursor, or every link in the selection. Each is one undo step.
 
-Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
+To edit a link in a popover with ⌘K, use [`@editor-components/link-popover`](../link-popover/README.md).
 
-Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`link.isSafeURL(url, options?)`, from `/link`). `link.normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
+Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`link.isSafeURL(url, options?)`, from `/link`). `link.normalizeHref(text)` turns typed text into an href. It adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 
-A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. So does one in pasted text, outside code. `link({ autolink: false })` turns both off.
+A web address (`https://…`, `http://…` or `www.…`) followed by a space becomes a link, without trailing punctuation. Backspace right after undoes it. Addresses in pasted text, outside code, become links too. `link({ autolink: false })` turns both off.
 
 #### Pasting a link
 
-Pasted over selected text, a web address links the text. Pasted over no selection it goes in as a link, and, as in Notion, a menu under it offers what else it can be: a mention of its page, the link as it is, a bookmark or an embed. Each of those is a choice another extension adds to the `link.pasteChoice` facet, so the menu offers only what the editor has: `mentions({ resolveLink })` adds Mention, and `embed()` adds Bookmark, and Embed where a provider takes the link, both only for a link alone on its line. With no choice added, a pasted link is plain text.
+A web address pasted over selected text links the text. Pasted with no selection, it goes in as a link, and a menu offers other forms: a mention, the plain link, a bookmark or an embed. Each form is a choice an extension adds to the `link.pasteChoice` facet. `mentions({ resolveLink })` adds Mention. `embed()` adds Bookmark, and Embed where a provider accepts the link, both only for a link alone on its line. With no choices, a pasted link is plain text.
 
 ```ts
 import { link } from "@editor-components/extensions/link";
@@ -142,32 +142,43 @@ link.pasteChoicesOf(state); // ["mention", "bookmark", "quote", "link"]: what ap
 link.pasteAs("mention")(state, dispatch); // one undo step: undo gives the link back
 ```
 
-`"link"` keeps the link as it is, as Escape and typing on do. The registry's `paste-menu` is the menu, in Notion's order (Mention, URL, Bookmark, Embed), on Autocomplete Menu: the arrows move, Enter picks, and the text keeps focus. Another peer's edit before the link moves it; one through it ends the choice.
+`"link"` keeps the plain link, as Escape and typing do. The registry's `paste-menu` component shows the menu (Mention, URL, Bookmark, Embed). The arrow keys move, Enter picks, and the text keeps focus. Another peer's edit before the link moves it; an edit through it ends the choice.
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockActions.rangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockActions.rangeAt(state, pos)` the block starting at `pos`. `blockActions.isFixed(node, parent)` says a node is fixed in place rather than a block: a page's title, or a table's row or cell (a table itself is a block). `blockActions.moveUp`, `blockActions.moveDown`, `blockActions.duplicate` and `blockActions.remove` act on them and keep the selection with them, `blockActions.selectAt(pos)` selects one as a node, and `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+To the block actions, a block is what people see as one: a list item rather than its first paragraph, a quote rather than its only paragraph. A block selection holds these blocks.
 
-Each block extension adds its kinds of block to the `blockType` facet (below), with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `paragraph` adds `"text"`, `heading` `"heading-1"` and the other levels it offers, `list` and `flatList` `"bulleted-list"` and `"numbered-list"`, `checklist` `"to-do-list"`, `collapsibleList` `"toggle-list"`, `collapsibleHeading` `"toggle-heading-1"` to `"toggle-heading-4"`, `blockquote` `"quote"`, `callout` `"callout"` and `horizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
+- `blockActions.rangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`. `blockActions.rangeAt(state, pos)` returns the block at `pos`.
+- `blockActions.isFixed(node, parent)` reports a node that is fixed in place: a page's title, or a table's row or cell. A table itself is a block.
+- `blockActions.moveUp`, `blockActions.moveDown`, `blockActions.duplicate` and `blockActions.remove` act on blocks and keep them selected. `blockActions.selectAt(pos)` selects one as a node.
+- `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does. Beside a list item, to-do or flat list item, it adds an unticked item of the same kind; beside anything else, a paragraph.
+
+Each is one undo step. `useBlockHandle()` in `@editor-components/block-handle/react` builds a drag handle and block menu on these.
+
+Each block extension adds its block types to the `blockType` facet (below): `paragraph` adds `"text"`, `heading` `"heading-1"` and its other levels, `list` and `flatList` `"bulleted-list"` and `"numbered-list"`, `checklist` `"to-do-list"`, `collapsibleList` `"toggle-list"`, `collapsibleHeading` `"toggle-heading-1"` to `"toggle-heading-4"`, `blockquote` `"quote"`, `callout` `"callout"` and `horizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents", and a to-do's box is named "Done": both are phrases, said in another language by core's `phrases` facet. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both. ⌘Enter is the named command `toggleFold`, and a to-do's is `checklist.toggleChecked`: move either with `.keys(keys)`, and the arrow's and the line's `aria-keyshortcuts` say the keys bound. A fold is kept when its toggle is moved or lifted out of a list whole, and Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with the blocks beside it: the line after a toggle joins its last line in sight (a folded toggle's first line, never what is folded away), and Delete before a toggle selects it. `collapsibleHeading.set({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `collapsibleHeading.isActive(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+Toggle list items and toggle headings fold away the blocks under their first line. Folding lives in the editor's state, so it never edits the document. The toggle's arrow is labeled "Contents" and a to-do's box "Done"; both are [phrases](../core/README.md#phrases). `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both kinds. ⌘Enter is the named command `toggleFold`, and a to-do's is `checklist.toggleChecked`. Change either with `.keys(keys)`; the `aria-keyshortcuts` follow.
+
+A fold survives moving the toggle. Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with its neighbors. The line after a folded toggle joins its first line, never the folded content. Delete before a toggle selects it. Selecting text in a folded toggle unfolds it.
+
+`collapsibleHeading.set({ level })` makes the block at the cursor a toggle heading. A heading takes its section with it: the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by its contents. `collapsibleHeading.isActive(state, level?)` reports whether the cursor is in one.
 
 ### Colors
 
-`color()` gives text a `color` mark with two attributes, `color` and `background`, each set on its own. A value is stored as written: a palette's name (`"red"`) or a CSS color (`"#e03e3e"`, `"rgb(…)"`, `"oklch(…)"`). The package has no list of colors and checks values against none.
+`color()` adds a `color` mark with two independent attributes, `color` and `background`. A value is stored as written: a palette name (`"red"`) or a CSS color (`"#e03e3e"`, `"rgb(…)"`, `"oklch(…)"`). The package has no list of colors and doesn't validate values.
 
 ```ts fragment
 setColor("#e03e3e")(view.state, view.dispatch); // a raw color, drawn as it is
 color.setBackground("yellow")(view.state, view.dispatch); // a name, drawn from the app's palette
 ```
 
-A resolver turns a value into CSS. The default passes CSS colors through and makes a name `var(--editor-color-<name>)` or `var(--editor-background-<name>)`. CSS keywords such as `red` count as names; write a raw color as a hex or a function. The text is written as a `<span>`, or a `<mark>` when it has a background, with `data-color`, `data-background` and the resolved `style`. Pass `resolve` to draw values your own way. `colorOf(state)` and `backgroundOf(state)` return the selection's, or null when there is none or a mix.
+The default resolver passes CSS colors through and turns a name into `var(--editor-color-<name>)` or `var(--editor-background-<name>)`. Keywords such as `red` count as names. Colored text is a `<span>`, or a `<mark>` with a background, with `data-color`, `data-background` and a `style`. Pass `resolve` to draw values your own way. `colorOf(state)` and `backgroundOf(state)` return the selection's color, or null for none or a mix.
 
 With `blocks`, those node types take the same two attributes: `color({ blocks: ["paragraph", "heading"] })`, then `color.setBlock({ background: "gray" })` and `color.blockOf(state)`.
 
-A palette is data the app brings: names in the order a menu lists them, each with a text color and a background, one value or one for each scheme.
+The app provides the palette: names in menu order, each with a text color and a background, as one value or one per color scheme.
 
 ```ts fragment
 const palette: Palette = {
@@ -176,15 +187,15 @@ const palette: Palette = {
 const css = color.paletteCSS(palette); // --editor-color-red and --editor-background-red, with light-dark()
 ```
 
-The variables use `light-dark()`, so the `color-scheme` where the text is drawn picks light or dark with no script. Set the variables under your own selectors for more variants. Light and dark are never stored in the document.
+The variables use `light-dark()`, so the surrounding `color-scheme` picks light or dark without script. Set the variables under your own selectors for more variants. The document never stores light or dark.
 
-For HTML read outside the editor, write the values out for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+For HTML read outside the editor, write the values for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
-A pasted `<mark>` gets `color`'s `highlight` background, the one ⌘⇧H toggles: `"yellow"` unless `highlight` names another.
+A pasted `<mark>` gets the `highlight` background that ⌘⇧H toggles: `"yellow"` unless `highlight` names another.
 
 ### Block types
 
-The kinds of block an editor offers are a facet, `blockType`, that each extension adds its own to: `heading()` adds a heading of each level it offers, `table()` a table, `columns()` two to five columns. A `/` menu, a block's "Turn into" and a toolbar's block menu all read `blockTypesOf(state)`, so adding an extension adds its blocks to every menu, and removing one takes them out.
+The block types an editor offers come from the `blockType` facet, which each extension adds to: `heading()` adds each heading level, `table()` a table, `columns()` two to five columns. The `/` menu, Turn into and the toolbar's block menu all read `blockTypesOf(state)`. Adding an extension adds its blocks to every menu; removing it takes them out.
 
 ```ts
 import { blockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
@@ -211,19 +222,23 @@ blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node:
 | `turnInto` | What "Turn into" runs: the selected blocks become this kind, from any block. Without it, "Turn into" doesn't offer it. |
 | `isActive(state)` | Whether the selection is in one. |
 
-`blockTypesOf` always has Text (`id: "text"`, node `paragraph`), first, when the schema has a `paragraph` that no extension gave a type, as a CRDT binding's schema does without `paragraph`: "Turn into" can always go back to plain text. `paragraph` adds its own, with its key, in its place.
+`blockTypesOf` always lists Text first (`id: "text"`, node `paragraph`) when the schema has a `paragraph` that no extension gave a type, as in a CRDT binding's schema. So Turn into can always go back to plain text. `paragraph` adds its own entry, with its key, in that place.
 
-`blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
+`blockTypeOf(state, types?)` returns the block type the selection is in. A list item's line is the list, and a toggle heading's heading is the toggle heading. In a quote, a heading is the heading and a paragraph is the quote.
 
-`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(heading.set({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(list.toggleOrdered, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
+`turnInto(command, { into?, children? })` makes a block command work from any block, in one undo step. A list item's or toggle heading's first line leaves it first, its children moving one level out. A block in a quote or callout stays in it. Then `command` makes the new type.
+
+With `children`, a wrapping command (a list, a quote, a toggle heading) takes the children too. `into` names the wrapper it makes, so a block already in one stays: turning a quote into a quote does nothing. A flat list item or toggle heading changes kind or level in place. `turnInto(heading.set({ level: 1 }))` makes a bulleted item a top-level heading. `turnInto(list.toggleOrdered, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items and its block id.
+
+Every block keeps its id and the attributes both types share. `setBlockTypeKeepingAttrs(name, attrs)` is `setBlockType` that keeps them, for your own block types. `command(state)` without `dispatch` reports whether it can run. `hasTitle(wrapper)` reports whether a wrapper's first block is its title, with the rest as its children: a list item, a flat list item or a toggle heading.
 
 ### Block widths
 
-On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `blockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `blockWidth.set(width, pos?)` sets it, on the selection's block by default, and `blockWidth.widthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
+On a page, a block can be wider than the text column. `blockWidth({ type, widths })`, from `@editor-components/extensions/block-width`, adds a `layout` attribute (`null`, `"wide"` or `"full"`) to top-level blocks of a type, shown as `data-layout`. `blockWidth.set(width, pos?)` sets it, on the selection's block by default, and `blockWidth.widthOf(node)` reads it. `@editor-components/page/styles.css` places the blocks on the page's grid.
 
 ### Pasting from another editor
 
-`clipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `clipboard.sourceReaders` for each. Notion's, its blocks as JSON, is `clipboard.sourceReaders.of(blockJSON)` from `/clipboard/block-json`, beside `clipboard`:
+`clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReaders`. Notion's block JSON is `clipboard.sourceReaders.of(blockJSON)` from `/clipboard/block-json`:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -233,7 +248,7 @@ import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 const pasting = union(clipboard(), clipboard.sourceReaders.of(blockJSON));
 ```
 
-It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`JSONBlock`, `JSONBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `clipboard.blockParsers` and `clipboard.inlineParsers`.
+Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParsers` and `clipboard.inlineParsers` from `/clipboard`.
 
 ```ts
 import { clipboard } from "@editor-components/extensions/clipboard";
@@ -246,9 +261,9 @@ const quotes = clipboard.blockParsers.of({
 });
 ```
 
-`clipboard.inlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-precedence parser of a source's kind is the one used.
+`clipboard.inlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder, such as Notion's `"d"` for a date or `"e"` for an equation. The highest-precedence parser for a type is used.
 
-A source of your own is a key merged into `PasteSources` and a reader in `clipboard.sourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `clipboard.parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by precedence whose type is on the clipboard and that reads it wins.
+To add a source, extend `PasteSources` and add a reader to `clipboard.sourceReaders`. A reader has the clipboard type its data uses and `toHTML(data, doc, state)`. `toHTML` writes each block through `clipboard.parsersOf(state, source)`, and returns null when the data isn't its own. On paste, the first reader by precedence that finds its type and reads the data wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
@@ -272,7 +287,7 @@ const wiki = clipboard.sourceReaders.of({
 
 ### Files pasted and dropped
 
-`filePasteHandler.of(handler)` and `fileDropHandler.of(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest precedence first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
+`filePasteHandler.of(handler)` and `fileDropHandler.of(handler)` receive files pasted into the editor or dropped on it from outside, before ProseMirror's own handling. Handlers run highest precedence first until one returns true, which prevents a drop's default. A drop handler also gets `pos`, the position under the pointer:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -284,11 +299,11 @@ const attachments = union(
 );
 ```
 
-A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way. `formatFileSize(bytes)` gives a file's size as people read it: `8 B`, `2.5 KB`, `3 MB`.
+Pastes without files, and drags within the editor, never reach them. `@editor-components/media` receives files this way. `formatFileSize(bytes)` formats a size for people: `8 B`, `2.5 KB`, `3 MB`.
 
 ### Scrolling
 
-`scrollerOf(element, { overflowing? })`, from `@editor-components/extensions/scroller`, is the nearest element above that scrolls vertically, or null for the page; with `overflowing`, only one whose content overflows it.
+`scrollerOf(element, { overflowing? })`, from `@editor-components/extensions/scroller`, returns the nearest ancestor that scrolls vertically, or null for the page. With `overflowing`, it returns only one whose content overflows.
 
 ## License
 

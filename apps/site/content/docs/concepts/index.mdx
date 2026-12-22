@@ -1,15 +1,15 @@
 ---
 title: Concepts
-description: How the editor is put together, from the document and its schema to extensions, commands and modes.
+description: The ideas the editor is built on, from the document and its schema to extensions, commands and modes.
 ---
 
-The editor is ProseMirror with a small layer on top. ProseMirror keeps the document, the selection and the history; this layer decides how an editor is configured. Read this page top to bottom once; the other pages assume it.
+The editor is ProseMirror with a small configuration layer on top. The other pages use the terms defined here.
 
 ## Document and schema
 
-A document is a tree of nodes, with marks on its text. The **schema** says which nodes and marks exist and how they nest: a `paragraph` holds text, a `bullet_list` holds `list_item`s, `strong` marks bold text. Names are ProseMirror's own where one exists, so documents stay portable.
+A document is a tree of **nodes**, such as paragraphs and lists. **Marks**, such as bold, format its text. The **schema** lists the nodes and marks a document may contain and how they nest. Names match ProseMirror's, so documents stay portable.
 
-You don't write the schema by hand. Each feature brings its nodes and marks, and the editor's schema is what its extensions add up to:
+Each extension adds its nodes and marks, and together they form the schema:
 
 ```ts
 import { createState } from "@editor-components/core";
@@ -19,18 +19,18 @@ const state = createState(basicSetup(), { content: "<h1>Notes</h1><p>Hello</p>" 
 state.schema.nodes.heading; // the heading node type
 ```
 
-The schema is fixed once a state exists. To use a schema you already have (a collaboration document's, or a Tiptap app's), pass it: `createState(extension, { schema })`. See [Use with ProseMirror](/docs/prosemirror/).
+The schema is fixed once a state exists. To use an existing schema, pass it: `createState(extension, { schema })`. See [Use with ProseMirror](/docs/prosemirror/).
 
 ## State and transactions
 
-An `EditorState` is a value: the document, the selection and every plugin's state. It never changes in place. A **transaction** describes a change, and applying it gives the next state:
+The editor's **state** holds the document, the selection and each plugin's state. It never changes in place. A **transaction** describes a change, and applying it gives the next state:
 
 ```ts
 const tr = state.tr.insertText("Hi ", 1);
 const next = state.apply(tr);
 ```
 
-A view shows a state and turns what the person does into transactions. In React, `Editor.Root` owns the view and its state; `useEditorState` reads it, and re-renders only when what you select changes:
+A view displays a state and turns input into transactions. In React, `Editor.Root` owns the view. `useEditorState` reads the state and re-renders only when the selected value changes:
 
 ```tsx
 import { Editor, useEditorState } from "@editor-components/react";
@@ -55,7 +55,7 @@ export function Notes() {
 
 ## Commands
 
-A **command** is ProseMirror's: a function `(state, dispatch?, view?) => boolean`. Called without `dispatch`, it only answers whether it would apply, which is how a button knows to disable itself. Called with it, it applies.
+A **command** is a function that applies a change, or reports whether it can: `(state, dispatch?, view?) => boolean`. Without `dispatch`, it only checks, so a button knows when to disable itself.
 
 ```ts
 import { bold } from "@editor-components/extensions/bold";
@@ -64,13 +64,11 @@ const canBold = bold.toggle(view.state); // asks
 bold.toggle(view.state, view.dispatch); // does
 ```
 
-A command that needs arguments is a creator that returns one: `table.insert({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `bold.toggle`, never `bold.toggle()`. `Command.sequence(a, b)` runs commands as one transaction, and one undo step.
-
-In React, `useCommand()` runs a command on the editor it is inside, and a toolbar's `Toolbar.Button` takes one as its `command`.
+A command with arguments comes from a function: `table.insert({ rows: 3, columns: 3 })`. A command without arguments is used directly: `bold.toggle`, not `bold.toggle()`. `Command.sequence(a, b)` runs commands as one transaction and one undo step. In React, `useCommand()` runs a command, and `Toolbar.Button` takes one as its `command`.
 
 ## Extensions
 
-An **extension** is a value that configures an editor: nodes, marks, plugins, keys, input rules, node views. Each feature is a function named for it, a noun (`table()`, `math()`, `history()`), that takes one optional options object and returns one. `union` combines them into one, which is what an editor is given:
+An **extension** is a value that configures an editor: nodes, marks, plugins, keys, input rules and node views. A **plugin** is ProseMirror's unit of behavior, and an extension can hold several. Extensions come from functions such as `table()`, each with an optional options object. `union` combines them:
 
 ```ts
 import { union } from "@editor-components/core";
@@ -81,11 +79,11 @@ import { math } from "@editor-components/math";
 const extension = union(basicSetup(), table(), math({ inline: false }));
 ```
 
-`union` flattens nested unions, and a part added twice (the same value) is kept once. Make an extension once, outside your components: a new value each render would reconfigure the editor each render.
+`union` flattens nested unions and keeps a repeated value once. Create extensions outside your components; a new value on each render reconfigures the editor each time.
 
 ### Precedence
 
-Where two extensions both want the same thing (a key, a paste), the one with the higher **precedence** goes first. By default, the one listed first wins. `Prec.high` and `Prec.low` (and `Prec.highest`, `Prec.lowest`) move an extension up or down, as CodeMirror's `Prec` does:
+When two extensions handle the same key or paste, the one with higher **precedence** goes first. By default, the one listed first wins. `Prec.highest`, `Prec.high`, `Prec.low` and `Prec.lowest` move an extension up or down:
 
 ```ts
 import { keymap, Prec, union } from "@editor-components/core";
@@ -99,7 +97,7 @@ const withSave = union(basicSetup(), mine);
 
 ### Facets
 
-A **facet** is an extension point that any package can define and any extension can add to. Nodes and marks are themselves facets (`nodeSpecs`, `markSpecs`), and a new one is `Facet.define()`. `facetValue(state, facet)` reads what was added, combined, highest precedence first:
+A **facet** is a named slot that extensions add values to. `Facet.define()` creates one, and nodes and marks are facets too (`nodeSpecs`, `markSpecs`). `facetValue(state, facet)` reads the values, highest precedence first:
 
 ```ts
 import { Facet, facetValue, union } from "@editor-components/core";
@@ -112,7 +110,7 @@ facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from wi
 
 ### Compartments
 
-A **compartment** is a part of the configuration you can change while the editor runs, without making a new state: turn a feature on or off, change an option. It holds plugins, keys, rules and facet inputs, never nodes or marks, since the schema is fixed.
+A **compartment** is a part of the configuration that can change while the editor runs, such as turning an extension on or off. It holds plugins, keys, rules and facet values, but not nodes or marks, because the schema is fixed.
 
 ```ts
 import { createState, Compartment, Effect, union } from "@editor-components/core";
@@ -126,11 +124,11 @@ const start = createState(union(basicSetup(), typographySlot.of(typography())));
 view.dispatch(Effect.add(view.state.tr, typographySlot.reconfigure(union())));
 ```
 
-`compartment.reconfigure(extension)` is the one way to change a compartment, as CodeMirror's `reconfigure` effect is. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` for the new plugins and keys; a view whose state you keep calls `settle` from there. In React, `useCompartment(compartment, extension)` does this while a component is mounted.
+`compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a view whose state you manage calls `settle` from there. In React, `useCompartment(compartment, extension)` applies an extension while a component is mounted.
 
 ## Effects and events
 
-A transaction can carry typed **effects** to a plugin's state, in place of an untyped `setMeta`. An effect no state keeps is an **event**, which listeners hear once the view has applied it:
+An **effect** is a typed value a transaction carries to a plugin, in place of `setMeta`. An effect no plugin keeps is an **event**, which listeners receive after the view applies it:
 
 ```ts
 import { Effect, onEffect, transactionListener, union } from "@editor-components/core";
@@ -148,7 +146,7 @@ view.dispatch(Effect.add(view.state.tr, cancelled.of(null)));
 
 ## Modes
 
-A **mode** says what the person may do: `"edit"` (the default), `"suggest"` (edits become suggestions, with `@editor-components/review`), `"comment"` or `"view"`. It is held in a compartment, so it changes without a new state:
+A **mode** says what people may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In `"suggest"`, edits become suggestions, with `@editor-components/review`. The mode lives in a compartment, so it can change at any time:
 
 ```ts
 import { createState, mode, setMode, union } from "@editor-components/core";
@@ -161,8 +159,12 @@ const view = new EditorView(place, { state: createState(union(basicSetup(), mode
 setMode("comment")(view.state, view.dispatch);
 ```
 
-`Editor.Root` takes it as its `mode` prop, and puts `data-mode` on the text. [Modes](/docs/modes/) has the details.
+`Editor.Root` takes it as its `mode` prop and sets `data-mode` on the text. [Modes](/docs/modes/) has the details.
 
 ## Parts and styles
 
-The React parts render no styles. Each exposes its state as ARIA and `data-*` attributes (`data-highlighted`, `data-empty`), and names itself with `data-slot`. The registry's components are those parts with Tailwind classes, copied into your project. Each component's page lists the parts it is built on under API Reference, [Editor](/docs/editor-parts/) the editor's own, and [Theming](/docs/theming/) how to restyle them.
+A **part** is an unstyled React piece from a package, such as `Editor.Content`. It renders no classes, shows its state in ARIA and `data-*` attributes, and names itself with `data-slot`.
+
+A **component** is a styled file from the [registry](/docs/registry/) that you copy into your project, such as `FindBar`. It arranges parts with Tailwind classes, and its page lists them under API Reference.
+
+A **token** is one of the editor's own CSS variables, `--editor-*`. [Theming](/docs/theming/) covers tokens and restyling.

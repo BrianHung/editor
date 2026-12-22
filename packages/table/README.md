@@ -1,6 +1,6 @@
 # @editor-components/table
 
-Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables) and its own document model.
+Tables for `@editor-components/core`, built on [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables) and its document model.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com
 npm install @editor-components/table
 ```
 
-The `/react` entry also needs `@base-ui/react`, a peer, so an app that already uses Base UI keeps one copy.
+The `/react` entry also needs `@base-ui/react`, as a peer dependency.
 
 ## Usage
 
@@ -22,28 +22,28 @@ const extension = union(basicSetup(), table());
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-The nodes are prosemirror-tables' own: `table`, `table_row`, `table_cell` and `table_header`, written as `<table>`, `<tr>`, `<td>` and `<th>`. Cells hold text. Its commands work as they are: `addRowAfter`, `deleteColumn`, `mergeCells`, `splitCell`, `toggleHeaderRow`, `toggleHeaderColumn`, `toggleHeaderCell` and the rest, and its `CellSelection` selects cells.
+The nodes are prosemirror-tables': `table`, `table_row`, `table_cell` and `table_header`, written as `<table>`, `<tr>`, `<td>` and `<th>`. Cells hold text. Its commands work unchanged, such as `addRowAfter`, `deleteColumn`, `mergeCells`, `splitCell` and `toggleHeaderRow`. Its `CellSelection` selects cells.
 
 | Key | Action |
 |---|---|
 | Tab, Shift+Tab | Next or previous cell; Tab in the last cell adds a row |
 | ↓ in the last row, → at the end of the last cell | Leave the table, for a new paragraph when nothing follows it |
 
-The table's keys run before other extensions' Tab, wherever it comes in the union.
+The table's keys run before other extensions' Tab, wherever the table is in the union.
 
-A cell holds inline content. Blocks pasted into one (paragraphs, a heading, a list) join its text a line each, with line breaks, rather than splitting the table; a table pasted in fills the cells, as prosemirror-tables pastes it.
+A cell holds inline content. Blocks pasted into a cell become lines of its text, separated by line breaks. A pasted table fills the cells, as in prosemirror-tables.
 
 ## Headers
 
-A header row is a first row of `table_header` cells, and a header column a first column of them. `table.toggleHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
+A header row is a first row of `table_header` cells; a header column is a first column of them. `table.toggleHeader(tablePos, "row" | "column")` turns one on or off. The corner cell stays a header while either header remains.
 
-A header row stays first. `table.insertLine` inserts nothing before it, and `table.moveLine` moves nothing above it and doesn't move it. A row added below it is a body row.
+A header row stays first. `table.insertLine` inserts nothing before it, and `table.moveLine` neither moves it nor moves anything above it. A row added below it is a body row.
 
-While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `table({ stickyHeader: false })` turns this off.
+When a long table scrolls, its header row sticks to the top of its scroll container, or of the window. `table({ stickyHeader: false })` turns this off.
 
 ## Rows and columns
 
-These act on a table by its position, as a table's controls do:
+These commands take the table's position:
 
 | Command | What it does |
 |---|---|
@@ -58,13 +58,13 @@ These act on a table by its position, as a table's controls do:
 | `table.toggleHeader(tablePos, axis)` | Turns the header row or column on or off |
 | `table.exit` | Leaves the table the cursor is in |
 
-The preview counts only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
+The preview removes only empty lines. Rows and cells it adds are widgets with `data-table-preview`. Ones it removes stay in the document, hidden.
 
 ## Width and scrolling
 
-Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+Each table sits in a scroll area, `<div data-node="table">`, which scrolls sideways when needed. Columns are `--editor-table-column-width` wide until someone drags a column border; the width is stored in `colwidth`. `table({ resizable: false })` turns dragging off. `minColumnWidth` (default 32) is the narrowest a drag allows.
 
-The cells, their borders, header cells and the column resize handle are prosemirror-tables' own, so `@editor-components/react/base.css` draws them, and a table made with prosemirror-tables directly is drawn without this package. `@editor-components/table/styles.css` adds what this package's behavior draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed. Cells are bordered in `--border`, header cells filled `--muted`. Both read these tokens:
+`@editor-components/react/base.css` draws cells, borders and the resize handle. `@editor-components/table/styles.css` adds the scroll area, page breakout, sticky header and resize preview. Cells have a `--border` border, and header cells a `--muted` fill. Both read these tokens:
 
 | Token | Default | What it is |
 |---|---|---|
@@ -72,7 +72,7 @@ The cells, their borders, header cells and the column resize handle are prosemir
 | `--editor-table-column-width` | `100px` | A column's width until it is dragged. |
 | `--editor-table-sticky-top` | `0px` | How far below the top of the scrolling box a header row stays: room for a bar of your own. |
 
-To let tables reach the page's edges with the first column still under the text, give the scroll area the page's full width and pad it by the page's inset:
+To let tables reach the page's edges while the first column stays aligned with the text, give the scroll area the full width and pad it by the page's inset:
 
 ```css
 .my-page > :is([data-node=table], :has(> [data-node=table])) {
@@ -86,7 +86,7 @@ To let tables reach the page's edges with the first column still under the text,
 
 ## Controls
 
-`@editor-components/table/react` has headless controls for the table under the pointer: a grip on the hovered row and column, which selects the line and opens its menu or, dragged, moves it, and "+" bars that add a row or column at the end.
+`@editor-components/table/react` has unstyled controls for the table under the pointer. A grip on the hovered row and column selects the line and opens its menu, or moves it when dragged. "+" bars add a row or column at the end.
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";
@@ -106,15 +106,21 @@ function Controls() {
 }
 ```
 
-The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, `data-active` while its menu is open and `data-dragging` while it's dragged; `[data-slot=table-add]` with `data-axis`, `data-near` and `data-dragging`; and `[data-slot=table-corner]`, which adds rows and columns at once when dragged. Dragging a bar or the corner out shows the lines it adds as it goes, and back in hides the empty ones it removes. Until the release this is a preview in this editor only, so other people editing the document see nothing; the release makes the change in one transaction and one undo step. Place each part at `tableAnchor(controls.hovered, part, axis, controls.dragging)` in a popover of your own, and hide it while that is `null`. The grips are named "Row 2 options" and "Column 1 options", and the bars "Add a row" and "Add a column"; they are phrases, translated with core's `phrases` facet.
+The parts:
 
-Dragging a grip along the table moves its row or column, as in Notion: `controls.moving` says which line, where it would land (`to`) and the edge between lines it lands on (`anchor`), where `[data-slot=table-drop]` goes; the release moves it with `table.moveLine`, in one undo step, and Escape leaves it. Nothing moves above a header row or column. A press that doesn't move is still a click, which opens the menu.
+- `[data-slot=table-grip]`, with `data-axis`, `data-active` while its menu is open, and `data-dragging`.
+- `[data-slot=table-add]`, with `data-axis`, `data-near` and `data-dragging`.
+- `[data-slot=table-corner]`, which adds rows and columns at once when dragged.
 
-The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Give each item a command of the root's for the menu's line (`table.duplicateLine`, `table.deleteLine`, or `(pos, line) => table.insertLine(pos, line, "before")`): show it where `controls.can(command)` is true, and call `controls.run(command)`; an insert selects the new line. The registry's `table-controls` does this with Base UI.
+Dragging a bar or the corner previews the lines it adds or removes, locally. Release applies the change in one undo step. Place each part at `tableAnchor(controls.hovered, part, axis, controls.dragging)` in your own popover, and hide it while that is `null`. Labels such as "Row 2 options" and "Add a row" are phrases, translated with core's `phrases` facet.
+
+Dragging a grip along the table moves its row or column. `controls.moving` gives the line, where it would land (`to`), and the edge it lands on (`anchor`), where `[data-slot=table-drop]` goes. Release moves it with `table.moveLine` in one undo step; Escape cancels. Nothing moves above a header row or column. A press without movement is a click and opens the menu.
+
+You draw the menu. Pass `controls.menuOpen` and `controls.setMenuOpen` as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and column, for switches that call `controls.toggleHeader(axis)`. Give each item a line command, such as `table.duplicateLine`, `table.deleteLine` or `(pos, line) => table.insertLine(pos, line, "before")`. Show it where `controls.can(command)` is true, and call `controls.run(command)`. An insert selects the new line. The registry's `table-controls` component does this with Base UI.
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), `table()` brings its Markdown rules (`table.markdown`): a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for every `|` in a cell's Markdown: in text, code, a link's address, an equation and a mention's or image's attributes. markdown-it reads each back as it was. Code that holds a `\|` itself is written `\\|`, which markdown-it and GitHub both read back as `\|`. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
+With [`@editor-components/markdown`](../markdown/README.md), `table()` brings its Markdown rules (`table.markdown`). A table is a GitHub-flavored Markdown table, first row as header. A line break in a cell is `<br>`, and every `|` in a cell is escaped as `\|`; both read back unchanged. Merged cells, column widths, header columns and alignment are lost.
 
 ## License
 

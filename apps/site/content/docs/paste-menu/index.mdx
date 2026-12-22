@@ -1,6 +1,6 @@
 ---
 title: Paste Menu
-description: The choices under a link pasted over no selection, as a mention, the link, a bookmark or an embed.
+description: Offers to turn a pasted link into a mention, a plain link, a bookmark or an embed.
 ---
 
 import * as api from "@/docs/api";
@@ -12,7 +12,13 @@ import source from "@/registry/paste-menu.tsx?raw";
   <LinkPasteDemo />
 </ComponentPreview>
 
-Opens under a web address just pasted over no selection. It offers Mention (with `mentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line, Bookmark and Embed (with `embed()`, Embed when a provider takes the link). The arrows move, Enter picks, and Escape or typing on keeps the link. It is an [Autocomplete Menu](/docs/autocomplete-menu/): focus stays in the text. `link.pasteChoice` from `@editor-components/extensions/link` is what it lists. The [Page Editor](/docs/page-editor/) has it.
+The menu opens under a web address pasted with nothing selected. It offers:
+
+- **Mention**, with `mentions({ resolveLink })`.
+- **URL**, which keeps the link.
+- **Bookmark** and **Embed**, for a link alone on its line. Embed needs `embed()` and a provider that accepts the link.
+
+The arrow keys move, and Enter picks. Escape, or more typing, keeps the link. It's an [Autocomplete Menu](/docs/autocomplete-menu/), so focus stays in the text. It lists `link.pasteChoice` from `@editor-components/extensions/link`. The [Page Editor](/docs/page-editor/) includes it.
 
 ## Installation
 
@@ -78,11 +84,11 @@ export function Notes() {
 }
 ```
 
-`resolveLink` is yours: the editor never fetches a page itself. It reads the page's title and icon for a mention of it.
+You provide `resolveLink`, because the editor never fetches a page itself. It returns the page's title and icon for the mention.
 
 ## Composition
 
-`PasteMenu` is one part, inside `Editor.Root`, after the content:
+`PasteMenu` is a single part. Put it inside `Editor.Root`, after the content:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -96,6 +102,6 @@ import { PasteMenu } from "@/components/ui/paste-menu";
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 <PropsTable rows={api.pasteMenuProps} />

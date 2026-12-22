@@ -1,6 +1,6 @@
 # @editor-components/autocomplete
 
-Completions for ProseMirror from sources that answer now or later: a `/` menu of blocks, people found on a server after `@`, emoji after `:`. Its model follows [`@codemirror/autocomplete`](https://codemirror.net/docs/ref/#autocomplete): a source takes a context and returns a result, a promise of one, or null.
+Autocomplete for ProseMirror: a `/` menu of blocks, people after `@`, emoji after `:`. A source takes a context and returns a result, a promise of one, or null, as in [`@codemirror/autocomplete`](https://codemirror.net/docs/ref/#autocomplete).
 
 ## Installation
 
@@ -31,9 +31,9 @@ const people: CompletionSource = async (ctx) => {
 const extension = union(basicSetup(), autocompletion({ sources: [blocks, people] }));
 ```
 
-Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
+A source with nothing to offer returns null at once, as `people` does before `@`. The list shows as pending until a promise settles.
 
-Sources are a facet, so any extension can add one: `completionSource.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys })` adds sources and sets the options.
+Sources are a facet, so any extension can add one. `completionSource.of(people)` adds a source and turns autocomplete on; a menu can bring its own source with `useExtension`. `autocompletion({ sources, activateOnTyping, closeOnBlur, submenuKeys })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -47,19 +47,25 @@ Sources are a facet, so any extension can add one: `completionSource.of(people)`
 | `keepEmpty` | Keep the list open while nothing matches: always (`true`), or for that many characters past the last query that matched. |
 | `closeOption` | End the list with an option that closes it, as Escape does: a "Close menu" row. |
 
-A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`), `apply` (a string, or a function given the view and the range) and a `submenu`. Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
+A source's context has `state`, `pos`, `explicit` and `matchBefore(regex)`. It also has `textBefore()`, the block's text before the cursor, up to 250 characters, and `trigger(chars, { spaced })`, where a spaced query allows single spaces. `aborted`, `addEventListener("abort", …)` and `signal` handle cancelling.
 
-The list ranks options with `autocompletion.matchLabel(label, query)`: a prefix first, then the start of a later word, then anywhere, then the query's letters at word starts. A keyword matches by `autocompletion.matchKeyword(keyword, query)`, only from the start of a word, so an alias the reader never sees doesn't match inside a word. A source that filters its own options (`filter: false`) can rank with them too.
+A completion has a `label`. It may also have `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`), `apply` and a `submenu`. `apply` is a string, or a function given the view and the range. Extend `Completion` with your own fields, such as an icon or an avatar.
+
+`autocompletion.matchLabel(label, query)` ranks options: prefix, then a later word's start, then anywhere, then the query's letters at word starts. `autocompletion.matchKeyword(keyword, query)` matches only from a word's start. A source with `filter: false` can rank with both.
 
 ## Submenus
 
-A completion with a `submenu` (completions of its own) opens it rather than applying: Enter, Tab or a click shows its options in the list's place, named by its label, as ChatGPT's `/` Model does. Picking one of them applies it with the range of the list it came from. The option has `aria-haspopup="listbox"`, and the text's `aria-activedescendant` moves into the submenu, so focus stays in the text. Escape closes the whole list and ← → move the caret, unless `submenuKeys` is on: then → opens the highlighted option's submenu, and ← or Escape goes back to the list it opened from, with that option highlighted. An edit elsewhere keeps a submenu open; a new answer from its source goes back to the top.
+A completion with a `submenu` opens it instead of applying. Enter, Tab or a click shows the submenu in place of the list. Picking from it applies to the original list's range. The option has `aria-haspopup="listbox"`, and focus stays in the text.
 
-The context gives `state`, `pos`, `explicit`, `textBefore()` (the cursor's block before it, at most 250 characters back, as CodeMirror's `matchBefore` reads), `matchBefore(regex)`, `trigger(chars, { spaced })` (a spaced query takes single spaces, not a line break), and `aborted`, `addEventListener("abort", …)` and `signal` for cancelling.
+By default, Escape closes the whole list and ← → move the caret. With `submenuKeys`, → opens a submenu, and ← or Escape goes back. An edit elsewhere keeps a submenu open; a new answer from the source returns to the top.
 
 ## Async
 
-One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter (or Tab) pressed while a source is still answering, with nothing yet to pick, is held until the answers are in: it then picks the highlighted option, dismisses a list kept open with nothing in it (`keepEmpty`), or, if no list opens, goes on to the editor's own key handlers, as if pressed then. The browser's default for it is past by then, so a Tab no binding takes doesn't move focus. Pressed twice while waiting, it goes on once. Typing or moving the cursor lets it go. CodeMirror holds no key, and lets Enter fall through while a list is pending; here, Enter on a mention still loading picks it once it comes, rather than sending the message. Reconfiguring the editor keeps the queries in flight; destroying it aborts them.
+Each source has at most one query in flight. Until it answers, the last options stay up, marked pending. The answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it.
+
+Enter or Tab pressed before anything can be picked waits for the answers. Then it picks the highlighted option, or closes an empty list kept open by `keepEmpty`. If no list opens, the key goes to the editor's own handlers. So Enter on a loading mention picks it instead of sending the message. A held Tab never moves focus. Pressing twice counts once; typing or moving the cursor cancels.
+
+Reconfiguring the editor keeps queries in flight. Destroying it aborts them.
 
 ## Keys
 
@@ -72,15 +78,15 @@ One query per source is in flight at a time. While it is, the last options stay 
 | Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
 | ⌃Space | `start` | Ask the sources where the cursor is |
 
-The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `autocompletion.keys.pick.keys(["Mod-Enter"])`, or take it off with `.keys([])`, and its key goes on to the editor; `Command.keysOf(state, autocompletion.keys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
+The keys are named commands, bound above every other key, so Enter picks instead of sending or splitting a block. Rebind one with `autocompletion.keys.pick.keys(["Mod-Enter"])`, or remove it with `.keys([])`. `Command.keysOf(state, autocompletion.keys.pick)` names the key for a hint.
 
-A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `autocompletion.setList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option. It is then a `grid`, as the APG's grid popup of a combobox: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
+A grid, such as emoji twelve to a row, sets its row length with `Autocomplete.List`'s `columns` or `autocompletion.setList(id, { columns: 12 })`. Then ↑ ↓ move a row, stopping at the edges, and ← → move an option. The list becomes a `grid`: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
 
-A list that moves its own highlight, such as emoji-components' picker grid, names itself with `autocompletion.setList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `autocompletion.acceptAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `autocompletion.optionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
+A list that moves its own highlight, such as the emoji-components picker, calls `autocompletion.setList(id, { ownKeys: true })` and listens on the editor's DOM (emoji-components' `keyboardTarget`). It then handles ↑ ↓, Page Up, Page Down, Enter and Tab, which no other binding gets. Escape, ⌃Space and closing stay with the plugin. The list picks with `autocompletion.acceptAt(index)`, and sets the text's `aria-controls` and `aria-activedescendant`. `autocompletion.optionId(id, list, index)` gives each option's id.
 
 ## State
 
-`autocompleteOf(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, the range the options replace (`from`, `queryFrom`), and in a submenu its `parent` option and the `path` of indexes to it.
+`autocompleteOf(state)` returns the open list, or null. The list has its `options`, the `highlighted` index, `pending`, and the range it replaces (`from`, `queryFrom`). In a submenu, it also has the `parent` option and the `path` of indexes to it.
 
 | Command | Does |
 |---|---|
@@ -92,11 +98,11 @@ A list that moves its own highlight, such as emoji-components' picker grid, name
 | `autocompletion.highlight(index)` | Highlights an option, as the pointer does. |
 | `autocompletion.setList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`), bringing back the one it was mounted over; with `ifCurrent`, the list of that name goes, wherever it is. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |
 
-While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`: it never takes `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow, and its role never changes under the caret.
+While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`, without `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow.
 
-Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "Blocks, 12 results" or "Blocks, no results", after the list's `label` where it has one; once the highlight rests for 150ms, "Heading 2, 3 of 12". Those are phrases (`"$1, $2 results"`, `"$1, $2 of $3"`), translated with core's `phrases` facet.
+Each editor has a hidden live region, because screen readers follow `aria-activedescendant` unreliably. It announces "Blocks, 12 results" as the list opens or changes, and "Heading 2, 3 of 12" once the highlight rests for 150ms. These are phrases (`"$1, $2 results"`, `"$1, $2 of $3"`), translated with core's `phrases` facet.
 
-The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
+The trigger and query sit in a `[data-autocomplete-query="@"]` span, and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 
 ## React
 
@@ -105,13 +111,13 @@ The trigger and query are in a `[data-autocomplete-query]` span whose value is t
 - `open` and `anchor`, a `VirtualAnchor` at the query's chip, for a popover.
 - `popupProps`, to spread on the popover's popup, so a press in it keeps the text's focus.
 - `options`, the same in `groups` by section, `pending`, and the `query` typed after the trigger.
-- `highlighted` and `highlightedOption`, for a preview beside the list: `useCompletionPreview(popup, { open, highlighted, preview })` gives the preview once the highlight has moved, and its row's middle (`top`) to center it on.
+- `highlighted` and `highlightedOption`, for a preview beside the list. `useCompletionPreview(popup, { open, highlighted, preview })` gives the preview once the highlight moves, and the row's middle (`top`) to center it on.
 - `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
 - `highlight(index)`, `accept(index)` and `close()`.
 
-The unstyled parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status` (what shows while nothing does: for the eye, as the editor's live region says the count). Mark an option's hints (a shortcut, "Enter") `aria-hidden`, so its name is its label.
+The parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row), `Label` (the match in `<mark>`s) and `Status` (shown while no options are). Mark an option's hints, such as a key, `aria-hidden`, so its name is its label.
 
-The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `autocompletion({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
+The hook and parts read the nearest `Editor.Root`. For a view you own, put `autocompletion({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>`.
 
 ```tsx fragment
 const list = useAutocomplete<Block>();

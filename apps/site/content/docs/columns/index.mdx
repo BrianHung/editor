@@ -50,11 +50,11 @@ Adds `components/ui/column-controls.tsx` and installs the packages it uses.
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/columns" />
 
-The package alone is the nodes, the drop beside a block, the keys and the commands, with no React. `@editor-components/columns/react` adds the `useColumnResize` hook.
+The package has the nodes, keys, commands and drop handling, without React. `/react` adds `useColumnResize`.
 
 </TabPanel>
 
@@ -81,19 +81,19 @@ const extension = union(basicSetup(), columns());
 </Editor.Root>
 ```
 
-Columns are made by dragging. With a [block handle](/docs/block-handle/), drag a block past another block's side to put the two in a row. The slash menu's 2 to 5 columns items start an empty row.
+With a [block handle](/docs/block-handle/), drag a block past the side of another to put both in a row. The slash menu's column items start an empty row of 2 to 5.
 
 <AttrTable head={["Input", "Result"]} rows={api.columnsInput} />
 
 <AttrTable head={["Key", "Result"]} rows={api.columnsKeys} />
 
-The nodes are `column_list`, a row of two or more columns, and `column`, which holds blocks. A column's `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-node="column_list">` and a column `<div data-node="column" data-width="0.5">`.
+`column_list` is a row of two or more `column` nodes, which hold blocks. A column's `width` is its share of the row, from 0 to 1, or `null` for an equal share. Columns don't nest. In HTML, a row is `<div data-node="column_list">` and a column is `<div data-node="column" data-width="0.5">`.
 
-`@editor-components/columns/styles.css` lays them out from `--editor-column-width`: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
+`@editor-components/columns/styles.css` lays out columns from `--editor-column-width`, with the gap, resize handle and drop line (`[data-column-drop="left"]` or `"right"`). Below 40rem, columns stack.
 
 ## Composition
 
-Columns are nodes, drawn by the editor, and one control: `ColumnControls`, a popover over the gap between two columns, holding the resize handle from `useColumnResize()`:
+The only control is `ColumnControls`, a popover over the gap between columns that holds the resize handle from `useColumnResize()`:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -113,13 +113,11 @@ export function MyColumnControls() {
 }
 ```
 
-The drop beside a block, which makes a row, comes from the [block handle](/docs/block-handle/)'s drag.
-
 ## Examples
 
 ### Your own handle
 
-`useColumnResize()` gives the gap under the pointer, with an `anchor` the size of the gap, and props for the handle you put there.
+`useColumnResize()` returns the gap under the pointer, an `anchor` of its size, and props for your handle.
 
 ```tsx
 import { useColumnResize } from "@editor-components/columns/react";
@@ -132,7 +130,7 @@ function ResizeHandle() {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### ColumnControls [#column-controls]
 
@@ -144,6 +142,6 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="columns" />

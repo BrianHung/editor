@@ -1,9 +1,9 @@
 ---
 title: Translating the editor
-description: Every word the editor shows or announces in your language, from one record of phrases, and its keys and menus in right-to-left text.
+description: Translate the editor's text with one record of phrases, and use it in right-to-left text.
 ---
 
-Every word the packages and the registry show or announce is a phrase: a button's name, a placeholder, a menu's title, a block type, "3 of 12" in Find, "2 blocks selected" read to a screen reader. As in CodeMirror, the English is the key. A translation is a record of English to your words, given to the editor's `phrases`:
+Every piece of text the editor shows or announces is a phrase, such as a button name, a placeholder or "2 blocks selected". A translation maps each English phrase to your language, passed to `phrases`:
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -34,9 +34,9 @@ const extension = union(basicSetup(), german);
 </Editor.Root>;
 ```
 
-`$1`, `$2`… stand for the numbers and names put in. A phrase the record leaves out stays English, so a translation can start small. A record given at a higher precedence (`Prec.high(phrases.of(…))`) wins over another, so a page can change a few words of a shared translation. To switch languages while the editor runs, put the record in a [compartment](/docs/extensions/) and reconfigure it.
+`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words. To switch languages while the editor runs, put the record in a [compartment](/docs/concepts/#compartments).
 
-The phrases reach every part of the editor: the document's own DOM (a to-do's checkbox, a toggle's arrow, a caption's placeholder), the live regions screen readers hear, and the React parts, which read them with `usePhrase()`:
+Phrases apply in the document, in screen reader announcements, and in React parts, which read them with `usePhrase()`:
 
 ```tsx
 import { usePhrase } from "@editor-components/react";
@@ -47,13 +47,13 @@ function Publish() {
 }
 ```
 
-A block's own words, such as `SlashMenu`'s `empty` or a caption's `placeholder`, can still be passed as props; the phrases are what it says when you pass none.
+Props such as `SlashMenu`'s `empty` still override the phrase.
 
 ## Right to left
 
-The editor reads its direction from the page, as CodeMirror does: set `dir="rtl"` on the editor or anything around it. In right-to-left text ← moves forward, so the arrows that step out of an equation, a captioned block, a column or a table, through a menu's grid or into its submenus, go the way the text runs. The block handle sits on the right, and menus at the caret open from its right edge. Code blocks stay left to right.
+The editor reads its direction from the page: set `dir="rtl"` on the editor or an element around it. Arrow keys in blocks, tables and menus then follow the text's direction. The block handle sits on the right, and caret menus open from the right edge. Code blocks stay left to right.
 
-`textDirection(view)` from `@editor-components/core/binding` reads the direction, and `useTextDirection()` gives it to a part of your own, such as a popup portalled out of the editor:
+`textDirection(view)` from `@editor-components/core/binding` reads the direction. `useTextDirection()` gives it to your own parts, such as a popup rendered outside the editor:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";

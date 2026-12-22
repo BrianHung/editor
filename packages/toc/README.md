@@ -1,6 +1,6 @@
 # @editor-components/toc
 
-A table of contents for `@editor-components/core`: the document's headings as a list, a block that shows them, and a command that scrolls to one.
+A table of contents for `@editor-components/core`. It lists the document's headings, adds a block that shows them, and scrolls to a heading.
 
 ## Installation
 
@@ -19,7 +19,7 @@ import { tableOfContents } from "@editor-components/toc/react";
 const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```
 
-`blockIds()` gives each heading a stable `id`. Without it, headings are still listed, with an `id` of `null`.
+`blockIds()` gives each heading a stable `id`. Without it, headings are listed with an `id` of `null`.
 
 ## Headings
 
@@ -31,21 +31,21 @@ view.focus();
 tableOfContents.scrollTo("3f9a0c1e2b4d")(view.state, view.dispatch);
 ```
 
-A heading holds no position, so typing above one changes nothing about it: `tableOfContents.headingPosOf(state, heading)` is where it is now. The list is kept as the document changes, as prosemirror-search keeps its matches: each heading maps through an edit, and only the ranges the edit touched are read again, so typing in a long page costs the same as in a short one. An edit that adds, removes or changes no heading returns the same array, so a view that draws the list redraws only then.
+A heading object holds no position, so typing above it doesn't change it. `tableOfContents.headingPosOf(state, heading)` returns its current position. The list updates incrementally: only ranges an edit touched are read again, so typing in a long page costs the same as in a short one. An edit that doesn't add, remove or change a heading returns the same array, so views redraw only when headings change.
 
-A heading is `heading`, or any node with a `level` attribute in the `heading` group; one that holds blocks is listed by the words of its first block. Headings with no words are left out.
+A heading is a `heading` node, or any node in the `heading` group with a `level` attribute. A heading that holds blocks is listed by its first block's text. Empty headings are left out.
 
-`tableOfContents.scrollTo` takes one of `tableOfContents.headingsOf(state)`, or a heading's id. It puts the cursor at the heading's start, and the view, through `handleScrollToSelection`, scrolls the box the heading is in until it sits its `scroll-margin-top` below the top. The page around that box stays where it is. The view scrolls only with the cursor in it, so focus it first, as the links do. Until the next edit or selection, the heading has `data-toc-target`. Pass `{ behavior: "smooth" }` to scroll rather than jump; it jumps when the reader prefers reduced motion.
+`tableOfContents.scrollTo` takes an entry from `tableOfContents.headingsOf(state)`, or a heading's id. It puts the cursor at the heading and scrolls its container until the heading is `scroll-margin-top` below the top. The view scrolls only when focused, so focus it first. The heading has `data-toc-target` until the next edit or selection. `{ behavior: "smooth" }` animates the scroll, unless reduced motion is preferred.
 
 ## The block
 
-`table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `tableOfContents.insert` puts one in place of an empty line, and `tableOfContents.setColor("blue", pos?)` gives it, or the selected one, a text color: a palette's name or a CSS color, as `color` resolves them. In HTML it is `<nav data-node="table_of_contents">`. Its spec, `tableOfContents.spec`, is exported for a schema of your own.
+`table_of_contents` is a block with no content of its own. It is drawn from the current headings, so it is always up to date. `tableOfContents.insert` replaces an empty line with one. `tableOfContents.setColor("blue", pos?)` sets its text color, as a palette name or CSS color. In HTML it is `<nav data-node="table_of_contents">`. Its node spec, `tableOfContents.spec`, is exported for your own schema.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. `tableOfContents({ filter })` from `/react` (or `tableOfContents.views({ filter })` beside the root one) lists only the headings a filter keeps: `(heading) => heading.level > 1` leaves out a page's title. Build a view of your own with `useTableOfContents({ filter })`, and draw the block with it: `tableOfContents({ component })` from `/react`.
+`TableOfContentsView` draws a `<nav>` with a link to each heading, indented by `--editor-toc-depth`, with its text in `[data-slot=toc-link-text]`. `tableOfContents({ filter })` from `/react`, or `tableOfContents.views({ filter })` with the root entry, lists only the headings the filter keeps. `(heading) => heading.level > 1` leaves out a page's title. For your own view, use `useTableOfContents({ filter })` and pass it as `tableOfContents({ component })` from `/react`.
 
 ## Styles
 
-`@editor-components/toc/styles.css` draws the block and the heading it scrolls to, so `TableOfContentsView` needs no CSS of yours. Import it with `@editor-components/react/tokens.css` and `base.css`, or take every package's styles at once with `content.css`:
+`@editor-components/toc/styles.css` styles the block and the heading it scrolls to. Import it with `@editor-components/react/tokens.css` and `base.css`, or import every package's styles with `content.css`:
 
 ```css
 @import "@editor-components/react/tokens.css";
@@ -53,9 +53,9 @@ A heading is `heading`, or any node with a `level` attribute in the `heading` gr
 @import "@editor-components/toc/styles.css";
 ```
 
-Each link is a line of its own, cut short with an ellipsis, shaded on hover; its words are underlined, and indented by its depth. Its links are `--muted-foreground` unless the block has a color (`tableOfContents.setColor`), each level of depth 1.5rem in, underlined in `--border`, and filled `--accent` under the pointer; the heading a link scrolls to lands 4rem below the top. Restyle it with rules on `[data-slot=toc-link]` and `[data-slot=toc-link-text]`.
+Each link is one line, truncated with an ellipsis. Links are `--muted-foreground` unless the block has a color, underlined in `--border`, and filled with `--accent` on hover. Each level indents 1.5rem. The target heading lands 4rem below the top. Restyle with rules on `[data-slot=toc-link]` and `[data-slot=toc-link-text]`.
 
-Every rule is in the `editor-components.toc` layer, so CSS of your own wins. The registry's `table-of-contents` is the same block as a component to copy in, styled with Tailwind classes over the same tokens.
+Every rule is in the `editor-components.toc` layer, so your CSS wins. The registry's `table-of-contents` component is the same block, styled with Tailwind classes over the same tokens.
 
 ## The heading being read
 
@@ -66,11 +66,11 @@ const list = useHeadings();
 const active = useActiveHeading({ headings: list }); // the last heading above a line a third of the way down
 ```
 
-`useActiveHeading` watches the headings with an IntersectionObserver, so scrolling does no work until a heading crosses the line.
+`useActiveHeading` watches the headings with an IntersectionObserver, so scrolling costs nothing until a heading crosses the line.
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), `tableOfContents()` brings its Markdown rules (`tableOfContents.markdown`): a table of contents is an empty container, `:::toc` and `:::`, with its color.
+With [`@editor-components/markdown`](../markdown/README.md), `tableOfContents()` brings its Markdown rules (`tableOfContents.markdown`). A table of contents is an empty container, `:::toc` and `:::`, with its color.
 
 ## License
 

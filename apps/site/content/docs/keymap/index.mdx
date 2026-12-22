@@ -1,11 +1,11 @@
 ---
 title: Keymap
-description: Which key does what, in any editor. Keys run named commands; small key behaviors move them, a null key unbinds one, and precedence decides who gets a key first.
+description: How keys map to named commands, and how to move, unbind and order them.
 ---
 
 import * as api from "@/docs/api";
 
-A message box has one keymap model, the same one the page editor uses. A key runs a named command, so a key, a send button and a phone's return key all do the same thing. Changing a key means binding the command to another key, never writing a second send.
+Every key in an editor runs a named command. A key, a send button and a phone's return key all run the same command. To change a key, bind the command to another key.
 
 ## Keys run named commands
 
@@ -13,11 +13,11 @@ The [message composer](/docs/message-composer/)'s keys run named commands from `
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
 
-Each is a plain ProseMirror `Command`, so `useCommand()(composer.send)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `composer.send` too. A handler (`composer.send.handlers.of(fn)`) runs from the key and the button alike; a key handler (`composer.send.keyHandlers.of(fn)`, as `composer.continueListOnSend()` adds) only from the key.
+Each is a ProseMirror `Command`, so `useCommand()(composer.send)` or `MessageComposer.Send` runs it as the key does. A handler from `composer.send.handlers.of(fn)` runs for both key and button. A key handler from `composer.send.keyHandlers.of(fn)`, as `composer.continueListOnSend()` adds, runs only for the key.
 
 ## Defaults
 
-With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how most chat and comment boxes behave, so most need nothing. `message` and `MessageComposer` are the [message composer](/docs/message-composer/)'s registry file, copied into your project, not a package:
+By default, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit. `message` and `MessageComposer` come from the [message composer](/docs/message-composer/) component in your project:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -36,11 +36,11 @@ const extension = union(composer(), message());
 
 ## Key behaviors
 
-Which key runs which command is a key behavior: a small extension that binds one command. Put it in the editor's extension with `union`, one per command.
+A key behavior is a small extension that binds one command to a key. Add one per command to the editor's extension with `union`.
 
 <AttrTable head={["Behavior", "Keys"]} rows={api.keyBehaviours} />
 
-A box that sends on ⌘Enter, with Enter starting a line:
+This box sends on ⌘Enter, and Enter starts a line:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -55,7 +55,7 @@ const extension = union(composer(), composer.sendOnModEnter(), composer.newLineO
 </Editor.Root>;
 ```
 
-One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
+In this box, Enter in a list starts the next item, and ↑ in an empty box edits your last message:
 
 ```tsx
 import { composer } from "@editor-components/composer";
@@ -70,7 +70,7 @@ const extension = union(composer(), composer.continueListOnSend(), composer.edit
 </Editor.Root>
 ```
 
-`onEditLast` opens your last message to edit; [Message Composer](/docs/message-composer/#edit-your-last-message) has the whole recipe, the edit box and focus coming back included.
+`onEditLast` opens your last message for editing. [Message Composer](/docs/message-composer/#edit-your-last-message) has the full example.
 
 ### Common boxes
 
@@ -78,11 +78,11 @@ The same parts build each kind of box:
 
 <AttrTable head={["A box", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
 
-Which blocks a box takes is its schema's, not its keys': `message({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
+The schema decides which blocks a box accepts. `message({ blocks: ["list", "code"] })` leaves out quotes, along with their Markdown shortcut and `/` item.
 
 ## Moving a command: `command.keys(keys)`
 
-`command.keys(keys)` binds a named command to other keys in place of its defaults. The highest `keys` wins, so put yours above the behavior it replaces:
+`command.keys(keys)` binds a named command to other keys in place of its defaults. The highest-precedence `keys` wins:
 
 ```ts
 import { composer } from "@editor-components/composer";
@@ -93,7 +93,7 @@ import { message } from "@/components/message-composer";
 union(composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message());
 ```
 
-`keys([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
+`keys([])` removes the command from its keys, so they reach the next binding. Here Shift+Enter falls through to a hard break:
 
 ```ts
 import { composer } from "@editor-components/composer";
@@ -105,7 +105,7 @@ union(Prec.high(composer.newLine.keys([])), message());
 
 ### Every package's own shortcut
 
-The same `keys` moves any feature's shortcut, page or box: each is a named command, never a `key` option.
+`keys` moves any extension's keys the same way.
 
 <AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
 
@@ -118,11 +118,11 @@ import { bubbleMenu } from "@editor-components/toolbar";
 union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbleMenu.focus.keys([]));
 ```
 
-`Command.keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
+`Command.keysOf(state, command)` returns a command's current keys, for tooltips and `aria-keyshortcuts`.
 
 ## Unbinding a key: `null`
 
-A key bound to `null` reaches no keymap below it, whatever the modifier order. The browser gets it instead: here Tab always moves focus out of the box.
+A key bound to `null` skips every keymap below it, in any modifier order, and goes to the browser. Here Tab always moves focus out of the box:
 
 ```ts
 import { keymap, Prec, union } from "@editor-components/core";
@@ -133,13 +133,21 @@ union(Prec.highest(keymap.of({ Tab: null })), message());
 
 ## Precedence
 
-Every keymap sits at a precedence, and a key a higher keymap handles never reaches a lower one.
+Every keymap has a [precedence](/docs/concepts/#precedence). A key that a higher keymap handles never reaches a lower one.
 
 <AttrTable head={["Precedence", "Who binds there"]} rows={api.keyPriorities} />
 
-That is why an open `/` or `@` menu's Enter picks an item rather than sending: the menu's keys are `highest`, above the box's `high`. Once the menu closes, its keymap no longer handles Enter, and Enter sends again. Escape works the same way: it closes an open menu first, and only then cancels an edit.
+So when a `/` or `@` menu is open, Enter picks an item instead of sending: the menu's keys are `highest`, above the box's `high`. Escape likewise closes an open menu before it cancels an edit.
 
-The menu's keys are named commands too, `autocompletion.keys` from `@editor-components/autocomplete`, as CodeMirror's `completionKeymap` is: `start` (⌃Space), `next` and `previous` (↓ ↑), `nextPage` and `previousPage`, `pick` (Enter, Tab), `close` (Escape), `left` and `right` (← →: through a grid, or into and out of a submenu with `submenuKeys`, swapped in right-to-left text) and `keepCaret` (Home, End in a menu). Rebind one as any other:
+The menu's keys are named commands in `autocompletion.keys` from `@editor-components/autocomplete`:
+
+- `start` (⌃Space)
+- `next` and `previous` (↓ ↑), `nextPage` and `previousPage`
+- `pick` (Enter, Tab) and `close` (Escape)
+- `left` and `right` (← →), which move through a grid, or into and out of a submenu with `submenuKeys`. They swap in right-to-left text.
+- `keepCaret` (Home, End in a menu)
+
+Rebind one like any other command:
 
 ```ts
 import { autocompletion } from "@editor-components/autocomplete";
@@ -152,7 +160,7 @@ union(composer(), autocompletion.keys.pick.keys(["Tab"]));
 
 ## Keys for a component you own
 
-`useKeymap(keys, { prec })` from `@editor-components/react` binds keys while a component is mounted. Each key runs the latest render's function, so `keys` can be a new object every render.
+`useKeymap(keys, { prec })` from `@editor-components/react` binds keys while a component is mounted. `keys` can be a new object on every render.
 
 ```tsx
 import { useKeymap } from "@editor-components/react";
@@ -166,12 +174,12 @@ function ModelSelect() {
 }
 ```
 
-It binds at `Prec.default`, below the box's commands. To take Enter from the box, while a popover of yours is open, give it `{ prec: Prec.highest }`.
+It binds at `Prec.default`, below the box's commands. To take Enter from the box while your popover is open, pass `{ prec: Prec.highest }`.
 
 ## IME
 
-Enter never sends while an input method is composing. In Japanese, Chinese or Korean, Enter confirms the text being composed, so `composer.send` leaves the key to the IME, whichever key sends. The next Enter, once the text is confirmed, sends.
+Enter never sends while an input method (IME) is composing text, as in Japanese, Chinese or Korean. That Enter confirms the text, and the next Enter sends.
 
 ## Underneath
 
-It is all plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its precedence. A key behavior is a `keys`, `useKeymap` is `useExtension(prec(keymap.of(keys)))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.
+These are plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings, such as `"Mod-Enter"`, and a named command's keys are one more keymap. `useKeymap` is `useExtension(prec(keymap.of(keys)))`. See [API conventions](/docs/api-conventions/).

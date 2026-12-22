@@ -1,6 +1,6 @@
 ---
 title: Image
-description: Images on their own line, with a caption, alignment and a width, and images in a line of text. Paste, drop or upload them.
+description: Adds images as blocks, with a caption, alignment and width, or inside a line of text. Paste, drop or upload them.
 ---
 
 import * as api from "@/docs/api";
@@ -54,11 +54,11 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/media" />
 
-The package alone is the image, video and file nodes, paste and drop, uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useImageToolbar` and `useImagePicker` hooks.
+The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, `useImageToolbar` and `useImagePicker`.
 
 </TabPanel>
 
@@ -92,15 +92,21 @@ Without `upload`, files become `data:` URLs, so the document holds the image its
 
 <AttrTable head={["Key", "Result"]} rows={api.imageKeys} />
 
-An image has handles on its sides: drag one to resize it, keeping its shape. A centered image grows on both sides at once. The toolbar shows in its corner while the pointer is on it or it is selected; its alignment and size menu (Start, Center, End, Column width, and on a page Wide and Full width, then Small, Medium, Large and Original size) does the same as the handles from the keyboard.
+Side handles resize an image and keep its shape; a centered image grows on both sides. The toolbar appears in its corner on hover or selection. Its alignment and size menu does the same from the keyboard: Start, Center, End, Column width, Wide and Full width on a page, then Small, Medium, Large and Original size.
 
-The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-node="image_inline">`.
+The nodes are `image` and `image_inline`. An image's content is its caption. Its attributes are `src`, `alt`, `title`, `aspectRatio`, `upload` and:
 
-`alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
+- `width`: CSS pixels, a column percentage such as `"100%"`, or `null` for natural width.
+- `align`: `start`, `center` or `end`.
+- `layout`: `null`, or on a page `wide` or `full`.
+
+See [Media blocks](/docs/video/#media-blocks). In HTML, an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`. An image in a line is `<img data-node="image_inline">`.
+
+`alt` is `null` until written, and `""` for a decorative image. The toolbar's alt text button flags an image with neither.
 
 ## Composition
 
-An image has two layers: the block, a node view on the headless `MediaBlock` parts from `@editor-components/media/react`, and the controls around it. `ImageView` is the block, and `image({ component })` from `/react` takes one of your own:
+An image is a block and its controls. The block, `ImageView`, is a node view on the `MediaBlock` parts. `image({ component })` from `/react` takes your own:
 
 ```tsx
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
@@ -130,7 +136,7 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ node
 ));
 ```
 
-`ImageControls` is `ImageToolbar` and `ImagePicker`. The toolbar is Media Controls' parts on `useImageToolbar()`; the picker is `MediaPicker`, with an Upload and a Link tab, on `useImagePicker()`:
+`ImageControls` is `ImageToolbar`, Media Controls' parts on `useImageToolbar()`, and `ImagePicker`, a `MediaPicker` on `useImagePicker()`:
 
 ```tsx
 import { useImageToolbar } from "@editor-components/media/react";
@@ -153,7 +159,7 @@ export function MyImageToolbar() {
 
 ### Your own controls
 
-`useImageToolbar()` gives the image under the pointer or selected, and what can be done to it, with an `anchor` for a toolbar of your own. `useImagePicker()` does the same for an empty block's picker. Both are the media hooks (`useMediaToolbar`, `useMediaPicker` from `@editor-components/media/react`) with alt text added.
+`useImageToolbar()` returns the hovered or selected image, its actions and an `anchor`. `useImagePicker()` does the same for an empty block. Both are `useMediaToolbar` and `useMediaPicker` with alt text added.
 
 ```tsx
 import { useImagePicker, useImageToolbar } from "@editor-components/media/react";
@@ -166,11 +172,11 @@ function ImageToolbar() {
 }
 ```
 
-The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-status` (`empty`, `uploading`, `failed` or `ready`), `data-caption="hidden"` and `data-resizing`, and `--editor-media-width` and `--editor-media-aspect` for its size. `@editor-components/media/styles.css` draws it in shadcn's variables, shared with videos and embeds.
+The view is `[data-slot=media-block][data-node=image]`, with `data-align`, `data-layout`, `data-selected`, `data-caption="hidden"`, `data-resizing` and `data-status` (`empty`, `uploading`, `failed`, `ready`). `--editor-media-width` and `--editor-media-aspect` set its size. `@editor-components/media/styles.css` styles it, and videos and embeds, with shadcn's variables.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### image
 
@@ -198,31 +204,31 @@ What every media block shares, from `@editor-components/media`:
 
 ### Data attributes
 
-Built on [`useMediaBlock`](/docs/image/#built-on-usemediablock), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mediaBlock" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="image" />
 
 ### Built on `useMediaBlock`
 
-The parts of a media block's node view: the frame that selects it, the handles that resize it, its caption, its placeholder while empty and its upload's state. They render no styles; state is in `data-*` attributes. Image and [Video](/docs/video/) are built on them.
+The parts of a media block's node view: frame, resize handles, caption, placeholder and upload status. They render no styles and show state in `data-*` attributes. Image and [Video](/docs/video/) use them.
 
 <ComponentPreview code={partsDemo}>
   <MediaBlockPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+Install the parts alone:
 
 <PackageManagers install="@editor-components/media @editor-components/react @editor-components/core" />
 
 #### Anatomy
 
-Import the parts and assemble them:
+Arrange the parts:
 
 ```tsx
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
@@ -252,7 +258,7 @@ export const MyImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ no
 ));
 ```
 
-Give it to the editor with `image({ component: MyImageView })` from `@editor-components/media/react`, or `image.views({ component: MyImageView })` beside the root `image()`.
+Pass it to `image({ component: MyImageView })` from `/react`, or `image.views({ component: MyImageView })` beside the root `image()`.
 
 #### Hook
 
@@ -270,7 +276,7 @@ const block = useMediaBlock();
 
 #### Root
 
-A media block's `<figure>` for a node view, given the view's props but `nodeProps`, with `data-*` attributes for its state and `--editor-media-*` for its size.
+The block's `<figure>`. It takes the node view's props except `nodeProps`, and sets `data-*` state and `--editor-media-*` size.
 
 <PropsTable rows={api.mediaBlockRootProps} />
 
@@ -278,7 +284,7 @@ A media block's `<figure>` for a node view, given the view's props but `nodeProp
 
 #### Frame
 
-What the block shows, `[data-slot=media-frame]`: the picture, the player or the page, and the handles. A press on it selects the block whole, as clicking an atom does; from the keyboard, the arrows select it.
+The picture, player or page, and the handles. A press, or the arrow keys, select the whole block.
 
 <PropsTable rows={api.mediaBlockFrameProps} />
 
@@ -286,7 +292,7 @@ What the block shows, `[data-slot=media-frame]`: the picture, the player or the 
 
 #### Placeholder
 
-The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker.
+The button an empty block shows. It opens the picker.
 
 <PropsTable rows={api.mediaBlockPlaceholderProps} />
 
@@ -294,7 +300,13 @@ The button an empty block shows, `[data-slot=media-placeholder]`, that opens its
 
 #### Status
 
-Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads, after it failed, or when it didn't finish. Uploading, a status ("Uploading…"), the file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
+The upload status, `[data-state]`, shown only while uploading, after a failure, or for an unfinished upload.
+
+- **Uploading:** "Uploading…", the file name (`[data-slot=media-upload-name]`) and a `<progress>`.
+- **Failed:** an alert, with Retry (`[data-slot=media-retry]`) for the uploader and Remove (`[data-slot=media-remove]`) for others.
+- **Stale**, when the uploader left: an alert and Remove.
+
+`children` replace its text.
 
 <PropsTable rows={api.mediaBlockStatusProps} />
 
@@ -302,7 +314,7 @@ Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only 
 
 #### Resize
 
-A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn while the block can't be edited, isn't showing its source, or spans the column.
+A handle on one side, `[data-side]`. Hidden while the block can't be edited, isn't showing its source, or spans the column.
 
 <PropsTable rows={api.mediaBlockResizeProps} />
 
@@ -310,7 +322,7 @@ A handle to resize the block from one side, `[data-slot=media-resize][data-side]
 
 #### Shield
 
-Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while the block isn't selected (or something is dragged over it, or it is being resized), so a click selects the block and a drop lands in the editor. Selects on click, not press: once the block is selected the shield is gone, and the release must still land on this page rather than in the frame.
+A layer over a player or page. It takes the pointer while the block is unselected, dragged over or resizing, so a click selects the block and a drop lands in the editor. It selects on click, not press, so the release lands on the page after the shield goes.
 
 <PropsTable rows={api.mediaBlockShieldProps} />
 
@@ -318,7 +330,7 @@ Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while 
 
 #### Caption
 
-The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or the phrase "Write a caption…") while the cursor is in an empty one.
+A `figcaption` for the node's content. While empty with the cursor in it, it has `data-placeholder`: `placeholder`, or the phrase "Write a caption…".
 
 <PropsTable rows={api.mediaBlockCaptionProps} />
 

@@ -1,6 +1,6 @@
 ---
 title: Mentions
-description: A menu of people, pages, issues, channels or anything else, opened by typing @. Picking one inserts a mention of it.
+description: A menu of people, pages, issues, channels or anything else that opens when you type @. Picking an item inserts a mention of it.
 ---
 
 import * as api from "@/docs/api";
@@ -58,11 +58,11 @@ import restyledDemo from "@/pages/examples/mention-menu/restyled.tsx?raw";
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/).
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `mentions()` from `@editor-components/mentions/react` adds the mention node and draws it. Give the menu sections, each with a heading and the things under it:
+The menu opens on `@` and stays open across a space, for full names. While mounted, it adds a completion source per section, which turns on `@editor-components/autocomplete`. `mentions()` from `@editor-components/mentions/react` adds and draws the mention node. Give the menu sections, each with a heading and items:
 
 ```tsx
 import { union } from "@editor-components/core";
@@ -84,11 +84,11 @@ const extension = union(basicSetup(), mentions());
 </Editor.Root>;
 ```
 
-A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `sectionsByKind(items)` makes the sections from one list of mixed kinds, under each kind's heading. A section is the same while its `name`, `items` and `search` are, so an array written inline doesn't add its sources again each render.
+A section's `items` filter as you type. Its `search` runs on each query change, with an `AbortSignal` for stale answers, and shows placeholder rows meanwhile. `sectionsByKind(items)` splits a mixed list into one section per kind. Sections compare by `name`, `items` and `search`, so an inline array is safe.
 
 ## Composition
 
-The menu goes inside an editor whose extension has `mentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#composition) shows:
+The menu renders `AutocompleteMenu`'s parts, as [Slash Menu](/docs/slash-menu/#composition) shows, in an editor with `mentions()`:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -104,7 +104,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 
 ### Search as you type
 
-A section with `search` in place of `items` asks again as the query changes, with an `AbortSignal` for the answer no longer wanted, and shows placeholder rows while it waits. Here a slow stand-in for a server finds issues; `empty` says what shows when none match.
+Here a slow stand-in for a server finds issues. `empty` sets the text when nothing matches.
 
 <ComponentPreview code={searchDemo}>
   <MentionMenuSearch />
@@ -112,7 +112,7 @@ A section with `search` in place of `items` asks again as the query changes, wit
 
 ### People the app owns
 
-The menu lists what its props hold now, so the app keeps the list in its own state and the menu follows it. The button adds someone to the team; type @ before and after.
+The menu lists what its props hold, so it follows the app's state. The button adds a person; type @ before and after.
 
 <ComponentPreview code={appPeopleDemo}>
   <MentionMenuAppPeople />
@@ -120,7 +120,7 @@ The menu lists what its props hold now, so the app keeps the list in its own sta
 
 ### Rows of your own
 
-For rows `MentionMenu` doesn't draw, add `mentionCompletions(items)` as a completion source and give `AutocompleteMenu` a row of your own. Picking a row still inserts a mention, because the completion carries it.
+Add `mentionCompletions(items)` as a source and give `AutocompleteMenu` your own row. Picking it still inserts a mention.
 
 <ComponentPreview code={ownRowsDemo}>
   <MentionMenuOwnRows />
@@ -128,7 +128,7 @@ For rows `MentionMenu` doesn't draw, add `mentionCompletions(items)` as a comple
 
 ### Restyled
 
-A mention's chip is `--muted` and the menu's highlighted row `--accent`, with `--radius` corners, so shadcn's variables on a wrapping element restyle both inside it alone; the chip's round shape is a class.
+The chip uses `--muted`, the highlighted row `--accent`, and both `--radius`. Set them on a wrapping element to restyle both there. A class makes the chip round.
 
 <ComponentPreview code={restyledDemo}>
   <MentionMenuRestyled />
@@ -136,7 +136,7 @@ A mention's chip is `--muted` and the menu's highlighted row `--accent`, with `-
 
 ### Dates
 
-Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, both from `/react`, so a date shows relative to today and opens its picker:
+Dates are a separate entry point, `@editor-components/mentions/dates`, so other editors don't load them. With `dates`, the menu lists Today, Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `dateMentions()` beside `mentions()`, both from `/react`, so dates show relative to today and open a picker:
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
@@ -149,7 +149,7 @@ const extension = union(basicSetup(), mentions(), dateMentions({ locale: "en-US"
 <MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```
 
-`dateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `dateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
+`locale` sets how dates show. The picker is the registry's `date-picker`; the [Page Editor](/docs/page-editor/) has both. Without `dateMentions()`, a date shows in full ("December 25, 2026").
 
 ### Kinds
 
@@ -164,9 +164,9 @@ Each row and mention follows its kind:
 | `issue` | Status, identifier, title | `ENG-123 Menus open at the caret` |
 | `date` | Icon, label | `@Today` |
 
-Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. Style it by those attributes.
+Any other string is your own kind, shown with its icon and label. A mention keeps `id`, `kind` and `label`, plus `icon` (an emoji), `identifier`, `status` and `url` when set. It's a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`, holding `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`.
 
-An issue's `status` is any string of yours (`"todo"`, `"started"`, `"done"`): the menu draws nothing for it by itself, and every issue shows the kind's dashed ring unless you give it an `icon`. Pass the status's icon as `icon`, and the mention keeps `status` as `data-status` for your CSS, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
+An issue's `status` is any string, such as `"done"`. The menu draws nothing for it; issues show a dashed ring unless given an `icon`. Pass the status icon as `icon`, and style `data-status`, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
 
 ```tsx
 import type { Mentionable } from "@/components/ui/mention-menu";
@@ -185,11 +185,11 @@ const issue = (row: { id: string; key: string; title: string; status: string }):
 
 ### Sources of your own
 
-`mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
+`mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the menu's sources, for your own `AutocompleteMenu`. `MentionRow` draws rows, and `applyMention(mentionAttrs(item))` inserts a mention.
 
-## User Avatar [#user-avatar]
+## User avatar [#user-avatar]
 
-`UserAvatar` is someone's initials on your shadcn `Avatar`: a quiet circle by default, or a fill of your own, for a mention list, a comment or a member list without pictures:
+`UserAvatar` shows initials on your shadcn `Avatar`, in a muted circle or a fill you choose, where there are no pictures:
 
 <PackageManagers dlx="shadcn@latest add @editor/user-avatar" />
 
@@ -199,9 +199,9 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 <UserAvatar name="Ada Lovelace" size={24} />;
 ```
 
-## Mention Chip [#mention-chip]
+## Mention chip [#mention-chip]
 
-`mentionChips` draws an app's own kinds of mention as chips: each kind's icon and label in the mention's slots, and every other kind (a person, a date) as before. It is an extension; add it to the editor's:
+The `mentionChips` extension draws your own mention kinds as chips with their icon and label. Other kinds look as before:
 
 <PackageManagers dlx="shadcn@latest add @editor/mention-chip" />
 
@@ -213,7 +213,7 @@ const chips = mentionChips({ kinds: { issue: { icon: () => <span aria-hidden>◎
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### MentionMenu
 
@@ -233,12 +233,12 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on [`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="autocomplete" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="mention-menu" />

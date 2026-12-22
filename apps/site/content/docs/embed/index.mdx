@@ -23,7 +23,7 @@ import all from "@/registry/embed-providers.ts?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/embed-controls @editor/embed-providers" />
 
-Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, the [provider recipes](#providers) and `embed-providers.ts` in `lib/`, which lists them, and installs the packages they use. For one site, add its recipe alone (`embed-provider-youtube.json`).
+Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, and in `lib/` the [provider recipes](#providers) with `embed-providers.ts`, which lists them. For one site, add its recipe alone (`embed-provider-youtube.json`).
 
 </TabPanel>
 
@@ -50,8 +50,6 @@ Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, the [provider rec
 
 <Step title="Copy the providers of the sites you want, or write your own.">
 
-See [Providers](#providers).
-
 </Step>
 
 <Step title="Update the import paths to match your project setup." />
@@ -60,17 +58,17 @@ See [Providers](#providers).
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/embed" />
 
-The package alone is the `embed` and `bookmark` nodes, the provider mechanism (it names no site), the paste handling and the commands, with no React. `@editor-components/embed/react` adds the views and the `useEmbedPicker`, `useEmbedToolbar` and `usePastedLink` hooks.
+The package has the `embed` and `bookmark` nodes, providers, paste handling and commands, without React. `/react` adds the views and the `useEmbedPicker`, `useEmbedToolbar` and `usePastedLink` hooks.
 
 </TabPanel>
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `@editor-components/embed/styles.css` (with `@editor-components/media/styles.css`) in shadcn's variables.
+Set up the stylesheets once, as in [Installation](/docs/installation/). `@editor-components/embed/styles.css` and `media/styles.css` style the frame, handles and bookmark card.
 
 ## Usage
 
@@ -94,15 +92,20 @@ const extension = union(basicSetup(), embed({ providers }));
 
 <AttrTable head={["Input", "Result"]} rows={api.embed} />
 
-A link pasted on an empty line goes in as a link (an image's or video's address becomes that block first), with a menu under it: Embed (when one of your providers takes the link), Bookmark, or URL. With no `providers`, nothing embeds, and the menu offers Bookmark or URL. Escape keeps the link; undo after a choice gives the link back. `embed({ paste: "embed" })` embeds supported links at once instead.
+A link pasted on an empty line stays a link, with a menu: Embed (when a provider accepts it), Bookmark or URL. An image or video address becomes that block first. Escape keeps the link; undo after a choice restores it. `embed({ paste: "embed" })` embeds supported links immediately.
 
-Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
+Embeds and bookmarks are media blocks, like images and videos, with the same keys, captions, toolbar and picker. A video file's link in the embed picker becomes a [Video](/docs/video/) when the editor has one.
 
-The nodes are `embed` and `bookmark`. An embed stores only its link and its box: `url`, `width`, `align`, `aspectRatio` (its provider's shape as it goes in), `height` and `layout`; its frame, provider and sandbox come from the link each time it is drawn, by the editor's providers. In HTML they are `<figure data-node="embed" data-url="…"><figcaption>…</figcaption></figure>`, the schema's own `toDOM` writing no frame, since a node alone can't know which providers an editor has; saved HTML with frames comes from `embed.serializer` (below), and `<figure data-node="bookmark"><a href="…">…</a><figcaption>…</figcaption></figure>`.
+An embed stores only its link and size: `url`, `width`, `align`, `aspectRatio` (the provider's shape when inserted), `height` and `layout`. The providers derive the frame and sandbox from the link each time it is drawn.
+
+In HTML, an embed is `<figure data-node="embed" data-url="…"><figcaption>…</figcaption></figure>`, with no frame; for frames, use [`embed.serializer`](#security). A bookmark is `<figure data-node="bookmark"><a href="…">…</a><figcaption>…</figcaption></figure>`.
 
 ## Composition
 
-An embed has the same two layers as an [image](/docs/image/#composition): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`embed({ component, bookmark })` from `/react` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
+An embed has the same two layers as an [image](/docs/image/#composition):
+
+- The blocks, `EmbedView` and `BookmarkView`, on the `MediaBlock` parts. `embed({ component, bookmark })` from `/react` takes your own.
+- `EmbedControls`: `EmbedToolbar`, from Media Controls' parts on `useEmbedToolbar()`, and `EmbedPicker`.
 
 ```tsx
 import { useEmbedToolbar } from "@editor-components/embed/react";
@@ -121,13 +124,15 @@ export function MyEmbedToolbar() {
 }
 ```
 
-`EmbedPicker` is `MediaPicker`, with a field for the link, on `useEmbedPicker()`.
+`EmbedPicker` is `MediaPicker` with a link field, on `useEmbedPicker()`.
 
 ## Examples
 
 ### Providers
 
-The package names no site: which links embed is yours to say, as `embed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, and `embed-providers.ts` imports them from beside it, so the folder goes anywhere in any app, shadcn or not. The package itself ships none, on any entry: which sites embed is the app's decision.
+The package names no site; `embed({ providers })` chooses which links embed. A provider describes one site: how its links become a frame, and what the frame may do. The first provider that accepts a link wins.
+
+Each site below is a registry recipe you copy and edit, with a comment on each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, so it works with or without shadcn/ui.
 
 <AttrTable head={["Item", "Export", "Links"]} rows={api.embedProvider} />
 
@@ -140,7 +145,7 @@ The package names no site: which links embed is yours to say, as `embed({ provid
 
 #### Your own
 
-Any other site is a few lines: an object with its `match`, `sandbox` and `allow`. Give your coding agent a recipe above as the pattern, or write it:
+Another site is an object with `match`, `sandbox` and `allow`:
 
 ```ts
 import { embed, type EmbedProvider } from "@editor-components/embed";
@@ -163,17 +168,27 @@ embed({ providers: [loom] });
 
 <PropsTable rows={api.embedProviderFields} />
 
-`match` returns the frame's `src` and its `aspectRatio` (a video) or starting `height`, or null for a link that isn't its site's. `embedProvider.of(provider)` adds one from elsewhere in the editor's extensions. `embed({ generic: true })` also embeds any other `https:` page, after your providers; it is off by default, since most sites refuse to be framed.
+`match` returns the frame's `src` with an `aspectRatio` or starting `height`, or null for another site's link. `embedProvider.of(provider)` adds a provider from another extension. `embed({ generic: true })` also embeds any other `https:` page; it is off by default, since most sites refuse framing.
 
 ### Security
 
-These hold for every provider, whoever wrote it. Only `https:` links reach a provider; `http:`, `javascript:`, `data:` and links with credentials never do, and a `src` a provider returns that isn't `https:` is refused, so the link doesn't embed. Every frame is `sandbox`ed with only its provider's allowances, never `allow-top-navigation`, `allow-modals` or `allow-downloads` whatever it asks for, and `allow` grants each feature to the frame's own origin only. Frames load lazily and send `referrerpolicy="strict-origin-when-cross-origin"`. A frame on the page's own origin never gets `allow-same-origin`.
+These rules apply to every provider:
 
-The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
+- Only `https:` links without credentials reach a provider, and only an `https:` `src` embeds.
+- Every frame is `sandbox`ed with only its provider's allowances. It never gets `allow-top-navigation`, `allow-modals` or `allow-downloads`, whatever it asks for.
+- `allow` grants each permission to the frame's own origin only.
+- Frames load lazily and send `referrerpolicy="strict-origin-when-cross-origin"`.
+- A frame on the page's own origin never gets `allow-same-origin`.
+
+The frame always comes from the provider's current reading of the link, so a pasted iframe keeps no address of its own.
+
+For saved HTML, `embed.serializer(base, providers)` extends a `DOMSerializer` and frames each link: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Saved frames drop `allow-same-origin`, since the page showing them may share their origin. A link no provider accepts is saved as a link.
 
 ### Bookmarks
 
-`embed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. It's yours to write, usually a call to your server, which reads the page's `<meta>` tags; the editor never fetches anything itself. Without it, a bookmark shows its link. The fill is the editor's own write, so it lands in every mode and outside the undo history; a card without a title writes its link in a `bookmark-url` slot, so a pasted card that was never looked up is looked up.
+`embed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. You write it, usually as a call to your server that reads the page's `<meta>` tags; the editor never fetches. Without it, a bookmark shows its link.
+
+The result applies in every mode and stays out of the undo history. A card without a title shows its link in a `bookmark-url` slot, and a pasted card that was never looked up gets looked up.
 
 ```ts
 embed({
@@ -186,7 +201,7 @@ embed({
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### EmbedControls [#embed-controls]
 
@@ -210,6 +225,6 @@ What every media block shares, from `@editor-components/media`:
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="embed" />

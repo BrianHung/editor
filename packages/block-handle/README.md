@@ -1,6 +1,6 @@
 # @editor-components/block-handle
 
-A handle beside the block under the pointer, for an `@editor-components/react` editor: drag it to move the block, or open the block's menu.
+A handle beside the block under the pointer. Drag it to move the block, or click it to open the block's menu.
 
 ## Installation
 
@@ -10,7 +10,7 @@ npm install @editor-components/block-handle @editor-components/react @editor-com
 
 ## Usage
 
-Add `blockHandle()` beside `blockActions()`, which `basicSetup()` includes, then put the handle's parts in a popover of your own.
+Add `blockHandle()` beside `blockActions()`, which `basicSetup()` includes. Then put the handle's parts in your own popover.
 
 ```tsx
 import { Menu } from "@base-ui/react/menu";
@@ -59,7 +59,7 @@ export function App() {
 }
 ```
 
-The parts are headless: they render no classes, and position nothing.
+The parts render no classes and position nothing.
 
 | Part | Renders | |
 |---|---|---|
@@ -67,15 +67,15 @@ The parts are headless: they render no classes, and position nothing.
 | `BlockHandle.Add` | `<button>`, `data-slot="block-handle-add"` | Adds an empty block below the handle's (⌥-click, above), another item beside a list item, and puts the cursor in it. `insertText` types text into it as a person would: `"/"` opens a slash menu. |
 | `BlockHandle.Drag` | `<button>`, `data-slot="block-handle-drag"`, `data-dragging` | Drags the block. A click, not the press that may start a drag, selects the block and opens the menu. Give it `render={<Menu.Trigger />}` so the same button opens the menu. |
 
-Both take `render`, as Base UI's parts do: an element to render instead of the `<button>`, with the part's props over its own. Their names, "Add a block below" and "Block options", are phrases: translate them with core's `phrases.of({ "Add a block below": "Ajouter un bloc" })`.
+Both take `render`, as Base UI's parts do: an element to render in place of the `<button>`. Their labels, "Add a block below" and "Block options", are phrases. Translate them with `phrases.of({ "Add a block below": "Ajouter un bloc" })`.
 
 `useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `popupProps`, `partProps` and `dragProps`.
 
-- **Following the pointer.** The handle shows for the block under the pointer and stays while the pointer moves onto it or a popup it opens: spread `popupProps` on the handle and `partProps` on each popup (they mark it `data-block-handle-part`). Leaving them all for anywhere else, with no button down, hides it. Typing hides it. Another peer's edit moves it with its block.
-- **Dragging.** `BlockHandle.Drag` drags, or spread `dragProps` on a button of your own. The block moves where it is dropped; `dropIndicator` from `@editor-components/extensions` (in `basicSetup`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
-- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: `setMenuOpen(true)` selects the handle's blocks as it opens the menu, in one transaction, and `select()` selects them alone. ⌘/ opens it from the text for the block with the cursor (the named command `blockHandle.openMenu`); move it with `blockHandle.openMenu.keys(["Mod-j"])`, or take it off with `blockHandle.openMenu.keys([])`. `openedFromKeyboard` says to return focus to the text when it closes.
+- **Following the pointer.** The handle stays while the pointer is on it or a popup it opened. Spread `popupProps` on the handle and `partProps` on each popup (`data-block-handle-part`). Moving elsewhere, or typing, hides it. It moves with its block on another peer's edit.
+- **Dragging.** Use `BlockHandle.Drag`, or spread `dragProps` on your own button. `dropIndicator`, in `basicSetup`, shows a line where the block will land. A drop close above, below or beside the text lands at the nearest end.
+- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. `setMenuOpen(true)` selects the handle's blocks and opens the menu, which acts on the selection; `select()` only selects them. ⌘/ opens the menu for the block with the cursor (the named command `blockHandle.openMenu`). Change the key with `blockHandle.openMenu.keys(["Mod-j"])`, or remove it with `blockHandle.openMenu.keys([])`. `openedFromKeyboard` tells you to return focus to the text when the menu closes.
 
-The state is plain ProseMirror: `blockHandleOf(state)` (the menu and dragging), `blockHandle.openMenuAtPointer`, `blockHandle.openMenu` (⌘/), `blockHandle.closeMenu`, `blockHandle.hide` and `blockHandle.drag(view, dataTransfer, block)`. The block under the pointer isn't editor state, so moving the pointer across blocks makes no transaction: `blockHandle.hoverOf(view)` reads it, a `BlockHover` with `get` and `subscribe` for `useSyncExternalStore`; the handle's plugin view writes it, it is mapped through another peer's edit, and it is cleared when you type or call `blockHandle.hide(view)`, which makes no transaction.
+Without React, use `blockHandleOf(state)` (the menu and dragging), `blockHandle.openMenuAtPointer`, `blockHandle.openMenu` (⌘/), `blockHandle.closeMenu`, `blockHandle.hide` and `blockHandle.drag(view, dataTransfer, block)`. The block under the pointer isn't in the editor's state. `blockHandle.hoverOf(view)` returns it as a `BlockHover`, with `get` and `subscribe` for `useSyncExternalStore`. It clears when you type or call `blockHandle.hide(view)`.
 
 ## Entry points
 

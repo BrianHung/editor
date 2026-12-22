@@ -1,6 +1,6 @@
 ---
 title: Character Count
-description: Characters and words in the document or the selection, and optional limits on how many it takes.
+description: Counts characters and words in the document or selection, with optional limits.
 ---
 
 import * as api from "@/docs/api";
@@ -31,17 +31,17 @@ function Count() {
 }
 ```
 
-`useCharacterCount()` reads the nearest `<Editor.Root>` and re-renders only when a count or a limit changes. Outside React, `characterCountOf(state)` gives the same, and `characterCount.countText(doc, range?)` and `characterCount.selectionOf(state)` are pure functions that need no extension.
+`useCharacterCount()` re-renders only when a count or limit changes. Outside React, use `characterCountOf(state)`. `characterCount.countText(doc, range?)` and `characterCount.selectionOf(state)` work without the extension.
 
-- Characters are counted as people see them: an emoji or an accented letter is one.
-- Words follow the language's own word breaks, so text without spaces between words counts too.
-- A node that reads as text counts as it reads: a mention as its label, `@Ada`; an equation as its source. A line break is one character. An image or a divider counts as nothing.
+- Characters count as people see them: an emoji or an accented letter is one.
+- Words follow the language's word breaks, so languages without spaces count correctly.
+- A mention counts as its label (`@Ada`) and an equation as its source. A line break is one character. Images and dividers count as nothing.
 
-`maxCharacters` caps the characters and `maxWords` the words. A change that would take the document past a limit doesn't happen: typing stops at it, and a paste that would go past it is turned down whole, not cut short. A change that adds nothing to a count already over its limit goes through, so a long document that was loaded can still be edited down. Another peer's change (`isRemoteTransaction`) and text being composed with an input method are never refused: refusing the first would leave the copies of the document different, and the second would break typing in Chinese, Japanese and Korean.
+`maxCharacters` and `maxWords` set limits. Typing stops at a limit, and a paste that would pass it is refused whole. Changes that don't add to a count already over its limit are allowed, so people can shorten a long document. Other peers' changes and input method composition are never refused.
 
 ## Composition
 
-There are no parts: `characterCount` counts and enforces the limits, and `useCharacterCount()` reads them anywhere inside the editor's root:
+There are no parts. Call `useCharacterCount()` anywhere inside `Editor.Root`:
 
 ```tsx
 import { Editor } from "@editor-components/react";

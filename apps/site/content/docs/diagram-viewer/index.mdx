@@ -12,7 +12,9 @@ import demo from "@/pages/examples/diagram-viewer/demo.tsx?raw";
   <DiagramViewerDemo />
 </ComponentPreview>
 
-A Mermaid code block draws its diagram (`mermaid` from `@editor-components/mermaid`, `MermaidPreview` from `@editor-components/mermaid/react`). `DiagramActions` adds Expand and Download to the block's header: Expand shows the diagram over the page in your shadcn `Dialog`, where a click zooms in where it lands and the bar near the bottom zooms out and in, from 50% to 400%; Download saves it as a JPEG on the page's background. The [Page Editor](/docs/page-editor/)'s code blocks use it ([Code Block](/docs/code-block/)). Its look is shadcn's variables.
+Buttons that expand or download a Mermaid diagram drawn by `@editor-components/mermaid`.
+
+`DiagramActions` adds Expand and Download to a [code block](/docs/code-block/)'s header. Expand shows the diagram in your shadcn `Dialog`, where a click zooms in and the bottom bar zooms from 50% to 400%. Download saves a JPEG on the page's background. The [Page Editor](/docs/page-editor/) uses it.
 
 ## Installation
 
@@ -22,7 +24,7 @@ A Mermaid code block draws its diagram (`mermaid` from `@editor-components/merma
 
 <PackageManagers dlx="shadcn@latest add @editor/diagram-viewer" />
 
-Adds `components/ui/diagram-viewer.tsx` and installs the packages and items it uses.
+Adds `components/ui/diagram-viewer.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -56,7 +58,7 @@ Adds `components/ui/diagram-viewer.tsx` and installs the packages and items it u
 
 ## Usage
 
-Put `DiagramActions` in the header you give `codeBlock.views`; it shows only while the block draws a diagram:
+Put `DiagramActions` in the header you pass to `codeBlock.views`. It shows only while the block draws a diagram:
 
 ```tsx
 import { codeBlock } from "@editor-components/code-block/react";
@@ -72,7 +74,7 @@ export const codeViews = codeBlock.views({ header: Header, preview: MermaidPrevi
 
 ## Composition
 
-`DiagramViewer` is the dialog alone, for a diagram of your own:
+`DiagramViewer` is the dialog on its own, for your own diagram:
 
 ```tsx
 import { useState } from "react";
@@ -93,7 +95,7 @@ function Expand({ svg }: { svg: SVGSVGElement }) {
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### DiagramActions
 
@@ -105,6 +107,6 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="diagram-viewer" />

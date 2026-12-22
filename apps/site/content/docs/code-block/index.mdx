@@ -52,11 +52,11 @@ Adds `components/ui/code-language-menu.tsx` and installs the packages it uses.
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/code-block @editor-components/code-highlights @pierre/highlights@^0.6.0" />
 
-`@editor-components/code-block` is the node, its keys and paste handling; `/react` adds the header with the language button, Copy and Wrap. `@editor-components/code-highlights` colors the code with [@pierre/highlights](https://www.npmjs.com/package/@pierre/highlights).
+`@editor-components/code-block` has the node, keys and paste handling; `/react` adds the header. `@editor-components/code-highlights` colors code with [@pierre/highlights](https://www.npmjs.com/package/@pierre/highlights).
 
 </TabPanel>
 
@@ -89,19 +89,23 @@ const extension = union(
 </Editor.Root>
 ```
 
-`basicSetup()` includes code blocks; `codeBlock.views()` draws them in React, and `codeBlock()` from `@editor-components/code-block/react` is the feature with its views, for an editor without `basicSetup()`. Each block gets a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `codeHighlights` shares what it loads.
+`basicSetup()` includes code blocks, and `codeBlock.views()` draws them in React. Without `basicSetup()`, use `codeBlock()` from `/react`, which includes the views.
 
-`codeBlock.views({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `[data-slot=code-gutter] { display: block }`, and hides while lines wrap; its numbers are `--muted-foreground`.
+Each block's header has the language, which opens the language menu, then Copy and Wrap. `CodeHeader` draws them as icon buttons with tooltips; `CodeHeaderLanguage`, `CodeHeaderCopy` and `CodeHeaderWrap` build your own.
 
-A block can have a caption under it, ⌘⌥M; adding or removing one wraps or lifts the code in place, so comments and cursors in it stay, and deleting a captioned block deletes its caption with it. The block's commands act on `code_block` only, never on an equation. For a schema without the `code_figure` and `code_caption` nodes, `codeBlock({ captions: false })` leaves them out with their keys, and its Markdown rules then read a fence's caption as the code alone.
+Code stays plain until its language loads (about 20 KB each). The live highlighter loads when the browser is idle or the cursor enters code; then an edit re-highlights only changed lines. A read-only editor loads it only when its code changes. Editors made from one `codeHighlights` share what it loads.
+
+`codeBlock.views({ lineNumbers: true })` adds line numbers, as `PageEditor` does. The gutter shows where a stylesheet sets `[data-slot=code-gutter] { display: block }`, and hides while lines wrap.
+
+⌘⌥M adds a caption. Adding or removing one keeps the code, its comments and cursors in place; deleting the block deletes the caption. The commands act only on `code_block`, never on an equation. `codeBlock({ captions: false })` leaves out the `code_figure` and `code_caption` nodes and their keys; Markdown then reads a captioned fence as the code alone.
 
 <AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
 
-Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
+Code pasted from VS Code, GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
 
 ## Composition
 
-A code block is a node view with a header, the code, and an optional preview under it. `codeBlock.views({ header, preview })` takes your own header, built from the headless buttons in `@editor-components/code-block/react`; `CodeLanguageMenu` is the popover the language button opens:
+`codeBlock.views({ header, preview })` takes your own header, built from the buttons in `@editor-components/code-block/react`, and a preview under the code. `CodeLanguageMenu` is the language button's popover:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -132,7 +136,7 @@ const withHeader = union(basicSetup(), codeBlock.views({ header: Header }));
 
 ### Colors
 
-With `cssVariablesTheme`, each token's color is a `--editor-code-<token>` variable, so CSS restyles code without highlighting it again:
+With `cssVariablesTheme`, each kind of syntax has a `--editor-code-<kind>` variable, so CSS can recolor code without highlighting it again:
 
 ```css
 .solarized {
@@ -150,7 +154,7 @@ Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatib
   <MermaidDemo />
 </ComponentPreview>
 
-`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `mermaid()` keeps whether each block shows its code, the diagram or both (`mermaid.setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
+`@editor-components/mermaid` draws a Mermaid code block as a diagram, under the code with `MermaidPreview`. `mermaid()` stores whether each block shows code, diagram or both (`mermaid.setCodePreview`). Mermaid loads when the first diagram draws.
 
 <PackageManagers install="@editor-components/mermaid mermaid" />
 
@@ -164,11 +168,11 @@ import { MermaidPreview } from "@editor-components/mermaid/react";
 const extension = union(basicSetup(), codeBlock.views({ preview: MermaidPreview }), mermaid());
 ```
 
-The Page Editor's code header adds the Code, Preview and Split menu with `mermaid.codePreviewOf(node)` and `mermaid.setCodePreview(mode, pos?)`.
+The Page Editor's Code, Preview and Split menu uses `mermaid.codePreviewOf(node)` and `mermaid.setCodePreview(mode, pos?)`.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### CodeLanguageMenu [#code-language-menu]
 
@@ -196,6 +200,6 @@ Takes no props.
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="code-block" />

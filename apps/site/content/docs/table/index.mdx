@@ -58,11 +58,11 @@ Adds `components/ui/table-controls.tsx` and installs the packages it uses.
 
 </TabPanel>
 
-<TabPanel label="Headless">
+<TabPanel label="Packages">
 
 <PackageManagers install="@editor-components/table" />
 
-The package alone is the extension and its commands, and `@editor-components/table/react` the unstyled controls, for a look of your own.
+The package has the extension and its commands. `@editor-components/table/react` has the unstyled controls.
 
 </TabPanel>
 
@@ -95,15 +95,17 @@ Insert a table with a command, from a button or a slash menu item:
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column: a line shows where it will land, and letting go moves it in one undo step (`table.moveLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `table.previewResize(tablePos, { row, column })` shows such a preview from your own controls, and `table.resize` makes it.
+Hover over a table to show its controls. A row or column grip opens a menu: insert above or below, duplicate, clear or delete. Dragging a grip moves the line in one undo step (`table.moveLine`); Escape cancels.
+
+The + bars add a row or column at the end. Drag one out to add several, or back in to remove empty ones. The corner adds rows and columns at once. The table changes once, on release, so collaborators see one change and one undo reverts it. From your own controls, `table.previewResize(tablePos, { row, column })` shows the preview and `table.resize` applies it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
-The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own, `table`, `table_row`, `table_cell` and `table_header`, so its commands work as they are.
+The table's keys run before other extensions' Tab, wherever it is in the `union`. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own (`table`, `table_row`, `table_cell`, `table_header`), so its commands work unchanged.
 
 ## Composition
 
-`TableControls` places the headless `TableControls` parts from `@editor-components/table/react` at the hovered table, and opens a row or column menu from a grip:
+`TableControls` places the `TableControls` parts from `@editor-components/table/react` at the hovered table. A grip opens a row or column menu:
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";
@@ -123,23 +125,23 @@ export function MyTableControls() {
 }
 ```
 
-`controls.menu` is the line whose grip was clicked, and `controls.menuOpen` whether its menu shows.
+`controls.menu` is the line whose grip was clicked. `controls.menuOpen` says whether its menu is open.
 
 ## Examples
 
 ### Headers
 
-A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `table.toggleHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
+A header row or column is a first row or column of `table_header` cells (`<th>`). The Header row and Header column switches call `table.toggleHeader(tablePos, axis)`. The corner cell stays a header while either header is on.
 
-A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells are filled `--muted`.
+A header row stays first: nothing is inserted or moved above it. In a long table, the header row sticks to the top of its scroll box, or of the window. `table({ stickyHeader: false })` turns this off. Header cells use `--muted`.
 
 ### Width and scrolling
 
-Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+Each table is in a scroll area, `<div data-node="table">`, that scrolls sideways. Columns are `--editor-table-column-width` wide until resized by their right border, stored in the cells' `colwidth`. `table({ resizable: false })` turns off resizing. `minColumnWidth` defaults to 32.
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.tableTokens} />
 
-On a [page](/docs/page-editor/), a table can reach the page's edges and keep its first column under the text: span the block around the scroll area (a React editor wraps a node view in an element of its own) across the page, and pad the scroll area by the page's inset:
+On a [page](/docs/page-editor/), a table can reach the page's edges while its first column lines up with the text. Span the node view's wrapper across the page, and pad the scroll area by the page's inset:
 
 ```css
 .my-page > :is([data-node=table], :has(> [data-node=table])) {
@@ -153,7 +155,7 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
 
 ### Header switches of your own
 
-App buttons can read the table at the cursor with `useEditorState` and run `table.toggleHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then turn the first row or column into headers:
+Buttons read the table at the cursor with `useEditorState` and run `table.toggleHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then make the first row or column a header:
 
 <ComponentPreview code={headerSwitchesDemo}>
   <TableHeaderSwitches />
@@ -161,7 +163,7 @@ App buttons can read the table at the cursor with `useEditorState` and run `tabl
 
 ### Fixed columns
 
-`table({ resizable: false })` leaves out the column resize handles, and `--editor-table-column-width` sets each column's width. A table wider than its box scrolls sideways:
+`table({ resizable: false })` removes the resize handles, and `--editor-table-column-width` sets each column's width. A wide table scrolls sideways:
 
 <ComponentPreview code={fixedColumnsDemo}>
   <TableFixedColumns />
@@ -169,7 +171,7 @@ App buttons can read the table at the cursor with `useEditorState` and run `tabl
 
 ### Restyled
 
-shadcn's variables on an element restyle the tables inside it: `--border` for the rules and `--primary` for the controls. The header cells and the padding are classes:
+shadcn's variables on an element restyle the tables inside it: `--border` for the lines and `--primary` for the controls. Header cells and padding are classes:
 
 <ComponentPreview code={restyledDemo}>
   <TableRestyled />
@@ -177,7 +179,7 @@ shadcn's variables on an element restyle the tables inside it: `--border` for th
 
 ### Your own controls
 
-`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]`, `[data-slot=table-corner]` and `[data-slot=table-drop]` (where a dragged grip's line lands, at `controls.moving.anchor`), with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
+`useTableControls()` and the `TableControls` parts are unstyled. They are `[data-slot=table-grip]`, `[data-slot=table-add]`, `[data-slot=table-corner]` and `[data-slot=table-drop]`, with `data-axis`, `data-active`, `data-near` and `data-dragging`.
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";
@@ -196,11 +198,11 @@ function Controls() {
 }
 ```
 
-Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.run(command)` with a command of the root's for the menu's line (`table.duplicateLine`, `table.clearLine`, `table.deleteLine`, or `(pos, line) => table.insertLine(pos, line, "after")`), shown where `controls.can(command)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
+Pass `controls.menuOpen` and `controls.setMenuOpen` to a menu as `open` and `onOpenChange`, anchored to `controls.menu.anchor`. Items call `controls.run(command)` with `table.duplicateLine`, `table.clearLine`, `table.deleteLine` or `(pos, line) => table.insertLine(pos, line, "after")`, where `controls.can(command)` is true. `controls.header` drives switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 ### TableControls [#table-controls]
 
@@ -212,25 +214,25 @@ Takes no props.
 
 ### Data attributes
 
-Built on [`useTableControls`](/docs/table/#built-on-usetablecontrols), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+[`useTableControls`](/docs/table/#built-on-usetablecontrols) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="tableControls" />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="table" />
 
 ### Built on `useTableControls`
 
-The controls a table shows on hover: a grip per row and column that selects, drags and opens its menu, a + after the last row and column, the corner, and the line a dragged row or column drops at. They render no styles; state is in `data-*` attributes. Table is built on them.
+The unstyled controls a table shows on hover: a grip per row and column, a + after the last row and column, the corner, and the drop line. State is in `data-*` attributes. Table is built on them.
 
 <ComponentPreview code={partsDemo}>
   <TableControlsPartsDemo />
 </ComponentPreview>
 
-The parts alone, without the registry's component:
+To use the parts without the registry's component:
 
 <PackageManagers install="@editor-components/table @editor-components/react @editor-components/core @base-ui/react" />
 
@@ -270,13 +272,13 @@ const controls = useTableControls();
 
 #### Root
 
-Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and column and "+" bars, placed where `tableAnchor` says.
+Controls for the editor's tables, from `useTableControls()`. `tableAnchor` places the grips and "+" bars.
 
 <PropsTable rows={api.tableControlsRootProps} />
 
 #### Grip
 
-The grip of the hovered row (axis "row") or column (axis "column"): clicked, it opens its menu; dragged, it moves its line. `data-dragging` while it's dragged.
+The grip of the hovered row (axis "row") or column (axis "column"). Click it to open its menu; drag it to move its line. It has `data-dragging` while dragged.
 
 <PropsTable rows={api.tableControlsGripProps} />
 
@@ -284,7 +286,7 @@ The grip of the hovered row (axis "row") or column (axis "column"): clicked, it 
 
 #### Add
 
-The "+" bar that adds a row under the hovered table (axis "row") or a column at its right ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near` while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
+The "+" bar that adds a row below (axis "row") or a column to the right ("column"). It has `data-near` while the pointer is in the last row or column, and `data-dragging` while dragged.
 
 <PropsTable rows={api.tableControlsAddProps} />
 
@@ -292,7 +294,7 @@ The "+" bar that adds a row under the hovered table (axis "row") or a column at 
 
 #### Drop
 
-The line between rows (or columns) a grip's drag would drop its line on, while one is dragged. Put it at `controls.moving.anchor`; hidden from assistive technology, as the drag is a pointer's.
+The line where a dragged row or column will land. Put it at `controls.moving.anchor`. It is hidden from assistive technology, since dragging uses the pointer.
 
 <PropsTable rows={api.tableControlsDropProps} />
 
@@ -300,7 +302,7 @@ The line between rows (or columns) a grip's drag would drop its line on, while o
 
 #### Corner
 
-The hovered table's bottom-right corner, to drag out rows and columns at once (or back in, to remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
+The bottom-right corner, dragged to add or remove rows and columns. Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. It is hidden from assistive technology; the grips' menus cover the keyboard.
 
 <PropsTable rows={api.tableControlsCornerProps} />
 

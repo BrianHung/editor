@@ -1,9 +1,9 @@
 ---
 title: Use with ProseMirror
-description: The packages without React. Plain schemas, plugins and commands for any ProseMirror editor, Tiptap included.
+description: Use the packages without React, with any ProseMirror editor, including Tiptap.
 ---
 
-Nothing under `@editor-components/core` needs React or `Editor.Root`. An extension resolves to a ProseMirror schema and plugins, commands are ProseMirror `Command`s, and node specs are exported as they are. Only the `/react` entry points, such as the KaTeX views and the code block header, need React.
+The packages work without React. An extension resolves to a ProseMirror schema and plugins, and commands are ProseMirror `Command`s. Only the `/react` entry points need React.
 
 ## EditorState and EditorView
 
@@ -25,11 +25,11 @@ table.insert({ rows: 2, columns: 2 })(view.state, view.dispatch);
 bold.toggle(view.state, view.dispatch);
 ```
 
-`createState(extension, { content })` does the same and parses HTML or JSON content.
+`createState(extension, { content })` does the same and also parses HTML or JSON content.
 
 ## A schema you already have
 
-Pass your schema as an option, `resolveExtension(extension, { schema })`, and it returns the extension's plugins for it, without making a schema of its own. The node specs are exported, each named `<node>Spec`, so you can add them to yours: `math.inlineSpec` and `math.blockSpec` from `@editor-components/math`, `mentions.spec` from `@editor-components/mentions`, `codeBlock.spec` from `@editor-components/code-block`.
+Pass your schema to `resolveExtension(extension, { schema })`. It returns the extension's plugins for that schema and creates no schema of its own. Add the exported node specs to your schema: `math.inlineSpec` and `math.blockSpec` from `@editor-components/math`, `mentions.spec` from `@editor-components/mentions`, `codeBlock.spec` from `@editor-components/code-block`.
 
 ```ts title="editor.ts"
 import { resolveExtension } from "@editor-components/core/binding";
@@ -46,11 +46,11 @@ const { plugins } = resolveExtension(math(), { schema });
 const state = EditorState.create({ schema, plugins });
 ```
 
-`resolveExtension` checks that the schema has every node and mark the extension defines, and throws, naming the missing one, if it doesn't. Without the React views, an equation renders as its TeX in a `[data-node=math_inline]` or `[data-node=math_block]` element.
+`resolveExtension` throws if the schema lacks a node or mark the extension defines, and names the missing one. Without the React views, an equation renders as TeX in a `[data-node=math_inline]` or `[data-node=math_block]` element.
 
 ## Plugins
 
-An extension's plugins work in any ProseMirror editor: resolve it against your schema and add them to yours. Code highlighting, for one, highlights every node whose spec has `code: true`:
+Resolve an extension against your schema and add its plugins to yours. Code highlighting, for example, colors every node whose spec has `code: true`:
 
 ```ts title="editor.ts"
 import { codeHighlights } from "@editor-components/code-highlights";
@@ -65,7 +65,7 @@ const state = EditorState.create({ schema, plugins: [...plugins, history()] });
 
 ## Tiptap
 
-Tiptap is ProseMirror underneath, so an extension's plugins work in a Tiptap `Extension`. Resolve them against the editor's schema, and add the node specs as Tiptap nodes. Add `MathExtension` beside your other extensions:
+Tiptap is built on ProseMirror. Resolve the plugins against Tiptap's schema in a Tiptap `Extension`, and add the node specs as Tiptap nodes:
 
 ```ts title="math.ts"
 import { resolveExtension } from "@editor-components/core/binding";

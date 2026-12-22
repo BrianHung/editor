@@ -1,13 +1,13 @@
 ---
 title: Recipes
-description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude message boxes, each one registry block that you install and then edit.
+description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude message boxes, each one registry block to install and edit.
 ---
 
 import * as api from "@/docs/api";
 import notionPage from "@/registry/blocks/notion-page/notion-page.tsx?raw";
 import slackComposer from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
 
-The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one is a single registry block. Its files are the code the Gallery runs, so what you install is what you saw.
+Recipes are five apps rebuilt from these components. Each is one registry block, with the same code the [Gallery](/gallery/) runs.
 
 | Block | What it recreates | Build it step by step |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one
 | `chatgpt-composer` | ChatGPT's message box: `@` for tools, `/` commands, the + menu, the model and its effort, and long pastes sent as files | [Build a prompt box](/docs/build-a-prompt-box/) |
 | `claude-composer` | Claude's message box: `/` commands and skills, `@` artifacts, the + menu, and the model and mode under it | [Build a prompt box](/docs/build-a-prompt-box/) |
 
-Installing a block gives you the finished app to edit. Each one has a [guide](/docs/guides/) that builds it from an empty app instead, one interaction at a time, and explains the API as it goes.
+Each also has a [guide](/docs/guides/) that builds it step by step.
 
 ## Installation
 
@@ -25,7 +25,7 @@ Name the registry in `components.json` as [Installation](/docs/installation/#com
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-The block's files go to `components/`. It brings the registry items it builds on and the packages they import, and adds its look (`@editor-components/react/styles/<app>.css`) to your CSS.
+The files go in `components/`, with the registry items and packages they use. The CLI adds the look (`@editor-components/react/styles/<app>.css`) to your CSS.
 
 ## Usage
 
@@ -35,7 +35,7 @@ Each block is one component, imported from its main file.
 
 <PackageManagers dlx="shadcn@latest add @editor/notion-page" />
 
-`NotionPage` takes a `div`'s props, for its root. It fills its parent, a flex container, so give the parent a height:
+`NotionPage` takes a `div`'s props and fills its flex parent, so give the parent a height:
 
 ```tsx title="app/page.tsx"
 import { NotionPage } from "@/components/notion-page";
@@ -49,13 +49,13 @@ export default function Page() {
 }
 ```
 
-Its data is constants in `notion-page.tsx`, to replace with your own: the page's content (`CONTENT`), the sidebar's pages (`PAGES`), and where the block menu's Move to sends a block (`moveTo`). `moveTo.destinations` are the pages it offers, and `moveTo.onMove(destination, content)` gets the page picked and the blocks as a ProseMirror `Slice`, for your app to append to that page; the block's own does nothing.
+Replace the constants in `notion-page.tsx` with your data: the content (`CONTENT`), the sidebar's pages (`PAGES`) and the block menu's Move to targets (`moveTo.destinations`). `moveTo.onMove(destination, content)` receives the chosen page and the blocks as a ProseMirror `Slice`; by default it does nothing.
 
 ### `linear-issue` [#linear-issue]
 
 <PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
 
-`LinearIssue` takes a `div`'s props too, and fills its parent the same way:
+`LinearIssue` also takes a `div`'s props and fills its parent:
 
 ```tsx title="app/issue.tsx"
 import { LinearIssue } from "@/components/linear-issue";
@@ -69,13 +69,13 @@ export function Issue() {
 }
 ```
 
-The description (`DESCRIPTION`) and the comments (`COMMENTS`) are constants in `linear-issue.tsx`, and the `@` menu searches `sample-data`'s stand-ins.
+The description (`DESCRIPTION`) and comments (`COMMENTS`) are constants in `linear-issue.tsx`. The `@` menu searches the stand-ins in `sample-data`.
 
 ### `slack-composer` [#slack-composer]
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-`onSend` gets the message: its text, its document and its attachments. `onEditLast` is ↑ in the empty box, to edit your last message.
+`onSend` receives the message: its text, document and attachments. `onEditLast` runs on ↑ in an empty box, to edit the last message.
 
 ```tsx title="app/channel.tsx"
 import { SlackComposer } from "@/components/slack-composer";
@@ -89,7 +89,7 @@ export function Channel() {
 
 <PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
-`onSend` is required. While a reply streams in, pass `streaming` and the box shows Stop, which calls `onStop`. `menuSide="bottom"` opens the menus under the box, as a new chat's do.
+`onSend` is required. While a reply streams, pass `streaming` and the box shows Stop, which calls `onStop`. `menuSide="bottom"` opens the menus below the box, as in a new chat.
 
 ```tsx title="app/chat.tsx"
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
@@ -103,7 +103,7 @@ export function Chat() {
 
 <PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
 
-The same props as ChatGPT's, and `docked`: in a conversation the box is one line with its buttons beside the text, where a new chat's has them under it.
+It takes the same props as `ChatGPTComposer`, plus `docked`. A docked box is one line with its buttons beside the text; otherwise the buttons sit below it.
 
 ```tsx title="app/chat.tsx"
 import { ClaudeComposer } from "@/components/claude-composer";
@@ -115,20 +115,17 @@ export function Chat() {
 
 ## Composition
 
-Each block has one main file named after it, and a few files beside it for its menus, toolbar and data. Where they need the same things, they use the same registry items:
+Each block has a main file named after it, plus files for its menus, toolbar and data. Blocks share these registry items:
 
-- `style-portal`: the look's class on the root, so the block's menus and popovers open in the same look, with its colors.
+- `style-portal`: puts the look's class on the portal root, so menus and popovers open in the same look.
 - `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
-- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads`, `model-menu`, `mention-chip` and `guess-language`: the parts that more than one app shows.
-- `mention-chip`, `model-menu` and `editor-tooltip`: an app's mention chips, its model picker and its buttons' hints, each given the app's data (a kind's icon, the models) or its tokens (a hint's class) rather than copied.
-
-The app-specific code is short. It is the app's menus, its colors as tokens in `<block>.css`, and the extensions it puts together.
+- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads`, `guess-language`, `mention-chip`, `model-menu` and `editor-tooltip`: components several apps use. Each app passes its own data or tokens rather than copying them.
 
 ## Examples
 
 ### Change what it does
 
-A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `composer.sendOnEnter()` with `composer.sendOnModEnter()`:
+A block's behavior is the extensions in its main file. To send with ⌘Enter in `slack-composer`, replace `composer.sendOnEnter()` with `composer.sendOnModEnter()`:
 
 ```tsx title="components/slack-composer.tsx"
 import { composer } from "@editor-components/composer";
@@ -148,22 +145,22 @@ export function slackMessage() {
 
 Other changes work the same way:
 
-- **Keys.** Each command's `.keys([...])` sets its keys, such as `strike.toggle.keys(["Mod-Shift-x"])`. `keymap.of` adds keys of your own.
-- **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
-- **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
-- **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
+- **Keys.** A command's `.keys([...])` sets its keys: `strike.toggle.keys(["Mod-Shift-x"])`. `keymap.of` adds your own.
+- **Menus.** `slashActions({ palette })` builds the `/` menu's color actions. Point an `@` menu's search function at your API.
+- **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets the length at which a paste becomes a file. Pass your own `upload` to the composer for real storage.
+- **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. `notion-page` passes its own ranking data.
 - **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
-- **Words.** `phrases.of({ Send: "Senden" })` in the block's extension says its buttons, menus and announcements in your language. See [Translating the editor](/docs/translating/).
+- **Words.** `phrases.of({ Send: "Senden" })` in the block's extension translates its buttons, menus and announcements. See [Translating the editor](/docs/translating/).
 
-To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
+To change the look, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
 
 ### Recreate another app
 
-Start from the block that is closest to the app. A chat box starts from one of the composers, and a document from `notion-page`. Then:
+Start from the closest block: a composer for a chat box, `notion-page` for a document. Then:
 
 1. Rename the block's files and its component.
 2. Measure the app: font, sizes, colors, radius and shadows. Write them as `--editor-*` tokens on `.style-<app>` in a stylesheet of your own.
-3. Change the keys and menus through the options above, until typing in it feels like the app.
+3. Change the keys and menus with the options above until typing feels like the app.
 4. Swap `sample-data` for your own people, search and uploads.
 
 <CodeTabs collapse={20}>
@@ -173,7 +170,7 @@ Start from the block that is closest to the app. A chat box starts from one of t
 
 ## API Reference
 
-Each block's main component takes `className`, merged with its own classes through `cn`, and passes the rest of its props to its root element, which carries a `data-slot` named for the block (`notion-page`).
+Each main component takes `className`, merged through `cn`, and passes other props to its root, whose `data-slot` is the block's name.
 
 ### NotionPage
 

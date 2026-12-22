@@ -12,7 +12,7 @@ import demo from "@/pages/examples/editor-tooltip/demo.tsx?raw";
   <EditorTooltipDemo />
 </ComponentPreview>
 
-Shows after the pointer rests on a button, or the keys move focus to it: Base UI's tooltip inside your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). Its look is your `Tooltip`'s; its delay and side are props, for one hint or, through `EditorTooltipProvider`, for every hint inside it, so each recipe waits as long as its app. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
+A hint shown when the pointer rests on a button or focus reaches it. It uses your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). The toolbars, [Block Handle](/docs/block-handle/), [Editor Menu](/docs/editor-menu/) and media controls use it. Set the delay and side on one hint, or on `EditorTooltipProvider` for all hints inside. `keys` become the button's `aria-keyshortcuts`.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Shows after the pointer rests on a button, or the keys move focus to it: Base UI
 
 <PackageManagers dlx="shadcn@latest add @editor/editor-tooltip" />
 
-Adds `components/ui/editor-tooltip.tsx` and installs the packages and items it uses.
+Adds `components/ui/editor-tooltip.tsx` and installs the packages it uses.
 
 </TabPanel>
 
@@ -69,7 +69,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 ## Composition
 
-One part around one button. In `label`, a `<b>` marks the words to stand out:
+Wrap one button in one part. In `label`, `<b>` marks words to emphasize:
 
 ```tsx
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -79,7 +79,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 </EditorTooltip>;
 ```
 
-`EditorTooltipProvider` is your `TooltipProvider`, plus the side its hints show on. Notion's page waits 330 ms and shows them below:
+`EditorTooltipProvider` is your `TooltipProvider`, plus the side its hints show on. Here, hints wait 330 ms and show below:
 
 ```tsx
 import { PageEditor } from "@/components/page-editor";
@@ -90,16 +90,16 @@ import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 </EditorTooltipProvider>;
 ```
 
-A host's own buttons can have hints of their own look beside the editor's: give `className` a class of its own, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
+To style an app's own hints differently from the editor's, give them a `className`, such as one that draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
 
 ## API Reference
 
-Every part takes `className`, merged with its own classes through `cn`, and passes the rest of its props to the element or shadcn part it renders. Each carries a `data-slot` named for its item and part (`find-bar-row`), for a stylesheet to select.
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
 
 <PropsTable rows={api.editorTooltipProps} />
 
 ### CSS variables
 
-The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
 
 <CssVariables page="editor-tooltip" />

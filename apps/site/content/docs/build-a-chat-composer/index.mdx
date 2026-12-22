@@ -6,7 +6,7 @@ description: "A message box where Enter sends, with formatting, mentions, emoji 
 import { ChatComposerDemo } from "@/pages/examples/guide-chat-composer/demo";
 import demo from "@/pages/examples/guide-chat-composer/demo.tsx?raw";
 
-A team chat's message box: Enter sends, Shift+Enter breaks a line, and ↑ in the empty box edits your last message.
+A message box for team chat. Enter sends, Shift+Enter starts a new line, and ↑ in an empty box edits your last message.
 
 <ComponentPreview code={demo}>
   <ChatComposerDemo />
@@ -32,11 +32,11 @@ Then copy the code above into `components/chat-composer.tsx`.
 
 </TabPanels>
 
-Or install the finished block, with drafts, schedule and its own `/` list:
+Or install the finished composer, with drafts, scheduling and its own `/` list:
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). Slack's look is the `slack-composer` block's `slack.css`, scoped to `.style-slack`: it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
+Set up the stylesheets once, as in [Installation](/docs/installation/). The finished composer's look is `slack.css`, scoped to `.style-slack`. Without it, the components use the neutral look in your shadcn/ui theme.
 
 ## What's in it
 
@@ -55,6 +55,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). Slack's 
 
 ## Notes
 
-- **One command, your UI.** `linkPopover.edit` is the command behind `⌘K`, the toolbar's Link and the link popover; `LinkDialog` answers it with a dialog, and `.keys()` moves it to `⌘⇧U`. See [Keymap](/docs/keymap/).
-- **`Prec.high` on Backspace.** The mention's Backspace has to run before the text's own; the higher precedence puts it first.
-- **Channels are a completion source.** `#` is a mention kind with its own prefix, and its list is a source added through the `completionSource` facet. See [Autocomplete Menu](/docs/autocomplete-menu/).
+- **One command, your interface.** `linkPopover.edit` runs on `⌘K`, the toolbar's Link button and the link popover. `LinkDialog` shows it as a dialog, and `.keys()` moves it to `⌘⇧U`. See [Keymap](/docs/keymap/).
+- **`Prec.high` on Backspace.** The mention's Backspace must run before the default one, so it gets higher precedence.
+- **Channels are a completion source.** `#` is a mention kind with its own prefix. Its list comes from a source added to the `completionSource` facet. See [Autocomplete Menu](/docs/autocomplete-menu/).
