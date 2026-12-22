@@ -36,8 +36,8 @@ property at 50 seeds, the package build, `check:exports`, `check:pack`, one quic
 installed with npm and type-checked, and the end-to-end journeys in Chromium. `npm run verify:release`
 adds every workspace's types alone, the fuzz at 1000 seeds, every end-to-end test in Chromium,
 WebKit and Firefox (the measured parity tests among them), the docs site's build and the whole
-install matrix (npm, pnpm and Bun). Run it before a release (docs/releasing.md); CI runs it
-nightly once a workflow runs it (none does yet). [docs/testing.md](docs/testing.md) says which test goes in which tier, and why.
+install matrix (npm, pnpm and Bun). Run it before a release (docs/releasing.md), and nightly
+once a workflow does (none does yet). [docs/testing.md](docs/testing.md) says which test goes in which tier, and why.
 
 Package caches go to `EDITOR_CACHE_DIR`, or a `caches` folder beside the checkout when there is
 one, so a small system disk doesn't fill; Playwright's browsers go to `EDITOR_BROWSERS_DIR` when
