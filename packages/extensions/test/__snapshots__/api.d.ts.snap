@@ -186,8 +186,7 @@ declare function clickBelow({ node }?: ClickBelowOptions): _editor_components_co
 export { type ClickBelowOptions, clickBelow };
 
 // ./clipboard
-import * as _editor_components_core from "@editor-components/core";
-import { Extension } from "@editor-components/core";
+import { Facet, Extension } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 interface PastedBlock {
     id: string;
@@ -217,6 +216,12 @@ type BlockParsers = {
 type InlineParsers = {
     [Source in PasteSource]: PastedInlineParser<Source>;
 };
+interface PastedBlockParsers extends Facet<BlockParsers[PasteSource], readonly BlockParsers[PasteSource][]> {
+}
+interface PastedInlineParsers extends Facet<InlineParsers[PasteSource], readonly InlineParsers[PasteSource][]> {
+}
+interface PasteSourceReaders extends Facet<PasteSourceReader<PasteSource>, readonly PasteSourceReader<PasteSource>[]> {
+}
 interface PasteSourceParsers<Source extends PasteSource> {
     blocks: readonly BlockParsers[Source][];
     inlines: readonly InlineParsers[Source][];
@@ -250,9 +255,9 @@ interface ClipboardOptions {
 }
 declare function clipboard({ colors, plainText, tableText }?: ClipboardOptions): Extension;
 declare namespace clipboard {
-    var sourceReaders: _editor_components_core.Facet<PasteSourceReader<never>, readonly PasteSourceReader<never>[]>;
-    var blockParsers: _editor_components_core.Facet<never, readonly never[]>;
-    var inlineParsers: _editor_components_core.Facet<never, readonly never[]>;
+    var sourceReaders: PasteSourceReaders;
+    var blockParsers: PastedBlockParsers;
+    var inlineParsers: PastedInlineParsers;
     var parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
 }
 export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, clipboard };
