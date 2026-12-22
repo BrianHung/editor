@@ -62,6 +62,10 @@ export default function Page() {
 
 Each package that draws something ships its own `styles.css`; import the ones you install, or `@editor-components/react/content.css` for every package's. The state and view are ProseMirror's own, and commands are ProseMirror commands. For menus, toolbars and styling, see [`@editor-components/react`](packages/react/README.md).
 
+### Guides
+
+To learn the API by building something familiar, follow a [guide](https://editor-components.brianhung.me/docs/guides/). Each one starts from an empty shadcn/ui app and rebuilds most of an app's editor in one to two hours, one interaction per step: a [Notion-style page](https://editor-components.brianhung.me/docs/build-a-notion-page/), a [Linear issue editor](https://editor-components.brianhung.me/docs/build-a-linear-issue-editor/), and [Slack](https://editor-components.brianhung.me/docs/build-a-slack-message-box/), [ChatGPT](https://editor-components.brianhung.me/docs/build-a-chatgpt-prompt-box/) and [Claude](https://editor-components.brianhung.me/docs/build-a-claude-prompt-box/) message boxes.
+
 ## Packages
 
 Every package is documented at [editor-components.brianhung.me](https://editor-components.brianhung.me) and in its own README.

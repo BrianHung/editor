@@ -1,0 +1,145 @@
+---
+title: Build a Claude prompt box
+description: A prompt box with Markdown that keeps its asterisks at the caret, long pastes as cards, / commands and skills, a + menu and a model menu, keys left to the app, and a box that docks under the conversation, from an empty shadcn/ui app in seven steps and about 1 hour 35 minutes.
+---
+
+import { ClaudeComposerStep1 } from "@/pages/examples/guide-claude-composer/step-1";
+import step1 from "@/pages/examples/guide-claude-composer/step-1.tsx?raw";
+import { ClaudeComposerStep2 } from "@/pages/examples/guide-claude-composer/step-2";
+import step2 from "@/pages/examples/guide-claude-composer/step-2.tsx?raw";
+import { ClaudeComposerStep3 } from "@/pages/examples/guide-claude-composer/step-3";
+import step3 from "@/pages/examples/guide-claude-composer/step-3.tsx?raw";
+import { ClaudeComposerStep4 } from "@/pages/examples/guide-claude-composer/step-4";
+import step4 from "@/pages/examples/guide-claude-composer/step-4.tsx?raw";
+import { ClaudeComposerStep5 } from "@/pages/examples/guide-claude-composer/step-5";
+import step5 from "@/pages/examples/guide-claude-composer/step-5.tsx?raw";
+import { ClaudeComposerStep6 } from "@/pages/examples/guide-claude-composer/step-6";
+import step6 from "@/pages/examples/guide-claude-composer/step-6.tsx?raw";
+import { ClaudeComposerStep7 } from "@/pages/examples/guide-claude-composer/step-7";
+import step7 from "@/pages/examples/guide-claude-composer/step-7.tsx?raw";
+
+<PreRelease />
+
+This guide builds a Claude-style prompt box one interaction at a time, in the order people notice them. Each step adds a few lines to one file, says which part of the API they use, and runs below as it stands. The last step does what the [`claude-composer`](/docs/recipes/#claude-composer) block does, without its voice buttons, `@` artifacts and permission mode. Or install the finished one:
+
+<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
+
+| Step | What people notice | What it teaches | Time |
+| --- | --- | --- | --- |
+| Set up | | The registry and a look | 10 min |
+| 1 | Enter sends, Shift+Enter starts a line | Key behaviours as features | 10 min |
+| 2 | `**bold**` keeps its asterisks at the caret | Feature options | 15 min |
+| 3 | A long paste becomes a card | Composer options | 10 min |
+| 4 | `/` commands and skills | Mention kinds and a completion source | 15 min |
+| 5 | `+` and the model menu | Your controls in the box | 15 min |
+| 6 | `⌘B`, `⌘I` and `⌘K` go to the app | Precedence and unbinding | 10 min |
+| 7 | The reply streams, the box docks | The box's state as props | 10 min |
+| | | **Total** | **About 1 hour 35 minutes** |
+
+## Set up
+
+Start from an empty shadcn/ui app on Base UI, and name this registry in `components.json`, as [Installation](/docs/installation/) shows:
+
+```bash
+npx shadcn@latest init --base base
+```
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+Add the parts the first step uses:
+
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/message @editor/style-portal" />
+
+The CLI adds the editor's stylesheets to your CSS. Add the look after them; its tokens apply under `.style-claude`:
+
+```css title="app/globals.css"
+@import "@editor-components/react/styles/claude.css";
+```
+
+## 1. Send on Enter
+
+<Code title="components/claude-composer.tsx" code={step1} />
+
+`composer()` makes the editor a message box: it sends, empties, and keeps a send pending while `onSend` runs. Which key sends is its own extension, a member of the feature: `composer.sendOnEnter()` and `composer.newLineOnShiftEnter()`. `message()` is the message's schema, and `messageView()` draws a sent one with the same options. The box is the text over a footer, `Start` and `End`, as a new chat's is.
+
+<ComponentPreview code={step1}>
+  <ClaudeComposerStep1 />
+</ComponentPreview>
+
+## 2. Markdown as you type
+
+<StepDiff title="components/claude-composer.tsx" before={step1} after={step2} />
+
+Options tune each feature inside `message()`: `code: { fenceOn: "space", lineAfterFence: true }` makes ```` ``` ```` and a space a code block with a line after it, `codeBlock.leaveOnClosingFence()` leaves it on a closing fence, and `history: { group: history.grouping.word }` makes one `⌘Z` take back a word. `markdownMarks()` is a feature of its own: with `show: "at-caret"`, bold and italic show their asterisks while the caret is in them, so you can see and edit the Markdown you typed.
+
+<ComponentPreview code={step2}>
+  <ClaudeComposerStep2 />
+</ComponentPreview>
+
+## 3. Long pastes
+
+<PackageManagers dlx="shadcn@latest add @editor/sample-data" />
+
+<StepDiff title="components/claude-composer.tsx" before={step2} after={step3} />
+
+`composer({ attachments: true })` keeps files in a tray, and `composer.pasteAsAttachment()` sends a long paste there as a text file instead of into the text. `MessageComposer.Attachments` draws the tray, and its children choose each card: `PastedAttachment icon={null}` is Claude's card, its first line and "Pasted · N lines", and Edit puts the text back. `upload` is your storage.
+
+<ComponentPreview code={step3}>
+  <ClaudeComposerStep3 />
+</ComponentPreview>
+
+## 4. Commands and skills
+
+<PackageManagers dlx="shadcn@latest add @editor/autocomplete-menu" />
+
+<StepDiff title="components/claude-composer.tsx" before={step3} after={step4} />
+
+A skill goes in the text as one unit, `/xlsx`, so it is a mention of a new kind: `mentions.defaultKinds` plus `skill: { prefix: "/" }` teaches the schema to draw it with a slash. `commands` is a completion source for `/`, added through the `completionSource` facet: a skill's `apply` runs `insertMention`, and a command's takes the query out for your app to act on. `emoji={false}` leaves `:` as text, as Claude's box does.
+
+<ComponentPreview code={step4}>
+  <ClaudeComposerStep4 />
+</ComponentPreview>
+
+## 5. The + and model menus
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-menu @editor/editor-icons" />
+
+<StepDiff title="components/claude-composer.tsx" before={step4} after={step5} />
+
+The box draws only what you put in it, so a control of yours goes anywhere inside, as a child, or outside it, under the box as the model menu is. `AddMenu` is an `EditorMenu` (your shadcn/ui Dropdown Menu, in the editor's look) whose item opens the file picker from `useFilePicker`; the files go to the tray. Controls inside the editor reach it through hooks: `useComposer()` for the box, `useCommand()` and `useEditorState()` for the editor.
+
+<ComponentPreview code={step5}>
+  <ClaudeComposerStep5 />
+</ComponentPreview>
+
+## 6. Keys the app keeps
+
+<StepDiff title="components/claude-composer.tsx" before={step5} after={step6} />
+
+Claude's box leaves `⌘B` and `⌘I` alone and gives `⌘K` to the app's search. `Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true }))` binds them ahead of bold and italic: a command that returns true has handled the key, so nothing else runs. `editLink.keys([])` unbinds the link command's keys, which leaves `⌘K` to the page.
+
+<ComponentPreview code={step6}>
+  <ClaudeComposerStep6 />
+</ComponentPreview>
+
+## 7. Streaming, and the docked box
+
+<StepDiff title="components/claude-composer.tsx" before={step6} after={step7} />
+
+The box's state is props. While `streaming` is true, `MessageComposer.Send` turns into Stop, which calls `onStop`. Once the conversation starts, `docked` makes it a reply box: its root gets `data-docked`, and the classes here lay the text and the buttons out on one line. The reply is a `Message` given Markdown as it arrives; `useConversation` stands in for your model's stream.
+
+<ComponentPreview code={step7}>
+  <ClaudeComposerStep7 />
+</ComponentPreview>
+
+## Next
+
+- The finished [`claude-composer`](/docs/recipes/#claude-composer) block adds Claude's `/` and `@` menus with their side notes, the voice buttons, and the model and mode menus.
+- [Message Composer](/docs/message-composer/) lists every part and its `data-*` state.
+- [AI chat](/docs/ai-chat/) wires the box to a model with the AI SDK.

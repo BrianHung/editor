@@ -1,0 +1,149 @@
+---
+title: Build a Linear issue editor
+description: An issue's description with Linear's Markdown, / menu, toolbar, keys, @ mentions of issues and people, and emoji, and a comment box under it, from an empty shadcn/ui app in seven steps and about 1 hour 40 minutes.
+---
+
+import { LinearIssueStep1 } from "@/pages/examples/guide-linear-issue/step-1";
+import step1 from "@/pages/examples/guide-linear-issue/step-1.tsx?raw";
+import { LinearIssueStep2 } from "@/pages/examples/guide-linear-issue/step-2";
+import step2 from "@/pages/examples/guide-linear-issue/step-2.tsx?raw";
+import { LinearIssueStep3 } from "@/pages/examples/guide-linear-issue/step-3";
+import step3 from "@/pages/examples/guide-linear-issue/step-3.tsx?raw";
+import { LinearIssueStep4 } from "@/pages/examples/guide-linear-issue/step-4";
+import step4 from "@/pages/examples/guide-linear-issue/step-4.tsx?raw";
+import { LinearIssueStep5 } from "@/pages/examples/guide-linear-issue/step-5";
+import step5 from "@/pages/examples/guide-linear-issue/step-5.tsx?raw";
+import { LinearIssueStep6 } from "@/pages/examples/guide-linear-issue/step-6";
+import step6 from "@/pages/examples/guide-linear-issue/step-6.tsx?raw";
+import { LinearIssueStep7 } from "@/pages/examples/guide-linear-issue/step-7";
+import step7 from "@/pages/examples/guide-linear-issue/step-7.tsx?raw";
+
+<PreRelease />
+
+This guide builds a Linear-style issue one interaction at a time, in the order people notice them: the description first, then its menus and keys, then the comment box. Each step adds a few lines to one file, says which part of the API they use, and runs below as it stands. The last step does what the [`linear-issue`](/docs/recipes/#linear-issue) block's description and comment box do, without its breadcrumb and properties. Or install the finished one:
+
+<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
+
+| Step | What people notice | What it teaches | Time |
+| --- | --- | --- | --- |
+| Set up | | The registry and a look | 10 min |
+| 1 | Markdown blocks that behave as Linear's | Feature options and members | 15 min |
+| 2 | `/` and the handle insert blocks | Parts in the editor | 10 min |
+| 3 | A toolbar above selected text | Composing registry parts | 20 min |
+| 4 | Linear's keys for lists, quotes and code | Precedence | 10 min |
+| 5 | `@` issues and people | Completion sources | 10 min |
+| 6 | `:` emoji in a set order | A part's options | 10 min |
+| 7 | A comment box: `⌘Enter` sends | Two editors, two extensions | 15 min |
+| | | **Total** | **About 1 hour 40 minutes** |
+
+## Set up
+
+Start from an empty shadcn/ui app on Base UI, and name this registry in `components.json`, as [Installation](/docs/installation/) shows:
+
+```bash
+npx shadcn@latest init --base base
+```
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+Add the parts the first step uses:
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/style-portal" />
+
+The CLI adds the editor's stylesheets to your CSS. Add the look after them; its tokens apply under `.style-linear`:
+
+```css title="app/globals.css"
+@import "@editor-components/react/styles/linear.css";
+```
+
+## 1. The description
+
+<Code title="components/linear-issue.tsx" code={step1} />
+
+The description is a page with Linear's options. `page()` is a bundle of features, and its options reach the features inside: `blockquote: { trigger: ">", enter: "continue" }` makes `> ` a quote that goes on line by line until an empty one, `codeBlock: { fenceOn: "space" }` makes ```` ``` ```` and a space a code block in plain text, and `blockKeys: { keepFirstHeading: true }` keeps a heading that opens the description when Backspace would undo it. A feature also has members, behaviours you take one at a time: `codeBlock.leaveOnTripleEnter()` leaves a code block on Enter at two blank lines.
+
+<ComponentPreview code={step1}>
+  <LinearIssueStep1 />
+</ComponentPreview>
+
+## 2. Inserting blocks
+
+<PackageManagers dlx="shadcn@latest add @editor/slash-menu @editor/block-handle" />
+
+<StepDiff title="components/linear-issue.tsx" before={step1} after={step2} />
+
+A part inside `PageEditor.Root` finds the editor through React context, so it goes anywhere inside it. `SlashMenu` adds its completion source while it is mounted and lists the blocks the page's features registered. `BlockHandle` shows `+` and `⋮⋮` beside the block under the pointer: `+` adds a block below and types `/` in it, and `⋮⋮` drags the block or opens its menu.
+
+<ComponentPreview code={step2}>
+  <LinearIssueStep2 />
+</ComponentPreview>
+
+## 3. The toolbar
+
+<PackageManagers dlx="shadcn@latest add @editor/formatting-toolbar @editor/link-popover" />
+
+<StepDiff title="components/linear-issue.tsx" before={step2} after={step3} />
+
+The toolbar is composed from registry parts, as a shadcn/ui component is from its primitives. `BubbleToolbar placement="above"` centres it over the selection. `ToolbarLinkField` swaps its buttons for the address's field when Link is pressed. `BlockMenu` is the `Aa` menu, here limited to text and three headings, with Linear's words through `looks`, and `ToolbarMenu` holds the rest under `…`. `PageEditor.Controls` adds what the blocks open, such as the link field on `⌘K`.
+
+<ComponentPreview code={step3}>
+  <LinearIssueStep3 />
+</ComponentPreview>
+
+## 4. Linear's keys
+
+<StepDiff title="components/linear-issue.tsx" before={step3} after={step4} />
+
+Linear binds `⌘⇧9` to a numbered list, but the page binds it to a quote. Where two extensions want the same key, the one with higher precedence runs first, and among equals the one listed first does. `Prec.high` puts these keys ahead of the page's. Each is a command, a value you bind with `keymap.of`; a command the schema lacks does nothing and lets the next binding run.
+
+<ComponentPreview code={step4}>
+  <LinearIssueStep4 />
+</ComponentPreview>
+
+## 5. Mentions
+
+<PackageManagers dlx="shadcn@latest add @editor/mention-menu @editor/sample-data" />
+
+<StepDiff title="components/linear-issue.tsx" before={step4} after={step5} />
+
+`MentionMenu` adds one completion source for each section, and the menu shows their answers under their headings: issues first, then people. `completionSource` is a facet, a point any extension can add values to, so a source of your own (a search against your API) goes in the same way: `completionSource.of(source)`, or a section with `search` here.
+
+<ComponentPreview code={step5}>
+  <LinearIssueStep5 />
+</ComponentPreview>
+
+## 6. Emoji
+
+<PackageManagers dlx="shadcn@latest add @editor/emoji-menu" />
+
+<StepDiff title="components/linear-issue.tsx" before={step5} after={step6} />
+
+`EmojiMenu`'s options set how `:` finds and orders emoji: `limit` rows, `matchBy="search"` to find a face by its keywords too, `rank` for the ones that come first, and `keywords` for words the data lacks (`wink` for `smile`). The menu finds its source in the editor, as the mention menu does.
+
+<ComponentPreview code={step6}>
+  <LinearIssueStep6 />
+</ComponentPreview>
+
+## 7. The comment box
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-composer @editor/message-composer" />
+
+<StepDiff title="components/linear-issue.tsx" before={step6} after={step7} />
+
+The comment box is a second editor with its own extension. `composer()` makes it a message box, and its keys are features beside it: `composer.sendOnModEnter()` and `composer.newLineOnEnter()` make `⌘Enter` send and Enter start a line, as Linear's comments do. `message()` is a message's schema. Each editor's extension is made once, outside the component.
+
+<ComponentPreview code={step7}>
+  <LinearIssueStep7 />
+</ComponentPreview>
+
+## Next
+
+- The finished [`linear-issue`](/docs/recipes/#linear-issue) block adds the breadcrumb, the properties, the activity, and Linear's own `/` and `@` menus.
+- [Page Editor](/docs/page-editor/) and [Formatting Toolbar](/docs/formatting-toolbar/) list every part.
+- [Keymap](/docs/keymap/) covers commands, keys and precedence.
