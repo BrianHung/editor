@@ -31,17 +31,17 @@ test("a contents link jumps to its heading", async ({ page }) => {
   await expect(outline.getByRole("link", { name: "Our Goals" })).toBeAttached();
 });
 
-test("the table of contents draws from its tokens alone", async ({ page }) => {
-  // the package's table of contents is drawn by its styles.css from the --editor-toc-* tokens, with no CSS of the app's
+test("the table of contents draws from shadcn's variables alone", async ({ page }) => {
+  // the package's table of contents is drawn by its styles.css from shadcn's variables, with no CSS of the app's
   await page.goto("/examples/markdown/");
   // TableOfContentsView's markup, in an editor's content with no class of the registry's.
-  const measure = (tokens: Record<string, string>, color?: string) =>
+  const measure = (variables: Record<string, string>, color?: string) =>
     page.evaluate(
-      ([tokens, color]) => {
+      ([variables, color]) => {
         const root = document.createElement("div");
         root.dataset.slot = "editor-content";
         root.style.cssText = "width: 400px; font-size: 16px";
-        for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
+        for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
         root.innerHTML = `
           <nav data-node="table_of_contents"${color ? ` style="color: ${color}"` : ""}>
             <div data-slot="toc-list">
@@ -63,7 +63,7 @@ test("the table of contents draws from its tokens alone", async ({ page }) => {
         root.remove();
         return result;
       },
-      [tokens, color] as const,
+      [variables, color] as const,
     );
 
   // Muted is the page's shadcn --muted-foreground.
@@ -73,13 +73,8 @@ test("the table of contents draws from its tokens alone", async ({ page }) => {
     indent: "0px 24px",
     underline: "100% 1px repeat-x",
   });
-  const set = await measure({
-    "--editor-toc-font-size": "12px",
-    "--editor-toc-foreground": "rgb(1, 2, 3)",
-    "--editor-toc-indent": "10px",
-    "--editor-toc-underline": "rgb(4, 5, 6)",
-  });
-  expect(set).toMatchObject({ nav: "12px rgb(1, 2, 3) 4px", indent: "0px 10px", line: "linear-gradient(rgb(4, 5, 6), rgb(4, 5, 6))" });
-  // A block's own color wins over the token.
-  expect((await measure({ "--editor-toc-foreground": "rgb(1, 2, 3)" }, "rgb(200, 0, 0)")).nav).toBe("14px rgb(200, 0, 0) 4px");
+  const set = await measure({ "--muted-foreground": "rgb(1, 2, 3)", "--border": "rgb(4, 5, 6)" });
+  expect(set).toMatchObject({ nav: "14px rgb(1, 2, 3) 4px", line: "linear-gradient(rgb(4, 5, 6), rgb(4, 5, 6))" });
+  // A block's own color wins over the theme's.
+  expect((await measure({ "--muted-foreground": "rgb(1, 2, 3)" }, "rgb(200, 0, 0)")).nav).toBe("14px rgb(200, 0, 0) 4px");
 });

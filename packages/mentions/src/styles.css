@@ -78,8 +78,7 @@
 
   /*
    * A page's mention: its color, the room at its sides, its icon's size and gap, and its title
-   * underlined where --editor-page-mention-decoration says, in --editor-page-mention-underline, -thickness
-   * and -offset. A date's: its color and weight. Each falls back to a mention's own.
+   * underlined. A date's: its color and weight. Each is a mention's own unless a look sets it.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
     margin-inline: 0;

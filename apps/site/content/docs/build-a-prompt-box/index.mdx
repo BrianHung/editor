@@ -38,11 +38,7 @@ Or install a finished block, with voice buttons and `@` menus, in either arrange
 
 <PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
-
-```css title="app/globals.css"
-@import "@editor-components/react/styles/claude.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/). Claude's look is the `claude-composer` block's `claude.css`, scoped to `.style-claude` (ChatGPT's is the `chatgpt-composer` block's `chatgpt.css`): it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
 
 ## What's in it
 

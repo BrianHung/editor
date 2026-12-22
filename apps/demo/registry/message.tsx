@@ -20,7 +20,7 @@ export function messageView(options: MessageOptions = {}) {
 export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Root> {
   /**
    * `plain`, text on the page (a reply, a channel's message), or `bubble`, at the end of its row in a
-   * bubble (your own, in a conversation), by the --editor-message-bubble-* tokens.
+   * bubble (your own, in a conversation), filled `--muted`.
    */
   variant?: "plain" | "bubble" | undefined;
 }
@@ -28,8 +28,7 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
 /**
  * A message, finished or streaming: `<Message extension={view} markdown={reply} streaming />`. Its
  * text is `Message.Content` by default; give children to put a name, a time or actions around it.
- * The text reads the --editor-message-* tokens (its font, size, weight, line height and the gap
- * between its blocks, each the editor's own when unset), and a caret follows the last character
+ * The text takes the editor's type (--editor-font, --editor-font-size, --editor-block-gap), and a caret follows the last character
  * while it streams.
  */
 function Root({ variant = "plain", className, children, ...props }: MessageProps) {

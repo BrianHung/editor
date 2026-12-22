@@ -1,6 +1,6 @@
 /*
  * @editor-components/toc's styles: the table of contents block, and the heading it scrolls to, from
- * the --editor-toc-* tokens in @editor-components/react/tokens.css. Every rule is in the `editor-components.toc`
+ * shadcn's variables and --editor-toc-depth, which the view sets on each link. Every rule is in the `editor-components.toc`
  * layer, so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css,
  * in any order (after tailwindcss, with Tailwind).
  */
@@ -38,7 +38,7 @@
 
   /*
    * The table of contents block (`TableOfContentsView`): a link to each heading, indented by its depth,
-   * its words underlined. Its text is --editor-toc-foreground, unless the block has a color of its own.
+   * its words underlined. Its text is --muted-foreground, unless the block has a color of its own.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
     margin-block: 4px;

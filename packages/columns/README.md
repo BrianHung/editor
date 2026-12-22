@@ -41,7 +41,7 @@ After an edit, the editor keeps rows whole: a row left with one column gives way
 
 ## React
 
-`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns: the widths are drawn on the columns' `--editor-column-preview-width` as it moves (`columns.previewWidths`, a decoration, so the document is left alone), and stored as one change when it ends. `@editor-components/columns/styles.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
+`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns: the widths are drawn on the columns' `--editor-column-preview-width` as it moves (`columns.previewWidths`, a decoration, so the document is left alone), and stored as one change when it ends. `@editor-components/columns/styles.css` lays out the columns from `--editor-column-width` and `--editor-column-preview-width`. The registry's `column-controls` builds the handle on Base UI.
 
 Commands: `columns.insert(count)`, `columns.wrap(count)`, `columns.placeBeside({ from, to, target, side })` and `columns.setWidths(widths, pos?)` (the selection's row by default).
 

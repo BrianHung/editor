@@ -125,8 +125,8 @@ export interface CommentPopoverProps
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
  * `children` (its menus) are `CommentComposer`'s; the rest go to `EditorPopoverContent`, which lines
- * up with the selection's start (`align`) 8px under it (`sideOffset`), as wide as
- * --editor-comment-composer-width (24rem unset), at most the room there is.
+ * up with the selection's start (`align`) 8px under it (`sideOffset`), 24rem wide,
+ * at most the room there is.
  */
 export function CommentPopover({
   open,
@@ -148,7 +148,7 @@ export function CommentPopover({
   // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
   const extension = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
-  // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
+  // The text the comment is on is drawn as commented while the box is open.
   useEffect(() => {
     if (!open || !view) return;
     const text = view.dom;

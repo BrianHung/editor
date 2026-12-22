@@ -109,7 +109,7 @@ type Glyph = typeof SFBold;
 
 /**
  * --editor-icon-size unless its className sizes it, each path in full ink (the artwork's own 85% reads
- * grey beside text), outlined by --editor-icon-weight to embolden it, or by the symbol's own `--sf-weight`.
+ * grey beside text), outlined 0.25px to embolden it, or by the symbol's own `--sf-weight`.
  */
 const ink =
   "size-(--editor-icon-size) shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,0.25px)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
@@ -219,7 +219,7 @@ const REACH = 0.92;
 /**
  * An SF symbol in a box its `className` sizes, by `AREA` and centred: each symbol's artwork is
  * cropped to itself, so drawn edge to edge every one would be a different size. Its strokes are
- * outlined --editor-icon-weight wider, to sit with the text beside it, or `weight` pixels for this
+ * outlined 0.25px wider, to sit with the text beside it, or `weight` pixels for this
  * symbol alone: 0 for a glyph that is bold already.
  */
 function sf(Glyph: Glyph, { weight, className: own }: { weight?: number | undefined; className?: string | undefined } = {}): EditorIcon {

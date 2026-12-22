@@ -131,7 +131,7 @@ export function MyTableControls() {
 
 A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `table.toggleHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
 
-A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
+A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `table({ stickyHeader: false })` turns this off. Header cells are filled `--muted`.
 
 ### Width and scrolling
 
@@ -139,14 +139,15 @@ Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls s
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.tableTokens} />
 
-On a [page](/docs/page-editor/), a table can reach the page's edges and keep its first column under the text: give the scroll area the page's full width and pad it by the page's inset. Set them on `[data-node=table]` and the block around it (a React editor wraps a node view in an element of its own):
+On a [page](/docs/page-editor/), a table can reach the page's edges and keep its first column under the text: span the block around the scroll area (a React editor wraps a node view in an element of its own) across the page, and pad the scroll area by the page's inset:
 
 ```css
-.my-page :is([data-node=table], :has(> [data-node=table])) {
-  --editor-table-breakout-start: full-start;
-  --editor-table-breakout-end: full-end;
-  --editor-table-breakout-inset-start: var(--editor-page-inset);
-  --editor-table-breakout-inset-end: var(--editor-page-inset);
+.my-page > :is([data-node=table], :has(> [data-node=table])) {
+  grid-column: full-start / full-end;
+}
+.my-page > [data-node=table],
+.my-page > * > [data-node=table] {
+  padding-inline: var(--editor-page-inset);
 }
 ```
 
@@ -168,7 +169,7 @@ App buttons can read the table at the cursor with `useEditorState` and run `tabl
 
 ### Restyled
 
-The `--editor-table-*` tokens on an element restyle the tables inside it. The header cells, the padding and the borders change here, and the controls take on the accent:
+shadcn's variables on an element restyle the tables inside it: `--border` for the rules and `--primary` for the controls. The header cells and the padding are classes:
 
 <ComponentPreview code={restyledDemo}>
   <TableRestyled />

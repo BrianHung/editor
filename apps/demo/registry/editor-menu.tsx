@@ -15,8 +15,7 @@ import { cn } from "@/lib/utils";
  * popup and rows the editor draws itself. The popup is Base UI's positioner and popup, as
  * `EditorPopoverContent` is, since shadcn/ui's `DropdownMenuContent` passes on only side and align:
  * it portals into the editor's container and can open against an anchor that isn't its trigger. The
- * rows read the --editor-menu-* tokens a style measures (height, padding, the pointer's and the keys'
- * highlight), and show a command's keys.
+ * rows are --editor-menu-item-height tall, highlighted in `--accent`, and show a command's keys.
  */
 
 /** A menu's surface, for any popup that should look like one. */
@@ -24,24 +23,22 @@ export const menuSurface =
   "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
- * How a menu opens: a fade from --editor-menu-scale over --editor-menu-duration, at once where a
- * style sets 0ms. A list the text opens (`/`, `@`) takes only this, as its rows change with the query.
+ * How a menu opens: a fade from 95% over 100ms, at once with reduced motion. A list the text opens (`/`, `@`) takes only this, as its rows change with the query.
  */
 export const menuEnter =
   "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-100 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
 
-/** How a menu opens and closes: `menuEnter`, then back over --editor-menu-exit-duration. */
+/** How a menu opens and closes: `menuEnter`, then back over 100ms. */
 export const menuMotion = `${menuEnter} data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 cn-editor-menu-motion`;
 
 /**
- * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer highlights it in
- * --editor-menu-hover; the keys in --editor-menu-highlight, plus --editor-menu-highlight-ring once an
- * arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
+ * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer and the keys
+ * highlight it in `--accent`; a style can ring it once an arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
  */
 export const menuItem =
   "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-[4px] text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:focus-visible:[box-shadow:none] data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground data-highlighted:data-focus-visible:[box-shadow:none] in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:none] in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground in-data-arrowed:data-highlighted:[box-shadow:none] data-popup-open:bg-accent";
 
-/** A row's muted part (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
+/** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
   "cn-editor-menu-highlighted-muted group-focus-visible/item:text-muted-foreground group-data-focus-visible/item:text-muted-foreground in-data-keys:group-data-highlighted/item:text-muted-foreground";
 
@@ -192,8 +189,8 @@ const splitKeys = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [
 const shortcutAria = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? splitKeys(shortcut) : shortcut);
 
 /**
- * Keys at a row's end, `⌘U`, each in its own `<kbd>`, boxed --editor-menu-key-size square where a
- * style sets --editor-menu-key-border. Screen readers hear the row's `aria-keyshortcuts` instead.
+ * Keys at a row's end, `⌘U`, each in its own `<kbd>`, which a style can box
+ * (`cn-editor-menu-shortcut`). Screen readers hear the row's `aria-keyshortcuts` instead.
  */
 function EditorMenuShortcut({
   keys,
@@ -226,7 +223,7 @@ function EditorMenuShortcut({
 interface RowProps {
   /** Before the label. */
   icon?: ReactNode | undefined;
-  /** After the label, muted: "Upload from computer". Shown as the style says (--editor-menu-description-display). */
+  /** After the label, muted: "Upload from computer". Hidden unless a style shows it. */
   description?: ReactNode | undefined;
 }
 
@@ -332,7 +329,7 @@ function EditorMenuRadioItem({
 
 /**
  * Something on or off (`menuitemcheckbox`): a check while on, or with `indicator="switch"` a switch
- * at the row's end, drawn by the --editor-switch-* tokens.
+ * at the row's end, filled `--primary` while on.
  */
 function EditorMenuCheckboxItem({
   className,

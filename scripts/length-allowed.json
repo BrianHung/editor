@@ -3,7 +3,7 @@
     {
       "file": "apps/demo/registry/link-popover.tsx",
       "name": "EditWithSuggestions",
-      "lines": 90,
+      "lines": 85,
       "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
     },
     {

@@ -31,7 +31,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
     <kbd
       aria-hidden
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex flex-none gap-0 [font-weight:400] font-sans text-xs text-muted-foreground tracking-[0.1em] hidden"
+      className="ml-auto flex flex-none gap-0 font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden"
     >
       {typeof keys === "string"
         ? keys
@@ -45,7 +45,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
   );
 }
 
-/** A completion's label with the part the query matched in `<mark>`s, colored by --editor-menu-match-*. */
+/** A completion's label with the part the query matched in `<mark>`s, in the row's own color, bold. */
 export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocomplete.Label>) {
   return (
     <Autocomplete.Label
@@ -56,7 +56,7 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocom
   );
 }
 
-/** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*: for text that isn't a completion's label. */
+/** `text` with the first run that matches `query` in a `<mark>`, bold: for text that isn't a completion's label. */
 export function Match({
   text,
   query,
@@ -81,7 +81,7 @@ export function Match({
   );
 }
 
-/** "Enter", on the highlighted row only, where a style shows it (--editor-menu-enter-display). */
+/** "Enter", on the highlighted row only, where a style shows it (hidden by default). */
 export function EnterHint({ className, children, ...props }: ComponentProps<"kbd">) {
   const say = usePhrase();
   return (
@@ -133,9 +133,7 @@ export function MenuRow({
       <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
         {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-muted-foreground"> · {action}</span>}
-        {detail && (
-          <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-muted-foreground [display:inline]">{detail}</span>
-        )}
+        {detail && <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-muted-foreground inline">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}
@@ -145,7 +143,7 @@ export function MenuRow({
 
 /**
  * Rows standing in for results a source is still searching for: an icon and a line of text each,
- * of different lengths, in --editor-menu-skeleton.
+ * of different lengths, in `--muted`.
  */
 export function MenuSkeleton({
   rows = [0.55, 0.9, 0.7],

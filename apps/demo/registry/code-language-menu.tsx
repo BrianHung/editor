@@ -10,7 +10,7 @@ import { menuMotion } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
-/** A square button in a code block's header, --editor-code-header-height on a side. */
+/** A square button in a code block's header, 1.5rem on a side. */
 export const codeHeaderButton = "cn-code-language-menu-header inline-flex size-6 items-center justify-center p-0";
 
 /** The block's language, with a chevron, opening the language menu. */
@@ -101,9 +101,8 @@ export function rememberCodeLanguage(language: string) {
 
 /**
  * A code block's language menu: a Base UI combobox under the block's language button, searching as
- * you type. Needs `codeBlock.views()`. Styled as the other menus, by the --editor-menu-* tokens
- * (surface, rows, highlight, motion), and its own --editor-language-* ones: its width, height and
- * gap from the button, the search field, rows and check.
+ * you type. Needs `codeBlock.views()`. Styled as the other menus (`menuSurface`, `menuItem`),
+ * with a search field above its rows.
  *
  * It is Base UI's combobox rather than your shadcn/ui `combobox`: its field is in the popup, not
  * the trigger, which shadcn/ui's `ComboboxContent` and `ComboboxInput` don't compose, and the popup
@@ -144,7 +143,7 @@ export function CodeLanguageMenu({
           anchor={menu.anchor}
           side="bottom"
           align="start"
-          // The gap is the popup's margin, --editor-language-menu-offset.
+          // The gap is the popup's margin, 4px, so a style sets it from CSS.
           sideOffset={0}
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
@@ -157,7 +156,7 @@ export function CodeLanguageMenu({
             className={cn(
               "data-[side=bottom]:mt-[4px] data-[side=top]:mb-[4px]",
               "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
-              "rounded-lg border border-border bg-popover [font-weight:400] text-popover-foreground shadow-md",
+              "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
               menuMotion,
               className,
             )}

@@ -53,17 +53,7 @@ A heading is `heading`, or any node with a `level` attribute in the `heading` gr
 @import "@editor-components/toc/styles.css";
 ```
 
-Each link is a line of its own, cut short with an ellipsis, shaded on hover; its words are underlined, and indented by its depth. Restyle it with the tokens:
-
-| Token | Default | What |
-|---|---|---|
-| `--editor-toc-font-size` | `0.875em` | The links' size |
-| `--editor-toc-foreground` | `--editor-muted` | Their color, unless the block has one (`tableOfContents.setColor`) |
-| `--editor-toc-indent` | `1.5rem` | How far in each level of depth goes |
-| `--editor-toc-underline` | a faint line | The line under each link's words |
-| `--editor-toc-hover` | `--editor-menu-highlight` | A link's background under the pointer |
-| `--editor-toc-target-background` | a faint blue | The selected block, and the heading a link scrolled to |
-| `--editor-heading-scroll-margin` | `4rem` | How far below the top the heading gone to lands |
+Each link is a line of its own, cut short with an ellipsis, shaded on hover; its words are underlined, and indented by its depth. Its links are `--muted-foreground` unless the block has a color (`tableOfContents.setColor`), each level of depth 1.5rem in, underlined in `--border`, and filled `--accent` under the pointer; the heading a link scrolls to lands 4rem below the top. Restyle it with rules on `[data-slot=toc-link]` and `[data-slot=toc-link-text]`.
 
 Every rule is in the `editor-components.toc` layer, so CSS of your own wins. The registry's `table-of-contents` is the same block as a component to copy in, styled with Tailwind classes over the same tokens.
 

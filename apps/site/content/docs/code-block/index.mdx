@@ -91,7 +91,7 @@ const extension = union(
 
 `basicSetup()` includes code blocks; `codeBlock.views()` draws them in React, and `codeBlock()` from `@editor-components/code-block/react` is the feature with its views, for an editor without `basicSetup()`. Each block gets a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `codeHighlights` shares what it loads.
 
-`codeBlock.views({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `--editor-code-line-numbers-display: block`, and hides while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` set its color and the room after it.
+`codeBlock.views({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `[data-slot=code-gutter] { display: block }`, and hides while lines wrap; its numbers are `--muted-foreground`.
 
 A block can have a caption under it, ⌘⌥M; adding or removing one wraps or lifts the code in place, so comments and cursors in it stay, and deleting a captioned block deletes its caption with it. The block's commands act on `code_block` only, never on an equation. For a schema without the `code_figure` and `code_caption` nodes, `codeBlock({ captions: false })` leaves them out with their keys, and its Markdown rules then read a fence's caption as the code alone.
 
@@ -132,7 +132,7 @@ const withHeader = union(basicSetup(), codeBlock.views({ header: Header }));
 
 ### Colors
 
-With `cssVariablesTheme`, each token's color is a `--editor-code-*` variable, so CSS restyles code without highlighting it again:
+With `cssVariablesTheme`, each token's color is a `--editor-code-<token>` variable, so CSS restyles code without highlighting it again:
 
 ```css
 .solarized {

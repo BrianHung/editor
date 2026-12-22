@@ -30,8 +30,8 @@ export interface FocusModeOptions {
 
 /**
  * Focus mode: every block but the one you're writing in fades. While it's on the editor has
- * `data-focus-mode` and that block `data-focused`, which `@editor-components/extensions/styles.css` uses with
- * `--editor-focus-mode-opacity`. Turn it on and off with `focusMode.set(on)` or `focusMode.toggle`.
+ * `data-focus-mode` and that block `data-focused`, which `@editor-components/extensions/styles.css` fades to 30%.
+ * Turn it on and off with `focusMode.set(on)` or `focusMode.toggle`.
  */
 export function focusMode({ enabled = false }: FocusModeOptions = {}) {
   return plugins.of(

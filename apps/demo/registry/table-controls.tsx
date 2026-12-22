@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const grip =
   "cn-table-controls-grip z-40 flex items-center justify-center rounded-md border border-border bg-popover text-muted-foreground shadow-md outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
-// Its style is the --editor-table-add-* tokens, falling back to the menus'.
+// In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
   "cn-table-controls-add z-40 flex items-center justify-center rounded-md border border-transparent text-muted-foreground opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-accent data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-(--editor-icon-size-sm)";
 
@@ -139,8 +139,8 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
  * Grips on the hovered table's row and column, each opening a menu with the table's "Header row" and
  * "Header column" switches and what to do to that line, or dragged to move it, and "+" bars to add a row or column at the
  * end: click for one, drag out for several or back in to remove the empty ones; the corner drags rows
- * and columns at once. Needs `table()`. Styled by the --editor-menu-* tokens, the bars by
- * --editor-table-add-*.
+ * and columns at once. Needs `table()`. Its menus are the editor's menus, its bars
+ * `--muted-foreground`, filled `--accent` under the pointer.
  */
 export function TableControls() {
   const controls = useTableControls();

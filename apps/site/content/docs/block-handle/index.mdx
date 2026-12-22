@@ -158,7 +158,7 @@ The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `
 
 ### Restyled
 
-The handle, the drop line and selected blocks read `--editor-handle-*`, `--editor-drop-indicator-*` and `--editor-block-selection`, so tokens on a wrapping element restyle them inside it alone. `slash={false}` makes + add an empty block without opening a slash menu.
+The drop line and selected blocks are `--primary` and the handle's dots `--muted-foreground`, so shadcn's variables on a wrapping element restyle them inside it alone; the round corners are a class. `slash={false}` makes + add an empty block without opening a slash menu.
 
 <ComponentPreview code={restyledDemo}>
   <BlockHandleRestyled />
@@ -166,7 +166,7 @@ The handle, the drop line and selected blocks read `--editor-handle-*`, `--edito
 
 ### Selecting several blocks
 
-With `blockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
+With `blockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-selected`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";

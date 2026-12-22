@@ -23,8 +23,8 @@ export interface EmojiMenuProps extends UseEmojiCompletionsOptions, Omit<Compone
  * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds the `:`
  * completions to the editor while it is mounted. Needs `emoji()`. It waits for two characters
  * after the colon, and stays closed while nothing matches. A list (`EmojiMenuRow`) by default, or a
- * grid (`EmojiMenuCell`) with `columns`. Its width and height are --editor-menu-emoji-width and
- * --editor-menu-emoji-max-height (`max-content` fits the rows); a grid's cells --editor-menu-emoji-cell-size.
+ * grid (`EmojiMenuCell`) with `columns`. It is 18rem wide and at most 18rem
+ * tall; a grid's cells are 2.25rem square.
  */
 export function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, rank, keywords, ...props }: EmojiMenuProps) {
   useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords });

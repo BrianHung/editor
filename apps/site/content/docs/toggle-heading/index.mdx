@@ -54,9 +54,13 @@ const basic = basicSetup();
 
 ### Styling
 
-The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`. These tokens set its look, for toggle lists too:
+The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`, for toggle lists too. Its hover fill is shadcn's `--accent`; restyle it with a rule on those attributes, in a layer after `editor-components`:
 
-<DefList rows={api.toggleTokens} />
+```css
+[data-slot="toggle-button"] {
+  border-radius: calc(var(--radius) - 4px);
+}
+```
 
 ## API Reference
 

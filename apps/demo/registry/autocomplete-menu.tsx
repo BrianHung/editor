@@ -14,12 +14,11 @@ import { cn } from "@/lib/utils";
 
 /** The part of a menu that scrolls: its list. */
 /**
- * A section's heading: --editor-menu-group-label-padding (the first section's,
- * --editor-menu-first-group-label-padding), and, where --editor-menu-group-label-position is sticky,
- * held at the list's top over --editor-menu-group-label-background as the list scrolls.
+ * A section's heading, small and muted above its rows. A style can hold it at the list's top as
+ * the list scrolls (`cn-autocomplete-menu-group`).
  */
 const groupLabel =
-  "cn-autocomplete-menu-group p-[6px_0.5rem_4px] in-[[data-slot=autocomplete-group]:first-child]:p-[6px_0.5rem_4px] [position:static] top-0 z-1 bg-transparent [font-weight:500] text-xs text-muted-foreground leading-[1.2] [display:block]";
+  "cn-autocomplete-menu-group p-[6px_0.5rem_4px] in-[[data-slot=autocomplete-group]:first-child]:p-[6px_0.5rem_4px] static top-0 z-1 bg-transparent font-medium text-xs text-muted-foreground leading-[1.2] block";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -85,7 +84,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
 }
 
 /**
- * The menu's card, by the --editor-menu-* tokens: as tall as its rows up to --editor-menu-max-height,
+ * The menu's card, in shadcn's popover colours: as tall as its rows up to 24rem,
  * its list scrolling with faded edges where a style fades them. Put it in `Content`, or in a
  * popover of your own. `data-slot="autocomplete-menu"`.
  */
@@ -99,7 +98,7 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       ref={ref}
       className={cn(
         "relative flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-        "rounded-lg border border-border bg-popover [font-weight:400] text-popover-foreground shadow-md",
+        "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
         className,
       )}
       {...props}
@@ -120,8 +119,8 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
 /**
  * The listbox, scrolling: the options under their sections' headings, a line between sections,
  * or with `columns` a grid of them, which ↑ ↓ move through a row at a time and ← → an option.
- * The row the keys highlight is `data-focus-visible` (--editor-menu-highlight), the one the pointer
- * is on isn't (--editor-menu-hover), as in an `EditorMenu`.
+ * The row the keys highlight is `data-focus-visible`, the one the pointer is on isn't, as in an
+ * `EditorMenu`; both fill with `--accent`.
  */
 function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, columns = 1, ...props }: AutocompleteMenuListProps<C>) {
   const { pointer, setPointer, arrowed } = useAutocompleteMenuState("List");
@@ -199,7 +198,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border [display:block]" />}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="mx-[calc(0.25rem*-1)] mt-1 mb-1 h-[1px] bg-border block" />}
       <Autocomplete.Group
         className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
@@ -319,7 +318,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
 
 /**
  * The highlighted option's `preview`, beside the card and centered on its row, where a style shows
- * previews (--editor-menu-preview-display). Put it beside `Popup`, in `Content`. It waits for the
+ * previews (`cn-autocomplete-menu-preview`). Put it beside `Popup`, in `Content`. It waits for the
  * first move through the rows, by the arrows or the pointer, as Notion's does: a menu just opened
  * shows only its rows.
  */

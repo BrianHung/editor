@@ -12,7 +12,7 @@ import demo from "@/pages/examples/editor-tooltip/demo.tsx?raw";
   <EditorTooltipDemo />
 </ComponentPreview>
 
-Shows after the pointer rests on a button, or the keys move focus to it: Base UI's tooltip inside your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). Its gap and look are the `--editor-tooltip-*` tokens; its delay and side are props, for one hint or, through `EditorTooltipProvider`, for every hint inside it, so each recipe waits as long as its app. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
+Shows after the pointer rests on a button, or the keys move focus to it: Base UI's tooltip inside your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with its keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). Its look is your `Tooltip`'s; its delay and side are props, for one hint or, through `EditorTooltipProvider`, for every hint inside it, so each recipe waits as long as its app. The toolbars, the [Block Handle](/docs/block-handle/), the [Editor Menu](/docs/editor-menu/)'s triggers and the media controls use it. The button keeps its own `aria-label`; `keys` become its `aria-keyshortcuts`.
 
 ## Installation
 
@@ -90,7 +90,7 @@ import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 </EditorTooltipProvider>;
 ```
 
-A host's own buttons can have hints of their own look beside the editor's: give `className` a class that sets `--editor-tooltip-*` tokens, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
+A host's own buttons can have hints of their own look beside the editor's: give `className` a class of its own, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
 
 ## API Reference
 

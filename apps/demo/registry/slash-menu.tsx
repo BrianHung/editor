@@ -260,9 +260,9 @@ export function BlockRow({
       </span>
       {(markdown || shortcut) && (
         <span className="ml-auto flex flex-none items-center gap-2">
-          {/* The Markdown shows unless a style sets --editor-menu-markdown-display: none; the keys only where it shows shortcuts. */}
+          {/* The Markdown shows unless a style hides it; the keys only where it shows shortcuts. */}
           {markdown && (
-            <kbd aria-hidden data-slot="slash-menu-markdown" className="font-sans text-xs text-muted-foreground [display:block]">
+            <kbd aria-hidden data-slot="slash-menu-markdown" className="font-sans text-xs text-muted-foreground block">
               {markdown}
             </kbd>
           )}
@@ -353,7 +353,7 @@ export function useSlashCompletions({
 
 /**
  * The `/` menu of the editor's block types, on `AutocompleteMenu`'s parts: `useSlashCompletions()`,
- * and "No results" while nothing matches. Styled by the --editor-menu-* tokens.
+ * and "No results" while nothing matches. Styled as the editor's menus.
  */
 export function SlashMenu({
   filter,

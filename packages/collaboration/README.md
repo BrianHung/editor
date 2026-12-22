@@ -125,19 +125,7 @@ Every cursors feature (`yjsCursors`, `loroCursors`, `automergeCursors`, `collabo
 
 `@editor-components/collaboration/styles.css` styles the carets with these tokens, from `tokens.css`:
 
-| Token | Default |
-|---|---|
-| `--editor-collab-caret-width` | `2px` |
-| `--editor-collab-label-foreground` | `#ffffff` |
-| `--editor-collab-label-font-size` | `11px` |
-| `--editor-collab-label-font-weight` | `500` |
-| `--editor-collab-label-line-height` | `16px` |
-| `--editor-collab-label-padding` | `0 4px` |
-| `--editor-collab-label-radius` | `3px 3px 3px 0` |
-| `--editor-collab-label-transition` | `opacity 150ms ease` |
-| `--editor-collab-selection-mix` | `25%` (how much of the color tints a selection) |
-
-Each caret and selection sets `--editor-collab-color` to its person's color. To style them yourself, select the attributes:
+Each caret and selection sets `--editor-collab-color` to its person's color: a caret is a 2px line in it, under a label of white 11px text, and a selection is tinted a quarter of it. To style them yourself, select the attributes:
 
 ```html
 <span data-slot="collaborator-caret" data-collaborator="ada" aria-hidden="true">

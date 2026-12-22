@@ -11,7 +11,9 @@ test("tokens.css and tokens.stylex.ts match the manifest", () => {
 });
 
 test("a token is a name the manifest declares", () => {
-  expect(isEditorToken("--editor-foreground")).toBe(true);
+  expect(isEditorToken("--editor-font-size")).toBe(true);
+  // Colours are shadcn's: the editor has no token of its own for them.
+  expect(isEditorToken("--editor-foreground")).toBe(false);
   expect(isEditorToken("--editor-my-own-menu-item-height")).toBe(false);
   expect(isEditorToken("--editor-menu-accent")).toBe(false);
   expect(editorTokens.size).toBe(new Set(editorTokens).size);

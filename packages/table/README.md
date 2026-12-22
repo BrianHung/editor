@@ -64,29 +64,23 @@ The preview counts only the empty lines that can go. The rows and cells it adds 
 
 Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `table({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
-The cells, their borders, header cells and the column resize handle are prosemirror-tables' own, so `@editor-components/react/base.css` draws them, and a table made with prosemirror-tables directly is drawn without this package. `@editor-components/table/styles.css` adds what this package's behavior draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed. Both read these tokens:
+The cells, their borders, header cells and the column resize handle are prosemirror-tables' own, so `@editor-components/react/base.css` draws them, and a table made with prosemirror-tables directly is drawn without this package. `@editor-components/table/styles.css` adds what this package's behavior draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed. Cells are bordered in `--border`, header cells filled `--muted`. Both read these tokens:
 
 | Token | Default | What it is |
 |---|---|---|
 | `--editor-table-width` | `100%` | The table's width; never narrower than its columns. `0px` makes it as wide as its columns. |
 | `--editor-table-column-width` | `100px` | A column's width until it is dragged. |
-| `--editor-table-cell-padding` | `0.25rem 0.5rem` | A cell's padding. |
-| `--editor-table-header-background`, `-foreground`, `-font-weight` | a light fill, `inherit`, `600` | Header cells. Keep the background opaque: rows pass under a header row that stays in view. |
-| `--editor-table-header-stuck-shadow` | a 1px rule | Under the header row while it stays in view. |
 | `--editor-table-sticky-top` | `0px` | How far below the top of the scrolling box a header row stays: room for a bar of your own. |
-| `--editor-table-resize-width`, `-color` | `2px`, accent | The line on a column's border while it can be dragged. |
-| `--editor-table-scrollbar-color` | `auto` | The scroll area's `scrollbar-color`. |
-| `--editor-table-breakout-start`, `-end` | `content-start`, `content-end` | On a page, the grid lines the scroll area spans. |
-| `--editor-table-breakout-inset-start`, `-end` | `0px` | The scroll area's padding at each end. |
 
-To let tables reach the page's edges with the first column still under the text, give the scroll area the page's full width and pad it by the page's inset, on `[data-node=table]` and the block around it:
+To let tables reach the page's edges with the first column still under the text, give the scroll area the page's full width and pad it by the page's inset:
 
 ```css
-.my-page :is([data-node=table], :has(> [data-node=table])) {
-  --editor-table-breakout-start: full-start;
-  --editor-table-breakout-end: full-end;
-  --editor-table-breakout-inset-start: var(--editor-page-inset);
-  --editor-table-breakout-inset-end: var(--editor-page-inset);
+.my-page > :is([data-node=table], :has(> [data-node=table])) {
+  grid-column: full-start / full-end;
+}
+.my-page > [data-node=table],
+.my-page > * > [data-node=table] {
+  padding-inline: var(--editor-page-inset);
 }
 ```
 

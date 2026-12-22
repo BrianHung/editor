@@ -13,7 +13,7 @@ import { EditorPopoverContent, type EditorPopoverContentProps } from "@/componen
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-/** The address field over your `Input`, in the --editor-link-input-* tokens. */
+/** The address field over your `Input`. */
 const field =
   "cn-link-popover-field h-7 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1.5 py-0 text-base placeholder:text-muted-foreground focus:shadow-none focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-transparent";
 
@@ -39,7 +39,7 @@ export interface LinkSuggestion {
  * The link at the cursor, in `EditorPopoverContent` under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
- * the --editor-menu-* and --editor-link-* tokens. Needs link; adds linkPopover while mounted.
+ * shadcn's popover colours. Needs link; adds linkPopover while mounted.
  *
  * Given `suggestions`, the field has a list under it ("Recents", a heading until a search), narrowed by the typed title, and an
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
@@ -69,7 +69,7 @@ export interface ToolbarLinkFieldProps extends Omit<ComponentProps<"div">, "chil
 /**
  * The selection toolbar turned into the link's field (`linkPopover.editorHost`): wrap the toolbar's buttons
  * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
- * than opening the popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
+ * than opening the popover. Enter links the text, Escape or back returns to the buttons. In shadcn's popover colours.
  */
 export function ToolbarLinkField({ children, ...props }: ToolbarLinkFieldProps) {
   useExtension(holdsLinkField);
@@ -133,7 +133,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
         <EditorPopoverContent
           anchor={link.anchor}
           side="bottom"
-          // Under the link's start edge, as Notion's; the gap is the popup's margin, --editor-link-popover-offset.
+          // Under the link's start edge, as Notion's; the gap is the popup's margin, 6px.
           align="start"
           sideOffset={0}
           collisionPadding={8}

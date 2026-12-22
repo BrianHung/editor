@@ -49,7 +49,7 @@ export const pageCovers: PageCover[] = [
 ];
 
 const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.test(url.trim());
-/** A quiet ghost button over your shadcn `Button`: in --editor-menu-muted, filled --editor-menu-hover under the pointer. */
+/** A quiet ghost button over your shadcn `Button`: in `--muted-foreground`, filled `--accent` under the pointer. */
 const quietButton =
   "cn-page-header-quiet border-0 font-normal text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent aria-expanded:bg-accent aria-expanded:text-muted-foreground";
 const removeButton = cn(quietButton, "cn-page-header-remove h-7 rounded-md px-2 text-sm");
@@ -237,7 +237,7 @@ export function IconPicker({
 const ICONS = ["🚀", "📓", "🗺️", "📚", "🎨", "🧭", "🌱", "⭐️", "🧪", "🏔️", "🎯", "💡"];
 const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.random() * items.length)];
 
-/** Add icon and Add cover over your ghost `Button`: --editor-page-action-foreground, filled --editor-page-action-hover. */
+/** Add icon and Add cover over your ghost `Button`: `--muted-foreground`, filled `--accent` under the pointer. */
 const headerButton =
   "cn-page-header h-7 gap-1.5 rounded-md border-0 px-2 font-editor font-normal text-[14px] text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent";
 /** The cover's own buttons: Change, Reposition. */
@@ -307,9 +307,8 @@ export interface PageHeaderProps extends Omit<ComponentProps<typeof Header.Root>
  * A page's header, above its title: a cover across the page (Change cover, Reposition), the icon over
  * its lower edge (a picker of emoji or an image link), and Add icon and Add cover while the pointer
  * is on the header or the title. Put it inside `Editor.Root`, just before `Editor.Content`, with
- * `pageAttrs()` and `pageTitle()` in the editor. Sized by the --editor-page-cover-height,
- * --editor-page-icon-size and --editor-page-icon-overlap (how far it sits over the cover) tokens, and
- * without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
+ * `pageAttrs()` and `pageTitle()` in the editor. Sized by --editor-page-cover-height, its icon
+ * 78px, and without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
  */
 export function PageHeader({ covers = pageCovers, className, ...props }: PageHeaderProps) {
   const page = usePageHeader();

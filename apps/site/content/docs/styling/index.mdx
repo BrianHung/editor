@@ -5,7 +5,7 @@ description: Plain CSS, Tailwind CSS or StyleX. None of them restyle the rest of
 
 import * as api from "@/docs/api";
 
-Every part reads the `--editor-*` tokens, CSS custom properties with defaults for light and dark. The stylesheets set tokens and style the editor's own text, and nothing else: no resets, and no rules for elements outside the editor.
+Every part reads shadcn/ui's variables (`--popover`, `--border`, `--primary`…) for its colors, and the editor's own `--editor-*` tokens for the sizes shadcn has no variable for. The stylesheets set those tokens and style the editor's own text, and nothing else: no resets, and no rules for elements outside the editor. [Theming](/docs/theming/) lists both.
 
 <AttrTable head={["Stylesheet", "Contains", "Affects"]} rows={api.styleSheets} />
 
@@ -59,26 +59,25 @@ To restyle a part, write a rule for its `data-node` or `data-slot`; no `!importa
 }
 ```
 
-Prefer a token where there is one (`--editor-quote-padding`, `--editor-table-header-background`): it reaches every place the value is used. A layer of your own wins over the editor's only if it is declared after them, `@layer editor-components, app;`.
+Prefer a variable where there is one (`--border`, `--editor-block-gap`): it reaches every place the value is used. A layer of your own wins over the editor's only if it is declared after them, `@layer editor-components, app;`.
 
-A `::selection` rule of yours that isn't in a layer wins over the editor's too: over `--editor-selection-background`, and over hiding the text's highlight while an image or another node is selected. Put a page-wide one in a layer, such as Tailwind's `base`, to keep the editor's.
+A `::selection` rule of yours that isn't in a layer wins over the editor's too: over its tint, and over hiding the text's highlight while an image or another node is selected. Put a page-wide one in a layer, such as Tailwind's `base`, to keep the editor's.
 
-Set tokens on `:root` to change every editor, or on any ancestor to change the editors inside it:
+Set variables on `:root` to change every editor, or on any ancestor to change the editors inside it:
 
 ```css title="app/globals.css"
 .compact {
   --editor-font-size: 14px;
   --editor-block-gap: 0;
-  --editor-menu-radius: 6px;
+  --radius: 6px;
 }
 
 .serif {
   --editor-font: "Source Serif 4", Georgia, serif;
-  --editor-h1-size: 2.5rem;
 }
 ```
 
-The colors use `light-dark()`, so they follow the `color-scheme` of the element they are used in. Set `color-scheme: light dark` on the page to follow the system, or `color-scheme: dark` on a container for a dark editor inside a light page.
+The fallbacks use `light-dark()`, so they follow the `color-scheme` of the element they are used in. Set `color-scheme: light dark` on the page to follow the system, or `color-scheme: dark` on a container for a dark editor inside a light page.
 
 Text colors and backgrounds are your palette's, not tokens: a color named `red` in a document is drawn as `var(--editor-color-red)`, which you set, by hand or with `color.paletteCSS(palette)` from `@editor-components/extensions/color`. Set them again under a selector of your own for another variant.
 
@@ -95,26 +94,26 @@ Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets a
 @import "@editor-components/extensions/styles.css";
 ```
 
-It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` and `font-editor`. It uses `@theme inline`, so it adds no CSS until a class is used.
+It adds the editor's typefaces as `font-editor` and `font-editor-mono`, and its focus ring and scroll fades as `editor-focus-ring`, `editor-scroll-fade` and `editor-menu-scroll-fade`; colors are shadcn's own utilities (`bg-popover`, `border-border`). It uses `@theme inline`, so it adds no CSS until a class is used.
 
 ```tsx
 import { Autocomplete } from "@editor-components/autocomplete/react";
 
-<Autocomplete.List aria-label="Blocks" className="rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu" />
+<Autocomplete.List aria-label="Blocks" className="rounded-lg border bg-popover text-popover-foreground shadow-md" />
 ```
 
 ### shadcn/ui
 
-Where shadcn/ui has a variable for the same thing, a token's default reads it: the menus' `--popover`, `--accent` and `--border`, the message box's `--input` and `--ring`, the send button's `--primary`, the corners' `--radius`. So the editor follows your theme and its `.dark` class with no more CSS, and a page without shadcn/ui gets the fallback in each default.
+Where shadcn/ui has a variable for a thing, the parts read it directly: the menus' `--popover`, `--accent` and `--border`, the message box's `--input` and `--ring`, the send button's `--primary`, the corners' `--radius`. So the editor follows your theme and its `.dark` class with no more CSS, and a page without shadcn/ui gets a neutral fallback for each.
 
-A part's own tokens are plain CSS on the part, which you can read and change: a menu by its `data-menu`, a message box by its `data-slot`.
+Set a variable on a part to change it there alone: a menu by its `data-menu`, a message box by its `data-slot`.
 
 ```css title="app/globals.css"
 [data-menu="people"] {
   --editor-menu-width: 22rem;
 }
 [data-slot="message-composer"] {
-  --editor-h1-size: 18px;
+  --editor-font-size: 15px;
 }
 ```
 

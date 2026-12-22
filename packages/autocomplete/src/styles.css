@@ -37,7 +37,7 @@
     background: transparent;
     box-decoration-break: clone;
   }
-  /* A mention's `@` and its query: --editor-mention-query-* over the chip's own. */
+  /* A mention's `@` and its query, drawn as the chip it becomes. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
     margin-inline: calc(-1 * 0px);
     padding: 0px;

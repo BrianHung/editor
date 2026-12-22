@@ -150,8 +150,8 @@ body {
   overflow-x: clip;
 }
 /*
- * The page's highlight, in Tailwind's base layer: under the editor's layers, so a style's
- * --editor-selection-background shows in its editor. A host's scene shows the system's highlight, as
+ * The page's highlight, in Tailwind's base layer: under the editor's layers, so a style's own
+ * ::selection shows in its editor. A host's scene shows the system's highlight, as
  * a page without its own does, unless its style sets one.
  */
 @layer base {

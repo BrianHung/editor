@@ -12,8 +12,8 @@ export interface CodeBlockViewOptions {
   /** What shows under the code: a diagram from `@editor-components/mermaid/react`. */
   preview?: ComponentType | undefined;
   /**
-   * A gutter of line numbers before the code (`[data-slot=code-gutter]`), shown where a style sets
-   * `--editor-code-line-numbers-display` (none by default) and hidden while lines wrap.
+   * A gutter of line numbers before the code (`[data-slot=code-gutter]`), hidden unless a
+   * style shows it, and while lines wrap.
    */
   lineNumbers?: boolean | undefined;
 }

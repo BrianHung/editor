@@ -47,8 +47,7 @@ for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is i
 // The token docs, which tokens.css publishes, and the grouping they describe.
 const manifest = "packages/react/src/styles/tokens.ts";
 for (const problem of tokenDocProblems(tokenGroups)) problems.push(`${manifest}: ${problem}`);
-// The page editor draws its own link card, so the card's muted text is read there alone.
-for (const problem of strayTokens(tokenGroups, usedIn, new Set(["--editor-link-preview-muted"]))) problems.push(`${manifest}: ${problem}`);
+for (const problem of strayTokens(tokenGroups, usedIn)) problems.push(`${manifest}: ${problem}`);
 if (readFileSync(stylesheets().at(-1).path, "utf8") !== contentCss())
   problems.push("packages/react/src/styles/content.css is out of date: run `npm run build:css`");
 

@@ -36,11 +36,7 @@ Or install the finished block, with drafts, schedule and its own `/` list:
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
-
-```css title="app/globals.css"
-@import "@editor-components/react/styles/slack.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/). Slack's look is the `slack-composer` block's `slack.css`, scoped to `.style-slack`: it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
 
 ## What's in it
 

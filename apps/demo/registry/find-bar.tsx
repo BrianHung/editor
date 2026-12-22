@@ -28,7 +28,7 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string;
   { option: "regex", label: "Use regular expression", icon: EditorIcons.regex },
 ];
 
-/** An icon button over your ghost `Button`, sized and colored by the --editor-toolbar-* tokens. */
+/** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
 const iconButton =
   "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-md border-0 p-0 text-current hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
@@ -47,8 +47,8 @@ const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-mut
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
  * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
- * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
- * --editor-toolbar-* and --editor-find-inset tokens.
+ * `findHighlights` on `Editor.Content` to see the matches. In shadcn's popover colours,
+ * 8px in from the frame's corner.
  */
 export type FindBarProps = EditorPopoverContentProps & {
   /** Whether it offers Replace and Replace all. Default true. */
@@ -85,7 +85,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          // In from the corner and the frame's sides by --editor-find-inset: the popup's margins, which its positioner wraps.
+          // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-[8px] mt-[8px] block w-[min(calc(var(--available-width)-2*8px),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
           "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
           "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",

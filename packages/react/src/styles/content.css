@@ -26,7 +26,7 @@
   editor-components.styles;
 
 @layer editor-components.base {
-  /* A bullet a style can name in --editor-list-bullet-1 to -6: a small square, smaller than `square`. */
+  /* A bullet a style can name in `list-style-type`: a small square, smaller than `square`. */
   @counter-style editor-small-square {
     system: cyclic;
     symbols: "▪";
@@ -42,7 +42,6 @@
     font-size: var(--editor-font-size);
     line-height: var(--editor-line-height);
     font-weight: 400;
-    /* Unset (`--editor-letter-spacing: initial`), the text has its surroundings' spacing. */
     letter-spacing: normal;
     color: var(--foreground, light-dark(#171717, #fafafa));
   }
@@ -53,18 +52,14 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-block-gap);
   }
-  /* The room between a heading and the block after it, where --editor-h1-gap-after to -h6- say. */
-
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
     margin-block-start: var(--editor-block-gap);
   }
   /*
-   * Top-level blocks stand --editor-block-padding-inline in from the sides, as Notion's do, each as what
-   * it is: a line of text (a paragraph, a heading, a list) pads its text by it; a box, which draws its
-   * own edges (code, a quote, a callout, a divider, a picture, an embed), keeps
-   * --editor-box-margin-inline outside them, to the text's; and a table takes neither, since its scroll
-   * area pads itself to the page. Boxes and tables are told by their elements, so a block from another
-   * package is drawn by what it is too: a table is one, or the element around one, or around that.
+   * Top-level blocks reach the sides, each as what it is: a line of text (a paragraph, a heading, a
+   * list) with no padding, a box that draws its own edges (code, a quote, a callout, a divider, a
+   * picture, an embed) with no margin, and a table with neither, since its scroll area pads itself.
+   * A look sets the room on these: a block from another package is told by its element too.
    */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
@@ -103,17 +98,16 @@
   /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
      text is, past the gap between blocks. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote, aside) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    margin-block: var(--editor-block-gap) 0;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    margin-block: var(--editor-block-gap) 0;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    margin-block: var(--editor-block-gap) 0;
     margin-inline-end: 0px;
   }
 
-  /* Each level's weight, line height, spacing and color fall back to every heading's (--editor-h1-weight to --editor-heading-weight). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
     margin-block-end: 0;
     font-weight: 600;
@@ -173,12 +167,11 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
     margin-block-start: 0;
   }
-  /* Code first in the text keeps --editor-code-block-first-margin-start above it (unset, none). */
+  /* Code first in the text has no room above it. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
     margin-block-start: 0;
   }
-  /* A list or a to-do right after another is --editor-list-run-gap on (unset, the gap between blocks), a
-     to-do after a to-do --editor-checklist-run-gap; a list right under a paragraph, --editor-list-gap-after-text. */
+  /* A list or a to-do right after another is the gap between blocks on. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul, ol, [data-node="checklist_item"]) {
     margin-block-start: var(--editor-block-gap);
   }
@@ -232,8 +225,8 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
     margin: 0;
   }
-  /* A run of lists, of any kind, and to-dos at the top level reads as one list: --editor-list-run-padding
-     more at its ends. A flat list's run is its items. */
+  /* A run of lists, of any kind, and to-dos at the top level reads as one list, with no room at its
+     ends. A flat list's run is its items. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
     > :where(li:first-child) {
@@ -250,9 +243,6 @@
     padding: 0 0 0 0.9em;
     color: inherit;
   }
-  /* A quote's rule drawn as a bar of its own, --editor-quote-bar-width wide (unset, the border is the
-     rule), with --editor-quote-bar-radius corners in --editor-quote-bar-color. */
-
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
     font-weight: bolder;
   }
@@ -318,9 +308,6 @@
     border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
   }
 
-  /* The room around a box (code, a quote, a divider), where --editor-box-gap says (a heading after one
-     keeps its own); after a heading, --editor-h1-box-gap to -h6-. */
-
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
     color: currentColor;
     opacity: 1;
@@ -334,18 +321,7 @@
     text-decoration-line: underline;
   }
 
-  /*
-   * Selected text in --editor-selection-background. Unset, the rule is off, so the page's highlight
-   * shows, or the browser's: a background whose var() is unset is invalid,
-   * and an invalid one is transparent, not the page's. The query asks the editor by name, since
-   * Chromium keeps a selection's highlight from before the token was set when it asks the nearest
-   * element instead; a container-name of your own on the editor turns the rule off, and so does an
-   * unlayered ::selection of yours, which wins over this layer. Put a page-wide one in a layer (such
-   * as Tailwind's `base`) to let the token show in the editor.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) {
-    container-name: editor-content;
-  }
+  /* Selected text keeps the page's highlight, or the browser's: a look sets its own ::selection. */
 
   /* While a node is selected the browser's selection is hidden, unless an unlayered ::selection of
      yours says otherwise. */
@@ -364,18 +340,6 @@
     border: none;
     margin: 0;
   }
-
-  /*
-   * Markers in a box, where a style sets --editor-list-markers: boxed (or boxed-bullets, bullets alone,
-   * numbers left the browser's): each item's bullet, number or
-   * to-do box centered in a box --editor-list-marker-width wide, --editor-block-padding-inline in from
-   * the list's edge and --editor-list-marker-offset (0px) more, on the item's first line, its text at
-   * --editor-list-indent. A browser's ::marker
-   * can't be given a box, so these are ::before (a flat list's, in its marker), and the item's own box
-   * starts at its marker, which the block handle and a block's selection follow. Bullets are drawn in
-   * --editor-list-bullet-font (unset, the text's) and moved --editor-list-bullet-offset-y (0px) from
-   * their line's top. Unset, each list keeps the browser's markers, as above.
-   */
 
   /*
    * Tables, as prosemirror-tables' schema has them (`table`, `table_row`, `table_cell`, `table_header`),
@@ -471,7 +435,7 @@
 
   /*
    * The table of contents block (`TableOfContentsView`): a link to each heading, indented by its depth,
-   * its words underlined. Its text is --editor-toc-foreground, unless the block has a color of its own.
+   * its words underlined. Its text is --muted-foreground, unless the block has a color of its own.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
     margin-block: 4px;
@@ -536,7 +500,7 @@
     background: transparent;
     box-decoration-break: clone;
   }
-  /* A mention's `@` and its query: --editor-mention-query-* over the chip's own. */
+  /* A mention's `@` and its query, drawn as the chip it becomes. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
     margin-inline: calc(-1 * 0px);
     padding: 0px;
@@ -576,7 +540,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
     margin-block-start: var(--editor-block-gap);
   }
-  /* Flat items of another kind start a list of their own, --editor-list-kind-gap on (unset, as the next item). */
+  /* Flat items of another kind start a list of their own, as the next item would. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(
       .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
@@ -756,7 +720,7 @@
     padding-block: 0px;
     padding-inline-start: 0px;
   }
-  /* The body's first block, --editor-toggle-body-offset further from the summary than their padding sets. */
+  /* The body's first block, as far from the summary as their padding sets. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
     > :where(:first-child + *) {
@@ -1085,7 +1049,7 @@
   }
 
   /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
-     shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
+     hidden unless a style shows it, and while lines wrap. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -1147,8 +1111,7 @@
   /* A code block's header, from @editor-components/code-block's view: the language at the start and
      its actions (Copy, Wrap) grouped at the end as square icon buttons, quiet until the block is
      hovered or focused, and always reachable by Tab. The block leaves room for it above the first
-     line. Unset, with fallbacks: --editor-code-header-foreground (to --editor-muted) and
-     --editor-code-header-radius (4px). */
+     line. Its text is --muted-foreground, its buttons' corners 4px. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
     position: relative;
     padding-block-start: calc(1rem + 0.875rem);
@@ -1202,7 +1165,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
     padding-inline: 0.375rem;
   }
-  /* A header quiet at rest (--editor-code-header-rest-opacity) shows while the block is hovered or focused. */
+  /* A header a look quiets at rest shows while the block is hovered or focused. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) {
     opacity: 1;
   }
@@ -1231,7 +1194,7 @@
       color: var(--foreground, light-dark(#171717, #fafafa));
     }
   }
-  /* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
+  /* Delete, after a 1px rule, hidden unless a look shows it. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
     display: none;
     align-items: center;
@@ -1248,9 +1211,6 @@
       transition: none;
     }
   }
-
-  /* Where --editor-code-scroll is `code`, the line numbers stay put and the code scrolls beside them:
-     the block's padding is its gutter's and its code's. */
 }
 
 @layer editor-components.mermaid {
@@ -1382,8 +1342,7 @@
 
   /*
    * A page's mention: its color, the room at its sides, its icon's size and gap, and its title
-   * underlined where --editor-page-mention-decoration says, in --editor-page-mention-underline, -thickness
-   * and -offset. A date's: its color and weight. Each falls back to a mention's own.
+   * underlined. A date's: its color and weight. Each is a mention's own unless a look sets it.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
     margin-inline: 0;
@@ -1467,8 +1426,8 @@
 
   /*
    * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
-   * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
-   * (`pageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
+   * small text (`data-small-text`). The title (`pageTitle`, `[data-node="title"]`) keeps its size,
+   * whatever the text's.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
     --editor-font: ui-serif, Georgia, Cambria, serif;
@@ -1491,10 +1450,8 @@
   /*
    * Tables, from table: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
    * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
-   * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
-   * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that
-   * lets tables reach the page's edges sets the lines to full-start and full-end and
-   * --editor-table-breakout-page-inset to 1, which adds the page's inset to each.
+   * On a page the area spans the text column; a look that lets tables reach the page's edges spans
+   * them full-start to full-end, padded by --editor-page-inset so the first column stays under the text.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table"]) {
     overflow-x: auto;
@@ -1511,7 +1468,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(*) > :where([data-node="table"]),
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
-    padding-inline: calc(0 * var(--editor-page-inset) + 0px) calc(0 * var(--editor-page-inset) + 0px);
+    padding-inline: 0;
   }
   /*
    * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds
@@ -2334,7 +2291,7 @@
     margin-block-start: var(--editor-block-gap);
   }
 
-  /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
+  /* Code in a line, as the page's. */
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
     border-radius: 0.25em;
     padding: 0.1em 0.3em;

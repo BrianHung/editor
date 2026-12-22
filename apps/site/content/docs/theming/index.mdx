@@ -1,36 +1,42 @@
 ---
 title: Theming
-description: Tokens, dark mode, the styles that ship, and restyling a component end to end.
+description: shadcn's variables, the editor's own sizes, dark mode, the product looks, and restyling a component end to end.
 ---
 
 import * as api from "@/docs/api";
 
-Every part reads the `--editor-*` tokens: CSS custom properties with light and dark defaults, in `@editor-components/react/tokens.css`. A theme is a set of tokens. [Styling](/docs/styling/) covers which stylesheets to import; this page covers the look.
+The editor takes your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables directly, so there is nothing to map: change `--primary` and the links, carets and selection follow; change `--popover` and every menu does. [Styling](/docs/styling/) covers which stylesheets to import; this page covers the look.
 
-## Tokens
+## shadcn's variables
 
-Set a token on `:root` to change it everywhere, or on an element to change it inside that element only. The defaults are in the lowest cascade layer, so any token you set wins, whatever order the files load in:
+These are the ones the parts read, each with a neutral fallback for an app without shadcn:
+
+<AttrTable head={["Variable", "What reads it"]} rows={api.tokens.slice(0, 3)} />
 
 ```css
 :root {
-  --editor-accent: #7c3aed;
-  --editor-radius: 10px;
-  --editor-menu-radius: 12px;
-}
-
-.compact-editor {
-  --editor-font-size: 14px;
-  --editor-block-gap: 0;
+  --primary: oklch(0.55 0.2 290);
+  --radius: 0.75rem;
 }
 ```
 
-Tokens fall back to more general ones: `--editor-menu-foreground` to `--editor-foreground`, a code block's background to `--editor-code-background`. Set the general one first, then the few you need to differ. Every token is in the [reference](#reference) below.
+## The editor's own tokens
 
-With Tailwind CSS, `@editor-components/react/theme.css` adds utilities for the tokens (`bg-editor-menu-background`, `text-editor-muted`), which the registry's components use.
+What shadcn has no variable for, the editor names itself: the text's typeface and size, the room between blocks, icon and row sizes, a page's column. There are about thirty, in `@editor-components/react/tokens.css`, each in the lowest cascade layer, so a value you set wins whatever order the files load in. Set one on `:root` to change it everywhere, or on an element to change it inside that element only:
+
+```css
+.compact-editor {
+  --editor-font-size: 14px;
+  --editor-block-gap: 0;
+  --editor-menu-item-height: 1.5rem;
+}
+```
+
+The tokens that start unset fall back as their row says; the tint on selected blocks, `--editor-selected`, is `--primary` at 12%. Code's colors and the values parts set as they run are listed too. Every one is in the [reference](#reference) below. With Tailwind CSS, `@editor-components/react/theme.css` adds utilities for them (`font-editor`, `size-(--editor-icon-size)`).
 
 ## Dark mode
 
-The colors use `light-dark()`, so they follow the `color-scheme` of the element they are in:
+The fallbacks use `light-dark()`, so they follow the `color-scheme` of the element they are in. With shadcn/ui there is nothing to add: its `.dark` class sets its variables, and the editor reads them.
 
 ```css
 :root {
@@ -42,11 +48,9 @@ The colors use `light-dark()`, so they follow the `color-scheme` of the element 
 }
 ```
 
-A token you set can do the same: `--editor-accent: light-dark(#7c3aed, #a78bfa);`. With shadcn/ui there is nothing to add: the defaults read its variables (`--background`, `--popover`, `--primary`…), so the editor follows your theme and its `.dark` class.
-
 ## Floating parts
 
-Menus, toolbars and popovers render in a portal, at the end of `document.body` by default. A token set on `:root` reaches them; one set on an element doesn't, because the portal is outside it. Give them a container inside the themed element:
+Menus, toolbars and popovers render in a portal, at the end of `document.body` by default. A variable set on `:root` reaches them; one set on an element doesn't, because the portal is outside it. Give them a container inside the themed element:
 
 ```tsx
 import { useState } from "react";
@@ -72,41 +76,38 @@ export function ThemedEditor() {
 }
 ```
 
-## Styles that ship
+## Product looks
 
-A style is a theme scoped to a class: tokens, and a few rules tokens can't express, in the `editor-components.styles` layer. `@editor-components/react` ships a few as examples of how far tokens go, each measured against the app it imitates:
+The package ships only the neutral look. The [recipes](/docs/recipes/) measured against Notion, Linear, Slack, Claude and ChatGPT are registry blocks: each installs its stylesheet beside its components, scoped to a class, and you edit it as your own.
 
-<AttrTable head={["Stylesheet", "Class"]} rows={api.shippedStyles} />
+<AttrTable head={["Block", "Stylesheet and class"]} rows={api.shippedStyles} />
 
-Import one and put its class on an ancestor of the editor, and on the portal container:
-
-```css
-@import "@editor-components/react/styles/notion.css";
+```bash
+npx shadcn@latest add @editor/notion-page
 ```
 
 ```tsx
 <div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
 ```
 
-Write your own the same way: a class that sets tokens. The [gallery](/gallery/) shows each style on every component.
+Write your own the same way: a class that sets shadcn's variables and the editor's tokens, plus rules for what they don't reach. The [gallery](/gallery/) shows each look on every component.
 
 ## Restyling a component
 
 Take the slash menu, and change it three ways, from the least to the most code.
 
-**1. Tokens.** Most of a menu's look is tokens: its surface, rows, highlight and motion.
+**1. Variables.** The menu's surface is shadcn's popover, its highlighted row `--accent`, its corners `--radius`:
 
 ```css
-:root {
-  --editor-menu-background: light-dark(#fafaf9, #1c1917);
-  --editor-menu-radius: 12px;
-  --editor-menu-item-radius: 8px;
-  --editor-menu-highlight: light-dark(#ede9fe, #2e1065);
-  --editor-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+.my-editor {
+  --popover: light-dark(#fafaf9, #1c1917);
+  --accent: light-dark(#ede9fe, #2e1065);
+  --radius: 0.75rem;
+  --editor-menu-item-height: 2rem;
 }
 ```
 
-**2. State attributes.** Every part names itself with `data-slot` and shows its state as `data-*` attributes, so plain CSS can reach what tokens don't. The [Autocomplete parts](/docs/autocomplete-menu/#built-on-useautocomplete) list them:
+**2. State attributes.** Every part names itself with `data-slot` and shows its state as `data-*` attributes, so plain CSS can reach what variables don't. The [Autocomplete parts](/docs/autocomplete-menu/#built-on-useautocomplete) list them:
 
 ```css
 [data-slot="autocomplete-item"][data-highlighted] {
@@ -122,6 +123,6 @@ Take the slash menu, and change it three ways, from the least to the most code.
 
 ## Reference
 
-Every token, with its light and dark defaults, from `tokens.css`. A token not listed here falls back as its group's note says.
+Every token, with its default, from `tokens.css`.
 
 <TokenTables />

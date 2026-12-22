@@ -48,12 +48,11 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 | Import | Contents |
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `defaultAction`, `fieldKeyDown`, `FieldKeyEvent`, `useMergedRef`, `SetRef`, `useLatest`, `useIsomorphicLayoutEffect`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Say`, `useTextDirection`, `shallowEqual`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `/tokens.css` | Design tokens (`--editor-*`), light and dark |
+| `/tokens.css` | The editor's own sizes and spacing (`--editor-*`); colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
 | `/content.css` | `base.css` and every package's `styles.css` in one file |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
-| `/styles/notion.css`, `/styles/linear.css`, `/styles/slack.css`, `/styles/claude.css`, `/styles/chatgpt.css` | A style measured from each app, under `.style-<name>` |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`. `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (suggestions) applies, and one that returns `null` drops it. The state lives in a store outside React, set where a transaction is applied and never while rendering; the Root, the parts and the node views read it with `useSyncExternalStore`, so a render reads one state throughout (`Editor.Provider` sets its store from your `state` once the render that brings it commits). A transaction made from the state the view last drew (a plugin view dispatching before React has drawn the one before) is rebased with core's `rebaseTransaction`, as prosemirror-collab rebases a peer's steps: each step is mapped over what was applied since, and one whose text is gone is left out. Its selection, stored marks and effects move with it (an effect with a position needs `Effect.define({ map })`), and so does its meta. One that can't be rebased is dropped, with a warning in development: one carrying a plugin's own meta, which is that plugin's state for the older document (prosemirror-history's undo carries the history it leaves), or one made from a state older than the view's. What the Root applies is recorded for `transactionListener` where it is applied.
@@ -124,32 +123,15 @@ To restyle a part, write a rule for its `data-node` or `data-slot`; no `!importa
 }
 ```
 
-A layer of your own wins over the editor's only if it comes after them: `@layer editor-components, app;`. With Tailwind, import the editor's CSS after `tailwindcss`, so its layers come after Tailwind's and its base styles stay above Tailwind's preflight. A `::selection` rule of yours that isn't in a layer wins over the editor's selection rules too (`--editor-selection-background`, and hiding the selection while a node is selected); put a page-wide one in a layer, such as Tailwind's `base`.
+A layer of your own wins over the editor's only if it comes after them: `@layer editor-components, app;`. With Tailwind, import the editor's CSS after `tailwindcss`, so its layers come after Tailwind's and its base styles stay above Tailwind's preflight. A `::selection` rule of yours that isn't in a layer wins over the editor's selection rules too (its tint, and hiding the selection while a node is selected); put a page-wide one in a layer, such as Tailwind's `base`.
 
-### Styles
+### Looks
 
-The site's styles, each measured from the app it is named for, ship as stylesheets: tokens and rules under one class, so a style applies only inside an element with it. Import one with `tokens.css` and the content's stylesheets, and put its class on an ancestor of the editor and on the element its menus portal into (`PortalContainerProvider`):
-
-```css
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/base.css";
-@import "@editor-components/extensions/styles.css";
-@import "@editor-components/react/styles/notion.css";
-```
-
-```tsx fragment
-<div className="style-notion">
-  <Editor.Root extension={extension}>
-    <Editor.Content />
-  </Editor.Root>
-</div>
-```
-
-A style is tokens like any other: set one inside it to change that part.
+The package draws the neutral look, in shadcn's variables, so it takes your shadcn theme. The looks measured from Notion, Linear, Slack, Claude and ChatGPT are registry blocks (`npx shadcn@latest add @editor/notion-page`): each installs its stylesheet, scoped to `.style-<name>`, beside its components.
 
 ### Tailwind
 
-Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each token:
+Import `theme.css` after Tailwind and `tokens.css`. It adds `font-editor` and `font-editor-mono`, and the editor's focus ring and scroll fades; colors are shadcn's own utilities:
 
 ```css
 @import "tailwindcss";
@@ -158,7 +140,7 @@ Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each t
 ```
 
 ```tsx fragment
-<Editor.Content className="font-editor text-editor-foreground" />
+<Editor.Content className="font-editor text-foreground" />
 ```
 
 ### StyleX
@@ -172,8 +154,8 @@ import { tokens } from "@editor-components/react/tokens.stylex";
 
 const styles = stylex.create({
   content: {
-    color: tokens["--editor-foreground"],
     fontFamily: tokens["--editor-font"],
+    fontSize: tokens["--editor-font-size"],
   },
 });
 

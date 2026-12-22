@@ -335,8 +335,8 @@ export function GalleryPage() {
           previewClassName="min-h-0 text-[14px]"
         >
           <p>
-            {`.style-${appStyle.id}`}, from <code>{`@editor-components/react/styles/${appStyle.id}.css`}</code>, sets <code>--editor-font</code>,{" "}
-            <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and dark. Every surface above is the same component under it.
+            {`.style-${appStyle.id}`}, from the <code>{styleById(appStyle.id).block}</code> block, sets shadcn's variables and <code>--editor-font</code>, then
+            restyles the parts by their <code>data-slot</code>, light and dark. Every surface above is the same component under it.
           </p>
         </GalleryCard>
       </div>

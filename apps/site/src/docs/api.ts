@@ -53,7 +53,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
-  ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
+  ["`@editor-components/react/tokens.css`", "The editor's own sizes and spacing (`--editor-*`), each over a shadcn variable"],
   [
     "`@editor-components/react/base.css`",
     "The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity",
@@ -222,19 +222,18 @@ export const registry: [string, string][] = [
 ];
 
 export const tokens: string[][] = [
-  ["`--editor-font`, `--editor-font-size`, `--editor-line-height`", "The text"],
-  ["`--editor-foreground`, `--editor-muted`, `--editor-accent`, `--editor-link`", "Colors of the text"],
-  ["`--editor-h1-size`, `--editor-heading-weight`, `--editor-block-gap`", "Headings and spacing between blocks"],
-  ["`--editor-code-background`, `--editor-code-foreground`", "Inline code and code blocks"],
   [
-    "`--editor-menu-*`",
-    "Menus: background, border, radius, shadow, highlight, width, icon size, and whether items show descriptions, shortcuts and separators",
+    "`--background`, `--foreground`, `--muted-foreground`, `--primary`",
+    "shadcn's: the text, its muted parts, the accent (links, carets, the selection's tint)",
   ],
-  ["`--editor-toolbar-*`", "Toolbar buttons: size, radius, hover and active colors"],
-  ["`--editor-composer-*`", "The message box: background, border, radius, padding"],
-  ["`--editor-send-*`", "The send button, enabled and disabled"],
-  ["`--editor-mention-background`, `--editor-mention-foreground`, `--editor-mention-radius`, `--editor-mention-padding`", "Mentions in the text"],
-  ["`--editor-avatar-*`, `--editor-mention-weight`", "People in the mention menu"],
+  [
+    "`--popover`, `--popover-foreground`, `--accent`, `--border`, `--ring`, `--radius`",
+    "shadcn's: menus and toolbars, their highlighted row, lines, focus rings and corners",
+  ],
+  ["`--muted`", "shadcn's: code's background, and quiet fills"],
+  ["`--editor-font`, `--editor-font-mono`, `--editor-font-size`, `--editor-line-height`", "The text's typeface and size"],
+  ["`--editor-block-gap`, `--editor-list-indent`", "The room between blocks, and a list level's indent"],
+  ["`--editor-icon-size`, `--editor-menu-item-height`, `--editor-toolbar-button-size`", "Icons, menu rows and toolbar buttons"],
 ];
 
 // Component pages: each registry component's props
@@ -417,7 +416,7 @@ export const blockHandleParts: string[][] = [
   ["`BlockHandle.Root`", "The handle's state (`useBlockHandle`). Adds `blockHandle` while mounted, and renders nothing of its own."],
   [
     "`BlockHandle.Positioner`",
-    'A Base UI popover at the left of the block under the pointer, centered on its first line, fading between blocks by `--editor-handle-duration`. `data-slot="block-handle"`.',
+    'A Base UI popover at the left of the block under the pointer, centered on its first line, shown at once as it moves between blocks. `data-slot="block-handle"`.',
   ],
   ["`BlockHandle.Add`", "+ with its tooltip: adds a block below (⌥-click, above), another item beside a list item; it types `/` in it unless `slash={false}`."],
   [
@@ -458,7 +457,7 @@ export const autocompleteMenuParts: string[][] = [
     "`AutocompleteMenu.Content`",
     "A Base UI popover under the query's chip: `side`, `anchor`, `sideOffset`, `alignOffset`, `followChip`, `clearance` and `collisionBoundary`, or a `MenuPlacement` around it. Focus stays in the text.",
   ],
-  ["`AutocompleteMenu.Popup`", "The card, by the `--editor-menu-*` tokens, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
+  ["`AutocompleteMenu.Popup`", "The card, in shadcn's popover colours, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
   ["`AutocompleteMenu.List`", "The listbox. Its children are each option's `Item`, `(option) => …`, or a `Collection` and what follows it in the scroll."],
   ["`AutocompleteMenu.Collection`", "The options under their sections' headings, a line between sections, and a slow source's `Pending` rows in its section."],
   [
@@ -500,18 +499,7 @@ export const tableCommands: [string, string][] = [
 export const tableTokens: string[][] = [
   ["`--editor-table-width`", "`100%`", "The table's width; never narrower than its columns. `0px` makes it as wide as its columns."],
   ["`--editor-table-column-width`", "`100px`", "A column's width until it is dragged."],
-  ["`--editor-table-cell-padding`", "`0.25rem 0.5rem`", "A cell's padding."],
-  [
-    "`--editor-table-header-background`, `-foreground`, `-font-weight`",
-    "a light fill, `inherit`, `600`",
-    "Header cells. Keep the background opaque: rows pass under a header row that stays in view.",
-  ],
-  ["`--editor-table-header-stuck-shadow`", "a 1px rule", "Under the header row while it stays in view."],
   ["`--editor-table-sticky-top`", "`0px`", "How far below the top of the scrolling box a header row stays: room for a bar of your own."],
-  ["`--editor-table-resize-width`, `-color`", "`2px`, the accent", "The line on a column's border while it can be dragged."],
-  ["`--editor-table-scrollbar-color`", "`auto`", "The scroll area's `scrollbar-color`."],
-  ["`--editor-table-breakout-start`, `-end`", "`content-start`, `content-end`", "On a page, the grid lines the scroll area spans."],
-  ["`--editor-table-breakout-inset-start`, `-end`", "`0px`", "The scroll area's padding at each end."],
 ];
 
 export const pageTokens: string[][] = [
@@ -532,13 +520,8 @@ export const pageAttrs: string[][] = [
 
 export const pageHeaderTokens: string[][] = [
   ["`--editor-page-cover-height`", "`30vh`", "The cover's height."],
-  ["`--editor-page-icon-size`", "`78px`", "The icon's size."],
-  ["`--editor-page-icon-overlap`", "about half the icon", "How far the icon sits over the cover's lower edge."],
   ["`--editor-page-header-padding`", "`80px`", "Without a cover, the room above Add icon and Add cover."],
   ["`--editor-page-icon-padding`", "the header padding", "Without a cover, the room above the icon."],
-  ["`--editor-page-title-size`, `-weight`", "`2.5rem`, `700`", "The title's size and weight."],
-  ["`--editor-page-font-serif`, `-mono`", "`ui-serif, …`, the mono font", "The Serif and Mono typefaces."],
-  ["`--editor-page-small-font-size`", "`0.875rem`", "The text's size with Small text."],
 ];
 
 export const pageHeaderParts: [string, string][] = [
@@ -788,7 +771,7 @@ export const findCommands: [string, string][] = [
 ];
 
 export const styleSheets: string[][] = [
-  ["`tokens.css`", "Only custom properties (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
+  ["`tokens.css`", "Only the editor's own sizes (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
   [
     "`base.css`, each package's `styles.css`",
     'Rules under `:where([data-slot="editor-content"])`, in `editor-components.*` layers',
@@ -816,7 +799,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/mentions/styles.css`", "Mentions"],
   ["`@editor-components/columns/styles.css`", "Rows of columns"],
   ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
-  ["`@editor-components/toc/styles.css`", "The table of contents block, by the `--editor-toc-*` tokens, and the heading it scrolls to"],
+  ["`@editor-components/toc/styles.css`", "The table of contents block, in shadcn's muted colours, and the heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
   ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
@@ -852,15 +835,6 @@ export const toggleHeadingCommands: [string, string][] = [
   ],
 ];
 
-export const toggleTokens: [string, string][] = [
-  ["--editor-toggle-indent", "How far the blocks inside sit from the edge."],
-  ["--editor-toggle-size, --editor-toggle-icon-size", "The arrow's button and its triangle."],
-  ["--editor-toggle-gap", "The space between the arrow and the text."],
-  ["--editor-toggle-radius, --editor-toggle-hover-background", "The button's corners, and its color under the pointer."],
-  ["--editor-toggle-duration, --editor-toggle-easing", "How the triangle turns."],
-  ["--editor-toggle-placeholder", "What an empty open toggle says, as a CSS string."],
-];
-
 export const tocFunctions: [string, string][] = [
   ["tableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
   [
@@ -877,16 +851,6 @@ export const tocFunctions: [string, string][] = [
     "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default. Fails on the color it has.",
   ],
   ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
-];
-
-export const tocTokens: string[][] = [
-  ["`--editor-toc-font-size`", "`0.875em`", "The links' size"],
-  ["`--editor-toc-foreground`", "`--editor-muted`", "Their color, unless the block has one (`setTableOfContentsColor`)"],
-  ["`--editor-toc-indent`", "`1.5rem`", "How far in each level of depth goes"],
-  ["`--editor-toc-underline`", "A faint line", "The line under each link's words"],
-  ["`--editor-toc-hover`", "`--editor-menu-highlight`", "A link's background under the pointer"],
-  ["`--editor-toc-target-background`", "A faint blue", "The selected block, and the heading a link scrolled to"],
-  ["`--editor-heading-scroll-margin`", "`4rem`", "How far below the top the heading gone to lands"],
 ];
 
 export const tocReact: [string, string][] = [
@@ -1079,11 +1043,11 @@ export const mediaControlsParts: string[][] = [
 ];
 
 export const shippedStyles: string[][] = [
-  ["`@editor-components/react/styles/notion.css`", "`.style-notion`: a document page"],
-  ["`@editor-components/react/styles/linear.css`", "`.style-linear`: an issue's description"],
-  ["`@editor-components/react/styles/slack.css`", "`.style-slack`: a message composer"],
-  ["`@editor-components/react/styles/claude.css`", "`.style-claude`: a prompt box"],
-  ["`@editor-components/react/styles/chatgpt.css`", "`.style-chatgpt`: a prompt box"],
+  ["`notion-page`", "`notion.css`, `.style-notion`: a document page"],
+  ["`linear-issue`", "`linear.css`, `.style-linear`: an issue's description"],
+  ["`slack-composer`", "`slack.css`, `.style-slack`: a message composer"],
+  ["`claude-composer`", "`claude.css`, `.style-claude`: a prompt box"],
+  ["`chatgpt-composer`", "`chatgpt.css`, `.style-chatgpt`: a prompt box"],
 ];
 
 export const completionKeys: string[][] = [

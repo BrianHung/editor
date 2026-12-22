@@ -8,7 +8,7 @@ export interface UserAvatarProps extends Omit<ComponentProps<typeof Avatar>, "co
   name: string;
   /** Width and height, in pixels. */
   size: number;
-  /** The fill behind the initials, which are white on it. Default the quiet --editor-avatar-* look. */
+  /** The fill behind the initials, which are white on it. Default `--muted-foreground`. */
   color?: string | undefined;
   /** Default a circle. */
   radius?: string | undefined;

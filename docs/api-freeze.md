@@ -1062,3 +1062,10 @@ members; import the root's under another name (`table as tables`), as before.
 | review | `suggestionIds` | `suggestionId` | Same. |
 | autocomplete | `completionSource`'s name `"completionSources"` | `"completionSource"` | The name is the facet's own. So are `sendRule`, `embedProvider`, `pasteLinkChoice` and `blockType`. |
 | extensions/block-types | `blockType.of({ isActive })` | `blockType.of({ active })` | As naming.md says: a field is named for what it is, the predicate prefix is for functions. |
+
+### shadcn round 4: shadcn's variables, a small token set
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (tokens) | 777 `--editor-*` tokens (380 with defaults, 84 nested fallbacks): colours, borders, radii, shadows, motion and every part's sizes | 65: type, spacing, icon sizes, the selection tint, menu and toolbar sizes, page and table measures, code's colours, and the values parts set as they run | Colours, borders, corners and shadows are shadcn's variables (`--background`, `--popover`, `--accent`, `--border`, `--ring`, `--radius`, `--muted-foreground`), read directly, so the editor takes the app's shadcn theme with nothing to map. A size is fixed in the part's classes unless a theme needs to set it. |
+| react (styles) | `styles/{notion,linear,slack,claude,chatgpt}.css` in `@editor-components/react` | each in its registry block (`notion-page`, `linear-issue`, `slack-composer`, `claude-composer`, `chatgpt-composer`), installed with it | The package ships the neutral default only; a product look is the block's own CSS, written as rules over the parts' `data-slot` and `cn-*` hooks. |

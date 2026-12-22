@@ -136,8 +136,8 @@ export function pageSetup({
     lists === "flat" ? flatList({ toggleTrigger }) : union(list(), collapsibleList({ trigger: toggleTrigger }), checklist()),
     collapsibleHeading(),
     blockquote(quote),
-    // A new code block starts in the language picked last, as Notion's do. Line numbers show where a
-    // style sets --editor-code-line-numbers-display.
+    // A new code block starts in the language picked last, as Notion's do. Line numbers are hidden
+    // unless a style shows them.
     codeBlock({ defaultLanguage: lastCodeLanguage, ...codeBlockOptions, header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
     union(horizontalRule(), hardBreak()),
     union(bold(), italic(), underline(), strike(), code(), subscript(), superscript()),
@@ -150,7 +150,7 @@ export function pageSetup({
     // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
     blockKeys({ tabNests: true, ...blockKeysOptions }),
     union(blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()),
-    // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
+    // The page's grid, which --editor-page-content-width, -wide-width and -gutter size, and its settings on the doc.
     pageAttrs(),
     callout(),
     title === undefined ? union() : pageTitle({ placeholder: title }),
@@ -163,7 +163,7 @@ export function pageSetup({
     typography(),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     mermaid(),
-    // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
+    // Code colors are `--editor-code-<token>` variables, so a style restyles code with CSS.
     codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
     table(),
     find(),

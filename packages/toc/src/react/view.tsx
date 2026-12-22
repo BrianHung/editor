@@ -12,8 +12,8 @@ export interface TableOfContentsViewProps extends NodeViewComponentProps {
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
- * saying how to make one. `@editor-components/toc/styles.css` draws it from the `--editor-toc-*`
- * tokens. `[data-node=table_of_contents]` has `data-empty` and the block's `data-color`, with the
+ * saying how to make one. `@editor-components/toc/styles.css` draws it in
+ * shadcn's variables. `[data-node=table_of_contents]` has `data-empty` and the block's `data-color`, with the
  * color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level`
  * and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`.
  */

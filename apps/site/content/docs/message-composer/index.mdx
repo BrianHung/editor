@@ -145,7 +145,7 @@ import { MessageComposer } from "@/components/message-composer";
 
 <AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
 
-Send, Stop, Cancel, Attach and Expand are your shadcn `Button` (`components/ui/button`), rendered through the headless part, with the `--editor-send-*` tokens over its variant. Restyle them as you would any `Button`: a `className` merges over theirs.
+Send, Stop, Cancel, Attach and Expand are your shadcn `Button` (`components/ui/button`), rendered through the headless part, Send a `--primary` circle over its variant. Restyle them as you would any `Button`: a `className` merges over theirs.
 
 ## Examples
 
@@ -552,7 +552,7 @@ From `@editor-components/composer`, for `useCommand()`. The keys' named commands
 
 ### Tokens
 
-`--editor-composer-*` set the box: its radius, border, padding, gap, shadow, focus and maximum height. `--editor-send-*` set the send button, and `--editor-composer-footer-padding` the footer. A host's look sets these, never a check for which host the box is in.
+The box is drawn in shadcn's variables (`--background`, `--border`, `--ring`, `--radius`, `--primary` for Send); `--editor-composer-max-height` is how tall its text grows before it scrolls. A host's look sets these, or rules on the box's `data-slot`s, never a check for which host the box is in. See [Theming](/docs/theming/).
 
 ### Data attributes
 
@@ -637,7 +637,7 @@ const composer = useComposer();
 ##### Styling a state
 
 ```css
-[data-slot="composer"][data-focused] { border-color: var(--editor-accent); }
+[data-slot="composer"][data-focused] { border-color: var(--ring); }
 [data-slot="composer"][data-pending] { opacity: 0.6; }
 ```
 

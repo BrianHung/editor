@@ -24,7 +24,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
   emoji?: boolean | undefined;
   /**
    * Whether the box sits under a conversation, as a reply box (`data-docked`): its text then scrolls
-   * past --editor-composer-docked-max-height, where a style sets one.
+   * past a height a style sets.
    */
   docked?: boolean | undefined;
 }
@@ -32,7 +32,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
 /**
  * A message box, inside an editor whose extension has `composer()` and `message()`:
  * `<Editor.Root extension={message}>`, or `<Editor.Provider>` for a view you own. It draws the box,
- * a border that darkens as the text takes focus, by the --editor-composer-* tokens. What goes in it
+ * a `--border` border that darkens as the text takes focus. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state
  * is on it (`data-empty`, `data-multiline`, `data-focused`, `data-editing`, `data-pending`) for a
@@ -76,7 +76,7 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, at least --editor-composer-multiline-min-height tall (1lh) once it has a row to itself, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
+/** The text, at least a line tall once it has a row to itself, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as min(60vh, 40rem). */
 function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Content>) {
   return (
     <ComposerPrimitive.Content

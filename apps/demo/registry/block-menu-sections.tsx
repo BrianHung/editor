@@ -45,9 +45,9 @@ import { cn } from "@/lib/utils";
  * block's rows and Move to, with the menu's own search field and footer.
  */
 
-/** A row's icon, sized by --editor-block-menu-icon-size. */
+/** A row's icon, --editor-icon-size square. */
 export const rowIcon = "cn-block-menu-sections-row-icon size-(--editor-icon-size)";
-/** A block menu's popup and its submenus': as wide as --editor-block-menu-width, its rows apart by --editor-menu-item-spacing. */
+/** A block menu's popup and its submenus': as wide as its rows, which touch. */
 export const blockMenuSurface = "cn-block-menu-sections-surface w-auto flex flex-col gap-0";
 /** A block menu's list of rows, under its search field. */
 export const blockMenuList = "cn-block-menu-sections-list flex flex-col gap-0 outline-none";

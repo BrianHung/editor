@@ -526,12 +526,12 @@ block that imitates one.**
 `wg-menubar`). Product names stay out of the library (R17).
 *Ours:* `message-composer`, `color-menu`, `block-menu`. Under `blocks/` only: `chatgpt-composer`.
 
-**R35. A CSS token is `--editor-<component>-<property>`. A theme sets semantic tokens, and a
-component reads its own.**
+**R35. A CSS token is `--editor-<component>-<property>`, and only a size or spacing shadcn/ui has
+no variable for. Colours, borders, corners and shadows are shadcn's variables, read directly.**
 *Because:* CodeMirror puts every class under `cm-` and Wordgard under `wg-`: one prefix per library,
 so nothing leaks into or out of a host. We use variables instead of scoped CSS-in-JS (see
 from-codemirror-and-wordgard.md), so the prefix goes on the variable.
-*Ours:* `--editor-list-bullet`, `--editor-heading-weight`, `--editor-menu-muted`.
+*Ours:* `--editor-list-indent`, `--editor-menu-item-height`, `--editor-page-content-width`.
 
 **R36. `data-node="<node name>"` is an element that draws a node, `data-slot="<feature>-<part>"` is a
 part, and any other `data-*` is a state or value.**

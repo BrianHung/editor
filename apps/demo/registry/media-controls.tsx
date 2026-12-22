@@ -43,7 +43,7 @@ const extension = bubbleMenu();
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, styled by the --editor-toolbar-* tokens. Adds
+ * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, in shadcn's popover colours. Adds
  * `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
@@ -314,10 +314,10 @@ export function MediaDeleteButton({
 /** A media popover's surface. */
 export const mediaSurface =
   "cn-media-controls-surface animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
-/** A field in a media popover, drawn by the --editor-media-field-* tokens. */
+/** A field in a media popover, over your `Input`. */
 export const mediaField =
   "cn-media-controls-field h-7 rounded-md border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]";
-/** The button that does what a media popover is for (Embed, Save), in --editor-media-primary-*. */
+/** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
   "cn-media-controls-primary h-7 gap-0 rounded-md border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40";
 
@@ -350,7 +350,7 @@ const focusTab = (popup: HTMLElement | null) => {
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
  * their panels, in `EditorPopoverContent`, which flips above the block or shifts along it when there is no
  * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
- * Drawn by the --editor-media-picker-*, -tab(s)-* and the menus' tokens.
+ * In shadcn's popover colours, its tabs underlined in `--foreground`.
  */
 export function MediaPicker({
   picker,
@@ -519,7 +519,7 @@ export function MediaLinkForm({
   );
 }
 
-/** A button that chooses a file from the device, as wide as the picker, drawn by the --editor-media-upload-* tokens. */
+/** A button that chooses a file from the device, as wide as the picker, over your outline `Button`. */
 export function MediaUploadButton({
   accept,
   label,

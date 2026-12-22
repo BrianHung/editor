@@ -76,14 +76,7 @@ The text selects as any page's does. A copy from inside one block gives that blo
 
 ## Styling
 
-`Message.Content` is `[data-slot=editor-content]`, so `base.css`, each package's `styles.css` and a style (`.style-<name>`) draw it as they draw the composer's text. This package's `styles.css`, in the `editor-components.message` layer, adds:
-
-| Token | Default |
-|---|---|
-| `--editor-message-font`, `--editor-message-font-size`, `--editor-message-line-height`, `--editor-message-font-weight` | The editor's own (`--editor-font`, …) |
-| `--editor-message-block-gap` | `--editor-block-gap` |
-| `--editor-message-caret-size`, `-gap`, `-radius`, `-color`, `-duration` | A dot after the text that pulses, still under reduced motion |
-| `--editor-message-bubble-*` | A bubble, for the registry's `message` (`variant="bubble"`) |
+`Message.Content` is `[data-slot=editor-content]`, so `base.css`, each package's `styles.css` and a style (`.style-<name>`) draw it as they draw the composer's text. This package's `styles.css`, in the `editor-components.message` layer, adds a dot after the text while more is coming, which pulses, still under reduced motion. The text takes the editor's own type (`--editor-font`, `--editor-font-size`, `--editor-block-gap`); a look sets a message's on `[data-slot=message]`.
 
 The registry's `message` item is a styled `Message`, plain or in a bubble, and `messageView(options)`: `message-composer`'s `message(options)` with its Markdown rules and code blocks drawn with Copy.
 

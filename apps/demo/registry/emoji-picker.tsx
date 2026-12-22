@@ -103,7 +103,7 @@ function EmojiGrid() {
  * An emoji picker that inserts at the editor's selection: a search field with a skin tone menu,
  * category links, and a virtualized grid the arrow keys move through from the field. Put it inside
  * `Editor.Root`.
- * Styled by the --editor-menu-* tokens.
+ * In shadcn's popover colours, as the menus are.
  */
 export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit<EmojiPicker.RootProps, "children"> & { autoFocus?: boolean | undefined }) {
   return (

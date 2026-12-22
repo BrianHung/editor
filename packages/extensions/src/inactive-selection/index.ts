@@ -28,7 +28,7 @@ let made: Extension | undefined;
 /**
  * Keeps selected text visible while focus is elsewhere: in a link field, a color menu, a comment.
  * While the text doesn't have focus, a selection is drawn as `data-inactive-selection` spans, which
- * `@editor-components/extensions/styles.css` shades with `--editor-inactive-selection`.
+ * `@editor-components/extensions/styles.css` shades with `--editor-selected`.
  */
 export function inactiveSelection(): Extension {
   return (made ??= plugins.of(

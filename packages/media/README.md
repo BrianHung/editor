@@ -219,7 +219,7 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`, its children after the link), and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. Its words are phrases, translated with core's `phrases` facet.
+`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`, its children after the link), and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part in shadcn's variables (`--border`, `--muted`, `--muted-foreground`, `--radius`). Its words are phrases, translated with core's `phrases` facet.
 
 Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centered block grows on both sides.
 

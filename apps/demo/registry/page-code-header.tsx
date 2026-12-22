@@ -68,7 +68,7 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
             <BlockActionsButton getPos={getPos} className={codeHeaderButton}>
               <CodeBlockMenuItems />
             </BlockActionsButton>
-            {/* Shown where a style sets --editor-code-delete-display. */}
+            {/* Hidden unless a style shows it. */}
             <span data-slot="code-delete">
               <EditorTooltip label={say("Delete")}>
                 <button type="button" aria-label={say("Delete code block")} className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>

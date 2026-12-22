@@ -9,8 +9,8 @@ export type ColumnControlsProps = Omit<EditorPopoverContentProps, "children">;
 
 /**
  * The handle between two columns: a line down the gap while the pointer is in it, which drags to
- * share the row between them. Needs `columns()`. Its style is the --editor-column-resize-*
- * tokens; dropping a block beside another, which makes the columns, needs only a block handle.
+ * share the row between them. Needs `columns()`. The line is `--border`;
+ * dropping a block beside another, which makes the columns, needs only a block handle.
  * `EditorPopoverContent`, made clear, places it over the gap.
  */
 export function ColumnControls({ className, ...props }: ColumnControlsProps) {

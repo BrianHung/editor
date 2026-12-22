@@ -90,15 +90,16 @@ When its text is deleted, the anchor collapses to where the text was and is repo
 
 Commented text has `data-comment`, and the ids of every comment on it in `data-comment-ids`. The active comment's text has `data-active`. Clicking commented text makes its comment active, and clicking other text clears it.
 
-The styles color both with tokens, so a [theme](/docs/theming/) can change them:
+The styles tint both yellow, the active one more. Restyle them with a rule of your own on those attributes:
 
 ```css
-:root {
-  --editor-comment-background: color-mix(in oklab, #f5c400 25%, transparent);
-  --editor-comment-active-background: color-mix(in oklab, #f5c400 55%, transparent);
-  /* A line under it, as Notion draws one, and the room above that line. */
-  --editor-comment-underline: 2px solid rgb(255 212 0 / 0.56);
-  --editor-comment-underline-offset: 1px;
+[data-slot="editor-content"] [data-comment] {
+  background: color-mix(in oklab, #f5c400 25%, transparent);
+  /* A line under it, as Notion draws one. */
+  border-bottom: 2px solid rgb(255 212 0 / 0.56);
+}
+[data-slot="editor-content"] [data-comment][data-active] {
+  background: color-mix(in oklab, #f5c400 55%, transparent);
 }
 ```
 

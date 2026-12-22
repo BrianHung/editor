@@ -48,7 +48,7 @@ const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | nul
 
 /**
  * A block's menu's popup, `aria-label="Block"` and `data-menu="block"`, as wide as
- * --editor-block-menu-width, filtered by its search field. Focus goes back to the text after an
+ * its rows, filtered by its search field. Focus goes back to the text after an
  * action, or where the action asked. Inside `BlockHandle.Menu` or `BlockActionsButton`; give it
  * `filter.popup` and the menu's `focus` from `useBlockMenuState`.
  */

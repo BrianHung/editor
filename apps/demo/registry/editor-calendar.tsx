@@ -12,8 +12,7 @@ const cellButton =
 
 /**
  * A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it),
- * drawn with the editor's menu tokens. A cell is `--editor-calendar-cell-size` (2rem) with corners
- * of `--editor-calendar-cell-radius` (6px); the picked day is in the accent, its number in the
+ * in shadcn's popover colours. A cell is 2rem square with 6px corners; the picked day is in the accent, its number in the
  * menu's background, and today's number in the accent. Takes every `DayPicker` prop: `mode="single"`,
  * `selected`, `onSelect`, `locale`.
  */

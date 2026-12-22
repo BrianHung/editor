@@ -38,7 +38,7 @@ pageAttrsOf(view.state).font; // "serif"
 
 Each setting is one attribute, so two people changing different settings at once keep both changes.
 
-The editor's element gets `data-font` and `data-small-text`, which `@editor-components/page/styles.css` reads: the typefaces are `--editor-page-font-serif` and `--editor-page-font-mono`, and small text is `--editor-page-small-font-size`.
+The editor's element gets `data-font` and `data-small-text`, which `@editor-components/page/styles.css` reads: a serif page sets `--editor-font` to `ui-serif`, a mono one to `--editor-font-mono`, and small text sets `--editor-font-size` to `0.875rem`.
 
 ## Title
 
@@ -93,7 +93,7 @@ The editor's element gets `data-page`, and `data-full-width` while `fullWidth` i
 [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
 ```
 
-Every block sits in the text column (`content`). A block with `data-layout="wide"` or `data-layout="full"` spans to those lines: a code block, a row of columns, an image, a video or an embed given a width with `blockWidth.set` from `@editor-components/extensions/block-width`. A table's scroll area spans the lines its style gives it (`--editor-table-breakout-*`).
+Every block sits in the text column (`content`). A block with `data-layout="wide"` or `data-layout="full"` spans to those lines: a code block, a row of columns, an image, a video or an embed given a width with `blockWidth.set` from `@editor-components/extensions/block-width`. A table's scroll area spans the text column, or the lines a style gives it.
 
 The tracks are tokens:
 

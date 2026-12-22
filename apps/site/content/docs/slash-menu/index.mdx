@@ -145,7 +145,7 @@ A block of your own is a node and a block type that your extension adds; the `/`
 
 ### Compact
 
-The menu's `--editor-menu-*` tokens restyle it: smaller icons, no descriptions or Markdown hints. The menu portals out of the editor, so `PortalContainerProvider` puts it in an element under the same tokens.
+`--editor-menu-item-height` and `--editor-icon-size` make it smaller, and a class hides its Markdown hints. The menu portals out of the editor, so `PortalContainerProvider` puts it in an element under the same variables.
 
 <ComponentPreview code={compactDemo}>
   <CompactSlashMenu />

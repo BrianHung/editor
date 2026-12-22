@@ -128,8 +128,8 @@ export function undeclaredTokens(text: string, isToken: (name: string) => boolea
 
 /**
  * The --editor-* names `text` uses (reads, or sets for a part), and the families it builds names in
- * (`--editor-swatch-ring-${color}`, a highlighter's `prefix: "--editor-code-"`), which use every
- * token under them. CSS comments are left out.
+ * (a highlighter's `prefix: "--editor-code-"`), which use every token under
+ * them. CSS comments are left out.
  */
 export function usedTokens(text: string): { names: Set<string>; families: string[] } {
   const code = text.replace(/\/\*[\s\S]*?\*\//g, "");

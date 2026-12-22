@@ -53,9 +53,9 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
 
 /**
  * The handle in a Base UI popover at the start of the block under the pointer (its left, or its
- * right in right-to-left text), centred on its first line, never flipped to the other side. It fades in and out by --editor-handle-duration and -easing (at
- * once by default); moving to another block it fades out where it was, then shows at the new block
- * at once. The gap to the text (--editor-handle-offset) is its own padding, so the pointer crossing
+ * right in right-to-left text), centred on its first line, never flipped to the other side. A style can fade it in and out (it shows
+ * at once by default); moving to another block it fades out where it was, then shows at the new block
+ * at once. The gap to the text is its own padding, so the pointer crossing
  * it stays on the handle. `data-slot="block-handle"`.
  *
  * It is Base UI's positioner rather than `EditorPopoverContent`: the handle is not a popup but part
@@ -106,7 +106,7 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
 
 /**
  * Where the handle shows. When the pointer moves to another block while it shows, and the style
- * fades it (--editor-handle-duration), it fades out where it was (`leaving`) and then shows beside the
+ * fades it, it fades out where it was (`leaving`) and then shows beside the
  * new block at once (`arrived`, for a frame), so it doesn't slide or blink between blocks.
  */
 function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement | null>) {

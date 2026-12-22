@@ -163,7 +163,7 @@ In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's 
 
 ### Restyled
 
-The `--editor-toolbar-*` tokens, set on an element, restyle every toolbar inside it and nothing else: here round, larger buttons with an accent of their own.
+Variables set on an element restyle every toolbar inside it and nothing else: here larger buttons (`--editor-toolbar-button-size`) with an accent of their own (`--accent`), and round corners from a class.
 
 <ComponentPreview code={restyledDemo}>
   <RestyledToolbar />
@@ -349,7 +349,7 @@ const menu = useBubbleMenu();
 A pressed button is `[data-active]`, and one whose command doesn't apply is `[data-disabled]`:
 
 ```css
-[data-slot="toolbar-button"][data-active] { color: var(--editor-accent); }
+[data-slot="toolbar-button"][data-active] { color: var(--primary); }
 [data-slot="toolbar-button"][data-disabled] { opacity: 0.4; }
 ```
 

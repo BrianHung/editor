@@ -128,7 +128,7 @@ For rows `MentionMenu` doesn't draw, add `mentionCompletions(items)` as a comple
 
 ### Restyled
 
-A mention in the text reads the `--editor-mention-*` tokens and the menu reads `--editor-menu-*`, so tokens on a wrapping element restyle both inside it alone.
+A mention's chip is `--muted` and the menu's highlighted row `--accent`, with `--radius` corners, so shadcn's variables on a wrapping element restyle both inside it alone; the chip's round shape is a class.
 
 <ComponentPreview code={restyledDemo}>
   <MentionMenuRestyled />
@@ -164,7 +164,7 @@ Each row and mention follows its kind:
 | `issue` | Status, identifier, title | `ENG-123 Menus open at the caret` |
 | `date` | Icon, label | `@Today` |
 
-Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. The `--editor-mention-*` tokens style it.
+Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. Style it by those attributes.
 
 An issue's `status` is any string of yours (`"todo"`, `"started"`, `"done"`): the menu draws nothing for it by itself, and every issue shows the kind's dashed ring unless you give it an `icon`. Pass the status's icon as `icon`, and the mention keeps `status` as `data-status` for your CSS, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
 

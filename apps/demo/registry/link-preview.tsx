@@ -38,7 +38,7 @@ type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
  * while the pointer moves onto it, and closes it on Escape or when typing starts. Each link's or
  * mention's content is kept, so the next one is ready at once. With a link popover in the editor,
  * the cursor's link is the popover's, and the card is for the pointer's links and selected mentions.
- * Its size is the --editor-link-preview-* tokens: a 20rem card padded 0.75rem by default.
+ * A 20rem card padded 0.75rem.
  *
  * It is Base UI's preview card rather than your shadcn/ui `hover-card`: the card opens against the
  * link or mention in the text, and in the editor's portal container, which `HoverCardContent`

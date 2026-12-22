@@ -207,7 +207,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             initialFocus={false}
             finalFocus={false}
             role="presentation"
-            // Appears by the --editor-toolbar-duration, -delay, -easing and -scale tokens; goes at once.
+            // Appears at once, as a style can fade it in; goes at once.
             className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-[0ms] duration-0 ease-[ease] data-starting-style:scale-100 data-starting-style:opacity-0 motion-reduce:transition-none"
           >
             {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}

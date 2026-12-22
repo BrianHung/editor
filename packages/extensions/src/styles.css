@@ -41,7 +41,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
     margin-block-start: var(--editor-block-gap);
   }
-  /* Flat items of another kind start a list of their own, --editor-list-kind-gap on (unset, as the next item). */
+  /* Flat items of another kind start a list of their own, as the next item would. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(
       .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
@@ -221,7 +221,7 @@
     padding-block: 0px;
     padding-inline-start: 0px;
   }
-  /* The body's first block, --editor-toggle-body-offset further from the summary than their padding sets. */
+  /* The body's first block, as far from the summary as their padding sets. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
     > :where(:first-child + *) {

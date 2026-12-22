@@ -91,13 +91,12 @@ test("content.css's new tokens default to what it drew before", async ({ page })
 });
 
 /** A long name in a code block in a phone's column: the editor a grid item, stretched to the column, whose content would set its least width. */
-const phoneCode = (page: Page, whiteSpace?: string) =>
-  page.evaluate((whiteSpace) => {
+const phoneCode = (page: Page) =>
+  page.evaluate(() => {
     const column = document.createElement("div");
     column.style.cssText = "display: grid; width: 358px";
     column.innerHTML = `<div data-slot="editor-content"><p>Text</p><pre><code>const ${"aVeryLongIdentifier".repeat(8)} = 1;</code></pre></div>`;
     const editor = column.firstElementChild as HTMLElement;
-    if (whiteSpace) editor.style.setProperty("--editor-code-white-space", whiteSpace);
     document.body.prepend(column);
     const pre = column.querySelector("pre")!;
     const code = pre.querySelector("code")!;
@@ -109,7 +108,7 @@ const phoneCode = (page: Page, whiteSpace?: string) =>
     };
     column.remove();
     return widths;
-  }, whiteSpace);
+  });
 
 test("a long code line scrolls inside a content-sized column", async ({ page }) => {
   // a long line of code stays in its column where the editor is sized by its content, and scrolls there

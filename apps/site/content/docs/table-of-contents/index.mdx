@@ -94,7 +94,7 @@ export function Page() {
 
 `blockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `tableOfContents.insert`.
 
-Clicking a heading in the block or the outline puts the cursor at its start and scrolls it into view, `--editor-heading-scroll-margin` below the top of the box it scrolls in. Until the next edit or selection, the heading has `data-toc-target`.
+Clicking a heading in the block or the outline puts the cursor at its start and scrolls it into view, 4rem below the top of the box it scrolls in. Until the next edit or selection, the heading has `data-toc-target`.
 
 `PageOutline` shows a short line for each heading, longer for larger ones, with the heading being read lit: the last one above a line a third of the way down. Pointing at the lines opens the list of headings. The list is a `<nav>` of links in the tab order, so tabbing to it opens it too.
 
@@ -137,9 +137,7 @@ const extension = union(basicSetup(), blockIds(), tableOfContents());
 @import "@editor-components/toc/styles.css";
 ```
 
-<AttrTable head={["Token", "Default", "What"]} rows={api.tocTokens} />
-
-The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[data-slot=toc-link]` with `data-level` and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`. Every rule is in the `editor-components.toc` layer, so CSS of your own wins.
+The links are in `--muted-foreground` unless the block has a color (`setTableOfContentsColor`), underlined in `--border`, and filled `--accent` under the pointer. The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[data-slot=toc-link]` with `data-level` and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`. Every rule is in the `editor-components.toc` layer, so CSS of your own wins.
 
 ### Your own block
 

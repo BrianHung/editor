@@ -15,14 +15,14 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 /** An icon of yours keeps its own size inside `Button`, which otherwise makes an unsized one 16px. */
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
-/** Send's look over your shadcn `Button`: sized, rounded and filled by the --editor-send-* tokens. */
+/** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
 const SEND = `${OWN_ICON_SIZE} h-8 min-w-8 flex-none rounded-full border-0 bg-primary text-primary-foreground transition-transform duration-100 ease-out hover:bg-primary active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
 const QUIET = "cn-message-composer-buttons-quiet text-muted-foreground hover:bg-accent hover:text-foreground dark:hover:bg-accent";
 
 /**
- * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
+ * Send: an arrow in a circle, off while there's nothing to send.
  * An icon of yours (an `svg` alone) keeps the circle; anything else (`<Send>Save</Send>`,
  * `<Send>{t("save")}</Send>`) makes it as wide as its content. While a reply streams, `Stop` in its
  * place, with its look.
@@ -94,7 +94,7 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
- * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named "Attach files", a phrase. Not there in a box
+ * (`useFilePicker`), over your ghost `Button`. Named "Attach files", a phrase. Not there in a box
  * that takes no files (`composer` without `attachments`).
  */
 export function Attach({ className, children, onClick, onMouseDown, ...props }: ComponentProps<typeof Button>) {

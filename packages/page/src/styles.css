@@ -83,8 +83,8 @@
 
   /*
    * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
-   * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
-   * (`pageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
+   * small text (`data-small-text`). The title (`pageTitle`, `[data-node="title"]`) keeps its size,
+   * whatever the text's.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
     --editor-font: ui-serif, Georgia, Cambria, serif;

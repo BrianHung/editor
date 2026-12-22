@@ -59,7 +59,7 @@
     margin-block-start: var(--editor-block-gap);
   }
 
-  /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
+  /* Code in a line, as the page's. */
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
     border-radius: 0.25em;
     padding: 0.1em 0.3em;

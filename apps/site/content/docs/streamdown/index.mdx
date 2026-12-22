@@ -69,7 +69,7 @@ import { StreamdownReply } from "@/components/streamdown-reply";
 />;
 ```
 
-`StreamdownReply` renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and the `--editor-message-*` tokens apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
+`StreamdownReply` renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and a message's apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
 
 ## Examples
 
@@ -146,7 +146,7 @@ function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }
 }
 ```
 
-Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the message's block gap, `space-y-[var(--editor-message-block-gap,var(--editor-block-gap))]`.
+Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the message's block gap, `space-y-(--editor-block-gap)`.
 
 ### Copy to composer
 

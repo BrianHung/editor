@@ -118,8 +118,8 @@ There are two list models, and a document uses one.
 
 Pick flat with `basicSetup({ lists: "flat" })`, or add `flatList()` in place of
 `list()`, `checklist()` and `collapsibleList()`. Both models read and write the same
-Markdown and HTML. A style draws both from the same tokens (`--editor-list-indent`,
-`--editor-list-bullet-1` to `-6`, `--editor-list-number-1` to `-6`), so a page looks the same in
+Markdown and HTML. A style draws both from the same tokens (`--editor-list-indent`, and
+the lists' `list-style-type`), so a page looks the same in
 either.
 
 ## Ergonomics we adopt, and what we leave

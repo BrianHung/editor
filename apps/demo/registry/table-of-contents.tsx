@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * A table of contents block: a link to each heading, indented by its depth and underlined, that
- * scrolls to it. With no headings, a line that says how to make one. Styled by the --editor-toc-*
- * tokens; a block color (`tableOfContents.setColor`), a palette's name or a CSS color, colors its text.
+ * scrolls to it. With no headings, a line that says how to make one. In `--muted-foreground`;
+ * a block color (`tableOfContents.setColor`), a palette's name or a CSS color, colors its text.
  */
 export function TableOfContents({ nodeProps: _block, children: _, className, ...props }: NodeViewComponentProps) {
   const toc = useTableOfContents();

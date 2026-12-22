@@ -36,11 +36,7 @@ Or install the finished block, with its sidebar, top bar and outline:
 
 <PackageManagers dlx="shadcn@latest add @editor/notion-page" />
 
-Set up the stylesheets once, as in [Installation](/docs/installation/), and add the look after them:
-
-```css title="app/globals.css"
-@import "@editor-components/react/styles/notion.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/). Notion's look is the `notion-page` block's `notion.css`, scoped to `.style-notion`: it installs beside the block's components, and without it the parts draw the neutral look in your shadcn theme.
 
 ## What's in it
 
