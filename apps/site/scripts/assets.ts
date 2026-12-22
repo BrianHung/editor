@@ -23,6 +23,20 @@ const out = join(root, "public");
 rmSync(out, { recursive: true, force: true });
 cpSync(join(demo, "public"), out, { recursive: true });
 
+/** Pages that moved: each parts page is now its component's "Built on" section. Cloudflare reads `_redirects` from the assets. */
+const REDIRECTS: [from: string, to: string][] = [
+  ["/docs/autocomplete-parts/", "/docs/autocomplete-menu/#built-on-useautocomplete"],
+  ["/docs/block-handle-parts/", "/docs/block-handle/#built-on-useblockhandle"],
+  ["/docs/composer-parts/", "/docs/message-composer/#built-on-usecomposer"],
+  ["/docs/find-parts/", "/docs/find/#built-on-usefind"],
+  ["/docs/link-popover-parts/", "/docs/link-popover/#built-on-uselinkpopover"],
+  ["/docs/math-editor-parts/", "/docs/math/#built-on-usematheditor"],
+  ["/docs/media-block-parts/", "/docs/image/#built-on-usemediablock"],
+  ["/docs/message-parts/", "/docs/message/#built-on-usemessage"],
+  ["/docs/table-controls-parts/", "/docs/table/#built-on-usetablecontrols"],
+  ["/docs/toolbar-parts/", "/docs/formatting-toolbar/#built-on-usebubblemenu"],
+];
+
 // --- Pages, in the sidebar's order (content/meta.json) ---
 
 type Link = { id: string; title: string; href: string };
@@ -167,6 +181,7 @@ ${groups()
 - [Source](${REPO}): the packages and this site.
 `,
   "robots.txt": robotsTxt(SITE),
+  _redirects: REDIRECTS.map(([from, to]) => `${from} ${to} 301\n`).join(""),
   "sitemap.xml": sitemapXml(SITE, PAGES),
 };
 
