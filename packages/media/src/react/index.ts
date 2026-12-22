@@ -4,9 +4,9 @@
  * views of images, videos and files on them, and the hooks a toolbar and a picker are built from.
  */
 export * as MediaBlock from "./parts";
-export { file } from "./file";
+export { file } from "./views";
 export { FileView } from "./file-view";
-export { image } from "./image";
+export { image } from "./views";
 export { ImageView } from "./image-view";
 export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
 export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-image";
@@ -18,7 +18,7 @@ export {
   type UseMediaBlock,
   useMediaBlock,
 } from "./use-media-block";
-export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-video";
-export { video } from "./video";
+export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-media";
+export { video } from "./views";
 export { VideoView } from "./video-view";
 export type { MediaViewsOptions } from "./views";

@@ -3,7 +3,7 @@ import { fileDropHandler, filePasteHandler } from "@editor-components/extensions
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments, convertAttachmentToText, removeAttachment, retryAttachment, canSend } from "./commands";
-import { handlersOf, connectComposer } from "./handlers";
+import { handlersOf, connectComposer } from "./view";
 import {
   cancelEdit,
   focusAttachments,

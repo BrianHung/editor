@@ -264,12 +264,16 @@ declare namespace parts {
 interface MediaViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
 }
-declare function file(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
-declare namespace file {
-    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
-}
 declare function image(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
 declare namespace image {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare function video(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace video {
+    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+}
+declare function file(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare namespace file {
     var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
 }
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
@@ -314,6 +318,10 @@ interface UseMediaPicker {
     anchor: VirtualAnchor | null;
 }
 declare function useMediaPicker({ types }?: UseMediaOptions): UseMediaPicker;
+type UseVideoToolbar = UseMediaToolbar;
+declare const useVideoToolbar: () => UseVideoToolbar;
+type UseVideoPicker = UseMediaPicker;
+declare const useVideoPicker: () => UseVideoPicker;
 interface UseFileBlock extends FileAttrs {
     status: MediaStatus;
     sizeLabel: string;
@@ -340,13 +348,5 @@ interface UseImagePicker extends UseMediaPicker {
     alt: string | null;
 }
 declare function useImagePicker(): UseImagePicker;
-type UseVideoToolbar = UseMediaToolbar;
-declare const useVideoToolbar: () => UseVideoToolbar;
-type UseVideoPicker = UseMediaPicker;
-declare const useVideoPicker: () => UseVideoPicker;
-declare function video(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
-declare namespace video {
-    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
-}
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };

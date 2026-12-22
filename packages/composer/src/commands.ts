@@ -4,7 +4,7 @@ import { isInCode, randomId, skipHistory, textSlice } from "@editor-components/c
 
 import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { handlersOf } from "./handlers";
+import { handlersOf } from "./view";
 import { attachmentFilesOf } from "./view";
 import {
   type Attaching,

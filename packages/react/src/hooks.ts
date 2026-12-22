@@ -14,9 +14,8 @@ import {
 import { addTransactionListener } from "@editor-components/core/binding";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, useLayoutEffect, type RefCallback } from "react";
 import { useEditorContext } from "./context";
-import { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
 
 /*
  * Hooks over the nearest `<Editor.Root>` or `<Editor.Provider>`. They hand out ProseMirror's own state and view: read
@@ -201,4 +200,42 @@ export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | 
       view.dom.removeEventListener("blur", blur);
     };
   }, [view]);
+}
+
+/** `useLayoutEffect` in a browser, `useEffect` on a server, where React 18 warns about a layout effect it can't run. */
+export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * `value` as of the last committed render, for a callback that runs later (a key, a listener) to
+ * read: a render React throws away never sets it. React's `useEffectEvent`, where it is stable.
+ */
+export function useLatest<T>(value: T): { readonly current: T } {
+  const latest = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = value;
+  });
+  return latest;
+}
+
+/** A ref a part sets: a callback (a state setter too) or an object, as React 18 and 19 both type them. */
+export type SetRef<T> = RefCallback<T> | { current: T | null } | null | undefined;
+
+/** Give `node` to a ref of either kind. */
+export function setRef<T>(ref: SetRef<T>, node: T | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
+/**
+ * One ref that sets both a part's own (an object, or a state setter) and the one passed to it. It
+ * changes only when one of them does, so React doesn't call it again on every render.
+ */
+export function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T> {
+  return useCallback(
+    (node: T | null) => {
+      setRef(own, node);
+      setRef(passed, node);
+    },
+    [own, passed],
+  );
 }

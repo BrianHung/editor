@@ -3,7 +3,7 @@ import { leafText } from "@editor-components/core/internal";
 
 import { Plugin } from "prosemirror-state";
 import { attachText, pastedFile } from "./commands";
-import { handlersOf } from "./handlers";
+import { handlersOf } from "./view";
 
 /** Options for `pasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {

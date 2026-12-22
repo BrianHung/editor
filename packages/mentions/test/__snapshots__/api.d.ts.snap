@@ -189,6 +189,10 @@ type DateChange = {
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
+declare function mentions(options?: MentionsOptions): _editor_components_core.Extension;
+declare namespace mentions {
+    var views: _editor_components_core.Extension;
+}
 declare function dateMentions(options?: DateMentionsOptions): _editor_components_core.Extension;
 declare namespace dateMentions {
     var views: _editor_components_core.Extension;
@@ -217,8 +221,4 @@ type MentionViewProps = NodeViewComponentProps & {
     labelElement?: ReactNode | undefined;
 };
 declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-declare function mentions(options?: MentionsOptions): _editor_components_core.Extension;
-declare namespace mentions {
-    var views: _editor_components_core.Extension;
-}
 export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, dateMentions, mentions, useDatePicker };

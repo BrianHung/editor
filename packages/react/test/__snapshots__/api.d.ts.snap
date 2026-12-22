@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, useEffect, RefCallback } from "react";
+import { ComponentProps, ReactNode, RefCallback, DependencyList, useEffect, ComponentType, SyntheticEvent, MouseEventHandler } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
@@ -65,6 +65,14 @@ declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void
 declare function useCompartment(compartment: Compartment, extension: Extension): void;
 declare function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
 declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
+declare const useIsomorphicLayoutEffect: typeof useEffect;
+declare function useLatest<T>(value: T): {
+    readonly current: T;
+};
+type SetRef<T> = RefCallback<T> | {
+    current: T | null;
+} | null | undefined;
+declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
 declare module "@editor-components/core/binding" {
     interface ComponentTypes {
         node: ComponentType<NodeViewComponentProps>;
@@ -103,14 +111,6 @@ interface FieldKeyEvent {
     readonly currentTarget: EventTarget & Element;
 }
 declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
-declare const useIsomorphicLayoutEffect: typeof useEffect;
-declare function useLatest<T>(value: T): {
-    readonly current: T;
-};
-type SetRef<T> = RefCallback<T> | {
-    current: T | null;
-} | null | undefined;
-declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
     children?: ReactNode | undefined;

@@ -26,7 +26,7 @@ import {
   union,
 } from "../src";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
-import { isAllowedDocChange } from "../src/internal";
+import { isAllowedDocChange } from "../src/transaction";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("stock schemas, tables and plugins work", () => {

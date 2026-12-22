@@ -65,11 +65,11 @@ interface PasteAsAttachmentOptions {
     minLength?: number | undefined;
 }
 declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
-declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
 declare function composerOf(state: EditorState): ComposerState | null;
 declare const attachmentsOf: (state: EditorState) => readonly Attachment[];
 declare function isComposerEmpty(state: EditorState): boolean;
+declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 declare const sendMessage: Command.Named;
 declare const newLine: Command.Named;
 declare const cancelEdit: Command.Named;

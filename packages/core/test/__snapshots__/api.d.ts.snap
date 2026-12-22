@@ -102,13 +102,13 @@ declare class EffectType<T> {
     toString(): string;
 }
 declare class Effect<T> {
-    readonly type: EffectType<T>;
+    readonly type: Effect.Type<T>;
     readonly value: T;
     map(mapping: Mappable): Effect<T> | undefined;
-    is<U>(type: EffectType<U>): this is Effect<U>;
-    static define<T = null>(spec: EffectSpec<T>): EffectType<T>;
+    is<U>(type: Effect.Type<U>): this is Effect<U>;
+    static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T>;
     static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
-    static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
+    static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[];
 }
 declare namespace Effect {
     type Spec<T> = EffectSpec<T>;
@@ -441,20 +441,20 @@ declare class EffectType<T> {
     toString(): string;
 }
 declare class Effect<T> {
-    readonly type: EffectType<T>;
+    readonly type: Effect.Type<T>;
     readonly value: T;
     map(mapping: Mappable): Effect<T> | undefined;
-    is<U>(type: EffectType<U>): this is Effect<U>;
-    static define<T = null>(spec: EffectSpec<T>): EffectType<T>;
+    is<U>(type: Effect.Type<U>): this is Effect<U>;
+    static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T>;
     static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
-    static valuesOf<T>(tr: Transaction, type: EffectType<T>): T[];
+    static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[];
 }
 declare namespace Effect {
     type Spec<T> = EffectSpec<T>;
     type Type<T> = EffectType<T>;
 }
 declare function effectsIn(tr: Transaction): readonly Effect<unknown>[];
-declare const remoteEffect: EffectType<true>;
+declare const remoteEffect: Effect.Type<true>;
 declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 interface KeptPosition {
     pos: number;
@@ -468,11 +468,7 @@ declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
 declare const skipHistory: (tr: Transaction) => Transaction;
 declare const skipsHistory: (tr: Transaction) => boolean;
 declare function imeCompositionOf(tr: Transaction): number | null;
-declare function allowDocChange(tr: Transaction): Transaction;
-declare const isAllowedDocChange: (tr: Transaction) => boolean;
-declare function directEdit(tr: Transaction): Transaction;
 declare const isDirectEdit: (tr: Transaction) => boolean;
-declare const bookkeeping: (tr: Transaction) => Transaction;
 declare function changedMapping(tr: Transaction): Mapping;
 declare function mapPos(pos: number, mapping: Mappable): number | undefined;
 declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
@@ -563,7 +559,6 @@ interface EditorErrorOptions {
     cause?: unknown;
 }
 declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
-declare function isEditorError(error: unknown, code?: DiagnosticCode): error is EditorError;
 declare function logWarning(code: DiagnosticCode, message: string): void;
 interface InsertParagraphOptions {
     type?: NodeType | string | undefined;
@@ -578,4 +573,4 @@ type Direction = "ltr" | "rtl";
 declare function directionOf(element: Element): Direction;
 type ArrowDirection = "left" | "right" | "up" | "down";
 declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
-export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, allowDocChange, ariaKeyShortcuts, arrowIsForward, blockMarks, bookkeeping, changedMapping, changedRanges, directEdit, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isEditorError, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, skipHistory, skipsHistory, textSlice, translate, watchCompositions };
+export { type ArrowDirection, type EditorErrorOptions, type InsertParagraphOptions, type KeptPosition, addAttrs, ariaKeyShortcuts, arrowIsForward, blockMarks, changedMapping, changedRanges, directionOf, editorError, effectsIn, historyTransactions, imeCompositionOf, insertParagraph, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isInCode, isUndoRedo, keepsBlockMarks, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, skipHistory, skipsHistory, textSlice, translate, watchCompositions };
