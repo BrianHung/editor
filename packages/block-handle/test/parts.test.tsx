@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -37,7 +38,7 @@ function Handle() {
 
 async function mount() {
   render(
-    <Editor.Root extension={extension} defaultContent="<p>one</p><ul><li><p>two</p></li><li><p>three</p></li></ul>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
       <Editor.Content />
       <Handle />
     </Editor.Root>,

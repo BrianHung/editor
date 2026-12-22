@@ -58,4 +58,4 @@ export function setup(extension: Extension, content?: string | Tagged | ((nodes:
 }
 
 export { type CollabPeersOptions, collabPeers, type Peer } from "./peers";
-export { apply, type Builder, type Builders, selectionOf, stateOf, type Tagged, tagged } from "./builders";
+export { apply, type Builder, type Builders, docOf, selectionOf, stateOf, type Tagged, tagged } from "./builders";

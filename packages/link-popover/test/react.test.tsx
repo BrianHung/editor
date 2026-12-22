@@ -1,7 +1,7 @@
 import { Effect, nodeSpecs, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, docOf } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -252,7 +252,7 @@ test("the pointer's card waits while its text is selected", async () => {
   window.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof window.matchMedia;
   try {
     render(
-      <Editor.Root extension={extension} defaultContent='<p>see <a href="https://a.com">here</a> now</p>'>
+      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ a, doc, p }) => doc(p("see ", a({ href: "https://a.com" }, "here"), " now")))}>
         <Probe />
         <Editor.Content />
         <Preview />

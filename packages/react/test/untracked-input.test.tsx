@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { blockquote } from "@editor-components/extensions/blockquote";
@@ -47,7 +48,7 @@ test.each([
   // text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
-    <Editor.Root extension={markdownQuotes} defaultContent="<p>one</p><p></p>">
+    <Editor.Root extension={markdownQuotes} defaultContent={docOf(markdownQuotes, ({ doc, p }) => doc(p("one"), p()))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

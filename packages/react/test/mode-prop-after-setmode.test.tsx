@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { modeOf, setMode } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
@@ -21,7 +22,7 @@ function Probe() {
 // own compartment holds, so the controlled prop never takes effect again.
 test("Editor.Root's mode prop still applies after setMode", async () => {
   const tree = (mode: "edit" | "view" | "comment") => (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode={mode}>
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode={mode}>
       <Probe />
       <Editor.Content />
     </Editor.Root>

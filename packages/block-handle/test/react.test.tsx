@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { Effect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
@@ -32,7 +33,7 @@ function Probe() {
 
 async function mount(ext = extension) {
   render(
-    <Editor.Root extension={ext} defaultContent="<p>one</p><ul><li><p>two</p></li><li><p>three</p></li></ul>">
+    <Editor.Root extension={ext} defaultContent={docOf(ext, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,

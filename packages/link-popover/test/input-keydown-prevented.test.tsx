@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -34,7 +35,7 @@ function Popover() {
 
 test("LinkPopover.Input respects a prevented onKeyDown", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent="<p>some words</p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("some words")))}>
       <Probe />
       <Editor.Content />
       <Popover />

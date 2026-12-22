@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { Effect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
@@ -161,7 +162,7 @@ function DragProbe() {
 test("a desktop drag raises the frames' shield", async () => {
   // a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again
   render(
-    <Editor.Root extension={extension} defaultContent="<p></p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p()))}>
       <DragProbe />
       <Editor.Content />
     </Editor.Root>,

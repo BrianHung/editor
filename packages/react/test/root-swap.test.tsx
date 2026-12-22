@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { Compartment, Facet, facetValue, keymap, union, Effect } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
@@ -29,7 +30,7 @@ function Menu() {
 test("a reconfigured compartment survives a part's extension", async () => {
   // a compartment reconfigured in a transaction under Editor.Root keeps its value when a part adds an extension
   const tree = (menu: boolean) => (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {menu && <Menu />}
       <Editor.Content />

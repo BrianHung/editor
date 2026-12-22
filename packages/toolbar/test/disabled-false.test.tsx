@@ -1,3 +1,4 @@
+import { docOf } from "@editor-components/test-utils";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -21,7 +22,7 @@ function Probe() {
 // button whose mode can't edit.
 test("disabled={false} doesn't enable a read-only Toolbar.Mark", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode="view">
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode="view">
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Format">
