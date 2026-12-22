@@ -95,7 +95,7 @@ test("the popover edits, previews and closes on Enter", async () => {
   expect(input().value).toBe("x");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{" } }));
   expect(inline().hasAttribute("data-invalid")).toBe(true);
-  expect(screen.getByRole("status").textContent).toMatch(/KaTeX parse error/);
+  expect(document.querySelector("[data-slot=math-editor-error]")?.textContent).toMatch(/KaTeX parse error/);
   expect(input().getAttribute("aria-invalid")).toBe("true");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{1}{2}" } }));
   expect(part(inline(), "render").querySelector(".mfrac")).not.toBeNull();

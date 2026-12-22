@@ -159,7 +159,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
       }
       await page.keyboard.type("\\frac{");
       await expect(equation).toHaveAttribute("data-invalid", "");
-      if (mode === "popover") await expect(page.getByRole("status")).toContainText("KaTeX parse error");
+      if (mode === "popover") await expect(page.locator("[data-slot=math-editor-error]")).toContainText("KaTeX parse error");
       await page.keyboard.press("Enter");
       await expect(equation).not.toHaveAttribute("data-editing");
       await expect(equation).toHaveAttribute("data-invalid", "");
