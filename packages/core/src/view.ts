@@ -237,7 +237,8 @@ interface Entry {
  * Text for screen readers to say, from a live region the view owns, as CodeMirror's
  * `EditorView.announce`: for what a person sees happen but a screen reader wouldn't say, such as how
  * many blocks are selected, or which option a list highlights. Add it to the transaction that does
- * it, in the editor's words (`phrase`). Said politely, once the view shows the transaction.
+ * it, in the editor's words (`phrase`). Said politely, once the view shows the transaction. An empty
+ * text says nothing and clears what was said, once what it was about is gone (a list closed).
  */
 export const announce = Effect.define<string>({ name: "announce" });
 
@@ -263,6 +264,7 @@ class Announcer implements PluginView {
     if (!messages.length) return;
     this.region.textContent = "";
     for (const message of messages) {
+      if (!message) continue;
       const line = this.region.ownerDocument.createElement("div");
       line.textContent = message;
       this.region.append(line);

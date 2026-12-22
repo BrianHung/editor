@@ -88,11 +88,15 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   );
 
   const view = useEditorView();
-  // The count, said once typing pauses rather than after every letter (`announce`).
+  // The count, said once typing pauses rather than after every letter (`announce`), and cleared as find closes.
   const count = find.open ? countText(find, say) : "";
+  const said = useRef("");
   useEffect(() => {
-    if (!count || !view) return;
-    const timer = setTimeout(() => !view.isDestroyed && view.dispatch(skipHistory(Effect.add(view.state.tr, announce.of(count)))), 300);
+    if (!view || count === said.current) return;
+    const timer = setTimeout(() => {
+      said.current = count;
+      if (!view.isDestroyed) view.dispatch(skipHistory(Effect.add(view.state.tr, announce.of(count))));
+    }, 300);
     return () => clearTimeout(timer);
   }, [count, view]);
 

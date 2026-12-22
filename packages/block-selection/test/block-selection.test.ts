@@ -47,8 +47,7 @@ test("keyboard block selection: select, grow, move, edit, all", () => {
   press("Enter");
   expect(view.state.selection).toBeInstanceOf(TextSelection);
   expect(view.state.selection.$from.parent.textContent).toBe("three");
-  // Leaving the blocks says nothing new.
-  expect(status()).toBe("1 block selected");
+  expect(status()).toBe("");
 
   press("Mod-a");
   expect(view.state.selection).toBeInstanceOf(TextSelection);

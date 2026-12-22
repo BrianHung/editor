@@ -86,7 +86,7 @@ class Announcer {
   /** Say what changed in the list on screen (null while none is), in the words of `state`'s editor. */
   update(list: AnnouncedList | null, state: EditorState) {
     if (!list) {
-      clearTimeout(this.timer);
+      if (this.heard) this.say("");
       this.heard = null;
       return;
     }
@@ -101,7 +101,7 @@ class Announcer {
     else if (was.highlighted !== heard.highlighted && option) this.say(optionText(state, option, heard.highlighted, heard.count));
   }
 
-  /** Announce `message` once things rest, so arrowing past options says only the last. */
+  /** Announce `message` once things rest, so arrowing past options says only the last; "" clears what was said. */
   private say(message: string) {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {

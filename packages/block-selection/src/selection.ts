@@ -155,8 +155,11 @@ const said = (state: EditorState, count: number) => (count === 1 ? phrase(state,
 
 const blocksIn = (selection: Selection) => (isBlockSelection(selection) ? selection.blocks.length : 0);
 
-/** A transaction that changes how many blocks are selected says the new count (`announce`), in the editor's words. */
+/**
+ * A transaction that changes how many blocks are selected says the new count (`announce`), in the
+ * editor's words, and one that leaves the blocks clears it.
+ */
 export const announceCount = dispatchFilter.of((tr, state) => {
   const count = blocksIn(tr.selection);
-  return count && count !== blocksIn(state.selection) ? Effect.add(tr, announce.of(said(state, count))) : tr;
+  return count !== blocksIn(state.selection) ? Effect.add(tr, announce.of(count ? said(state, count) : "")) : tr;
 });

@@ -325,8 +325,7 @@ test("an open list is announced and pointed at by the text", async () => {
     expect(region?.textContent).toBe("Heading 2, 2 of 2");
     press("Escape");
     vi.advanceTimersByTime(150);
-    // Closed, the list says nothing more.
-    expect(region?.textContent).toBe("Heading 2, 2 of 2");
+    expect(region?.textContent).toBe("");
     for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) expect(view.dom.hasAttribute(name)).toBe(false);
   } finally {
     vi.useRealTimers();

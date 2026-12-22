@@ -269,7 +269,7 @@ test("a correction joins its edit and skips a peer's", () => {
 });
 
 test("announce is said from the view's own live region", () => {
-  // announce is said from a polite live region the view owns: each dispatch's announcements in place of the last, and the region goes with the view
+  // announce is said from a polite live region the view owns: each dispatch's announcements in place of the last, an empty one clears them, and the region goes with the view
   const view = mount();
   const region = () => view.dom.ownerDocument.querySelector("[data-slot=editor-announcer]");
   expect(region()?.getAttribute("role")).toBe("status");
@@ -277,6 +277,8 @@ test("announce is said from the view's own live region", () => {
   expect([...(region()?.children ?? [])].map((line) => line.textContent)).toEqual(["Folded", "3 lines"]);
   view.dispatch(Effect.add(view.state.tr, announce.of("Folded")));
   expect(region()?.textContent).toBe("Folded");
+  view.dispatch(Effect.add(view.state.tr, announce.of("")));
+  expect(region()?.textContent).toBe("");
   view.destroy();
   expect(region()).toBeNull();
 });
