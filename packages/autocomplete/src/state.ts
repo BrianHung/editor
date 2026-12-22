@@ -1,13 +1,57 @@
-import { Effect, type Filled } from "@editor-components/core";
+import { Effect, type Filled, Facet } from "@editor-components/core";
 import { changedMapping, effectsIn } from "@editor-components/core/internal";
-
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
-import type { AutocompleteOptions } from "./config";
-import { type Active, type AutocompleteState, cursor, INACTIVE, PENDING, RESULT, type Request } from "./active";
-import { anchoredAtEnd, lineText } from "./context";
+import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
+import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
 import { buildOpen, reopen, submenuOf } from "./list";
-import type { CompletionResult, CompletionSource } from "./types";
+
+/*
+ * Where each source is, and the open list: what the plugin's state (`./state`) and the list it
+ * builds (`./list`) both read.
+ */
+
+const INACTIVE = 0;
+export const PENDING = 1;
+const RESULT = 2;
+
+/** One request for completions from one source: a new one each time the source is to be asked again. */
+export type Request = { readonly explicit: boolean };
+
+/** Where one source is: asked nothing, waiting on an answer, or answered. */
+export interface Active {
+  state: typeof INACTIVE | typeof PENDING | typeof RESULT;
+  explicit: boolean;
+  /** Its answer; while pending, the last one, still shown until the new one comes. */
+  result: CompletionResult | null;
+  /** While pending, the request the plugin view asks the source for; an answer to any other is stale. */
+  request: Request | null;
+  /** While pending, the changes since the request was made, to map its answer to this document. */
+  maps: readonly StepMap[];
+}
+
+/** The open list: what `autocompleteOf` returns. */
+export interface AutocompleteState {
+  options: readonly CompletionOption[];
+  /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
+  highlighted: number;
+  /** Whether a source is still answering; the options shown are its last answer. */
+  pending: boolean;
+  /** The start of the replaced range (the trigger), for the list to line up with; null until a source answers. */
+  from: number | null;
+  queryFrom: number | null;
+  placeholder: string | undefined;
+  /** Whether the list ends with an option that closes it; its index is `options.length`. */
+  closeOption: boolean;
+  /** @internal How long the query was when options last matched it, for `keepEmpty` given as a number. */
+  matched: number;
+  /** The option whose submenu this is, or null for the list itself. */
+  parent: CompletionOption | null;
+  /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
+  path: readonly number[];
+}
+
+/** The cursor, or null for a selection that isn't empty: completions are asked at a cursor only. */
+export const cursor = (state: EditorState) => (state.selection.empty ? state.selection.head : null);
 
 /*
  * The plugin's state: where each source is, the list built from their answers, and how a
@@ -328,3 +372,36 @@ export function applyAutocomplete(
 export function autocompleteOf(state: EditorState): AutocompleteState | null {
   return key.getState(state)?.open ?? null;
 }
+
+/** Options for `autocompletion`. */
+export interface AutocompleteOptions {
+  /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
+  sources?: readonly CompletionSource[] | undefined;
+  /** Ask the sources as you type. Otherwise only ⌃Space (or `autocompletion.open`) does. Default true. */
+  activateOnTyping?: boolean | undefined;
+  /** Close the list when the text loses focus. Default true. */
+  closeOnBlur?: boolean | undefined;
+  /**
+   * A menu's keys for submenus: → opens the highlighted option's, and ← or Escape goes back to the
+   * list it opened from. Without them, Enter, Tab or a click opens one, ← and → move the caret, and
+   * Escape closes the whole list. Default false.
+   */
+  submenuKeys?: boolean | undefined;
+}
+
+/** The options besides the sources, each set. */
+type Config = Filled<Omit<AutocompleteOptions, "sources">>;
+
+const first = <T>(higher: T): T => higher;
+
+/** The options besides the sources; of several, the highest priority that sets an option wins. */
+export const config = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
+  name: "autocompleteConfig",
+  // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
+  combine: (inputs) =>
+    Facet.combineConfig(
+      inputs,
+      { activateOnTyping: true, closeOnBlur: true, submenuKeys: false },
+      { activateOnTyping: first, closeOnBlur: first, submenuKeys: first },
+    ),
+});

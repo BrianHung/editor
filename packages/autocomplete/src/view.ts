@@ -1,13 +1,277 @@
-import { Effect } from "@editor-components/core";
-import { editorError, skipHistory } from "@editor-components/core/internal";
+import { Effect, phrase, type Filled, ViewPlugin, Command, facetValue, Prec, mode } from "@editor-components/core";
+import { editorError, skipHistory, arrowIsForward, isComposing } from "@editor-components/core/internal";
+import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
+import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
+import { CompletionContext, type CompletionOption } from "./completion";
+import {
+  cursor,
+  PENDING,
+  type Request,
+  type AutocompleteState,
+  type Answer,
+  answerEffect,
+  closeEffect,
+  holdEffect,
+  key,
+  applyAutocomplete,
+  initAutocomplete,
+  type PluginState,
+  highlightEffect,
+  pickedEffect,
+  listEffect,
+  listGoneEffect,
+  startEffect,
+  submenuEffect,
+  type AutocompleteOptions,
+  config,
+} from "./state";
 
-import type { PluginView } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import { Announcer } from "./announce";
-import { acceptCompletion, closeCompletion } from "./commands";
-import { CompletionContext } from "./context";
-import { cursor, PENDING, type Request } from "./active";
-import { type Answer, answerEffect, closeEffect, holdEffect, key } from "./state";
+/** The list an announcement is about: its name, and what it shows. */
+interface AnnouncedList {
+  /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `autocompletion.setList` was given it. */
+  label: string | undefined;
+  state: AutocompleteState;
+}
+
+/** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
+function countText(state: EditorState, count: number, label: string | undefined): string {
+  if (label)
+    return count === 0
+      ? phrase(state, "$1, no results", label)
+      : count === 1
+        ? phrase(state, "$1, 1 result", label)
+        : phrase(state, "$1, $2 results", label, count);
+  return count === 0 ? phrase(state, "No results") : count === 1 ? phrase(state, "1 result") : phrase(state, "$1 results", count);
+}
+
+/** What a screen reader hears as the highlight comes to rest on an option: "Heading 2, 3 of 12". */
+const optionText = (state: EditorState, option: CompletionOption, index: number, count: number) =>
+  phrase(state, "$1, $2 of $3", option.completion.displayLabel ?? option.completion.label, index + 1, count);
+
+/** How long the highlight rests before it is said, so arrowing past options says only the last. */
+const DELAY = 150;
+
+/** What was last said of a list: a new count, name or submenu is said as a count, a new highlight as an option. */
+interface Heard {
+  label: string | undefined;
+  count: number;
+  path: string;
+  highlighted: number;
+}
+
+/**
+ * What a screen reader hears of the list, from a live region of the editor's own: the text keeps
+ * focus, and `aria-activedescendant` on a contenteditable is followed unreliably, so the list says
+ * how many options it has and which one is highlighted, in the words of the editor's `phrases`.
+ * An editor's live region: out of sight, on the page from the time the editor announces (`announce`), so
+ * a screen reader is already listening to it when a list opens.
+ */
+class Announcer {
+  readonly region: HTMLElement;
+  private heard: Heard | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(doc: Document) {
+    this.region = doc.createElement("div");
+    this.region.setAttribute("role", "status");
+    this.region.setAttribute("data-slot", "autocomplete-announcer");
+    this.region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    doc.body.append(this.region);
+  }
+
+  /** Say what changed in the list on screen (null while none is), in the words of `state`'s editor. */
+  update(list: AnnouncedList | null, state: EditorState) {
+    if (!list) {
+      if (this.heard) this.say("");
+      this.heard = null;
+      return;
+    }
+    const open = list.state;
+    // A source still answering with nothing to show yet: wait for its answer rather than say "No results".
+    if (open.pending && !open.options.length) return;
+    const heard: Heard = { label: list.label, count: open.options.length, path: open.path.join("-"), highlighted: open.highlighted };
+    const was = this.heard;
+    this.heard = heard;
+    const option = open.options[heard.highlighted];
+    if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) this.say(countText(state, heard.count, list.label));
+    else if (was.highlighted !== heard.highlighted && option) this.say(optionText(state, option, heard.highlighted, heard.count));
+  }
+
+  /**
+   * Put `message` in the region once things rest. Emptied first, so the same words said again
+   * (back to an option, or to a count) are heard again.
+   */
+  private say(message: string) {
+    clearTimeout(this.timer);
+    this.region.textContent = "";
+    if (message) this.timer = setTimeout(() => (this.region.textContent = message), DELAY);
+  }
+
+  destroy() {
+    clearTimeout(this.timer);
+    this.region.remove();
+  }
+}
+
+const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(Effect.add(state.tr, effect));
+
+export const openCompletion: Command = (state, dispatch) => {
+  if (!key.getState(state)) return false;
+  dispatch?.(ui(state, startEffect.of(null)));
+  return true;
+};
+
+export const openCompletionWith =
+  (trigger: string): Command =>
+  (state, dispatch) => {
+    if (!key.getState(state) || !mode.isEditable(state)) return false;
+    if (dispatch) {
+      // An inline node before it (a mention) counts as a word, as its placeholder character does to `trigger`.
+      const { $from } = state.selection;
+      const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset, undefined, "\ufffc");
+      const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
+      dispatch(Effect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
+    }
+    return true;
+  };
+
+/** Close the list, and keep it closed while you go on typing the same word: Escape. */
+export const closeCompletion: Command = (state, dispatch) => {
+  if (!key.getState(state)?.open) return false;
+  dispatch?.(ui(state, closeEffect.of(true)));
+  return true;
+};
+
+/**
+ * Move the highlight by one option, a row or a page, down (1) or up (-1). By one, it wraps from the
+ * last to the first, through the close option where the list has one; a row is one option in a
+ * list, and a grid's (`autocompletion.setList`'s `columns`) stops at its edges, as a page does.
+ */
+function moveCompletionHighlight(dir: -1 | 1, by: "option" | "row" | "page" = "option"): Command {
+  return (state, dispatch) => {
+    const value = key.getState(state);
+    const open = value?.open;
+    if (!open) return false;
+    const count = open.options.length + (open.closeOption ? 1 : 0);
+    if (!count) return true;
+    const columns = by === "row" ? (value.list?.columns ?? 1) : 1;
+    const step = by === "page" ? 8 : columns;
+    let index = open.highlighted + dir * step;
+    index = step > 1 ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
+    dispatch?.(ui(state, highlightEffect.of(index)));
+    return true;
+  };
+}
+
+/** Highlight the option at `index`, as the pointer does. */
+export function highlightCompletion(index: number): Command {
+  return (state, dispatch) => {
+    const open = key.getState(state)?.open;
+    if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
+    if (index !== open.highlighted) dispatch?.(ui(state, highlightEffect.of(index)));
+    return true;
+  };
+}
+
+/**
+ * Pick the highlighted option: Enter and Tab. The close option closes the list, as Escape does. A
+ * completion whose `apply` is a function needs the view, and fails without one.
+ */
+export const acceptCompletion: Command = pick(null);
+
+/** Pick the option at `index`, as a click does. */
+export const acceptCompletionAt = (index: number): Command => pick(index);
+
+function pick(index: number | null): Command {
+  return (state, dispatch, view) => {
+    const value = key.getState(state);
+    const open = value?.open;
+    if (!value || !open) return false;
+    const at = index ?? open.highlighted;
+    if (open.closeOption && at === open.options.length) return closeCompletion(state, dispatch, view);
+    const option = open.options[at];
+    const result = option && value.active[option.source]?.result;
+    if (!option || !result) return false;
+    const { completion } = option;
+    if (completion.submenu?.length) return openCompletionSubmenu(at)(state, dispatch, view);
+    const apply = completion.apply ?? completion.label;
+    if (typeof apply !== "string" && !view) return false;
+    if (!dispatch) return true;
+    const from = result.from;
+    const to = Math.max(cursor(state) ?? from, result.to ?? from);
+    const tr = Effect.add(state.tr, closeEffect.of(false));
+    if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
+    else if (view) {
+      dispatch(skipHistory(Effect.add(tr, pickedEffect.of(true))));
+      apply(view, completion, from, to);
+      // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
+      if (key.getState(view.state)?.picked) view.dispatch(skipHistory(view.state.tr));
+    }
+    return true;
+  };
+}
+
+/**
+ * Show the submenu of the highlighted option, or the one at `index`, in the list's place: Enter,
+ * Tab or a click on an option with a `submenu`, and → with `submenuKeys`.
+ */
+export function openCompletionSubmenu(index?: number): Command {
+  return (state, dispatch) => {
+    const open = key.getState(state)?.open;
+    const at = index ?? open?.highlighted ?? -1;
+    if (!open?.options[at]?.completion.submenu?.length) return false;
+    dispatch?.(ui(state, submenuEffect.of(at)));
+    return true;
+  };
+}
+
+/** Go back from a submenu to the list it opened from, its option highlighted: ← and Escape with `submenuKeys`. */
+export const closeCompletionSubmenu: Command = (state, dispatch) => {
+  if (!key.getState(state)?.outer.length) return false;
+  dispatch?.(ui(state, submenuEffect.of(null)));
+  return true;
+};
+
+export const completionOptionId = (id: string, list: Pick<AutocompleteState, "path">, index: number) => [id, ...list.path, index].join("-");
+
+/** Options for `autocompletion.setList`. */
+export interface CompletionListOptions {
+  /**
+   * With a null id, the list of this id goes, wherever it is: one mounted after it stays on screen,
+   * and when it was the one on screen, the list mounted before it comes back.
+   */
+  ifCurrent?: string | undefined;
+  /**
+   * Whether the list takes ↑ ↓, Page Up and Down, Enter and Tab itself, listening on the editor's
+   * DOM as a grid does; it then sets the text's `aria-controls` and `aria-activedescendant` and
+   * picks with `autocompletion.acceptAt(index)`.
+   */
+  ownKeys?: boolean | undefined;
+  /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */
+  label?: string | undefined;
+  /**
+   * How many options a row holds, for a list laid out as a grid (emoji, 12 to a row): ↑ and ↓ then
+   * move a row, ← and → an option. 1, a list, by default.
+   */
+  columns?: number | undefined;
+}
+
+/**
+ * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
+ * (`${id}-${index}` names each option), or null when it goes, bringing back the one it was
+ * mounted over. `Autocomplete.List` does this; a list of your own calls it.
+ */
+export const setCompletionList =
+  (id: string | null, { ifCurrent, ownKeys = false, label, columns = 1 }: CompletionListOptions = {}): Command =>
+  (state, dispatch) => {
+    const value = key.getState(state);
+    if (!value) return false;
+    if (id !== null) dispatch?.(ui(state, listEffect.of({ id, ownKeys, label, columns })));
+    else if (ifCurrent === undefined ? value.list : value.list?.id === ifCurrent || value.under.some((l) => l.id === ifCurrent))
+      dispatch?.(ui(state, listGoneEffect.of(ifCurrent ?? null)));
+    else return false;
+    return true;
+  };
 
 /** A request sent to a source that answers later. */
 interface Query {
@@ -149,3 +413,141 @@ export class CompletionView implements PluginView {
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
+
+/** The open list, or null. */
+const openList = (state: EditorState) => key.getState(state)?.open ?? null;
+
+/** A list that takes its own keys gets them from the editor's DOM. */
+const ownsKeys = (state: EditorState) => !!key.getState(state)?.list?.ownKeys;
+
+/**
+ * Run `command` while a list is open. Over a list that takes its own keys it does nothing, but the
+ * key is still taken, so the editor's own bindings (Enter that sends or splits a block) are kept
+ * from it.
+ */
+const whileOpen =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    !!openList(state) && (ownsKeys(state) || command(state, dispatch, view));
+
+/** Run `command` while a grid is open: a list with more than one option to a row. */
+const inGrid =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    (key.getState(state)?.list?.columns ?? 1) > 1 && whileOpen(command)(state, dispatch, view);
+
+/** Run `command` while a list is open whose keys are the plugin's, and its options give submenu keys. */
+const withSubmenuKeys =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    !!openList(state) && !ownsKeys(state) && facetValue(state, config).submenuKeys && command(state, dispatch, view);
+
+/**
+ * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
+ * highlighted option's submenu toward the line's end, and back out toward its start. Sides follow
+ * the text's direction, so in right-to-left text ← is the next option and opens a submenu.
+ */
+const sideways =
+  (dir: "left" | "right"): Command =>
+  (state, dispatch, view) => {
+    const forward = arrowIsForward(view, dir, state.selection.head);
+    return (
+      inGrid(moveCompletionHighlight(forward ? 1 : -1))(state, dispatch, view) ||
+      withSubmenuKeys(forward ? openCompletionSubmenu() : closeCompletionSubmenu)(state, dispatch, view)
+    );
+  };
+
+const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
+
+export const completionKeys = {
+  start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
+  next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1, "row"))),
+  previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1, "row"))),
+  left: command("completionLeft", ["ArrowLeft"], sideways("left")),
+  right: command("completionRight", ["ArrowRight"], sideways("right")),
+  nextPage: command("nextCompletionPage", ["PageDown"], whileOpen(moveCompletionHighlight(1, "page"))),
+  previousPage: command("previousCompletionPage", ["PageUp"], whileOpen(moveCompletionHighlight(-1, "page"))),
+  pick: command(
+    "pickCompletion",
+    ["Enter", "Tab"],
+    // An empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
+    whileOpen(
+      (state, dispatch, view) => acceptCompletion(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view)),
+    ),
+  ),
+  close: command(
+    "closeCompletion",
+    ["Escape"],
+    (state, dispatch, view) =>
+      (facetValue(state, config).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
+  ),
+  keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
+} satisfies Record<string, Command.Named>;
+
+/**
+ * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until
+ * the answer comes, then it picks from the list, dismisses one kept open empty, or, where no list
+ * opens, goes on to the text. Before a list shows, the key is the text's, as in CodeMirror.
+ */
+function holdPendingKey(view: EditorView, event: KeyboardEvent, hold: (event: KeyboardEvent) => boolean): boolean {
+  const value = key.getState(view.state);
+  if (isComposing(view, event) || !value?.open || value.list?.ownKeys) return false;
+  if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
+  const pressed = event.key === "Enter" || event.key === "Tab";
+  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(event);
+}
+
+/** The plugin, reading its sources and options from each state (from facets). */
+export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
+  const completions = ViewPlugin.define("completions", (view) => new CompletionView(view));
+  return new Plugin<PluginState>({
+    key,
+    state: {
+      init: (_, state) => initAutocomplete(state, read),
+      apply: (tr, value, before, state) => applyAutocomplete(tr, value, before, state, read),
+    },
+    view: completions.view,
+    props: {
+      handleKeyDown: (view, event) => holdPendingKey(view, event, (held) => !!completions.get(view)?.hold(held)),
+      handleDOMEvents: {
+        // Focus may be passing to the list itself: the view looks once it has settled.
+        blur: (view) => void (read(view.state).closeOnBlur && completions.get(view)?.blurred()),
+      },
+      attributes(state): Record<string, string> {
+        const value = key.getState(state);
+        // Only while a list is on screen to point at. The text stays a textbox, which takes neither
+        // `aria-expanded` nor `aria-haspopup`, and its role never changes under the caret.
+        if (!value?.open || !value.list) return {};
+        const attrs: Record<string, string> = { "aria-autocomplete": "list" };
+        // A list that takes its own keys names itself and its active option.
+        if (!value.list.ownKeys) {
+          attrs["aria-controls"] = value.list.id;
+          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open, value.open.highlighted);
+        }
+        return attrs;
+      },
+      decorations(state) {
+        const open = key.getState(state)?.open;
+        const pos = cursor(state);
+        if (!open || open.from === null || pos === null || pos < open.from) return null;
+        const decorations: Decoration[] = [];
+        // The trigger is its value, so a style can draw `/` as a chip and leave `@` plain.
+        if (pos > open.from)
+          decorations.push(Decoration.inline(open.from, pos, { "data-autocomplete-query": state.doc.textBetween(open.from, open.from + 1) }));
+        if (open.placeholder && open.queryFrom === pos)
+          decorations.push(
+            Decoration.widget(
+              pos,
+              (view) => Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: open.placeholder, className: "autocomplete-placeholder" }),
+              {
+                side: 1,
+                key: `placeholder-${open.placeholder}`,
+                ignoreSelection: true,
+              },
+            ),
+          );
+        return DecorationSet.create(state.doc, decorations);
+      },
+    },
+  });
+}
