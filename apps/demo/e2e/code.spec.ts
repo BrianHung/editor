@@ -66,14 +66,15 @@ test("Escape closes into code; a click closes elsewhere", async ({ page }) => {
   await expect(pre).not.toHaveAttribute("data-menu-open", "");
 });
 
-test("the ⋯ menu wraps code and adds an undoable caption", async ({ page }) => {
-  // the block's ⋯ menu wraps the code and gives it a caption, a line of text under it that takes the cursor and undoes as text
+test("the header wraps code; its ⋯ menu adds an undoable caption", async ({ page }) => {
+  // the header's Wrap button wraps the code, and the block's short ⋯ menu gives it a caption, a line of text under it that takes the cursor and undoes as text
   const { text, pre } = await codeBlock(page);
   await page.keyboard.type("x = 1");
-  await pre.getByRole("button", { name: "Block actions" }).click();
-  await page.getByRole("menuitemcheckbox", { name: /Wrap code/ }).click();
-  // The switch leaves the menu open, as a setting does.
+  const wrap = pre.getByRole("button", { name: "Wrap code" });
+  await wrap.click();
   await expect(pre).toHaveAttribute("data-wrap", "");
+  await expect(wrap).toHaveAttribute("aria-pressed", "true");
+  await pre.getByRole("button", { name: "Block actions" }).click();
   await page.getByRole("menuitem", { name: /Caption/ }).click();
   // The caption is a node: a figure holds the code and its figcaption, and the cursor is in it.
   const caption = text.locator("figure figcaption");
