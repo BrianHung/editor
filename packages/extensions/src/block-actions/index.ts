@@ -194,7 +194,7 @@ export const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut
  * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
  * heard as `blocksMovedOut` once the transaction is applied. Only in the `"edit"` mode: a move
  * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
- * a `directEdit`, which `proposeEdit` lets through too. Kept out of the undo history for the same
+ * a `directEdit`, which `suggestions.propose` lets through too. Kept out of the undo history for the same
  * reason: undo would copy the blocks back while the host keeps them.
  */
 export const moveBlocksOut =

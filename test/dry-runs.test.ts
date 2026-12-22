@@ -224,7 +224,7 @@ function pageOf(name: string, extension: core.Extension) {
       if (filtered) state = state.apply(filtered);
     });
   run(comments.addComment("comment", { from: 1, to: 6 }));
-  run(review.proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));
+  run(review.suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));
   run(composer.addAttachments([new File(["a"], "a.txt")]));
   const base = state.apply(state.tr.setSelection(Selection.atStart(state.doc)));
   const first = (type: string) => where(base.doc, (node) => node.type.name === type);
@@ -273,7 +273,7 @@ function states({ base }: Page): [string, EditorState][] {
   const opened = out.map(([name, state]): [string, EditorState] => {
     let next = state;
     find.openFindWith("one")(state, (tr) => (next = state.apply(tr)));
-    review.showReview("<p>Before</p>")(next, (tr) => (next = next.apply(tr)));
+    review.review.show("<p>Before</p>")(next, (tr) => (next = next.apply(tr)));
     return [`${name}, find and review open`, next];
   });
   return [...out, ...opened];
@@ -354,7 +354,7 @@ const creatorsOn = ({
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
   previewColumnWidths: () => [columns.previewColumnWidths([0.4, 0.6], columnsPos), columns.previewColumnWidths(null, columnsPos)],
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
-  proposeEdit: () => [review.proposeEdit(heading.heading.set({ level: 2 }))],
+  "suggestions.propose": () => [review.suggestions.propose(heading.heading.set({ level: 2 }))],
   rejectChange: () => [review.rejectChange(suggestionId)],
   removeAttachment: () => [composer.removeAttachment(attachmentId)],
   removeComment: () => [comments.removeComment(commentId)],
@@ -399,7 +399,7 @@ const creatorsOn = ({
   "textAlign.set": () => [textAlign.textAlign.set("center"), textAlign.textAlign.set(null)],
   setBlockTypeKeepingAttrs: () => [blockTypes.setBlockTypeKeepingAttrs("heading", { level: 2 }), blockTypes.setBlockTypeKeepingAttrs("paragraph")],
   "collapsibleHeading.set": () => [toggleHeading.collapsibleHeading.set({ level: 2 })],
-  showReview: () => [review.showReview("<p>Before</p>")],
+  "review.show": () => [review.review.show("<p>Before</p>")],
   "color.toggleBackground": () => [color.color.toggleBackground("red")],
   toggleBlockType: () => [core.toggleBlockType("heading", { level: 2 })],
   "codeBlock.toggleCaptionAt": () => [codeBlock.codeBlock.toggleCaptionAt(codePos)],

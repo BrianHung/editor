@@ -9,7 +9,7 @@ import { AllSelection, type EditorState, NodeSelection, TextSelection } from "pr
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, type Change, changesOf, suggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
+import { acceptAllChanges, acceptChange, type Change, changesOf, suggestions, rejectAllChanges, rejectChange } from "../src";
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
 function inMode(state: EditorState, mode: EditorMode): EditorState {
@@ -313,11 +313,11 @@ test("allowDocChange edits are still suggestions", () => {
 test("proposeEdit records a command's edit as a suggestion", () => {
   // proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept
   const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
-  const typeBang: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
+  const typeBang: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insertText("!", 6));
     return true;
   };
-  expect(run(proposeEdit(typeBang))).toBe(true);
+  expect(run(suggestions.propose(typeBang))).toBe(true);
   expect(changesOf(view.state).map((c) => [c.kind, c.source, view.state.doc.textBetween(c.from, c.to)])).toEqual([["insert", "suggestion", "!"]]);
   // An edit made directly stays an edit.
   run(typeBang);
@@ -329,7 +329,7 @@ test("proposeEdit records a command's edit as a suggestion", () => {
 
 test("proposeEdit needs suggestions", () => {
   const { run } = (current = setup(basicSetup(), "<p>Hello</p>"));
-  expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
+  expect(run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });
 
 test("random cross-block suggestions record and settle", () => {
@@ -496,13 +496,13 @@ test("whole-block edits are suggested as replaced blocks", () => {
 
 test("proposeEdit's dry run and run agree on whole blocks", () => {
   const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), "<p>Hello</p>"));
-  const divider: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
+  const divider: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
     return true;
   };
-  expect(proposeEdit(divider)(view.state)).toBe(true);
+  expect(suggestions.propose(divider)(view.state)).toBe(true);
   const before = view.state.doc;
-  expect(run(proposeEdit(divider))).toBe(true);
+  expect(run(suggestions.propose(divider))).toBe(true);
   expect(view.state.doc.eq(before)).toBe(false);
   expect(kinds(view.state)).toEqual(["insert"]);
   run(rejectAllChanges);

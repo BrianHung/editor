@@ -1,6 +1,6 @@
 import { type Command, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
 import { blocksMovedOut, moveBlocksOut, blockActions } from "@editor-components/extensions/block-actions";
-import { acceptAllChanges, proposeEdit, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, suggestions, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Fragment, Node } from "prosemirror-model";
 
@@ -52,8 +52,8 @@ const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
   ["edit, then undo", (run) => run(moveBlocksOut("elsewhere")) && run(undo)],
   ["suggest, then accept", (run) => (run(setMode("suggest")), run(moveBlocksOut("elsewhere")), run(setMode("edit")), run(acceptAllChanges))],
   ["suggest, then reject", (run) => (run(setMode("suggest")), run(moveBlocksOut("elsewhere")), run(setMode("edit")), run(rejectAllChanges))],
-  ["proposed, then accept", (run) => (run(proposeEdit(moveBlocksOut("elsewhere"))), run(acceptAllChanges))],
-  ["proposed, then reject", (run) => (run(proposeEdit(moveBlocksOut("elsewhere"))), run(rejectAllChanges))],
+  ["proposed, then accept", (run) => (run(suggestions.propose(moveBlocksOut("elsewhere"))), run(acceptAllChanges))],
+  ["proposed, then reject", (run) => (run(suggestions.propose(moveBlocksOut("elsewhere"))), run(rejectAllChanges))],
 ];
 
 // Move to handed the block over before its dispatch was known: a refused dispatch, or a suggested

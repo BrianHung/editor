@@ -54,7 +54,7 @@ Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteFo
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `replaceMatch`, `proposeEdit`, `insertTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `history` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `list.continue`, `replaceMatch`, `suggestions.propose`, `insertTableLine`.
 
 ## Keys
 

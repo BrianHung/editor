@@ -198,7 +198,7 @@ acceptChange(id);
   `reject`, wherever the change came from: `acceptChange(id)`, `rejectChange(id)`,
   `acceptAllChanges`, `rejectAllChanges`. Opening and closing something the editor shows is
   `open`/`close` (`openFind`, `closeFind`); showing and hiding a layer over the text is `show`/`hide`
-  (`showReview`, `hideReview`).
+  (`review.show`, `review.hide`).
 
 ## Keys
 

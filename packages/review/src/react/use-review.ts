@@ -22,7 +22,7 @@ export interface ReviewItem extends Change {
 
 /** What `useReview` returns. */
 export interface UseReview {
-  /** Whether a review against an earlier document is shown (`showReview`). */
+  /** Whether a review against an earlier document is shown (`review.show`). */
   active: boolean;
   /** The changes, suggestions and reviewed blocks alike, in document order. */
   changes: readonly ReviewItem[];

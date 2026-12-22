@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { review, showReview } from "../src";
+import { review } from "../src";
 import { type UseReview, useReview } from "../src/react";
 
 afterEach(cleanup);
@@ -32,7 +32,7 @@ test("useReview steps through changes and anchors them", async () => {
   );
   await act(async () => {});
   expect(reviewer.active).toBe(false);
-  act(() => void showReview("<p>One</p><p>Two</p><p>Three</p>")(view.state, view.dispatch));
+  act(() => void review.show("<p>One</p><p>Two</p><p>Three</p>")(view.state, view.dispatch));
   expect(reviewer.changes.map((c) => c.kind)).toEqual(["replace", "insert"]);
 
   act(() => reviewer.next());
