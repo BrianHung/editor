@@ -6,21 +6,29 @@ import * as React from "react";
 import { EditorIcons } from "@/lib/editor-icons";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { message, MessageComposer } from "@/components/message-composer";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const TONES = ["Plain", "Friendly", "Formal"];
 
-/** A control of the app's own, anywhere in the box: a select that reads the text's length through the editor's hooks. */
+/** A control of the app's own, anywhere in the box: shadcn's Select, beside the text's length read through the editor's hooks. */
 function ToneSelect({ value, onChange }: { value: string; onChange: (tone: string) => void }) {
   const words = useEditorState((state) => state.doc.textContent.split(/\s+/).filter(Boolean).length);
   return (
-    <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
       {words} {words === 1 ? "word" : "words"} ·
-      <select aria-label="Tone" value={value} onChange={(e) => onChange(e.target.value)} className="rounded-md bg-transparent py-1 text-foreground">
-        {TONES.map((tone) => (
-          <option key={tone}>{tone}</option>
-        ))}
-      </select>
-    </label>
+      <Select value={value} onValueChange={(tone) => tone !== null && onChange(tone)}>
+        <SelectTrigger size="sm" aria-label="Tone" className="border-transparent text-foreground text-xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {TONES.map((tone) => (
+            <SelectItem key={tone} value={tone}>
+              {tone}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </span>
   );
 }
 

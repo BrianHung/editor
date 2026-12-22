@@ -10,6 +10,7 @@ import { gapCursor } from "@editor-components/extensions/gap-cursor";
 import { hardBreak } from "@editor-components/extensions/hard-break";
 import { heading } from "@editor-components/extensions/heading";
 import { history, type HistoryOptions } from "@editor-components/extensions/history";
+import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { italic } from "@editor-components/extensions/italic";
 import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
@@ -21,16 +22,17 @@ import { emoji } from "@editor-components/emoji";
 import type { MentionsOptions } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
 
-/** A block a message can hold beyond paragraphs: lists, quotes, code blocks and headings. */
-export type MessageBlock = "list" | "quote" | "code" | "heading";
+/** A block a message can hold beyond paragraphs: lists, quotes, code blocks, headings and dividers. */
+export type MessageBlock = "list" | "quote" | "code" | "heading" | "divider";
 
 export interface MessageOptions {
   /** Options for `mentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions | undefined;
   /**
    * The blocks it holds, beyond paragraphs: lists, quotes and code by default. A block left out isn't
-   * in the schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````, `# `) nor its `/` item
-   * is there, and pasted ones come in as paragraphs.
+   * in the schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````, `# `, `---`) nor its `/` item
+   * is there, and pasted ones come in as paragraphs. Give `messageView` the same options, so a sent
+   * message is drawn with the blocks it was written with.
    */
   blocks?: readonly MessageBlock[] | undefined;
   /** Options for its code blocks (`codeBlock`). */
@@ -75,6 +77,7 @@ export function message({
     blocks.includes("quote") ? blockquote() : union(),
     blocks.includes("code") ? union(codeBlock(codeBlockOptions), leaveCode) : union(),
     blocks.includes("heading") ? heading({ levels: 3 }) : union(),
+    blocks.includes("divider") ? horizontalRule() : union(),
     hardBreak(),
     bold({ delimiters: chat ? ["**", "*"] : ["**"] }),
     italic({ delimiters: chat ? ["_"] : ["*", "_"] }),

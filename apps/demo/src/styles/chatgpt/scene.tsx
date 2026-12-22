@@ -24,7 +24,7 @@ const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git br
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
 const VIEW = union(
   chatgptMentionChips,
-  messageView({ mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
+  messageView({ mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } }, blocks: ["list", "quote", "code", "heading"] }),
 );
 
 const CONVERSATION: ChatTurn[] = [

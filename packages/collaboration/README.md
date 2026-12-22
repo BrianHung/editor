@@ -16,7 +16,7 @@ Each adapter's libraries are optional peer dependencies. Install the ones for yo
 
 Each adapter's `…Sync()` (`yjsSync`, `loroSync`, `automergeSync`) is its binding's sync plugin, and marks transactions that carry a peer's edit. `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` detects them. Block ids, comments and suggest mode ignore them.
 
-Undo and redo from this editor's undo manager (`yUndoPlugin`, `LoroUndoPlugin`) count as local edits: `isRemoteTransaction` is false, and core's `isUndoRedo(tr, state)` is true. So comments restore their anchors, and suggest mode withdraws a suggestion instead of suggesting the undo. An undo in another editor on the same document arrives as a peer's change. An undo applies in every mode, so an Undo button enabled in `"comment"` or `"view"` mode keeps the editor in step. Automerge has no undo manager; it uses the editor's `history`, which runs only in modes that edit.
+Undo and redo from this editor's undo manager (`yjsUndo`, y-prosemirror's `yUndoPlugin`; `LoroUndoPlugin`) count as local edits: `isRemoteTransaction` is false, and core's `isUndoRedo(tr, state)` is true. So comments restore their anchors, and suggest mode withdraws a suggestion instead of suggesting the undo. An undo in another editor on the same document arrives as a peer's change. An undo applies in every mode, so an Undo button enabled in `"comment"` or `"view"` mode keeps the editor in step. Automerge has no undo manager; it uses the editor's `history`, which runs only in modes that edit.
 
 y-prosemirror and loro-prosemirror don't store marks on non-text nodes, such as a block suggested for deletion. `yjsSync` and `loroSync` store them in an attribute (`nodeMarksAsAttrs` from `@editor-components/core/binding`), so block suggestions reach every peer. `withNodeMarks(doc)` restores them in a document read outside an editor. Automerge keeps no marks on blocks (`keepsBlockMarks`). There, suggest mode refuses edits it would record as block marks, such as Turn into, with a `review/block-marks-not-kept` warning. Typing and breaks are still suggested.
 
@@ -39,6 +39,8 @@ const extension = union(
 ```
 
 `user` is written to the awareness's `user` field. Leave it out if your provider sets it.
+
+`yjsUndo()` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo, so ⌘Z takes back only this person's changes. y-prosemirror destroys its undo manager whenever the editor's plugin views are drawn again, as they are when the editor is reconfigured (a compartment that adds the connection); `yjsUndo` keeps it until no editor draws it.
 
 When another peer deletes the node in a node selection, y-prosemirror throws and skips the change. `yjsSync` draws it, with the selection turned into a text selection.
 

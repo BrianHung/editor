@@ -1,14 +1,17 @@
-import { type Extension, facetValue, plugin, union, skipHistory } from "@editor-components/core";
+import { type Extension, facetValue, plugin, Prec, redo, skipHistory, undo, union } from "@editor-components/core";
 import { nodeMarksAsAttrs, keptPosition, positionFinder } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
-import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import {
   absolutePositionToRelativePosition,
   type ProsemirrorBinding,
   relativePositionToAbsolutePosition,
   yCursorPlugin,
+  redoCommand,
+  undoCommand,
   ySyncPlugin,
   ySyncPluginKey,
+  yUndoPlugin,
   yUndoPluginKey,
 } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
@@ -114,6 +117,63 @@ export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Exte
       },
     ),
   );
+}
+
+/** What y-prosemirror's `yUndoPlugin` takes. */
+export type YjsUndoOptions = NonNullable<Parameters<typeof yUndoPlugin>[0]>;
+
+type StackItem = { stackItem: Y.UndoManager["undoStack"][number] };
+
+/** How many views draw each undo manager, so one is destroyed only once none does. */
+const drawing = new WeakMap<object, number>();
+
+/**
+ * y-prosemirror's `yUndoPlugin`, as the editor's undo and redo (⌘Z, the Undo button): they take back
+ * only this person's changes, and stop there rather than reach another history (`basicSetup`'s).
+ * Made once, so its undo manager and stack outlive a reconfigure. ProseMirror draws a reconfigured
+ * state's plugin views anew (a compartment filled, such as a connection turned on), and
+ * y-prosemirror's view destroys the manager as it goes, after which undo does nothing; here the
+ * manager goes once no view draws it, and each selection kept with a stack item is the binding's
+ * of the moment, not the first one's.
+ */
+export function yjsUndo(options?: YjsUndoOptions): Extension {
+  const made = yUndoPlugin(options);
+  const managerOf = (state: EditorState) => yUndoPluginKey.getState(state)?.undoManager;
+  const bindingIn = (state: EditorState): ProsemirrorBinding | undefined => ySyncPluginKey.getState(state)?.binding;
+  const undoPlugin = new Plugin({
+    ...made.spec,
+    view(view) {
+      const manager = managerOf(view.state);
+      if (!manager) return {};
+      const added = ({ stackItem }: StackItem) => {
+        const binding = bindingIn(view.state);
+        if (binding) stackItem.meta.set(binding, yUndoPluginKey.getState(view.state)?.prevSel);
+      };
+      const popped = ({ stackItem }: StackItem) => {
+        const binding = bindingIn(view.state);
+        if (binding) binding.beforeTransactionSelection = stackItem.meta.get(binding) ?? binding.beforeTransactionSelection;
+      };
+      manager.on("stack-item-added", added);
+      manager.on("stack-item-popped", popped);
+      drawing.set(manager, (drawing.get(manager) ?? 0) + 1);
+      return {
+        destroy() {
+          manager.off("stack-item-added", added);
+          manager.off("stack-item-popped", popped);
+          drawing.set(manager, (drawing.get(manager) ?? 1) - 1);
+          // A reconfigure draws the new views right after destroying the old ones.
+          queueMicrotask(() => {
+            if (!drawing.get(manager)) manager.destroy();
+          });
+        },
+      };
+    },
+  });
+  const only =
+    (command: Command): Command =>
+    (state, dispatch, view) =>
+      command(state, dispatch, view) || (dispatch !== undefined && managerOf(state) !== undefined);
+  return union(plugin.of(undoPlugin), Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))));
 }
 
 /** Options for `yjsCursors`. */

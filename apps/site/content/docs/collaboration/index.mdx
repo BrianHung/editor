@@ -29,9 +29,8 @@ Each adapter is its own entry point (`/yjs`, `/loro`, `/automerge`), with its li
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
-import { keymap, plugin, Prec, union } from "@editor-components/core";
-import { redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
+import { yjsCursors, yjsSync, yjsUndo } from "@editor-components/collaboration/yjs";
+import { union } from "@editor-components/core";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
@@ -43,17 +42,16 @@ const awareness = new Awareness(ydoc);
 const extension = union(
   basicSetup(),
   yjsSync(fragment),
-  plugin.of(yUndoPlugin()),
+  yjsUndo(),
   yjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
-  Prec.high(keymap.of({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand })),
 );
 ```
 
-`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, and marks other peers' transactions as remote (see [Plugins that write](#plugins-that-write)). The undo keys use `Prec.high` to run before the editor's own history. y-prosemirror applies a remote change as one step that replaces the document. `changedMapping(tr)` narrows it to the ranges that changed, so comments, folds and open menus stay in place.
+`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, and marks other peers' transactions as remote (see [Plugins that write](#plugins-that-write)). `yjsUndo(options?)` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo (⌘Z, ⇧⌘Z, the Undo button), ahead of the editor's own history. It keeps its undo manager when the editor is reconfigured, such as a compartment that adds the connection. y-prosemirror applies a remote change as one step that replaces the document. `changedMapping(tr)` narrows it to the ranges that changed, so comments, folds and open menus stay in place.
 
 ## Automerge
 
-[@automerge/prosemirror](https://github.com/automerge/prosemirror) keeps the document as text with block markers, through a handle such as automerge-repo's `DocHandle`. Cursors travel in automerge-repo's `Presence`. `automergeCursors` sends this editor's selection as Automerge cursors and draws everyone else's.
+[@automerge/prosemirror](https://github.com/automerge/automerge-prosemirror) keeps the document as text with block markers, through a handle such as automerge-repo's `DocHandle`. Cursors travel in automerge-repo's `Presence`. `automergeCursors` sends this editor's selection as Automerge cursors and draws everyone else's.
 
 <ComponentPreview code={automerge}>
   <CollaborationDemo binding="automerge" />

@@ -100,6 +100,23 @@ test("channel box guide: send, format, mentions, link, edit", { tag: "@landing" 
   await expect(sent.last()).toContainText("docs!");
 });
 
+test("channel box guide: headings and dividers send as written", { tag: "@landing" }, async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const box = await lastStep(page, "chat-composer", "Message #general");
+  await box.click();
+  await page.keyboard.type("## hi");
+  await expect(box.locator("h2")).toHaveText("hi");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("---then");
+  await expect(box.locator("hr")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  const sent = page.locator("[data-slot=message]");
+  await expect(sent.locator("h2")).toHaveText("hi");
+  await expect(sent.locator("hr")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test("issue guide: quotes, code, toolbar, keys, @, comment", { tag: "@landing" }, async ({ page }) => {
   const text = await lastStep(page, "issue-editor", "Issue description");
   await text.locator(":scope > p").last().click();

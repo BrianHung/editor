@@ -6,13 +6,7 @@
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/content.css";
-@import "../../../demo/registry/blocks/notion-page/notion.css";
-@import "../../../demo/registry/blocks/linear-issue/linear.css";
-@import "../../../demo/registry/blocks/slack-composer/slack.css";
-@import "../../../demo/registry/blocks/claude-composer/claude.css";
-@import "../../../demo/registry/blocks/chatgpt-composer/chatgpt.css";
-/* The demo scenes' own chrome, beside the looks. */
-@import "../../../demo/src/styles/scenes.css";
+/* The looks and the demo scenes' chrome are the layout's imports (layout.tsx). */
 @import "@brianhung/docs-ui/styles.css";
 
 /*
