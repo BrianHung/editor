@@ -13,7 +13,8 @@ const SHADCN = /^--(foreground|muted-foreground|primary|border|radius|muted|popo
 
 test("the token look sets variables alone, on its own root", () => {
   const rules = look.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+\{[^}]*\}/g) ?? [];
-  expect(rules.map((rule) => rule.split("{")[0]?.trim())).toEqual([".token-look"]);
+  // Its light values, and its dark ones under the app's dark root.
+  expect(rules.map((rule) => rule.split("{")[0]?.trim())).toEqual([".token-look", ".dark .token-look"]);
   const names = [...look.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1] ?? "");
   expect(names.length).toBeGreaterThan(10);
   for (const name of names) if (!SHADCN.test(name)) expect(published, `${name} is a published token`).toMatch(new RegExp(`(^|\\s)${name}[:\\s]`, "m"));
