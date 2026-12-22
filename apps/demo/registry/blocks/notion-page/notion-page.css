@@ -31,53 +31,55 @@
   }
 }
 /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:hover) {
+@scope (.style-notion) {
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:where(.dark, .dark *):hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer[aria-expanded="true"]) {
     background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
   }
-}
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:where(.dark, .dark *):hover) {
+  :is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:active:not([aria-haspopup])) {
+    --tw-translate-y: 0px;
+  }
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:where(.dark, .dark *):hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon[aria-expanded="true"]) {
     background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
   }
-}
-:is(.style-notion, .style-notion *):is(.cn-chatgpt-composer[aria-expanded="true"]) {
-  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-}
-:is(.style-notion, .style-notion *):is(.cn-chatgpt-composer:active:not([aria-haspopup])) {
-  --tw-translate-y: 0px;
-}
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:hover) {
+  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:active:not([aria-haspopup])) {
+    --tw-translate-y: 0px;
+  }
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-notion-page:hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  @media (hover: hover) {
+    :is(.style-notion, .style-notion *):is(.cn-notion-page:where(.dark, .dark *):hover) {
+      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    }
+  }
+  :is(.style-notion, .style-notion *):is(.cn-notion-page[aria-expanded="true"]) {
     background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
   }
-}
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:where(.dark, .dark *):hover) {
-    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  :is(.style-notion, .style-notion *):is(.cn-notion-page:active:not([aria-haspopup])) {
+    --tw-translate-y: 0px;
   }
-}
-:is(.style-notion, .style-notion *):is(.cn-claude-composer-icon[aria-expanded="true"]) {
-  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-}
-:is(.style-notion, .style-notion *):is(.cn-claude-composer-icon:active:not([aria-haspopup])) {
-  --tw-translate-y: 0px;
-}
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-notion-page:hover) {
-    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-  }
-}
-@media (hover: hover) {
-  :is(.style-notion, .style-notion *):is(.cn-notion-page:where(.dark, .dark *):hover) {
-    background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-  }
-}
-:is(.style-notion, .style-notion *):is(.cn-notion-page[aria-expanded="true"]) {
-  background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-}
-:is(.style-notion, .style-notion *):is(.cn-notion-page:active:not([aria-haspopup])) {
-  --tw-translate-y: 0px;
 }
 /* The toolbar's color menu: 10px corners. */
 /* Its Turn into menu: 28px rows, 8px in, 6px corners. */
@@ -99,10 +101,12 @@
 
 @layer utilities {
   /* The toolbar's color menu has 10px corners; its Turn into menu's rows, 6px. */
-  .style-notion .cn-notion-color-menu {
-    border-radius: 10px;
-  }
-  .style-notion .cn-notion-turn-into .cn-editor-menu-item {
-    border-radius: 6px;
+  @scope (.style-notion) {
+    .style-notion .cn-notion-color-menu {
+      border-radius: 10px;
+    }
+    .style-notion .cn-notion-turn-into .cn-editor-menu-item {
+      border-radius: 6px;
+    }
   }
 }
