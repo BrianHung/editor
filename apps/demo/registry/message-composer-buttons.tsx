@@ -19,7 +19,7 @@ const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 const SEND = `${OWN_ICON_SIZE} h-(--editor-send-size) min-w-(--editor-send-size) flex-none rounded-(--editor-send-radius) border-0 bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out hover:bg-editor-send-background active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) dark:hover:bg-(--editor-toolbar-hover)";
+const QUIET = "text-(--editor-muted) hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))] hover:text-(--editor-foreground) dark:hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))]";
 
 /**
  * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
@@ -43,7 +43,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       )}
       {...props}
     >
-      {children ?? <EditorIcons.send className="size-(--editor-send-icon-size)" />}
+      {children ?? <EditorIcons.send className="size-[var(--editor-send-icon-size,var(--editor-icon-size))]" />}
     </ComposerPrimitive.Send>
   );
 }
@@ -57,7 +57,7 @@ export function Stop({ className, children, ...props }: ComponentProps<typeof Co
       className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))] px-0", className)}
       {...props}
     >
-      {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
+      {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size,var(--editor-icon-size))*0.75)] rounded-[2px] bg-current" />}
     </ComposerPrimitive.Stop>
   );
 }
@@ -116,7 +116,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "size-(--editor-send-size) flex-none rounded-[var(--editor-attach-radius,var(--editor-send-radius))] border-0 bg-(--editor-attach-background) hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))] dark:hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))]",
+          "size-(--editor-send-size) flex-none rounded-[var(--editor-attach-radius,var(--editor-send-radius))] border-0 bg-(--editor-attach-background) hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover,var(--editor-hover)))] dark:hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover,var(--editor-hover)))]",
           "text-(--editor-muted) hover:text-(--editor-foreground)",
           className,
         )}
@@ -127,7 +127,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
           if (!event.defaultPrevented) pick();
         }}
       >
-        {children ?? <EditorIcons.plus className="size-4" />}
+        {children ?? <EditorIcons.plus className="size-(--editor-icon-size)" />}
       </Button>
       {input}
     </>

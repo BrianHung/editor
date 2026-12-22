@@ -597,7 +597,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: var(--editor-table-selection, var(--editor-block-selection));
+    background: var(--editor-table-selection, var(--editor-block-selection, var(--editor-selected)));
     border: 0 solid var(--editor-table-selection-outline, transparent);
   }
   /* The selected range's outline, on the cells along its edges (data-selection-edge): none by default. */

@@ -35,6 +35,12 @@
     --editor-accent: var(--primary, light-dark(#2563eb, #60a5fa));
     /* An error's text: a diagram that doesn't parse. */
     --editor-error: var(--destructive, light-dark(#b91c1c, #f87171));
+    /* The one fill under the pointer and on the row the keys are on: menus, toolbars, a block's
+       buttons. */
+    --editor-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* The one tint on what is selected whole: blocks, an image, an equation, text while focus is in
+       a menu. */
+    --editor-selected: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
     /* --editor-background (unset): The page's background, for a part drawn in its color. */
     /* --editor-placeholder (unset; falls back to --editor-muted): The hint in an empty block, an
        empty toggle and a caption. It fades by its color alone, never by opacity. */
@@ -42,6 +48,14 @@
        --ring, darkened toward the text's color so it holds 3:1 with no border beside it. */
     /* --editor-selection-background (unset): Selected text while the editor has focus. Without it,
        the page's own ::selection, or the browser's. */
+
+    /* # Icons: one scale every part's icons take */
+    /* Chevrons, checks, and icons beside small text. */
+    --editor-icon-size-sm: 0.875rem;
+    /* Menu rows, toolbar buttons, handles. */
+    --editor-icon-size: 1rem;
+    /* A `/` menu option's tile, a file's icon. */
+    --editor-icon-size-lg: 1.25rem;
 
     /* # Borders and corners */
     /* Lines: a table's rules, a divider, a switch's track. */
@@ -87,8 +101,8 @@
     --editor-comment-underline-offset: 0;
 
     /* # Selected text while focus is elsewhere */
-    /* Selected text while focus is in a popover or menu. */
-    --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
+    /* --editor-inactive-selection (unset; falls back to --editor-selected): Selected text while
+       focus is in a popover or menu. */
     /* --editor-commenting-selection-background (unset; falls back to --editor-inactive-selection):
        The selection while a comment on it is written. */
     /* --editor-commenting-selection-underline (unset). */
@@ -251,8 +265,7 @@
     /* How much it adds above the code's padding (0px sets it in the padding): here the code starts
        just under the row, which shows only on hover. */
     --editor-code-header-space: 0.875rem;
-    /* A hovered button's fill. */
-    --editor-code-header-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-code-header-hover (unset; falls back to --editor-hover): A hovered button's fill. */
     /* Delete, after a rule at the header's end: hidden unless a style shows it (flex). */
     --editor-code-delete-display: none;
     /* --editor-code-separator (unset; falls back to --editor-border): The rule before Delete. */
@@ -342,7 +355,7 @@
     /* # Equations, from @editor-components/math */
     --editor-math-inline-radius: max(0px, calc(var(--radius, 10px) - 6px));
     --editor-math-block-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    --editor-math-selected-background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+    /* --editor-math-selected-background (unset; falls back to --editor-selected). */
     --editor-math-placeholder-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-math-placeholder-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     --editor-math-invalid-background: light-dark(rgb(253 235 236), rgb(80 44 41));
@@ -434,7 +447,7 @@
     --editor-toggle-offset-y: 0px;
     --editor-toggle-radius: max(0px, calc(var(--radius, 10px) - 6px));
     --editor-toggle-foreground: currentColor;
-    --editor-toggle-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-toggle-hover-background (unset; falls back to --editor-hover). */
     --editor-toggle-hover-duration: 20ms;
     /* How long opening and closing takes. */
     --editor-toggle-duration: 150ms;
@@ -476,7 +489,7 @@
     /* # Media blocks (images, videos, embeds), from @editor-components/media */
     --editor-media-radius: max(0px, calc(var(--radius, 10px) - 8px));
     --editor-media-background: var(--muted, light-dark(#f5f5f5, #262626));
-    --editor-media-selected-overlay: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+    /* --editor-media-selected-overlay (unset; falls back to --editor-selected). */
     /* A resize handle's fill. */
     --editor-media-handle-background: color-mix(in oklab, var(--background, #fff) 90%, transparent);
     --editor-media-handle-border: color-mix(in oklab, var(--foreground, #000) 25%, transparent);
@@ -490,7 +503,7 @@
     /* # An empty media block */
     --editor-media-placeholder-radius: max(0px, calc(var(--radius, 10px) - 2px));
     --editor-media-placeholder-background: var(--muted, light-dark(#f5f5f5, #262626));
-    --editor-media-placeholder-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-media-placeholder-hover-background (unset; falls back to --editor-hover). */
     --editor-media-placeholder-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     /* --editor-media-placeholder-icon (unset): The icon's color. Without it, the block's text
        color. */
@@ -544,8 +557,8 @@
     --editor-file-padding: 6px;
     --editor-file-row-height: 28px;
     --editor-file-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    --editor-file-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-    --editor-file-icon-size: 22px;
+    /* --editor-file-hover-background (unset; falls back to --editor-hover). */
+    /* --editor-file-icon-size (unset; falls back to --editor-icon-size-lg). */
     --editor-file-gap: 3px;
     --editor-file-size-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     --editor-file-size-font-size: 12px;
@@ -557,7 +570,7 @@
     /* # Embeds and bookmarks, from @editor-components/embed */
     --editor-bookmark-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     --editor-bookmark-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    --editor-bookmark-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-bookmark-hover-background (unset; falls back to --editor-hover). */
     /* --editor-bookmark-loading-foreground (unset; falls back to --editor-muted): A bookmark's
        title while fetchBookmark looks it up. */
     /* --editor-embed-background (unset; falls back to --editor-media-background): Under an embed's
@@ -645,7 +658,7 @@
     /* --editor-table-add-radius (unset; falls back to --editor-menu-item-radius). */
     /* --editor-table-add-foreground (unset; falls back to --editor-menu-muted). */
     /* --editor-table-add-hover (unset; falls back to --editor-menu-highlight). */
-    /* --editor-table-add-icon-size (unset). */
+    /* --editor-table-add-icon-size (unset; falls back to --editor-icon-size-sm). */
 
     /* # Columns, from @editor-components/columns */
     --editor-column-gap: 46px;
@@ -694,8 +707,7 @@
     --editor-block-background-radius: max(0px, calc(var(--radius, 10px) - 4px));
 
     /* # Blocks selected as blocks, from blockSelection */
-    /* Their tint. */
-    --editor-block-selection: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+    /* --editor-block-selection (unset; falls back to --editor-selected): Their tint. */
     --editor-block-selection-radius: max(0px, calc(var(--radius, 10px) - 6px));
     /* How far inside each selected block its tint stops, so selected blocks keep gaps between them. */
     --editor-block-selection-inset: 0px;
@@ -755,8 +767,7 @@
        groups. */
 
     /* # A menu's highlighted row */
-    /* The row the keys are on. */
-    --editor-menu-highlight: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-menu-highlight (unset; falls back to --editor-hover): The row the keys are on. */
     --editor-menu-highlight-foreground: var(--accent-foreground, currentColor);
     /* The letters a result matched. */
     --editor-menu-match-color: inherit;
@@ -764,7 +775,7 @@
     --editor-menu-match-background: transparent;
     /* "Enter" on the highlighted option. */
     --editor-menu-enter-display: none;
-    --editor-menu-enter-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-menu-enter-background (unset; falls back to --editor-hover). */
     /* --editor-menu-enter-foreground (unset; falls back to --editor-menu-muted). */
     /* --editor-menu-highlight-muted (unset; falls back to --editor-menu-muted): The muted text of
        the highlighted row. */
@@ -805,10 +816,9 @@
     --editor-menu-icon-background: var(--background, light-dark(#ffffff, #171717));
     --editor-menu-icon-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     --editor-menu-icon-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    /* The glyph in it. */
-    --editor-menu-icon-glyph-size: 1.1rem;
-    /* --editor-menu-item-icon-size (unset; falls back to --editor-menu-icon-glyph-size): Any other
-       menu item's icon box. */
+    /* --editor-menu-icon-glyph-size (unset; falls back to --editor-icon-size-lg): The glyph in it. */
+    /* --editor-menu-item-icon-size (unset; falls back to --editor-icon-size): Any other menu item's
+       icon box. */
     /* --editor-menu-icon-foreground (unset; falls back to --editor-menu-muted). */
     /* --editor-menu-icon-highlight-foreground (unset): The icon's color in the highlighted row. */
 
@@ -955,12 +965,11 @@
     /* --editor-language-menu-max-height (unset): Without it, 15rem. */
     --editor-language-item-height: 1.75rem;
     --editor-language-item-padding-x: 0.5rem;
-    --editor-language-check-size: 1rem;
+    /* --editor-language-check-size (unset; falls back to --editor-icon-size-sm). */
 
     /* # The block menu */
     --editor-block-menu-width: auto;
-    /* Its options' icons. */
-    --editor-block-menu-icon-size: 1rem;
+    /* --editor-block-menu-icon-size (unset; falls back to --editor-icon-size): Its options' icons. */
     /* --editor-block-menu-search-margin (unset): The room around its search field. Without it, the
        menu's padding, none below. */
     /* --editor-block-menu-footer-padding (unset): Around its footer. Without it, 0.25rem by the
@@ -1005,7 +1014,7 @@
     /* --editor-handle-height (unset): Without it, 1.5rem. */
     /* --editor-handle-add-width (unset): The Add button's width. Without it, 1.25rem. */
     /* --editor-handle-drag-width (unset): The drag button's width. Without it, 1.25rem. */
-    /* --editor-handle-icon-size (unset): Both buttons' icons. Without it, 1rem. */
+    /* --editor-handle-icon-size (unset; falls back to --editor-icon-size): Both buttons' icons. */
     /* --editor-handle-add-icon-size (unset; falls back to --editor-handle-icon-size). */
     /* --editor-handle-drag-icon-size (unset; falls back to --editor-handle-icon-size). */
     /* --editor-handle-foreground (unset; falls back to --editor-muted). */
@@ -1064,8 +1073,8 @@
     /* # A toolbar's buttons */
     --editor-toolbar-button-size: 1.75rem;
     --editor-toolbar-button-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    --editor-toolbar-icon-size: 1rem;
-    --editor-toolbar-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    /* --editor-toolbar-icon-size (unset; falls back to --editor-icon-size). */
+    /* --editor-toolbar-hover (unset; falls back to --editor-hover). */
     /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two
        differ. */
     --editor-toolbar-active: var(--accent-foreground, currentColor);
@@ -1125,16 +1134,16 @@
     --editor-send-disabled-display: inline-flex;
     --editor-send-radius: 9999px;
     --editor-send-size: 2rem;
-    --editor-send-icon-size: 1.1rem;
+    /* --editor-send-icon-size (unset; falls back to --editor-icon-size). */
     /* --editor-send-width (unset; falls back to --editor-send-size). */
 
     /* # An icon button over your shadcn Button (a recipe's) */
-    /* Its background under the pointer, and while its menu is open. */
-    --editor-button-hover: var(--muted, light-dark(#f5f5f5, #262626));
+    /* --editor-button-hover (unset; falls back to --editor-hover): Its background under the
+       pointer, and while its menu is open. */
     /* How far it moves down while pressed; 0px for none. */
     --editor-button-press: 1px;
-    /* An icon's size inside it, unless the icon sets its own; auto keeps each icon's. */
-    --editor-button-icon-size: 1rem;
+    /* --editor-button-icon-size (unset; falls back to --editor-icon-size): An icon's size inside
+       it, unless the icon sets its own. */
 
     /* # The message box's attach button */
     --editor-attach-background: transparent;

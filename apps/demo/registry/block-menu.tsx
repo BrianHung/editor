@@ -1,14 +1,17 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import type { BlockRange } from "@editor-components/extensions/block-actions";
+import { setCodeCaption } from "@editor-components/code-block";
+import { type BlockRange, deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
-import { keepFocus, useEditorState, usePhrase } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   type BlockMenuKeysOptions,
   BlockMenuProvider,
+  copyLink,
   nodeRangeAt,
+  onBlock,
   useBlockInfo,
   useBlockKinds,
   useBlockMenu,
@@ -25,12 +28,15 @@ import {
   MenuSearch,
   type MoveToOptions,
   ReviewItems,
+  rowIcon,
   TurnIntoSubmenu,
+  useRun,
 } from "@/components/ui/block-menu-sections";
 import {
   EditorMenu,
   EditorMenuContent,
   type EditorMenuContentProps,
+  EditorMenuItem,
   EditorMenuSeparator,
   EditorMenuTrigger,
   type useMenuFilter,
@@ -151,6 +157,52 @@ function Items({
   );
 }
 
+/**
+ * A code block's own ⋯ menu, short as Notion's: Caption, Copy link to block (for a block with an id),
+ * Duplicate and Delete, with no search. Its language, Copy and Wrap are the header's own buttons, and
+ * the block's whole menu stays on its handle. For `BlockActionsButton` in a code block's header.
+ */
+export function CodeBlockMenuItems({ linkTo }: Pick<BlockMenuKeysOptions, "linkTo">) {
+  const { block } = useBlockMenu();
+  return block && <CodeItems block={block} linkTo={linkTo} />;
+}
+
+function CodeItems({ block, linkTo }: Pick<BlockMenuKeysOptions, "linkTo"> & { block: BlockRange }) {
+  const { focusAfter } = useBlockMenu();
+  const view = useEditorView();
+  const info = useBlockInfo(block);
+  const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
+  const run = useRun();
+  const say = usePhrase();
+  return (
+    <Menu.List aria-label={say("Code block")} className={blockMenuList}>
+      {figures && (
+        <EditorMenuItem
+          icon={<EditorIcons.caption className={rowIcon} />}
+          onClick={() => {
+            // A new caption takes the cursor, so the text takes focus back.
+            if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
+            run(setCodeCaption(info.captioned ? null : "", block.from));
+          }}
+        >
+          {say("Caption")}
+        </EditorMenuItem>
+      )}
+      {info.id && (
+        <EditorMenuItem icon={<EditorIcons.link className={rowIcon} />} onClick={() => view && copyLink(view.state, block, linkTo)}>
+          {say("Copy link to block")}
+        </EditorMenuItem>
+      )}
+      <EditorMenuItem icon={<EditorIcons.copy className={rowIcon} />} onClick={() => run(onBlock(block, duplicateBlock))}>
+        {say("Duplicate")}
+      </EditorMenuItem>
+      <EditorMenuItem icon={<EditorIcons.trash className={rowIcon} />} onClick={() => run(onBlock(block, deleteBlock))}>
+        {say("Delete")}
+      </EditorMenuItem>
+    </Menu.List>
+  );
+}
+
 const sectionLabel =
   "[padding:var(--editor-menu-group-label-padding,0.375rem_var(--editor-menu-item-padding-x)_0.25rem)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-(--editor-menu-group-label-color,var(--editor-menu-muted))";
 
@@ -194,7 +246,7 @@ export function BlockActionsButton({
           onMouseDown={keepFocus(onMouseDown)}
           {...props}
         >
-          <EditorIcons.more aria-hidden className="size-4" />
+          <EditorIcons.more aria-hidden className="size-(--editor-icon-size)" />
         </EditorMenuTrigger>
         <BlockMenuProvider value={state}>
           <BlockMenuContent focus={focus} filter={filter} align="end">

@@ -4,7 +4,7 @@ import { useCodeBlock } from "@editor-components/code-block/react";
 import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-components/mermaid";
 import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
-import { BlockActionsButton } from "@/components/ui/block-menu";
+import { BlockActionsButton, CodeBlockMenuItems } from "@/components/ui/block-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -30,13 +30,13 @@ function CodePreviewMenu() {
     <EditorMenu>
       <EditorTooltip label={say("Code, preview or both")}>
         <EditorMenuTrigger aria-label={say("Show: $1", say(current.label))} className={codeHeaderButton} onMouseDown={keepFocus()}>
-          <current.icon aria-hidden className="size-4" />
+          <current.icon aria-hidden className="size-(--editor-icon-size)" />
         </EditorMenuTrigger>
       </EditorTooltip>
       <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
         <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
           {PREVIEW_MODES.map((m) => (
-            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-4" />}>
+            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-(--editor-icon-size)" />}>
               {say(m.label)}
             </EditorMenuRadioItem>
           ))}
@@ -47,8 +47,8 @@ function CodePreviewMenu() {
 }
 
 /**
- * A code block's header: its language, which opens the language menu, and Copy, Wrap, the
- * block's menu (⋯) and Delete where a style shows it, shown while the block is hovered or focused.
+ * A code block's header: its language, which opens the language menu, and Copy, Wrap, a short
+ * menu (⋯: Caption, Copy link, Duplicate, Delete) and Delete where a style shows it, shown while the block is hovered or focused.
  * A diagram's block adds Code, Preview or Split, Expand and Download. Laid out as the header's own (`display: contents`).
  */
 export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
@@ -64,12 +64,14 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
         {editable && (
           <>
             <CodeHeaderWrap />
-            <BlockActionsButton getPos={getPos} className={codeHeaderButton} />
+            <BlockActionsButton getPos={getPos} className={codeHeaderButton}>
+              <CodeBlockMenuItems />
+            </BlockActionsButton>
             {/* Shown where a style sets --editor-code-delete-display. */}
             <span data-slot="code-delete">
               <EditorTooltip label={say("Delete")}>
                 <button type="button" aria-label={say("Delete code block")} className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
-                  <EditorIcons.trash aria-hidden className="size-4" />
+                  <EditorIcons.trash aria-hidden className="size-(--editor-icon-size)" />
                 </button>
               </EditorTooltip>
             </span>

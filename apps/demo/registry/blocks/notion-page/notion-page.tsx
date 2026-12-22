@@ -204,7 +204,7 @@ const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar n
 /** Before send in the comment box, as Notion's: a paperclip, and @, which opens the mention menu. */
 function CommentActions() {
   const run = useCommand();
-  const icon = "flex size-6 items-center justify-center rounded-[6px] text-(--editor-muted) hover:bg-(--editor-toolbar-hover)";
+  const icon = "flex size-6 items-center justify-center rounded-[6px] text-(--editor-muted) hover:bg-[var(--editor-toolbar-hover,var(--editor-hover))]";
   return (
     <>
       <span aria-hidden className={icon}>
@@ -215,7 +215,7 @@ function CommentActions() {
         variant="ghost"
         size="icon"
         aria-label="Mention"
-        className="size-6 rounded-[6px] border-0 bg-clip-border text-(--editor-muted) transition-none hover:text-(--editor-muted) aria-expanded:text-(--editor-muted) hover:bg-(--editor-button-hover) dark:hover:bg-(--editor-button-hover) aria-expanded:bg-(--editor-button-hover) active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-(--editor-button-icon-size)"
+        className="size-6 rounded-[6px] border-0 bg-clip-border text-(--editor-muted) transition-none hover:text-(--editor-muted) aria-expanded:text-(--editor-muted) hover:bg-[var(--editor-button-hover,var(--editor-hover))] dark:hover:bg-[var(--editor-button-hover,var(--editor-hover))] aria-expanded:bg-[var(--editor-button-hover,var(--editor-hover))] active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-[var(--editor-button-icon-size,var(--editor-icon-size))]"
         onMouseDown={keepFocus()}
         onClick={() => run(openCompletionWith("@"))}
       >

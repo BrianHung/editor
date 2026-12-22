@@ -45,70 +45,14 @@ export const menuItem =
 const highlightedMuted =
   "group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
 
-/** A fade's eased ramp: fractions of its length, and the opacity there. */
-const EASED_RAMP = [
-  [0.15, 0.05],
-  [0.3, 0.15],
-  [0.45, 0.3],
-  [0.6, 0.5],
-  [0.75, 0.7],
-  [0.87, 0.85],
-] as const;
-
-/**
- * Fades a scrolling list's ends where there is more to scroll: --editor-menu-scroll-fade long (none
- * at 0), each end growing with its scroll (`edge`) or trading off along it (`progress`,
- * --editor-menu-scroll-fade-mode), `linear` or `ease` (--editor-menu-scroll-fade-curve).
- */
-function scrollFade(el: HTMLElement) {
-  const style = getComputedStyle(el);
-  const size = Number.parseFloat(style.getPropertyValue("--editor-menu-scroll-fade")) || 0;
-  const range = el.scrollHeight - el.clientHeight;
-  if (size <= 0 || range < 1) {
-    el.style.maskImage = "";
-    return;
-  }
-  const at = Math.min(Math.max(el.scrollTop, 0), range);
-  const progress = style.getPropertyValue("--editor-menu-scroll-fade-mode").trim() === "progress";
-  const top = progress ? (size * at) / range : Math.min(at, size);
-  const bottom = progress ? size * (1 - at / range) : Math.min(range - at, size);
-  const ramp = style.getPropertyValue("--editor-menu-scroll-fade-curve").trim() === "ease" ? EASED_RAMP : [];
-  const opening = ramp.map(([f, alpha]) => `rgb(0 0 0 / ${alpha}) ${top * f}px`);
-  const closing = ramp.map(([f, alpha]) => `rgb(0 0 0 / ${alpha}) calc(100% - ${bottom * f}px)`).reverse();
-  const stops = ["transparent", ...opening, `#000 ${top}px`, `#000 calc(100% - ${bottom}px)`, ...closing, "transparent"];
-  el.style.maskImage = `linear-gradient(to bottom, ${stops.join(", ")})`;
-}
-
-/** A ref for a menu whose ends fade as it scrolls (`scrollFade`); `list` finds what scrolls inside it. */
-export function useScrollFade(list?: (menu: HTMLElement) => HTMLElement | null) {
-  const [menu, setMenu] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const update = () => {
-      const el = list ? list(menu) : menu;
-      if (el) scrollFade(el);
-    };
-    update();
-    const resized = new ResizeObserver(update);
-    resized.observe(menu);
-    const changed = new MutationObserver(update);
-    changed.observe(menu, { childList: true, subtree: true });
-    // Scrolling doesn't bubble: the menu hears its list's while capturing.
-    menu.addEventListener("scroll", update, { capture: true, passive: true });
-    return () => {
-      resized.disconnect();
-      changed.disconnect();
-      menu.removeEventListener("scroll", update, { capture: true });
-    };
-  }, [menu, list]);
-  return setMenu;
-}
-
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
 
 /** Opens the submenu around it, while it is closed. */
 const SubmenuPress = createContext<(() => void) | null>(null);
+
+/** Whether a popup is a submenu's, which opens beside its row at once, its first row level with it. */
+const InSubmenu = createContext(false);
 
 /**
  * The root: your `DropdownMenu`, not modal by default, so the page stays live and the editor keeps
@@ -153,6 +97,19 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
     "data-menu"?: string | undefined;
   };
 
+/**
+ * Kept on screen: flipped to the other side, slid along its row, and with room on neither side
+ * (a submenu on a phone), dropped under it.
+ */
+const AVOID_COLLISIONS = { side: "flip", align: "shift", fallbackAxisSide: "end" } as const;
+
+/**
+ * A submenu's first row level with the row that opened it (its last with an `end` one): the popup is
+ * pulled past its own padding and border.
+ */
+const submenuAlign =
+  "data-[align=start]:-mt-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))] data-[align=end]:-mb-[calc(var(--editor-menu-padding-block)+var(--editor-menu-border-width))]";
+
 /** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
 function EditorMenuContent({
   anchor,
@@ -160,7 +117,7 @@ function EditorMenuContent({
   sideOffset = 4,
   align = "start",
   alignOffset = 0,
-  collisionAvoidance,
+  collisionAvoidance = AVOID_COLLISIONS,
   collisionBoundary,
   collisionPadding = 8,
   sticky,
@@ -171,7 +128,7 @@ function EditorMenuContent({
   ref,
   ...props
 }: EditorMenuContentProps) {
-  const popupRef = useMergedRef(useScrollFade(), ref);
+  const submenu = useContext(InSubmenu);
   const editorContainer = usePortalContainer();
   // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
   const dir = useTextDirection();
@@ -195,8 +152,15 @@ function EditorMenuContent({
         <MenuPrimitive.Popup
           data-slot="editor-menu-content"
           dir={dir}
-          ref={popupRef}
-          className={cn(menuSurface, "max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
+          ref={ref}
+          data-submenu={submenu || undefined}
+          className={cn(
+            menuSurface,
+            "editor-menu-scroll-fade max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]",
+            // A submenu opens at once, as Notion's do: one that grows in reads as a ghost over its parent.
+            submenu ? submenuAlign : menuMotion,
+            className,
+          )}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -279,7 +243,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-inherit"
+          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
@@ -287,10 +251,11 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
       <span className="min-w-0 flex-1 truncate">
         {children}
         {description && (
-          <>
-            {" "}
-            <span className="ml-(--editor-menu-description-gap) text-editor-menu-muted [display:var(--editor-menu-description-display)]">{description}</span>
-          </>
+          // Its gap is its ::before's padding, which takes the description's display: beside the label
+          // it is room, under it an empty line of no height, so a description never starts indented.
+          <span className="text-editor-menu-muted [display:var(--editor-menu-description-display)] before:ps-(--editor-menu-description-gap) before:content-[''] before:[display:inherit]">
+            {description}
+          </span>
         )}
       </span>
     </>
@@ -339,7 +304,7 @@ function Item({
   );
 }
 
-const check = <EditorIcons.check aria-hidden className="size-4" />;
+const check = <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" />;
 
 /** One of a set, checked while it is the current one (`menuitemradio`). */
 function EditorMenuRadioItem({
@@ -455,7 +420,9 @@ function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<type
       }}
     >
       <SubmenuPress.Provider value={open ? null : () => track(true)}>
-        <OpenSubmenu.Provider value={own}>{children}</OpenSubmenu.Provider>
+        <OpenSubmenu.Provider value={own}>
+          <InSubmenu.Provider value={true}>{children}</InSubmenu.Provider>
+        </OpenSubmenu.Provider>
       </SubmenuPress.Provider>
     </DropdownMenuSub>
   );
@@ -479,7 +446,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-(--editor-icon-size-sm) flex-none text-editor-menu-muted rtl:-scale-x-100", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

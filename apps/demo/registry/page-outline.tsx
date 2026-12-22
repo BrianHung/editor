@@ -76,7 +76,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
                 onClick={go(heading)}
                 className={cn(
                   at(linkIndent, heading.level - min),
-                  "block rounded-[4px] py-1 pe-1 text-[color:var(--editor-outline-foreground,var(--editor-muted))] text-[13px] leading-[1.3] no-underline transition-colors duration-150 hover:text-[color:var(--editor-outline-hover-foreground,var(--editor-foreground))] hover:bg-(--editor-outline-hover-background) focus-visible:outline-2 focus-visible:outline-(--editor-accent) aria-[current=location]:text-[color:var(--editor-outline-active-foreground,var(--editor-accent))]",
+                  "block rounded-editor-menu-item py-1 pe-1 text-[color:var(--editor-outline-foreground,var(--editor-muted))] text-[13px] leading-[1.3] no-underline transition-colors duration-150 hover:text-[color:var(--editor-outline-hover-foreground,var(--editor-foreground))] hover:bg-(--editor-outline-hover-background) focus-visible:outline-2 focus-visible:outline-(--editor-accent) aria-[current=location]:text-[color:var(--editor-outline-active-foreground,var(--editor-accent))]",
                 )}
               >
                 <span className="line-clamp-2">{heading.text}</span>

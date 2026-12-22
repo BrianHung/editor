@@ -205,25 +205,24 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
 };
 
 /**
- * How much of its box a symbol fills: its longer side, as a share of the box. Every symbol is
- * fitted to the same square, as icon sets drawn on one grid are, so a B stands as tall as a list
- * is wide: 18px icons whose glyphs span about 15px.
+ * How much of its box a symbol covers, sized by eye rather than by its longer side: each is scaled
+ * so the square root of its area is `AREA` of the box, as icon sets drawn on one grid look the same
+ * weight, and never past `REACH` of the box on its longer side. Fitting the longer side instead makes
+ * a wide `</>` or `…` short and a tall copy icon big beside a compact B.
  */
-const FILL = 0.84;
+const AREA = 0.75;
+const REACH = 0.92;
 
 /**
- * An SF symbol in a box its `className` sizes, fitted to `FILL` of it and centred: each symbol's
- * artwork is cropped to itself, so drawn edge to edge every one would be a different size. Its
- * strokes are thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text
- * beside it; 0 for a glyph that is bold already. A tall, narrow glyph can ask for more `fill`.
+ * An SF symbol in a box its `className` sizes, by `AREA` and centred: each symbol's artwork is
+ * cropped to itself, so drawn edge to edge every one would be a different size. Its strokes are
+ * thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text beside it; 0
+ * for a glyph that is bold already.
  */
-function sf(
-  Glyph: Glyph,
-  { weight = 0.5, fill = FILL, className: own }: { weight?: number | undefined; fill?: number | undefined; className?: string | undefined } = {},
-): EditorIcon {
+function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number | undefined; className?: string | undefined } = {}): EditorIcon {
   const name = Glyph.displayName ?? "";
   const [width, height] = ARTWORK[name] ?? [24, 24];
-  const side = Math.max(width, height) / fill;
+  const side = Math.max(Math.sqrt(width * height) / AREA, Math.max(width, height) / REACH);
   const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
   const style: CSSProperties & { "--sf-weight": string } = { "--sf-weight": `${weight}px` };
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
@@ -257,8 +256,7 @@ export const EditorIcons = {
   // Marks
   bold: sf(SFBold, { weight: 0 }),
   italic: sf(SFItalic),
-  // Its line under the letter makes it tall and narrow; a little more of the box keeps the U the size of a B.
-  underline: sf(SFUnderline, { fill: 0.96 }),
+  underline: sf(SFUnderline),
   strikethrough: sf(SFStrikethrough),
   code: sf(SFChevronLeftForwardslashChevronRight),
   link: sf(SFLink),

@@ -17,16 +17,16 @@
   --color-editor-menu-foreground: var(--editor-menu-foreground);
   --color-editor-menu-muted: var(--editor-menu-muted);
   --color-editor-menu-border: var(--editor-menu-border);
-  --color-editor-menu-highlight: var(--editor-menu-highlight);
+  --color-editor-menu-highlight: var(--editor-menu-highlight, var(--editor-hover));
   --color-editor-menu-highlight-foreground: var(--editor-menu-highlight-foreground);
-  --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight));
+  --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight, var(--editor-hover)));
   --color-editor-menu-hover-foreground: var(--editor-menu-hover-foreground, var(--editor-menu-highlight-foreground));
   --color-editor-menu-highlight-muted: var(--editor-menu-highlight-muted, var(--editor-menu-muted));
   --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground, var(--editor-menu-muted));
   --color-editor-menu-separator: var(--editor-menu-separator-color, var(--editor-menu-border));
   --radius-editor-menu: var(--editor-menu-radius);
   --radius-editor-menu-item: var(--editor-menu-item-radius);
-  --color-editor-menu-enter-background: var(--editor-menu-enter-background);
+  --color-editor-menu-enter-background: var(--editor-menu-enter-background, var(--editor-hover));
   --color-editor-menu-enter-foreground: var(--editor-menu-enter-foreground, var(--editor-menu-muted));
   --shadow-editor-menu: var(--editor-menu-shadow);
   --color-editor-menu-icon-background: var(--editor-menu-icon-background);
@@ -37,7 +37,7 @@
   --radius-editor-toolbar: var(--editor-toolbar-radius, var(--editor-menu-radius));
   --shadow-editor-toolbar: var(--editor-toolbar-shadow, var(--editor-menu-shadow));
   --color-editor-toolbar-foreground: var(--editor-toolbar-foreground);
-  --color-editor-toolbar-hover: var(--editor-toolbar-hover);
+  --color-editor-toolbar-hover: var(--editor-toolbar-hover, var(--editor-hover));
   --color-editor-toolbar-active: var(--editor-toolbar-active);
   --radius-editor-toolbar-button: var(--editor-toolbar-button-radius);
   --color-editor-composer-background: var(--editor-composer-background);
@@ -111,5 +111,79 @@
     --editor-fade: linear-gradient(to right, transparent, #000 var(--editor-fade-start), #000 calc(100% - var(--editor-fade-end)), transparent);
     animation: editor-scroll-fade linear both;
     animation-timeline: scroll(self inline);
+  }
+}
+
+/*
+ * `editor-menu-scroll-fade`: a long menu's list fades at each end it can still scroll toward, by the
+ * --editor-menu-scroll-fade-* tokens: each fade grows over the first length of scroll from its end
+ * (`edge`) or the two trade off along the whole scroll (`progress`), with a `linear` or `ease` ramp.
+ * All CSS: a scroll-driven animation sets the two lengths, and a list with nothing to scroll has no
+ * timeline, so no mask. Where scroll-driven animations aren't supported the list only scrolls.
+ */
+@property --editor-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --editor-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes editor-fade-top {
+  from {
+    --editor-fade-top: 0px;
+    mask-image: var(--editor-fade-y);
+  }
+  to {
+    --editor-fade-top: var(--editor-menu-scroll-fade, 0px);
+    mask-image: var(--editor-fade-y);
+  }
+}
+@keyframes editor-fade-bottom {
+  from {
+    --editor-fade-bottom: var(--editor-menu-scroll-fade, 0px);
+    mask-image: var(--editor-fade-y);
+  }
+  to {
+    --editor-fade-bottom: 0px;
+    mask-image: var(--editor-fade-y);
+  }
+}
+@utility editor-menu-scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    --editor-fade-y: linear-gradient(to bottom, transparent, #000 var(--editor-fade-top), #000 calc(100% - var(--editor-fade-bottom)), transparent);
+    animation:
+      editor-fade-top linear both,
+      editor-fade-bottom linear both;
+    animation-timeline: scroll(self block), scroll(self block);
+    animation-range:
+      0 var(--editor-menu-scroll-fade, 0px),
+      calc(100% - var(--editor-menu-scroll-fade, 0px)) 100%;
+    @container style(--editor-menu-scroll-fade-mode: progress) {
+      animation-range: normal, normal;
+    }
+    @container style(--editor-menu-scroll-fade-curve: ease) {
+      --editor-fade-y: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(0 0 0 / 0.05) calc(var(--editor-fade-top) * 0.15),
+        rgb(0 0 0 / 0.15) calc(var(--editor-fade-top) * 0.3),
+        rgb(0 0 0 / 0.3) calc(var(--editor-fade-top) * 0.45),
+        rgb(0 0 0 / 0.5) calc(var(--editor-fade-top) * 0.6),
+        rgb(0 0 0 / 0.7) calc(var(--editor-fade-top) * 0.75),
+        rgb(0 0 0 / 0.85) calc(var(--editor-fade-top) * 0.87),
+        #000 var(--editor-fade-top),
+        #000 calc(100% - var(--editor-fade-bottom)),
+        rgb(0 0 0 / 0.85) calc(100% - var(--editor-fade-bottom) * 0.87),
+        rgb(0 0 0 / 0.7) calc(100% - var(--editor-fade-bottom) * 0.75),
+        rgb(0 0 0 / 0.5) calc(100% - var(--editor-fade-bottom) * 0.6),
+        rgb(0 0 0 / 0.3) calc(100% - var(--editor-fade-bottom) * 0.45),
+        rgb(0 0 0 / 0.15) calc(100% - var(--editor-fade-bottom) * 0.3),
+        rgb(0 0 0 / 0.05) calc(100% - var(--editor-fade-bottom) * 0.15),
+        transparent
+      );
+    }
   }
 }

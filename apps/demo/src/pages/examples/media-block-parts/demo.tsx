@@ -7,13 +7,14 @@ import { forwardRef } from "react";
 function Picture() {
   const block = useMediaBlock();
   if (block.status === "empty")
-    return <MediaBlock.Placeholder className="rounded border border-dashed p-4 text-muted-foreground text-sm">Add an image</MediaBlock.Placeholder>;
+    return <MediaBlock.Placeholder className="rounded-md border border-dashed p-4 text-muted-foreground text-sm">Add an image</MediaBlock.Placeholder>;
   return (
     <>
       <img src={block.src} alt="" draggable={false} className="block w-full" />
       <MediaBlock.Status />
-      <MediaBlock.Resize side="left" className="absolute inset-y-0 left-1 my-auto h-10 w-1.5 cursor-ew-resize rounded bg-foreground/60" />
-      <MediaBlock.Resize side="right" className="absolute inset-y-0 right-1 my-auto h-10 w-1.5 cursor-ew-resize rounded bg-foreground/60" />
+      {/* The package's stylesheet draws each side's handle. */}
+      <MediaBlock.Resize side="left" />
+      <MediaBlock.Resize side="right" />
     </>
   );
 }
@@ -22,7 +23,7 @@ const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: 
   <MediaBlock.Root
     {...props}
     ref={ref}
-    className="my-2 data-selected:outline-2 data-selected:outline-blue-500 [&_figcaption]:mt-1 [&_figcaption]:text-center [&_figcaption]:text-muted-foreground [&_figcaption]:text-sm [&_figcaption[data-placeholder]]:before:content-[attr(data-placeholder)]"
+    className="my-2 data-selected:[&>[data-slot=media-frame]]:outline-2 data-selected:[&>[data-slot=media-frame]]:outline-ring [&_figcaption]:mt-1 [&_figcaption]:text-center [&_figcaption]:text-muted-foreground [&_figcaption]:text-sm [&_figcaption[data-placeholder]]:before:content-[attr(data-placeholder)]"
   >
     <MediaBlock.Frame className="relative">
       <Picture />

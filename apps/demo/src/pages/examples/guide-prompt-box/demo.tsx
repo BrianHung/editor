@@ -114,7 +114,7 @@ function CommandMenu({ onCommand }: { onCommand: (command: Command) => void }) {
 /** A command that's on, before the buttons: a click turns it off. */
 function ToolPill({ tool, onRemove }: { tool: Command; onRemove: () => void }) {
   return (
-    <Button variant="ghost" aria-label={`Remove ${tool.label}`} onClick={onRemove} className="h-8 rounded-[8px] px-2.5 text-(--editor-muted)">
+    <Button variant="ghost" aria-label={`Remove ${tool.label}`} onClick={onRemove} className="h-8 rounded-editor-menu-item px-2.5 text-(--editor-muted)">
       {tool.label}
     </Button>
   );
@@ -125,11 +125,11 @@ function AddMenu({ onCommand }: { onCommand: (command: Command) => void }) {
   const [pickFiles, picker] = useFilePicker();
   return (
     <EditorMenu>
-      <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className="size-8 rounded-[8px]">
-        <EditorIcons.plus className="size-4" />
+      <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className="size-8 rounded-editor-menu-item">
+        <EditorIcons.plus className="size-(--editor-icon-size)" />
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="start" className="w-60">
-        <EditorMenuItem icon={<EditorIcons.attach className="size-4" />} onClick={pickFiles}>
+        <EditorMenuItem icon={<EditorIcons.attach className="size-(--editor-icon-size)" />} onClick={pickFiles}>
           Add files or photos
         </EditorMenuItem>
         {TOOLS.map((tool) => (
@@ -151,7 +151,7 @@ function ModelMenu() {
   const [thinking, setThinking] = useState(false);
   return (
     <EditorMenu>
-      <EditorMenuTrigger render={<Button variant="ghost" />} aria-label={`Model: ${model}`} className="ml-auto h-7 rounded-[8px] px-2.5 text-(--editor-muted)">
+      <EditorMenuTrigger render={<Button variant="ghost" />} aria-label={`Model: ${model}`} className="ml-auto h-7 rounded-editor-menu-item px-2.5 text-(--editor-muted)">
         {thinking ? `${model} · Thinking` : model}
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="end" className="w-52">
@@ -211,13 +211,13 @@ export function PromptBoxDemo() {
             docked={docked}
             upload={blobUpload}
             emoji={false}
-            className={docked ? "flex-row flex-wrap items-end" : undefined}
           >
             <MessageComposer.Attachments className="basis-full">
               {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment icon={null} /> : <MessageComposer.Attachment />)}
             </MessageComposer.Attachments>
-            <MessageComposer.Content className={docked ? "min-w-0 flex-1 py-1" : undefined} />
-            <MessageComposer.Footer className={docked ? "contents" : undefined}>
+            <MessageComposer.Content />
+            {/* One layout before and after the first send: + stays at the footer's start. */}
+            <MessageComposer.Footer>
               <MessageComposer.Start>
                 <AddMenu onCommand={setTool} />
                 {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}

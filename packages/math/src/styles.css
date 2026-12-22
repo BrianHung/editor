@@ -80,7 +80,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-    background: var(--editor-math-selected-background);
+    background: var(--editor-math-selected-background, var(--editor-selected));
   }
   /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
   :where([data-slot="editor-content"]:not([data-unstyled]))

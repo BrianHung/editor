@@ -36,7 +36,7 @@ const FILE_TILE = (
     aria-hidden
     className="flex size-9 flex-none items-center justify-center rounded-[calc(var(--editor-attachment-radius)-4px)] bg-(--editor-background) text-(--editor-muted)"
   >
-    <EditorIcons.file className="size-4" />
+    <EditorIcons.file className="size-(--editor-icon-size)" />
   </span>
 );
 
@@ -63,7 +63,7 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
       <ComposerPrimitive.AttachmentRemove className="absolute top-(--editor-attachment-remove-inset,-0.375rem) right-(--editor-attachment-remove-inset,-0.375rem) flex size-5 items-center justify-center rounded-full bg-(--editor-attachment-remove-background,var(--editor-foreground)) text-(--editor-attachment-remove-foreground,var(--editor-background)) opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
-        <EditorIcons.close className="size-2.5" />
+        <EditorIcons.close className="size-(--editor-icon-size-sm)" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
   );

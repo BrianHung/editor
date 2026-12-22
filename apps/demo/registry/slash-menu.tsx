@@ -98,7 +98,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     label: type.title,
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[type.group] ?? type.group,
-    icon: Icon && <Icon className="size-(--editor-menu-icon-glyph-size)" />,
+    icon: Icon && <Icon className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
     shortcut: type.keys && keyLabels(type.keys),
     description: type.description,
     markdown: type.markdown,
@@ -312,14 +312,14 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
       {
         id: "duplicate",
         label: phrase(state, "Duplicate"),
-        icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
+        icon: <EditorIcons.copy className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
         shortcut: keyLabels("Mod-d"),
         apply: runBlock(duplicateBlock),
       },
       {
         id: "delete",
         label: phrase(state, "Delete"),
-        icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
+        icon: <EditorIcons.trash className="size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))]" />,
         apply: runBlock(deleteBlock),
       },
     ]);

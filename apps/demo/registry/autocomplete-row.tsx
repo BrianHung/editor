@@ -112,7 +112,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="autocomplete-row-badge"
       className={cn(
-        "flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none",
+        "flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight,var(--editor-hover)))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none",
         className,
       )}
       {...props}
@@ -135,7 +135,7 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-[var(--editor-menu-icon-highlight-foreground,inherit)]"
+          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-[var(--editor-menu-icon-highlight-foreground,inherit)]"
         >
           {icon}
         </span>
@@ -175,7 +175,7 @@ export function MenuSkeleton({
           key={i}
           className="flex h-[var(--editor-menu-skeleton-height,calc(var(--editor-menu-item-height)+6px))] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding-x)"
         >
-          <span className="flex w-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none justify-center">
+          <span className="flex w-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none justify-center">
             <span className="h-[18px] w-4 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]" />
           </span>
           <span

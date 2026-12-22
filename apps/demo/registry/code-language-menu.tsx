@@ -19,7 +19,7 @@ export function CodeHeaderLanguage({ className, ...props }: Omit<ComponentProps<
   return (
     <CodeBlock.LanguageButton data-slot="code-language" className={cn("inline-flex items-center gap-1 whitespace-nowrap", className)} {...props}>
       {label}
-      <EditorIcons.chevronDown aria-hidden className="size-2.5" />
+      <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm)" />
     </CodeBlock.LanguageButton>
   );
 }
@@ -31,7 +31,7 @@ export function CodeHeaderCopy({ className, ...props }: Omit<ComponentProps<type
   return (
     <EditorTooltip label={say(copied ? "Copied" : "Copy code")}>
       <CodeBlock.CopyButton data-slot="code-copy" className={cn(codeHeaderButton, className)} {...props}>
-        {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
+        {copied ? <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" /> : <EditorIcons.copy aria-hidden className="size-(--editor-icon-size)" />}
       </CodeBlock.CopyButton>
     </EditorTooltip>
   );
@@ -45,7 +45,7 @@ export function CodeHeaderWrap({ className, ...props }: Omit<ComponentProps<type
   return (
     <EditorTooltip label={say("Wrap code")}>
       <CodeBlock.WrapButton data-slot="code-wrap" className={cn(codeHeaderButton, className)} {...props}>
-        <EditorIcons.wrap aria-hidden className="size-4" />
+        <EditorIcons.wrap aria-hidden className="size-(--editor-icon-size)" />
       </CodeBlock.WrapButton>
     </EditorTooltip>
   );
@@ -163,7 +163,7 @@ export function CodeLanguageMenu({
               aria-label={say("Search languages")}
               placeholder={say("Search for a language…")}
               data-slot="code-language-menu-search"
-              className="m-[var(--editor-language-search-margin,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)_0)] h-(--editor-language-search-height) flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
+              className="m-[var(--editor-language-search-margin,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)_0)] h-(--editor-language-search-height) flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
             />
             <Combobox.Empty className="flex min-h-[var(--editor-language-item-height)] items-center px-[calc(var(--editor-menu-padding-inline)+var(--editor-language-item-padding-x))] text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden">
               {say("No languages")}
@@ -188,7 +188,7 @@ function LanguageItem({ language }: { language: CodeLanguage }) {
     >
       <span className="flex-1 truncate">{language.label}</span>
       <Combobox.ItemIndicator>
-        <EditorIcons.check aria-hidden className="size-[var(--editor-language-check-size,1rem)] flex-none" />
+        <EditorIcons.check aria-hidden className="size-[var(--editor-language-check-size,var(--editor-icon-size-sm))] flex-none" />
       </Combobox.ItemIndicator>
     </Combobox.Item>
   );

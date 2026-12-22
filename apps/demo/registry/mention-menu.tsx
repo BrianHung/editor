@@ -199,7 +199,7 @@ function Avatar({ item }: { item: Mentionable }) {
 function KindIcon({ item }: { item: Mentionable }) {
   if (item.icon != null) return typeof item.icon === "string" ? <span className="text-[1.05em] leading-none">{item.icon}</span> : item.icon;
   const Icon = KIND_ICONS[item.kind] ?? EditorIcons.page;
-  return <Icon className="size-4" />;
+  return <Icon className="size-(--editor-icon-size)" />;
 }
 
 /**
@@ -231,7 +231,7 @@ export function MentionRow({
   if (item?.identifier) {
     return (
       <span {...row}>
-        <span aria-hidden className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center">
+        <span aria-hidden className="flex size-[var(--editor-menu-item-icon-size,var(--editor-icon-size))] flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
         <span data-slot="mention-identifier" className="w-[var(--editor-menu-identifier-width,4em)] flex-none whitespace-nowrap text-editor-menu-muted">

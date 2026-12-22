@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 /** A 24px toolbar button over your ghost `Button`. */
 export const mediaButton =
-  "h-6 min-w-6 gap-1 rounded-[4px] border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-menu-muted aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover dark:hover:bg-editor-toolbar-hover";
+  "h-6 min-w-6 gap-1 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-menu-muted aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover dark:hover:bg-editor-toolbar-hover";
 
 const extension = bubbleMenu();
 
@@ -131,17 +131,17 @@ interface PlacementOption {
   icon: ReactNode;
 }
 
-const CENTER: PlacementOption = { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> };
+const CENTER: PlacementOption = { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-(--editor-icon-size-sm)" /> };
 const ALIGNS: PlacementOption[] = [
-  { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-3.5" /> },
+  { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-(--editor-icon-size-sm)" /> },
   CENTER,
-  { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-3.5" /> },
-  { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
+  { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-(--editor-icon-size-sm)" /> },
+  { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-(--editor-icon-size-sm)" /> },
 ];
 /** Past the text column, on a page (the block's `layout`): wider than the text, or across the page. */
 const BREAKOUTS: PlacementOption[] = [
-  { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
-  { value: "full", label: "Full width", icon: <EditorIcons.page className="size-3.5" /> },
+  { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-(--editor-icon-size-sm)" /> },
+  { value: "full", label: "Full width", icon: <EditorIcons.page className="size-(--editor-icon-size-sm)" /> },
 ];
 
 const placementOf = (toolbar: UseMediaToolbar): Placement => toolbar.layout ?? (toolbar.width === "100%" ? "column" : toolbar.align);
@@ -247,7 +247,7 @@ export function MediaCaptionButton({
       onClick={toolbar.toggleCaption}
       {...props}
     >
-      <EditorIcons.caption className="size-3.5" />
+      <EditorIcons.caption className="size-(--editor-icon-size-sm)" />
     </MediaToolbarButton>
   );
 }
@@ -276,7 +276,7 @@ export function MediaViewOriginal({
         className={cn(mediaButton, className)}
         {...props}
       >
-        <EditorIcons.viewOriginal className="size-3.25" />
+        <EditorIcons.viewOriginal className="size-(--editor-icon-size-sm)" />
       </Toolbar.Link>
     </EditorTooltip>
   );
@@ -293,7 +293,7 @@ export function MediaReplaceButton({
   const say = usePhrase();
   return (
     <MediaToolbarButton data-slot="media-replace-button" label={say("Replace")} onClick={toolbar.replace} {...props}>
-      <EditorIcons.replace className="size-3.5" />
+      <EditorIcons.replace className="size-(--editor-icon-size-sm)" />
     </MediaToolbarButton>
   );
 }
@@ -309,7 +309,7 @@ export function MediaDeleteButton({
   const say = usePhrase();
   return (
     <MediaToolbarButton data-slot="media-delete-button" label={say("Delete")} onClick={toolbar.remove} {...props}>
-      <EditorIcons.trash className="size-3.5" />
+      <EditorIcons.trash className="size-(--editor-icon-size-sm)" />
     </MediaToolbarButton>
   );
 }
@@ -319,7 +319,7 @@ export const mediaSurface =
   "animate-none! rounded-(--editor-menu-radius) border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, drawn by the --editor-media-field-* tokens. */
 export const mediaField =
-  "h-(--editor-media-field-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-media-field-padding-x) py-0 text-base shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))]";
+  "h-(--editor-media-field-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))] px-(--editor-media-field-padding-x) py-0 text-base shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight,var(--editor-hover))_40%,transparent))]";
 /** The button that does what a media popover is for (Embed, Save), in --editor-media-primary-*. */
 export const mediaPrimary =
   "h-(--editor-media-field-height) gap-0 rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] aria-disabled:opacity-40";

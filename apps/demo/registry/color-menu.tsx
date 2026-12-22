@@ -210,8 +210,15 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         className={cn(className)}
         {...props}
       >
-        <ColorSwatch color={text} background={background} letter />
-        <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
+        {/* A plain A underlined in its color, as Notion's, unless a background makes it a tile. */}
+        <ColorSwatch
+          color={text}
+          background={background}
+          letter
+          className={background ? undefined : "underline decoration-2 underline-offset-2"}
+          style={background ? undefined : { boxShadow: "none" }}
+        />
+        <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm) opacity-60" />
       </Toolbar.Button>
       <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />

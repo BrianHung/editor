@@ -251,7 +251,7 @@ function Row({
   return (
     <>
       {Icon && (
-        <span aria-hidden className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-icon-foreground">
+        <span aria-hidden className="flex size-[var(--editor-menu-icon-glyph-size,var(--editor-icon-size-lg))] flex-none items-center justify-center text-editor-menu-icon-foreground">
           <Icon size={18} />
         </span>
       )}

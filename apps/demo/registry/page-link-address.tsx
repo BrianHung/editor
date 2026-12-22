@@ -46,7 +46,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
   };
   return (
     <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-[var(--editor-link-preview-muted,var(--editor-menu-muted))]">
-      <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
+      <EditorIcons.open aria-hidden className="size-(--editor-icon-size-sm) flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button
         variant="ghost"
@@ -55,7 +55,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
         onClick={() => void navigator.clipboard?.writeText(href).then(() => setCopied(true))}
         className={button}
       >
-        {copied ? <EditorIcons.check aria-hidden className="size-3.5" /> : <EditorIcons.copy aria-hidden className="size-3.5" />}
+        {copied ? <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" /> : <EditorIcons.copy aria-hidden className="size-(--editor-icon-size-sm)" />}
       </Button>
       <Button variant="ghost" aria-label={say("Edit link")} onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
         {say("Edit")}

@@ -2,7 +2,7 @@
 @layer editor-components.styles {
   .style-notion {
     /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
-    --editor-button-hover: var(--editor-toolbar-hover);
+    --editor-button-hover: var(--editor-toolbar-hover, var(--editor-hover));
     --editor-button-press: 0px;
     --editor-button-icon-size: auto;
     /* The page's text, the top bar's buttons and the sidebar's current page */

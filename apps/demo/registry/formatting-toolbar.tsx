@@ -101,7 +101,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
         command={() => true}
         onClick={() => setOpen(!open)}
       >
-        {open ? <EditorIcons.chevronLeft className="size-3" /> : <EditorIcons.text className={toolbarIcon} />}
+        {open ? <EditorIcons.chevronLeft className="size-(--editor-icon-size-sm)" /> : <EditorIcons.text className={toolbarIcon} />}
       </Toolbar.Button>
     </EditorTooltip>
   );

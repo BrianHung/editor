@@ -99,7 +99,7 @@ export function ModelList({
         <Radio.Root key={option.id} value={option.id} className={cn("flex items-center gap-2 text-left", itemClassName)}>
           <ModelOptionLabel option={option} />
           <Radio.Indicator className="flex size-4 items-center justify-center">
-            <EditorIcons.check className="size-3.5" />
+            <EditorIcons.check className="size-(--editor-icon-size-sm)" />
           </Radio.Indicator>
         </Radio.Root>
       ))}

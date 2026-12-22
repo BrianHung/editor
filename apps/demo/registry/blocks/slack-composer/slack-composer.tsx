@@ -204,7 +204,7 @@ function Formatting() {
         looks={TEXT_LOOKS}
         side="top"
         escapeTo="button"
-        trigger={() => <EditorIcons.paragraph className="size-(--editor-toolbar-icon-size)" />}
+        trigger={() => <EditorIcons.paragraph className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />}
       />
       <ToolbarSeparator />
       <LinkButton onLink={(view) => editLink(view.state, view.dispatch, view)} />

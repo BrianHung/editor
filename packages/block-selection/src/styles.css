@@ -31,8 +31,8 @@
     border-radius: var(--editor-block-selection-radius);
     box-shadow:
       inset 0 0 0 var(--editor-block-selection-inset) var(--editor-block-selection-gap-color, transparent),
-      inset 0 0 0 100vmax var(--editor-block-selection),
-      0 0 0 var(--editor-block-selection-outset, 0px) var(--editor-block-selection);
+      inset 0 0 0 100vmax var(--editor-block-selection, var(--editor-selected)),
+      0 0 0 var(--editor-block-selection-outset, 0px) var(--editor-block-selection, var(--editor-selected));
     clip-path: var(--editor-block-selection-clip, none);
   }
 }

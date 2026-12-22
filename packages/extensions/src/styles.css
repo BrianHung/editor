@@ -309,7 +309,7 @@
     color: var(--editor-toggle-empty-foreground, var(--editor-toggle-foreground));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
-    background: var(--editor-toggle-hover-background);
+    background: var(--editor-toggle-hover-background, var(--editor-hover));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
     content: "";
@@ -349,11 +349,11 @@
   }
   /* Selected text while focus is elsewhere (`inactiveSelection`) */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
-    background: var(--editor-inactive-selection);
+    background: var(--editor-inactive-selection, var(--editor-selected));
   }
   /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
-    background: var(--editor-commenting-selection-background, var(--editor-inactive-selection));
+    background: var(--editor-commenting-selection-background, var(--editor-inactive-selection, var(--editor-selected)));
     border-bottom: var(--editor-commenting-selection-underline, none);
     padding-bottom: var(--editor-commenting-selection-underline-offset, 0);
   }

@@ -183,10 +183,10 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
           aria-label={say(marker.count === 1 ? "$1 comment" : "$1 comments", marker.count)}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setActive(marker.ids[0] ?? null)}
-          className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-[4px] px-1 text-[14px] text-editor-muted hover:bg-editor-menu-highlight"
+          className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-(--editor-toolbar-button-radius) px-1 text-[14px] text-editor-muted hover:bg-editor-menu-highlight"
           style={{ top: marker.top, left: marker.left }}
         >
-          <EditorIcons.comment aria-hidden className="size-4" />
+          <EditorIcons.comment aria-hidden className="size-(--editor-icon-size)" />
           {marker.count}
         </button>
       ))}

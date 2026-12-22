@@ -84,7 +84,7 @@
     z-index: 2;
     inset: -6px;
     border-radius: 4px;
-    background: var(--editor-media-selected-overlay);
+    background: var(--editor-media-selected-overlay, var(--editor-selected));
     pointer-events: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) [data-slot="media-block"][data-selected] ::selection,
@@ -305,7 +305,7 @@
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-    background: var(--editor-media-placeholder-hover-background);
+    background: var(--editor-media-placeholder-hover-background, var(--editor-hover));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):focus-visible {
     outline: 2px solid var(--editor-accent);
@@ -343,7 +343,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
-      background: var(--editor-file-hover-background);
+      background: var(--editor-file-hover-background, var(--editor-hover));
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-row"]) {
@@ -367,8 +367,8 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
     content: "";
     flex: none;
-    width: var(--editor-file-icon-size);
-    height: var(--editor-file-icon-size);
+    width: var(--editor-file-icon-size, var(--editor-icon-size-lg));
+    height: var(--editor-file-icon-size, var(--editor-icon-size-lg));
     background: var(--editor-file-icon, currentColor);
     mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")

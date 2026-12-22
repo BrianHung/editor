@@ -52,7 +52,7 @@ const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.t
 /** A quiet ghost button over your shadcn `Button`: in --editor-menu-muted, filled --editor-menu-hover under the pointer. */
 const quietButton =
   "border-0 font-normal text-editor-menu-muted hover:bg-editor-menu-hover hover:text-editor-menu-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-menu-muted";
-const removeButton = cn(quietButton, "h-7 rounded-[6px] px-2 text-sm");
+const removeButton = cn(quietButton, "h-7 rounded-editor-menu-item px-2 text-sm");
 
 /** Props for a header picker: its popup's, but its content. */
 type PickerProps = Omit<EditorPopoverContentProps, "children">;
@@ -128,7 +128,7 @@ export function CoverPicker({
                         type="button"
                         aria-label={say(cover.label)}
                         aria-pressed={page.cover === cover.url}
-                        className="h-16 overflow-hidden rounded-[4px] outline-none ring-editor-accent hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
+                        className="h-16 overflow-hidden rounded-editor-menu-item outline-none ring-editor-accent hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
                         onClick={() => {
                           page.set({ cover: cover.url, coverPosition: 50 });
                           close();
@@ -239,9 +239,9 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 /** Add icon and Add cover over your ghost `Button`: --editor-page-action-foreground, filled --editor-page-action-hover. */
 const headerButton =
-  "h-7 gap-1.5 rounded-[6px] border-0 px-2 font-editor font-normal text-[14px] text-[var(--editor-page-action-foreground,var(--editor-muted))] transition-colors duration-100 hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))] hover:text-[var(--editor-page-action-foreground,var(--editor-muted))] dark:hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))]";
+  "h-7 gap-1.5 rounded-editor-menu-item border-0 px-2 font-editor font-normal text-[14px] text-[var(--editor-page-action-foreground,var(--editor-muted))] transition-colors duration-100 hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))] hover:text-[var(--editor-page-action-foreground,var(--editor-muted))] dark:hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))]";
 /** The cover's own buttons: Change, Reposition. */
-const coverButton = cn(quietButton, "h-6 rounded-[4px] px-1.5 font-editor text-[14px]");
+const coverButton = cn(quietButton, "h-6 rounded-editor-menu-item px-1.5 font-editor text-[14px]");
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
@@ -254,7 +254,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         data-repositioning={page.repositioning ? "" : undefined}
       />
       {page.repositioning && (
-        <span className="-translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-[4px] bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
+        <span className="-translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-editor-menu-item bg-black/40 px-3 py-1 font-editor text-[14px] text-white">
           {say("Drag image to reposition")}
         </span>
       )}
@@ -262,7 +262,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         <div
           data-slot="page-header-cover-actions"
           className={cn(
-            "absolute end-3 top-3 flex gap-0.5 rounded-[6px] bg-editor-menu-background p-0.5 shadow-editor-menu",
+            "absolute end-3 top-3 flex gap-0.5 rounded-editor-menu bg-editor-menu-background p-0.5 shadow-editor-menu",
             !page.repositioning &&
               "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/cover:opacity-100 has-data-popup-open:opacity-100",
           )}
@@ -345,7 +345,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
                 <PopoverTrigger
                   data-slot="page-header-icon-trigger"
                   aria-label={say("Change icon")}
-                  className="flex size-(--editor-page-icon-size) items-center justify-center rounded-[4px] outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover"
+                  className="flex size-(--editor-page-icon-size) items-center justify-center rounded-editor-menu-item outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover"
                 >
                   <PageIconGlyph icon={icon} />
                 </PopoverTrigger>
@@ -369,13 +369,13 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       >
         {page.editable && !icon && (
           <Button variant="ghost" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) ?? null })}>
-            <EditorIcons.emoji aria-hidden className="size-4" />
+            <EditorIcons.emoji aria-hidden className="size-(--editor-icon-size)" />
             {say("Add icon")}
           </Button>
         )}
         {page.editable && !page.cover && (
           <Button variant="ghost" className={headerButton} onClick={() => page.set({ cover: pick(covers)?.url ?? null, coverPosition: 50 })}>
-            <EditorIcons.image aria-hidden className="size-4" />
+            <EditorIcons.image aria-hidden className="size-(--editor-icon-size)" />
             {say("Add cover")}
           </Button>
         )}
@@ -389,7 +389,7 @@ function PageIconGlyph({ icon }: { icon: string }) {
     <Header.Icon
       className={cn(
         "flex size-full items-center justify-center leading-none",
-        isImageIcon(icon) ? "overflow-hidden rounded-[4px]" : "text-[calc(var(--editor-page-icon-size)*0.82)]",
+        isImageIcon(icon) ? "overflow-hidden rounded-editor-menu-item" : "text-[calc(var(--editor-page-icon-size)*0.82)]",
       )}
     />
   );
@@ -434,7 +434,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
       <EditorMenuGroup>
         <EditorMenuCheckboxItem
           indicator="switch"
-          icon={<EditorIcons.text className="size-4" />}
+          icon={<EditorIcons.text className="size-(--editor-icon-size)" />}
           checked={page.smallText}
           onCheckedChange={(smallText) => page.set({ smallText })}
         >
@@ -442,7 +442,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
         </EditorMenuCheckboxItem>
         <EditorMenuCheckboxItem
           indicator="switch"
-          icon={<EditorIcons.fullWidth className="size-4" />}
+          icon={<EditorIcons.fullWidth className="size-(--editor-icon-size)" />}
           checked={page.fullWidth}
           onCheckedChange={(fullWidth) => page.set({ fullWidth })}
         >
@@ -463,12 +463,12 @@ export function PageSettingsMenu({ className, ...props }: Omit<ComponentProps<ty
         render={<Button variant="ghost" size="icon-sm" />}
         aria-label={say("Page settings")}
         className={cn(
-          "rounded-[6px] border-0 text-editor-muted hover:bg-editor-menu-hover hover:text-editor-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-muted",
+          "rounded-(--editor-toolbar-button-radius) border-0 text-editor-muted hover:bg-editor-menu-hover hover:text-editor-muted dark:hover:bg-editor-menu-hover aria-expanded:bg-editor-menu-hover aria-expanded:text-editor-muted",
           className,
         )}
         {...props}
       >
-        <EditorIcons.more aria-hidden className="size-4" />
+        <EditorIcons.more aria-hidden className="size-(--editor-icon-size)" />
       </EditorMenuTrigger>
       <EditorMenuContent align="end" className="w-[265px]">
         <PageAppearanceItems />

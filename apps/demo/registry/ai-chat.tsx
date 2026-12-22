@@ -107,7 +107,7 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: as above.
               <span key={i} className="flex items-center gap-1.5 rounded-lg border border-(--editor-border) px-2 py-1 text-(--editor-muted) text-[13px]">
-                <EditorIcons.file className="size-3.5" />
+                <EditorIcons.file className="size-(--editor-icon-size-sm)" />
                 {file.filename}
               </span>
             ),

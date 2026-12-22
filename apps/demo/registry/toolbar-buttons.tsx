@@ -44,10 +44,10 @@ const MARKS: MarkType[] = [
  * --editor-toolbar-* tokens, its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) gap-0.5 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-toolbar-foreground transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[color:var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] dark:hover:bg-editor-toolbar-hover aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-toolbar-foreground aria-disabled:opacity-40 data-active:bg-(--editor-toolbar-active-background) data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
+  "h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) gap-0.5 rounded-(--editor-toolbar-button-radius) border-0 px-1 font-(--editor-toolbar-font-weight) text-[length:inherit] text-editor-toolbar-foreground transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[color:var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] dark:hover:bg-editor-toolbar-hover aria-expanded:bg-editor-toolbar-hover aria-expanded:text-editor-toolbar-foreground aria-disabled:opacity-40 data-active:bg-(--editor-toolbar-active-background) data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover,var(--editor-hover)))] data-popup-open:bg-editor-toolbar-hover";
 
 /** A toolbar button's icon, sized by --editor-toolbar-icon-size. */
-export const toolbarIcon = "size-(--editor-toolbar-icon-size)";
+export const toolbarIcon = "size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]";
 
 /** A menu a toolbar button opens, as wide as --editor-toolbar-menu-width and at least --editor-toolbar-menu-min-width. */
 export const toolbarMenu = "w-[var(--editor-toolbar-menu-width,auto)] min-w-[var(--editor-toolbar-menu-min-width,11rem)]";

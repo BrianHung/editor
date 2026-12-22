@@ -37,6 +37,15 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  /* A chip never runs past its line: one longer than the text is wide is cut short, with an ellipsis.
+     The box keeps its line (bottom), as an inline-block's clipped baseline would lift it. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
     opacity: var(--editor-mention-prefix-opacity);
   }

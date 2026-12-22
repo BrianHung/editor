@@ -19,14 +19,14 @@ interface Draft {
 
 /** A field over your `Input`. */
 const field =
-  "h-9 rounded-[8px] border-(--editor-border) bg-transparent px-3 py-0 text-[15px] text-(--editor-foreground) focus:border-(--editor-focus-ring) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--editor-focus-ring)_30%,transparent)] focus-visible:border-(--editor-focus-ring) focus-visible:ring-0 md:text-[15px] dark:bg-transparent";
+  "h-9 rounded-editor-menu-item border-(--editor-border) bg-transparent px-3 py-0 text-[15px] text-(--editor-foreground) focus:border-(--editor-focus-ring) focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--editor-focus-ring)_30%,transparent)] focus-visible:border-(--editor-focus-ring) focus-visible:ring-0 md:text-[15px] dark:bg-transparent";
 /** Cancel and Save over your `Button`. */
-const button = "h-9 gap-0 rounded-[8px] px-3 font-bold text-[15px] disabled:opacity-40";
+const button = "h-9 gap-0 rounded-editor-menu-item px-3 font-bold text-[15px] disabled:opacity-40";
 const cancel = cn(
   button,
   "border-(--editor-border) bg-transparent hover:bg-transparent dark:border-(--editor-border) dark:bg-transparent dark:hover:bg-transparent",
 );
-const save = cn(button, "border-0 bg-(--editor-accent) text-white hover:bg-(--editor-accent)");
+const save = cn(button, "border-0");
 
 /** A labelled field of the dialog, over your `Input`. */
 function LinkField({ label, ...props }: ComponentProps<typeof Input> & { label: string }) {
@@ -86,7 +86,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           finalFocus={() => view?.dom ?? true}
           data-slot="link-dialog"
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none",
+            "fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-editor-menu bg-(--editor-menu-background) p-7 text-(--editor-foreground) shadow-(--editor-menu-shadow) outline-none",
             className,
           )}
           {...props}
@@ -96,9 +96,9 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
             <DialogPrimitive.Close
               render={<Button variant="ghost" />}
               aria-label={say("Close")}
-              className="-my-1 -mr-2 size-9 flex-none rounded-[8px] border-0 p-0 text-(--editor-muted) hover:bg-(--editor-menu-highlight) hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)] focus-visible:ring-0 dark:hover:bg-(--editor-menu-highlight)"
+              className="-my-1 -mr-2 size-9 flex-none rounded-(--editor-toolbar-button-radius) border-0 p-0 text-(--editor-muted) hover:bg-[var(--editor-menu-highlight,var(--editor-hover))] hover:text-(--editor-foreground) focus-visible:shadow-[0_0_0_2px_var(--editor-focus-ring)] focus-visible:ring-0 dark:hover:bg-[var(--editor-menu-highlight,var(--editor-hover))]"
             >
-              <EditorIcons.close aria-hidden className="size-4" />
+              <EditorIcons.close aria-hidden className="size-(--editor-icon-size)" />
             </DialogPrimitive.Close>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-4">

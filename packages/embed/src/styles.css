@@ -114,7 +114,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]):hover {
-      background: var(--editor-bookmark-hover-background);
+      background: var(--editor-bookmark-hover-background, var(--editor-hover));
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-text"]) {

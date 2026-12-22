@@ -16,7 +16,7 @@ const grip =
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // Its style is the --editor-table-add-* tokens, falling back to the menus'.
 const add =
-  "z-40 flex items-center justify-center rounded-[var(--editor-table-add-radius,var(--editor-menu-item-radius))] border border-[var(--editor-table-add-border,transparent)] text-[var(--editor-table-add-foreground,var(--editor-menu-muted))] opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-[var(--editor-table-add-icon-size,14px)]";
+  "z-40 flex items-center justify-center rounded-[var(--editor-table-add-radius,var(--editor-menu-item-radius))] border border-[var(--editor-table-add-border,transparent)] text-[var(--editor-table-add-foreground,var(--editor-menu-muted))] opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight,var(--editor-hover)))] hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight,var(--editor-hover)))] data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-[var(--editor-table-add-icon-size,var(--editor-icon-size-sm))]";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
@@ -102,7 +102,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
       <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? say(row ? "Row $1" : "Column $1", menu.line.index + 1) : undefined}>
         <EditorMenuCheckboxItem
           indicator="switch"
-          icon={<EditorIcons.table className="size-4" />}
+          icon={<EditorIcons.table className="size-(--editor-icon-size)" />}
           checked={!!header?.row}
           closeOnClick={false}
           onCheckedChange={() => controls.toggleHeader("row")}
@@ -111,7 +111,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
         </EditorMenuCheckboxItem>
         <EditorMenuCheckboxItem
           indicator="switch"
-          icon={<EditorIcons.table className="size-4" />}
+          icon={<EditorIcons.table className="size-(--editor-icon-size)" />}
           checked={!!header?.column}
           closeOnClick={false}
           onCheckedChange={() => controls.toggleHeader("column")}
@@ -122,7 +122,7 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
         {actions
           .filter(({ command }) => controls.can(command))
           .map(({ command, label, icon: Icon }) => (
-            <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
+            <EditorMenuItem key={label} icon={<Icon className="size-(--editor-icon-size)" />} onClick={() => controls.run(command)}>
               {say(label)}
             </EditorMenuItem>
           ))}
@@ -146,12 +146,12 @@ export function TableControls() {
       <Parts.Root value={controls}>
         <Placed controls={controls} part="grip" axis="row">
           <Parts.Grip axis="row" className={`${grip} h-6 w-4 cursor-grab data-dragging:cursor-grabbing`}>
-            <EditorIcons.gripVertical className="size-3.5" />
+            <EditorIcons.gripVertical className="size-(--editor-icon-size-sm)" />
           </Parts.Grip>
         </Placed>
         <Placed controls={controls} part="grip" axis="column">
           <Parts.Grip axis="column" className={`${grip} h-4 w-6 cursor-grab data-dragging:cursor-grabbing`}>
-            <EditorIcons.gripHorizontal className="size-3.5" />
+            <EditorIcons.gripHorizontal className="size-(--editor-icon-size-sm)" />
           </Parts.Grip>
         </Placed>
         <Placed controls={controls} part="add" axis="row">
@@ -166,7 +166,7 @@ export function TableControls() {
             }
           >
             <Parts.Add axis="row" className={`${add} h-[var(--editor-table-add-size,16px)] w-(--anchor-width) cursor-row-resize`}>
-              <EditorIcons.plus className="size-3.5" />
+              <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>
         </Placed>
@@ -182,7 +182,7 @@ export function TableControls() {
             }
           >
             <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-[var(--editor-table-add-size,16px)] cursor-col-resize`}>
-              <EditorIcons.plus className="size-3.5" />
+              <EditorIcons.plus className="size-(--editor-icon-size-sm)" />
             </Parts.Add>
           </EditorTooltip>
         </Placed>

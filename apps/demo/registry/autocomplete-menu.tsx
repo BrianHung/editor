@@ -6,15 +6,13 @@ import { useIsomorphicLayoutEffect, useMergedRef, usePhrase } from "@editor-comp
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
-import { menuEnter, menuItem, useScrollFade } from "@/components/ui/editor-menu";
+import { menuEnter, menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { menuGap, type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /** The part of a menu that scrolls: its list. */
-const scrollingList = (menu: HTMLElement) => menu.querySelector<HTMLElement>("[data-slot=autocomplete-list]");
-
 /**
  * A section's heading: --editor-menu-group-label-padding (the first section's,
  * --editor-menu-first-group-label-padding), and, where --editor-menu-group-label-position is sticky,
@@ -93,8 +91,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  */
 function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPopupProps) {
   const { setCard } = useAutocompleteMenuState("Popup");
-  const fade = useScrollFade(scrollingList);
-  const ref = useMergedRef(useMergedRef(setCard, fade), forwarded);
+  const ref = useMergedRef(setCard, forwarded);
   return (
     <div
       data-slot="autocomplete-menu"
@@ -138,7 +135,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
           onMouseMove?.(e);
         }}
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
+          "editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
           className,
         )}
         {...props}

@@ -52,7 +52,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           onMouseDown={keepFocus()}
           onClick={() => setOpen(diagram())}
         >
-          <EditorIcons.expand aria-hidden className="size-4" />
+          <EditorIcons.expand aria-hidden className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>
       <EditorTooltip label={say("Download")}>
@@ -67,7 +67,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
             if (svg) void downloadDiagram(svg, { type: "image/jpeg", background: groundOf(svg) });
           }}
         >
-          <EditorIcons.download aria-hidden className="size-4" />
+          <EditorIcons.download aria-hidden className="size-(--editor-icon-size)" />
         </button>
       </EditorTooltip>
       <DiagramViewer diagram={open} onClose={() => setOpen(null)} />
@@ -103,7 +103,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         disabled={zoom <= diagramZoom.min}
         onClick={() => zoomTo(zoomDiagram(zoom, -1))}
       >
-        <EditorIcons.zoomOut aria-hidden className="size-4" />
+        <EditorIcons.zoomOut aria-hidden className="size-(--editor-icon-size)" />
       </Toolbar.Button>
       <Toolbar.Button
         render={<Button variant="ghost" />}
@@ -120,14 +120,14 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         disabled={zoom >= diagramZoom.max}
         onClick={() => zoomTo(zoomDiagram(zoom, 1))}
       >
-        <EditorIcons.zoomIn aria-hidden className="size-4" />
+        <EditorIcons.zoomIn aria-hidden className="size-(--editor-icon-size)" />
       </Toolbar.Button>
       <Toolbar.Separator
         render={<Separator orientation="vertical" />}
         className="mx-0.5 h-4 w-px bg-(--editor-diagram-bar-muted) opacity-40 data-vertical:self-center"
       />
       <DialogPrimitive.Close render={<Toolbar.Button render={<Button variant="ghost" />} aria-label={say("Close")} className={bar} />}>
-        <EditorIcons.collapse aria-hidden className="size-4" />
+        <EditorIcons.collapse aria-hidden className="size-(--editor-icon-size)" />
       </DialogPrimitive.Close>
     </Toolbar.Root>
   );

@@ -55,7 +55,7 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
             className="h-6 flex-none touch-manipulation gap-1 rounded-md border-0 px-1.5 transition-transform duration-100 ease-out hover:bg-primary active:not-aria-[haspopup]:translate-y-0 active:scale-[0.97]"
           >
             {say("Done")}
-            <EditorIcons.enter aria-hidden className="size-3.5" />
+            <EditorIcons.enter aria-hidden className="size-(--editor-icon-size-sm)" />
           </Parts.Done>
         </div>
         <Parts.ErrorMessage className="px-2.5 py-2 text-destructive/80 text-xs leading-[1.5] before:content-['Invalid_equation:_']" />

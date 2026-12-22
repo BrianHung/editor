@@ -91,11 +91,11 @@ function InlineLinkField({ placeholder, backLabel, className, ...props }: Omit<T
         {...props}
       >
         <Button variant="ghost" aria-label={backLabel ?? say("Back")} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
-          <EditorIcons.chevronLeft aria-hidden className="size-(--editor-toolbar-icon-size)" />
+          <EditorIcons.chevronLeft aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
         </Button>
         <Parts.Input render={<Input />} className={field} placeholder={placeholder} />
         <Parts.Remove render={<Button variant="ghost" />} className={button}>
-          <EditorIcons.trash aria-hidden className="size-(--editor-toolbar-icon-size)" />
+          <EditorIcons.trash aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
         </Parts.Remove>
       </div>
     </Parts.Root>
@@ -163,22 +163,22 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
             ) : (
               <>
                 <Parts.Input render={<Input />} className={field} />
-                <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
+                <EditorIcons.enter aria-hidden className="me-1.5 size-(--editor-icon-size-sm) flex-none text-editor-menu-muted" />
               </>
             )
           ) : (
             <>
-              <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
+              <EditorIcons.open aria-hidden className="ms-1.5 size-(--editor-icon-size-sm) flex-none text-editor-menu-muted" />
               <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
               <Parts.Copy render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
-                <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
+                <EditorIcons.copy aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))] group-data-copied:hidden" />
+                <EditorIcons.check aria-hidden className="hidden size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))] group-data-copied:block" />
               </Parts.Copy>
               <Parts.Edit render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                <EditorIcons.edit aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
               </Parts.Edit>
               <Parts.Remove render={<Button variant="ghost" />} className={button}>
-                <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                <EditorIcons.unlink aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
               </Parts.Remove>
             </>
           )}
@@ -222,7 +222,7 @@ function SuggestionRow({
       className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
     >
       <span aria-hidden className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]">
-        {"web" in s ? <EditorIcons.open className="size-[18px]" /> : (s.icon ?? <EditorIcons.page className="size-[18px]" />)}
+        {"web" in s ? <EditorIcons.open className="size-(--editor-icon-size)" /> : (s.icon ?? <EditorIcons.page className="size-(--editor-icon-size)" />)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[14px] leading-5">{s.title}</span>

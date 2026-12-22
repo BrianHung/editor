@@ -14,7 +14,7 @@ export const BUTTON = `inline-flex items-center justify-center outline-none focu
  * An icon button over your ghost `Button`: its hover fill, press and icons' size are the
  * --editor-button-* tokens, which the look sets (claude-composer.css); its color is the row's.
  */
-export const ICON = `border-0 bg-clip-border font-normal transition-none text-current hover:text-current aria-expanded:text-current hover:bg-(--editor-button-hover) dark:hover:bg-(--editor-button-hover) aria-expanded:bg-(--editor-button-hover) active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-(--editor-button-icon-size) ${BUTTON} size-7 rounded-[8px]`;
+export const ICON = `border-0 bg-clip-border font-normal transition-none text-current hover:text-current aria-expanded:text-current hover:bg-[var(--editor-button-hover,var(--editor-hover))] dark:hover:bg-[var(--editor-button-hover,var(--editor-hover))] aria-expanded:bg-[var(--editor-button-hover,var(--editor-hover))] active:not-aria-[haspopup]:translate-y-(--editor-button-press) [&_svg:not([class*='size-'])]:size-[var(--editor-button-icon-size,var(--editor-icon-size))] ${BUTTON} size-7 rounded-[8px]`;
 
 /** Claude's own line glyphs: a 20px box, 1.25px strokes with round ends. */
 function Glyph({ className, ...props }: ComponentProps<"svg">) {

@@ -64,7 +64,7 @@ function CalendarRoot({ className, rootRef, ...props }: ComponentProps<CustomCom
 
 function CalendarChevron({ className, orientation }: ComponentProps<CustomComponents["Chevron"]>) {
   const Icon = orientation === "left" ? EditorIcons.chevronLeft : orientation === "right" ? EditorIcons.chevronRight : EditorIcons.chevronDown;
-  return <Icon className={cn("size-3.5", className)} />;
+  return <Icon className={cn("size-(--editor-icon-size-sm)", className)} />;
 }
 
 /** A day of the `EditorCalendar`: the picked one, or a range's ends, in the accent, the days between on a band; focus follows the keyboard's day. */

@@ -172,7 +172,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-      background: var(--editor-code-header-hover);
+      background: var(--editor-code-header-hover, var(--editor-hover));
       color: var(--editor-code-header-active-foreground, var(--editor-foreground));
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {

@@ -180,7 +180,7 @@ function Add({
         className={cn(handleButton, "w-[var(--editor-handle-add-width,1.25rem)]", className)}
         {...props}
       >
-        <EditorIcons.plus aria-hidden className="size-[var(--editor-handle-add-icon-size,var(--editor-handle-icon-size,1rem))] flex-none" />
+        <EditorIcons.plus aria-hidden className="size-[var(--editor-handle-add-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none" />
       </Headless.Add>
     </EditorTooltip>
   );
@@ -243,7 +243,7 @@ function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>
         render={<EditorMenuTrigger className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab", className)} />}
         {...props}
       >
-        <EditorIcons.gripVertical aria-hidden className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,1rem))] flex-none" />
+        <EditorIcons.gripVertical aria-hidden className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,var(--editor-icon-size)))] flex-none" />
       </Headless.Drag>
     </EditorTooltip>
   );

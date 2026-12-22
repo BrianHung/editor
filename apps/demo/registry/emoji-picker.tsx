@@ -19,7 +19,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
   return (
     <div data-slot="emoji-picker-header" className="flex h-10 flex-none items-center gap-1 border-editor-menu-border border-b pr-1.5 pl-3">
       <EmojiPicker.Search data-slot="emoji-picker-search" className="relative flex h-full min-w-0 flex-1 items-center">
-        <EditorIcons.search aria-hidden className="pointer-events-none absolute left-0 size-4 text-editor-menu-muted" />
+        <EditorIcons.search aria-hidden className="pointer-events-none absolute left-0 size-(--editor-icon-size) text-editor-menu-muted" />
         <EmojiPicker.SearchInput
           data-slot="emoji-picker-search-input"
           // A popover's first focus, so typing searches at once.
@@ -30,7 +30,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
           data-slot="emoji-picker-search-clear"
           className="absolute right-0 flex size-6 items-center justify-center rounded-editor-menu-item text-editor-menu-muted hover:bg-editor-menu-highlight"
         >
-          <EditorIcons.close aria-hidden className="size-3.5" />
+          <EditorIcons.close aria-hidden className="size-(--editor-icon-size-sm)" />
         </EmojiPicker.SearchClear>
       </EmojiPicker.Search>
       <EmojiPicker.SkinTone data-slot="emoji-picker-skin-tone" className="relative inline-flex">
@@ -121,7 +121,7 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
         {() => (
           <EmojiPicker.CategoryNavTab
             data-slot="emoji-picker-category"
-            className={cn(ICON_BUTTON, "text-editor-menu-muted data-active:text-editor-menu-foreground [&_svg]:size-4")}
+            className={cn(ICON_BUTTON, "text-editor-menu-muted data-active:text-editor-menu-foreground [&_svg]:size-(--editor-icon-size)")}
           />
         )}
       </EmojiPicker.CategoryNav>

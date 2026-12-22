@@ -8,8 +8,8 @@ export interface UserAvatarProps extends Omit<ComponentProps<typeof Avatar>, "co
   name: string;
   /** Width and height, in pixels. */
   size: number;
-  /** The fill behind the initials. */
-  color: string;
+  /** The fill behind the initials, which are white on it. Default the quiet --editor-avatar-* look. */
+  color?: string | undefined;
   /** Default a circle. */
   radius?: string | undefined;
   /** Default 40% of `size`. */
@@ -17,7 +17,7 @@ export interface UserAvatarProps extends Omit<ComponentProps<typeof Avatar>, "co
 }
 
 /**
- * Someone's initials on a colored tile, for a comment, a message or a mention list without pictures:
+ * Someone's initials on a quiet circle, or a colored one, for a comment, a message or a mention list without pictures:
  * your `Avatar` and its fallback. The size and color are the person's, so they go in `style`.
  */
 export function UserAvatar({ name, size, color, radius = "9999px", fontSize, className, style, ...props }: UserAvatarProps) {
@@ -35,7 +35,10 @@ export function UserAvatar({ name, size, color, radius = "9999px", fontSize, cla
       style={{ width: size, height: size, borderRadius: radius, ...style }}
       {...props}
     >
-      <AvatarFallback className="rounded-[inherit] font-semibold text-white" style={{ fontSize: fontSize ?? Math.round(size * 0.4), background: color }}>
+      <AvatarFallback
+        className={cn("rounded-[inherit] font-semibold", color ? "text-white" : "bg-editor-avatar-background text-editor-avatar-foreground")}
+        style={{ fontSize: fontSize ?? Math.round(size * 0.4), background: color }}
+      >
         {initials}
       </AvatarFallback>
     </Avatar>

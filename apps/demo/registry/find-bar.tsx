@@ -43,12 +43,6 @@ const field =
 /** The text in a field, over your `InputGroupInput`. */
 const input = "h-full px-2 py-0 text-base placeholder:text-editor-menu-muted sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
 
-/** How far the bar sits in from the frame's top right corner: --editor-find-inset, 8px by default. */
-function insetOf(element: Element) {
-  const inset = Number.parseFloat(getComputedStyle(element).getPropertyValue("--editor-find-inset"));
-  return Number.isNaN(inset) ? 8 : inset;
-}
-
 /**
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
@@ -64,7 +58,7 @@ export type FindBarProps = EditorPopoverContentProps & {
 export function FindBar({ replace = true, className, ...props }: FindBarProps) {
   const find = useFind();
   const { anchor } = find;
-  const { corner, frame, inset } = useFrameCorner(anchor);
+  const { corner, frame } = useFrameCorner(anchor);
   useQuietToolbar(find);
   const [popup, setPopup] = useState<HTMLElement | null>(null);
   useMatchesBelow(find.open ? popup : null, anchor);
@@ -85,13 +79,14 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         align="end"
         sideOffset={0}
         collisionBoundary={frame}
-        collisionPadding={inset}
+        collisionPadding={0}
         sticky
         aria-label={say("Find and replace")}
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          "block w-[min(var(--available-width),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
+          // In from the corner and the frame's sides by --editor-find-inset: the popup's margins, which its positioner wraps.
+          "mx-(--editor-find-inset) mt-(--editor-find-inset) block w-[min(calc(var(--available-width)-2*var(--editor-find-inset)),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
           "rounded-(--editor-menu-radius) border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-(--editor-menu-shadow) ring-0",
           "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
           className,
@@ -113,7 +108,7 @@ type Anchor = ReturnType<typeof useFind>["anchor"];
  * Where the bar goes: the top right corner of the frame that scrolls the text (a panel's, under its
  * header, its scrollbar included), as Notion places its bar, whatever the length or width of the page
  * in it; with only the window scrolling, the editor's, kept in view while the top of a long page is
- * scrolled away. In from it by the inset, and kept inside it, however narrow a phone makes it.
+ * scrolled away. The bar's own margins keep it in from that corner and inside the frame.
  */
 function useFrameCorner(anchor: Anchor) {
   const corner = useMemo(
@@ -124,20 +119,19 @@ function useFrameCorner(anchor: Anchor) {
         const scroller = scrollerOf(text);
         const box = anchor.getBoundingClientRect();
         const frame = scroller?.getBoundingClientRect();
-        const inset = insetOf(text);
         const top = frame ? Math.max(frame.top, 0) : Math.min(Math.max(box.top, 0), box.bottom);
-        return new DOMRect((frame ?? box).right - inset, top + inset, 0, 0);
+        return new DOMRect((frame ?? box).right, top, 0, 0);
       },
       contextElement: anchor?.contextElement,
     }),
     [anchor],
   );
-  // It stays inside that frame, in from its sides by the inset, however narrow a phone makes it.
-  const [frame, inset] = useMemo((): [Element | "clipping-ancestors", number] => {
+  // It stays inside that frame, however narrow a phone makes it.
+  const frame = useMemo((): Element | "clipping-ancestors" => {
     const text = anchor?.contextElement;
-    return text ? [scrollerOf(text) ?? "clipping-ancestors", insetOf(text)] : ["clipping-ancestors", 8];
+    return (text && scrollerOf(text)) || "clipping-ancestors";
   }, [anchor]);
-  return { corner, frame, inset };
+  return { corner, frame };
 }
 
 /**
@@ -198,19 +192,19 @@ function FindRow() {
             render={<InputGroupButton size="icon-xs" />}
             className="rounded-(--editor-toolbar-button-radius) text-editor-menu-muted hover:bg-editor-toolbar-hover hover:text-editor-menu-muted dark:hover:bg-editor-toolbar-hover data-pressed:bg-editor-menu-highlight data-pressed:text-editor-toolbar-active data-pressed:hover:text-editor-toolbar-active"
           >
-            <Icon aria-hidden className="size-(--editor-toolbar-icon-size)" />
+            <Icon aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
           </Find.Toggle>
         ))}
       </InputGroup>
       <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
+        <EditorIcons.chevronUp aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
       </Find.Previous>
       <Find.Next title={`${say("Next match")} ⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
+        <EditorIcons.chevronDown aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
       </Find.Next>
       <Find.Close title={`${say("Close")} Esc`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
+        <EditorIcons.close aria-hidden className="size-[var(--editor-toolbar-icon-size,var(--editor-icon-size))]" />
       </Find.Close>
     </div>
   );

@@ -24,7 +24,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
       data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
-        "my-1 rounded-[4px] py-1 text-(length:--editor-toc-font-size) leading-[1.3]",
+        "my-1 rounded-editor-menu-item py-1 text-(length:--editor-toc-font-size) leading-[1.3]",
         !toc.color && "text-[color:var(--editor-toc-foreground,var(--editor-muted))]",
         "[&.ProseMirror-selectednode]:bg-(--editor-toc-target-background)",
         className,
@@ -36,7 +36,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
             <a
               key={heading.id ?? i}
               {...toc.getLinkProps(heading)}
-              className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight))]"
+              className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight,var(--editor-hover)))]"
             >
               <span
                 data-slot="toc-link-text"
