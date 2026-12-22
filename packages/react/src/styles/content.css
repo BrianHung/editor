@@ -2075,10 +2075,10 @@
     cursor: col-resize;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="left"]) {
-    left: 0;
+    left: 3px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="right"]) {
-    right: 0;
+    right: 3px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"]) {
     inset-inline: 0;
@@ -2086,16 +2086,17 @@
     height: 15px;
     cursor: row-resize;
   }
+  /* Notion's: a light pill a little inside the edge, centred on it, with a hairline so it reads on any picture. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
     content: "";
     width: 6px;
     height: 48px;
     max-height: 50%;
     border: 1px solid var(--editor-media-handle-border);
-    border-radius: 20px;
+    border-radius: 9999px;
     background: var(--editor-media-handle-background);
     opacity: 0;
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity 150ms ease-out;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"])::after {
     width: 48px;

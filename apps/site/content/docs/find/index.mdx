@@ -7,6 +7,8 @@ import * as api from "@/docs/api";
 import { FindDemo } from "@/pages/examples/find/demo";
 import demo from "@/pages/examples/find/demo.tsx?raw";
 import source from "@/registry/find-bar.tsx?raw";
+import { FindPartsDemo } from "@/pages/examples/find-parts/demo";
+import partsDemo from "@/pages/examples/find-parts/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <FindDemo />
@@ -131,7 +133,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on the [Find parts](/docs/find-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+Built on [`useFind`](/docs/find/#built-on-usefind), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="find" />
 
@@ -140,3 +142,125 @@ Built on the [Find parts](/docs/find-parts/), which put their state in these att
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
 <CssVariables page="find" />
+
+### Built on `useFind`
+
+The parts of a find bar over `find()`: the query and replacement fields, the case, whole-word and regular-expression toggles, the count and the buttons. They render no styles; state is in ARIA and `data-*` attributes. Find puts them in a popover.
+
+<ComponentPreview code={partsDemo}>
+  <FindPartsDemo />
+</ComponentPreview>
+
+The parts alone, without the registry's component:
+
+<PackageManagers install="@editor-components/find @editor-components/react @editor-components/core @base-ui/react" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { Find, useFind } from "@editor-components/find/react";
+
+function MyFindBar() {
+  const find = useFind();
+  if (!find.open) return null;
+  return (
+    <Find.Root value={find}>
+      <Find.Input />
+      <Find.Toggle option="caseSensitive" />
+      <Find.Toggle option="wholeWord" />
+      <Find.Toggle option="regex" />
+      <Find.Count />
+      <Find.Previous />
+      <Find.Next />
+      <Find.Close />
+      <Find.ReplaceInput />
+      <Find.Replace />
+      <Find.ReplaceAll />
+    </Find.Root>
+  );
+}
+```
+
+#### Hook
+
+```tsx
+import { useFind } from "@editor-components/find/react";
+
+const find = useFind();
+```
+
+<PropsTable rows={api.useFindResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.findParts} />
+
+#### Root
+
+A find bar: a search landmark holding the replacement text and announcing the count, with `data-open`, `data-empty` and `data-invalid`.
+
+<PropsTable rows={api.findRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.findRootData} />
+
+#### Input
+
+The find field. Enter goes to the next match and Shift-Enter to the previous. It takes focus, with its text selected, when find opens and each time it is asked for (⌘F).
+
+<PropsTable rows={api.findInputProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.findInputData} />
+
+#### ReplaceInput
+
+The replacement field. Enter replaces the current match; ⌘Enter replaces them all.
+
+<PropsTable rows={api.findReplaceInputProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.findReplaceInputData} />
+
+#### Count
+
+Where the current match is among them: "3 of 12", "No results", or nothing without a query. `data-empty` while a query has no matches. The Root announces the same text.
+
+<PropsTable rows={api.findCountProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.findCountData} />
+
+#### Next
+
+Goes to the next match, wrapping around. Disabled while there are none.
+
+<PropsTable rows={api.findNextProps} />
+
+#### Previous
+
+Goes to the previous match, wrapping around. Disabled while there are none.
+
+<PropsTable rows={api.findPreviousProps} />
+
+#### Replace
+
+Replaces the current match with the replacement text. Disabled while there are no matches.
+
+<PropsTable rows={api.findReplaceProps} />
+
+#### ReplaceAll
+
+Replaces every match, as one undoable change. Disabled while there are no matches.
+
+<PropsTable rows={api.findReplaceAllProps} />
+
+#### Close
+
+Closes find and gives the text its focus back, with the current match selected.
+
+<PropsTable rows={api.findCloseProps} />
+
+#### Toggle
+
+Turns an option on and off: Base UI's `Toggle`, with `aria-pressed`, `data-pressed` and `data-selected` while on.
+
+<PropsTable rows={api.findToggleProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.findToggleData} />

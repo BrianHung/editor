@@ -34,7 +34,7 @@
     /* What is chosen or active: a checked box, a drop line, a progress bar. */
     --editor-accent: var(--primary, light-dark(#2563eb, #60a5fa));
     /* An error's text: a diagram that doesn't parse. */
-    --editor-error: light-dark(#b91c1c, #f87171);
+    --editor-error: var(--destructive, light-dark(#b91c1c, #f87171));
     /* --editor-background (unset): The page's background, for a part drawn in its color. */
     /* --editor-placeholder (unset; falls back to --editor-muted): The hint in an empty block, an
        empty toggle and a caption. It fades by its color alone, never by opacity. */
@@ -47,7 +47,7 @@
     /* Lines: a table's rules, a divider, a switch's track. */
     --editor-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     /* A box's corners: a code block's, a callout's. */
-    --editor-radius: calc(var(--radius, 8px) - 2px);
+    --editor-radius: max(0px, calc(var(--radius, 8px) - 2px));
 
     /* # Type */
     /* --font-sans is Tailwind's theme variable, when the page has it. */
@@ -252,7 +252,7 @@
        just under the row, which shows only on hover. */
     --editor-code-header-space: 0.875rem;
     /* A hovered button's fill. */
-    --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+    --editor-code-header-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     /* Delete, after a rule at the header's end: hidden unless a style shows it (flex). */
     --editor-code-delete-display: none;
     /* --editor-code-separator (unset; falls back to --editor-border): The rule before Delete. */
@@ -340,11 +340,11 @@
     /* --editor-callout-icon-font-size (unset): Without it, the text's. */
 
     /* # Equations, from @editor-components/math */
-    --editor-math-inline-radius: 4px;
-    --editor-math-block-radius: 10px;
-    --editor-math-selected-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 56 80));
-    --editor-math-placeholder-background: light-dark(rgb(135 131 120 / 0.15), rgb(56 56 54));
-    --editor-math-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-math-inline-radius: max(0px, calc(var(--radius, 10px) - 6px));
+    --editor-math-block-radius: max(0px, calc(var(--radius, 10px) - 2px));
+    --editor-math-selected-background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+    --editor-math-placeholder-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-math-placeholder-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     --editor-math-invalid-background: light-dark(rgb(253 235 236), rgb(80 44 41));
     --editor-math-invalid-foreground: light-dark(rgb(212 76 71), rgb(229 100 88));
     /* --editor-math-hover-background (unset; falls back to --editor-code-background). */
@@ -402,7 +402,7 @@
     /* How far the box is moved down from the middle of the text's first line. */
     --editor-checklist-offset-y: 0.05em;
     /* The check on a checked box: its color. */
-    --editor-checklist-check: #fff;
+    --editor-checklist-check: var(--primary-foreground, #fff);
     /* The glyph's size in the box. */
     --editor-checklist-check-size: 100%;
     /* none draws no check. */
@@ -432,9 +432,9 @@
     --editor-toggle-gap: 0.125rem;
     /* How far the arrow is moved down from the middle of the summary's first line. */
     --editor-toggle-offset-y: 0px;
-    --editor-toggle-radius: 4px;
+    --editor-toggle-radius: max(0px, calc(var(--radius, 10px) - 6px));
     --editor-toggle-foreground: currentColor;
-    --editor-toggle-hover-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+    --editor-toggle-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     --editor-toggle-hover-duration: 20ms;
     /* How long opening and closing takes. */
     --editor-toggle-duration: 150ms;
@@ -474,13 +474,13 @@
     /* --editor-drop-indicator-color (unset; falls back to --editor-accent). */
 
     /* # Media blocks (images, videos, embeds), from @editor-components/media */
-    --editor-media-radius: 2px;
-    --editor-media-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
-    --editor-media-selected-overlay: rgb(35 131 226 / 0.14);
+    --editor-media-radius: max(0px, calc(var(--radius, 10px) - 8px));
+    --editor-media-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-media-selected-overlay: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
     /* A resize handle's fill. */
-    --editor-media-handle-background: rgb(15 15 15 / 0.6);
-    --editor-media-handle-border: rgb(255 255 255 / 0.9);
-    --editor-media-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-media-handle-background: color-mix(in oklab, var(--background, #fff) 90%, transparent);
+    --editor-media-handle-border: color-mix(in oklab, var(--foreground, #000) 25%, transparent);
+    --editor-media-caption-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     --editor-media-caption-size: 0.875em;
     /* --editor-media-width (unset): The frame's width, height and aspect, which the part sets from
        the block. */
@@ -488,18 +488,18 @@
     /* --editor-media-aspect (unset). */
 
     /* # An empty media block */
-    --editor-media-placeholder-radius: 10px;
-    --editor-media-placeholder-background: light-dark(rgb(135 131 120 / 0.08), rgb(252 252 252 / 0.03));
-    --editor-media-placeholder-hover-background: light-dark(rgb(135 131 120 / 0.15), rgb(252 252 252 / 0.06));
-    --editor-media-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-media-placeholder-radius: max(0px, calc(var(--radius, 10px) - 2px));
+    --editor-media-placeholder-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-media-placeholder-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    --editor-media-placeholder-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     /* --editor-media-placeholder-icon (unset): The icon's color. Without it, the block's text
        color. */
 
     /* # An image whose source didn't load */
     /* The panel in its place. */
-    --editor-media-error-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
+    --editor-media-error-background: var(--muted, light-dark(#f5f5f5, #262626));
     /* Its words. */
-    --editor-media-error-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-media-error-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     /* Its height without a known shape. */
     --editor-media-error-min-height: 10rem;
     /* --editor-media-error-icon (unset): Its icon's color. Without it, its words'. */
@@ -524,7 +524,7 @@
     --editor-media-upload-margin: 0px;
     /* The primary button. */
     --editor-media-primary-width: 100%;
-    --editor-media-primary-foreground: #fff;
+    --editor-media-primary-foreground: var(--primary-foreground, #fff);
     /* --editor-media-tabs-border (unset; falls back to --editor-menu-border): The rule under the
        tabs. */
     /* --editor-media-tab-foreground (unset; falls back to --editor-menu-muted). */
@@ -543,21 +543,21 @@
        upload */
     --editor-file-padding: 6px;
     --editor-file-row-height: 28px;
-    --editor-file-radius: 4px;
-    --editor-file-hover-background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+    --editor-file-radius: max(0px, calc(var(--radius, 10px) - 6px));
+    --editor-file-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     --editor-file-icon-size: 22px;
     --editor-file-gap: 3px;
-    --editor-file-size-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-file-size-foreground: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     --editor-file-size-font-size: 12px;
-    --editor-file-error-foreground: light-dark(rgb(205 60 58), rgb(230 91 85));
-    --editor-file-progress-track: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
+    --editor-file-error-foreground: var(--destructive, light-dark(#b91c1c, #f87171));
+    --editor-file-progress-track: var(--muted, light-dark(#f5f5f5, #262626));
     /* --editor-file-progress-fill (unset; falls back to --editor-accent). */
     /* --editor-file-icon (unset): The row's icon's color. Without it, its text's. */
 
     /* # Embeds and bookmarks, from @editor-components/embed */
-    --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
-    --editor-bookmark-radius: 10px;
-    --editor-bookmark-hover-background: light-dark(rgb(55 53 47 / 0.03), rgb(255 255 255 / 0.03));
+    --editor-bookmark-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
+    --editor-bookmark-radius: max(0px, calc(var(--radius, 10px) - 2px));
+    --editor-bookmark-hover-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     /* --editor-bookmark-loading-foreground (unset; falls back to --editor-muted): A bookmark's
        title while fetchBookmark looks it up. */
     /* --editor-embed-background (unset; falls back to --editor-media-background): Under an embed's
@@ -614,7 +614,7 @@
 
     /* # A table's header row */
     /* Opaque, as rows pass under it while it stays in view. */
-    --editor-table-header-background: light-dark(#fafafa, #1f1f1f);
+    --editor-table-header-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-table-header-foreground: inherit;
     --editor-table-header-font-weight: 600;
     /* How far below the top of the scrolling box the row stays: room for an app's own bar. */
@@ -658,15 +658,15 @@
 
     /* # The handle a column is resized by */
     --editor-column-resize-width: 4px;
-    --editor-column-resize-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --editor-column-resize-color: var(--border, light-dark(#e5e5e5, #2e2e2e));
 
     /* # A table of contents, from @editor-components/toc */
     --editor-toc-font-size: 0.875em;
     /* How far in each heading level is. */
     --editor-toc-indent: 1.5rem;
-    --editor-toc-underline: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --editor-toc-underline: var(--border, light-dark(#e5e5e5, #2e2e2e));
     /* The heading a row was clicked to. */
-    --editor-toc-target-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.2));
+    --editor-toc-target-background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
     /* How far below the top a heading stops when scrolled to. */
     --editor-heading-scroll-margin: 4rem;
     /* --editor-toc-foreground (unset; falls back to --editor-muted). */
@@ -689,18 +689,18 @@
 
     /* # Colored text and blocks, from color */
     /* A text background's corners. Its colors are the app's palette, one per color name. */
-    --editor-highlight-radius: 3px;
+    --editor-highlight-radius: max(0px, calc(var(--radius, 10px) - 7px));
     /* A block colored whole (`color({ blocks })`): its background's corners. */
-    --editor-block-background-radius: 6px;
+    --editor-block-background-radius: max(0px, calc(var(--radius, 10px) - 4px));
 
     /* # Blocks selected as blocks, from blockSelection */
     /* Their tint. */
-    --editor-block-selection: rgb(35 131 226 / 0.14);
-    --editor-block-selection-radius: 4px;
+    --editor-block-selection: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
+    --editor-block-selection-radius: max(0px, calc(var(--radius, 10px) - 6px));
     /* How far inside each selected block its tint stops, so selected blocks keep gaps between them. */
     --editor-block-selection-inset: 0px;
     /* The box dragged from the margin to select them. */
-    --editor-block-selection-band: rgb(35 131 226 / 0.1);
+    --editor-block-selection-band: color-mix(in oklab, var(--primary, #2563eb) 8%, transparent);
     /* --editor-block-selection-band-radius (unset). */
     /* --editor-block-selection-gap-color (unset): The gaps' paint, the page's background. Without
        it, transparent. */
@@ -764,7 +764,7 @@
     --editor-menu-match-background: transparent;
     /* "Enter" on the highlighted option. */
     --editor-menu-enter-display: none;
-    --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+    --editor-menu-enter-background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     /* --editor-menu-enter-foreground (unset; falls back to --editor-menu-muted). */
     /* --editor-menu-highlight-muted (unset; falls back to --editor-menu-muted): The muted text of
        the highlighted row. */
@@ -780,7 +780,7 @@
     --editor-menu-item-padding-x: 0.5rem;
     /* Between a row's icon, label and the rest. */
     --editor-menu-item-gap: 0.5rem;
-    --editor-menu-item-radius: calc(var(--radius, 10px) - 4px);
+    --editor-menu-item-radius: max(0px, calc(var(--radius, 10px) - 2px));
     /* Between rows. */
     --editor-menu-item-spacing: 0px;
     /* Between an item's label and its description, after a space. */
@@ -804,7 +804,7 @@
     --editor-menu-icon-size: 2.5rem;
     --editor-menu-icon-background: var(--background, light-dark(#ffffff, #171717));
     --editor-menu-icon-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
-    --editor-menu-icon-radius: calc(var(--radius, 10px) - 4px);
+    --editor-menu-icon-radius: max(0px, calc(var(--radius, 10px) - 2px));
     /* The glyph in it. */
     --editor-menu-icon-glyph-size: 1.1rem;
     /* --editor-menu-item-icon-size (unset; falls back to --editor-menu-icon-glyph-size): Any other
@@ -994,7 +994,7 @@
     --editor-switch-width: 1.875rem;
     --editor-switch-height: 1.125rem;
     --editor-switch-padding: 2px;
-    --editor-switch-thumb: #fff;
+    --editor-switch-thumb: var(--background, #fff);
     /* --editor-switch-background (unset; falls back to --editor-border). */
     /* --editor-switch-checked-background (unset; falls back to --editor-accent). */
 
@@ -1018,11 +1018,11 @@
     --editor-tooltip-duration: 150ms;
     --editor-tooltip-easing: ease-out;
     --editor-tooltip-offset: 6px;
-    --editor-tooltip-background: light-dark(#171717, #fafafa);
-    --editor-tooltip-foreground: light-dark(#fafafa, #171717);
+    --editor-tooltip-background: var(--foreground, light-dark(#171717, #fafafa));
+    --editor-tooltip-foreground: var(--background, light-dark(#fafafa, #171717));
     --editor-tooltip-border: transparent;
     --editor-tooltip-border-width: 0px;
-    --editor-tooltip-radius: 8px;
+    --editor-tooltip-radius: max(0px, calc(var(--radius, 10px) - 2px));
     --editor-tooltip-shadow: none;
     --editor-tooltip-padding-x: 12px;
     --editor-tooltip-padding-y: 6px;
@@ -1040,7 +1040,7 @@
     --editor-tooltip-key-height: 18px;
     --editor-tooltip-key-gap: 2px;
     --editor-tooltip-key-padding: 3px;
-    --editor-tooltip-key-radius: 3px;
+    --editor-tooltip-key-radius: max(0px, calc(var(--radius, 10px) - 7px));
     --editor-tooltip-key-border: transparent;
     --editor-tooltip-key-background: transparent;
     /* --editor-tooltip-key-foreground (unset; falls back to --editor-tooltip-muted). */
@@ -1065,13 +1065,13 @@
 
     /* # A toolbar's buttons */
     --editor-toolbar-button-size: 1.75rem;
-    --editor-toolbar-button-radius: 8px;
+    --editor-toolbar-button-radius: max(0px, calc(var(--radius, 10px) - 2px));
     --editor-toolbar-icon-size: 1rem;
     --editor-toolbar-hover: var(--accent, light-dark(#f5f5f5, #2a2a2a));
     /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two
        differ. */
     --editor-toolbar-active: var(--accent-foreground, currentColor);
-    --editor-toolbar-active-background: light-dark(#e8e8e8, #383838);
+    --editor-toolbar-active-background: color-mix(in oklab, var(--accent, light-dark(#f5f5f5, #2a2a2a)), var(--foreground, currentColor) 6%);
     /* How fast the hover and pressed fills come and go. */
     --editor-toolbar-button-duration: 150ms;
     /* --editor-toolbar-active-hover (unset; falls back to --editor-toolbar-hover). */
@@ -1146,9 +1146,9 @@
     /* # The files going with a message, in its tray */
     /* An image's square, and a file's card as tall. */
     --editor-attachment-size: 3.5rem;
-    --editor-attachment-radius: 0.625rem;
-    --editor-attachment-background: light-dark(#f5f5f5, #262626);
-    --editor-attachment-border: light-dark(#e5e5e5, #2e2e2e);
+    --editor-attachment-radius: var(--radius, 10px);
+    --editor-attachment-background: var(--muted, light-dark(#f5f5f5, #262626));
+    --editor-attachment-border: var(--border, light-dark(#e5e5e5, #2e2e2e));
     /* --editor-attachment-remove-background (unset; falls back to --editor-foreground): A file's
        remove button. */
     /* --editor-attachment-remove-foreground (unset; falls back to --editor-background). */
@@ -1164,7 +1164,7 @@
     /* --editor-message-block-gap (unset; falls back to --editor-block-gap). */
 
     /* # A message in a bubble (the registry's `variant="bubble"`): one's own, in a conversation */
-    --editor-message-bubble-background: light-dark(#f5f5f5, #262626);
+    --editor-message-bubble-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-message-bubble-foreground: inherit;
     --editor-message-bubble-radius: 1.125rem;
     --editor-message-bubble-padding: 0.5rem 1rem;
@@ -1188,13 +1188,13 @@
     /* --editor-message-code-inline-radius (unset; falls back to --editor-code-inline-radius). */
 
     /* # Mentions in the text, from @editor-components/mentions */
-    --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+    --editor-mention-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-mention-foreground: inherit;
-    --editor-mention-radius: 4px;
+    --editor-mention-radius: max(0px, calc(var(--radius, 10px) - 6px));
     --editor-mention-padding: 0 0.125em;
     --editor-mention-font-weight: 500;
     --editor-mention-prefix-opacity: 1;
-    --editor-mention-selected-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.28));
+    --editor-mention-selected-background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
     /* A mention's icon (an emoji or picture). */
     --editor-mention-icon-size: 1.1em;
     --editor-mention-icon-gap: 0.2em;
@@ -1205,7 +1205,7 @@
     /* # People's pictures, in a mention and in the `@` menu */
     --editor-avatar-background: var(--muted, light-dark(#f5f5f5, #262626));
     --editor-avatar-foreground: var(--foreground, light-dark(#171717, #fafafa));
-    --editor-avatar-radius: 4px;
+    --editor-avatar-radius: max(0px, calc(var(--radius, 10px) - 6px));
 
     /* # A mention of a page */
     /* --editor-page-mention-foreground (unset; falls back to --editor-mention-foreground). */

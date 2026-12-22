@@ -7,6 +7,8 @@ import * as api from "@/docs/api";
 import { MathBlockDemo, MathDemo, MathInPlaceDemo } from "@/pages/examples/math/demo";
 import demo from "@/pages/examples/math/demo.tsx?raw";
 import source from "@/registry/math-editor.tsx?raw";
+import { MathEditorPartsDemo } from "@/pages/examples/math-editor-parts/demo";
+import partsDemo from "@/pages/examples/math-editor-parts/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <MathDemo />
@@ -183,7 +185,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on the [Math Editor parts](/docs/math-editor-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+Built on [`useMathEditor`](/docs/math/#built-on-usematheditor), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mathEditor" />
 
@@ -192,3 +194,71 @@ Built on the [Math Editor parts](/docs/math-editor-parts/), which put their stat
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
 <CssVariables page="math" />
+
+### Built on `useMathEditor`
+
+The parts of the editor an equation opens: its TeX field, the parse error, and Done. They render no styles and position nothing. Math puts them in a Base UI popover at the equation.
+
+<ComponentPreview code={partsDemo}>
+  <MathEditorPartsDemo />
+</ComponentPreview>
+
+The parts alone, without the registry's component:
+
+<PackageManagers install="@editor-components/math @editor-components/react @editor-components/core" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { MathEditor, useMathEditor } from "@editor-components/math/react";
+
+function MyMathEditor() {
+  const { open } = useMathEditor();
+  if (!open) return null;
+  return (
+    <div role="dialog" aria-label="Equation">
+      <MathEditor.Input />
+      <MathEditor.ErrorMessage />
+      <MathEditor.Done />
+    </div>
+  );
+}
+```
+
+Anchor it at the hook's `anchor`. The editor needs `math()`; with `math({ edit: "in-place" })` equations are edited where they are, and this never opens.
+
+#### Hook
+
+```tsx
+import { useMathEditor } from "@editor-components/math/react";
+
+const { open, anchor, close } = useMathEditor();
+```
+
+<PropsTable rows={api.useMathEditorResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.mathEditorParts} />
+
+#### Input
+
+The open equation's TeX source, for a popover of your own: each change is an edit of the document, and Enter, Escape or an arrow past either end closes it.
+
+<PropsTable rows={api.mathEditorInputProps} />
+
+#### Done
+
+Closes the equation, as Enter does.
+
+<PropsTable rows={api.mathEditorDoneProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mathEditorDoneData} />
+
+#### ErrorMessage
+
+KaTeX's message when the source doesn't parse; renders nothing when it does.
+
+<PropsTable rows={api.mathEditorErrorMessageProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mathEditorErrorMessageData} />

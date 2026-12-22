@@ -14,6 +14,8 @@ import { BlockHandleAppActions } from "@/pages/examples/block-handle/app-actions
 import appActionsDemo from "@/pages/examples/block-handle/app-actions.tsx?raw";
 import { BlockHandleRestyled } from "@/pages/examples/block-handle/restyled";
 import restyledDemo from "@/pages/examples/block-handle/restyled.tsx?raw";
+import { BlockHandlePartsDemo } from "@/pages/examples/block-handle-parts/demo";
+import partsDemo from "@/pages/examples/block-handle-parts/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <BlockHandleDemo />
@@ -225,7 +227,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on the [Block Handle parts](/docs/block-handle-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+Built on [`useBlockHandle`](/docs/block-handle/#built-on-useblockhandle), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="blockHandle" />
 
@@ -234,3 +236,72 @@ Built on the [Block Handle parts](/docs/block-handle-parts/), which put their st
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
 <CssVariables page="block-handle" />
+
+### Built on `useBlockHandle`
+
+The handle's buttons: + adds a block below, and the drag button moves the block and opens its menu. They render no styles and position nothing, and take `render` as Base UI's parts do. Block Handle puts them in a popover with a menu.
+
+<ComponentPreview code={partsDemo}>
+  <BlockHandlePartsDemo />
+</ComponentPreview>
+
+The parts alone, without the registry's component:
+
+<PackageManagers install="@editor-components/block-handle @editor-components/react @editor-components/core @editor-components/extensions" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
+
+function MyHandle() {
+  const handle = useBlockHandle();
+  if (!handle.open) return null;
+  return (
+    <BlockHandle.Root value={handle}>
+      <div {...handle.popupProps}>
+        <BlockHandle.Add insertText="/">+</BlockHandle.Add>
+        <BlockHandle.Drag>⋮⋮</BlockHandle.Drag>
+      </div>
+    </BlockHandle.Root>
+  );
+}
+```
+
+Position the popup at `handle.anchor`, the block's first line. The editor needs `blockHandle()`.
+
+#### Hook
+
+```tsx
+import { useBlockHandle } from "@editor-components/block-handle/react";
+
+const handle = useBlockHandle();
+```
+
+<PropsTable rows={api.useBlockHandleResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
+
+#### Root
+
+Gives the parts the handle from `useBlockHandle`. It renders nothing of its own and positions nothing: put the parts in a popover of yours, open while `open` and anchored to `anchor`, with `popupProps` on its popup.
+
+<PropsTable rows={api.blockHandleRootProps} />
+
+#### Add
+
+The + beside the block: a click adds an empty block below it (⌥-click, above), another item of its kind beside a list item, and puts the cursor in it. A press keeps the text's focus. `data-slot="block-handle-add"`.
+
+<PropsTable rows={api.blockHandleAddProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleAddData} />
+
+#### Drag
+
+The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may start a drag) selects the block and opens its menu (`setMenuOpen(true)`), or leaves it closed when the press found it open. `data-slot="block-handle-drag"`, `data-dragging` while a block is dragged.
+
+<PropsTable rows={api.blockHandleDragProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleDragData} />

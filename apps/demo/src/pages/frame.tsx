@@ -37,6 +37,7 @@ function otherDirection(): string {
 const PAGES = [
   { href: "/", label: "Home" },
   { href: "/gallery/", label: "Gallery" },
+  { href: "/all/", label: "All" },
   { href: "/examples/", label: "Examples" },
 ];
 

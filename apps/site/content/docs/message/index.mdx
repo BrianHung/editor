@@ -7,6 +7,8 @@ import * as api from "@/docs/api";
 import { MessageDemo } from "@/pages/examples/message/demo";
 import demo from "@/pages/examples/message/demo.tsx?raw";
 import message from "@/registry/message.tsx?raw";
+import { MessagePartsDemo } from "@/pages/examples/message-parts/demo";
+import partsDemo from "@/pages/examples/message-parts/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <MessageDemo />
@@ -149,7 +151,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on the [Message parts](/docs/message-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+Built on [`useMessage`](/docs/message/#built-on-usemessage), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="message" />
 
@@ -158,3 +160,57 @@ Built on the [Message parts](/docs/message-parts/), which put their state in the
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
 <CssVariables page="message" />
+
+### Built on `useMessage`
+
+`Message.Root` reads a message (a document, or Markdown as it streams in) and `Message.Content` draws it, read-only. They render no styles; `data-streaming` marks a message still arriving. Message is built on them.
+
+<ComponentPreview code={partsDemo}>
+  <MessagePartsDemo />
+</ComponentPreview>
+
+The parts alone, without the registry's component:
+
+<PackageManagers install="@editor-components/message @editor-components/basic @editor-components/react @editor-components/core @editor-components/markdown @editor-components/extensions @editor-components/code-block" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Message } from "@editor-components/message/react";
+
+// `markdown` is parsed with the Markdown rules each feature brings.
+const messages = basicSetup();
+
+<Message.Root extension={messages} markdown={content} streaming>
+  <Message.Content />
+</Message.Root>;
+```
+
+#### Hook
+
+```tsx
+import { useMessage } from "@editor-components/message/react";
+
+const { doc, markdown, streaming } = useMessage();
+```
+
+<PropsTable rows={api.useMessageResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.messageParts} />
+
+#### Root
+
+A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the schema and node views of the box that wrote it.
+
+<PropsTable rows={api.messageRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.messageRootData} />
+
+#### Content
+
+The message's text: an `Editor.Content`, so `[data-slot=editor-content]`, drawn by the same styles as the composer's text (`base.css` and each package's `styles.css`). Its text selects as any page's; copied from inside one block it is that block's text (a code block's code, exactly), and across blocks Markdown, with the HTML for an editor to paste with its marks and mentions.
+
+<PropsTable rows={api.messageContentProps} />

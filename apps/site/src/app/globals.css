@@ -1,3 +1,5 @@
+/* The editor's layers between Tailwind's base and its utilities, as the registry's init item sets them, so a class wins over the editor. */
+@layer theme, base, components, editor-components, utilities;
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";

@@ -15,6 +15,8 @@ import { ToolbarWithOwnButton } from "@/pages/examples/formatting-toolbar/own-bu
 import ownButtonDemo from "@/pages/examples/formatting-toolbar/own-button.tsx?raw";
 import { RestyledToolbar } from "@/pages/examples/formatting-toolbar/restyled";
 import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
+import { ToolbarPartsDemo } from "@/pages/examples/toolbar-parts/demo";
+import partsDemo from "@/pages/examples/toolbar-parts/demo.tsx?raw";
 
 <ComponentPreview code={demo}>
   <FormattingToolbarDemo />
@@ -252,7 +254,7 @@ Every part takes `className`, merged with its own classes through `cn`, and pass
 
 ### Data attributes
 
-Built on the [Toolbar parts](/docs/toolbar-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+Built on [`useBubbleMenu`](/docs/formatting-toolbar/#built-on-usebubblemenu), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="toolbar" />
 
@@ -261,3 +263,107 @@ Built on the [Toolbar parts](/docs/toolbar-parts/), which put their state in the
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
 
 <CssVariables page="formatting-toolbar" />
+
+### Built on `useBubbleMenu`
+
+A row of controls with WAI-ARIA's toolbar keys: arrows move between them, Tab leaves. A button runs a ProseMirror command and never takes focus from the text. They render no styles; state is in ARIA and `data-*` attributes. Formatting Toolbar is built on them.
+
+<ComponentPreview code={partsDemo}>
+  <ToolbarPartsDemo />
+</ComponentPreview>
+
+The parts alone, without the registry's component:
+
+<PackageManagers install="@editor-components/toolbar @editor-components/react @editor-components/core @base-ui/react" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { setBlockType } from "@editor-components/core";
+import { Toolbar } from "@editor-components/toolbar/react";
+
+<Toolbar.Root aria-label="Formatting">
+  <Toolbar.Group aria-label="Marks">
+    <Toolbar.Mark mark="strong" aria-label="Bold">B</Toolbar.Mark>
+    <Toolbar.Mark mark="em" aria-label="Italic">I</Toolbar.Mark>
+  </Toolbar.Group>
+  <Toolbar.Separator />
+  <Toolbar.Block node="heading" attrs={{ level: 1 }} aria-label="Heading 1">H1</Toolbar.Block>
+  <Toolbar.Button command={setBlockType("paragraph")} aria-label="Text">¶</Toolbar.Button>
+</Toolbar.Root>;
+```
+
+#### Hook
+
+`useBubbleMenu` places a toolbar after the selection; the editor needs `bubbleMenu()`.
+
+```tsx
+import { useBubbleMenu } from "@editor-components/toolbar/react";
+
+const menu = useBubbleMenu();
+```
+
+<PropsTable rows={api.useBubbleMenuResult} />
+
+#### Examples
+
+##### Styling a state
+
+A pressed button is `[data-active]`, and one whose command doesn't apply is `[data-disabled]`:
+
+```css
+[data-slot="toolbar-button"][data-active] { color: var(--editor-accent); }
+[data-slot="toolbar-button"][data-disabled] { opacity: 0.4; }
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.toolbarParts} />
+
+#### Root
+
+A row of controls: Base UI's `Toolbar.Root`, so Tab leaves it and coming back returns to the button last focused. Give it an `aria-label`. Keys typed in a field inside it stay with the field.
+
+<PropsTable rows={api.toolbarRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarRootData} />
+
+#### Group
+
+Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`.
+
+<PropsTable rows={api.toolbarGroupProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarGroupData} />
+
+#### Button
+
+Runs a command on the view. Pressing it never takes focus or the selection from the text, so the command acts on what is selected. When the command doesn't apply, or the mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends. Inside a `Root` it is Base UI's `Toolbar.Button`, `focusableWhenDisabled`.
+
+<PropsTable rows={api.toolbarButtonProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarButtonData} />
+
+#### Mark
+
+Toggles a mark, pressed while it is on the selection.
+
+<PropsTable rows={api.toolbarMarkProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarMarkData} />
+
+#### Block
+
+Turns the selected blocks into a type, pressed while they are that type.
+
+<PropsTable rows={api.toolbarBlockProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarBlockData} />
+
+#### Separator
+
+A line between groups of buttons: Base UI's `Toolbar.Separator`, across the toolbar's direction.
+
+<PropsTable rows={api.toolbarSeparatorProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.toolbarSeparatorData} />

@@ -24,7 +24,7 @@ const automerge = (() => {
 })();
 const src = fileURLToPath(new URL("./src/", import.meta.url));
 
-const pages = { main: "index.html", gallery: "gallery/index.html", examples: "examples/index.html" };
+const pages = { main: "index.html", gallery: "gallery/index.html", all: "all/index.html", examples: "examples/index.html" };
 const examples = readdirSync(`${src}pages/examples`, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
