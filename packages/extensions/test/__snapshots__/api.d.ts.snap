@@ -791,10 +791,10 @@ declare namespace collapsibleHeading {
 export { collapsibleHeading, isFolded, toggleFold, toggleFoldAt };
 
 // ./toggle-list
-import * as prosemirror_state from "prosemirror-state";
-import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
 declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
 declare const toggleFold: Command.Named;
