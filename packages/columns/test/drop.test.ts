@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { columns } from "../src";
-import { findColumnDrop } from "../src/drop";
+import { findColumnDrop } from "../src/commands";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

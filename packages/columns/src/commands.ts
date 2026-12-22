@@ -1,9 +1,55 @@
-import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos, type AttributeSpec, type DOMOutputSpec, type NodeSpec } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
-import { columnWidthOf } from "./schema";
-import type { Command } from "@editor-components/core";
-import { editorError } from "@editor-components/core/internal";
+import { type Command, attrsReader } from "@editor-components/core";
+import { editorError, isDOMElement } from "@editor-components/core/internal";
+import type { EditorView } from "prosemirror-view";
+
+const columnAttrs = { width: { default: null, validate: "number|null" } } as const satisfies Record<string, AttributeSpec>;
+const columnAttrsOf = attrsReader(columnAttrs);
+
+/** A column's share of its row, or `null` for an equal share. */
+export const columnWidthOf = (column: Node): number | null => columnAttrsOf(column).width;
+
+/** A width from `data-width`: a share of the row between 0 and 1, or `null` for an equal share. */
+function widthOf(dom: HTMLElement): number | null {
+  const width = Number.parseFloat(dom.getAttribute("data-width") ?? "");
+  return Number.isFinite(width) && width > 0 && width <= 1 ? width : null;
+}
+
+/**
+ * Blocks side by side: a row of two or more `column`s. In HTML it is `<div data-node="column_list">`.
+ * A row left with one column is unwrapped, so its blocks stand on the page again.
+ */
+export const columnList: NodeSpec = {
+  group: "block",
+  content: "column+",
+  defining: true,
+  parseDOM: [{ tag: "div[data-node=column_list]" }],
+  toDOM: (): DOMOutputSpec => ["div", { "data-node": "column_list" }, 0],
+};
+
+/**
+ * One column of a `column_list`, holding blocks. `width` is its share of the row, between 0 and 1,
+ * or `null` for an equal share. In HTML it is `<div data-node="column" data-width="0.5">`, with the share
+ * in `--editor-column-width` for the stylesheet.
+ */
+export const column: NodeSpec = {
+  content: "block+",
+  // Its blocks stay in it: Backspace and Delete don't join across columns on their own.
+  isolating: true,
+  selectable: false,
+  attrs: columnAttrs,
+  parseDOM: [{ tag: "div[data-node=column]", getAttrs: (dom) => ({ width: widthOf(dom) }) }],
+  toDOM: (node): DOMOutputSpec => {
+    const width = columnWidthOf(node);
+    return [
+      "div",
+      width === null ? { "data-node": "column" } : { "data-node": "column", "data-width": String(width), style: `--editor-column-width: ${width}` },
+      0,
+    ];
+  },
+};
 
 /** Which side of a block, or of a column, dropped blocks go. */
 export type ColumnSide = "left" | "right";
@@ -272,4 +318,68 @@ function placeBesideTr(state: EditorState, t: Types, from: number, to: number, t
   if (content.childCount === 1 && dropped && NodeSelection.isSelectable(dropped)) tr.setSelection(NodeSelection.create(tr.doc, start + 1));
   else tr.setSelection(Selection.near(tr.doc.resolve(start + 1)));
   return tr;
+}
+
+/** Where dragged blocks would go beside another block: what the drop indicator shows. */
+export interface ColumnDrop {
+  /** The block (or column) they go beside. */
+  pos: number;
+  side: ColumnSide;
+}
+
+/** How far past a block's left edge the pointer goes for a side drop; nearer, it drops above or below. */
+const LEFT_EDGE = 40;
+/** How far beside the editor a side drop still counts. */
+const REACH = 160;
+
+/** The screen box of the node drawn at `pos`. */
+function rectAt(view: EditorView, pos: number): DOMRect | null {
+  const dom = view.nodeDOM(pos);
+  return isDOMElement(dom) ? dom.getBoundingClientRect() : null;
+}
+
+/** The position of child `index` of the node at `pos`. */
+function childPos(node: Node, pos: number, index: number): number {
+  let at = pos + 1;
+  for (let i = 0; i < index; i++) at += node.child(i).nodeSize;
+  return at;
+}
+
+/**
+ * Where blocks dropped at a point go beside another: past a block's right edge, or well past its
+ * left; in a row, into the gap beside a column, or past the row's ends. The block comes from
+ * `posAtCoords`, and at most two blocks are measured.
+ */
+export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDrop | null {
+  const box = view.dom.getBoundingClientRect();
+  if (y < box.top || y > box.bottom || x < box.left - REACH || x > box.right + REACH) return null;
+  // The margin has no positions: look at the same height inside the editor.
+  const hit = view.posAtCoords({ left: Math.min(Math.max(x, box.left + 1), box.right - 1), top: y });
+  if (!hit) return null;
+  const { doc } = view.state;
+  const $at = doc.resolve(hit.inside >= 0 ? hit.inside : hit.pos);
+  const block = doc.maybeChild($at.index(0));
+  if (!block) return null;
+  const pos = $at.posAtIndex($at.index(0), 0);
+  if (block.type.name !== "column_list") {
+    const rect = rectAt(view, pos);
+    if (!rect || y < rect.top || y > rect.bottom) return null;
+    return x > rect.right ? { pos, side: "right" } : x < rect.left - LEFT_EDGE ? { pos, side: "left" } : null;
+  }
+
+  // In a row: the column at the point, and the one across the gap the point is in, if any.
+  const $hit = doc.resolve(hit.pos);
+  const index = $hit.depth >= 2 && $hit.before(1) === pos ? $hit.index(1) : hit.pos <= pos + 1 ? 0 : block.childCount - 1;
+  const column = childPos(block, pos, index);
+  const rect = rectAt(view, column);
+  if (!rect || y < rect.top || y > rect.bottom || (x >= rect.left && x <= rect.right)) return null;
+  const right = x > rect.right;
+  const across = index + (right ? 1 : -1);
+  if (across < 0) return x < rect.left - LEFT_EDGE ? { pos: column, side: "left" } : null;
+  if (across >= block.childCount) return { pos: column, side: "right" };
+  const other = childPos(block, pos, across);
+  const otherRect = rectAt(view, other);
+  // The gap counts for the column before it.
+  if (otherRect && (right ? x < otherRect.left : x > otherRect.right)) return { pos: right ? column : other, side: "right" };
+  return null;
 }
