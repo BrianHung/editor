@@ -169,6 +169,8 @@ try {
     ...process.env,
     npm_config_registry: npmRegistry,
     NPM_CONFIG_REGISTRY: npmRegistry,
+    // pnpm 12 ignores npm_config_registry and reads only its own prefix.
+    pnpm_config_registry: npmRegistry,
     BUN_CONFIG_REGISTRY: npmRegistry,
     npm_config_user_agent: `${pm}/${execFileSync(pm, ["--version"], { encoding: "utf8" }).trim()} node/${process.version}`,
     npm_config_audit: "false",
