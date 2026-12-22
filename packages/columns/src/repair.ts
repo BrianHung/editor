@@ -1,5 +1,5 @@
 import { type Node, Slice } from "prosemirror-model";
-import type { EditorState, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { columnListDepth } from "./commands";
 import { columnWidthOf } from "./schema";
@@ -25,14 +25,16 @@ function filledWidths(row: Node): number[] {
 }
 
 /**
- * The transaction that repairs the rows in `ranges` (or the whole document, for `null`): a row of
- * one column gives way to its blocks, a row in a column is flattened into it, and widths are filled
- * in to sum to 1. Null when every row is whole, so two peers running it agree.
+ * Repair the rows of `tr`'s document in `ranges` (or every row, for `null`), adding the steps to
+ * `tr`: a row of one column gives way to its blocks, a row in a column is flattened into it, and
+ * widths are filled in to sum to 1. Adds nothing when every row is whole, so two peers running it
+ * agree. Returns whether it added steps.
  */
-export function repairRows(state: EditorState, ranges: readonly { from: number; to: number }[] | null): Transaction | null {
-  const type = state.schema.nodes.column_list;
-  if (!type) return null;
-  const { doc } = state;
+export function repairRows(tr: Transaction, ranges: readonly { from: number; to: number }[] | null): boolean {
+  const type = tr.doc.type.schema.nodes.column_list;
+  if (!type) return false;
+  const { doc } = tr;
+  const steps = tr.steps.length;
   const unwrap = new Set<number>();
   const widths = new Set<number>();
   const visit = (node: Node, pos: number) => {
@@ -48,9 +50,8 @@ export function repairRows(state: EditorState, ranges: readonly { from: number; 
       const a = Math.max(0, Math.min(from, doc.content.size));
       doc.nodesBetween(a, Math.min(doc.content.size, Math.max(to, a + 1)), visit);
     }
-  if (!unwrap.size && !widths.size) return null;
+  if (!unwrap.size && !widths.size) return false;
 
-  const tr = state.tr;
   for (const pos of widths) {
     const row = doc.nodeAt(pos);
     if (!row) continue;
@@ -79,7 +80,7 @@ export function repairRows(state: EditorState, ranges: readonly { from: number; 
       tr.replaceWith(pos, pos + row.nodeSize, blocks);
     }
   }
-  return tr.docChanged ? tr : null;
+  return tr.steps.length > steps;
 }
 
 /** Whether `from`–`to` in `doc` touches a row or a column. */

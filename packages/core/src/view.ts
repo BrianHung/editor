@@ -2,8 +2,8 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { Facet, type Extension, facetValue } from "./facet";
-import { dispatchFilter, settle } from "./config";
-import { type EffectType, effectValues } from "./transaction";
+import { correction, dispatchFilter, settle } from "./config";
+import { type EffectType, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -326,13 +326,17 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
   };
 }
 
-/** `tr` through each dispatch filter, highest priority first, or null when one drops it. */
+/**
+ * `tr` through each dispatch filter, highest priority first, then each correction when it is an
+ * edit of the editor's own; null when a filter drops it.
+ */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
   for (const filter of facetValue(state, dispatchFilter)) {
     next = filter(next, state);
     if (!next) return null;
   }
+  if (!isRemoteTransaction(next, state) && !isUndoRedo(next, state)) for (const correct of facetValue(state, correction)) correct(next, state);
   return next;
 }
 

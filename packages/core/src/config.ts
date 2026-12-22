@@ -42,6 +42,15 @@ export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructo
 /** Filters that replace or drop a dispatched transaction before it applies, highest precedence first. */
 export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
 
+/**
+ * Corrections that keep an invariant inside the transaction that would break it, as Wordgard's
+ * `Correction`: each adds to `tr` the steps that restore it. They run on each of the editor's own
+ * transactions as the view dispatches it, after the dispatch filters, so the fix is part of the
+ * edit and undoes with it. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
+ * corrected, nor on an undo or redo, which goes back to a document already corrected.
+ */
+export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
+
 /** Marks, by name, that every node holding blocks allows as node marks. */
 export const blockMarks = Facet.define<readonly string[], readonly string[]>({
   combine: (lists) => [...new Set(lists.flat())],
@@ -500,6 +509,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
   nodeAttr,
   blockMarks,
   dispatchFilter,
+  correction,
   plugins,
   keymap,
   inputRule,

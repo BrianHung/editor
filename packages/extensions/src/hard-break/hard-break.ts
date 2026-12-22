@@ -1,8 +1,6 @@
-import { keymap, nodeSpecs, plugins, union } from "@editor-components/core";
-import { isRemoteTransaction } from "@editor-components/core/binding";
+import { correction, keymap, nodeSpecs, union } from "@editor-components/core";
 import { changedRanges } from "@editor-components/core/internal";
 import { chainCommands, exitCode } from "prosemirror-commands";
-import { Plugin, type Transaction } from "prosemirror-state";
 import { markdownRules } from "@editor-components/markdown/rules";
 import type { Node } from "prosemirror-model";
 import { insertHardBreak, br } from "./commands";
@@ -11,36 +9,35 @@ import { insertHardBreak, br } from "./commands";
  * A newline in the text of a block that isn't code is a line break, as ProseMirror's join and
  * `setBlockType` make one: a range deleted from a paragraph into a code block, or a code block's
  * lines pasted into a paragraph, bring their text as it is, where a newline would show as a break
- * and be written as a space. The peer that made the edit converts it; another's arrives converted.
+ * and be written as a space. The edit that brings one converts it (`correction`).
  */
-const newlinesAsBreaks = new Plugin({
-  appendTransaction(trs, _before, state) {
-    const br = state.schema.linebreakReplacement;
-    const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
-    if (!br || !trs.some(local)) return null;
-    const tr = state.tr;
-    const seen = new Set<number>();
-    // Every textblock an edit touched, whole: a join brings text in beside where it wrote.
-    for (const { from, to } of changedRanges(trs, local))
-      state.doc.nodesBetween(from, to, (block, start) => {
-        if (!block.isTextblock) return true;
-        if (seen.has(start) || block.type.spec.code || block.type.whitespace === "pre") return false;
-        seen.add(start);
-        block.descendants((node, offset, parent) => {
-          if (!node.isText || parent?.type.spec.code || parent?.type.whitespace === "pre") return;
-          const pos = start + 1 + offset;
-          for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
-            const at = tr.mapping.map(pos + index);
-            const end = tr.mapping.map(pos + index + (node.text?.startsWith("\r\n", index) ? 2 : 1));
-            const $at = tr.doc.resolve(at);
-            if ($at.parent.canReplaceWith($at.index(), $at.index(), br)) tr.replaceWith(at, end, br.create());
-            else tr.insertText(" ", at, end);
-          }
-        });
-        return false;
+const newlinesAsBreaks = correction.of((tr) => {
+  if (!tr.docChanged) return;
+  const { doc } = tr;
+  const br = doc.type.schema.linebreakReplacement;
+  if (!br) return;
+  const start = tr.steps.length;
+  const map = (pos: number) => tr.mapping.slice(start).map(pos);
+  const seen = new Set<number>();
+  // Every textblock the edit touched, whole: a join brings text in beside where it wrote.
+  for (const { from, to } of changedRanges([tr]))
+    doc.nodesBetween(from, to, (block, at) => {
+      if (!block.isTextblock) return true;
+      if (seen.has(at) || block.type.spec.code || block.type.whitespace === "pre") return false;
+      seen.add(at);
+      block.descendants((node, offset, parent) => {
+        if (!node.isText || parent?.type.spec.code || parent?.type.whitespace === "pre") return;
+        const pos = at + 1 + offset;
+        for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
+          const from = map(pos + index);
+          const end = map(pos + index + (node.text?.startsWith("\r\n", index) ? 2 : 1));
+          const $from = tr.doc.resolve(from);
+          if ($from.parent.canReplaceWith($from.index(), $from.index(), br)) tr.replaceWith(from, end, br.create());
+          else tr.insertText(" ", from, end);
+        }
       });
-    return tr.docChanged ? tr : null;
-  },
+      return false;
+    });
 });
 
 /** A line break inside a block: Shift+Enter or ⌘Enter; in a code block, either leaves the block instead. */
@@ -52,7 +49,7 @@ export function hardBreak() {
       hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
     }),
     keymap.of({ "Shift-Enter": key, "Mod-Enter": key }),
-    plugins.of(newlinesAsBreaks),
+    newlinesAsBreaks,
     hardBreak.markdown,
   );
 }

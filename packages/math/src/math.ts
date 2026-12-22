@@ -2,7 +2,7 @@ import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plu
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection, insertMathInline } from "./commands";
-import { closeMath, type MathEditMode, mathEditingPlugin, openMathAt, setMathSource, mathEditingOf, mathOpened } from "./editing";
+import { closeMath, type MathEditMode, mathEditingPlugin, openMathAt, removeClosedEmpty, setMathSource, mathEditingOf, mathOpened } from "./editing";
 import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathRule } from "./keys";
 import { mathClipboardPlugin } from "./clipboard";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
@@ -47,6 +47,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
     Prec.high(
       union(
         plugins.of(mathEditingPlugin(edit)),
+        removeClosedEmpty(edit),
         keymap.of({
           "Shift-Enter": mathNewline,
           Escape: closeMath,

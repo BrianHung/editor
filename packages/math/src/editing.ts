@@ -1,4 +1,4 @@
-import { type Command, Effect } from "@editor-components/core";
+import { type Command, correction, Effect } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
 
@@ -185,7 +185,7 @@ export const setMathSource =
   };
 
 /** The open equation after `tr`: as set, or mapped, and closed once it isn't the selected node. */
-function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: EditorState): PluginState {
+function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: Pick<EditorState, "doc" | "selection">): PluginState {
   if (edit === "in-place") return value;
   const set = Effect.valuesOf(tr, setOpen).at(-1);
   if (set === null) return value.open ? { ...value, open: null } : value;
@@ -226,30 +226,33 @@ function placeCursorBeside(edit: MathEditMode, view: EditorView, prev: EditorSta
   if (domSelection && (domSelection.anchorNode !== node || domSelection.anchorOffset !== offset)) domSelection.collapse(node, offset);
 }
 
-/**
- * An inline equation closed empty has nothing to show, so it goes. Only the peer whose
- * selection left it removes it, and never in an undo or redo, which would lose the redo.
- */
-function removeClosedEmpty(transactions: readonly Transaction[], oldState: EditorState, newState: EditorState): Transaction | null {
-  if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
-  if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isUndoRedo(tr, newState))) return null;
-  const was = openOf(oldState);
-  if (!was) return null;
-  let pos = was.pos;
-  for (const tr of transactions) {
-    const mapped = changedMapping(tr).mapResult(pos);
-    if (mapped.deleted) return null;
-    pos = mapped.pos;
-  }
-  if (openOf(newState)?.pos === pos) return null;
-  const node = newState.doc.nodeAt(pos);
-  if (node?.type.name !== "math_inline" || node.content.size > 0) return null;
-  return newState.tr.delete(pos, pos + node.nodeSize);
+/** Where the equation open after `tr` is, as `openOf` reads it from the state `tr` makes. */
+function openPosAfter(edit: MathEditMode, tr: Transaction, state: EditorState): number | null {
+  if (edit === "popover") return openAfter(edit, tr, key.getState(state) ?? { open: null }, tr).open?.pos ?? null;
+  const { selection } = tr;
+  const { $from, $to } = selection;
+  return selection instanceof TextSelection && $from.sameParent($to) && isMath($from.parent) ? $from.before() : null;
 }
 
 /**
+ * An inline equation closed empty has nothing to show, so the edit or the selection change that
+ * closes it removes it (`correction`). Another peer's edit, an undo and a redo never do, as no
+ * correction runs on them: an undo would lose the redo.
+ */
+export const removeClosedEmpty = (edit: MathEditMode) =>
+  correction.of((tr, state) => {
+    const was = openOf(state);
+    if (!was || (!tr.docChanged && !tr.selectionSet)) return;
+    const mapped = changedMapping(tr).mapResult(was.pos);
+    if (mapped.deleted || openPosAfter(edit, tr, state) === mapped.pos) return;
+    const node = tr.doc.nodeAt(mapped.pos);
+    if (node?.type.name !== "math_inline" || node.content.size > 0) return;
+    tr.delete(mapped.pos, mapped.pos + node.nodeSize);
+  });
+
+/**
  * Tracks the open equation and marks it with a node decoration (`data-editing` with the edit mode);
- * opens an equation when it is clicked; removes an inline equation left empty as it closes.
+ * opens an equation when it is clicked. `removeClosedEmpty` removes an inline equation left empty as it closes.
  */
 export const mathEditingPlugin = (edit: MathEditMode) => {
   const plugin = new Plugin<PluginState>({
@@ -282,7 +285,6 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
       apply: (tr, value, _old, state) => openAfter(edit, tr, value, state),
     },
     view: () => ({ update: (view, prev) => placeCursorBeside(edit, view, prev) }),
-    appendTransaction: removeClosedEmpty,
   });
   modes.set(plugin, edit);
   return plugin;

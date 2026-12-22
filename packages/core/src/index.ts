@@ -19,6 +19,7 @@ export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
 // The built-in facets: what the schema, the plugins, the keys and the views are made from.
 export { type KeyBindings, keymap } from "./facet";
 export {
+  correction,
   dispatchFilter,
   markSpecs,
   type NodeAttrSpec,
