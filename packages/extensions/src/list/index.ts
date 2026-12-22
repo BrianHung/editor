@@ -104,7 +104,7 @@ const orderedListAttrs = {
 const orderedListAttrsOf = attrsReader(orderedListAttrs);
 
 /**
- * Backspace at the start of an item: it becomes text where it is, as in Notion and as
+ * Backspace at the start of an item: it becomes text where it is, as
  * prosemirror-schema-list's `liftListItem` lifts a top-level item. At the top level it leaves the
  * list; nested, it is a line of the item it was under. The lines under its first come with it, so
  * none is left the title of an item of its own.
@@ -113,7 +113,7 @@ const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && is
 
 /**
  * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
- * moves out of the item to the list's level, with the blocks after it, as in Notion. A second
+ * moves out of the item to the list's level, with the blocks after it. A second
  * Backspace joins it to the line above.
  */
 const liftItemBody = liftAtLineStart(($cursor) => $cursor.index(-1) > 0 && isItem($cursor.node(-1)));

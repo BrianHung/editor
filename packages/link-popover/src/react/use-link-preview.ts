@@ -163,7 +163,7 @@ function usePointerAndKeys(view: EditorView | null, dispatch: Dispatch<Action>) 
 
 /**
  * Text selected over the pointer's link has its toolbar up, and the link popover's own link has
- * the popover: the card waits, as Notion's does. One card for a link at a time. Gives a preview
+ * the popover: the card waits. One card for a link at a time. Gives a preview
  * unless one of those covers it.
  */
 function useUncovered(focused: boolean) {

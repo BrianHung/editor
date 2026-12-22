@@ -162,7 +162,7 @@ linkPopover.editorOf = linkEditorOf;
 
 /**
  * Where the link's field shows for selected text: `"popover"`, under the text (the default), or
- * `"toolbar"`, in place of the selection toolbar's buttons, as Linear's does. A toolbar that holds
+ * `"toolbar"`, in place of the selection toolbar's buttons. A toolbar that holds
  * the field adds `linkPopover.editorHost.of("toolbar")` while it is mounted; then the popover steps aside, so
  * one part edits a link at a time. A link the cursor rests in is always the popover's.
  */

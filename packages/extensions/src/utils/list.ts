@@ -39,7 +39,7 @@ export const indentListItem: Command = forListItem(sinkListItem);
 
 /**
  * Move the list item at the selection one level out, or out of its list (Shift+Tab). Items lifted
- * into a list of another kind keep their own, as Notion's do: a bullet out of a toggle stays a bullet,
+ * into a list of another kind keep their own: a bullet out of a toggle stays a bullet,
  * the toggle list split around it.
  */
 export const outdentListItem: Command = (state, dispatch, view) => {

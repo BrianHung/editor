@@ -322,7 +322,7 @@ export function shiftClick(view: EditorView, event: MouseEvent): boolean {
 
 /**
  * A press that leaves text selected across blocks, by a drag or a Shift-click, selects the blocks
- * instead, as Notion does: whole blocks are what a pointer crossing them means.
+ * instead: whole blocks are what a pointer crossing them means.
  */
 export function selectAcrossBlocks(view: EditorView, event: MouseEvent) {
   if (event.button !== 0 || !view.editable) return;

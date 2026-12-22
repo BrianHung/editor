@@ -17,7 +17,7 @@ let made: Extension | undefined;
 
 /**
  * Inline code: ⌘E, `` `text` `` as you type, and `code.toggle`. It keeps the text's other marks (bold
- * code stays bold), as Notion's does, but no link; Markdown and typography typed inside it stay text.
+ * code stays bold), but no link; Markdown and typography typed inside it stay text.
  */
 export function code(): Extension {
   return (made ??= union(

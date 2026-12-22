@@ -4,7 +4,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 
 /**
  * A cell selection's outline: each cell on an edge of the selected range says which, in
- * `data-selection-edge` ("top left"), so a look can draw a ring around the range, as Notion's does,
+ * `data-selection-edge` ("top left"), so a look can draw a ring around the range,
  * where prosemirror-tables' `.selectedCell` marks every cell alike.
  */
 export const selectionEdges = new Plugin({

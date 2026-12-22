@@ -16,7 +16,7 @@ export interface TableLineMove {
 }
 
 /**
- * Dragging a grip to move its row or column, as Notion's do: the line goes where it is dropped,
+ * Dragging a grip to move its row or column: the line goes where it is dropped,
  * never before a header, as one undo step; Escape drops the move.
  */
 export function useTableMove(view: EditorView | null, hovered: HoveredTable | null, move: RefObject<Move | null>): TableLineMove {

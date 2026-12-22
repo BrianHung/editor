@@ -17,7 +17,7 @@ const hasAttrs = (attrs: Attrs, want?: Attrs | null) => !want || Object.entries(
 
 /**
  * prosemirror-commands' `toggleMark`, for a mark type or its name. On a selection only partly marked
- * it adds the mark to all of it, as Google Docs and Notion do: it takes the mark off only where
+ * it adds the mark to all of it, and takes the mark off only where
  * `isActive` says it is on, the whole selection.
  */
 export const toggleMark =

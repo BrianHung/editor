@@ -33,8 +33,8 @@ export interface BlockquoteOptions {
   trigger?: ">" | '"' | undefined;
   /**
    * What Enter does in a quote: `"continue"` (the default), a new line in the quote until one is left
-   * empty, which leaves it, as Markdown and Linear quote; or `"leave"`, the next block after the
-   * quote, for a quote written as one block whose lines Shift+Enter breaks (`blockquote.leave`), as Notion's.
+   * empty, which leaves it, as Markdown quotes; or `"leave"`, the next block after the
+   * quote, for a quote written as one block whose lines Shift+Enter breaks (`blockquote.leave`).
    */
   enter?: "continue" | "leave" | undefined;
 }

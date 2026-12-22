@@ -47,7 +47,7 @@ export const keepingPlainItems =
 
 /**
  * Enter in a plain item's line, over blocks under it, splits the line as a paragraph's: what is
- * after the caret starts the first block under it, as Notion's text block with children does,
+ * after the caret starts the first block under it, as a text block with children does,
  * rather than a new item taking the blocks away.
  */
 export const splitPlainLine: Command = (state, dispatch, view) => {

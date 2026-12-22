@@ -15,7 +15,7 @@ export const selectBlockAtCursor: Command = (state, dispatch) => {
 };
 
 /**
- * Clear selected blocks, as a second Escape does in Notion: nothing stays selected, the cursor left at
+ * Clear selected blocks (a second Escape): nothing stays selected, the cursor left at
  * the start of the head block for when the text is focused again.
  */
 export const clearBlockSelection: Command = (state, dispatch, view) => {
@@ -63,9 +63,8 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
 
 /**
  * The blocks from the one at `origin` to the one at `head`, both ends lifted to their shared level;
- * but a head above the origin keeps its own level, so the blocks run from it in reading order, as
- * Notion's grow up into an open list or toggle a line at a time, rather than taking in its whole
- * item.
+ * but a head above the origin keeps its own level, so the blocks run from it in reading order,
+ * growing up into an open list or toggle a line at a time rather than taking in its whole item.
  */
 function span(doc: Node, origin: number, head: number): BlockSelection {
   const [a, b] = origin <= head ? [origin, head] : [head, origin];
@@ -116,8 +115,8 @@ function lastShownIn(state: EditorState, pos: number): number {
 /**
  * Grow or shrink the selected blocks by one at their head, as Shift-↑ and Shift-↓ do. Past the edge
  * of a list it takes in the whole list and the block beside it, and up past an item's first child
- * the whole item. Up into an open list or toggle above, it steps through its lines from the last, as
- * Notion's does. Shrinking retraces the blocks it grew over, back to the one it started from.
+ * the whole item. Up into an open list or toggle above, it steps through its lines from the last.
+ * Shrinking retraces the blocks it grew over, back to the one it started from.
  */
 export const extendBlockSelection =
   (dir: -1 | 1): Command =>

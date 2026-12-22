@@ -6,7 +6,7 @@ import { flipFold, isFolded, isToggleNode, summaryAt } from "./fold";
 
 /**
  * Enter at the end of a summary: on an open toggle it starts the first block inside, on a folded
- * one the next block after it (another toggle in a list, folded as this one is, as Notion's; a
+ * one the next block after it (another toggle in a list, folded as this one is; a
  * paragraph after a toggle heading). An empty summary is left to the list's own Enter, which leaves the list.
  *
  * Enter over text selected in a summary, here and below, is Enter at the caret the text's deletion
@@ -85,7 +85,7 @@ export const enterAtSummaryStart: Command = (state, dispatch) => {
 
 /**
  * Backspace in a toggle's only line, an empty one, takes the line away and goes back to the end of
- * the summary, as in Notion, rather than moving the line out of the toggle.
+ * the summary, rather than moving the line out of the toggle.
  */
 export const deleteEmptyBody: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;

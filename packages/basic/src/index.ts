@@ -33,7 +33,7 @@ import { underline } from "@editor-components/extensions/underline";
 
 /**
  * The blocks, marks, keys and input rules of a basic editor, with code blocks, block moves, the gap
- * cursor, the drop indicator and copy and paste with Word, Google Docs and Notion. Callouts,
+ * cursor, the drop indicator and copy and paste with word processors' and other editors' HTML. Callouts,
  * alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are
  * opt-in. Lists are nested, `" ` makes a quote and `> ` a toggle list.
  *

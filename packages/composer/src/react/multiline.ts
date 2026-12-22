@@ -26,7 +26,7 @@ const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.type === 
 
 /**
  * Whether the text runs past one line. It stays so until the box is emptied: a layout that gives
- * multiline text more room (ChatGPT's own row) would otherwise unwrap it and flip back.
+ * multiline text more room (a row of its own) would otherwise unwrap it and flip back.
  */
 export function useMultiline(view: EditorView | null): boolean {
   const doc = useEditorState((state) => state.doc);

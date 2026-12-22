@@ -32,8 +32,8 @@ function holdsRest(item: Node, index: number): boolean {
 /**
  * Shift+Tab on blocks in an item's body, with blocks after them the last can't hold (a paragraph
  * can't hold a paragraph): the item splits before the selection, so its first block becomes the
- * line of a plain item beside the one it left, and the blocks after it nest under it, as Notion's
- * outdented block takes them. The line stays what it was, with no marker: never a bullet or a toggle
+ * line of a plain item beside the one it left, and the blocks after it nest under it, as
+ * an outdented block takes them. The line stays what it was, with no marker: never a bullet or a toggle
  * it wasn't, for the blocks it took.
  */
 function splitOut(state: EditorState): Transaction | null {

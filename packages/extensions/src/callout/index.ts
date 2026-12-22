@@ -21,7 +21,7 @@ export interface CalloutAttrs {
 
 /**
  * Backspace at the start of a callout's first line: the callout is undone, its blocks left where it
- * was, as in Notion, where it turns back into text. ProseMirror's join would lift the first line
+ * was, turned back into text. ProseMirror's join would lift the first line
  * alone, leaving the rest in the box.
  */
 const unwrapAtStart = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && $cursor.node(-1).type === $cursor.doc.type.schema.nodes.callout);

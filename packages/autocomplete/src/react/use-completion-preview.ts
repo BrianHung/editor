@@ -22,7 +22,7 @@ export interface CompletionPreview<T> {
 /**
  * A preview beside a completion list's popup: the highlighted option's, and where its row's middle
  * is, measured again as the highlight moves and the list scrolls. It waits for the first move through
- * the rows, by the keys or the pointer over `popup`, as Notion's does: a list just opened shows only its rows.
+ * the rows, by the keys or the pointer over `popup`: a list just opened shows only its rows.
  */
 export function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T> {
   const [moved, setMoved] = useState(false);

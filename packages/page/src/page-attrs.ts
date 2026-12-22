@@ -20,7 +20,7 @@ const pageDOMAttrs = (state: EditorState): Record<string, string> => {
 /**
  * How far from the scroller's edges a page keeps the caret as it moves, in pixels: ProseMirror's
  * `scrollMargin`, and its `scrollThreshold` too, so the page scrolls before the caret reaches an
- * edge. A block added at the bottom comes in with room under it, as in Notion, not at the edge.
+ * edge. A block added at the bottom comes in with room under it, not at the edge.
  */
 const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
 
