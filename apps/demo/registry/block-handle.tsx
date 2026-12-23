@@ -4,11 +4,12 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { useEditorState, useExtension, usePortalContainer, useTextDirection, usePhrase } from "@editor-components/react";
+import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
 import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState, useMoveTo } from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
@@ -57,27 +58,26 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
  * at once. The gap to the text is its own padding, so the pointer crossing
  * it stays on the handle. `data-slot="block-handle"`.
  *
- * It is Base UI's positioner rather than `EditorPopoverContent`: the handle is not a popup but part
- * of the page's margin, so its layer is under every menu and popover (`z-30`), which only the
- * positioner sets.
+ * It is `EditorPositioner` with a popup of its own rather than `EditorPopoverContent`: the handle is
+ * not a popup but part of the page's margin, so its layer is under every menu and popover (`z-30`).
  */
 function Positioner({ className, children, ...props }: ComponentProps<typeof Popover.Popup>) {
   const handle = useHandle("Positioner");
   const popup = useRef<HTMLDivElement>(null);
   const moving = useHandleMove(handle, popup);
-  const container = usePortalContainer();
   const dir = useTextDirection();
   return (
     <Popover.Root open={handle.open}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
-          anchor={moving.anchor}
+      <EditorPositioner
+        parts={Popover}
+        anchor={moving.anchor}
           dir={dir}
           side={dir === "rtl" ? "right" : "left"}
           align="center"
-          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-          className="z-30"
-        >
+        sideOffset={0}
+        collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+        className="z-30"
+      >
           <Popover.Popup
             {...handle.popupProps}
             data-slot="block-handle"
@@ -91,14 +91,13 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
             className={cn(
               // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
               "flex items-center pe-1 font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
-              "transition-opacity duration-0 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
+              "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
               className,
             )}
           >
             {children}
           </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
+      </EditorPositioner>
     </Popover.Root>
   );
 }
@@ -194,10 +193,10 @@ function HandleMenu({
   children?: ReactNode | undefined;
 }) {
   const handle = useHandle("Menu");
-  const { focus, filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
+  const { filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
   return (
     <Menu.FilterProvider {...filter.provider}>
-      <MenuParts.Provider value={{ focus, filter }}>
+      <MenuParts.Provider value={filter}>
         <EditorMenu
           {...props}
           {...filter.root}
@@ -205,7 +204,6 @@ function HandleMenu({
           onOpenChange={(open: boolean, details: Menu.Root.ChangeEventDetails) => {
             // The handle is also what drags, so a press opens nothing: the click that ends it does.
             if (open && details.event.type === "mousedown") return;
-            focus.onOpenChange(open, details);
             // From the handle the block is selected as the menu opens, as a drag selects it.
             if (!(open && handle.openedFromKeyboard)) handle.setMenuOpen(open);
           }}
@@ -217,7 +215,7 @@ function HandleMenu({
   );
 }
 
-const MenuParts = createContext<Pick<ReturnType<typeof useBlockMenuState>, "focus" | "filter"> | null>(null);
+const MenuParts = createContext<ReturnType<typeof useBlockMenuState>["filter"] | null>(null);
 
 /** ⋮⋮ with its tooltip: drags the block, and is the trigger of `Menu`. */
 function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>, "render">) {
@@ -261,8 +259,7 @@ function MenuContent({ className, ...props }: EditorMenuContentProps) {
       align="center"
       className={className}
       {...props}
-      focus={parts.focus}
-      filter={parts.filter}
+      filter={parts}
     />
   );
 }

@@ -49,7 +49,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "cn-message-composer-root group/composer flex flex-col gap-2 rounded-lg border border-input bg-background p-3 shadow-none transition-[border-color,box-shadow] duration-0 ease-[ease] focus-within:border-ring focus-within:shadow-none motion-reduce:transition-none",
+        "cn-message-composer-root group/composer flex flex-col gap-2 rounded-lg border border-input bg-background p-3 shadow-none [transition-property:border-color,box-shadow] ease-[ease] focus-within:border-ring focus-within:shadow-none motion-reduce:transition-none",
         className,
       )}
       {...props}

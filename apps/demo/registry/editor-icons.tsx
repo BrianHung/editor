@@ -40,7 +40,6 @@ import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
 import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
 import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent";
 import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
-import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
@@ -152,7 +151,6 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFListBullet: [25.48, 18.19],
   SFListBulletIndent: [31.66, 18.19],
   SFListNumber: [25.48, 21.34],
-  SFListTriangle: [25.48, 18.99],
   SFMagnifyingglass: [24.77, 24.64],
   SFMicrophone: [17.96, 28.66],
   SFMinus: [20.92, 1.94],
@@ -239,7 +237,7 @@ function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconP
   );
 }
 /**
- * A heading's level as Notion draws it, H with the level beside it, lowered: SF Symbols has only
+ * A heading's level, H with the level beside it, lowered: SF Symbols has only
  * the level in a box, so it is drawn here in strokes (no text, so a row's name stays its label).
  * `toggle` puts the toggle's triangle before it.
  */
@@ -262,12 +260,25 @@ function Heading({ level, toggle = false, className, "aria-hidden": hidden = tru
     </svg>
   );
 }
-/** Text as Notion draws it, a plain T in the headings' strokes. */
+/** Text: a plain T in the headings' strokes. */
 function Text({ className, "aria-hidden": hidden = true }: EditorIconProps) {
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
     <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
       <path d="M-6.5 -7 H6.5 M0 -7 V7" strokeWidth={1.9} strokeLinecap="round" />
+    </svg>
+  );
+}
+/**
+ * A toggle list: a toggle's triangle before its line, and the lines folded under it, in the headings'
+ * strokes. SF Symbols' list.triangle sets its triangles as small as bullets, so it reads as a bulleted list.
+ */
+function ToggleList({ className, "aria-hidden": hidden = true }: EditorIconProps) {
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+      <path d="M-10 -9.5 L-5 -6 L-10 -2.5 Z" fill="currentColor" stroke="none" />
+      <path d="M-1 -6 H10 M-1 1 H10 M-1 8 H6" strokeWidth={1.9} strokeLinecap="round" />
     </svg>
   );
 }
@@ -306,7 +317,7 @@ export const EditorIcons = {
   bulletList: sf(SFListBullet),
   orderedList: sf(SFListNumber),
   todoList: sf(SFChecklist),
-  toggleList: sf(SFListTriangle),
+  toggleList: ToggleList,
   toggleHeading1: ToggleHeading1,
   toggleHeading2: ToggleHeading2,
   toggleHeading3: ToggleHeading3,

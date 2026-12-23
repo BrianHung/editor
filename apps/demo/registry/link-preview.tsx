@@ -3,9 +3,10 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
-import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import type { VirtualAnchor } from "@editor-components/react";
 import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { cn } from "@/lib/utils";
 
 export type { LinkPreviewTarget };
@@ -48,7 +49,6 @@ type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
  */
 export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay, ...props }: LinkPreviewProps) {
   const preview = useLinkPreview({ delay, closeDelay });
-  const container = usePortalContainer();
   const [, settled] = useReducer((n: number) => n + 1, 0);
   const entries = useRef(new Map<string, Entry>());
   const childrenRef = useLatest(children);
@@ -106,8 +106,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
 
   return (
     <PreviewCard.Root open={!!shown} onOpenChange={(next) => !next && preview.close()}>
-      <PreviewCard.Portal container={container}>
-        <PreviewCard.Positioner anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
+      <EditorPositioner parts={PreviewCard} anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6}>
           <PreviewCard.Popup
             {...props}
             {...preview.popupProps}
@@ -121,8 +120,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           >
             {drawn?.content}
           </PreviewCard.Popup>
-        </PreviewCard.Positioner>
-      </PreviewCard.Portal>
+      </EditorPositioner>
     </PreviewCard.Root>
   );
 }

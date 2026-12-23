@@ -37,9 +37,7 @@
     --editor-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
     --foreground: light-dark(#2c2c2b, #f0efed);
     --editor-font-size: 16px;
-    --editor-line-height: 1.5;
     --editor-page-cover-height: min(30vh, 280px);
-    --editor-page-header-padding: 80px;
     --editor-page-icon-padding: 96px;
     --muted-foreground: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
     --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
@@ -56,6 +54,26 @@
     --editor-menu-width: 324px;
     --editor-menu-trigger-gap: 6.5px;
     --editor-menu-trigger-shift: -1px;
+    /* A long menu fades the row past each end it can still scroll to. */
+    --editor-menu-scroll-fade: 32px;
+    --editor-code-comment: light-dark(#708090, #998066);
+    --editor-code-keyword: light-dark(#0077aa, #66a2cc);
+    --editor-code-operator: light-dark(#9a6e3a, #f5b83d);
+    --editor-code-punctuation: light-dark(#999999, currentColor);
+    --editor-code-string: light-dark(#669900, #bde052);
+    --editor-code-regex: light-dark(#ee9900, #7ec699);
+    --editor-code-number: light-dark(#990055, #d1949e);
+    --editor-code-constant: light-dark(#990055, currentColor);
+    --editor-code-function: light-dark(#dd4a68, #ecec93);
+    --editor-code-type: currentColor;
+    --editor-code-class: light-dark(#dd4a68, #f8c555);
+    --editor-code-variable: currentColor;
+    --editor-code-property: light-dark(#990055, #f8c555);
+    --editor-code-attribute: light-dark(#669900, #e2777a);
+    --editor-code-tag: light-dark(#990055, #e2777a);
+    --editor-block-gap: 0px;
+    --editor-page-block-gap: 0px;
+    --editor-list-indent: 32px;
   }
 }
 /* Notion's measured greys, blue and corners, where the defaults now follow the shadcn theme. */
@@ -66,26 +84,24 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       background: #2383e2;
+      right: calc(3px / -2 - 0.5px);
+      width: 3px;
     }
   }
 }
 @layer editor-components.block-selection {
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
-      border-radius: 4px;
       box-shadow:
         inset 0 0 0 0px transparent,
         inset 0 0 0 100vmax rgb(35 131 226 / 0.14),
         0 0 0 4px rgb(35 131 226 / 0.14);
+      clip-path: inset(2px -4px round 4px);
     }
   }
 }
 @layer editor-components.embed {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"]) :where([data-slot="media-frame"]) {
-      border-radius: 2px;
-      background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
-    }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="embed"][data-empty], [data-node="embed"][data-unsupported])
       :where([data-slot="media-frame"]) {
@@ -122,13 +138,15 @@
       border-radius: 6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      border: 1.5px solid light-dark(#383836, #e6e5e3);
       border-radius: 1.5px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
       background: #fff;
+      mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E")
+        center / 14px no-repeat;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
       border: 1px solid transparent;
@@ -141,9 +159,6 @@
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
       border-top: 1px solid light-dark(rgb(135 131 120 / 0.15), rgb(56 56 54));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) {
-      border-radius: 4px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
       border-radius: 10px;
@@ -173,9 +188,7 @@
 @layer editor-components.media {
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(img),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video) {
-      border-radius: 2px;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="image"] > img),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="video"] > video) {
       border-radius: 2px;
@@ -203,9 +216,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
       :where([data-slot="media-frame"]):not(:has(> img, > video)) {
-      border-radius: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
       border-radius: 2px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
@@ -247,9 +257,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
       background: light-dark(#8e8b86, #ada9a3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]) :where([data-slot="media-frame"]) {
-      border-radius: 4px;
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -307,21 +314,15 @@
     *[data-slot="column-controls-line"] {
       background-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
     }
-    *.cn-date-picker-thumb {
-      background-color: #fff;
-    }
+    *.cn-date-picker-thumb,
     *.cn-editor-menu-checkbox-item {
       background-color: #fff;
     }
-    :is(:where(.style-notion, .style-notion *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"] {
-      border-radius: 3px;
-    }
+    :is(:where(.style-notion, .style-notion *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"],
     *.cn-editor-tooltip-kbd {
       border-radius: 3px;
     }
-    *.cn-mention-menu-avatar {
-      border-radius: 4px;
-    }
+    *.cn-mention-menu-avatar,
     *.cn-mention-menu-avatar-avatar-size {
       border-radius: 4px;
     }
@@ -349,9 +350,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
       --editor-font-size: 14px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
-      font-size: 40px;
     }
   }
 }
@@ -430,24 +428,10 @@
       border-radius: 10px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      border: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
       color: inherit;
     }
     img.ProseMirror-separator {
       border: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid light-dark(#e6e5e3, #383836);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      color: inherit;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       border-color: #2383e2;
@@ -463,23 +447,13 @@
 }
 @layer editor-components.extensions {
   @scope (.style-notion) {
-    :where([data-slot="editor-drop-indicator"]) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
+    :where([data-slot="editor-drop-indicator"]),
     :where(.editor-drop-cursor) {
       background: light-dark(#2563eb, #60a5fa);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
       background: #2783de;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: #fff;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border-radius: 10px;
     }
   }
 }
@@ -511,9 +485,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: light-dark(#8e8b86, #ada9a3);
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -570,9 +541,7 @@
 }
 @layer editor-components.extensions {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
     :where([data-slot="editor-invisible-character"]) {
       color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
     }
@@ -582,11 +551,10 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]),
+    :where([data-slot="editor-invisible-character"]) {
       color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      color: currentColor;
     }
   }
 }
@@ -602,12 +570,8 @@
     *[data-slot="page-outline-line"] {
       background-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 252 235 / 0.306));
     }
-  }
-}
-/* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
+    /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
  * a 1px rule, a 12px "+", the menus' hover; light measured too. */
-@layer utilities {
-  @scope (.style-notion) {
     *.cn-table-controls-add {
       border-radius: 4px;
       border-color: light-dark(#e6e5e3, #383836);
@@ -639,10 +603,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       padding: 7px 9px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      right: calc(3px / -2 - 0.5px);
-      width: 3px;
     }
   }
 }
@@ -678,33 +638,20 @@
       scroll-margin-top: 64px;
       background: rgb(35 131 226 / 0.14);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
-      font-size: 14px;
-      color: #7d7a75;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"].ProseMirror-selectednode) {
       background: rgb(35 131 226 / 0.14);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]) {
-      color: inherit;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-      margin-inline-start: calc(var(--editor-toc-depth, 0) * 24px);
-      background:
-        linear-gradient(light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)), light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1))) bottom / 100% 1px
-        repeat-x;
     }
   }
 }
 @layer utilities {
   @scope (.style-notion) {
     *[data-slot="autocomplete-menu"] {
-      border-radius: 10px;
       border-width: 0px;
       border-color: transparent;
+      max-height: min(var(--available-height), min(40vh, 448px));
     }
     *[data-slot="autocomplete-menu-separator"] {
       background-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
@@ -747,28 +694,21 @@
       border-radius: 10px;
     }
     @media (hover: hover) {
-      *[data-slot="comment-threads-marker"]:hover {
+      *[data-slot="comment-threads-marker"]:hover,
+      *.cn-date-picker-control:hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
     *.cn-date-picker-field {
       border-color: transparent;
     }
-    @media (hover: hover) {
-      *.cn-date-picker-control:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    *.cn-date-picker-popup {
+    *.cn-date-picker-popup,
+    *.cn-date-picker-editor-popover-content {
       border-radius: 10px;
       border-color: transparent;
     }
     *.cn-date-picker-item[data-highlighted] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-date-picker-editor-popover-content {
-      border-radius: 10px;
-      border-color: transparent;
     }
     *.cn-date-picker-options {
       border-color: transparent;
@@ -778,44 +718,24 @@
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
-    *.cn-editor-calendar-range-start {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-calendar-range-middle {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-calendar-range-end {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-menu-surface {
-      border-radius: 10px;
-      border-width: 0px;
-      border-color: transparent;
-    }
-    *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
+    *.cn-editor-calendar-range-start,
+    *.cn-editor-calendar-range-middle,
+    *.cn-editor-calendar-range-end,
+    *.cn-editor-menu-item[data-highlighted],
+    *.cn-editor-menu-item[data-highlighted]:focus-visible,
+    *.cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
-    *.cn-editor-menu-item[data-popup-open] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+    *.cn-editor-menu-surface {
+      border-width: 0px;
+      border-color: transparent;
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(4px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
       margin-top: calc(calc(4px + 0px) * -1);
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(4px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
       margin-bottom: calc(calc(4px + 0px) * -1);
     }
@@ -827,9 +747,7 @@
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
-    *.cn-emoji-picker-icon:focus-visible {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
+    *.cn-emoji-picker-icon:focus-visible,
     *.cn-emoji-picker-icon[aria-pressed="true"] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
@@ -845,7 +763,8 @@
       border-radius: 10px;
       border-color: transparent;
     }
-    *[data-slot="emoji-picker-cell"][data-highlighted] {
+    *[data-slot="emoji-picker-cell"][data-highlighted],
+    *.cn-find-bar-toggle[data-pressed] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
     *[data-slot="emoji-picker-categories"] {
@@ -862,9 +781,6 @@
       border-radius: 10px;
       border-color: transparent;
     }
-    *.cn-find-bar-toggle[data-pressed] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
     *.cn-formatting-toolbar-root {
       border-radius: 14px;
       border-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
@@ -876,37 +792,25 @@
       border-radius: 10px;
     }
     @media (hover: hover) {
-      *.cn-link-dialog-close:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
+      *.cn-link-dialog-close:hover,
       *.cn-link-dialog-close:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      border-radius: 10px;
-      border-width: 0px;
-      border-color: transparent;
-    }
-    *[data-slot="link-popover-suggestion"][data-highlighted] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
+    *.cn-link-popover-editor-popover-content-menu-radius,
     *.cn-link-preview-popup-preview-radius {
       border-radius: 10px;
       border-width: 0px;
       border-color: transparent;
     }
-    *[data-slot="link-preview-pending"] {
+    *[data-slot="link-popover-suggestion"][data-highlighted],
+    *[data-slot="link-preview-pending"],
+    *[data-slot="math-editor-source"] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
     *[data-slot="math-editor"] {
       border-radius: 10px;
       border-color: transparent;
-    }
-    *[data-slot="math-editor-source"] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
     *[data-slot="media-toolbar-bar"] {
       border-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
@@ -924,81 +828,46 @@
       background-color: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
     }
     @media (hover: hover) {
-      *.cn-media-controls-tab:hover {
+      *.cn-media-controls-tab:hover,
+      *.cn-media-controls-button-radius:hover,
+      *.cn-media-controls-button-radius:where(.dark, .dark *):hover,
+      *.cn-page-header-quiet:hover,
+      *.cn-page-header-quiet:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
     *[data-slot="media-picker-tab-list"] {
       --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082)));
     }
-    *.cn-media-controls-button-radius {
-      border-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
+    *.cn-media-controls-button-radius,
     *.cn-media-controls-button-radius:where(.dark, .dark *) {
       border-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-header-quiet:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-header-quiet:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
     }
     *.cn-page-header-quiet[aria-expanded="true"] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
     @media (hover: hover) {
-      *.cn-page-header:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-header:where(.dark, .dark *):hover {
+      *.cn-page-header:hover,
+      *.cn-page-header:where(.dark, .dark *):hover,
+      *[data-slot="page-header-icon-trigger"]:hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
     *[data-slot="page-header-cover-actions"] {
       border-radius: 10px;
     }
-    @media (hover: hover) {
-      *[data-slot="page-header-icon-trigger"]:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    *[data-slot="page-header-icon-trigger"][data-popup-open] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
+    *[data-slot="page-header-icon-trigger"][data-popup-open],
     *[data-slot="page-header-font-item"][data-highlighted] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
     @media (hover: hover) {
-      *[data-slot="page-header-settings-menu"]:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="page-header-settings-menu"]:hover,
       *[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
     }
     *[data-slot="page-header-settings-menu"][aria-expanded="true"] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *[data-slot="page-outline-line"] {
-      background-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 252 235 / 0.306));
     }
     *[data-slot="page-outline-line"][data-active] {
       background-color: light-dark(#32302c, #d3d3d3);
@@ -1030,9 +899,6 @@
     *.cn-table-controls-add[data-dragging] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
-    *[data-slot="table-of-contents"] {
-      font-size: 14px;
-    }
     *.cn-table-of-contents-nav {
       color: #7d7a75;
     }
@@ -1045,29 +911,18 @@
       }
     }
     *[data-slot="toc-link-text"] {
-      margin-inline-start: calc(var(--editor-toc-depth) * 24px);
       background-image: linear-gradient(light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)), light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)));
     }
     *[data-slot="toolbar-buttons-separator"] {
       background-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
     }
-  }
-}
-/* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
-@layer utilities {
-  @scope (.style-notion) {
-    *[data-slot="ai-edit-error"] {
-      color: light-dark(#716f6b, #999793);
-    }
+    /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
+    *[data-slot="ai-edit-error"],
     *[data-slot="ai-edit-input"]::placeholder {
       color: light-dark(#716f6b, #999793);
     }
     *.cn-autocomplete-menu-group {
       color: light-dark(#797671, #ada9a3);
-    }
-    *.cn-autocomplete-menu-list {
-      padding-block: 4px;
-      padding-inline: 4px;
     }
     *[data-slot="autocomplete-menu-separator"] {
       margin-inline: 8px;
@@ -1077,10 +932,6 @@
       margin-inline: 4px;
       font-size: 14px;
       color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="autocomplete-menu-footer"] {
-      padding-block: 4px;
-      padding-inline: 4px;
     }
     *.cn-autocomplete-menu-close-item-kbd {
       color: light-dark(#716f6b, #999793);
@@ -1096,24 +947,16 @@
       height: 20px;
       color: light-dark(#383836, #e6e5e3);
     }
-    *.cn-autocomplete-row-menu-row-menu-muted {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-autocomplete-row-menu-row-detail-size {
+    *.cn-autocomplete-row-menu-row-menu-muted,
+    *.cn-autocomplete-row-menu-row-detail-size,
+    *[data-slot="block-menu-footer"] {
       color: light-dark(#716f6b, #999793);
     }
     *.cn-autocomplete-row-menu-skeleton-icon-size {
       width: 20px;
     }
     *[data-slot="block-menu-search"] {
-      font-size: 14px;
       margin: 8px 8px 9px;
-    }
-    *[data-slot="block-menu-search"]::placeholder {
-      color: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
-    }
-    *[data-slot="block-menu-footer"] {
-      color: light-dark(#716f6b, #999793);
     }
     *.cn-block-menu-section {
       color: light-dark(#797671, #ada9a3);
@@ -1123,42 +966,24 @@
       height: 1.25rem;
       color: light-dark(#383836, #e6e5e3);
     }
-    *.cn-chatgpt-composer-row-menu-muted {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-chatgpt-composer-row-icon {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="chatgpt-composer-search-hint"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-claude-composer-pill {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-claude-composer-model-menu {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-claude-composer-model-menu-menu-muted {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-linear-issue-muted {
+    *.cn-chatgpt-composer-row-menu-muted,
+    *.cn-chatgpt-composer-row-icon,
+    *[data-slot="chatgpt-composer-search-hint"],
+    *.cn-claude-composer-pill,
+    *.cn-claude-composer-model-menu,
+    *.cn-claude-composer-model-menu-menu-muted,
+    *.cn-linear-issue-muted,
+    *.cn-linear-issue-menus-menu-muted {
       color: light-dark(#716f6b, #999793);
     }
     *.cn-linear-issue-properties-circle {
       stroke: light-dark(#716f6b, #999793);
     }
-    *.cn-linear-issue-menus-menu-muted {
-      color: light-dark(#716f6b, #999793);
-    }
     *.cn-notion-page-group {
       color: light-dark(#797671, #ada9a3);
     }
-    *.cn-slack-composer-row-menu-muted {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-slack-composer-row-2 {
-      color: light-dark(#716f6b, #999793);
-    }
+    *.cn-slack-composer-row-menu-muted,
+    *.cn-slack-composer-row-2,
     *.cn-slack-composer-row-3 {
       color: light-dark(#716f6b, #999793);
     }
@@ -1174,7 +999,8 @@
       font-size: 14px;
       color: light-dark(#716f6b, #999793);
     }
-    *.cn-code-language-menu-list {
+    *.cn-code-language-menu-list,
+    *.cn-find-bar-root {
       padding-block: 4px;
       padding-inline: 4px;
     }
@@ -1183,57 +1009,27 @@
       --tw-leading: 1.2;
       line-height: 1.2;
     }
-    *.cn-comment-threads-active-thread {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-date-picker-trigger {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-date-picker-fields {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-calendar-button-previous {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-calendar-button-next {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-calendar-weekday {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-calendar-outside {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-calendar-disabled {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-editor-menu-surface {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
-    *.cn-editor-menu-item {
-      font-size: 14px;
-      --tw-leading: 1.2;
-      line-height: 1.2;
-    }
-    :is(:where(.group\/item):focus-visible :where(.style-notion, .style-notion *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#716f6b, #999793);
-    }
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-notion, .style-notion *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#716f6b, #999793);
-    }
+    *.cn-comment-threads-active-thread,
+    *.cn-date-picker-trigger,
+    *.cn-date-picker-fields,
+    *.cn-editor-calendar-button-previous,
+    *.cn-editor-calendar-button-next,
+    *.cn-editor-calendar-weekday,
+    *.cn-editor-calendar-outside,
+    *.cn-editor-calendar-disabled,
+    :is(:where(.group\/item):focus-visible :where(.style-notion, .style-notion *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-focus-visible] :where(.style-notion, .style-notion *).cn-editor-menu-highlighted-muted),
     :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-notion, .style-notion *).cn-editor-menu-highlighted-muted)) {
       color: light-dark(#716f6b, #999793);
+    }
+    *.cn-editor-menu-item {
+      --tw-leading: 1.2;
+      line-height: 1.2;
     }
     *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
       margin-top: calc(calc(4px + 0px) * -1);
     }
-    *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
-      margin-top: calc(calc(4px + 0px) * -1);
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(4px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
       margin-bottom: calc(calc(4px + 0px) * -1);
     }
@@ -1255,71 +1051,40 @@
     *[data-slot="editor-menu-separator"] {
       margin-inline: 8px;
     }
-    *.cn-editor-menu-submenu-trigger-icon {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-emoji-picker-search-icon {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="emoji-picker-search-input"]::placeholder {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="emoji-picker-search-clear"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="emoji-picker-empty"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="emoji-picker-section-title"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="emoji-picker"] {
-      font-size: 14px;
-    }
-    *[data-slot="emoji-picker-category"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-find-bar-input::placeholder {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-find-bar-root {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
+    *.cn-editor-menu-submenu-trigger-icon,
+    *.cn-emoji-picker-search-icon,
+    *[data-slot="emoji-picker-search-input"]::placeholder,
+    *[data-slot="emoji-picker-search-clear"],
+    *[data-slot="emoji-picker-empty"],
+    *[data-slot="emoji-picker-section-title"],
+    *[data-slot="emoji-picker-category"],
+    *.cn-find-bar-input::placeholder,
     *.cn-find-bar-toggle {
       color: light-dark(#716f6b, #999793);
+    }
+    *[data-slot="emoji-picker"],
+    *.cn-formatting-toolbar-default-buttons {
+      font-size: 14px;
     }
     @media (hover: hover) {
       *.cn-find-bar-toggle:hover {
         color: light-dark(#716f6b, #999793);
       }
     }
-    *.cn-find-bar-count {
+    *.cn-find-bar-count,
+    *.cn-image-controls-alt-field,
+    *.cn-link-popover-field::placeholder,
+    *.cn-link-popover,
+    *.cn-link-popover-popup-icon,
+    *.cn-link-popover-popup-icon-menu-muted {
       color: light-dark(#716f6b, #999793);
     }
     *.cn-formatting-toolbar-root {
       padding: 8px;
     }
-    *.cn-formatting-toolbar-default-buttons {
-      font-size: 14px;
-    }
-    *.cn-image-controls-alt-field {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-link-popover-field::placeholder {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-link-popover {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius {
+    *.cn-link-popover-editor-popover-content-menu-radius,
+    *.cn-link-popover-edit-with-suggestions {
       padding: 14px 12px;
-    }
-    *.cn-link-popover-popup-icon {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-link-popover-popup-icon-menu-muted {
-      color: light-dark(#716f6b, #999793);
     }
     *.cn-link-popover-suggestion-row {
       color: light-dark(rgb(142 139 134), rgb(173 169 163));
@@ -1327,18 +1092,11 @@
     *.cn-link-popover-suggestion-row-menu-muted {
       color: light-dark(#716f6b, #999793);
     }
-    *.cn-link-popover-edit-with-suggestions {
-      padding: 14px 12px;
-    }
     *.cn-link-popover-edit-with-suggestions-label-color {
       color: light-dark(#797671, #ada9a3);
     }
-    *.cn-math-editor-input::placeholder {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-media-controls {
-      color: light-dark(#716f6b, #999793);
-    }
+    *.cn-math-editor-input::placeholder,
+    *.cn-media-controls,
     *.cn-media-controls[aria-expanded="true"] {
       color: light-dark(#716f6b, #999793);
     }
@@ -1351,36 +1109,24 @@
     *[data-slot="media-link-form-hint"] {
       color: light-dark(#7d7a75, #ada9a3);
     }
-    *.cn-mention-menu-row {
-      color: light-dark(#716f6b, #999793);
-    }
-    :is(:where(.group\/item)[data-highlighted] :where(.style-notion, .style-notion *).cn-mention-menu-row) {
+    *.cn-mention-menu-row,
+    :is(:where(.group\/item)[data-highlighted] :where(.style-notion, .style-notion *).cn-mention-menu-row),
+    *[data-slot="mention-identifier"],
+    *[data-slot="model-menu-option-description"],
+    *.cn-page-header-quiet {
       color: light-dark(#716f6b, #999793);
     }
     *.cn-mention-menu-row-icon-size {
       width: 20px;
       height: 20px;
     }
-    *[data-slot="mention-identifier"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="model-menu-option-description"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *.cn-page-header-quiet {
-      color: light-dark(#716f6b, #999793);
-    }
     @media (hover: hover) {
       *.cn-page-header-quiet:hover {
         color: light-dark(#716f6b, #999793);
       }
     }
-    *.cn-page-header-quiet[aria-expanded="true"] {
-      color: light-dark(#716f6b, #999793);
-    }
-    *[data-slot="page-header-font-item"] {
-      color: light-dark(#716f6b, #999793);
-    }
+    *.cn-page-header-quiet[aria-expanded="true"],
+    *[data-slot="page-header-font-item"],
     *.cn-page-link-address {
       color: light-dark(#716f6b, #999793);
     }
@@ -1406,16 +1152,11 @@
       color: light-dark(#716f6b, #999793);
       display: block;
     }
-    *[data-slot="slash-menu-markdown"] {
-      color: light-dark(#a19e99, #7d7a75);
-    }
+    *[data-slot="slash-menu-markdown"],
     *[data-slot="slash-menu-shortcut"] {
       color: light-dark(#a19e99, #7d7a75);
     }
-    *.cn-slash-menu-actions-icon {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
+    *.cn-slash-menu-actions-icon,
     *.cn-slash-menu-actions-icon-glyph-size {
       width: 1.25rem;
       height: 1.25rem;
@@ -1426,14 +1167,8 @@
     *.cn-table-controls-add {
       color: light-dark(#8e8b86, #ada9a3);
     }
-  }
-}
-/* The `:` grid, twelve emoji to a row */
-@layer utilities {
-  @scope (.style-notion) {
-    *[data-slot="ai-edit-reply"] {
-      padding-inline: 8px;
-    }
+    /* The `:` grid, twelve emoji to a row */
+    *[data-slot="ai-edit-reply"],
     *[data-slot="ai-edit-error"] {
       padding-inline: 8px;
     }
@@ -1444,122 +1179,60 @@
     *.cn-autocomplete-menu-group {
       padding: 6px 8px 8px;
     }
-    :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
-      padding: 6px 8px 8px;
-    }
-    *.cn-autocomplete-menu-group-item-spacing {
-      gap: 1px;
-    }
-    *.cn-autocomplete-menu-group-2 {
+    *.cn-autocomplete-menu-group-item-spacing,
+    *.cn-autocomplete-menu-group-2,
+    *[data-slot="autocomplete-row-skeleton"] {
       gap: 1px;
     }
     *.cn-autocomplete-menu-status {
       padding-inline: 8px;
     }
-    *[data-slot="autocomplete-row-skeleton"] {
-      gap: 1px;
-    }
     *.cn-autocomplete-row-menu-skeleton {
       gap: 8px;
       padding-inline: 8px;
     }
-    *.cn-block-menu-sections-surface {
+    *.cn-block-menu-sections-surface,
+    *.cn-block-menu-sections-list,
+    *.cn-code-language-menu-list {
       gap: 1px;
     }
-    *.cn-block-menu-sections-list {
-      gap: 1px;
-    }
-    *[data-slot="block-menu-search"] {
+    *[data-slot="block-menu-search"],
+    *[data-slot="code-language-menu-search"],
+    *[data-slot="code-language-menu-item"] {
       border-radius: 6px;
     }
     *[data-slot="block-menu-footer"] {
       padding: 8px;
     }
-    *.cn-block-menu-section {
-      padding: 6px 8px 8px;
-    }
-    *[data-slot="code-language-menu-search"] {
-      border-radius: 6px;
-    }
-    *.cn-code-language-menu-list {
-      gap: 1px;
-    }
-    *[data-slot="code-language-menu-item"] {
-      border-radius: 6px;
-    }
     *.cn-editor-menu-item {
-      gap: 8px;
       border-radius: 6px;
       padding-inline: 8px;
-    }
-    *[data-slot="editor-menu-label"] {
-      padding: 6px 8px 8px;
     }
     *.cn-emoji-menu-item {
       width: 32px;
       height: 32px;
       font-size: 24px;
     }
-    *.cn-emoji-picker-icon {
-      border-radius: 6px;
-    }
-    *[data-slot="emoji-picker-search-clear"] {
-      border-radius: 6px;
-    }
-    *[data-slot="emoji-picker-cell"] {
-      border-radius: 6px;
-    }
-    *.cn-find-bar-field {
-      border-radius: 6px;
-    }
-    *.cn-link-dialog-field {
-      border-radius: 6px;
-    }
-    *.cn-link-dialog {
-      border-radius: 6px;
-    }
-    *[data-slot="link-popover-suggestion"] {
-      border-radius: 6px;
-    }
-    *.cn-media-controls-field {
-      border-radius: 6px;
-    }
-    *.cn-media-controls-primary {
-      border-radius: 6px;
-    }
-    *.cn-media-controls-tab {
-      border-radius: 6px;
-    }
-    *.cn-media-controls-button-radius {
-      border-radius: 6px;
-    }
-    *.cn-page-header-remove {
-      border-radius: 6px;
-    }
-    *[data-slot="page-header-cover-option"] {
-      border-radius: 6px;
-    }
-    *.cn-page-header {
-      border-radius: 6px;
-    }
-    *.cn-page-header-cover {
-      border-radius: 6px;
-    }
-    *.cn-page-header-cover-menu-item {
-      border-radius: 6px;
-    }
-    *[data-slot="page-header-icon-trigger"] {
-      border-radius: 6px;
-    }
-    *.cn-page-header-icon {
-      border-radius: 6px;
-    }
-    *[data-slot="page-header-font-item"] {
-      border-radius: 6px;
-    }
-    *[data-slot="page-outline-link"] {
-      border-radius: 6px;
-    }
+    *.cn-emoji-picker-icon,
+    *[data-slot="emoji-picker-search-clear"],
+    *[data-slot="emoji-picker-cell"],
+    *.cn-find-bar-field,
+    *.cn-link-dialog-field,
+    *.cn-link-dialog,
+    *[data-slot="link-popover-suggestion"],
+    *.cn-media-controls-field,
+    *.cn-media-controls-primary,
+    *.cn-media-controls-tab,
+    *.cn-media-controls-button-radius,
+    *.cn-page-header-remove,
+    *[data-slot="page-header-cover-option"],
+    *.cn-page-header,
+    *.cn-page-header-cover,
+    *.cn-page-header-cover-menu-item,
+    *[data-slot="page-header-icon-trigger"],
+    *.cn-page-header-icon,
+    *[data-slot="page-header-font-item"],
+    *[data-slot="page-outline-link"],
     *.cn-table-controls-grip {
       border-radius: 6px;
     }
@@ -1569,77 +1242,30 @@
     *[data-slot="table-of-contents"] {
       border-radius: 6px;
     }
-  }
-}
-/* The `/` and `@` menus stop at 40% of the window's height, as Notion's do (343px in an 857px window). */
-@layer utilities {
-  @scope (.style-notion) {
-    *.cn-autocomplete-menu-group {
-      padding: 6px 8px 8px;
-      font-size: 12px;
-      color: light-dark(#797671, #ada9a3);
-    }
-    :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
-      padding: 6px 8px 8px;
-    }
-    *[data-slot="autocomplete-menu"] {
-      max-height: min(var(--available-height), min(40vh, 448px));
-    }
-    *.cn-block-menu-section {
-      padding: 6px 8px 8px;
-      font-size: 12px;
-      color: light-dark(#797671, #ada9a3);
-    }
-    *.cn-notion-page-group {
-      color: light-dark(#797671, #ada9a3);
-    }
-    *[data-slot="editor-menu-label"] {
-      padding: 6px 8px 8px;
-      font-size: 12px;
-      color: light-dark(#797671, #ada9a3);
-    }
+    /* The `/` and `@` menus stop at 40% of the window's height, as Notion's do (343px in an 857px window). */
+    *.cn-notion-page-group,
     *.cn-link-popover-edit-with-suggestions-label-color {
       color: light-dark(#797671, #ada9a3);
     }
     *[data-slot="mention-menu"] {
       max-height: min(var(--available-height), min(40vh, 448px));
     }
-  }
-}
-/* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
     *[data-slot="autocomplete-menu-separator"] {
-      margin-inline: 8px;
       margin-top: 9px;
       margin-bottom: 7px;
-      background-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-    }
-    *[data-slot="autocomplete-menu-footer"] {
-      border-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-    }
-    *.cn-autocomplete-menu-close-item-kbd {
-      font-size: 12px;
     }
     *[data-slot="autocomplete-row-shortcut"] {
-      font-size: 12px;
       --tw-tracking: normal;
       letter-spacing: normal;
       display: flex;
     }
-    *[data-slot="block-menu-footer"] {
-      font-size: 12px;
-    }
     *[data-slot="editor-menu-shortcut"] {
-      font-size: 12px;
       --tw-tracking: normal;
       letter-spacing: normal;
     }
     *[data-slot="editor-menu-separator"] {
-      margin-inline: 8px;
       margin-top: 9px;
-      margin-bottom: 7px;
-      background-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
     }
     *[data-slot="slash-menu-markdown"] {
       font-size: 12px;
@@ -1650,16 +1276,8 @@
       letter-spacing: normal;
       display: flex;
     }
-  }
-}
-/* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
-@layer utilities {
-  @scope (.style-notion) {
-    *[data-slot="autocomplete-row-shortcut"] {
-      color: light-dark(#a19e99, #7d7a75);
-    }
+    /* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
     *[data-slot="autocomplete-row-badge"] {
-      background-color: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));
       color: #2783de;
     }
     *.cn-autocomplete-row-menu-row-detail-size {
@@ -1668,26 +1286,15 @@
     *.cn-autocomplete-row-menu-skeleton {
       height: 35px;
     }
-    *.cn-autocomplete-row-menu-skeleton-menu-skeleton {
-      background-color: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
-    }
+    *.cn-autocomplete-row-menu-skeleton-menu-skeleton,
     *.cn-autocomplete-row-menu-skeleton-2 {
       background-color: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
     }
-    *[data-slot="editor-menu-shortcut"] {
-      color: light-dark(#a19e99, #7d7a75);
-    }
-    *[data-slot="slash-menu-markdown"] {
-      color: light-dark(#a19e99, #7d7a75);
-    }
+    *[data-slot="slash-menu-markdown"],
     *[data-slot="slash-menu-shortcut"] {
       color: light-dark(#a19e99, #7d7a75);
     }
-  }
-}
-/* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
     *[data-slot="autocomplete-menu-preview"] {
       left: calc(100% + -13px);
       width: 156px;
@@ -1701,11 +1308,7 @@
         rgb(255 255 255 / 0.05) 0 0 0 1px inset;
       display: block;
     }
-  }
-}
-/* Tooltips: a dark card in both modes, under the button, after a third of a second. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
     *.cn-editor-tooltip-popup {
       border-radius: 6px;
       background-color: #2c2c2b;
@@ -1732,14 +1335,10 @@
       fill: #2c2c2b;
       display: none;
     }
-  }
-}
-/* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
     *.cn-block-handle {
-      height: 24px;
       color: light-dark(#ada9a3, #7d7a75);
+      border-radius: 4px;
     }
     *[data-slot="block-handle"] {
       padding-inline-end: 16px;
@@ -1758,28 +1357,9 @@
       width: 24px;
       height: 24px;
     }
-  }
-}
-/* Measured ink: a 12.8px "+", and ⋮⋮ 7.5 by 14.5 (dots 2.5 across, 5 apart across, 6 along); a 4px radius. */
-@layer utilities {
-  @scope (.style-notion) {
-    *.cn-block-handle {
-      border-radius: 4px;
-    }
-    *.cn-block-handle-add-icon {
-      width: 15.25px;
-      height: 15.25px;
-    }
-    *.cn-block-handle-drag-icon {
-      width: 24px;
-      height: 24px;
-    }
-  }
-}
-/* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field
+    /* Measured ink: a 12.8px "+", and ⋮⋮ 7.5 by 14.5 (dots 2.5 across, 5 apart across, 6 along); a 4px radius. */
+    /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field
  * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
-@layer utilities {
-  @scope (.style-notion) {
     *[data-slot="link-popover-field"] {
       width: min(330px, var(--available-width));
     }
@@ -1792,17 +1372,11 @@
     *.cn-link-popover-editor-popover-content-popover-width {
       width: min(var(--available-width), 330px);
     }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      padding: 14px 12px;
-    }
+    *.cn-link-popover-editor-popover-content-menu-radius,
     *.cn-link-popover-edit-with-suggestions {
       padding: 14px 12px;
     }
-  }
-}
-/* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by 32px) */
-@layer utilities {
-  @scope (.style-notion) {
+    /* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by 32px) */
     *.cn-link-preview-popup {
       width: max-content;
     }
@@ -1814,16 +1388,13 @@
       --tw-leading: 16px;
       line-height: 16px;
     }
-  }
-}
-/* Its address, lighter than the menus' muted text in dark, as Notion's #ada9a3 */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Its address, lighter than the menus' muted text in dark, as Notion's #ada9a3 */
     *.cn-link-popover-field {
       border-radius: 6px;
       background-color: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
     }
-    *.cn-link-popover-field:focus {
+    *.cn-link-popover-field:focus,
+    *[data-slot="block-menu-search"]:focus {
       --tw-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
     }
     *.cn-link-popover-field:where(.dark, .dark *) {
@@ -1832,19 +1403,11 @@
     *[data-slot="page-link-address"] {
       color: light-dark(#716f6b, #ada9a3);
     }
-  }
-}
-/* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
     *.cn-link-popover-suggestion-row {
       color: light-dark(rgb(142 139 134), rgb(173 169 163));
     }
-  }
-}
-/* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
     *.cn-date-picker-root {
       height: 18px;
       width: 30px;
@@ -1853,31 +1416,19 @@
     *.cn-date-picker-root[data-checked] {
       background-color: #2783de;
     }
-    *.cn-date-picker-thumb[data-checked] {
+    *.cn-date-picker-thumb[data-checked],
+    :is(:where(.group\/item)[data-checked] :where(.style-notion, .style-notion *).cn-editor-menu-checkbox-item) {
       --tw-translate-x: calc(30px - 18px);
     }
     *[data-slot="editor-menu-switch"] {
-      height: 18px;
-      width: 30px;
       background-color: light-dark(rgb(135 131 120 / 0.3), rgb(202 204 206 / 0.3));
     }
     :is(:where(.group\/item)[data-checked] :where(.style-notion, .style-notion *)[data-slot="editor-menu-switch"]) {
       background-color: #2783de;
     }
-    :is(:where(.group\/item)[data-checked] :where(.style-notion, .style-notion *).cn-editor-menu-checkbox-item) {
-      --tw-translate-x: calc(30px - 18px);
-    }
-  }
-}
-/* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
     *[data-slot="block-menu-search"] {
-      height: 28px;
-      border-radius: 6px;
-      background-color: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
       padding-inline: 6px;
-      font-size: 14px;
     }
     *[data-slot="code-language-menu"][data-side="bottom"] {
       margin-top: 8px;
@@ -1897,17 +1448,7 @@
       padding-inline: 6px;
       font-size: 14px;
     }
-  }
-}
-/* Notion's is 37.5% of the text; these are the least for 4.5:1 */
-@layer utilities {
-  @scope (.style-notion) {
-    *[data-slot="block-menu-search"]::placeholder {
-      color: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
-    }
-    *[data-slot="block-menu-search"]:focus {
-      --tw-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-    }
+    /* Notion's is 37.5% of the text; these are the least for 4.5:1 */
     *[data-slot="code-language-menu-search"]::placeholder {
       color: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
     }
@@ -1928,14 +1469,7 @@
       width: 20px;
       height: 20px;
     }
-  }
-}
-/* The selection's panel: 192px, padding 8, radius 14, the menus' surface and shadow, hairlines between its rows. */
-@layer utilities {
-  @scope (.style-notion) {
-    *.cn-block-handle {
-      border-radius: 4px;
-    }
+    /* The selection's panel: 192px, padding 8, radius 14, the menus' surface and shadow, hairlines between its rows. */
     @media (hover: hover) {
       *.cn-block-handle:hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
@@ -1945,26 +1479,19 @@
       background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
     }
     @media (hover: hover) {
-      *.cn-notion-page-icon:hover {
+      *.cn-notion-page-icon:hover,
+      *.cn-notion-page:hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
       }
     }
     *.cn-notion-page {
       color: light-dark(#383836, #e6e5e3);
     }
-    @media (hover: hover) {
-      *.cn-notion-page:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
     *.cn-notion-page[data-active] {
       color: #2783de;
     }
     *.cn-notion-page[data-popup-open] {
       background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-    }
-    *.cn-notion-page-rule {
-      background-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
     }
     @media (hover: hover) {
       *.cn-notion-page-row:hover {
@@ -1989,8 +1516,6 @@
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
         color: light-dark(#383836, #e6e5e3);
       }
-    }
-    @media (hover: hover) {
       *.cn-find-bar-icon:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
       }
@@ -2004,24 +1529,17 @@
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
         color: light-dark(#383836, #e6e5e3);
       }
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-text:where(.dark, .dark *):hover {
+      *.cn-find-bar-text:where(.dark, .dark *):hover,
+      *.cn-find-bar-toggle:hover,
+      *.cn-find-bar-toggle:where(.dark, .dark *):hover,
+      *.cn-link-popover:hover,
+      *.cn-link-popover:where(.dark, .dark *):hover,
+      *.cn-media-controls:hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
       }
     }
     *.cn-find-bar-toggle {
       border-radius: 6px;
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
     }
     *.cn-find-bar-toggle[data-pressed] {
       color: #2783de;
@@ -2032,15 +1550,10 @@
       }
     }
     *.cn-formatting-toolbar-root {
-      border-radius: 14px;
       border-width: 0px;
-      border-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-      padding: 8px;
       --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     }
-    *.cn-link-dialog-close {
-      border-radius: 6px;
-    }
+    *.cn-link-dialog-close,
     *.cn-link-popover-field {
       border-radius: 6px;
     }
@@ -2049,41 +1562,28 @@
       --tw-duration: 0ms;
       transition-duration: 0ms;
     }
-    @media (hover: hover) {
-      *.cn-link-popover:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-link-popover:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      padding: 14px 12px;
-    }
-    *.cn-link-popover-open {
-      border-radius: 6px;
-    }
+    *.cn-link-popover-editor-popover-content-menu-radius,
     *.cn-link-popover-edit-with-suggestions {
       padding: 14px 12px;
     }
+    *.cn-link-popover-open,
     *.cn-media-controls {
       border-radius: 6px;
     }
-    @media (hover: hover) {
-      *.cn-media-controls:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    *.cn-media-controls[aria-expanded="true"] {
-      background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-    }
+    *.cn-media-controls[aria-expanded="true"],
     *.cn-media-controls[data-popup-open] {
       background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
     }
     @media (hover: hover) {
-      *.cn-media-controls:where(.dark, .dark *):hover {
+      *.cn-media-controls:where(.dark, .dark *):hover,
+      *.cn-message-composer-buttons-quiet:hover,
+      *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover,
+      *[data-slot="message-composer-attach"]:hover,
+      *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover,
+      *[data-slot="message-composer-expand"]:hover,
+      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
+      *.cn-page-link-address:hover,
+      *.cn-page-link-address:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
       }
     }
@@ -2091,51 +1591,9 @@
       border-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
       --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     }
-    @media (hover: hover) {
-      *.cn-message-composer-buttons-quiet:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-attach"]:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    *[data-slot="page-header-settings-menu"] {
-      border-radius: 6px;
-    }
+    *[data-slot="page-header-settings-menu"],
     *.cn-page-link-address {
       border-radius: 6px;
-    }
-    @media (hover: hover) {
-      *.cn-page-link-address:hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-link-address:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-      }
     }
     *.cn-toolbar-buttons {
       border-radius: 6px;
@@ -2148,8 +1606,6 @@
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
         color: light-dark(#383836, #e6e5e3);
       }
-    }
-    @media (hover: hover) {
       *.cn-toolbar-buttons:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
       }
@@ -2202,9 +1658,7 @@
         background: light-dark(rgb(55 53 47 / 0.03), rgb(255 255 255 / 0.03));
       }
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="bookmark"][data-loading]) :where([data-slot="bookmark-title"]) {
-      color: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="bookmark"][data-loading]) :where([data-slot="bookmark-title"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-description"]) {
       color: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
     }
@@ -2219,9 +1673,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
       background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
-      background: light-dark(#8e8b86, #8b8b8b);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) {
       color: light-dark(#7d7a75, #ada9a3);
@@ -2250,15 +1701,8 @@
       background: none;
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-      background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-      color: light-dark(#7d7a75, #ada9a3);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: light-dark(#8e8b86, #ada9a3);
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -2327,14 +1771,7 @@
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
       min-height: 240px;
-      background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
       color: light-dark(#5f5e5b, #bdbdbd);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
-      background: light-dark(#8e8b86, #8b8b8b);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error-source"]) {
-      color: light-dark(#8e8b86, #8b8b8b);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) {
       color: light-dark(#7d7a75, #ada9a3);
@@ -2363,15 +1800,8 @@
       background: none;
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-      background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-      color: light-dark(#7d7a75, #ada9a3);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: light-dark(#8e8b86, #ada9a3);
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -2436,8 +1866,6 @@
       *.cn-media-controls-primary:hover {
         background-color: #1f76cc;
       }
-    }
-    @media (hover: hover) {
       @supports (color: color-mix(in lab, red, red)) {
         *.cn-media-controls-primary:hover {
           background-color: #1f76cc;
@@ -2554,7 +1982,24 @@
 }
 @layer utilities {
   @scope (.style-notion) {
-    *[data-slot="autocomplete-menu"] {
+    *[data-slot="autocomplete-menu"],
+    *[data-slot="code-language-menu"],
+    *[data-slot="comment-threads"],
+    *.cn-date-picker-popup,
+    *.cn-date-picker-editor-popover-content,
+    *.cn-editor-menu-surface,
+    *[data-slot="emoji-picker-skin-tone-options"],
+    *[data-slot="emoji-picker-popover"],
+    *[data-slot="find-bar"],
+    *[data-slot="link-dialog"],
+    *.cn-link-popover-editor-popover-content-menu-radius,
+    *.cn-link-preview-popup-preview-radius,
+    *[data-slot="math-editor"],
+    *[data-slot="media-toolbar-bar"],
+    *.cn-media-controls-surface,
+    *[data-slot="page-header-cover-actions"],
+    *[data-slot="page-outline-nav"],
+    *.cn-table-controls-grip {
       --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     }
     *[data-slot="autocomplete-menu-preview"] {
@@ -2562,67 +2007,9 @@
         rgb(0 0 0 / 0.08) 0 4px 12px -2px,
         rgb(255 255 255 / 0.05) 0 0 0 1px inset;
     }
-    *[data-slot="code-language-menu"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="comment-threads"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-date-picker-popup {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-date-picker-editor-popover-content {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-editor-menu-surface {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="emoji-picker-skin-tone-options"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="emoji-picker-popover"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="find-bar"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-formatting-toolbar-root {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="link-dialog"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-link-preview-popup-preview-radius {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="math-editor"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="media-toolbar-bar"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-media-controls-surface {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="page-header-cover-actions"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *[data-slot="page-outline-nav"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-    *.cn-table-controls-grip {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-  }
-}
-/* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
+    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
  * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and
  * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
-@layer utilities {
-  @scope (.style-notion) {
     *[data-slot="block-handle"] {
       --tw-duration: 200ms;
       transition-duration: 200ms;
@@ -2657,42 +2044,17 @@
 }
 /* A selected block's tint reaches 4px past its sides, 6px out from the text, at radius 4, and stops 2px inside
  * it above and below, so selected blocks keep 4px gaps between them. Measured in Notion (dark). */
-@layer editor-components.block-selection {
-  @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
-      box-shadow:
-        inset 0 0 0 0px transparent,
-        inset 0 0 0 100vmax rgb(35 131 226 / 0.14),
-        0 0 0 4px rgb(35 131 226 / 0.14);
-      clip-path: inset(2px -4px round 4px);
-    }
-  }
-}
 @layer utilities {
   @scope (.style-notion) {
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      box-shadow:
-        light-dark(#fff, #191919) 0 0 0 2px,
-        #2383e2 0 0 0 4px,
-        light-dark(#fff, #191919) 0 0 0 6px;
-    }
-    :where([data-arrowed]) *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      box-shadow:
-        light-dark(#fff, #191919) 0 0 0 2px,
-        #2383e2 0 0 0 4px,
-        light-dark(#fff, #191919) 0 0 0 6px;
-    }
+    *.cn-editor-menu-item[data-highlighted]:focus-visible,
+    :where([data-arrowed]) *.cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-arrowed]) *.cn-editor-menu-item[data-highlighted] {
       box-shadow:
         light-dark(#fff, #191919) 0 0 0 2px,
         #2383e2 0 0 0 4px,
         light-dark(#fff, #191919) 0 0 0 6px;
     }
-  }
-}
-/* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
     *[data-slot="find-bar"] {
       margin-inline: 16px;
       margin-top: 16px;
@@ -2703,26 +2065,6 @@
 /* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light; in dark, comments, keywords, operators,
    * numbers, strings, functions and punctuation as measured in Notion, the rest Tomorrow Night. Names and constants
    * (`Math`) stay the text's color. */
-@layer editor-components.styles {
-  /* As Prism: a class where one is named or made, and other names (`Math`, a type annotation) plain */
-  .style-notion {
-    --editor-code-comment: light-dark(#708090, #998066);
-    --editor-code-keyword: light-dark(#0077aa, #66a2cc);
-    --editor-code-operator: light-dark(#9a6e3a, #f5b83d);
-    --editor-code-punctuation: light-dark(#999999, currentColor);
-    --editor-code-string: light-dark(#669900, #bde052);
-    --editor-code-regex: light-dark(#ee9900, #7ec699);
-    --editor-code-number: light-dark(#990055, #d1949e);
-    --editor-code-constant: light-dark(#990055, currentColor);
-    --editor-code-function: light-dark(#dd4a68, #ecec93);
-    --editor-code-type: currentColor;
-    --editor-code-class: light-dark(#dd4a68, #f8c555);
-    --editor-code-variable: currentColor;
-    --editor-code-property: light-dark(#990055, #f8c555);
-    --editor-code-attribute: light-dark(#669900, #e2777a);
-    --editor-code-tag: light-dark(#990055, #e2777a);
-  }
-}
 /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
    * apart, a section heading per block type (its text 58.5px and the first row 88px from the menu's
    * top), rules with 4px either side; it grows from its middle. */
@@ -2735,65 +2077,27 @@
     *.cn-block-menu-sections-surface {
       width: 265px;
     }
-    *[data-slot="block-menu-search"] {
-      margin: 8px 8px 9px;
-    }
-    *[data-slot="block-menu-footer"] {
-      padding: 8px;
-    }
-  }
-}
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    .style-notion [data-menu="block"] {
-      --editor-menu-item-height: 28px;
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-notion) {
-    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group {
-      padding: 7px 8px 7px;
-    }
+    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group,
     :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group {
-      padding: 7px 8px 7px;
-    }
-    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *)[data-slot="autocomplete-menu-separator"] {
-      margin-top: 3px;
-      margin-bottom: 3px;
-    }
+      :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group,
     :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-block-menu-section {
       padding: 7px 8px 7px;
     }
-    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-editor-menu-enter {
-      transform-origin: center;
-    }
+    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *)[data-slot="autocomplete-menu-separator"],
     :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *)[data-slot="editor-menu-separator"] {
       margin-top: 3px;
       margin-bottom: 3px;
     }
-  }
-}
-/* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it;
+    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-editor-menu-enter {
+      transform-origin: center;
+    }
+    /* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it;
    * a heading's text 24px above its first row, a rule 9px under the last and 12px over the next heading. */
-@layer utilities {
-  @scope (.style-notion) {
     *.cn-block-menu-sections-editor-menu-content-menu-width {
       width: 220px;
     }
-  }
-}
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    .style-notion [data-menu="color"] {
-      --editor-menu-item-height: 28px;
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-notion) {
-    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="autocomplete-menu-separator"] {
+    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="autocomplete-menu-separator"],
+    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-separator"] {
       margin-bottom: 6px;
     }
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *).cn-autocomplete-row-menu-row {
@@ -2806,7 +2110,6 @@
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="color-menu-swatch"] {
       width: 26px;
       height: 26px;
-      border-radius: 6px;
       font-size: 16px;
     }
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *).cn-editor-menu-item {
@@ -2815,39 +2118,18 @@
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-label"] {
       padding: 6px 8px 9.5px;
     }
-    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-icon"] {
-      width: 26px;
-      height: 26px;
-    }
-    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-separator"] {
-      margin-bottom: 6px;
-    }
+    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-icon"],
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *).cn-mention-menu-row-icon-size {
       width: 26px;
       height: 26px;
     }
-  }
-}
-/* The block menu's Turn into: about 220px, rows 29px apart, scrolling past 70% of the window's height. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* The block menu's Turn into: about 220px, rows 29px apart, scrolling past 70% of the window's height. */
     *.cn-block-menu-sections-editor-menu-content {
       max-height: min(var(--available-height), 70vh);
       width: 220px;
     }
-  }
-}
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    .style-notion [data-menu="turn-into"] {
-      --editor-menu-item-height: 29px;
-    }
-  }
-}
-/* The comment box under the selection, measured in Notion (dark): one 470×44 row on a 10px radius,
+    /* The comment box under the selection, measured in Notion (dark): one 470×44 row on a 10px radius,
    * a 24px avatar 10px in, 14px text, and a 20px send, grey until there is text. */
-@layer utilities {
-  @scope (.style-notion) {
     *[data-slot="comment-popover"] {
       width: min(var(--available-width), 470px);
     }
@@ -2928,22 +2210,7 @@
     :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *).cn-message-composer-content {
       padding-inline: 0;
     }
-  }
-}
-/* The `@` menu: 330px wide, 28px rows, at most 40% of the window tall. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    .style-notion [data-menu="people"] {
-      --editor-menu-width: 330px;
-      --editor-menu-item-height: 28px;
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-notion) {
-    :where(.style-notion [data-menu="people"], .style-notion [data-menu="people"] *)[data-slot="autocomplete-menu"] {
-      max-height: min(var(--available-height), min(40vh, 493px));
-    }
+    /* The `@` menu: 330px wide, 28px rows, at most 40% of the window tall. */
     :where(.style-notion [data-menu="people"], .style-notion [data-menu="people"] *)[data-slot="mention-menu"] {
       max-height: min(var(--available-height), min(40vh, 493px));
     }
@@ -2976,18 +2243,8 @@
    * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
    * 6.5px below it.
    */
-@layer editor-components.styles {
-  .style-notion {
-    --editor-block-gap: 0px;
-    --editor-page-block-gap: 0px;
-    --editor-list-indent: 32px;
-  }
-}
 @layer editor-components.base {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
-      margin-block-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
       padding-inline: 2px;
@@ -3023,75 +2280,18 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) {
       padding-block-start: 24px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) {
-      padding-block-start: 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) {
-      padding-block-start: 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) {
-      padding-block-start: 8px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside) {
-      margin-block: calc(var(--editor-block-gap) + 8px) 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
-      margin-block: calc(var(--editor-block-gap) + 8px) 8px;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
       margin-block: calc(var(--editor-block-gap) + 8px) 8px;
-      margin-inline-end: 2px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      line-height: 1.3;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
-      line-height: 1.3;
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-      line-height: 1.3;
-      margin-block-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      line-height: 1.3;
       margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
-      line-height: 1.3;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
-      line-height: 1.3;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      line-height: 1.3;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
-      margin-block-start: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
       margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
-      margin: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
@@ -3109,44 +2309,21 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
       padding: 0.2em 0.4em;
       line-height: normal;
+      border-radius: 4px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
       padding: 36px 22px;
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      padding: 0;
-      line-height: inherit;
+      background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
+      tab-size: 2;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
       margin-block: 6px;
+      border-block-start: 1px solid light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
     }
     img.ProseMirror-separator {
       margin: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul) {
-      padding-inline-start: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
-      padding-inline-start: calc(var(--editor-list-indent) - 2px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
-      margin-block-start: 3px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      margin-block-start: calc(3px + -0.5px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ol) {
-      padding-inline-start: 2px;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
       padding-inline-start: calc(var(--editor-list-indent) - 2px);
     }
@@ -3155,7 +2332,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      padding: 7px 9px;
       line-height: 20px;
     }
   }
@@ -3172,16 +2348,6 @@
 }
 @layer editor-components.extensions {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
-      margin-block-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(p),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(h1),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(h2),
@@ -3223,14 +2389,10 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
       padding-block: 3px;
-      padding-inline-start: calc(2px + 0px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:first-child),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
       padding-block-start: calc(3px + 5px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
-      padding-block-end: calc(3px + 5px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
       padding-block-start: 5px;
@@ -3258,12 +2420,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
       margin-block-start: 24px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-      margin-block-start: 1em;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
       margin-block-start: 1em;
     }
@@ -3283,20 +2441,17 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
       top: calc(1px * -2);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      padding-inline-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       margin-block-start: calc((1lh - 16px) / 2 + 0px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       margin-block-start: -0.5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind="plain"])) {
-      padding-inline-start: var(--editor-list-indent);
+      display: block;
+      text-align: center;
+      font:
+        24px / 1 Arial,
+        sans-serif;
+      content: counter(list-item, disc);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
       padding: 12px;
@@ -3342,120 +2497,34 @@
       > :where(h6):where(:not(:first-child)) {
       padding-block: 8px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-block: 3px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:first-child),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
       padding-block-start: calc(3px + 5px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
-      padding-block-end: calc(3px + 5px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
-      padding-block-start: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
-      padding-block-end: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      padding-block-end: 8px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-block: 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      padding: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 8px;
     }
   }
 }
 /* Notion's body starts 34px under the summary's top, 1px closer than the padding: the lines inside keep 40px. */
 @layer editor-components.base {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
-      list-style-type: editor-small-square;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
-      list-style-type: circle;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
-      list-style-type: editor-small-square;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      list-style-type: decimal;
-      padding-inline-start: 0;
       list-style: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
-      list-style-type: lower-alpha;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
-      list-style-type: lower-roman;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
-      list-style-type: lower-alpha;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
-      list-style-type: lower-roman;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
-      > :where(li:first-child) {
-      padding-block-start: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"]))))
-      > :where(li:last-child) {
-      padding-block-end: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-      padding: 0 0 0 22px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      padding: 0.2em 0.4em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      padding: 36px 22px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      padding: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 0;
       list-style: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul) {
-      padding-inline-start: 2px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
       position: relative;
-      padding-inline-start: calc(var(--editor-list-indent) - 2px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
-      display: block;
       position: absolute;
       inset-inline-start: 0px;
       width: 24px;
-      margin-block-start: 3px;
       text-align: center;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      margin-block-start: calc(3px + -0.5px);
       font:
         24px / 1 Arial,
         sans-serif;
@@ -3476,24 +2545,16 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, editor-small-square);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ol) {
-      padding-inline-start: 2px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
       position: relative;
-      padding-inline-start: calc(var(--editor-list-indent) - 2px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li)::before {
-      display: block;
       position: absolute;
       inset-inline-start: 0px;
       width: 24px;
-      margin-block-start: 3px;
       text-align: center;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
-      font-variant-numeric: normal;
       content: counter(list-item, decimal) ".";
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol > li)::before {
@@ -3511,21 +2572,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol > li)::before {
       content: counter(list-item, lower-roman) ".";
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-      width: var(--editor-table-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
-      width: var(--editor-table-column-width);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      position: relative;
-      padding: 7px 9px;
       font-size: 14px;
-      text-align: start;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      font-weight: 500;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       content: "";
@@ -3540,40 +2589,8 @@
 }
 @layer editor-components.extensions {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: calc(0px + 16px + 0px);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
       padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
-      list-style-type: editor-small-square;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker) {
-      list-style-type: circle;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker) {
-      list-style-type: editor-small-square;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
@@ -3603,10 +2620,6 @@
       > :where(:first-child + *) {
       margin-block-start: -1px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-block: 3px;
-      padding-inline-start: calc(2px + 0px);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:first-child),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
       padding-block-start: calc(3px + 5px);
@@ -3614,28 +2627,11 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
       padding-block-end: calc(3px + 5px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
-      padding-block-start: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
-      padding-block-end: 5px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
       list-style: none;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-      padding-inline-start: 28px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
       margin-inline-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      padding-block-end: 8px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
       margin-block-start: 32px;
@@ -3643,15 +2639,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
       margin-block-start: 28px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-      margin-block-start: 24px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-      margin-block-start: 1em;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
       margin-block-start: 1em;
     }
@@ -3685,52 +2674,15 @@
     }
     :where([data-slot="editor-drop-indicator"]) {
       height: 3px;
+      border-radius: 9999px;
     }
     :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
       inset: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      height: 0;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
       gap: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      margin-block-start: calc((1lh - 16px) / 2 + 0px);
-      width: 16px;
-      height: 16px;
-      border: 1.5px solid light-dark(#383836, #e6e5e3);
-      border-radius: 1.5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      border-color: #2783de;
-      background: #2783de;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      mask:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E")
-        center / 14px no-repeat;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      display: block;
-      width: 24px;
-      text-align: center;
-      font:
-        24px / 1 Arial,
-        sans-serif;
-      margin-block-start: -0.5px;
-      content: counter(list-item, disc);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-      padding-inline-start: var(--editor-list-indent);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      inset-inline-start: calc(2px + 0px);
-      justify-content: center;
-      width: 24px;
       display: block;
       list-style: none;
     }
@@ -3770,9 +2722,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       display: block;
-      width: 24px;
       text-align: center;
-      font-variant-numeric: normal;
       content: counter(editor-list, decimal) ".";
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind="plain"])) {
@@ -3829,40 +2779,19 @@
       margin-inline: calc((24px - 16px) / 2) calc(var(--editor-list-indent) - 2px - (24px + 16px) / 2);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      display: flex;
       gap: 0px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: light-dark(#f0efed, #383836);
-      padding: 12px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      display: flex;
-      justify-content: center;
       width: 24px;
       height: 24px;
-      margin-block-start: 8px;
       font-size: 21.6px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 8px;
-    }
-  }
-}
-/* A toggle list's arrow sits 4px further out, its middle 14px from the page's text, as Notion's */
-@layer editor-components.extensions {
-  @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
-      border-radius: 4px;
-    }
+    /* A toggle list's arrow sits 4px further out, its middle 14px from the page's text, as Notion's */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
       > :where(:first-child)
       :where([data-slot="toggle-button"]) {
       inset-inline-end: calc(100% + 4px);
-    }
-    :where([data-slot="editor-drop-indicator"]) {
-      border-radius: 9999px;
     }
     :where(.editor-drop-cursor) {
       border-radius: 9999px;
@@ -3878,45 +2807,15 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       border: 1.5px solid light-dark(#383836, #e6e5e3);
-      border-radius: 1.5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      inset: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border: 1px solid transparent;
-      border-radius: 10px;
     }
   }
 }
 /* A toggle with nothing inside has a faint arrow, the placeholder's grey. */
 @layer editor-components.base {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-      padding: 0 0 0 22px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      border-radius: 4px;
-      padding: 0.2em 0.4em;
-      line-height: normal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border-radius: 10px;
-      background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
-      padding: 36px 22px;
-      tab-size: 2;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
-      background: none;
       padding: 0;
       line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      margin-block: 6px;
-      border-block-start: 1px solid light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
       opacity: 0.7;
@@ -3934,43 +2833,14 @@
       border: none;
       margin: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 0;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul) {
-      padding-inline-start: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
-      padding-inline-start: calc(var(--editor-list-indent) - 2px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
-      margin-block-start: 3px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      margin-block-start: calc(3px + -0.5px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      padding-inline-start: 0;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ol),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ol) {
       padding-inline-start: 2px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
-      padding-inline-start: calc(var(--editor-list-indent) - 2px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li)::before {
-      margin-block-start: 3px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid light-dark(#e6e5e3, #383836);
-      padding: 7px 9px;
-      line-height: 20px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      background: light-dark(#f7f6f3, #202020);
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
+      margin-block-start: calc(3px + -0.5px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
@@ -3985,12 +2855,6 @@
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
-      margin-inline: calc(-1 * 5.5px);
-      padding: 5.5px;
-      border-radius: 6px;
-      background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
       margin-inline: calc(-1 * 5.5px);
       padding: 5.5px;
       border-radius: 6px;
@@ -4023,18 +2887,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
       inset: 6px 6px auto auto;
       gap: 9px;
-      line-height: 24px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      height: 24px;
-      color: #8e8b86;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
-      width: 24px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
-      padding-inline: 0.375rem;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
       color: #8e8b86;
     }
@@ -4043,32 +2897,20 @@
         background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
         color: #8e8b86;
       }
-    }
-    @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
         color: #8e8b86;
       }
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
-      width: 1px;
-      height: 1rem;
-      background: light-dark(#e5e5e5, #2e2e2e);
     }
   }
 }
 @layer editor-components.extensions {
   @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
       background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      transition: rotate 200ms ease-out;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-block: 8px;
+      padding-inline: 8px 2px;
     }
     @media (prefers-reduced-motion: reduce) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
@@ -4081,54 +2923,19 @@
     :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
       background: light-dark(rgb(255 212 0 / 0.14), rgb(255 203 0 / 0.12));
     }
-    :where([data-slot="editor-drop-indicator"]) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
+    :where([data-slot="editor-drop-indicator"]),
     :where(.editor-drop-cursor) {
       background: light-dark(#2563eb, #60a5fa);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
       transition: opacity 150ms ease;
-    }
-    :where([data-slot="editor-invisible-character"]) {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
+      opacity: 0.3;
     }
     :where([data-slot="editor-markdown-mark"]) {
       color: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      background: #2783de;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: #fff;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      color: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      gap: 0px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: light-dark(#f0efed, #383836);
-      padding: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      width: 24px;
-      height: 24px;
-      margin-block-start: 8px;
-      font-size: 21.6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 8px;
     }
   }
 }
@@ -4143,26 +2950,13 @@
     }
   }
 }
-@layer utilities {
-  @scope (.style-notion) {
-    *.cn-code-language-menu-header {
-      width: 24px;
-      height: 24px;
-    }
-  }
-}
 /* Selected text, in Notion's blue: in the editor alone, so the page around it keeps its own. */
 @layer editor-components.base {
   @scope (.style-notion) {
     [data-slot="editor-content"]:where(:not([data-unstyled])) *::selection {
       background: rgb(35 131 226 / 0.28);
     }
-    .ProseMirror-hideselection *::selection {
-      background: transparent;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      background: light-dark(#f7f6f3, #202020);
-    }
+    .ProseMirror-hideselection *::selection,
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
     }
@@ -4180,87 +2974,36 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
       margin-block-start: 28px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-      margin-block-start: 24px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-      margin-block-start: 1em;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
       margin-block-start: 1em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
       margin-block-start: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      margin-block-start: calc((1lh - 16px) / 2 + 0px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      margin-block-start: -0.5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      margin-block-start: 8px;
-    }
-  }
-}
-@layer editor-components.extensions {
-  @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-      padding-inline: 8px 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      padding-inline-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
       padding-inline-start: calc(2px + 0px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind="plain"])) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      padding: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 8px;
-    }
-  }
-}
-/*
+    /*
    * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
    * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
    * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
    * line (as base.css boxes them).
    */
-/* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
+    /* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
    * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
    * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
    * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
    * Done, the text fades rather than greys. */
-@layer editor-components.extensions {
-  @scope (.style-notion) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
       color: currentColor;
       text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
       opacity: 0.7;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
-      color: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
-      opacity: 0.3;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
     :where([data-slot="editor-invisible-character"]) {
       color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
     }
@@ -4269,14 +3012,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      color: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      color: currentColor;
-      text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
-      opacity: 0.7;
     }
   }
 }
@@ -4302,16 +3037,9 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
       color: light-dark(rgb(55 53 47 / 0.65), #ada9a3);
-    }
-  }
-}
-/* A date mention, measured on a scratch page: "@Tomorrow" in Notion's secondary text at weight 400, its @ at 60%. */
-@layer editor-components.mentions {
-  @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: light-dark(rgb(55 53 47 / 0.65), #ada9a3);
       font-weight: 400;
     }
+    /* A date mention, measured on a scratch page: "@Tomorrow" in Notion's secondary text at weight 400, its @ at 60%. */
   }
 }
 /*
@@ -4334,11 +3062,7 @@
     *[data-slot="page-header-actions"] {
       margin-inline-start: -7px;
     }
-  }
-}
-/* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
-@layer utilities {
-  @scope (.style-notion) {
+    /* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
     *.cn-page-header {
       color: light-dark(#a19e99, #7d7a75);
     }
@@ -4347,8 +3071,6 @@
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
         color: light-dark(#a19e99, #7d7a75);
       }
-    }
-    @media (hover: hover) {
       *.cn-page-header:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
       }
@@ -4373,15 +3095,6 @@
     }
   }
 }
-@layer editor-components.base {
-  @scope (.style-notion) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      font-size: 14px;
-      line-height: 20px;
-    }
-  }
-}
 /* While a comment is written, the text it is on is drawn as commented text, as it will be once sent. */
 @layer editor-components.extensions {
   @scope (.style-notion) {
@@ -4390,31 +3103,9 @@
       border-bottom: 2px solid light-dark(rgb(255 212 0 / 0.56), rgb(255 203 0 / 0.35));
       padding-bottom: 1px;
     }
-    :where([data-slot="editor-drop-indicator"]) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
+    :where([data-slot="editor-drop-indicator"]),
     :where(.editor-drop-cursor) {
       background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      border: 1.5px solid light-dark(#383836, #e6e5e3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      background: #2783de;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: #fff;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border: 1px solid transparent;
-      background: light-dark(#f0efed, #383836);
-      padding: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 8px;
     }
   }
 }
@@ -4479,13 +3170,9 @@
       padding-block-start: 24px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 0px;
-    }
+      > :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 0px;
-    }
+      > :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
       padding-block-start: 0px;
@@ -4494,10 +3181,6 @@
       > :where(blockquote):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(aside):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(blockquote):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
       margin-block: calc(var(--editor-block-gap) + 0px) 0px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -4520,33 +3203,23 @@
       margin-block-end: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 0px;
-    }
+      :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 0px;
-    }
+      :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
       margin-block-start: 0px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 1em;
-    }
+      :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 1em;
-    }
+      :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
       margin-block-start: 1em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 0;
-    }
+      > :where(:first-child):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre:first-child):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
       margin-block-start: 0;
@@ -4559,9 +3232,7 @@
       + :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: var(--editor-block-gap);
-    }
+      + :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
@@ -4739,17 +3410,7 @@
       padding-inline-start: calc(0px + 0px);
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="bullet"]):where(
-        .style-notion [data-slot="comment-popover"],
-        .style-notion [data-slot="comment-popover"] *
-      ) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      inset-inline-start: calc(0px + 0px);
-    }
+      :where(.prosemirror-flat-list[data-list-kind="bullet"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list:not([data-list-kind="plain"])):where(
         .style-notion [data-slot="comment-popover"],
@@ -4757,6 +3418,9 @@
       ) {
       padding-inline-start: var(--editor-list-indent);
     }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list)
       > :where(.list-marker):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
@@ -4792,7 +3456,25 @@
 }
 @layer utilities {
   @scope (.style-notion) {
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu"] {
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="code-language-menu"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="comment-threads"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-popup,
+    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-editor-popover-content,
+    :where(.dark .style-notion, .dark .style-notion *).cn-editor-menu-surface,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-skin-tone-options"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-popover"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="find-bar"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-formatting-toolbar-root,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="link-dialog"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-link-popover-editor-popover-content-menu-radius,
+    :where(.dark .style-notion, .dark .style-notion *).cn-link-preview-popup-preview-radius,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="math-editor"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="media-toolbar-bar"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-media-controls-surface,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-header-cover-actions"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-outline-nav"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-table-controls-grip {
       --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
     }
     :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu-preview"] {
@@ -4800,60 +3482,6 @@
         #383836 0 0 0 1px,
         rgb(25 25 25 / 0.2) 0 14px 28px -6px,
         rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="code-language-menu"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="comment-threads"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-popup {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-editor-popover-content {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-editor-menu-surface {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-skin-tone-options"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-popover"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="find-bar"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-formatting-toolbar-root {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="link-dialog"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-link-popover-editor-popover-content-menu-radius {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-link-preview-popup-preview-radius {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="math-editor"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="media-toolbar-bar"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-media-controls-surface {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-header-cover-actions"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-outline-nav"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *).cn-table-controls-grip {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
     }
   }
 }
@@ -4869,9 +3497,6 @@
 /* A color swatch's ring, tinted by its color (notion-page.css). */
 .style-notion [data-slot="color-menu-swatch"] {
   box-shadow: inset 0 0 0 1px var(--notion-swatch-ring);
-}
-.style-notion [data-slot="color-menu-swatch"][data-tint="gray"] {
-  box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-gray);
 }
 .style-notion [data-slot="color-menu-swatch"][data-tint="brown"] {
   box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-brown);

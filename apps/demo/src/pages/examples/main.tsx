@@ -12,6 +12,7 @@ const id = location.pathname.split("/")[2] ?? "";
 const isComponent = (name: string, value: unknown): value is React.ComponentType => /^[A-Z]/.test(name) && typeof value === "function";
 
 if (ids.includes(id)) {
+  document.title = `${id} - Editor Components`;
   const loads = Object.entries(modules).flatMap(([path, load]) => (idOf(path) === id ? [load()] : []));
   Promise.all(loads).then((loaded) => {
     const demos = loaded.flatMap((mod) =>

@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { execFileSync } from "node:child_process";
-import { contentCss, isEditorToken, lintStylesheet, root, stylesheets, undeclaredTokens } from "./css.mjs";
+import { contentCss, isEditorToken, lintStylesheet, parseCss, root, stylesheets, undeclaredTokens } from "./css.mjs";
 import { tokenGroups } from "../packages/react/src/styles/tokens.ts";
 import { misreadFallbacks, strayTokens, tokenDocProblems, usedTokens } from "./rules.ts";
 
@@ -43,6 +43,27 @@ for (const file of [...code, ...stylesheets().map((sheet) => relative(root, shee
   for (const [name, files] of usedIn) if (found.names.has(name) || found.families.some((family) => name.startsWith(family))) files.add(file);
 }
 for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is in the token manifest, but no part or registry item reads or sets it`);
+
+// A look that draws a list's markers itself, a counter in `::before`, leaves the browser's off for
+// that kind of list: setting `list-style` too draws a second marker beside each item ("a. a.").
+const listKind = (selector) => (/\bol\b|"ordered"/.test(selector) ? "numbered" : /\bul\b|"bullet"/.test(selector) ? "bulleted" : null);
+for (const file of code.filter((file) => /^apps\/demo\/registry\/blocks\/.*\.css$/.test(file))) {
+  const drawn = new Set();
+  const native = [];
+  const walk = (nodes, selector) => {
+    for (const node of nodes) {
+      if (node.type === "block") walk(node.nodes, node.prelude.startsWith("@") ? selector : node.prelude);
+      if (node.type !== "declaration" || !selector) continue;
+      const kind = listKind(selector);
+      if (!kind) continue;
+      if (node.property === "content" && /::before/.test(selector) && /counter\(/.test(node.value)) drawn.add(kind);
+      if (/^list-style(-type)?$/.test(node.property) && !/^none\b/.test(node.value)) native.push([kind, selector.replace(/\s+/g, " ")]);
+    }
+  };
+  walk(parseCss(readFileSync(`${root}/${file}`, "utf8")), null);
+  for (const [kind, selector] of native)
+    if (drawn.has(kind)) problems.push(`${file}: draws ${kind} lists' markers in ::before, and \`${selector.slice(-90)}\` turns the browser's on too`);
+}
 
 // The token docs, which tokens.css publishes, and the grouping they describe.
 const manifest = "packages/react/src/styles/tokens.ts";

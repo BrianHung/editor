@@ -165,7 +165,7 @@ function ModelMenu() {
       <EditorMenuContent side="bottom" align="end" className="w-52">
         <EditorMenuRadioGroup value={model} onValueChange={(value) => setModel(value as string)}>
           {MODELS.map((m) => (
-            <EditorMenuRadioItem key={m} value={m} closeOnClick>
+            <EditorMenuRadioItem key={m} value={m}>
               {m}
             </EditorMenuRadioItem>
           ))}
@@ -237,10 +237,11 @@ export function PromptBoxDemo() {
           </MessageComposer.Footer>
           <CommandMenu onCommand={setTool} />
         </MessageComposer>
+        {/* In the editor's root with the box, so closing it gives the text its focus back. */}
+        <div className="flex px-1.5">
+          <ModelMenu />
+        </div>
       </Editor.Root>
-      <div className="flex px-1.5">
-        <ModelMenu />
-      </div>
     </div>
   );
 }

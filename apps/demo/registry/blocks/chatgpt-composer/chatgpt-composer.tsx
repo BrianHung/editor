@@ -160,9 +160,6 @@ export function ChatGPTComposer({
   const boxRef = useMergedRef(setBox, ref);
   const { extension, tool, setTool, effort, setEffort } = useChatGPTMessage();
 
-  // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
-  const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
-
   return (
     <StylePortal look="chatgpt">
       <Tooltip.Provider>
@@ -183,12 +180,12 @@ export function ChatGPTComposer({
                 {(attachment) => (attachment.pasted ? <ChatGPTPasted /> : <MessageComposer.Attachment />)}
               </MessageComposer.Attachments>
               <MessageComposer.Start className="contents">
-                <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
+                <PlusMenu anchor={box} side={menuSide} onTool={setTool} effort={effort} onEffortChange={setEffort} />
                 {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
               </MessageComposer.Start>
               <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${TWO_ROWS}`} />
               <MessageComposer.End className="contents">
-                <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
+                <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} />
                 <EditorTooltip label="Dictate" keys={["⌃", "⇧", "D"]} side="bottom" className="chatgpt-hint">
                   <Button variant="ghost" size="icon" aria-label="Dictate" onMouseDown={keepFocus()} className={ICON}>
                     <SFMicrophone size={18} />
@@ -267,14 +264,12 @@ function ChatGPTPasted() {
 function PlusMenu({
   anchor,
   side,
-  finalFocus,
   onTool,
   effort,
   onEffortChange,
 }: {
   anchor: Element | null;
   side: "top" | "bottom";
-  finalFocus: () => HTMLElement | boolean;
   onTool: (tool: Tool) => void;
   effort: number;
   onEffortChange: (effort: number) => void;
@@ -287,14 +282,14 @@ function PlusMenu({
     else if (picked.id === "files") pickFiles();
   };
   return (
-    <EditorMenu>
+    // The text keeps the caret when it closes, Escape too, as in the app: not the button that opened it.
+    <EditorMenu escapeTo="text">
       <EditorTooltip label="Add files and more" keys={["@"]} side="bottom" className="chatgpt-hint">
         <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className={`${ICON} ${OPEN}`}>
           <SFPlus size={15} />
         </EditorMenuTrigger>
       </EditorTooltip>
       <EditorMenuContent
-        finalFocus={finalFocus}
         anchor={anchor}
         side={side}
         sideOffset={4}
@@ -307,7 +302,7 @@ function PlusMenu({
             {efforts.map((e, i) => (
               // A pick closes the menu, as every other row of + does; left open, a tap on + raced
               // Base UI's outside press against the trigger's own toggle and could leave it either way.
-              <EditorMenuRadioItem key={e.label} value={i} description={e.description} closeOnClick>
+              <EditorMenuRadioItem key={e.label} value={i} description={e.description}>
                 {e.label}
               </EditorMenuRadioItem>
             ))}

@@ -15,7 +15,7 @@ import demo from "@/pages/examples/toggle-heading/demo.tsx?raw";
 
 <PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
 
-`basicSetup()` includes toggle headings. To add them to another editor, add `collapsibleHeading()` with `heading()`.
+A toggle heading is the `collapsibleHeading()` extension. `basicSetup()` includes it. To add toggle headings to another editor, add `collapsibleHeading()` with `heading()`.
 
 Set up the stylesheets once, as in [Installation](/docs/installation/). The styles for the arrow and an empty toggle's line are in `@editor-components/extensions/styles.css`.
 
@@ -27,7 +27,7 @@ import { collapsibleHeading } from "@editor-components/extensions/collapsible-he
 collapsibleHeading.set({ level: 2 })(view.state, view.dispatch);
 ```
 
-The slash menu offers Toggle heading 1, 2 and 3, and Turn into offers them too.
+The slash menu offers Toggle heading 1, 2, 3 and 4, and Turn into offers them too.
 
 <AttrTable head={["Keys", "Action"]} rows={api.toggleHeadingKeys} />
 

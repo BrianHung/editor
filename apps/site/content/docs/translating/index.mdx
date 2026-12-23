@@ -3,6 +3,9 @@ title: Translating the editor
 description: Translate the editor's text with one record of phrases, and use it in right-to-left text.
 ---
 
+import { LanguageSwitchDemo } from "@/pages/examples/phrases/language-switch";
+import languageSwitch from "@/pages/examples/phrases/language-switch.tsx?raw";
+
 Every piece of text the editor shows or announces is a phrase, such as a button name, a placeholder or "2 blocks selected". A translation maps each English phrase to your language, passed to `phrases`:
 
 ```tsx
@@ -34,7 +37,30 @@ const extension = union(basicSetup(), german);
 </Editor.Root>;
 ```
 
-`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words. To switch languages while the editor runs, put the record in a [compartment](/docs/concepts/#compartments).
+`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words.
+
+## Switching languages
+
+To change the language while the editor runs, put the record in a [compartment](/docs/concepts/#compartments) and swap it. `useCompartment(compartment, extension)` swaps it in a transaction while the component is mounted, so the document and its history stay. Type `/` in the demo, then switch:
+
+<ComponentPreview code={languageSwitch}>
+  <LanguageSwitchDemo />
+</ComponentPreview>
+
+Outside React, add the compartment's effect to any transaction:
+
+```ts
+import { Compartment, phrases, StateEffect } from "@editor-components/core";
+import type { EditorView } from "prosemirror-view";
+
+const language = Compartment.define("language");
+
+function setLanguage(view: EditorView, record: Record<string, string>) {
+  view.dispatch(StateEffect.add(view.state.tr, language.reconfigure(phrases.of(record))));
+}
+```
+
+Text the app passes in isn't a phrase: a placeholder, an `aria-label`, a menu's `empty` text or a button you render. Pass each in the language the page shows, as the demo does with the editor's `aria-label` and its placeholder, which sits in the compartment beside the phrases.
 
 Phrases apply in the document, in screen reader announcements, and in React parts, which read them with `usePhrase()`:
 
@@ -47,7 +73,7 @@ function Publish() {
 }
 ```
 
-Props such as `SlashMenu`'s `empty` still override the phrase.
+A prop such as `SlashMenu`'s `empty` overrides the phrase.
 
 ## Right to left
 

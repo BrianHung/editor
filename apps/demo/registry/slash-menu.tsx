@@ -20,7 +20,7 @@ import { keyLabels } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /**
- * The `/` menu's order, as Notion's: text and headings, the lists (to-dos and toggle lists among
+ * The `/` menu's order: text and headings, the lists (to-dos and toggle lists among
  * them), quote, code, callout, divider and equations, then toggle headings, a date, a table, an
  * image, a video, a file, an embed, columns and a table of contents. Block types the editor has
  * that it doesn't name come last.
@@ -59,12 +59,13 @@ export const slashOrder = [
 ];
 
 /**
- * The heading each group is listed under. Groups show in the order their first block comes.
+ * The heading each group is listed under. Groups show in the order their first block comes, and
+ * groups under one heading are listed together: the lists are basic blocks, after the headings.
  * @phrases
  */
 export const slashGroups: Readonly<Record<string, string>> = {
   text: "Basic blocks",
-  list: "Lists",
+  list: "Basic blocks",
   block: "Blocks",
   math: "Math",
   advanced: "Advanced blocks",
@@ -73,7 +74,7 @@ export const slashGroups: Readonly<Record<string, string>> = {
   layout: "Layout",
 };
 
-/** The group of a block type the list shows apart from its own: toggle headings after the blocks and equations, as Notion's. */
+/** The group of a block type the list shows apart from its own: toggle headings after the blocks and equations. */
 const slashGroupOf = (type: BlockType) => (type.id.startsWith("toggle-heading-") ? "advanced" : type.group);
 
 /**
@@ -123,7 +124,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
 }
 
 /**
- * With a query, every row is in one section, best match first, as Notion's are.
+ * With a query, every row is in one section, best match first.
  * @phrases
  */
 const FILTERED = { name: "Filtered results" };
@@ -149,7 +150,7 @@ function best(rows: readonly BlockCompletion[], query: string) {
 
 /**
  * On a line with text, the inserts and the Turn intos, the best Turn into ranked just after the best
- * insert, as Notion's `/head` lists "Heading 1 · Turn into" second: boosted to tie with it, and
+ * insert, so `/head` lists "Heading 1 · Turn into" second: boosted to tie with it, and
  * given after it (ties keep the order given). The menu still ranks them, among the other sources' rows.
  */
 function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly BlockCompletion[], query: string): BlockCompletion[] {
@@ -296,7 +297,7 @@ export function BlockRow({
 }
 
 /**
- * Rows a `/` search adds to the blocks, ranked with them, as Notion's does: each of `palette`'s
+ * Rows a `/` search adds to the blocks, ranked with them: each of `palette`'s
  * colors for the block's text or its background ("Red text", "Red background"), Duplicate and
  * Delete. None while nothing is typed after `/`.
  */
@@ -350,7 +351,7 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
  * Adds `slashCompletions()` to the editor while the component that calls it is mounted, for a `/`
  * menu of your own, and with `actions`, `slashActions`.
  * With nothing matching, the list stays open for two more characters, then closes and the text
- * stays, as in Notion.
+ * stays.
  */
 export function useSlashCompletions({
   filter,

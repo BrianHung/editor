@@ -3,7 +3,7 @@ import { JsonLd, pageMetadata, softwareLd, tocOf } from "@brianhung/docs-ui/serv
 import { SceneFonts } from "@/components/fonts";
 import { homeComponents } from "@/components/home/components";
 import { Hero } from "@/pages/home/hero";
-import { PACKAGE, REPO, site } from "@/lib/site";
+import { PACKAGE, REPO, site, TAGLINE } from "@/lib/site";
 import { homePage } from "@/lib/source";
 import * as mdx from "../../../content/index.mdx?collection=docs";
 
@@ -11,8 +11,8 @@ const page = homePage();
 const meta = {
   path: "/",
   heading: site.name,
-  title: `${site.name} · Unstyled, composable rich-text editor for React`,
-  description: page.data.description ?? "",
+  title: `${site.name} · ${TAGLINE}`,
+  description: page.data.description ?? `${TAGLINE}.`,
 };
 
 export const metadata = pageMetadata(site, meta);

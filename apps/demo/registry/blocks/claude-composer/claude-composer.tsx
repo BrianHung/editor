@@ -153,61 +153,82 @@ function HintingBox({ placeholder, ...props }: ComponentProps<typeof MessageComp
  * Claude's box alone, for a `.style-claude` of your own: + and the text, Dictate and Send, `/` for
  * commands and skills, `@` for artifacts. `ClaudeComposer` puts the model and mode with it.
  */
-export function ClaudeBox({ placeholder = "How can I help you today?", onSend, docked, children, ...props }: ClaudeBoxProps) {
+export function ClaudeBox(props: ClaudeBoxProps) {
   const [extension] = useState(claudeMessage);
-  const box = { placeholder, onSend, emoji: false, menuAnchor: "box" as const, upload: blobUpload, ...props };
   return (
-    <Editor.Root extension={extension}>{docked ? <DockedBox box={box}>{children}</DockedBox> : <NewChatBox box={box}>{children}</NewChatBox>}</Editor.Root>
+    <Editor.Root extension={extension}>
+      <Box {...props} />
+    </Editor.Root>
   );
 }
 
-type BoxProps = { box: ComponentProps<typeof MessageComposer>; children?: ReactNode | undefined };
-
-/** A conversation's box: one line, + before the text and the buttons after it, until the text runs past a line. */
-function DockedBox({ box, children }: BoxProps) {
+/** The box in an `Editor.Root` of its caller's. */
+function Box({ placeholder = "How can I help you today?", onSend, docked, children, ...props }: ClaudeBoxProps) {
+  const box = { placeholder, onSend, emoji: false, menuAnchor: "box" as const, upload: blobUpload, ...props };
+  // One box either way, its parts keyed, so the text keeps its view and focus when a new chat's box
+  // docks under the conversation it starts.
   return (
     <HintingBox
       {...box}
-      docked
-      className={cn("w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap cn-claude-box", box.className)}
+      docked={docked}
+      className={cn(
+        docked ? "w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap cn-claude-box" : "min-h-[103px] w-full border-0",
+        box.className,
+      )}
     >
-      {/* Files above the line, on a row of their own while there are any. */}
-      <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
-      <MessageComposer.Start className={`flex-none ${TEXT}`}>
-        <UploadingAddMenu />
-      </MessageComposer.Start>
-      {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
-      {/* 6px on the right, over the look's 8px inset (claude.css). */}
-      <MessageComposer.Content className="py-[3.5px] pr-1.5! pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
-      <MessageComposer.End className={`gap-2 group-data-multiline/composer:ml-auto ${TEXT}`}>
-        <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
-          <VoiceWhileTyping />
-          <Dictate />
-          <Microphone />
-        </span>
-        <Send />
-      </MessageComposer.End>
+      {docked ? dockedParts() : newChatParts()}
       <ClaudeCompletions />
       {children}
     </HintingBox>
   );
 }
 
-/** A new chat's box: the text over a row of +, the voice buttons and Send. */
-function NewChatBox({ box, children }: BoxProps) {
+const voice = (
+  <>
+    <VoiceWhileTyping />
+    <Dictate />
+    <Microphone />
+  </>
+);
+
+/** A conversation's box: one line, + before the text and the buttons after it, until the text runs past a line. */
+const dockedParts = () => {
   return (
-    <HintingBox {...box} className={cn("min-h-[103px] w-full border-0", box.className)}>
-      <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
-      <MessageComposer.Content className="pt-[3.3px]" />
-      <MessageComposer.Footer>
+    <>
+      {/* Files above the line, on a row of their own while there are any. */}
+      <MessageComposer.Attachments key="files" className="order-first mx-1.5 mb-1 basis-full">
+        {pastedOrFile}
+      </MessageComposer.Attachments>
+      <MessageComposer.Start key="start" className={`flex-none ${TEXT}`}>
+        <UploadingAddMenu />
+      </MessageComposer.Start>
+      {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
+      {/* 6px on the right, over the look's 8px inset (claude.css). */}
+      <MessageComposer.Content
+        key="text"
+        className="py-[3.5px] pr-1.5! pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full"
+      />
+      <MessageComposer.End key="end" className={`gap-2 group-data-multiline/composer:ml-auto ${TEXT}`}>
+        <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">{voice}</span>
+        <Send />
+      </MessageComposer.End>
+    </>
+  );
+};
+
+/** A new chat's box: the text over a row of +, the voice buttons and Send. */
+const newChatParts = () => {
+  return (
+    <>
+      <MessageComposer.Attachments key="files" className="mx-1">
+        {pastedOrFile}
+      </MessageComposer.Attachments>
+      <MessageComposer.Content key="text" className="pt-[3.3px]" />
+      <MessageComposer.Footer key="footer">
         <MessageComposer.Start className={`gap-2 ${TEXT}`}>
           <UploadingAddMenu />
           {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
-          <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
-            <VoiceWhileTyping />
-            <Dictate />
-            <Microphone />
-          </span>
+          <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">{voice}</span>
         </MessageComposer.Start>
         <MessageComposer.End className={`gap-1 ${TEXT}`}>
           <span className="hidden @max-[400px]/claude-box:contents">
@@ -216,11 +237,9 @@ function NewChatBox({ box, children }: BoxProps) {
           <Send />
         </MessageComposer.End>
       </MessageComposer.Footer>
-      <ClaudeCompletions />
-      {children}
-    </HintingBox>
+    </>
   );
-}
+};
 
 /** `ClaudeComposer`'s props: the box's, then the root's (its `className` and the rest). */
 export interface ClaudeComposerProps
@@ -233,31 +252,33 @@ export interface ClaudeComposerProps
  * out by its own width: on a phone, Dictate moves into + and the model into the box's row.
  */
 export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked, children, ...props }: ClaudeComposerProps) {
-  const box = { placeholder, onSend, streaming, onStop, children };
-  if (docked)
-    return (
-      <Scope {...props}>
-        <ClaudeBox docked {...box} />
-        <ClaudeTools />
-      </Scope>
-    );
+  const [extension] = useState(claudeMessage);
+  // The model and mode menus are in the editor too, so closing them gives the text its focus back.
   return (
     <ModelChoiceProvider>
-      <Scope {...props}>
-        <ClaudeBox {...box} />
-        <div className="flex items-center px-1.5 font-[435] text-[14px]">
-          <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
-            Project <SFChevronDown size={9} className={MUTED} />
-          </span>
-          <span className="ml-auto flex items-center gap-0.5">
-            {/* On a phone the model is in the box's row. */}
-            <span className="contents @max-[400px]/claude-box:hidden">
-              <ModelMenu />
-            </span>
-            <PermissionMenu />
-          </span>
-        </div>
-      </Scope>
+      <Editor.Root extension={extension}>
+        <Scope {...props}>
+          <Box docked={docked} placeholder={placeholder} onSend={onSend} streaming={streaming} onStop={onStop}>
+            {children}
+          </Box>
+          {docked ? (
+            <ClaudeTools />
+          ) : (
+            <div className="flex items-center px-1.5 font-[435] text-[14px]">
+              <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
+                Project <SFChevronDown size={9} className={MUTED} />
+              </span>
+              <span className="ml-auto flex items-center gap-0.5">
+                {/* On a phone the model is in the box's row. */}
+                <span className="contents @max-[400px]/claude-box:hidden">
+                  <ModelMenu />
+                </span>
+                <PermissionMenu />
+              </span>
+            </div>
+          )}
+        </Scope>
+      </Editor.Root>
     </ModelChoiceProvider>
   );
 }

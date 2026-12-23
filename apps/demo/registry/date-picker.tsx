@@ -12,9 +12,10 @@ import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
+import { menuItem } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
-/** Notion's names for the formats. */
+/** The formats' names, as the picker lists them. */
 const FORMAT_LABELS: Record<DateFormat, string> = {
   relative: "Relative",
   full: "Full date",
@@ -123,7 +124,7 @@ function SelectRow({
                 <Select.Item
                   key={item}
                   value={item}
-                  className="cn-date-picker-item flex h-7 cursor-default items-center justify-between gap-3 rounded-md px-2 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                  className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}
                 >
                   <Select.ItemText>{text}</Select.ItemText>
                   <Select.ItemIndicator>
@@ -140,7 +141,7 @@ function SelectRow({
 }
 
 /**
- * The picker for a date mention, as Notion's: a click on one, Enter while one is selected, or `/date`
+ * The picker for a date mention: a click on one, Enter while one is selected, or `/date`
  * opens it under the mention (Alt+↓ beside one too, for mentions that aren't selectable). At its top
  * the date written out, with a field for its time while it has one; under it shadcn's Base UI
  * EditorCalendar, which picks a range while the date has an end; then switches for an end date and for

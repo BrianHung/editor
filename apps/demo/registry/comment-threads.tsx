@@ -32,7 +32,7 @@ export interface CommentThreadsProps extends Omit<EditorPopoverContentProps, "ch
   onReply: (id: string, message: SentMessage) => void;
   /**
    * The page's scroller, where the counts go, so they scroll with their blocks. Give it (or a parent)
-   * `@container`: the counts show once it is 640px wide, as Notion's margin does, and below that a
+   * `@container`: the counts show once it is 640px wide, and below that a
    * click on the commented text opens its thread. A breakpoint, not a token: a container query can't
    * read a CSS variable. For another width, change `@min-[640px]` on `comment-threads-margin`.
    */

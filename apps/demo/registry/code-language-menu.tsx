@@ -1,12 +1,13 @@
 "use client";
 
-import { usePhrase, usePortalContainer } from "@editor-components/react";
+import { usePhrase } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { CodeLanguage } from "@editor-components/code-block";
 import { CodeBlock, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import type { ComponentProps } from "react";
 import { EditorIcons } from "@/lib/editor-icons";
-import { menuMotion } from "@/components/ui/editor-menu";
+import { menuEnter, menuItem } from "@/components/ui/editor-menu";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +75,7 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
 }
 
 const storageKey = "editor-components:code-language";
-/** Where nothing was picked yet, as a new block starts in Notion: highlighted, not plain text. */
+/** Where nothing was picked yet, as a new block starts: highlighted, not plain text. */
 const firstLanguage = "javascript";
 
 /** Storage that may be missing (a server render) or refuse (a private window): null then. */
@@ -120,7 +121,6 @@ export function CodeLanguageMenu({
   onPick?: ((language: string) => void) | undefined;
 }) {
   const menu = useCodeLanguageMenu({ languages, onPick });
-  const container = usePortalContainer();
   const say = usePhrase();
   const value = menu.languages.find((l) => l.id === menu.language) ?? null;
   return (
@@ -138,17 +138,15 @@ export function CodeLanguageMenu({
       }}
       autoHighlight
     >
-      <Combobox.Portal container={container}>
-        <Combobox.Positioner
-          anchor={menu.anchor}
+      <EditorPositioner
+        parts={Combobox}
+        anchor={menu.anchor}
           side="bottom"
           align="start"
           // The gap is the popup's margin, 4px, so a style sets it from CSS.
           sideOffset={0}
-          collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="z-50"
-        >
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+      >
           <Combobox.Popup
             data-slot="code-language-menu"
             aria-label={say("Languages")}
@@ -157,7 +155,7 @@ export function CodeLanguageMenu({
               "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
               "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
               "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
-              menuMotion,
+              menuEnter,
               className,
             )}
           >
@@ -175,8 +173,7 @@ export function CodeLanguageMenu({
               {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
             </Combobox.List>
           </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
+      </EditorPositioner>
     </Combobox.Root>
   );
 }
@@ -187,7 +184,7 @@ function LanguageItem({ language }: { language: CodeLanguage }) {
     <Combobox.Item
       data-slot="code-language-menu-item"
       value={language}
-      className="flex min-h-7 flex-none cursor-default select-none items-center gap-2 rounded-md px-2 text-sm leading-5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+      className={cn(menuItem, "min-h-7 flex-none")}
     >
       <span className="flex-1 truncate">{language.label}</span>
       <Combobox.ItemIndicator>

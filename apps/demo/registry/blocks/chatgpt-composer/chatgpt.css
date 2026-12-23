@@ -66,11 +66,8 @@
 /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
 @layer utilities {
   @scope (.style-chatgpt) {
-    *.cn-editor-menu-enter {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    *.cn-editor-menu-motion[data-ending-style] {
+    *.cn-editor-menu-motion[data-ending-style],
+    *.cn-editor-tooltip-popup-tooltip-duration {
       --tw-duration: 0ms;
       transition-duration: 0ms;
     }
@@ -88,13 +85,30 @@
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
+      + :where([data-node="checklist_item"]),
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="checklist_item"])
-      + :where([data-node="checklist_item"]) {
+      + :where([data-node="checklist_item"]),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(* + *):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ul):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where(ol):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(ul, ol, [data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="checklist_item"])
+      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
       margin-block-start: var(--editor-block-gap);
     }
   }
@@ -117,56 +131,21 @@
 /* Lists, measured in ChatGPT: each level 32px in, a disc or a number at every level, in tabular figures. */
 @layer editor-components.base {
   @scope (.style-chatgpt) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
-      list-style-type: disc;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
       list-style-type: disc;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
-      list-style-type: decimal;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
       list-style-type: decimal;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
       font-variant-numeric: tabular-nums;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      color: inherit;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
       color: light-dark(#0169cc, #339cff);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      color: inherit;
     }
   }
 }
@@ -175,18 +154,11 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
       color: light-dark(#737373, #a3a3a3);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      color: light-dark(#8f8f8f, #afafaf);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
       color: light-dark(#0d0d0d, #ededed);
     }
     @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-        color: light-dark(#0d0d0d, #ededed);
-      }
-    }
-    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover),
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
         color: light-dark(#0d0d0d, #ededed);
       }
@@ -197,26 +169,15 @@
   @scope (.style-chatgpt) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
-      list-style-type: disc;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
-      list-style-type: disc;
-    }
+      > :where(.list-marker),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
-      list-style-type: disc;
-    }
+      > :where(.list-marker),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
       )
-      > :where(.list-marker) {
-      list-style-type: disc;
-    }
+      > :where(.list-marker),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="bullet"]
@@ -234,19 +195,10 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker)::marker {
-      content: counter(editor-list, decimal) ". ";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker)::marker {
-      content: counter(editor-list, decimal) ". ";
-    }
+      > :where(.list-marker)::marker,
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker)::marker {
-      content: counter(editor-list, decimal) ". ";
-    }
+      > :where(.list-marker)::marker,
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="ordered"]
@@ -255,9 +207,7 @@
           [data-list-kind="ordered"]
           .prosemirror-flat-list[data-list-kind="ordered"]
       )
-      > :where(.list-marker)::marker {
-      content: counter(editor-list, decimal) ". ";
-    }
+      > :where(.list-marker)::marker,
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="ordered"]
@@ -273,9 +223,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
       list-style: none;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      content: "";
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
       content: "Empty toggle. Click or drop blocks inside.";
     }
@@ -290,14 +237,6 @@
     }
     :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
       content: "¶";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      content: attr(data-placeholder);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      content: "";
     }
   }
 }
@@ -340,9 +279,7 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
       color: light-dark(#8f8f8f, #afafaf);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-      color: light-dark(#0169cc, #339cff);
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
       color: light-dark(#0169cc, #339cff);
     }
@@ -351,12 +288,6 @@
 /* A link in the box is the accent, as ChatGPT draws one: medium, underlined only under the pointer. */
 @layer editor-components.base {
   @scope (.style-chatgpt) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
-      color: light-dark(#0169cc, #339cff);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      color: inherit;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       background: light-dark(#2563eb, #60a5fa);
     }
@@ -371,9 +302,7 @@
 }
 @layer editor-components.extensions {
   @scope (.style-chatgpt) {
-    :where([data-slot="editor-drop-indicator"]) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
+    :where([data-slot="editor-drop-indicator"]),
     :where(.editor-drop-cursor) {
       background: light-dark(#2563eb, #60a5fa);
     }
@@ -385,9 +314,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
       background: light-dark(#fff, #3b3b3b);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      background: light-dark(#ececec, #424242);
     }
   }
 }
@@ -413,15 +339,8 @@
       background: none;
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
-      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: currentColor;
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -479,9 +398,7 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
       color: light-dark(#8f8f8f, #afafaf);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-      color: light-dark(#0169cc, #339cff);
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
       color: light-dark(#0169cc, #339cff);
     }
@@ -500,96 +417,60 @@
     *[data-slot="autocomplete-menu-footer"] {
       border-color: transparent;
     }
-    *[data-slot="autocomplete-menu-preview"] {
-      border-width: 0px;
-      border-color: transparent;
-    }
-    *.cn-notion-page-rule {
-      background-color: transparent;
-    }
-    *.cn-slack-composer {
-      background-color: transparent;
-    }
+    *[data-slot="autocomplete-menu-preview"],
     *[data-slot="code-language-menu"] {
       border-width: 0px;
       border-color: transparent;
     }
-    *.cn-date-picker-field {
-      border-color: transparent;
+    *.cn-notion-page-rule,
+    *.cn-slack-composer {
+      background-color: transparent;
     }
-    *.cn-date-picker-root[data-checked] {
-      background-color: light-dark(#2563eb, #60a5fa);
-    }
-    *.cn-date-picker-popup {
-      border-color: transparent;
-    }
-    *.cn-date-picker-editor-popover-content {
-      border-color: transparent;
-    }
+    *.cn-date-picker-field,
+    *.cn-date-picker-popup,
+    *.cn-date-picker-editor-popover-content,
     *.cn-date-picker-options {
       border-color: transparent;
+    }
+    *.cn-date-picker-root[data-checked],
+    :is(:where(.group\/item)[data-checked] :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-switch"]) {
+      background-color: light-dark(#2563eb, #60a5fa);
     }
     *.cn-editor-menu-surface {
       border-width: 0px;
       border-color: transparent;
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
       margin-top: calc(calc(8px + 0px) * -1);
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
       margin-bottom: calc(calc(8px + 0px) * -1);
-    }
-    :is(:where(.group\/item)[data-checked] :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-switch"]) {
-      background-color: light-dark(#2563eb, #60a5fa);
     }
     *[data-slot="editor-menu-separator"] {
       height: 0px;
       background-color: transparent;
     }
-    *[data-slot="emoji-picker-header"] {
-      border-color: transparent;
-    }
-    *[data-slot="emoji-picker-skin-tone-options"] {
-      border-color: transparent;
-    }
-    *[data-slot="emoji-picker-categories"] {
-      border-color: transparent;
-    }
-    *[data-slot="emoji-picker-popover"] {
-      border-color: transparent;
-    }
-    *.cn-find-bar-field {
-      border-color: transparent;
-    }
-    *[data-slot="find-bar"] {
-      border-color: transparent;
-    }
-    *.cn-formatting-toolbar-root {
-      border-color: transparent;
-    }
+    *[data-slot="emoji-picker-header"],
+    *[data-slot="emoji-picker-skin-tone-options"],
+    *[data-slot="emoji-picker-categories"],
+    *[data-slot="emoji-picker-popover"],
+    *.cn-find-bar-field,
+    *[data-slot="find-bar"],
+    *.cn-formatting-toolbar-root,
     *.cn-image-controls-checkbox {
       border-color: transparent;
     }
-    *.cn-link-popover-editor-popover-content-menu-radius {
+    *.cn-link-popover-editor-popover-content-menu-radius,
+    *.cn-link-preview-popup-preview-radius {
       border-width: 0px;
       border-color: transparent;
     }
     *.cn-link-popover-open {
       color: light-dark(#0169cc, #339cff);
     }
-    *.cn-link-preview-popup-preview-radius {
-      border-width: 0px;
-      border-color: transparent;
-    }
-    *[data-slot="math-editor"] {
-      border-color: transparent;
-    }
+    *[data-slot="math-editor"],
     *[data-slot="media-toolbar-bar"] {
       border-color: transparent;
     }
@@ -603,12 +484,8 @@
     *[data-slot="media-picker-tab-list"] {
       --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, transparent);
     }
-    *.cn-media-controls-button-radius {
-      border-color: transparent;
-    }
-    *.cn-media-controls-button-radius:where(.dark, .dark *) {
-      border-color: transparent;
-    }
+    *.cn-media-controls-button-radius,
+    *.cn-media-controls-button-radius:where(.dark, .dark *),
     *.cn-table-controls-grip {
       border-color: transparent;
     }
@@ -622,9 +499,6 @@
   @scope (.style-chatgpt) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-      background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
     }
   }
 }
@@ -692,9 +566,7 @@
       --tw-tracking: normal;
       letter-spacing: normal;
     }
-    :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark {
-      color: light-dark(#0d0d0d, #ededed);
-    }
+    :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark,
     *[data-slot="autocomplete-row-match"] {
       color: light-dark(#0d0d0d, #ededed);
     }
@@ -710,10 +582,9 @@
     *.cn-autocomplete-row-menu-row-description-gap {
       gap: 8px;
     }
-    *.cn-autocomplete-row-menu-row-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-autocomplete-row-menu-row-detail-size {
+    *.cn-autocomplete-row-menu-row-menu-muted,
+    *.cn-autocomplete-row-menu-row-detail-size,
+    *[data-slot="block-menu-search"]::placeholder {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-autocomplete-row-menu-skeleton {
@@ -736,9 +607,6 @@
       background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
       font-size: 14px;
     }
-    *[data-slot="block-menu-search"]::placeholder {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
     *[data-slot="block-menu-footer"] {
       padding: 0.25rem 8px;
       color: light-dark(#6e6e6e, #afafaf);
@@ -755,7 +623,6 @@
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-chatgpt-composer-send {
-      width: 36px;
       height: 36px;
     }
     *.cn-chatgpt-composer {
@@ -767,8 +634,6 @@
         background-color: #2c67c5;
         color: #fff;
       }
-    }
-    @media (hover: hover) {
       *.cn-chatgpt-composer:where(.dark, .dark *):hover {
         background-color: #2c67c5;
       }
@@ -778,25 +643,14 @@
       height: 20px;
       color: light-dark(#0d0d0d, #ededed);
     }
-    *.cn-chatgpt-composer-row-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-chatgpt-composer-row-icon {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *[data-slot="chatgpt-composer-search-hint"] {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-claude-composer-pill {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-claude-composer-model-menu {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-claude-composer-model-menu-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-linear-issue-muted {
+    *.cn-chatgpt-composer-row-menu-muted,
+    *.cn-chatgpt-composer-row-icon,
+    *[data-slot="chatgpt-composer-search-hint"],
+    *.cn-claude-composer-pill,
+    *.cn-claude-composer-model-menu,
+    *.cn-claude-composer-model-menu-menu-muted,
+    *.cn-linear-issue-muted,
+    *.cn-linear-issue-menus-menu-muted {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-linear-issue-activity-article {
@@ -809,21 +663,14 @@
     *.cn-linear-issue-properties {
       border-color: transparent;
     }
-    *.cn-linear-issue-menus-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
     @media (hover: hover) {
-      *.cn-notion-page-icon:hover {
+      *.cn-notion-page-icon:hover,
+      *.cn-notion-page:hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
     *.cn-notion-page {
       color: light-dark(#5d5d5d, #afafaf);
-    }
-    @media (hover: hover) {
-      *.cn-notion-page:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
     }
     *.cn-notion-page[data-active] {
       color: light-dark(#0d0d0d, #fff);
@@ -837,7 +684,11 @@
     *.cn-notion-page-cell[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-    *.cn-notion-page-group {
+    *.cn-notion-page-group,
+    *.cn-slack-composer-row-menu-muted,
+    *.cn-slack-composer-row-2,
+    *.cn-slack-composer-row-3,
+    *[data-slot="code-language-menu-search"]::placeholder {
       color: light-dark(#6e6e6e, #afafaf);
     }
     @media (hover: hover) {
@@ -851,15 +702,6 @@
     *.cn-slack-composer {
       background-color: transparent;
     }
-    *.cn-slack-composer-row-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-slack-composer-row-2 {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-slack-composer-row-3 {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
     *[data-slot="code-language-menu"] {
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
@@ -869,9 +711,6 @@
       border-radius: 6px;
       background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
       font-size: 14px;
-    }
-    *[data-slot="code-language-menu-search"]::placeholder {
-      color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-code-language-menu-empty {
       padding-inline: calc(8px + 0.5rem);
@@ -895,67 +734,49 @@
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
-    *.cn-comment-threads-active-thread {
+    *.cn-comment-threads-active-thread,
+    *.cn-date-picker-trigger,
+    *.cn-date-picker-fields,
+    *.cn-editor-calendar-button-previous,
+    *.cn-editor-calendar-button-next,
+    *.cn-editor-calendar-weekday,
+    *.cn-editor-calendar-outside,
+    *.cn-editor-calendar-disabled,
+    :is(:where(.group\/item):focus-visible :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-focus-visible] :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted)) {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *[data-slot="comment-threads-marker"] {
       border-radius: 9999px;
     }
     @media (hover: hover) {
-      *[data-slot="comment-threads-marker"]:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="comment-threads-marker"]:hover,
       *.cn-date-picker-control:hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
-    *.cn-date-picker-trigger {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-date-picker-popup {
+    *.cn-date-picker-popup,
+    *.cn-date-picker-editor-popover-content {
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
     *.cn-date-picker-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-    *.cn-date-picker-editor-popover-content {
-      border-radius: 20px;
-      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-    }
-    *.cn-date-picker-fields {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
     @media (hover: hover) {
       *.cn-editor-calendar-cell:hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
-    *.cn-editor-calendar-button-previous {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-editor-calendar-button-next {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-editor-calendar-weekday {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-editor-calendar-range-start {
+    *.cn-editor-calendar-range-start,
+    *.cn-editor-calendar-range-middle,
+    *.cn-editor-calendar-range-end,
+    *.cn-editor-menu-item[data-highlighted]:focus-visible,
+    *.cn-editor-menu-item[data-highlighted][data-focus-visible],
+    :where([data-keys]) *.cn-editor-menu-item[data-highlighted],
+    *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-calendar-range-middle {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-calendar-range-end {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-calendar-outside {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-editor-calendar-disabled {
-      color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-editor-menu-surface {
       border-radius: 20px;
@@ -966,44 +787,13 @@
     *.cn-editor-menu-item {
       gap: 12px;
       border-radius: 12px;
-      padding-inline: 8px;
-      font-size: 14px;
       --tw-leading: unset;
-      line-height: unset;
     }
-    *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-menu-item[data-popup-open] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    :is(:where(.group\/item):focus-visible :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-chatgpt, .style-chatgpt *).cn-editor-menu-highlighted-muted)) {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
       margin-top: calc(calc(8px + 0px) * -1);
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
       margin-bottom: calc(calc(8px + 0px) * -1);
     }
@@ -1034,7 +824,9 @@
       margin-top: 0px;
       margin-bottom: 0px;
     }
-    *.cn-editor-menu-submenu-trigger-icon {
+    *.cn-editor-menu-submenu-trigger-icon,
+    *.cn-emoji-picker-search-icon,
+    *[data-slot="emoji-picker-search-input"]::placeholder {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-editor-tooltip-popup {
@@ -1043,13 +835,6 @@
       padding-block: 4px;
       --tw-leading: 1.4;
       line-height: 1.4;
-    }
-    *.cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-duration {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
     }
     *[data-slot="editor-tooltip-arrow"] {
       display: none;
@@ -1062,17 +847,9 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
-    *.cn-emoji-picker-icon:focus-visible {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
+    *.cn-emoji-picker-icon:focus-visible,
     *.cn-emoji-picker-icon[aria-pressed="true"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-emoji-picker-search-icon {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *[data-slot="emoji-picker-search-input"]::placeholder {
-      color: light-dark(#6e6e6e, #afafaf);
     }
     *[data-slot="emoji-picker-search-clear"] {
       border-radius: 12px;
@@ -1087,10 +864,9 @@
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
-    *[data-slot="emoji-picker-empty"] {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *[data-slot="emoji-picker-section-title"] {
+    *[data-slot="emoji-picker-empty"],
+    *[data-slot="emoji-picker-section-title"],
+    *[data-slot="emoji-picker-category"] {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *[data-slot="emoji-picker-cell"] {
@@ -1099,11 +875,9 @@
     *[data-slot="emoji-picker-cell"][data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-    *[data-slot="emoji-picker"] {
+    *[data-slot="emoji-picker"],
+    *.cn-formatting-toolbar-default-buttons {
       font-size: 14px;
-    }
-    *[data-slot="emoji-picker-category"] {
-      color: light-dark(#6e6e6e, #afafaf);
     }
     *[data-slot="emoji-picker-popover"] {
       border-radius: 20px;
@@ -1118,8 +892,6 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
         color: light-dark(#5d5d5d, #afafaf);
       }
-    }
-    @media (hover: hover) {
       *.cn-find-bar-icon:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1133,8 +905,6 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
         color: light-dark(#5d5d5d, #afafaf);
       }
-    }
-    @media (hover: hover) {
       *.cn-find-bar-text:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1162,8 +932,6 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
         color: light-dark(#6e6e6e, #afafaf);
       }
-    }
-    @media (hover: hover) {
       *.cn-find-bar-toggle:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1177,7 +945,9 @@
         color: light-dark(#0d0d0d, #fff);
       }
     }
-    *.cn-find-bar-count {
+    *.cn-find-bar-count,
+    *.cn-image-controls-alt-field,
+    *.cn-link-popover-field::placeholder {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-formatting-toolbar-root {
@@ -1185,15 +955,7 @@
       border-color: transparent;
       --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
     }
-    *.cn-formatting-toolbar-default-buttons {
-      font-size: 14px;
-    }
-    *.cn-image-controls-alt-field {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-link-dialog-field {
-      border-radius: 12px;
-    }
+    *.cn-link-dialog-field,
     *.cn-link-dialog {
       border-radius: 12px;
     }
@@ -1205,20 +967,15 @@
       border-radius: 9999px;
     }
     @media (hover: hover) {
-      *.cn-link-dialog-close:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-link-dialog-close:where(.dark, .dark *):hover {
+      *.cn-link-dialog-close:hover,
+      *.cn-link-dialog-close:where(.dark, .dark *):hover,
+      *.cn-link-popover:hover,
+      *.cn-link-popover:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
     *.cn-link-popover-field {
       border-radius: 4px;
-    }
-    *.cn-link-popover-field::placeholder {
-      color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-link-popover {
       border-radius: 9999px;
@@ -1226,24 +983,16 @@
       --tw-duration: 0ms;
       transition-duration: 0ms;
     }
-    @media (hover: hover) {
-      *.cn-link-popover:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-link-popover:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
     *.cn-link-popover-editor-popover-content-menu-radius {
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
-    *.cn-link-popover-popup-icon {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-link-popover-popup-icon-menu-muted {
+    *.cn-link-popover-popup-icon,
+    *.cn-link-popover-popup-icon-menu-muted,
+    *.cn-link-popover-suggestion-row,
+    *.cn-link-popover-suggestion-row-menu-muted,
+    *.cn-link-popover-edit-with-suggestions-label-color,
+    *.cn-math-editor-input::placeholder {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-link-popover-open {
@@ -1252,34 +1001,15 @@
     *[data-slot="link-popover-suggestion"] {
       border-radius: 12px;
     }
-    *[data-slot="link-popover-suggestion"][data-highlighted] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-link-popover-suggestion-row {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-link-popover-suggestion-row-menu-muted {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-link-popover-edit-with-suggestions-label-color {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *.cn-link-preview-popup-preview-radius {
-      border-radius: 20px;
-      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-    }
-    *[data-slot="link-preview-pending"] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *[data-slot="math-editor"] {
-      border-radius: 20px;
-      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-    }
+    *[data-slot="link-popover-suggestion"][data-highlighted],
+    *[data-slot="link-preview-pending"],
     *[data-slot="math-editor-source"] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-    *.cn-math-editor-input::placeholder {
-      color: light-dark(#6e6e6e, #afafaf);
+    *.cn-link-preview-popup-preview-radius,
+    *[data-slot="math-editor"] {
+      border-radius: 20px;
+      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
     *.cn-media-controls {
       border-radius: 9999px;
@@ -1328,37 +1058,22 @@
       color: light-dark(#6e6e6e, #afafaf);
     }
     @media (hover: hover) {
-      *.cn-media-controls-tab:hover {
+      *.cn-media-controls-tab:hover,
+      *.cn-media-controls-button-radius:hover,
+      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
-    *[data-slot="media-link-form-hint"] {
+    *[data-slot="media-link-form-hint"],
+    *.cn-mention-menu-row,
+    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row),
+    *[data-slot="mention-identifier"] {
       color: light-dark(#6e6e6e, #afafaf);
     }
     *.cn-media-controls-button-radius {
       border-radius: 12px;
     }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    *.cn-mention-menu-row {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row) {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
-    *[data-slot="mention-identifier"] {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
     *.cn-message-composer-buttons-send {
-      height: 36px;
       min-width: 36px;
       background-color: #2c67c5;
       color: #fff;
@@ -1367,13 +1082,7 @@
       *.cn-message-composer-buttons-send:hover {
         background-color: #2c67c5;
       }
-    }
-    @media (hover: hover) {
-      *.cn-message-composer-buttons-quiet:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
+      *.cn-message-composer-buttons-quiet:hover,
       *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1390,11 +1099,7 @@
       height: 36px;
     }
     @media (hover: hover) {
-      *[data-slot="message-composer-attach"]:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="message-composer-attach"]:hover,
       *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1413,20 +1118,15 @@
     }
     *.cn-message-composer-content {
       padding-inline: 0;
+      scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
     }
     @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="message-composer-expand"]:hover,
       *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
-    *[data-slot="model-menu-option-description"] {
-      color: light-dark(#6e6e6e, #afafaf);
-    }
+    *[data-slot="model-menu-option-description"],
     *.cn-page-header-quiet {
       color: light-dark(#6e6e6e, #afafaf);
     }
@@ -1435,8 +1135,6 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
         color: light-dark(#6e6e6e, #afafaf);
       }
-    }
-    @media (hover: hover) {
       *.cn-page-header-quiet:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1445,65 +1143,41 @@
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       color: light-dark(#6e6e6e, #afafaf);
     }
-    *.cn-page-header-remove {
-      border-radius: 12px;
-    }
-    *[data-slot="page-header-cover-option"] {
-      border-radius: 12px;
-    }
-    *.cn-page-header {
-      border-radius: 12px;
-    }
-    @media (hover: hover) {
-      *.cn-page-header:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-header:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    *.cn-page-header-cover {
-      border-radius: 12px;
-    }
+    *.cn-page-header-remove,
+    *[data-slot="page-header-cover-option"],
+    *.cn-page-header,
+    *.cn-page-header-cover,
     *.cn-page-header-cover-menu-item {
       border-radius: 12px;
+    }
+    @media (hover: hover) {
+      *.cn-page-header:hover,
+      *.cn-page-header:where(.dark, .dark *):hover,
+      *[data-slot="page-header-icon-trigger"]:hover {
+        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+      }
     }
     *[data-slot="page-header-cover-actions"] {
       border-radius: 20px;
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
-    *[data-slot="page-header-icon-trigger"] {
-      border-radius: 12px;
-    }
-    @media (hover: hover) {
-      *[data-slot="page-header-icon-trigger"]:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    *[data-slot="page-header-icon-trigger"][data-popup-open] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
+    *[data-slot="page-header-icon-trigger"],
     *.cn-page-header-icon {
       border-radius: 12px;
+    }
+    *[data-slot="page-header-icon-trigger"][data-popup-open],
+    *[data-slot="page-header-font-item"][data-highlighted] {
+      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
     *[data-slot="page-header-font-item"] {
       border-radius: 12px;
       color: light-dark(#6e6e6e, #afafaf);
     }
-    *[data-slot="page-header-font-item"][data-highlighted] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
     *[data-slot="page-header-settings-menu"] {
       border-radius: 9999px;
     }
     @media (hover: hover) {
-      *[data-slot="page-header-settings-menu"]:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="page-header-settings-menu"]:hover,
       *[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1516,12 +1190,9 @@
       color: light-dark(#6e6e6e, #afafaf);
     }
     @media (hover: hover) {
-      *.cn-page-link-address:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-link-address:where(.dark, .dark *):hover {
+      *.cn-page-link-address:hover,
+      *.cn-page-link-address:where(.dark, .dark *):hover,
+      *.cn-table-controls-add:hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
     }
@@ -1559,10 +1230,7 @@
       --tw-tracking: normal;
       letter-spacing: normal;
     }
-    *.cn-slash-menu-actions-icon {
-      width: 20px;
-      height: 20px;
-    }
+    *.cn-slash-menu-actions-icon,
     *.cn-slash-menu-actions-icon-glyph-size {
       width: 20px;
       height: 20px;
@@ -1575,11 +1243,6 @@
     *.cn-table-controls-add {
       border-radius: 12px;
       color: light-dark(#6e6e6e, #afafaf);
-    }
-    @media (hover: hover) {
-      *.cn-table-controls-add:hover {
-        background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-      }
     }
     *.cn-table-controls-add[data-dragging] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
@@ -1603,8 +1266,6 @@
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
         color: light-dark(#5d5d5d, #afafaf);
       }
-    }
-    @media (hover: hover) {
       *.cn-toolbar-buttons:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
       }
@@ -1628,19 +1289,8 @@
     *[data-slot="toolbar-buttons-separator"] {
       background-color: transparent;
     }
-  }
-}
-/* Past the cap, ChatGPT's thin scrollbar: a faint thumb, no track */
-@layer utilities {
-  @scope (.style-chatgpt) {
-    *.cn-message-composer-content {
-      scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
-    }
-  }
-}
-/* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
-@layer utilities {
-  @scope (.style-chatgpt) {
+    /* Past the cap, ChatGPT's thin scrollbar: a faint thumb, no track */
+    /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
     *.cn-autocomplete-menu-group {
       padding: 8px 8px 4px;
       position: sticky;
@@ -1658,15 +1308,9 @@
       --tw-leading: 20px;
       line-height: 20px;
     }
-  }
-}
-/* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's
+    /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's
      `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
-@layer utilities {
-  @scope (.style-chatgpt) {
-    :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows) {
-      --editor-min-height: 2lh;
-    }
+    :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows),
     :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) {
       --editor-min-height: 2lh;
     }
@@ -1684,14 +1328,7 @@
       padding: 2px 4px;
       font-size: 14px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border: none;
-      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-      padding: 1rem 1rem;
-      font-size: 0.85em;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
       padding: 0;
       font-size: 1em;
     }
@@ -1709,15 +1346,6 @@
     img.ProseMirror-separator {
       border: none;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-      padding: 0.25rem 0.5rem;
-      font-size: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      font-weight: 600;
-    }
   }
 }
 @layer editor-components.message {
@@ -1726,26 +1354,14 @@
       border-radius: 6px;
       padding: 1px 6px;
       font-size: 0.92em;
-    }
-    :where([data-slot="message-caret"]) {
-      border-radius: 9999px;
-    }
-  }
-}
-/* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
-   * shade over the page in dark mode. */
-@layer editor-components.message {
-  @scope (.style-chatgpt) {
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-      border-radius: 6px;
-      padding: 1px 6px;
       background: light-dark(#ececec, rgb(246 246 246 / 0.12));
-      font-size: 0.92em;
     }
     :where([data-slot="message-caret"]) {
       border-radius: 9999px;
       background: currentColor;
     }
+    /* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
+   * shade over the page in dark mode. */
   }
 }
 /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
@@ -1760,11 +1376,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
       padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-      > :where(.list-marker) {
-      inset-inline-start: var(--editor-list-indent);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
       color: currentColor;
@@ -1793,12 +1404,6 @@
       > :where(h6):where(:not(:first-child)) {
       padding-inline-start: 0px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
-      color: currentColor;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
       color: currentColor;
     }
@@ -1806,27 +1411,18 @@
       padding-inline: 0;
       color: light-dark(#8f8f8f, #afafaf);
     }
-    :where([data-slot="editor-invisible-character"]) {
+    :where([data-slot="editor-invisible-character"]),
+    :where([data-slot="editor-markdown-mark"]) {
       color: light-dark(#8f8f8f, #afafaf);
     }
     :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
       inset: 0;
     }
-    :where([data-slot="editor-markdown-mark"]) {
-      color: light-dark(#8f8f8f, #afafaf);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      color: light-dark(#8f8f8f, #afafaf);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 8px;
       padding-inline-start: 0.25em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: calc(0px + 0.25em);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       margin-block-start: calc((1lh - 13px) / 2 + 0px);
@@ -1838,31 +1434,10 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
       border-color: light-dark(#0075ff, #99c8ff);
-      background: light-dark(#0075ff, #99c8ff);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: light-dark(#fff, #3b3b3b);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
       color: currentColor;
       text-decoration: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      gap: 0.5rem;
-      border: none;
-      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-      background: light-dark(#ececec, #424242);
-      padding: 1rem;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      width: auto;
-      height: auto;
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 0px;
     }
   }
 }
@@ -2002,13 +1577,7 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(aside):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(blockquote):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
+      > :where(aside):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       margin-block: calc(var(--editor-block-gap) + 0px) 0px;
@@ -2022,24 +1591,14 @@
       margin-block-start: 1.2em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -2053,9 +1612,7 @@
       + :where(ol):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: var(--editor-block-gap);
-    }
+      + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -2082,9 +1639,7 @@
         .style-chatgpt [data-slot="message-composer"] *
       ),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.list-content > .prosemirror-flat-list):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 0px;
-    }
+      :where(.list-content > .prosemirror-flat-list):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]):where(
         .style-chatgpt [data-slot="message-composer"],
@@ -2104,9 +1659,7 @@
       > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]):where(
         .style-chatgpt [data-slot="message-composer"],
         .style-chatgpt [data-slot="message-composer"] *
-      ) {
-      margin-block-start: 0px;
-    }
+      ),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
       > :where(:first-child + *):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -2124,19 +1677,13 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      > :where(h3):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      > :where(h4):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      > :where(h5):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
       > :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -2207,11 +1754,7 @@
       :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       background: light-dark(#2563eb, #60a5fa);
     }
-  }
-}
-/* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. */
-@layer editor-components.base {
-  @scope (.style-chatgpt) {
+    /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       line-height: 18px;
@@ -2238,71 +1781,31 @@
 }
 @layer utilities {
   @scope (.style-chatgpt) {
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"] {
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
       --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     }
     :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
       box-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-  }
-}
-/* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
-@layer utilities {
-  @scope (.style-chatgpt) {
+    /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
     :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-linear-issue-activity-article {
       background-color: rgb(27 27 27 / 0.95);
     }
@@ -2322,31 +1825,6 @@
       :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
       line-height: 24px;
     }
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(* + *):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where(ul):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where(ol):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *),
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
-      margin-block-start: var(--editor-block-gap);
-    }
   }
 }
 @layer utilities {
@@ -2355,11 +1833,7 @@
       margin-block-start: calc(var(--editor-block-gap) * var(--tw-space-y-reverse));
       margin-block-end: calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
     }
-  }
-}
-/* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
-@layer utilities {
-  @scope (.style-chatgpt) {
+    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
     *[data-slot="autocomplete-row-badge"] {
       font-size: 11px;
       border-radius: 4px;

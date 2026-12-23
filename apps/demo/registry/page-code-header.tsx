@@ -37,7 +37,7 @@ function CodePreviewMenu() {
       <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
         <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && mermaid.setCodePreview(next, getPos())(view.state, view.dispatch)}>
           {PREVIEW_MODES.map((m) => (
-            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-(--editor-icon-size)" />}>
+            <EditorMenuRadioItem key={m.mode} value={m.mode} icon={<m.icon className="size-(--editor-icon-size)" />}>
               {say(m.label)}
             </EditorMenuRadioItem>
           ))}

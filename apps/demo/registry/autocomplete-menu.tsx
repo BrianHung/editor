@@ -254,11 +254,12 @@ const ItemIndex = createContext<number | null>(null);
 const Columns = createContext(1);
 
 /**
- * Opened by typing, so at once; `cn-editor-menu-enter` is the hook a style times its fade on, and
- * names what fades, so a style's duration never slides the list as it is placed.
+ * Opened by typing, so at once: it names what a fade would change and sets no duration.
+ * `cn-editor-menu-enter` is the hook a style times its fade on, as on the other menus, and naming
+ * what fades means a style's duration never slides the list as it is placed.
  */
 const typedOpen =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-0 data-starting-style:opacity-0 motion-reduce:transition-none";
+  "cn-editor-menu-enter origin-[var(--transform-origin)] [transition-property:opacity,scale] data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
@@ -555,7 +556,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
 /**
  * The highlighted option's `preview`, beside the card and centered on its row, where a style shows
  * previews (`cn-autocomplete-menu-preview`). Put it beside `Popup`, in `Content`. It waits for the
- * first move through the rows, by the arrows or the pointer, as Notion's does: a menu just opened
+ * first move through the rows, by the arrows or the pointer: a menu just opened
  * shows only its rows.
  */
 function Preview({ className, style, ...props }: ComponentProps<"div">) {

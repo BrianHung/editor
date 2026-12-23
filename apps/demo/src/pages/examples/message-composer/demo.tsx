@@ -5,7 +5,7 @@ import type { MediaUploader } from "@editor-components/media";
 import { Editor, keepFocus, useCommand } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/lib/editor-icons";
-import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { message, MessageComposer } from "@/components/message-composer";
@@ -27,9 +27,8 @@ const MODELS = ["Fast", "Balanced", "Thorough"];
  */
 function ModelDropdown({ value, onChange }: { value: string; onChange: (model: string) => void }) {
   // A pick closes the menu and puts focus back in the text.
-  const focus = useMenuFocus();
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu>
       <EditorMenuTrigger
         aria-label={`Model: ${value}`}
         className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-muted-foreground text-sm hover:bg-muted"
@@ -37,10 +36,10 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
         {value}
         <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm)" />
       </EditorMenuTrigger>
-      <EditorMenuContent side="top" align="end" className="w-40" finalFocus={focus.finalFocus}>
+      <EditorMenuContent side="top" align="end" className="w-40">
         <EditorMenuRadioGroup value={value} onValueChange={(model) => onChange(model as string)}>
           {MODELS.map((model) => (
-            <EditorMenuRadioItem key={model} value={model} closeOnClick>
+            <EditorMenuRadioItem key={model} value={model}>
               {model}
             </EditorMenuRadioItem>
           ))}

@@ -1,10 +1,11 @@
 "use client";
 
 import { Command } from "@editor-components/core";
-import { ariaKeyShortcuts as bindingsAria, useEditorState, usePortalContainer } from "@editor-components/react";
+import { ariaKeyShortcuts as bindingsAria, useEditorState } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -126,7 +127,6 @@ function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { comm
 }
 
 function Hint({ label, keys, aria, side, delay, className, children, ...props }: Omit<EditorTooltipProps, "command"> & { aria: string | undefined }) {
-  const container = usePortalContainer();
   const defaultSide = useContext(DefaultSide);
   const [open, setOpen] = useState(false);
   return (
@@ -144,9 +144,8 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
       }}
     >
       <TooltipTrigger delay={delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
-      <TooltipPrimitive.Portal container={container}>
-        {/* The gap is the popup's margin, so a style sets it from CSS. */}
-        <TooltipPrimitive.Positioner side={side ?? defaultSide} sideOffset={0} className="isolate z-50">
+      {/* The gap is the popup's margin, so a style sets it from CSS. */}
+      <EditorPositioner parts={TooltipPrimitive} side={side ?? defaultSide} sideOffset={0}>
           <TooltipPrimitive.Popup
             data-slot="editor-tooltip"
             className={cn(
@@ -154,8 +153,8 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
               "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-1.5 data-[side=bottom]:mt-1.5 data-[side=left]:me-1.5 data-[side=right]:ms-1.5",
               "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
               "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
-              // Fades in over 150ms; goes at once.
-              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
+              // Fades in over 150ms; goes at once, as nothing changes as it ends.
+              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 motion-reduce:transition-none",
               className,
             )}
             {...props}
@@ -180,8 +179,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
               className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground block data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"
             />
           </TooltipPrimitive.Popup>
-        </TooltipPrimitive.Positioner>
-      </TooltipPrimitive.Portal>
+      </EditorPositioner>
     </Tooltip>
   );
 }

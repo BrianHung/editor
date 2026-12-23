@@ -3,6 +3,8 @@ import { READING_ORDER, SIDEBAR } from "./source";
 
 export const SITE = "https://editor-components.brianhung.me";
 export const NAME = "Editor Components";
+/** What the site says the library is, in the home page's title and description. */
+export const TAGLINE = "Composable rich-text editor for React";
 export const PACKAGE = "@editor-components/react";
 export const REPO = "https://github.com/BrianHung/editor";
 
