@@ -32,29 +32,35 @@ const markersPerItem = (editor: Locator) =>
     }));
   });
 
-test("every look draws one marker per list item", { tag: "@landing" }, async ({ browser }) => {
-  // nested bullets, numbers, to-dos and toggles in either list model, in each look and scheme, draw one marker an item
-  for (const look of LOOKS)
+// A toggle with a numbered list in it, four levels deep, added to the sample lists.
+const DEEP =
+  '<ul data-node="toggle_list"><li><p>toggle</p><ol><li><p>one</p><ol><li><p>two</p><ol><li><p>three</p><ol><li><p>four</p></li></ol></li></ol></li></ol></li></ol></li></ul>';
+
+/** Pastes `html` over the editor's last, empty paragraph. */
+async function pasteAtEnd(editor: Locator, html: string) {
+  await editor.locator(":scope > p").last().click();
+  await editor.evaluate((el, html) => {
+    const data = new DataTransfer();
+    data.setData("text/html", html);
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, html);
+  await expect(editor.getByText("four", { exact: true })).toBeVisible();
+}
+
+for (const look of LOOKS)
+  test(`${LABEL[look]} draws one marker per list item`, { tag: "@landing" }, async ({ browser }) => {
+    // nested bullets, numbers, to-dos and toggles in either list model and either scheme draw one marker an item
     for (const colorScheme of ["light", "dark"] as const) {
       const context = await browser.newContext({ colorScheme });
       const page = await context.newPage();
       await page.goto(`/gallery/#${look}`);
       for (const model of ["nested", "flat"]) {
         const editor = page.getByRole("textbox", { name: `${LABEL[look]} ${model} lists`, exact: true });
-        await editor.locator(":scope > p").last().click();
-        // A toggle with a numbered list in it, four levels deep.
-        await page.keyboard.type("> toggle");
-        await page.keyboard.press("Enter");
-        await page.keyboard.type("1. one");
-        for (const level of ["two", "three", "four"]) {
-          await page.keyboard.press("Enter");
-          await page.keyboard.press("Tab");
-          await page.keyboard.type(level);
-        }
+        await pasteAtEnd(editor, DEEP);
         const items = await markersPerItem(editor);
         expect(items.length).toBeGreaterThan(10);
-        expect(items.filter((item) => item.count !== 1).map((item) => `${look} ${colorScheme} ${model}: ${item.count} on "${item.text}"`)).toEqual([]);
+        expect(items.filter((item) => item.count !== 1).map((item) => `${colorScheme} ${model}: ${item.count} on "${item.text}"`)).toEqual([]);
       }
       await context.close();
     }
-});
+  });

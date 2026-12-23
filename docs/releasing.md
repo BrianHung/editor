@@ -17,8 +17,9 @@ repository variable `RELEASE_ENABLED` is `true`. CONTRIBUTING.md has the version
 - **The registry is ahead of npm.** `apps/demo/public/r` pins `1.0.0-alpha.1`, which npm doesn't
   have, so until it is published a deployed registry's `npx shadcn add` fails to install. **Publish
   `1.0.0-alpha.1` before the site deploys the registry.** `npm run deploy -w site` refuses until
-  then: it runs `node scripts/check-registry-versions.mjs`, which fails while npm lacks any version
-  an item pins.
+  then: it runs `npm run check:release-ready`, which fails while npm lacks any version an item pins.
+  CI runs it too, as its own "Release readiness" job, which stays red until the publish and gates
+  nothing else.
 - **GitHub:** the repository has no `npm` environment, no `NPM_TOKEN` and no `RELEASE_ENABLED`
   variable yet. Releases come from `v3` (`.changeset/config.json`'s `baseBranch`, and the workflow
   refuses any other branch); when v3 becomes `main`, change both.
