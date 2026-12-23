@@ -1,6 +1,6 @@
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { Command, createState, type Extension, keymap, nodeSpecs, Prec, union } from "../src";
+import { Command, createState, type Extension, keymap, nodeSpecs, Prec, union, ariaKeyShortcuts } from "../src";
 import { resolveExtension } from "../src/binding";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -112,5 +112,23 @@ describe("keymaps", () => {
     view?.destroy();
     // A key handler that doesn't apply passes the key on to the command.
     expect(keys(send.keyHandler.of(named("continueList", false)))("Enter")).toBe("send");
+  });
+});
+
+describe("keys of a command another holds", () => {
+  const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
+
+  // A higher keymap's `null` takes the key from every lower keymap (keymap), so the command no
+  // longer runs on it, and `keysOf` doesn't name it: no `aria-keyshortcuts` filled from it (toolbar, a
+  // fold's arrow, a to-do's line) announces a key that does nothing.
+  test("keysOf leaves out a key a higher keymap unbound with null", () => {
+    let ran = 0;
+    const toggle = Command.define({ name: "toggle", keys: ["Mod-Enter"], fallback: () => (ran++, true) });
+    const state = createState(union(base, toggle.keyBinding, Prec.highest(keymap.of({ "Mod-Enter": null }))));
+    const view = new EditorView(document.createElement("div"), { state });
+    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, metaKey: true })));
+    view.destroy();
+    expect(ran).toBe(0);
+    expect(ariaKeyShortcuts(Command.keysOf(state, toggle))).toBe("");
   });
 });

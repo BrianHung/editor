@@ -1,10 +1,11 @@
-import { stateOf } from "@editor-components/test-utils";
+import { stateOf, tagged } from "@editor-components/test-utils";
 import { closeHistory, history, undoDepth } from "prosemirror-history";
-import { NodeSelection, TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { afterEach, expect, test, vi } from "vitest";
-import { Command, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union } from "../src";
+import { afterEach, expect, test, vi, describe } from "vitest";
+import { Command, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union, clearFormatting, createState, markSpecs } from "../src";
 import { dispatchTransaction } from "../src/binding";
+import { htmlOf } from "../src/serialize";
 
 const nodes = nodeSpecs.of({
   doc: { content: "block+", attrs: { theme: { default: "light" } } },
@@ -92,4 +93,65 @@ test("sequence keeps edits in history beside skipped steps", () => {
   expect(depthAfter(Command.sequence(outOfHistory, type))).toBe(1);
   expect(depthAfter(Command.sequence(type, outOfHistory))).toBe(1);
   expect(depthAfter(Command.sequence(outOfHistory, typeOutOfHistory))).toBe(0);
+});
+
+describe("a sequence a filter refuses", () => {
+  const nodes = nodeSpecs.of({
+    doc: { content: "block+" },
+    paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
+    text: {},
+  });
+
+  // A filter that refuses any transaction inserting "x" (a limit, a lock, a read-only range).
+  const noX = plugin.of(new Plugin({ filterTransaction: (tr) => !tr.docs.length || !tr.doc.textContent.includes("x") }));
+  const insert =
+    (text: string): Command =>
+    (state, dispatch) => (dispatch?.(state.tr.insertText(text, 1)), true);
+
+  // `sequence` applies only when every command does: a filter refusing one command's transaction
+  // refuses the whole sequence, rather than leaving that command's steps out.
+  test("sequence applies nothing when a filter refuses", () => {
+    let state = stateOf(union(nodes, noX), ({ doc, p }) => doc(p("ab")));
+    const ran = Command.sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
+    expect(ran).toBe(false);
+    expect(state.doc.textContent).toBe("ab");
+  });
+});
+
+describe("clearFormatting", () => {
+  const extension = union(
+    nodeSpecs.of({
+      doc: { content: "block+" },
+      text: { group: "inline" },
+      paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] },
+    }),
+    markSpecs.of({
+      strong: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] },
+      em: { parseDOM: [{ tag: "em" }], toDOM: () => ["em", 0] },
+      link: {
+        attrs: { href: {} },
+        inclusive: false,
+        parseDOM: [{ tag: "a[href]", getAttrs: (dom) => ({ href: dom.getAttribute("href") }) }],
+        toDOM: (m) => ["a", { href: m.attrs.href }, 0],
+      },
+    }),
+  );
+
+  const { doc, p, strong, em, link } = tagged<"strong" | "em" | "link">(extension);
+
+  test("clearFormatting removes styles and keeps links", () => {
+    // clearFormatting takes the styles off the selection and keeps its links; it needs a selection with some
+    const start = doc(p("<a>", strong("bold ", em("both")), " ", link({ href: "/x" }, strong("link")), " plain<b>"));
+    const view = new EditorView(document.createElement("div"), { state: createState(extension, { content: start }) });
+    const { a: from = 0, b: to = 0 } = start.tag;
+    const select = (from: number, to: number) => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+    select(from, from);
+    expect(clearFormatting(view.state)).toBe(false);
+    select(from, to);
+    expect(clearFormatting(view.state, view.dispatch)).toBe(true);
+    expect(htmlOf(view.state.doc)).toBe('<p>bold both <a href="/x">link</a> plain</p>');
+    // Nothing left to clear.
+    expect(clearFormatting(view.state)).toBe(false);
+    view.destroy();
+  });
 });
