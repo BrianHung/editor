@@ -68,6 +68,7 @@ export const emojiPlugin = new Plugin({
   view(view) {
     const load = (state: EditorState) => {
       const { store, lazy } = emojiConfig.get(state);
+      // Only ahead of time: a query waits on the load itself, and meets a failure there.
       if (!lazy) store?.load().catch(() => {});
     };
     load(view.state);

@@ -20,7 +20,6 @@ import {
   cursor,
   PENDING,
   type Request,
-  type CompletionState,
   type Answer,
   answerEffect,
   closeEffect,
@@ -211,7 +210,8 @@ export const closeCompletionSubmenu: Command = (state, dispatch) => {
   return true;
 };
 
-export const completionOptionId = (id: string, list: Pick<CompletionState, "path">, index: number) => [id, ...list.path, index].join("-");
+/** The DOM id of the option at `index` in the list at `path` (its `path`), in the menu `id` names. */
+export const completionOptionId = (id: string, path: readonly number[], index: number) => [id, ...path, index].join("-");
 
 /** Options for `autocompletion.setList`. */
 export interface CompletionListOptions {
@@ -506,7 +506,7 @@ export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocom
         // A list that takes its own keys names itself and its active option.
         if (!value.list.ownKeys) {
           attrs["aria-controls"] = value.list.id;
-          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open, value.open.highlighted);
+          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open.path, value.open.highlighted);
         }
         return attrs;
       },

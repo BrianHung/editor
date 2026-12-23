@@ -42,11 +42,9 @@ function nestByLevel(doc: Document, items: readonly LeveledItem[]): HTMLElement[
   return roots;
 }
 
-/**
- * Microsoft Word, on the desktop and on the web. Word writes a list as paragraphs, each saying its
- * list and level in `mso-list` and drawing its own marker; Word for the web writes one list per item,
- * each in a `ListContainerWrapper`, with the level in `data-aria-level`.
- */
+// Microsoft Word, on the desktop and on the web. Word writes a list as paragraphs, each saying its
+// list and level in `mso-list` and drawing its own marker; Word for the web writes one list per item,
+// each in a `ListContainerWrapper`, with the level in `data-aria-level`.
 
 /** `mso-list: l0 level2 lfo1`: list 0, level 2. */
 const MSO_LIST = /mso-list:\s*(l\d+)\s+level(\d+)/i;

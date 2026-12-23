@@ -217,6 +217,9 @@ export const insertMedia =
     return true;
   };
 
+/** The attributes `mediaBlock.setAttrs` changes on a block of kind `N`: its own, and those images, videos and embeds share. */
+export type SetMediaAttrs<N extends string = string> = MediaBlockAttrsOf<N> & MediaAttrs;
+
 /** Which media block `mediaBlock.setAttrs` changes. */
 export interface SetMediaAttrsOptions<N extends string = string> {
   /** The block's position. Default: the selected block. */
@@ -232,7 +235,7 @@ export interface SetMediaAttrsOptions<N extends string = string> {
  * Fails when the block has every one already.
  */
 export const setMediaAttrs =
-  <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, { pos, name }: SetMediaAttrsOptions<N> = {}): Command =>
+  <N extends string = string>(attrs: Partial<SetMediaAttrs<N>>, { pos, name }: SetMediaAttrsOptions<N> = {}): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block || (name && block.node.type.name !== name)) return false;

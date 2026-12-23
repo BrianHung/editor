@@ -66,10 +66,12 @@ declare namespace toolbar {
 interface UseBubbleMenuOptions {
     show?: ((state: EditorState) => boolean) | undefined;
 }
-interface UseBubbleMenu {
+interface BubbleAnchors {
     open: boolean;
     anchor: VirtualAnchor | null;
     endAnchor: VirtualAnchor | null;
+}
+interface UseBubbleMenu extends BubbleAnchors {
     popupProps: {
         "data-slot": "bubble-menu";
         ref: RefCallback<HTMLElement>;
@@ -98,5 +100,5 @@ interface BubblePlacementResult {
     hidesWithAnchor: boolean;
     ref: RefCallback<HTMLElement>;
 }
-declare function useBubblePlacement({ open, anchor, endAnchor }: Pick<UseBubbleMenu, "open" | "anchor" | "endAnchor">, { placement, offset, dock }?: UseBubblePlacementOptions): BubblePlacementResult;
-export { type BubblePlacement, type BubblePlacementResult, toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, type UseBubblePlacementOptions, useBubbleMenu, useBubblePlacement };
+declare function useBubblePlacement({ open, anchor, endAnchor }: BubbleAnchors, { placement, offset, dock }?: UseBubblePlacementOptions): BubblePlacementResult;
+export { type BubbleAnchors, type BubblePlacement, type BubblePlacementResult, toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, type UseBubblePlacementOptions, useBubbleMenu, useBubblePlacement };

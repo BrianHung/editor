@@ -147,6 +147,7 @@ export class Loader {
       const started = highlights();
       this.pierre = started;
       started.catch(() => {
+        // Started again by the next call; whoever awaits this one has the error.
         if (this.pierre === started) this.pierre = null;
       });
     }

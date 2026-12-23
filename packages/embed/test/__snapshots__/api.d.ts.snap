@@ -30,6 +30,7 @@ interface BookmarkAttrs {
     image: string | null;
     icon: string | null;
 }
+type EmbedBlockAttrs = EmbedAttrs | BookmarkAttrs;
 declare module "@editor-components/media" {
     interface MediaBlockAttrs {
         embed: EmbedAttrs;
@@ -37,7 +38,12 @@ declare module "@editor-components/media" {
     }
 }
 declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
-type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
+interface BookmarkMetadata {
+    title?: string | null | undefined;
+    description?: string | null | undefined;
+    image?: string | null | undefined;
+    icon?: string | null | undefined;
+}
 type BookmarkFetcher = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 type EmbedPaste = "menu" | "embed" | "link";
 interface EmbedOptions {
@@ -56,9 +62,9 @@ declare namespace embed {
     var convert: (to: "embed" | "bookmark", pos?: number) => Command;
     var insertBookmark: (url: string) => Command;
     var insert: (url: string) => Command;
-    var setAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
+    var setAttrs: (attrs: Partial<EmbedBlockAttrs>, pos?: number) => Command;
 }
-export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, embed, embedProvider };
+export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type EmbedAttrs, type EmbedBlockAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, embed, embedProvider };
 
 // ./react
 import * as react from "react";

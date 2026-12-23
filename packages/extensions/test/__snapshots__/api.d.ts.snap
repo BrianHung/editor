@@ -134,7 +134,10 @@ interface CalloutAttrs {
     icon: string;
     color: string;
 }
-type CalloutOptions = Partial<CalloutAttrs>;
+interface CalloutOptions {
+    icon?: string | undefined;
+    color?: string | undefined;
+}
 declare function callout({ icon, color }?: CalloutOptions): _editor_components_core.Extension;
 declare namespace callout {
     var markdown: _editor_components_core.Extension;
@@ -382,7 +385,7 @@ interface ColorOptions {
 }
 declare function color({ resolve, paste, types, highlight }?: ColorOptions): Extension;
 declare namespace color {
-    var markdown: ({ highlight }?: Pick<ColorOptions, "highlight">) => Extension;
+    var markdown: ({ highlight }?: ColorOptions) => Extension;
     var attrsOf: (of: {
         readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
@@ -421,9 +424,9 @@ export { doc };
 // ./drop-indicator
 import { Extension } from "@editor-components/core";
 import { Node, Slice } from "prosemirror-model";
-declare function dropsAt(doc: Node, pos: number, slice: Slice): boolean;
+declare function blockDrop(doc: Node, pos: number, slice: Slice): Slice | null;
 declare function dropIndicator(): Extension;
-export { dropIndicator, dropsAt };
+export { blockDrop, dropIndicator };
 
 // ./flat-list
 import * as prosemirror_model from "prosemirror-model";

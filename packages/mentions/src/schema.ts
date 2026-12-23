@@ -228,8 +228,8 @@ export const unmentionBackward: Command = (state, dispatch) => {
   return true;
 };
 
-/** Find the page a typed title names, or `null` to leave the text as it is. */
-export type PageResolver = (title: string) => Omit<MentionAttrs, "kind"> | null;
+/** Find the page a typed title names, as its mention (whose `kind` is always `"page"`), or `null` to leave the text as it is. */
+export type PageResolver = (title: string) => MentionAttrs | null;
 
 /** `[[Title]]` becomes a mention of the page `resolve` finds for it, outside code. */
 export const pageLinkRule = (resolve: PageResolver) =>
@@ -339,6 +339,7 @@ class Lookups implements PluginView {
     for (const url of urls) {
       let answer = asked.get(url);
       if (!answer) {
+        // A lookup that fails is a page without a title: the mention goes on showing the address's host.
         answer = (async () => this.resolveLink(url, controller.signal))().catch(() => null);
         asked.set(url, answer);
       }

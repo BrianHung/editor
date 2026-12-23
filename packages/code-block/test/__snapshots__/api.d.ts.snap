@@ -22,7 +22,7 @@ interface CodeBlockOptions {
 }
 declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension;
 declare namespace codeBlock {
-    var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
+    var markdown: ({ captions }?: CodeBlockOptions) => Extension;
     var attrsOf: (of: {
         readonly attrs: Attrs;
     }) => _editor_components_core.AttrsOf<{

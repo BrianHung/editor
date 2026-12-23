@@ -26,7 +26,10 @@ export interface CalloutAttrs {
 const unwrapAtStart = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && $cursor.node(-1).type === $cursor.doc.type.schema.nodes.callout);
 
 /** Options for `callout`: the icon and colour a new callout has. */
-export type CalloutOptions = Partial<CalloutAttrs>;
+export interface CalloutOptions {
+  icon?: string | undefined;
+  color?: string | undefined;
+}
 
 /** The callout's spec, one for each icon and color, so adding the feature twice adds one spec. */
 const calloutSpecs = sameFor(

@@ -5,13 +5,13 @@
  * `mediaBlock` makes a node of your own one.
  */
 export { mediaBlock } from "./blocks";
-export type { MediaBlockAttrs, MediaBlockAttrsOf, SetMediaAttrsOptions, SetMediaLinkOptions } from "./commands";
+export type { MediaBlockAttrs, MediaBlockAttrsOf, SetMediaAttrs, SetMediaAttrsOptions, SetMediaLinkOptions } from "./commands";
 export { file } from "./file";
 export type { FileAttrs } from "./file";
 export { image } from "./image";
 export type { ImageAttrs } from "./image";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./schema";
-export type { MediaAlign, MediaAttrs, MediaWidth } from "./schema";
+export type { MediaAlign, MediaAttrs, MediaFigureAttrs, MediaWidth } from "./schema";
 export { uploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./uploader";
 export { mediaUpload, type MediaUploader, type MediaUploadOptions, type MediaUploadProgress } from "./uploader";
 export { video } from "./video";

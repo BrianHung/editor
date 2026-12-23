@@ -191,7 +191,7 @@ const tagOf = (mark: Mark) => (colorAttrsOf(mark).background ? "mark" : "span");
  * `<mark data-background="yellow">` for a background. A `<mark>` from elsewhere is a `highlight`
  * background, `color`'s. A block's color is left out.
  */
-const colorMarkdown = ({ highlight = "yellow" }: Pick<ColorOptions, "highlight"> = {}) =>
+const colorMarkdown = ({ highlight = "yellow" }: ColorOptions = {}) =>
   markdownRule.of({
     marks: {
       color: {

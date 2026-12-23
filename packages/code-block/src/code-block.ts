@@ -585,7 +585,7 @@ const captionedFences: MarkdownItPlugin = (md) => {
  * `code_figure`, the code and its `code_caption`. Indented code reads as a block with no language.
  * With `captions: false`, as `codeBlock({ captions: false })` has it, a fence's caption is dropped.
  */
-const codeBlockMarkdown = ({ captions = true }: Pick<CodeBlockOptions, "captions"> = {}) =>
+const codeBlockMarkdown = ({ captions = true }: CodeBlockOptions = {}) =>
   markdownRule.of({
     plugins: captions ? [captionedFences] : [],
     nodes: {

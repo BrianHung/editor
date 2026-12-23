@@ -170,6 +170,7 @@ function drawPart(doc: Document, part: TablePreviewPart) {
  * How the preview's parts are drawn: by default, ProseMirror widgets of plain DOM. An editor that
  * wraps such a widget in an element of its own, as react-prosemirror does in a `<span>`, which a
  * table can't hold, gives widgets of its own (`@editor-components/table/react` does for React).
+ * The highest input wins.
  */
 export const tablePreviewWidget = Facet.define<TablePreviewWidget, TablePreviewWidget>({
   name: "tablePreviewWidget",

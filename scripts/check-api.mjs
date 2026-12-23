@@ -12,7 +12,10 @@
 // a facet's `combine` keeps its first input without saying the highest wins on purpose. And when a
 // `catch` drops its error without saying why, or a `try` wraps a view lookup that has an `OrNull`.
 // And when another package's API names one of core's tools for writing a facet (`Facet.CombinedConfig`)
-// rather than a contract (`Command.Named`). And when a `filterTransaction` changes the transaction it judges.
+// rather than a contract (`Command.Named`), or a type built of another (`Pick`, `Partial`) but a
+// component's props. And when a `filterTransaction`, or a facet's input that judges a transaction,
+// changes the transaction it judges, and when a facet rewrites one. Each reads the syntax tree
+// (scripts/rules.ts), and test/checks.test.ts holds each to the violations it must fail.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,6 +30,7 @@ import {
   firstWins,
   productNames,
   silentCatches,
+  transactionFacets,
 } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
@@ -68,13 +72,16 @@ for (const dir of readdirSync(root)) {
 const sources = execFileSync("git", ["ls-files", "--", "*/src/*"], { cwd: root, encoding: "utf8" })
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f));
-for (const file of sources) {
-  const text = readFileSync(join(root, file), "utf8");
-  for (const { line, code } of facetNameProblems(file, text)) facets.push(`packages/${file}:${line}: ${code}`);
-  if (!file.startsWith("test-utils/")) for (const { line, name } of citedProducts(text)) cited.push(`packages/${file}:${line}: ${name}`);
-  for (const { line, code } of firstWins(text)) silent.push(`packages/${file}:${line}: ${code}`);
-  for (const { line, code } of silentCatches(file, text)) catches.push(`packages/${file}:${line}: ${code}`);
-  for (const { line, code } of mutatingFilters(text)) filters.push(`packages/${file}:${line}: ${code}`);
+const texts = sources.map((file) => ({ file: `packages/${file}`, text: readFileSync(join(root, file), "utf8") }));
+const transactions = transactionFacets(texts);
+const byPath = new Map(texts.map(({ file, text }) => [file, text]));
+const load = (file) => byPath.get(file);
+for (const { file, text } of texts) {
+  for (const { line, code } of facetNameProblems(file, text)) facets.push(`${file}:${line}: ${code}`);
+  if (!file.startsWith("packages/test-utils/")) for (const { line, name } of citedProducts(file, text)) cited.push(`${file}:${line}: ${name}`);
+  for (const { line, code } of firstWins(file, text)) silent.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of silentCatches(file, text)) catches.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of mutatingFilters(file, text, transactions, load)) filters.push(`${file}:${line}: ${code}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
@@ -100,11 +107,11 @@ if (catches.length)
   console.error(`Errors dropped without a reason; say in a comment why the fallback is right, or use a lookup that answers null:\n  ${catches.join("\n  ")}`);
 if (filters.length)
   console.error(
-    `Transaction filters that change the transaction they judge; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
+    `Transaction judges that change the transaction they judge, and facets that rewrite one; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
   );
 if (borrowed.length)
   console.error(
-    `Core's facet-writing tools in another package's API; name the type the signature means (a contract: scripts/rules.ts's CONTRACTS):\n  ${borrowed.join("\n  ")}`,
+    `Types in another package's API that say how they were built (core's facet-writing tools, or Pick, Omit, Partial and Required of anything but a component's props); name the shape the signature means (core's contracts: scripts/rules.ts's CONTRACTS):\n  ${borrowed.join("\n  ")}`,
   );
 if (
   filters.length ||

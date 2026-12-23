@@ -23,7 +23,7 @@ import { markdownRule, htmlElement, htmlTag } from "@editor-components/markdown/
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });
 
-const mentionsMarkdown = ({ kinds = defaultMentionKinds }: Pick<MentionsOptions, "kinds"> = {}) =>
+const mentionsMarkdown = ({ kinds = defaultMentionKinds }: MentionsOptions = {}) =>
   markdownRule.of({
     nodes: {
       mention: (state, node) => {

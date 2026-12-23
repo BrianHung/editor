@@ -78,7 +78,7 @@ const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placeme
 | Import | Contents |
 |---|---|
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenu.focus`, `bubbleMenu.focusRequested`, `bubbleMenu.close`, `BubbleMenuState` |
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
 
 ## License
 

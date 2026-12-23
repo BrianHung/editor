@@ -107,6 +107,7 @@ export function useKatex(): boolean {
     () => false,
   );
   useEffect(() => {
+    // Not ready stays not ready: `loadKatex` forgets a failed load, so the next equation drawn tries again.
     if (!ready && ownerDocument) loadKatex(ownerDocument).catch(() => {});
   }, [ready, ownerDocument]);
   return ready;

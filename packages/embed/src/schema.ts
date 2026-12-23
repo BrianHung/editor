@@ -169,6 +169,9 @@ export interface BookmarkAttrs {
   icon: string | null;
 }
 
+/** The attributes of either of the package's blocks: an embed's, or a bookmark's. */
+export type EmbedBlockAttrs = EmbedAttrs | BookmarkAttrs;
+
 declare module "@editor-components/media" {
   /** Embeds and bookmarks are media blocks: `mediaBlock.insert("embed", attrs)` takes an embed's. */
   interface MediaBlockAttrs {

@@ -101,7 +101,7 @@ declare function autocompletion({ sources, ...options }?: AutocompletionOptions)
 declare namespace autocompletion {
     var matchLabel: typeof matchLabel;
     var matchKeyword: typeof matchKeyword;
-    var optionId: (id: string, list: Pick<CompletionState, "path">, index: number) => string;
+    var optionId: (id: string, path: readonly number[], index: number) => string;
     var accept: _editor_components_core.Command.Named;
     var acceptAt: (index: number) => _editor_components_core.Command;
     var close: _editor_components_core.Command.Named;

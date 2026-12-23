@@ -24,14 +24,18 @@ const textSelected = (state: EditorState) => {
   return prose;
 };
 
-/** What `useBubbleMenu` returns. */
-export interface UseBubbleMenu {
+/** Where a bubble menu shows, and whether it does: what `useBubblePlacement` places it by. */
+export interface BubbleAnchors {
   /** Whether it shows: text is selected and the editor has focus. */
   open: boolean;
   /** The selection's box. */
   anchor: VirtualAnchor | null;
   /** Where the selection ends: a zero-width box at the end of its last line, for a menu that opens after the text rather than over it. */
   endAnchor: VirtualAnchor | null;
+}
+
+/** What `useBubbleMenu` returns. */
+export interface UseBubbleMenu extends BubbleAnchors {
   /** Spread on the toolbar's popup. */
   popupProps: {
     "data-slot": "bubble-menu";
@@ -252,7 +256,7 @@ function fitsBeside(view: EditorView, width: number, gap: number): boolean {
  * ```
  */
 export function useBubblePlacement(
-  { open, anchor, endAnchor }: Pick<UseBubbleMenu, "open" | "anchor" | "endAnchor">,
+  { open, anchor, endAnchor }: BubbleAnchors,
   { placement = "after", offset, dock = PHONE }: UseBubblePlacementOptions = {},
 ): BubblePlacementResult {
   const view = useEditorView();

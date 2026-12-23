@@ -27,8 +27,8 @@ import {
   parseEmbedURL,
   type ResolvedEmbed,
   resolveEmbed,
-  type BookmarkAttrs,
   type EmbedAttrs,
+  type EmbedBlockAttrs,
   linkedURLOf,
   bookmarkPicture,
   bookmarkAttrsOf,
@@ -42,7 +42,14 @@ import { isRemoteTransaction } from "@editor-components/core/binding";
 import type { EditorView } from "prosemirror-view";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
-export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
+export interface BookmarkMetadata {
+  title?: string | null | undefined;
+  description?: string | null | undefined;
+  /** The page's picture (`og:image`), as an address, which may be relative to the page. */
+  image?: string | null | undefined;
+  /** The site's icon, as an address, which may be relative to the page. */
+  icon?: string | null | undefined;
+}
 
 /**
  * Looks up a page's title, description, picture and icon: your server reading its `<meta>` tags,
@@ -228,7 +235,7 @@ const insertBookmark =
 
 /** A command that sets an embed's or bookmark's attributes, other than its `url`. */
 const setEmbedAttrs =
-  (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number): Command =>
+  (attrs: Partial<EmbedBlockAttrs>, pos?: number): Command =>
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const rest = Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url"));

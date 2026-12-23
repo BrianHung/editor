@@ -66,7 +66,7 @@ function relativeDate(day: string, today: string, locale: Intl.LocalesArgument):
   return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year }).format(date);
 }
 
-export function formatLongDate(iso: string, { locale }: Pick<DateFormatOptions, "locale"> = {}): string {
+export function formatLongDate(iso: string, { locale }: DateFormatOptions = {}): string {
   const date = fromISODate(iso);
   return date ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" }).format(date) : iso;
 }

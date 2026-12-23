@@ -28,7 +28,7 @@ interface MentionSpecOptions {
     selectable?: boolean | undefined;
 }
 declare function mentionSpec({ kinds, selectable }?: MentionSpecOptions): NodeSpec;
-type PageResolver = (title: string) => Omit<MentionAttrs, "kind"> | null;
+type PageResolver = (title: string) => MentionAttrs | null;
 interface LinkMetadata {
     title: string;
     icon?: string | null | undefined;
@@ -43,7 +43,7 @@ interface MentionsOptions {
 }
 declare function mentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): Extension;
 declare namespace mentions {
-    var markdown: ({ kinds }?: Pick<MentionsOptions, "kinds">) => Extension;
+    var markdown: ({ kinds }?: MentionsOptions) => Extension;
     var attrsOf: (node: prosemirror_model.Node) => ResolvedMentionAttrs;
     var spec: typeof mentionSpec;
     var defaultKinds: Record<string, MentionKind>;
@@ -148,7 +148,7 @@ interface DateFormatOptions {
     today?: string | undefined;
     locale?: Intl.LocalesArgument | undefined;
 }
-declare function formatLongDate(iso: string, { locale }?: Pick<DateFormatOptions, "locale">): string;
+declare function formatLongDate(iso: string, { locale }?: DateFormatOptions): string;
 declare function dayAndTime(iso: string, timeZone?: string): {
     day: string;
     time: string | null;

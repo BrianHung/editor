@@ -26,6 +26,7 @@ export function useEditorEmojiStore(): EmojiStore {
     useMemo(() => emojiConfig.of({ store: context, lazy: undefined }), [context]),
   );
   useEffect(() => {
+    // Only ahead of time: the picker's search waits on the load itself, and meets a failure there.
     if (!view) store.load().catch(() => {});
   }, [view, store]);
   useSyncExternalStore(store.subscribe, store.version, store.version);
@@ -123,7 +124,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Emo
   const { suggestions, at } = useMemo(() => emojiOptions(list.options), [list.options]);
   const open = list.open && suggestions.length > 0;
   const highlightedIndex = at.indexOf(list.highlighted);
-  const optionId = (index: number) => autocompletion.optionId(id, list, at[index] ?? -1);
+  const optionId = (index: number) => autocompletion.optionId(id, list.path, at[index] ?? -1);
 
   const { highlight: highlightOption, accept, close } = list;
   const highlight = useCallback(

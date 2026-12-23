@@ -51,16 +51,20 @@ export const spansWidth = (attrs: { width?: unknown; layout?: unknown }): boolea
 /** A width as a CSS length: pixels, or the percentage as it is. */
 export const mediaWidthCSS = (width: MediaWidth): string | null => (width === null ? null : typeof width === "number" ? `${width}px` : width);
 
-/** The attributes every image, video and embed has, as they are in its JSON. */
-export interface MediaAttrs {
-  /** Its width in CSS pixels or as a share of the column (`"100%"`), or `null` for its default width. */
-  width: MediaWidth;
+/** How an image, video or embed sits in its figure, as its `data-align` and `data-aspect-ratio`. */
+export interface MediaFigureAttrs {
   align: MediaAlign;
   /**
    * Its width over its height, so it keeps its box before what it shows has loaded, or `null` when
    * that isn't known. Set from the file as it uploads, or from the picture when a link goes in.
    */
   aspectRatio: number | null;
+}
+
+/** The attributes every image, video and embed has, as they are in its JSON. */
+export interface MediaAttrs extends MediaFigureAttrs {
+  /** Its width in CSS pixels or as a share of the column (`"100%"`), or `null` for its default width. */
+  width: MediaWidth;
 }
 
 /* ProseMirror's `validate` for each, typed as an assertion, so `attrsReader` reads the type it allows. */
@@ -118,12 +122,12 @@ export const parseMediaWidth = (value: string | null): MediaWidth => {
 
 export const parseMediaAlign = (value: string | null): MediaAlign => (isMediaAlign(value) ? value : "center");
 
-export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio"> {
+export function parseMediaFigure(dom: Element): MediaFigureAttrs {
   const ratio = Number.parseFloat(dom.getAttribute("data-aspect-ratio") ?? "");
   return { align: parseMediaAlign(dom.getAttribute("data-align")), aspectRatio: ratio > 0 ? ratio : null };
 }
 
-export const mediaFigureAttrs = ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">): Record<string, string> =>
+export const mediaFigureAttrs = ({ align, aspectRatio }: MediaFigureAttrs): Record<string, string> =>
   aspectRatio ? { "data-align": align, "data-aspect-ratio": String(aspectRatio) } : { "data-align": align };
 
 /**
@@ -154,15 +158,11 @@ export interface MediaSize {
  * A node type that is a media block: selected whole, with its caption as its inline content, a
  * picker for its source, and (with `accept`) files that become one. Add with `mediaBlock`.
  */
-export interface MediaBlockSpec {
+export interface MediaBlockSpec extends MediaFileOptions {
   /** The node's name: `"image"`. */
   name: string;
   /** The attribute that holds its source, empty while it waits for one. Default `"src"`. */
   source?: string | undefined;
-  /** Which files it takes, when pasted, dropped or chosen. None without it. */
-  accept?: ((file: File) => boolean) | undefined;
-  /** Where its files upload. Default: the app's (`mediaUpload`), else a `data:` URL. */
-  upload?: MediaUploader | undefined;
   /** The attributes a block takes from its file as it goes in (its name, size and type). */
   fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
   /**
@@ -173,12 +173,6 @@ export interface MediaBlockSpec {
    * the block or the editor went.
    */
   measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
-  /**
-   * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
-   * than its column, until someone resizes it. Off by default: the width the file measured at is
-   * stored, so the block keeps that size wherever the document is shown.
-   */
-  naturalWidth?: boolean | undefined;
   /** The attributes for a link given in its picker, or null when it doesn't take the link. */
   link?: ((url: string, state: EditorState) => Record<string, unknown> | null) | undefined;
   /**
@@ -199,8 +193,19 @@ export interface MediaBlockSpec {
   pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
 }
 
-/** The options `image`, `video` and `file` take for their files: `image({ upload })`. */
-export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
+/** The options `image`, `video` and `file` take for their files, `image({ upload })`, as a media block's spec does. */
+export interface MediaFileOptions {
+  /** Which files it takes, when pasted, dropped or chosen. None without it. */
+  accept?: ((file: File) => boolean) | undefined;
+  /** Where its files upload. Default: the app's (`mediaUpload`), else a `data:` URL. */
+  upload?: MediaUploader | undefined;
+  /**
+   * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
+   * than its column, until someone resizes it. Off by default: the width the file measured at is
+   * stored, so the block keeps that size wherever the document is shown.
+   */
+  naturalWidth?: boolean | undefined;
+}
 
 /** The media blocks an editor has: `mediaBlock` adds to it. */
 export const mediaBlockFacet: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpec>({ name: "mediaBlock" });

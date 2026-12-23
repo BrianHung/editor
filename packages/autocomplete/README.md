@@ -82,7 +82,7 @@ The keys are named commands, bound above every other key, so Enter picks instead
 
 A grid, such as emoji twelve to a row, sets its row length with `Autocomplete.List`'s `columns` or `autocompletion.setList(id, { columns: 12 })`. Then ↑ ↓ move a row, stopping at the edges, and ← → move an option. The list becomes a `grid`: put each row's `Autocomplete.Item`s in an `Autocomplete.Row`, and each item is a `gridcell`.
 
-A list that moves its own highlight, such as the emoji-components picker, calls `autocompletion.setList(id, { ownKeys: true })` and listens on the editor's DOM (emoji-components' `keyboardTarget`). It then handles ↑ ↓, Page Up, Page Down, Enter and Tab, which no other binding gets. Escape, ⌃Space and closing stay with the plugin. The list picks with `autocompletion.acceptAt(index)`, and sets the text's `aria-controls` and `aria-activedescendant`. `autocompletion.optionId(id, list, index)` gives each option's id.
+A list that moves its own highlight, such as the emoji-components picker, calls `autocompletion.setList(id, { ownKeys: true })` and listens on the editor's DOM (emoji-components' `keyboardTarget`). It then handles ↑ ↓, Page Up, Page Down, Enter and Tab, which no other binding gets. Escape, ⌃Space and closing stay with the plugin. The list picks with `autocompletion.acceptAt(index)`, and sets the text's `aria-controls` and `aria-activedescendant`. `autocompletion.optionId(id, list.path, index)` gives each option's id.
 
 ## State
 

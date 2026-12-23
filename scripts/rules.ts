@@ -2,6 +2,7 @@
 // lines or spelled another way (`boolean | undefined`, a destructure) can't slip past them.
 // scripts/check-api.mjs and scripts/check-helpers.mjs run them; test/checks.test.ts holds each to a
 // fixture it must fail.
+import { posix } from "node:path";
 import ts from "typescript";
 
 const parse = (file: string, text: string) =>
@@ -88,51 +89,6 @@ export function productNames(snapshot: string): { entry: string; line: number; n
     });
     lines += section.split("\n").length - 1;
   }
-  return found;
-}
-
-/**
- * Editors and apps a doc comment never cites: a published comment says what the code does, and
- * how it compares with another editor is for `docs/naming.md`. Case-sensitive, as words.
- */
-const CITED = /\b(?:CodeMirror|Wordgard|Google Docs|Notion|Slack|Linear|ChatGPT|Claude|Tiptap|Lexical|Quill)\b/g;
-
-/** Each product an editor's doc comment (`/** … *\/`) names, by line. */
-export function citedProducts(text: string): { line: number; name: string }[] {
-  const found: { line: number; name: string }[] = [];
-  for (const comment of text.matchAll(/\/\*\*[\s\S]*?\*\//g))
-    for (const match of comment[0].matchAll(CITED))
-      found.push({ line: text.slice(0, (comment.index ?? 0) + (match.index ?? 0)).split("\n").length, name: match[0] });
-  return found;
-}
-
-/**
- * Each facet `combine` that keeps its first input (`(xs) => xs[0] ?? …`) without a comment in the
- * three lines above it saying the highest input "wins": two inputs that disagree are dropped silently.
- */
-export function firstWins(text: string): { line: number; code: string }[] {
-  const lines = text.split("\n");
-  const found: { line: number; code: string }[] = [];
-  lines.forEach((line, i) => {
-    if (!/combine:\s*\((\w+)\)\s*=>\s*\1\[0\]/.test(line)) return;
-    if (!lines.slice(Math.max(0, i - 3), i + 1).some((above) => /\bwins\b/.test(above))) found.push({ line: i + 1, code: line.trim() });
-  });
-  return found;
-}
-
-/**
- * Each `catch {` that drops its error without a comment first saying why that is right, and each
- * `try` around a view lookup that throws (`posAtDOM`, `coordsAtPos`), which core's `posAtDOMOrNull`
- * and `coordsAtPosOrNull` answer with null instead.
- */
-export function silentCatches(file: string, text: string): { line: number; code: string }[] {
-  const found: { line: number; code: string }[] = [];
-  const lineAt = (index: number) => text.slice(0, index).split("\n").length;
-  for (const match of text.matchAll(/catch\s*\{[ \t]*\n([ \t]*)(\S[^\n]*)/g))
-    if (!match[2]?.startsWith("//")) found.push({ line: lineAt(match.index ?? 0), code: `catch { ${match[2]}` });
-  if (!file.endsWith("core/src/dom.ts"))
-    for (const match of text.matchAll(/try\s*\{[^}]*?\b(posAtDOM|coordsAtPos)\(/g))
-      found.push({ line: lineAt(match.index ?? 0), code: `try around ${match[1]}: use ${match[1]}OrNull` });
   return found;
 }
 
@@ -305,6 +261,435 @@ export function facetNameProblems(file: string, text: string): Found[] {
   return found;
 }
 
+/** Each comment in a file, once: the trivia before and after every token, which is where comments are. */
+function commentsOf(source: ts.SourceFile): { pos: number; end: number; text: string }[] {
+  const text = source.text;
+  const seen = new Set<number>();
+  const found: { pos: number; end: number; text: string }[] = [];
+  const add = (ranges: ts.CommentRange[] | undefined) => {
+    for (const { pos, end } of ranges ?? [])
+      if (!seen.has(pos)) {
+        seen.add(pos);
+        found.push({ pos, end, text: text.slice(pos, end) });
+      }
+  };
+  const visit = (node: ts.Node) => {
+    // JSX text is the page's words, where `//` isn't a comment.
+    if (node.kind === ts.SyntaxKind.JsxText) return;
+    add(ts.getLeadingCommentRanges(text, node.getFullStart()));
+    add(ts.getTrailingCommentRanges(text, node.getEnd()));
+    for (const child of node.getChildren(source)) visit(child);
+  };
+  visit(source);
+  return found.sort((a, b) => a.pos - b.pos);
+}
+
+/** Reads a file of the repository by its path, or answers undefined when there is none. */
+export type Load = (file: string) => string | undefined;
+
+interface Scope {
+  /** The function a value runs, and the scope of the file it is in: itself, or the function a name of this file or a relative import binds. */
+  resolve(value: ts.Expression): { fn: ts.FunctionLikeDeclaration; scope: Scope } | null;
+  /** The function a name of this file binds, or one it imports by a relative path. */
+  named(name: string): { fn: ts.FunctionLikeDeclaration; scope: Scope } | null;
+  /** The names bound to a set or a map made here. */
+  readonly collections: ReadonlySet<string>;
+  /** The name an import of another package is exported by. */
+  original(name: string): string;
+}
+
+const MODULE_FILES = [".ts", ".tsx", "/index.ts", "/index.tsx"];
+
+/** The names of a file, followed into the files of its package it imports by a relative path. */
+function scopeOf(file: string, source: ts.SourceFile, load: Load, scopes = new Map<string, Scope | null>()): Scope {
+  const named = new Map<string, ts.FunctionLikeDeclaration>();
+  const collections = new Set<string>();
+  const imported = new Map<string, { name: string; from: string }>();
+  walk(source, (node) => {
+    if (ts.isFunctionDeclaration(node) && node.name && node.body) named.set(node.name.text, node);
+    else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const value = unwrap(node.initializer);
+      if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) named.set(node.name.text, value);
+      else if (ts.isNewExpression(value) && ts.isIdentifier(value.expression) && /^(?:Weak)?(?:Set|Map)$/.test(value.expression.text))
+        collections.add(node.name.text);
+    } else if (ts.isImportSpecifier(node) && ts.isStringLiteral(node.parent.parent.parent.moduleSpecifier))
+      imported.set(node.name.text, { name: (node.propertyName ?? node.name).text, from: node.parent.parent.parent.moduleSpecifier.text });
+    else if (ts.isExportSpecifier(node) && node.parent.parent.moduleSpecifier && ts.isStringLiteral(node.parent.parent.moduleSpecifier))
+      imported.set(node.name.text, { name: (node.propertyName ?? node.name).text, from: node.parent.parent.moduleSpecifier.text });
+  });
+  const other = (from: string): Scope | null => {
+    if (!from.startsWith(".")) return null;
+    const base = posix.join(posix.dirname(file), from).replace(/\.js$/, "");
+    for (const target of MODULE_FILES.map((ext) => base + ext)) {
+      if (scopes.has(target)) return scopes.get(target) ?? null;
+      const text = load(target);
+      if (text === undefined) continue;
+      scopes.set(target, null);
+      const scope = scopeOf(target, parse(target, text), load, scopes);
+      scopes.set(target, scope);
+      return scope;
+    }
+    return null;
+  };
+  const scope: Scope = {
+    resolve(value) {
+      const inner = unwrap(value);
+      if (ts.isArrowFunction(inner) || ts.isFunctionExpression(inner)) return { fn: inner, scope };
+      return ts.isIdentifier(inner) ? scope.named(inner.text) : null;
+    },
+    named(name) {
+      const fn = named.get(name);
+      if (fn) return { fn, scope };
+      const from = imported.get(name);
+      const there = from && other(from.from);
+      return from && there ? there.named(from.name) : null;
+    },
+    collections,
+    original: (name) => imported.get(name)?.name ?? name,
+  };
+  return scope;
+}
+
+const unwrap = (node: ts.Expression): ts.Expression =>
+  ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isNonNullExpression(node)
+    ? unwrap(node.expression)
+    : node;
+
+/** Whether a type, as written, names `Transaction` (or a `Transform`) anywhere in it. */
+const namesTransaction = (type: ts.Node | undefined): boolean => {
+  let found = false;
+  if (type)
+    walk(type, (node) => {
+      if (ts.isTypeReferenceNode(node) && /^(?:Transaction|Transform)$/.test(node.typeName.getText())) found = true;
+    });
+  return found;
+};
+
+/**
+ * What a function given a transaction does with its answer: `rewrite` returns a transaction (a path
+ * only a view runs, which `state.apply` skips), `change` returns nothing (a correction, made to change
+ * it), and `answer` returns what it read.
+ */
+type Role = "rewrite" | "change" | "answer";
+
+const roleOf = (type: ts.FunctionTypeNode): Role =>
+  namesTransaction(type.type) ? "rewrite" : type.type.kind === ts.SyntaxKind.VoidKeyword ? "change" : "answer";
+
+export interface TransactionFacet {
+  readonly file: string;
+  readonly line: number;
+  readonly role: Role;
+  /** The positions of its input's parameters that are the transaction. */
+  readonly transactions: readonly number[];
+}
+
+/** Each facet in `files` whose input is a function given a transaction, by its binding. */
+export function transactionFacets(files: readonly { file: string; text: string }[]): Map<string, TransactionFacet> {
+  const found = new Map<string, TransactionFacet>();
+  for (const { file, text } of files) {
+    const source = parse(file, text);
+    walk(source, (node) => {
+      if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name) || !node.initializer) return;
+      const call = unwrap(node.initializer);
+      if (!ts.isCallExpression(call) || call.expression.getText() !== "Facet.define") return;
+      const input = call.typeArguments?.[0];
+      if (!input || !ts.isFunctionTypeNode(input)) return;
+      const transactions = input.parameters.flatMap((p, i) => (namesTransaction(p.type) ? [i] : []));
+      if (transactions.length) found.set(node.name.text, { file, line: lineOf(source, node), role: roleOf(input), transactions });
+    });
+  }
+  return found;
+}
+
+/**
+ * The transaction's one method that reads it. Each other method of `Transaction` and `Transform`
+ * changes it: those that return `this`, and `maybeStep`.
+ */
+const READS_TRANSACTION = new Set(["getMeta"]);
+
+/**
+ * Helpers of other modules a judge may hand its transaction, each of which reads it and returns what
+ * it read. A helper of the same file is read for what it does; any other is taken to change it.
+ */
+const READERS = new Set([
+  "isRemoteTransaction",
+  "isHistoryTransaction",
+  "isOwnUndoEvent",
+  "isAllowedDocChange",
+  "isDirectEdit",
+  "imeCompositionOf",
+  "skipsHistory",
+  "effectValues",
+  "effectsIn",
+  "changedMapping",
+  "positionFinderOf",
+  "StateEffect.valuesOf",
+]);
+
+/** The methods by which a set or a map records a value without changing it. */
+const RECORDS = new Set(["add", "has", "get", "set", "delete"]);
+
+const isAssigned = (node: ts.Node) => {
+  const parent = node.parent;
+  if (ts.isBinaryExpression(parent))
+    return parent.left === node && parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+  const steps = (op: ts.SyntaxKind) => op === ts.SyntaxKind.PlusPlusToken || op === ts.SyntaxKind.MinusMinusToken;
+  return ts.isDeleteExpression(parent) || ((ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) && steps(parent.operator));
+};
+
+/** Whether `name` is a parameter in scope at `node` typed as a function that answers (not one that changes or rewrites). */
+function isAnswerParameter(node: ts.Node, name: string): boolean {
+  for (let at: ts.Node | undefined = node; at; at = at.parent)
+    if (ts.isFunctionLike(at))
+      for (const p of at.parameters)
+        if (ts.isIdentifier(p.name) && p.name.text === name) return !!p.type && ts.isFunctionTypeNode(p.type) && roleOf(p.type) === "answer";
+  return false;
+}
+
+/**
+ * Where `fn` changes its parameter at `index`: calls a method of it but `getMeta`, assigns to it,
+ * or hands it to a helper that may change it. A helper of the same file is followed; one of another
+ * module must be one of `READERS`, a parameter typed as a function that answers, or a set or map
+ * that records it. Null when it only reads it.
+ */
+function changeOf(fn: ts.FunctionLikeDeclaration, index: number, scope: Scope, seen = new Set<ts.Node>()): ts.Node | null {
+  const param = fn.parameters[index];
+  if (!fn.body || !param || !ts.isIdentifier(param.name) || seen.has(fn)) return null;
+  seen.add(fn);
+  const names = new Set([param.name.text]);
+  let found: ts.Node | null = null;
+  const handedTo = (call: ts.CallExpression | ts.NewExpression, arg: ts.Node): ts.Node | null => {
+    const at = call.arguments?.indexOf(arg as ts.Expression) ?? -1;
+    const callee = unwrap(call.expression);
+    if (ts.isNewExpression(call)) return call;
+    if (ts.isIdentifier(callee)) {
+      if (READERS.has(scope.original(callee.text)) || isAnswerParameter(call, callee.text)) return null;
+      const helper = scope.resolve(callee);
+      return !helper || changeOf(helper.fn, at, helper.scope, seen) ? call : null;
+    }
+    if (ts.isPropertyAccessExpression(callee)) {
+      if (READERS.has(callee.getText())) return null;
+      if (ts.isIdentifier(callee.expression) && scope.collections.has(callee.expression.text) && RECORDS.has(callee.name.text)) return null;
+    }
+    return call;
+  };
+  const visit = (node: ts.Node) => {
+    if (found) return;
+    // A function within that names a parameter the same has its own.
+    if (ts.isFunctionLike(node) && node !== fn && node.parameters.some((p) => ts.isIdentifier(p.name) && names.has(p.name.text))) return;
+    if (ts.isIdentifier(node) && names.has(node.text) && node !== param.name) {
+      const parent = node.parent;
+      if ((ts.isPropertyAccessExpression(parent) && parent.name === node) || (ts.isPropertyAssignment(parent) && parent.name === node)) return;
+      if (ts.isVariableDeclaration(parent) && parent.initializer === node && ts.isIdentifier(parent.name)) names.add(parent.name.text);
+      else if ((ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && parent.expression === node) {
+        const member = ts.isPropertyAccessExpression(parent) ? parent.name.text : "";
+        const call = parent.parent;
+        if ((ts.isCallExpression(call) && call.expression === parent && !READS_TRANSACTION.has(member)) || isAssigned(parent)) found = parent.parent;
+      } else if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.arguments?.includes(node)) found = handedTo(parent, node);
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(fn.body);
+  seen.delete(fn);
+  return found;
+}
+
+/**
+ * Each judge of a transaction that changes the transaction it judges: a `filterTransaction`, as a
+ * method or a function, and each input of a facet (`transactionFacets`) that answers a question about
+ * one. A judge answers, in `state.apply` as in a view, and leaves the transaction as it is; a change
+ * it needs is a correction (core's `correction`) or an appended transaction. And each input given to
+ * a facet that rewrites a transaction, which only a view runs.
+ */
+export function mutatingFilters(file: string, text: string, facets: ReadonlyMap<string, TransactionFacet> = new Map(), load: Load = () => undefined): Found[] {
+  const source = parse(file, text);
+  const scope = scopeOf(file, source, load);
+  const found: Found[] = [];
+  const judge = (at: ts.Node, value: ts.Expression | ts.FunctionLikeDeclaration, transactions: readonly number[], what: string) => {
+    const resolved = ts.isFunctionLike(value) ? { fn: value, scope } : scope.resolve(value);
+    if (!resolved) {
+      if (!READERS.has(scope.original(value.getText())))
+        found.push({ line: lineOf(source, at), code: `${what}: \`${value.getText()}\` can't be read here; give it a function of this file` });
+      return;
+    }
+    for (const index of transactions) {
+      const change = changeOf(resolved.fn, index, resolved.scope);
+      if (change) found.push({ line: lineOf(source, change), code: `${what}: ${change.getText().replace(/\s+/g, " ").slice(0, 80)}` });
+    }
+  };
+  walk(source, (node) => {
+    if (ts.isMethodDeclaration(node) && node.name.getText() === "filterTransaction") judge(node, node, [0], "filterTransaction");
+    else if ((ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && node.name.getText() === "filterTransaction")
+      judge(node, ts.isPropertyAssignment(node) ? node.initializer : node.name, [0], "filterTransaction");
+    else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "of" && node.arguments[0]) {
+      const name = node.expression.expression;
+      const facet = facets.get(ts.isPropertyAccessExpression(name) ? name.name.text : name.getText());
+      if (facet?.role === "rewrite")
+        found.push({ line: lineOf(source, node), code: `${name.getText()}.of: rewrites a transaction, which only a view runs; make it a correction` });
+      else if (facet?.role === "answer") judge(node, node.arguments[0], facet.transactions, `${name.getText()}.of`);
+    }
+  });
+  for (const [name, facet] of facets)
+    if (facet.file === file && facet.role === "rewrite")
+      found.push({ line: facet.line, code: `${name}: a facet that rewrites a transaction, which only a view runs; make it a correction` });
+  return found.sort((a, b) => a.line - b.line);
+}
+
+/** Whether a `combine` gives back one of its inputs, as `xs[0]`, `xs.at(-1)`, `xs.find(…)`, or a destructured `[first]`. */
+function keepsOneInput(fn: ts.FunctionLikeDeclaration): boolean {
+  const param = fn.parameters[0];
+  if (!param || !fn.body) return false;
+  const inputs = new Set<string>();
+  const elements = new Set<string>();
+  const bindElements = (pattern: ts.ArrayBindingPattern) => {
+    for (const element of pattern.elements)
+      if (ts.isBindingElement(element) && !element.dotDotDotToken && ts.isIdentifier(element.name)) elements.add(element.name.text);
+  };
+  if (ts.isIdentifier(param.name)) inputs.add(param.name.text);
+  else if (ts.isArrayBindingPattern(param.name)) bindElements(param.name);
+  const rootsAtInputs = (node: ts.Expression): boolean => {
+    const at = unwrap(node);
+    if (ts.isIdentifier(at)) return inputs.has(at.text);
+    if (ts.isCallExpression(at) && ts.isPropertyAccessExpression(at.expression)) return rootsAtInputs(at.expression.expression);
+    return false;
+  };
+  const isOneInput = (node: ts.Expression): boolean => {
+    const at = unwrap(node);
+    if (ts.isBinaryExpression(at) && (at.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken || at.operatorToken.kind === ts.SyntaxKind.BarBarToken))
+      return isOneInput(at.left);
+    if (ts.isConditionalExpression(at)) return isOneInput(at.whenTrue) || isOneInput(at.whenFalse);
+    if (ts.isIdentifier(at)) return elements.has(at.text);
+    if (ts.isElementAccessExpression(at)) return rootsAtInputs(at.expression);
+    return (
+      ts.isCallExpression(at) &&
+      ts.isPropertyAccessExpression(at.expression) &&
+      /^(?:at|find|findLast)$/.test(at.expression.name.text) &&
+      rootsAtInputs(at.expression.expression)
+    );
+  };
+  const returned: ts.Expression[] = [];
+  if (!ts.isBlock(fn.body)) returned.push(fn.body);
+  else
+    walk(fn.body, (node) => {
+      if (ts.isReturnStatement(node) && node.expression) returned.push(node.expression);
+      else if (ts.isVariableDeclaration(node) && node.initializer && rootsAtInputs(node.initializer)) {
+        if (ts.isArrayBindingPattern(node.name)) bindElements(node.name);
+      } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && isOneInput(node.initializer)) elements.add(node.name.text);
+    });
+  return returned.some(isOneInput);
+}
+
+/**
+ * Each facet `combine` that gives back one of its inputs, however it picks it, without a comment
+ * on its facet (or within it, above `combine`) saying the highest, or the last, input "wins": two
+ * inputs that disagree are otherwise dropped silently.
+ */
+export function firstWins(file: string, text: string): Found[] {
+  const source = parse(file, text);
+  const comments = commentsOf(source);
+  const found: Found[] = [];
+  walk(source, (node) => {
+    if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== "define") return;
+    const spec = node.arguments[0];
+    if (!spec || !ts.isObjectLiteralExpression(spec)) return;
+    for (const prop of spec.properties) {
+      if (prop.name?.getText() !== "combine") continue;
+      const fn = ts.isMethodDeclaration(prop) ? prop : ts.isPropertyAssignment(prop) ? unwrap(prop.initializer) : null;
+      if (!fn || !(ts.isMethodDeclaration(fn) || ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) || !keepsOneInput(fn)) continue;
+      let statement: ts.Node = node;
+      while (!ts.isSourceFile(statement.parent) && !ts.isBlock(statement.parent)) statement = statement.parent;
+      const says = comments.some((c) => c.pos >= statement.getFullStart() && c.end <= prop.getStart() && /\bwins\b/.test(c.text));
+      if (!says) found.push({ line: lineOf(source, prop), code: prop.getText().replace(/\s+/g, " ").slice(0, 80) });
+    }
+  });
+  return found;
+}
+
+/**
+ * Editors and apps a doc comment never cites: a published comment says what the code does, and how
+ * it compares with another editor is for `docs/naming.md`. Names that are no English word are
+ * matched in any case; those that are (Notion, Linear, Word…) only as the product spells them.
+ * ProseMirror is the library the editor is built on, so naming it says what the code does.
+ */
+const CITED = [
+  /\b(?:codemirror|wordgard|tiptap|chatgpt|claude|openai|anthropic|ckeditor|google|microsoft|confluence|dropbox)\b/gi,
+  /\b(?:Notion|Slack|Linear|Lexical|Quill|Slate|Coda|Craft|Bear|Obsidian|MS Word)\b/g,
+];
+
+/** Each product an editor's doc comment (`/** … *\/`) names, by line. */
+export function citedProducts(file: string, text: string): { line: number; name: string }[] {
+  const source = parse(file, text);
+  const found: { line: number; name: string }[] = [];
+  for (const comment of commentsOf(source)) {
+    if (!comment.text.startsWith("/**") || comment.text === "/**/") continue;
+    for (const pattern of CITED)
+      for (const match of comment.text.matchAll(pattern))
+        found.push({ line: source.getLineAndCharacterOfPosition(comment.pos + (match.index ?? 0)).line + 1, name: match[0] });
+  }
+  return found.sort((a, b) => a.line - b.line);
+}
+
+/** Whether `body` throws, outside the functions within it. */
+const throws = (body: ts.Node): boolean => {
+  let found = false;
+  const visit = (node: ts.Node) => {
+    if (found || (ts.isFunctionLike(node) && node !== body)) return;
+    if (ts.isThrowStatement(node)) found = true;
+    else ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(body, visit);
+  return found;
+};
+
+/** Whether `name` is read anywhere in `body`. */
+const reads = (body: ts.Node, name: string): boolean => {
+  let found = false;
+  walk(body, (node) => {
+    if (ts.isIdentifier(node) && node.text === name && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) found = true;
+  });
+  return found;
+};
+
+/**
+ * Each `catch` that drops its error (with no binding, or one it never reads, and no `throw`) without a
+ * comment saying why that is right: within the clause, or above or within a promise's `.catch(…)`; and each `try`
+ * around a view lookup that throws (`posAtDOM`, `coordsAtPos`), which core's `posAtDOMOrNull` and
+ * `coordsAtPosOrNull` answer with null instead.
+ */
+export function silentCatches(file: string, text: string): Found[] {
+  const source = parse(file, text);
+  const comments = commentsOf(source);
+  const found: Found[] = [];
+  const explained = (from: number, node: ts.Node) => comments.some((c) => c.pos >= from && c.end <= node.getEnd());
+  const statementOf = (node: ts.Node) => {
+    let at = node;
+    while (!ts.isSourceFile(at.parent) && !ts.isBlock(at.parent)) at = at.parent;
+    return at;
+  };
+  const drops = (binding: ts.BindingName | undefined, body: ts.Node) => !throws(body) && !(binding && (!ts.isIdentifier(binding) || reads(body, binding.text)));
+  walk(source, (node) => {
+    if (ts.isCatchClause(node) && drops(node.variableDeclaration?.name, node.block) && !explained(node.getStart(), node))
+      found.push({ line: lineOf(source, node), code: node.getText().replace(/\s+/g, " ").slice(0, 60) });
+    else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "catch" && node.arguments[0]) {
+      const handler = unwrap(node.arguments[0]);
+      if (
+        (ts.isArrowFunction(handler) || ts.isFunctionExpression(handler)) &&
+        drops(handler.parameters[0]?.name, handler.body) &&
+        !explained(statementOf(node).getFullStart(), handler)
+      )
+        found.push({ line: lineOf(source, node), code: `.catch(${handler.getText().replace(/\s+/g, " ").slice(0, 50)})` });
+    } else if (ts.isTryStatement(node) && !file.endsWith("core/src/dom.ts"))
+      walk(node.tryBlock, (inner) => {
+        if (ts.isCallExpression(inner) && ts.isPropertyAccessExpression(inner.expression) && /^(?:posAtDOM|coordsAtPos)$/.test(inner.expression.name.text)) {
+          const name = inner.expression.name.text;
+          found.push({ line: lineOf(source, inner), code: `try around ${name}: use ${name}OrNull` });
+        }
+      });
+  });
+  return found.sort((a, b) => a.line - b.line);
+}
+
 /**
  * The members of core's namespaces another package's API may name: each the contract of a value it
  * takes or gives (a named command, an effect's type, a spec it defines one with). The rest
@@ -318,37 +703,126 @@ const CONTRACTS: Readonly<Record<string, readonly string[]>> = {
   Facet: ["Spec"],
 };
 
-/** Each core namespace member an API snapshot of another package names that isn't a contract (`CONTRACTS`). */
+/** TypeScript's types that make one type of another: a signature that names one says how its type was built. */
+const DERIVED = new Set(["Pick", "Omit", "Partial", "Required"]);
+
+/** The name a type reference, or a type an interface extends, is written with, and its arguments. */
+function referenceOf(node: ts.Node): { name: string; args: readonly ts.TypeNode[] } | null {
+  const name = ts.isTypeReferenceNode(node) ? node.typeName : ts.isExpressionWithTypeArguments(node) ? node.expression : null;
+  if (!name) return null;
+  const last = ts.isQualifiedName(name) ? name.right.text : ts.isPropertyAccessExpression(name) ? name.name.text : ts.isIdentifier(name) ? name.text : "";
+  return { name: last, args: (node as ts.TypeReferenceNode | ts.ExpressionWithTypeArguments).typeArguments ?? [] };
+}
+
+const derivedOf = (node: ts.Node) => {
+  const ref = referenceOf(node);
+  return ref && DERIVED.has(ref.name) && (ts.isTypeReferenceNode(node) ? ts.isIdentifier(node.typeName) : ts.isIdentifier(node.expression)) ? ref : null;
+};
+
+/**
+ * Whether a type is a React component's props, which a part composes from another's (`Omit<…Props,
+ * "ref">`), as React's own types do: a type named `…Props` or `…Attributes`, React's `ComponentProps`,
+ * a component's type (`typeof Root`), or such a type built from one.
+ */
+function isProps(type: ts.TypeNode): boolean {
+  if (ts.isParenthesizedTypeNode(type)) return isProps(type.type);
+  if (ts.isTypeQueryNode(type)) return true;
+  if (ts.isIntersectionTypeNode(type)) return type.types.some(isProps);
+  const ref = referenceOf(type);
+  if (!ref) return false;
+  if (DERIVED.has(ref.name)) return !!ref.args[0] && isProps(ref.args[0]);
+  return /(?:Props|Attributes)$|^ComponentProps/.test(ref.name);
+}
+
+/**
+ * Whether a `Partial` is the type of a parameter (or it and `undefined`), of one named type: a change
+ * to some of that type's fields (`set(attrs: Partial<PageAttrs>)`), the rest kept. Its name is the
+ * type it changes; a shape of its own would restate each field.
+ */
+function isPatch(node: ts.TypeReferenceNode, ref: { name: string; args: readonly ts.TypeNode[] }): boolean {
+  const [of] = ref.args;
+  if (ref.name !== "Partial" || !of || !ts.isTypeReferenceNode(of) || derivedOf(of)) return false;
+  let at: ts.Node = node.parent;
+  if (ts.isUnionTypeNode(at) && at.types.every((t) => t === node || t.kind === ts.SyntaxKind.UndefinedKeyword)) at = at.parent;
+  return ts.isParameter(at);
+}
+
+/** Whether a node is within a derived type, which reports it as one. */
+const inDerived = (node: ts.Node): boolean =>
+  !ts.isSourceFile(node.parent) && (!!derivedOf(node.parent) || (!referenceOf(node.parent) && inDerived(node.parent)));
+
+/**
+ * Each type an API snapshot of another package than core names in a way that says how it was built:
+ * a core namespace member that isn't a contract (`CONTRACTS`), or one of TypeScript's derived types
+ * (`Pick<Options, "kinds">`, `Partial<Pick<Attrs, "title">>`) of anything but a component's props
+ * or as a change to a named type (`isPatch`). A shape a signature takes or gives has a name of its own.
+ */
 export function borrowedHelpers(text: string): { line: number; name: string }[] {
+  const source = parse("api.d.ts", text);
   const found: { line: number; name: string }[] = [];
-  text.split("\n").forEach((code, i) => {
-    for (const [, space = "", member = ""] of code.matchAll(/\b(Command|StateEffect|ViewPlugin|Facet)\.([A-Z]\w*)/g))
-      if (!CONTRACTS[space]?.includes(member)) found.push({ line: i + 1, name: `${space}.${member}` });
+  walk(source, (node) => {
+    if (ts.isTypeReferenceNode(node) && ts.isQualifiedName(node.typeName) && ts.isIdentifier(node.typeName.left) && node.typeName.left.text in CONTRACTS) {
+      if (!CONTRACTS[node.typeName.left.text]?.includes(node.typeName.right.text)) found.push({ line: lineOf(source, node), name: node.typeName.getText() });
+      return;
+    }
+    const ref = derivedOf(node);
+    if (!ref || inDerived(node) || (ref.args[0] && isProps(ref.args[0])) || (ts.isTypeReferenceNode(node) && isPatch(node, ref))) return;
+    found.push({ line: lineOf(source, node), name: node.getText().replace(/\s+/g, " ") });
   });
   return found;
 }
 
-/** What changes a transaction: its own setters and steps, or core's helpers that mark one. */
-const CHANGES_TR = (tr: string) =>
-  new RegExp(
-    String.raw`\b${tr}\.(?:set\w*|step|maybeStep|insert\w*|delete\w*|replace\w*|add\w*|remove\w*|split|join|lift|wrap|scrollIntoView|ensureMarks)\(|\b(?:skipHistory|StateEffect\.add|history\.isolate|mode\.\w+)\(\s*${tr}\b`,
-  );
+/** Entries that aren't a feature, by their last segment, each with why. */
+export const ENTRY_KINDS: Readonly<Record<string, string>> = {
+  react: "a feature's React parts and hooks",
+  binding: "core's API for code that binds a view to a state or a replica",
+  serialize: "core's HTML and text writers",
+  utils: "React helpers the parts share, apart from the editor's API",
+  tokens: "the look's token table",
+  "tokens.stylex": "the token table for StyleX",
+  rules: "Markdown's rule types, for a feature's own rules",
+  languages: "the grammars code highlighting loads",
+  format: "the date formatting a date picker of an app's own needs",
+};
+
+/** The values (not types) each entry of an API snapshot exports, by its `// ./subpath` line. */
+function valuesByEntry(snapshot: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const section of snapshot.split(/^(?=\/\/ \.)/m)) {
+    const entry = /^\/\/ (\S+)/.exec(section)?.[1];
+    if (!entry) continue;
+    const names: string[] = [];
+    for (const statement of parse("api.d.ts", section).statements)
+      if (ts.isExportDeclaration(statement) && !statement.isTypeOnly && statement.exportClause && ts.isNamedExports(statement.exportClause))
+        for (const element of statement.exportClause.elements) if (!element.isTypeOnly) names.push(element.name.text);
+    out.set(entry, names);
+  }
+  return out;
+}
+
+const isAsset = (subpath: string) => subpath === "." || subpath.endsWith(".json") || subpath.endsWith(".css") || subpath.includes("*");
+const camelSegment = (segment: string) => segment.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()).toLowerCase();
 
 /**
- * Each `filterTransaction` that changes the transaction it judges: a filter answers whether a
- * transaction applies, in `state.apply` as in a view, and leaves it as it is. A change it needs is
- * a correction (core's `correction`) or an appended transaction.
+ * Each published entry of a package that isn't one of its features: one not in its API snapshot, one
+ * with nothing public (every export `@internal`, which a helper's place is), or one that exports no
+ * value named for it (`./block-json` has `blockJSON`) and isn't one of `ENTRY_KINDS`.
  */
-export function mutatingFilters(text: string): { line: number; code: string }[] {
-  const found: { line: number; code: string }[] = [];
-  for (const match of text.matchAll(/filterTransaction(?:\s*:\s*)?\(\s*(\w+)[^)]*\)\s*(?:=>\s*)?\{/g)) {
-    const tr = match[1] ?? "tr";
-    let depth = 1;
-    let i = (match.index ?? 0) + match[0].length;
-    const start = i;
-    for (; i < text.length && depth > 0; i++) depth += text[i] === "{" ? 1 : text[i] === "}" ? -1 : 0;
-    const body = text.slice(start, i);
-    if (CHANGES_TR(tr).test(body)) found.push({ line: text.slice(0, match.index).split("\n").length, code: match[0].trim() });
+export function entryProblems(manifest: { name: string; exports?: Record<string, unknown> }, snapshot: string | null): string[] {
+  const values = snapshot === null ? new Map<string, string[]>() : valuesByEntry(snapshot);
+  const problems: string[] = [];
+  for (const subpath of Object.keys(manifest.exports ?? {})) {
+    if (isAsset(subpath)) continue;
+    const names = values.get(subpath);
+    const at = `${manifest.name}${subpath.slice(1)}`;
+    const segment = subpath.split("/").pop() ?? "";
+    const stems = [camelSegment(segment), camelSegment(segment).replace(/s$/, "")];
+    if (!names) problems.push(`${at}: not in the API snapshot`);
+    else if (names.length === 0) problems.push(`${at}: nothing public; move its helpers to the internal exports of the package that owns them`);
+    else if (!(segment in ENTRY_KINDS) && !names.some((name) => stems.some((stem) => name.toLowerCase().startsWith(stem))))
+      problems.push(
+        `${at}: exports no feature named for it (${names.slice(0, 4).join(", ")}…); name the entry for its feature, or add its kind to ENTRY_KINDS with a reason`,
+      );
   }
-  return found;
+  return problems;
 }
