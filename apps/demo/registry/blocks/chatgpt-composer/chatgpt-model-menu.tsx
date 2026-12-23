@@ -1,13 +1,13 @@
 import { Slider } from "@base-ui/react/slider";
 import { useEditorView } from "@editor-components/react";
 import { type ComponentProps, useState } from "react";
-import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { efforts } from "./chatgpt-menus";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { ModelList, type ModelOption } from "@/components/ui/model-menu";
 import { HOVER, OPEN, RING } from "./chatgpt-ui";
 import { EditorPopoverContent } from "@/components/ui/editor-popover";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
 const MODELS: ModelOption[] = [
@@ -96,7 +96,7 @@ function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; 
           className={`flex h-[35px] items-center gap-1 rounded-lg px-1 font-medium text-[16px] ${RING} ${HOVER}`}
         >
           {efforts[effort]?.label}
-          <SFChevronRight aria-hidden size={9} className="cn-chatgpt-composer-effort-slider-icon text-muted-foreground" />
+          <EditorIcons.chevronRight aria-hidden className="size-[9px] cn-chatgpt-composer-effort-slider-icon text-muted-foreground" />
         </button>
       </div>
       <Slider.Root

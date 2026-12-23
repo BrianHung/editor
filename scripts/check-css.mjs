@@ -2,12 +2,15 @@
 // layers' order, every rule is in its file's layer under `editor-components`, every --editor-* name
 // anything sets or reads is in the token manifest, every token in it is one a part or the registry uses, each read falls back as the
 // manifest declares, its groups' headings and docs say only what is theirs, each token is grouped with
-// tokens the same files use, and content.css is up to date with them.
+// tokens the same files use, and content.css is up to date with them; no stylesheet says !important;
+// and the looks keep to check-css-looks.mjs's rules.
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { execFileSync } from "node:child_process";
-import { contentCss, isEditorToken, lintStylesheet, parseCss, root, stylesheets, undeclaredTokens } from "./css.mjs";
+import { contentCss, isEditorToken, lintStylesheet, root, stylesheets, undeclaredTokens } from "./css.mjs";
+import postcss from "postcss";
 import { tokenGroups } from "../packages/react/src/styles/tokens.ts";
+import { lookProblems } from "./check-css-looks.mjs";
 import { misreadFallbacks, strayTokens, tokenDocProblems, usedTokens } from "./rules.ts";
 
 const problems = [];
@@ -44,26 +47,17 @@ for (const file of [...code, ...stylesheets().map((sheet) => relative(root, shee
 }
 for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is in the token manifest, but no part or registry item reads or sets it`);
 
-// A look that draws a list's markers itself, a counter in `::before`, leaves the browser's off for
-// that kind of list: setting `list-style` too draws a second marker beside each item ("a. a.").
-const listKind = (selector) => (/\bol\b|"ordered"/.test(selector) ? "numbered" : /\bul\b|"bullet"/.test(selector) ? "bulleted" : null);
-for (const file of code.filter((file) => /^apps\/demo\/registry\/blocks\/.*\.css$/.test(file))) {
-  const drawn = new Set();
-  const native = [];
-  const walk = (nodes, selector) => {
-    for (const node of nodes) {
-      if (node.type === "block") walk(node.nodes, node.prelude.startsWith("@") ? selector : node.prelude);
-      if (node.type !== "declaration" || !selector) continue;
-      const kind = listKind(selector);
-      if (!kind) continue;
-      if (node.property === "content" && /::before/.test(selector) && /counter\(/.test(node.value)) drawn.add(kind);
-      if (/^list-style(-type)?$/.test(node.property) && !/^none\b/.test(node.value)) native.push([kind, selector.replace(/\s+/g, " ")]);
-    }
-  };
-  walk(parseCss(readFileSync(`${root}/${file}`, "utf8")), null);
-  for (const [kind, selector] of native)
-    if (drawn.has(kind)) problems.push(`${file}: draws ${kind} lists' markers in ::before, and \`${selector.slice(-90)}\` turns the browser's on too`);
-}
+// The looks, read as syntax trees (check-css-looks.mjs): each themes only its own block, in its own
+// layer and scope, from variables, with each override under a reason, and no more than its count.
+const looks = lookProblems();
+problems.push(...looks.problems);
+
+// No stylesheet turns the layers' order around.
+for (const sheet of stylesheets())
+  postcss.parse(readFileSync(sheet.path, "utf8")).walkDecls((decl) => {
+    if (decl.important)
+      problems.push(`${relative(root, sheet.path)}: \`${decl.parent.selector ?? ""} { ${decl.prop} }\` says !important, which turns the layers' order around`);
+  });
 
 // The token docs, which tokens.css publishes, and the grouping they describe.
 const manifest = "packages/react/src/styles/tokens.ts";
@@ -76,4 +70,6 @@ if (problems.length) {
   console.error(`The stylesheets break the rules in scripts/css.mjs:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`${stylesheets().length} stylesheets are layered, and content.css is up to date.`);
+console.log(
+  `${stylesheets().length} stylesheets are layered, and content.css is up to date; the looks set ${[...looks.counts].map(([look, n]) => `${look} ${n}`).join(", ")} overrides.`,
+);

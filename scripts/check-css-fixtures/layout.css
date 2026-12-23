@@ -1,0 +1,8 @@
+/* A look laying out the editor's blocks. */
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    /* r */ :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside) {
+      display: grid;
+    }
+  }
+}

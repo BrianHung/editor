@@ -13,7 +13,6 @@ import { table } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
-import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
@@ -50,6 +49,7 @@ import { ModelPicker } from "./chatgpt-model-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BUTTON, HOVER, OPEN, RING } from "./chatgpt-ui";
 import { Button } from "@/components/ui/button";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import "./chatgpt.css";
 import "./chatgpt-composer.css";
@@ -249,7 +249,7 @@ function ChatGPTPasted() {
       }
       meta={
         <ComposerPrimitive.AttachmentEdit className="cn-chatgpt-composer-attachment-edit flex items-center gap-1 rounded-sm text-[14px] text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground">
-          Show in text field <SFChevronRight aria-hidden size={8} />
+          Show in text field <EditorIcons.chevronRight aria-hidden className="size-[8px]" />
         </ComposerPrimitive.AttachmentEdit>
       }
       action={null}

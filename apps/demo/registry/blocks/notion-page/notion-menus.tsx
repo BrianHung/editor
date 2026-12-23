@@ -12,7 +12,7 @@ import {
   type MentionCompletion,
   type MentionSection,
   type Mentionable,
-  MentionRow,
+  MentionList,
   mentionCompletions,
   mentionTrigger,
 } from "@/components/ui/mention-menu";
@@ -310,13 +310,7 @@ export function NotionMenus({ people }: { people: Mentionable[] }) {
         <AutocompleteMenu.Content>
           <AutocompleteMenu.Popup menu="people">
             {/* Each row with its icon: a person's avatar, a day's calendar, a page's emoji. */}
-            <AutocompleteMenu.List<MentionCompletion> aria-label="People">
-              {(option) => (
-                <AutocompleteMenu.Item>
-                  <MentionRow option={option} />
-                </AutocompleteMenu.Item>
-              )}
-            </AutocompleteMenu.List>
+            <MentionList />
             <AutocompleteMenu.Pending section={LINK_TO_PAGE}>
               <MenuSkeleton />
             </AutocompleteMenu.Pending>

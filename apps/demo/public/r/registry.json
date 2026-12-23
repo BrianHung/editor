@@ -1871,7 +1871,8 @@
         "@editor/mention-chip",
         "@editor/model-menu",
         "@editor/autocomplete-row",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-icons"
       ],
       "files": [
         {

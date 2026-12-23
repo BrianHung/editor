@@ -466,7 +466,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       </Row>
       <EditorIcons.chevronRight
         aria-hidden
-        className={cn("cn-editor-menu-submenu-trigger-icon size-(--editor-icon-size-sm) flex-none text-muted-foreground rtl:-scale-x-100", highlightedMuted)}
+        className={cn("cn-editor-menu-submenu-trigger-icon size-(--editor-icon-size-sm) flex-none text-muted-foreground", highlightedMuted)}
       />
     </MenuPrimitive.SubmenuTrigger>
   );

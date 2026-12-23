@@ -1,0 +1,8 @@
+/* A color function in an override, inside a shadow. */
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    /* r */ .cn-editor-menu-surface {
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+    }
+  }
+}

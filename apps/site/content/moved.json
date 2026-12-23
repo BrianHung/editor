@@ -1,0 +1,22 @@
+{
+  "//": "Docs pages that moved, old id to where it went: scripts/assets.ts writes each as a 301, and scripts/check-moved.ts fails on a page removed from content/docs without an entry here.",
+  "autocomplete-parts": "autocomplete-menu/#built-on-useautocomplete",
+  "block-handle-parts": "block-handle/#built-on-useblockhandle",
+  "build-a-chatgpt-prompt-box": "build-a-prompt-box/",
+  "build-a-claude-prompt-box": "build-a-prompt-box/",
+  "build-a-linear-issue-editor": "build-an-issue-editor/",
+  "build-a-notion-page": "build-a-doc-editor/",
+  "build-a-slack-message-box": "build-a-chat-composer/",
+  "calendar": "editor-calendar/",
+  "composer-parts": "message-composer/#built-on-usecomposer",
+  "editor-icons": "styling/#icons",
+  "find-parts": "find/#built-on-usefind",
+  "hover-preview": "link-popover/",
+  "link-popover-parts": "link-popover/#built-on-uselinkpopover",
+  "math-editor-parts": "math/#built-on-usematheditor",
+  "media-block-parts": "image/#built-on-usemediablock",
+  "message-parts": "message/#built-on-usemessage",
+  "table-controls-parts": "table/#built-on-usetablecontrols",
+  "toggle-heading": "collapsible-heading/",
+  "toolbar-parts": "formatting-toolbar/#built-on-usebubblemenu"
+}

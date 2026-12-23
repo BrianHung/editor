@@ -1,0 +1,8 @@
+/* A named color in an override. */
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    /* r */ .cn-editor-menu-item {
+      color: rebeccapurple;
+    }
+  }
+}

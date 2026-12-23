@@ -32,9 +32,35 @@ const markersPerItem = (editor: Locator) =>
     }));
   });
 
-// A toggle with a numbered list in it, four levels deep, added to the sample lists.
-const DEEP =
-  '<ul data-node="toggle_list"><li><p>toggle</p><ol><li><p>one</p><ol><li><p>two</p><ol><li><p>three</p><ol><li><p>four</p></li></ol></li></ol></li></ol></li></ol></li></ul>';
+/** `kind` lists nested `depth` deep, an item at each level named by its level: "bullet 1", "bullet 2"… */
+const nested = (kind: "ul" | "ol", depth: number, level = 1): string =>
+  level > depth ? "" : `<${kind}><li><p>${kind === "ul" ? "bullet" : "number"} ${level}</p>${nested(kind, depth, level + 1)}</li></${kind}>`;
+const DEPTH = 9;
+// Nine levels of bullets and of numbers, and a toggle with a numbered list in it, added to the sample lists.
+const DEEP = `${nested("ul", DEPTH)}${nested("ol", DEPTH)}<ul data-node="toggle_list"><li><p>toggle</p><ol><li><p>one</p><ol><li><p>two</p><ol><li><p>three</p><ol><li><p>four</p></li></ol></li></ol></li></ol></li></ol></li></ul>`;
+
+/** The counter style each of the pasted items "bullet 1"… and "number 1"… is marked in. */
+const markerStyles = (editor: Locator) =>
+  editor.evaluate((root) => {
+    const style = (el: Element) => {
+      const own = getComputedStyle(el);
+      for (const pseudo of ["::before", "::marker"]) {
+        // a counter in its default style, decimal, is written without it
+        const found = /counter\([\w-]+(?:,\s*([\w-]+))?\)/.exec(getComputedStyle(el, pseudo).content);
+        if (found) return found[1] ?? "decimal";
+      }
+      return own.display === "list-item" ? own.listStyleType : null;
+    };
+    const out: Record<string, string | null> = {};
+    for (const p of root.querySelectorAll("p")) {
+      const name = p.textContent?.trim() ?? "";
+      if (!/^(bullet|number) \d$/.test(name)) continue;
+      const item = p.closest("li, .prosemirror-flat-list");
+      const marker = item?.querySelector(":scope > .list-marker");
+      out[name] = (marker && style(marker)) ?? (item && style(item));
+    }
+    return out;
+  });
 
 /** Pastes `html` over the editor's last, empty paragraph. */
 async function pasteAtEnd(editor: Locator, html: string) {
@@ -62,5 +88,19 @@ for (const look of LOOKS)
         expect(items.filter((item) => item.count !== 1).map((item) => `${colorScheme} ${model}: ${item.count} on "${item.text}"`)).toEqual([]);
       }
       await context.close();
+    }
+  });
+
+for (const look of LOOKS)
+  test(`${LABEL[look]} cycles its list markers at any depth`, async ({ page }) => {
+    // past the levels the tokens name, each level is marked as the one three above it, in both list models
+    test.fixme(look !== "notion", "The base's own markers stop changing at level 6, until packages/react's content.css cycles them.");
+    await page.goto(`/gallery/#${look}`);
+    for (const model of ["nested", "flat"]) {
+      const editor = page.getByRole("textbox", { name: `${LABEL[look]} ${model} lists`, exact: true });
+      await pasteAtEnd(editor, DEEP);
+      const styles = await markerStyles(editor);
+      for (const kind of ["bullet", "number"])
+        for (let level = 4; level <= DEPTH; level++) expect(styles[`${kind} ${level}`], `${model} ${kind} ${level}`).toBe(styles[`${kind} ${level - 3}`]);
     }
   });

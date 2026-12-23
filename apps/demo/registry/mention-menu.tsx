@@ -14,7 +14,7 @@ import { dateMentions } from "@editor-components/mentions/dates";
 import { useExtension, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useMemo, useRef } from "react";
-import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu";
 import { EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
@@ -263,6 +263,35 @@ export function sectionsByKind(items: readonly Mentionable[]): MentionSection[] 
   return kinds.map((kind) => ({ name: mentionSections[kind] ?? kind, items: items.filter((item) => item.kind === kind) }));
 }
 
+/** Whether a row of the `@` list mentions a person: any source's row may be in the list, so its `mention` is checked, not assumed. */
+const mentionsPerson = (row: MenuCompletion) =>
+  "mention" in row && typeof row.mention === "object" && row.mention !== null && "kind" in row.mention && row.mention.kind === "person";
+
+/**
+ * The `@` listbox, named for the rows it shows, which is also what the menu's announcements say:
+ * "People" while every row is a person, "Mentions" once a date, a page or anything else is among
+ * them. With no rows it says "People" if `people`, what its sources can only offer.
+ */
+export function MentionList({
+  people = false,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof AutocompleteMenu.List<MentionCompletion>>, "aria-label" | "children"> & { people?: boolean | undefined }) {
+  const { list } = useAutocompleteMenuState("MentionList");
+  const say = usePhrase();
+  const rows = list.groups.flatMap((group) => group.options.map(({ option }) => option.completion));
+  const onlyPeople = rows.length ? rows.every(mentionsPerson) : people;
+  return (
+    <AutocompleteMenu.List<MentionCompletion> aria-label={say(onlyPeople ? "People" : "Mentions")} className={className} {...props}>
+      {(option) => (
+        <AutocompleteMenu.Item>
+          <MentionRow option={option} />
+        </AutocompleteMenu.Item>
+      )}
+    </AutocompleteMenu.List>
+  );
+}
+
 export interface MentionMenuProps extends Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu"> {
   /** Sections in order, each with its heading and its things, or a search for them. `sectionsByKind(items)` groups one list by kind. */
   sections?: readonly MentionSection[] | undefined;
@@ -313,13 +342,7 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
     <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
       <AutocompleteMenu.Content>
         <AutocompleteMenu.Popup data-slot="mention-menu" menu="people" className={cn("max-h-[min(var(--available-height),18rem)]", className)} {...props}>
-          <AutocompleteMenu.List<MentionCompletion> aria-label={say(onlyPeople ? "People" : "Mentions")}>
-            {(option) => (
-              <AutocompleteMenu.Item>
-                <MentionRow option={option} />
-              </AutocompleteMenu.Item>
-            )}
-          </AutocompleteMenu.List>
+          <MentionList people={onlyPeople} />
           <AutocompleteMenu.Empty>{empty ?? say(onlyPeople ? "No one matches" : "No results")}</AutocompleteMenu.Empty>
           {searching && (
             <AutocompleteMenu.Pending>
