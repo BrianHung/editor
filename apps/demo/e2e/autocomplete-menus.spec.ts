@@ -161,14 +161,15 @@ test("page @ menu shows placeholder rows while pages load", async ({ page }) => 
   // Notion's @ menu shows placeholder rows in Link to page while pages load, then the pages
   await atEnd(page, "Notion");
   await page.keyboard.type("@");
-  const menu = page.getByRole("listbox", { name: "People" });
+  // Named for all it holds, dates and pages beside people.
+  const menu = page.getByRole("listbox", { name: "Mentions" });
   // People and dates answer at once; pages come from a slow search.
   await expect(menu.getByRole("option", { name: "Ada Lovelace" })).toBeVisible();
   const pages = menu.getByRole("group", { name: "Link to page" });
   await expect(pages.locator("[data-slot=autocomplete-row-skeleton]")).toBeVisible();
   await expect(pages.getByRole("option", { name: "Roadmap" })).toBeVisible();
   await expect(pages.locator("[data-slot=autocomplete-row-skeleton]")).toHaveCount(0);
-  expect(await groups(page, "People")).toEqual(["Date", "People", "Link to page", "New page"]);
+  expect(await groups(page, "Mentions")).toEqual(["Date", "People", "Link to page", "New page"]);
 });
 
 test("page @ menu drops a search the query has passed", async ({ page }) => {
@@ -177,7 +178,7 @@ test("page @ menu drops a search the query has passed", async ({ page }) => {
   // Before "m" answers, the query changes: its answer, whenever it comes, never shows.
   await page.keyboard.press("Backspace");
   await page.keyboard.type("q3");
-  const pages = page.getByRole("listbox", { name: "People" }).getByRole("group", { name: "Link to page" }).getByRole("option");
+  const pages = page.getByRole("listbox", { name: "Mentions" }).getByRole("group", { name: "Link to page" }).getByRole("option");
   await expect(pages).toHaveText([/Q3 retro/]);
   await page.waitForTimeout(400);
   await expect(pages).toHaveText([/Q3 retro/]);
