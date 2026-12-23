@@ -1,5 +1,5 @@
 import { type Command, type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
-import { type Mappable, Mapping, StepMap, ReplaceStep, type Step } from "prosemirror-transform";
+import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
 import { Facet } from "./facet";
 import { changedMapping } from "./change";
 

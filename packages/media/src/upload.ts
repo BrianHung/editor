@@ -741,21 +741,7 @@ export async function runUpload(view: EditorView, uploads: Uploads, upload: Uplo
   if (signal.aborted) return;
   // Still running until the batch writes it, so nothing starts it again meanwhile.
   if (src) uploads.finish(upload.id, src, size);
-  else {
-    uploads.fail(upload.id, failure);
-    reportFailure(view, failure);
-  }
-}
-
-/**
- * Tell the page of an upload that failed, as CodeMirror's `logException` tells of an error it
- * caught: `window.onerror` when the page handles it there, else the console. The block keeps the
- * reason too (`mediaUploadAt(...).error`), for a view that says why.
- */
-function reportFailure(view: EditorView, error: unknown) {
-  const window = view.dom.ownerDocument.defaultView;
-  if (window?.onerror?.(String(error), "upload", undefined, undefined, error instanceof Error ? error : undefined) === true) return;
-  console.error("An upload failed:", error);
+  else uploads.fail(upload.id, failure);
 }
 
 /* What a block filling in from a file shows: this peer's upload, or another's as presence says. */

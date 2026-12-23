@@ -24,18 +24,11 @@ import {
 import { remoteEffect } from "@editor-components/core/binding";
 
 let current: { destroy(): void } | undefined;
-/** What failed uploads told the page, through `window.onerror`. */
-let failures: unknown[] = [];
 // Time is the test's: a frame, a grace period or ten minutes pass when it says.
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] });
-  failures = [];
-  window.onerror = (_message, _source, _line, _column, error) => (failures.push(error), true);
-});
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] }));
 afterEach(() => {
   current?.destroy();
   current = undefined;
-  window.onerror = null;
   vi.useRealTimers();
 });
 beforeAll(() => {
@@ -187,9 +180,8 @@ test("a failed upload keeps its block and can retry", async () => {
   expect(view.state.doc).toBe(doc);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "", name: "report.pdf", uploadName: "report.pdf" });
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "failed", local: true, preview: "blob:preview" });
-  // Why it failed is kept, and told to the page rather than swallowed.
+  // Why it failed is kept, for the block's view to say, rather than swallowed.
   expect(mediaUploadAt(view.state, 0)?.error).toEqual(new Error("offline"));
-  expect(failures).toEqual([new Error("offline")]);
 
   const retry = mediaBlock.retryUpload(view, 0);
   await settled();
