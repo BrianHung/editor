@@ -360,6 +360,8 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
   // How far the menu's line is into the cells it selected, which follow the line through another
   // peer's edits: its index when the menu opened may be another line's by the time it runs.
   const menuOffset = useRef(0);
+  // What the open menu offers is read from the state this render draws, which the view has only once it commits.
+  const state = useEditorState((next) => (menu ? next : null));
 
   const closeMenu = useCallback(
     (focusText: boolean) => {
@@ -387,26 +389,29 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
     },
     [view, hovered, closeMenu],
   );
-  /** The open menu's table and line as they are now, or null once its cells are no longer selected. */
-  const menuLine = useCallback((): { pos: number; line: TableLine } | null => {
-    if (!view?.editable || !menu || !menuTable.current) return null;
-    const pos = tablePos(view, menuTable.current);
-    const cells = pos >= 0 ? selectedCells(view.state, pos) : null;
-    if (!cells) return null;
-    const { axis } = menu.line;
-    return { pos, line: { axis, index: lineStart(cells, axis) + menuOffset.current } };
-  }, [view, menu]);
+  /** The open menu's table and line in `state`, or null once its cells are no longer selected. */
+  const menuLine = useCallback(
+    (state: EditorState): { pos: number; line: TableLine } | null => {
+      if (!view?.editable || !menu || !menuTable.current) return null;
+      const pos = tablePos(view, menuTable.current);
+      const cells = pos >= 0 ? selectedCells(state, pos) : null;
+      if (!cells) return null;
+      const { axis } = menu.line;
+      return { pos, line: { axis, index: lineStart(cells, axis) + menuOffset.current } };
+    },
+    [view, menu],
+  );
   const can = useCallback(
     (command: TableLineCommand) => {
-      const at = menuLine();
-      return !!view && !!at && command(at.pos, at.line)(view.state);
+      const at = state && menuLine(state);
+      return !!state && !!at && command(at.pos, at.line)(state);
     },
-    [view, menuLine],
+    [state, menuLine],
   );
   const run = useCallback(
     (command: TableLineCommand) => {
       if (!view || !menu) return;
-      const at = menuLine();
+      const at = menuLine(view.state);
       closeMenu(false);
       if (at) command(at.pos, at.line)(view.state, view.dispatch);
       view.focus();
