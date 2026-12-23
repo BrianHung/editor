@@ -155,7 +155,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
               "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
               "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
               // Fades in over 150ms; goes at once.
-              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
+              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 data-ending-style:transition-none motion-reduce:transition-none",
               className,
             )}
             {...props}

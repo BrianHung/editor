@@ -974,15 +974,6 @@
     *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
-    :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    }
     *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }

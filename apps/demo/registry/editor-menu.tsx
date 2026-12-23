@@ -25,21 +25,22 @@ export const menuSurface =
   "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
- * How a menu opens from a click: a 75ms fade, no scale, as Notion's. Opened by the keys
+ * How a menu opens from a click: a 75ms fade, no scale. Opened by the keys
  * (`data-instant`, Base UI's) or with reduced motion it is there at once.
  */
 export const menuEnter =
   "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
 /** How a menu opens and closes: `menuEnter`, and gone at once. */
-export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-style:duration-0 cn-editor-menu-motion`;
+export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-style:transition-none cn-editor-menu-motion`;
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer and the keys
- * highlight it in `--accent`; a style can ring it once an arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
+ * highlight it in `--accent`. A style can draw the keys' row apart: it is `:focus-visible` here, and
+ * under `[data-keys]` or `[data-arrowed]` in a filtered menu or a list.
  */
 export const menuItem =
-  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:shadow-none data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground data-popup-open:bg-accent";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:shadow-none data-popup-open:bg-accent";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =

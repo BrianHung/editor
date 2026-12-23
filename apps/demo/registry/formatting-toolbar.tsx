@@ -208,8 +208,8 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             initialFocus={false}
             finalFocus={false}
             role="presentation"
-            // Appears at once, as a style can fade it in; goes at once.
-            className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] duration-0 ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
+            // Appears and goes at once; a style can fade it in on `cn-formatting-toolbar-popup`.
+            className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none data-starting-style:opacity-0"
           >
             {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root

@@ -795,15 +795,6 @@
     *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
-    :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    }
     *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     }
@@ -2623,16 +2614,6 @@
  * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
 @layer utilities {
   @scope (.style-notion) {
-    *[data-slot="block-handle"] {
-      --tw-duration: 200ms;
-      transition-duration: 200ms;
-    }
-    *.cn-editor-menu-enter {
-      --tw-duration: 200ms;
-      transition-duration: 200ms;
-      --tw-ease: ease;
-      transition-timing-function: ease;
-    }
     *.cn-editor-menu-enter[data-starting-style] {
       scale: 0.96;
     }
@@ -2645,13 +2626,26 @@
       --tw-duration: 50ms;
       transition-duration: 50ms;
     }
-    *.cn-formatting-toolbar-popup {
-      transition-delay: 30ms;
-      --tw-duration: 100ms;
-      transition-duration: 100ms;
-    }
     *.cn-formatting-toolbar-popup[data-starting-style] {
       scale: 0.98;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      *[data-slot="block-handle"]:not([data-arrived]) {
+        transition-property: opacity;
+        transition-duration: 200ms;
+        transition-timing-function: ease-out;
+      }
+      *.cn-editor-menu-enter:not([data-instant]):not([data-ending-style]) {
+        transition-property: opacity, scale;
+        transition-duration: 200ms;
+        transition-timing-function: ease;
+      }
+      *.cn-formatting-toolbar-popup:not([data-ending-style]) {
+        transition-property: opacity, scale;
+        transition-duration: 100ms;
+        transition-timing-function: ease;
+        transition-delay: 30ms;
+      }
     }
   }
 }

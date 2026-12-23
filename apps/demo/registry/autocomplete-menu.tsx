@@ -254,11 +254,10 @@ const ItemIndex = createContext<number | null>(null);
 const Columns = createContext(1);
 
 /**
- * Opened by typing, so at once; `cn-editor-menu-enter` is the hook a style times its fade on, and
- * names what fades, so a style's duration never slides the list as it is placed.
+ * Opened by typing, so at once. A style can fade it in on `cn-editor-menu-enter`, naming what fades
+ * (`opacity`, `scale`), so its duration never slides the list as it is placed.
  */
-const typedOpen =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-0 data-starting-style:opacity-0 motion-reduce:transition-none";
+const typedOpen = "cn-editor-menu-enter origin-[var(--transform-origin)] data-starting-style:opacity-0";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps

@@ -79,9 +79,12 @@
 /* A long menu's edges fade over 28px where there's more to scroll, eased. */
 @layer utilities {
   @scope (.style-claude) {
-    *.cn-message-composer-root {
-      --tw-duration: 200ms;
-      transition-duration: 200ms;
+    @media (prefers-reduced-motion: no-preference) {
+      *.cn-message-composer-root {
+        transition-property: border-color, box-shadow;
+        transition-duration: 200ms;
+        transition-timing-function: ease;
+      }
     }
   }
 }

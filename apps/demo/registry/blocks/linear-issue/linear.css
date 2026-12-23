@@ -731,15 +731,6 @@
     *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
     }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
     *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
     }
@@ -1553,10 +1544,13 @@
     *.cn-message-composer-root {
       padding: 0.75rem 1rem;
       --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-      --tw-duration: 150ms;
-      transition-duration: 150ms;
-      --tw-ease: ease-in-out;
-      transition-timing-function: ease-in-out;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      *.cn-message-composer-root {
+        transition-property: border-color, box-shadow;
+        transition-duration: 150ms;
+        transition-timing-function: ease-in-out;
+      }
     }
     *.cn-message-composer-root:focus-within {
       border-color: light-dark(lch(91.9 0 282), lch(22.193 1.93 272));
