@@ -81,3 +81,18 @@ export async function inside(a: Locator, b: Locator) {
     left: round(inner.x - outer.x - border.left),
   };
 }
+
+/**
+ * The layers of an element's `box-shadow` that draw something. Tailwind's `shadow-none` leaves its
+ * five composed layers in place, each transparent, so "no shadow" is no layer with a visible color
+ * rather than the keyword `none`.
+ */
+export function visibleShadows(locator: Locator): Promise<string[]> {
+  return locator.evaluate((el) => {
+    const value = getComputedStyle(el).boxShadow;
+    if (value === "none") return [];
+    const layers = value.split(/,(?![^(]*\))/).map((layer) => layer.trim());
+    const transparent = (layer: string) => /^transparent\b/.test(layer) || /^\w+\([^)]*(?:,\s*|\/\s*)0(?:\.0+)?\)/.test(layer);
+    return layers.filter((layer) => !transparent(layer));
+  });
+}
