@@ -1,68 +1,66 @@
-# joinHistory(_:)
+# joinToEvent
 
-**Function** · prosemirror-history (proposed)
+**Option** · prosemirror-history (proposed, not filed)
 
-Marks a transaction so that its changes are undone together with the event before it, wherever they are in the document.
+Decides whether a change joins the undo event before it, given whether the history's own rule would join it.
 
 ## Declaration
 
 ```ts fragment
-function joinHistory(tr: Transaction): Transaction
+history({ joinToEvent?: (tr: Transaction, isAdjacent: boolean) => boolean })
 ```
 
 ## Parameters
 
-**`tr`**: The transaction to mark. Its steps are added to the latest undo event instead of starting a new one.
+**`tr`**: The change being recorded.
+
+**`isAdjacent`**: Whether the change touches the range the last change touched and comes within `newGroupDelay` of it: what the history decides today.
 
 ## Return Value
 
-The same transaction, so the call chains like `closeHistory(tr)`.
+True to add the change to the latest event, false to start a new one. The default returns `isAdjacent`, so the history behaves as it does now.
 
 ## Overview
 
-The history groups changes by place and time. A change starts a new event unless it touches the range the last change touched and comes within `newGroupDelay` of it. That suits typing in a page, but not every editor wants it. A chat box undoes a message's last burst of editing: the word typed at the end, the bold applied to a word at the start, and the correction in the middle all go back with one undo. Those changes aren't adjacent, so the history splits them.
+The history groups changes by place and time. That suits typing in a page, but not every editor wants it, and today the only ways to change it are `closeHistory(tr)`, which splits, and the IME `composition` meta, which joins. Code that wants another rule borrows one of them for every transaction, or wraps the plugin's state field.
 
-`closeHistory(tr)` lets code split an event where the history would have joined it. There is no public way to do the opposite. The only route is the IME `composition` meta, which the history reads to keep a composition in one event however far apart its changes are:
+CodeMirror answers this with one option on its history, `joinToEvent(tr, isAdjacent)`, in `@codemirror/commands`. A predicate given the transaction and the default answer can keep the default, narrow it or widen it, and the history stays the one place that decides:
 
-```ts fragment
-tr.setMeta("composition", -2 - run) // borrowed from the view's IME handling
-```
+- **Split more.** A chat box that splits after a typed space, so undo takes back a word at a time: `joinToEvent: (tr, adjacent) => adjacent && !typesSpaceAfterWord(tr)`.
+- **Join more.** A form field that undoes its whole edit at once: `joinToEvent: () => true`.
+- **Join by kind.** An editor that keeps a mark change in the typing around it, wherever the mark is.
 
-The borrowed route has three problems:
-
-- **It overloads a meta with a different meaning.** `composition` says that a transaction comes from an input method, and other plugins read it that way. Setting it on a keystroke or a mark change claims an IME composition that never happened.
-- **It collides with real composition numbers.** The view numbers compositions upward from 1. Callers pick negative numbers to stay clear of them, which relies on an implementation detail of prosemirror-view.
-- **It interacts with the IME grouping.** The history remembers the last composition number it saw. A borrowed number replaces a real one, so a composition that follows a joined change, or a joined change during a composition, groups by whichever number came last rather than by the intent of either.
+Editor Components needs the first today. Its `history({ split })` wraps prosemirror-history's state field and closes the event before a change `split` picks, which is `joinToEvent` with the answer inverted, kept outside the plugin because the plugin has no hook.
 
 ## Discussion
 
-A transaction marked with `joinHistory(_:)` skips the history's adjacency and `newGroupDelay` checks: its steps go into the latest event. Everything else about grouping stays as it is.
+The predicate runs only where the history would otherwise decide by place and time. Everything that decides already keeps its meaning:
 
-- **No event to join.** When the history is empty, or the last thing it recorded was an undo or redo, the change starts a new event, as an unmarked one would. A joined change never reaches into the redo stack.
-- **`closeHistory`.** An explicit close wins. A transaction that carries both starts a new event, and so does a joined transaction that follows an empty `closeHistory` transaction. `joinHistory` overrides only place and time, never a caller's request to split.
-- **`newGroupDelay`.** The delay doesn't apply to a marked transaction. Its time still becomes the history's last time, so an unmarked change after it is measured from it.
-- **Appended transactions.** A transaction appended by `appendTransaction` already joins its base transaction's event, so the mark changes nothing there.
-- **`addToHistory: false`.** A transaction kept out of the history ignores the mark. Untracked changes between two tracked ones don't stop the second from joining the first; they are mapped through as usual.
+- **`closeHistory`, undo and redo.** These set `prevTime` to 0, and a change after them starts a new event whatever the predicate says. An explicit close wins.
+- **Composition.** A change in the same IME composition as the last one joins it, as now, without asking.
+- **Appended transactions.** A transaction appended by `appendTransaction` joins its base transaction's event, as now.
+- **`addToHistory: false`.** A change kept out of the history is never asked.
+- **Combining configurations.** As in CodeMirror, two predicates combine with `||`: either may join.
 
 ## Proposed Implementation
 
-The change adds 15 lines across two files, plus tests, with no change to existing behaviour:
+In `src/history.ts`, `HistoryOptions` gains `joinToEvent`, defaulting to `(_, isAdjacent) => isAdjacent`, and `applyTransaction` asks it in place of the time and distance check:
 
-- **`src/history.ts`:** `joinHistory(tr)` sets a `joinHistoryKey` meta, next to `closeHistory` and its `closeHistoryKey`. `applyTransaction` adds `!tr.getMeta(joinHistoryKey)` to the condition that starts a new event on time or distance. The `prevTime == 0` check that `closeHistory`, undo and redo rely on comes first, so it still wins.
-- **`src/README.md`:** lists `@joinHistory` after `@closeHistory`.
-- **`test/test-history.ts`:** five tests. Distant changes join into one event; changes join after `newGroupDelay` has passed; a joined event redoes as one; `closeHistory` still starts a new event, on the same transaction and before it; a joined change into an empty or just-undone history starts an event.
+```ts fragment
+let newGroup = history.prevTime == 0 ||
+  (!appended && history.prevComposition != composition &&
+   !options.joinToEvent(tr, history.prevTime >= (tr.time || 0) - options.newGroupDelay && isAdjacentTo(tr, history.prevRanges!)))
+```
 
-The suite passes with the patch: 35 tests, 0 failures. Without the change to `applyTransaction`, three of the five new tests fail; the `closeHistory` and empty-history tests pass either way, as they should.
-
-The patch is `prosemirror-history-join.patch`, against `main` at 1.5.3 (`89ddb9d`).
+The README lists the option after `newGroupDelay`. Tests: the default groups as before; a predicate returning false splits adjacent typing; one returning true joins distant changes and changes past `newGroupDelay`; `closeHistory` still starts an event; a composition still joins.
 
 ## Topics
 
 ### Related Behaviour
 
-- **`closeHistory(_:)`:** the opposite mark. It starts a new event where the history would have joined.
-- **The `composition` meta:** the history's one existing way to join changes regardless of place, kept for input methods.
+- **`closeHistory(_:)`:** splits one event, from the change's side. `joinToEvent` decides for every change, from the history's.
+- **CodeMirror's `joinToEvent`:** the same option, with the same signature, in `@codemirror/commands`' `history()`.
 
 ## See Also
 
-- A burst grouping, which joins every change made in quick succession wherever it is. Until this lands, Editor Components groups the history's events into undo steps in a plugin of its own, and an undo takes back each event of a step in one transaction.
+- `history({ split })` in `@editor-components/extensions/history`, the wrapper this would replace.

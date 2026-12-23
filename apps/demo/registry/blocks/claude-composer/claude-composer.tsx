@@ -89,8 +89,8 @@ function Voice() {
 
 /** Voice beside Dictate once there is text, Send having taken its place at the end. */
 function VoiceWhileTyping() {
-  const { isEmpty } = useComposer();
-  return isEmpty ? null : <Voice />;
+  const { empty } = useComposer();
+  return empty ? null : <Voice />;
 }
 
 /** Send, ↑ in both boxes as claude.ai draws it; Voice in its place while the box is empty. */

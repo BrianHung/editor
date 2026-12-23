@@ -10,7 +10,7 @@ declare function blockIds({ types, generateId }?: BlockIdsOptions): Extension;
 declare namespace blockIds {
     var at: typeof blockIdAt;
     var idOf: (node: Node) => string | null;
-    var find: typeof findBlock;
+    var blockOf: typeof findBlock;
 }
 declare function findBlock(state: EditorState, id: string): {
     node: Node;

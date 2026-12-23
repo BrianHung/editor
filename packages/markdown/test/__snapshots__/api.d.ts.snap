@@ -1,5 +1,5 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { MarkdownSerializer, ParseSpec, MarkdownParser } from "prosemirror-markdown";
 export { MarkdownSerializer } from "prosemirror-markdown";
 import { Node, Schema, Slice } from "prosemirror-model";
@@ -36,8 +36,9 @@ interface MarkdownPasteOptions {
     test?: ((text: string) => boolean) | undefined;
 }
 declare const looksLikeMarkdown: (text: string) => boolean;
-declare function markdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension;
-declare function markdownCopy(): _editor_components_core.Extension;
+declare function markdownPaste({ test }?: MarkdownPasteOptions): Extension;
+declare function markdownCopy(): Extension;
+declare function markdown(options?: MarkdownPasteOptions): Extension;
 interface MarkdownStream {
     readonly text: string;
     readonly doc: Node;
@@ -45,7 +46,7 @@ interface MarkdownStream {
     done(): Node;
 }
 declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { Markdown, type MarkdownPasteOptions, type MarkdownStream, looksLikeMarkdown, markdownCopy, markdownOf, markdownPaste, markdownSlice, streamMarkdown };
+export { Markdown, type MarkdownPasteOptions, type MarkdownStream, looksLikeMarkdown, markdown, markdownCopy, markdownOf, markdownPaste, markdownSlice, streamMarkdown };
 
 // ./rules
 import { Facet } from "@editor-components/core";
@@ -64,10 +65,10 @@ declare function container(name: string): MarkdownItPlugin;
 declare function leafContainer(name: string, { caption }?: {
     caption?: boolean | undefined;
 }): MarkdownItPlugin;
-interface HtmlElementOptions {
+interface HTMLElementOptions {
     atom?: boolean | undefined;
 }
-declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HtmlElementOptions): MarkdownItPlugin;
+declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HTMLElementOptions): MarkdownItPlugin;
 declare function closedBefore(state: MarkdownSerializerState): string;
 declare const skipBlankLine: (state: MarkdownSerializerState) => void;
 declare function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string;
@@ -101,4 +102,4 @@ interface MarkdownRule {
     frontMatter?: FrontMatterRule | undefined;
 }
 declare const markdownRule: Facet<MarkdownRule, readonly MarkdownRule[]>;
-export { type AttrValue, type Flank, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, type MarkdownItPlugin, type MarkdownRule, type NodeSerializer, closedBefore, closingToken, container, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, markdownRule, parseAttrs, skipBlankLine, tokenAttrs, writeContainer };
+export { type AttrValue, type Flank, type FrontMatterRule, type HTMLElementOptions, type MarkSerializerSpec, type MarkdownItPlugin, type MarkdownRule, type NodeSerializer, closedBefore, closingToken, container, delimiterFlanks, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, markdownRule, parseAttrs, skipBlankLine, tokenAttrs, writeContainer };

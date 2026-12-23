@@ -88,8 +88,7 @@ codeBlock();
 - An extension that has state an app reads exports functions of a state for it, never a mutable
   object.
 - What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
-  value the extension holds in a compartment (`Compartment.define`), read with `facetValue(state,
-  facet)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
+  value the extension holds in a compartment (`Compartment.define`), read with `facet.get(state)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
   the one way to change it: an effect added to any transaction, as CodeMirror's
   `compartment.reconfigure` (`useCompartment` in React). Facet values change as the
   transaction applies; plugins, keys and views once the view's dispatch settles the state
@@ -531,7 +530,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `comments/range-outside-doc` | RangeError | Comment range <from>-<to> is outside the document |
 | `composer/missing-extension` | Error | Composer.Root: put composer() in the editor's extension. |
 | `composer/no-attachment` | Error | Composer.Attachment: give it an attachment, or put it inside Composer.Attachments. |
-| `composer/no-attachments` | warning | useComposer().addFiles: the box takes no files. Make its extension with composer({ attachments: true }). |
+| `composer/no-attachments` | warning | useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }). |
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
 | `core/config-conflict` | Error | Config merge conflict for field "<key>". |
 | `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
@@ -570,9 +569,9 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
+| `table-of-contents/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
-| `toc/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `toolbar/missing-extension` | Error | useBubbleMenu needs bubbleMenu() in the editor's extension. |
 <!-- diagnostics:end -->
 

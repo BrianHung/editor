@@ -24,7 +24,7 @@ import { Markdown } from "@editor-components/markdown";
 interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
     extension: Extension;
     content?: Node | Record<string, unknown> | undefined;
-    markdown?: string | undefined;
+    markdownSource?: string | undefined;
     streaming?: boolean | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;

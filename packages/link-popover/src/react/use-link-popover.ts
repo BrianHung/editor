@@ -15,7 +15,17 @@ import {
   useEffect,
   useReducer,
 } from "react";
-import { type CloseOptions, rangeAnchor, useEditable, useEditorState, useEditorView, useExtension, useFocusChange, type VirtualAnchor, elementAnchor } from "@editor-components/react";
+import {
+  type CloseOptions,
+  rangeAnchor,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useExtension,
+  useFocusChange,
+  type VirtualAnchor,
+  elementAnchor,
+} from "@editor-components/react";
 import { shallowEqual, useLatest } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
 

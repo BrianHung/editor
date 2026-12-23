@@ -1,4 +1,4 @@
-import { Facet} from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /** A block from another editor's clipboard, as every source has it: an id, and the source's name for its kind. */

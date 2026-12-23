@@ -199,7 +199,7 @@ function yjsUndo(options?: YjsUndoOptions): Extension {
   return union(plugin.of(undoPlugin), Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))));
 }
 
-/** Options for `yjsCursors`. */
+/** Options for `yjsSync.cursors`. */
 export interface YjsCursorsOptions {
   /** The awareness (y-protocols) people's cursors travel in. */
   awareness: Awareness;

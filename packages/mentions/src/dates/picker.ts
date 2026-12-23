@@ -1,4 +1,4 @@
-import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory , type Facet } from "@editor-components/core";
+import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory, type Facet } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";

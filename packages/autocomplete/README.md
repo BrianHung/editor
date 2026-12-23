@@ -69,14 +69,14 @@ Reconfiguring the editor keeps queries in flight. Destroying it aborts them.
 
 ## Keys
 
-| Key | `autocompletion.keys.` | |
+| Key | `autocompletion.` | |
 |---|---|---|
 | ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one; in a grid they move a row |
 | ← → | `left`, `right` | In a grid (`columns` over 1), move the highlight an option; with `submenuKeys`, → opens the highlighted option's submenu and ← goes back from one; otherwise they move the caret. In right-to-left text the sides swap: ← is the next option and opens a submenu |
-| Enter, Tab | `pick` | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
+| Enter, Tab | `accept` | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
 | Home, End | `keepCaret` | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
 | Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
-| ⌃Space | `start` | Ask the sources where the cursor is |
+| ⌃Space | `open` | Ask the sources where the cursor is |
 
 The keys are named commands, bound above every other key, so Enter picks instead of sending or splitting a block. Rebind one with `autocompletion.accept.keys(["Mod-Enter"])`, or remove it with `.keys([])`. `Command.keysOf(state, autocompletion.accept)` names the key for a hint.
 
@@ -149,5 +149,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `autocompletion.keys`, `CompletionContext`, `autocompletion.open`, `autocompletion.openWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompletionOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompletionOptions`, `CompletionState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `CompletionContext`, `autocompletion.open`, `autocompletion.openWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompletionOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompletionOptions`, `CompletionState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
 | `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

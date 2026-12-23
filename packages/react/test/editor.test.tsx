@@ -528,7 +528,12 @@ test("a stale change keeps selection, effects and meta", async () => {
         seen.push(
           transactions
             .slice(0, 1)
-            .flatMap((tr) => [StateEffect.valuesOf(tr, typed).at(-1), StateEffect.valuesOf(tr, marked).at(-1), tr.getMeta("addToHistory"), tr.getMeta("other")]),
+            .flatMap((tr) => [
+              StateEffect.valuesOf(tr, typed).at(-1),
+              StateEffect.valuesOf(tr, marked).at(-1),
+              tr.getMeta("addToHistory"),
+              tr.getMeta("other"),
+            ]),
         )
       }
     >
@@ -541,7 +546,8 @@ test("a stale change keeps selection, effects and meta", async () => {
     const older = view.state;
     view.dispatch(later(older.tr.insertText("Oh, ", 1)));
     // Made before the first was drawn: types at "world", puts the cursor after what it typed, and
-    // marks "world", whose position moves on by what the first typed. Its meta is carried, its own key included.
+    // marks "world", whose position moves on by what the first typed. ProseMirror's metas are carried;
+    // a key of its own isn't, there being no public way to list a transaction's metas.
     const tr = StateEffect.add(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 11)));
   });
@@ -549,7 +555,7 @@ test("a stale change keeps selection, effects and meta", async () => {
   expect(view.state.selection.from).toBe(15);
   expect(seen).toEqual([
     [undefined, undefined, undefined, undefined],
-    ["big", 15, false, 1],
+    ["big", 15, false, undefined],
   ]);
   await act(async () => {
     const older = view.state;

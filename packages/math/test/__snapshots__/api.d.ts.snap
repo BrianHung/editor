@@ -25,9 +25,9 @@ declare namespace math {
     var blockSpec: NodeSpec;
     var inlineSpec: NodeSpec;
     var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
-    var setSource: (latex: string) => _editor_components_core.Command;
+    var setLatex: (latex: string) => _editor_components_core.Command;
     var editingOf: (state: prosemirror_state.EditorState) => MathEditing | null;
-    var opened: _editor_components_core.Effect.Type<number>;
+    var opened: _editor_components_core.StateEffect.Type<number>;
     var insertBlock: prosemirror_state.Command;
     var close: prosemirror_state.Command;
     var closeTo: (exit: MathExit) => _editor_components_core.Command;

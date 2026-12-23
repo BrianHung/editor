@@ -15,7 +15,7 @@ import { isDOMElement } from "./dom";
 import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
-import { changedRanges, isRemoteTransaction, isHistoryTransaction } from "./transaction";
+import { allowDocChange, changedRanges, isRemoteTransaction, isHistoryTransaction, markDirect } from "./transaction";
 
 /** The inputs to a facet, in priority order. */
 const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>
@@ -293,7 +293,8 @@ export function nodeMarksAsAttrs(): Extension {
               const made = tr.doc.nodeAt(pos);
               if (made && !agrees(made)) tr.setNodeAttribute(pos, ATTR, encoded(marks));
             });
-          return tr.docChanged ? tr : null;
+          // The marks' copy, not an edit: every mode lets it in as it is, in the undo event of the change it follows.
+          return tr.docChanged ? markDirect(allowDocChange(tr)) : null;
         },
       }),
     ),

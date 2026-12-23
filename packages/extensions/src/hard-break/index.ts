@@ -59,7 +59,6 @@ const hardBreakSpecs = {
   hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
 } satisfies Record<string, NodeSpec>;
 
-
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;
 
@@ -78,7 +77,12 @@ export function hardBreak(): Extension {
  * A line break inside the block, in place of the selected text: Shift+Enter and ⌘Enter, a named
  * command. In a code block it leaves the block instead (`exitCode`).
  */
-hardBreak.insert = Command.define({ name: "insertHardBreak", keys: ["Shift-Enter", "Mod-Enter"], prec: Prec.default, fallback: chainCommands(exitCode, insertHardBreak) });
+hardBreak.insert = Command.define({
+  name: "insertHardBreak",
+  keys: ["Shift-Enter", "Mod-Enter"],
+  prec: Prec.default,
+  fallback: chainCommands(exitCode, insertHardBreak),
+});
 
 /** Whether `textblock` is written on one line: a table's cell, or a heading (`# …`). */
 const oneLine = (textblock: Node) => !!textblock.type.spec.tableRole || textblock.type.name === "heading";

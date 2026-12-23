@@ -69,8 +69,8 @@ export interface DiagnosticCodes {
   "react/outside-node-view": "react";
   "react/transaction-dropped": "react";
   "review/block-marks-not-kept": "review";
+  "table-of-contents/component-with-filter": "table-of-contents";
   "table/invalid-colwidth": "table";
   "table/outside-root": "table";
-  "toc/component-with-filter": "toc";
   "toolbar/missing-extension": "toolbar";
 }

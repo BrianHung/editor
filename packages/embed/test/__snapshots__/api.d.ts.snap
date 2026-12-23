@@ -38,13 +38,13 @@ declare module "@editor-components/media" {
 }
 declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
 type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
-type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
+type BookmarkFetcher = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 type EmbedPaste = "menu" | "embed" | "link";
 interface EmbedOptions {
     providers?: readonly EmbedProvider[] | undefined;
     generic?: boolean | undefined;
     paste?: EmbedPaste | undefined;
-    fetchBookmark?: FetchBookmark | undefined;
+    fetchBookmark?: BookmarkFetcher | undefined;
 }
 declare function embed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension;
 declare namespace embed {
@@ -58,7 +58,7 @@ declare namespace embed {
     var insert: (url: string) => Command;
     var setAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
 }
-export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, embed, embedProvider };
+export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, embed, embedProvider };
 
 // ./react
 import * as react from "react";
@@ -80,7 +80,7 @@ interface UseEmbedToolbar extends UseMediaToolbar {
     provider: string | null;
     sized: boolean;
     convert: () => void;
-    canConvert: boolean;
+    convertible: boolean;
 }
 declare function useEmbedToolbar(): UseEmbedToolbar;
 interface EmbedViewsOptions {

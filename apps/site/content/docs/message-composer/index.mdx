@@ -103,7 +103,7 @@ const extension = union(composer(), message());
 
 `onSend` receives the text (line breaks as `\n`), the document and the files, and the box empties. If it returns a promise, the send stays pending until it settles, and a rejection restores the text. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
 
-A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addFiles()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
+A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addAttachments()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
 
 ```tsx
 import { useComposer } from "@/components/message-composer";
@@ -243,7 +243,7 @@ const extension = union(composer({ attachments: true }), message());
 
 `upload` is the same `MediaUploader` an image block takes. It reports `onProgress`, stops when `signal` aborts, and resolves with `{ src }`. Without `upload`, each attachment's `src` is null and the app sends the `file` itself.
 
-`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addFiles(files)`.
+`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addAttachments(files)`.
 
 The tray's files are not part of the text, so undo doesn't affect them. Upload progress is outside the editor's state, so it never redraws the text. Outside React, subscribe to `composer.uploadProgressOf(view)`.
 

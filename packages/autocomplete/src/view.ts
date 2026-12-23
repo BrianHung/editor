@@ -320,7 +320,8 @@ export class CompletionView implements PluginView {
     clearTimeout(this.blurTimer);
     this.blurTimer = setTimeout(() => {
       const { view } = this;
-      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))));
+      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
+        view.dispatch(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))));
     }, 10);
   }
 
@@ -484,7 +485,9 @@ export const completionKeys = {
 export const completionKeyHandlers: Extension = union(
   // Over a list that takes its own keys, nothing; an empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
   completionKeys.accept.keyHandler.of(
-    whileOpen((state, dispatch, view) => acceptCompletion(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view))),
+    whileOpen(
+      (state, dispatch, view) => acceptCompletion(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view)),
+    ),
   ),
   // With submenu keys, Escape closes the open submenu first.
   completionKeys.close.keyHandler.of((state, dispatch, view) => autocompleteConfig.get(state).submenuKeys && closeCompletionSubmenu(state, dispatch, view)),

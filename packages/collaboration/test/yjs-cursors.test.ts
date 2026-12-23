@@ -63,7 +63,7 @@ async function peers(content: string) {
   return { view, bob, point, caret };
 }
 
-test("yjsSync.cursors lists people, draws carets, hides resting names", async () => {
+test("yjsSync.cursors lists people, draws carets, hides idle names", async () => {
   // yjsSync.cursors lists who is here, draws their caret with their name where they point, and hides the name while they rest
   const { view, point, caret } = await peers("<p>hello</p>");
   expect(collaborationCursors.collaboratorsOf(view.state)?.map((c) => c.name)).toEqual(["Bob"]);
@@ -79,7 +79,7 @@ test("yjsSync.cursors lists people, draws carets, hides resting names", async ()
   expect(caret()?.hasAttribute("data-idle")).toBe(false);
 });
 
-test("yjsSync.cursors: a leaving person takes their caret and entry", async () => {
+test("yjsSync.cursors: a person who leaves takes their caret along", async () => {
   const { view, bob, point, caret } = await peers("<p>hello</p>");
   await point(2);
   expect(caret()).not.toBeNull();

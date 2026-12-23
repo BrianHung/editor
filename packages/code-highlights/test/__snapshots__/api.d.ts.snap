@@ -65,7 +65,7 @@ interface CodeHighlighter {
     isRegisteredLanguage(name: string): boolean;
 }
 interface CodeHighlightsOptions {
-    highlights: CodeHighlighter | (() => Promise<CodeHighlighter>);
+    highlighter: CodeHighlighter | (() => Promise<CodeHighlighter>);
     loadLanguage?: ((name: string) => Promise<CodeLexer | {
         default: CodeLexer;
     }>) | undefined;

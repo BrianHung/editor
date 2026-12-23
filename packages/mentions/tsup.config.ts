@@ -17,7 +17,14 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/mentions", "@editor-components/mentions/dates", "@editor-components/mentions/dates/format", "#internal"],
+    external: [
+      "react",
+      "@editor-components/react",
+      "@editor-components/mentions",
+      "@editor-components/mentions/dates",
+      "@editor-components/mentions/dates/format",
+      "#internal",
+    ],
     // The views and the editor are client components.
     banner: { js: '"use client";' },
   },

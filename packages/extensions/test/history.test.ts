@@ -61,7 +61,7 @@ test('split "typing": typing groups, other edits stand alone', () => {
   expect(outline()).toBe(start);
 });
 
-test("history.isolate starts an event; options added twice must agree", () => {
+test("history.isolate starts an event; two configs must agree", () => {
   const { run, view } = editor();
   const edit = (text: string, mark = (tr: Transaction) => tr) => view.dispatch(mark(view.state.tr.insertText(text, 1)));
   edit("one");

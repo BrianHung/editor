@@ -114,7 +114,7 @@ test("random typing then reject: undo takes only the reject", () => {
   }
 });
 
-test("review.select, review.next and review.previous survive peer edits", () => {
+test("review.select, next and previous survive peer edits", () => {
   // review.select moves by id and review.next/previous by order; another peer's edit keeps the current change
   const { peers, sync } = collabPeers(({ doc, p }) => doc(p("One"), p("Two!"), p("Three!")), { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];

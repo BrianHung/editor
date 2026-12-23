@@ -11,6 +11,7 @@ import {
   arrowIsForward,
   isDOMElement,
   insertParagraph,
+  mode,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
@@ -48,6 +49,22 @@ import { moveTableLine } from "./move";
  * `data-selection-edge` ("top left"), so a look can draw a ring around the range,
  * where prosemirror-tables' `.selectedCell` marks every cell alike.
  */
+/**
+ * prosemirror-tables' editing plugin, whose repair of a table (`fixTables`, after an edit or a peer's
+ * change) passes the mode's guard: it keeps the table well formed, so it isn't an edit of the person's.
+ */
+function tableEditingIn(): Plugin {
+  const { spec } = tableEditing({ allowTableNodeSelection: true });
+  const { appendTransaction: repair } = spec;
+  return new Plugin({
+    ...spec,
+    appendTransaction(trs, oldState, state) {
+      const tr = repair?.call(this, trs, oldState, state);
+      return tr?.docChanged ? mode.allowDocChange(tr) : tr;
+    },
+  });
+}
+
 const selectionEdges = new Plugin({
   props: {
     decorations({ doc, selection }) {
@@ -342,7 +359,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
       union(
         resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
-        plugin.of(tableEditing({ allowTableNodeSelection: true })),
+        plugin.of(tableEditingIn()),
         plugin.of(selectionEdges),
         plugin.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
         plugin.of(previewPlugin),

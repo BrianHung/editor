@@ -1,7 +1,17 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type ComposerHandlers, composerOf, composer } from "@editor-components/composer";
 import { rootSettings } from "#internal";
-import { Editor, keepFocus, useCompartment, useEditable, useEditorState, useEditorView, usePhrase, type VirtualAnchor, useFocusChange } from "@editor-components/react";
+import {
+  Editor,
+  keepFocus,
+  useCompartment,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  usePhrase,
+  type VirtualAnchor,
+  useFocusChange,
+} from "@editor-components/react";
 import { defaultAction, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { type EditorState, Selection } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";

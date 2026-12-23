@@ -124,7 +124,10 @@ export function useComposer(): UseComposer {
       canAttach,
       addAttachments: (files: Iterable<File>) => {
         if (!canAttach && process.env.NODE_ENV !== "production")
-          logWarning("composer/no-attachments", "useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }).");
+          logWarning(
+            "composer/no-attachments",
+            "useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }).",
+          );
         return run(composer.addAttachments(files));
       },
       removeAttachment: (id: string) => run(composer.removeAttachment(id)),

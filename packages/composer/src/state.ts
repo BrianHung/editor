@@ -1,4 +1,4 @@
-import { Compartment, StateEffect, Facet, mode, skipHistory  } from "@editor-components/core";
+import { Compartment, StateEffect, Facet, mode, skipHistory } from "@editor-components/core";
 import { textOf } from "@editor-components/core/serialize";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";

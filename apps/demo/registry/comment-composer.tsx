@@ -47,11 +47,11 @@ export interface CommentComposerProps extends MessageComposerProps {
 
 /** Send, or Save while editing: an arrow in a circle, or the word in a pill. */
 function CommentSend() {
-  const { isEditing } = useComposer();
+  const { editing } = useComposer();
   const say = usePhrase();
   return (
     <MessageComposer.Send className="in-data-editing:w-auto in-data-editing:px-2.5 in-data-editing:font-medium in-data-editing:text-xs">
-      {isEditing ? say("Save") : undefined}
+      {editing ? say("Save") : undefined}
     </MessageComposer.Send>
   );
 }

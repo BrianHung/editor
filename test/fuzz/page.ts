@@ -600,20 +600,20 @@ function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
   const axis: TableAxis = c < 0.5 ? "row" : "column";
   const size = axis === "row" ? map.height : map.width;
   const line = { axis, index: Math.floor(d * size) };
-  const run = (command: ReturnType<typeof tables.insertLine>) => command(view.state, view.dispatch, view);
+  const run = (command: ReturnType<typeof tables.insertLineAt>) => command(view.state, view.dispatch, view);
   switch (Math.floor(b * 8)) {
     case 0:
-      return run(tables.insertLine(tablePos, line, d < 0.5 ? "before" : "after"));
+      return run(tables.insertLineAt(tablePos, line, d < 0.5 ? "before" : "after"));
     case 1:
-      return run(tables.deleteLine(tablePos, line));
+      return run(tables.removeLineAt(tablePos, line));
     case 2:
-      return run(tables.moveLine(tablePos, line, Math.floor(c * size)));
+      return run(tables.moveLineAt(tablePos, line, Math.floor(c * size)));
     case 3:
-      return run(tables.duplicateLine(tablePos, line));
+      return run(tables.duplicateLineAt(tablePos, line));
     case 4:
-      return run(tables.clearLine(tablePos, line));
+      return run(tables.clearLineAt(tablePos, line));
     case 5:
-      return run(tables.toggleHeader(tablePos, axis));
+      return run(tables.toggleHeaderAt(tablePos, axis));
     case 6: {
       // Cells from one to another, merged.
       const cells = map.map.filter((pos, i) => map.map.indexOf(pos) === i);

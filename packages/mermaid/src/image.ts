@@ -1,5 +1,5 @@
 import { isDOMElement, ViewPlugin } from "@editor-components/core";
-import { Plugin, type PluginView } from "prosemirror-state";
+import type { PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;

@@ -236,8 +236,8 @@ matching CodeMirror.
 
 ### Primitives
 
-**R6. Primitives are made by a static `define` on their type: `Facet.define()`, `Effect.define()`
-and `Command.define()`.**
+**R6. Primitives are made by a static `define` on their type: `Facet.define()`, `StateEffect.define()`,
+`Command.define()`, `Compartment.define()` and `ViewPlugin.define()`.**
 *Because:* `Facet.define`, `StateField.define` and `StateEffect.define` (`cm/state/facet.ts`), and
 Wordgard's private constructors with `define` everywhere. A `define` call marks a new identity: a
 facet, effect or command that other code recognizes by `===`.
@@ -245,18 +245,23 @@ facet, effect or command that other code recognizes by `===`.
 
 ```ts fragment
 export const completionSource = Facet.define<CompletionSource>({ name: "completionSource" });
-export const setOpen = Effect.define<boolean>({ set: true });
-export const composer.send = Command.define({ name: "composer.send", keys: ["Enter"] });
+export const setOpen = StateEffect.define<boolean>({ name: "setOpen" });
+export const sendMessage = Command.define({ name: "sendMessage", keys: ["Enter"] });
+export const counter = ViewPlugin.define((view) => new Counter(view), { name: "counter" });
 ```
 
-**R7. Compartments are `Compartment.define(name?)`, not `new Compartment()`.**
+The effect type is CodeMirror's word, `StateEffect`, not `Effect`, so it never reads as React's
+`useEffect` beside `useCommandEffect`. A `ViewPlugin` is an `Extension` itself, as CodeMirror's is:
+`union(counter, …)`, never `plugin.of(new Plugin({ view: counter.view }))`. Its spec comes last
+(`ViewPlugin.define(create, { name })`), as every other `define` takes its spec.
+
+**R7. Compartments are `Compartment.define(name)`, not `new Compartment()`, and the name is required.**
 *Because:* CodeMirror's `new Compartment()` is its one primitive made with `new`. Wordgard replaced
 it with `Compartment.define(name?)` (`wg/state/state.ts`). Our `defineCompartment` already takes a
 name, and `core/cant-swap` quotes that name in its message. With `define`, every primitive is
 written one way and keeps its debugging name.
-*Ours:* `const placeholderSlot = Compartment.define("placeholder")`. This refines the earlier
-`new Compartment()` decision. If `new` is kept, it must still take the name:
-`new Compartment("placeholder")`.
+*Ours:* `const placeholderSlot = Compartment.define("placeholder")`. The name is required, as every
+other `define`'s is (R11): `core/cant-swap` has nothing else to quote.
 
 **R8. The type and its namespace share the name, and spec types live in the namespace.**
 *Because:* Wordgard uses `GardState.Facet.Spec`, `Transaction.Effect.Type`, `KeyBinding.Spec` and
@@ -286,7 +291,7 @@ They are singular facets, one handler per input, where Wordgard's `Command.handl
 **R11. Every `define` takes a `name` for debugging, used in `toString` and error messages.**
 *Because:* `Facet.Spec.name`, `Field.Spec.name`, `Effect.define({ name })` and
 `Compartment.define(name)` in Wordgard, which print as `Facet:keymap`.
-*Ours:* `Facet.define({ name: "blockType" })` and `Effect.define<boolean>({ name: "setOpen" })`.
+*Ours:* `Facet.define({ name: "blockType" })` and `StateEffect.define<boolean>({ name: "setOpen" })`.
 
 ### Contributions
 
@@ -334,8 +339,9 @@ does, and exported as a member of the feature.**
 **R15. A sync or collaboration feature puts its helpers in its namespace.**
 *Because:* Wordgard's `collab()` with `collab.receive`, `collab.sendableUpdate`,
 `collab.hasUnsentUpdate` and `collab.getSyncedVersion` (`wg/collab/collab.ts`).
-*Ours:* `yjsSync()` and `yjsSync.positions()`; `automergeSync()` and `automergeSync.cursors()`.
-Until those namespaces exist, the rename table keeps them as separate functions (`yjsCursors()`).
+*Ours:* `yjsSync()` with `yjsSync.cursors()`, `yjsSync.positions()` and `yjsSync.undo()`;
+`loroSync.cursors()`; `automergeSync.cursors()`. The same holds for a feature that keeps who is here:
+`collaborationCursors.set(collaborators)` and `collaborationCursors.collaboratorsOf(state)`.
 
 ### Companions, presets and bundles
 
@@ -349,7 +355,8 @@ beside `defineHeading()`) is the bug class this removes.
 
 - `heading()` includes `markdownRule.of({ ... })`. The rules are plain data and writer functions,
   so the root entry still never loads markdown-it. Only `markdown()` (from
-  `@editor-components/markdown`, which reads the facet) loads it. The `markdownRule` facet and the
+  `@editor-components/markdown`, which reads the facet; `markdownCopy()` with `markdownPaste()`)
+  loads it. The `markdownRule` facet and the
   writer helpers move to an entry with no markdown-it import (`@editor-components/core` or
   `@editor-components/markdown/rules`).
 - `import { codeBlock } from "@editor-components/code-block/react"` is the root `codeBlock()` plus
@@ -425,8 +432,8 @@ values that take a `param` instead of being creators, but ProseMirror's `Command
 so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 *Ours:* `bold.toggle` and `heading.set({ level: 2 })`. See api-conventions.md, Commands.
 
-**R22. The verbs are `toggleX`, `setX`, `insertX`, `deleteX`, `openX`/`closeX`, `showX`/`hideX`,
-`acceptX`/`rejectX`, `moveX`, `selectX`, and one meaning per verb.**
+**R22. The verbs are `toggleX`, `setX`, `insertX`, `removeX`, `openX`/`closeX`, `showX`/`hideX`,
+`acceptX`/`rejectX`, `moveX`, `selectX`, `exitX`, and one meaning per verb.**
 *Because:* CodeMirror uses `toggleComment`, `insertNewline`, `deleteLine`, `openSearchPanel` with
 `closeSearchPanel`, `moveLineUp` and `selectAll`. Wordgard uses `toggleMark`, `toggleList`,
 `setTextblockType`, `setAlignment`, `insertText`, `deleteWord`, `wrapBlock` with `unwrapBlock`,
@@ -434,16 +441,27 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 *Ours:*
 
 - `toggleX` flips between on and off: `bold.toggle`, `heading.toggle({ level })`.
-- `setX(value)` sets a value: `setMode("view")`, `codeBlock.setWrap(wrap, pos?)`.
-- `insertX` adds new content: `table.insert({ rows, columns })`.
-- `deleteX` removes something.
+- `setX(value)` sets a value: `mode.set("view")`, `codeBlock.setWrap(wrap, pos?)`.
+- `insertX` adds new content: `table.insert({ rows, columns })`, `blockActions.insertAt(pos)`.
+- `removeX` takes a block or part away: `codeBlock.remove`, `table.removeLineAt(pos, line)`. Never
+  `delete`, a reserved word that can't be destructured and that the declaration file writes as
+  `_a as delete`. `deleteBackward` and `deleteForward` delete text, as CodeMirror's
+  `deleteCharBackward` does.
+- `exitX` moves the cursor out of a block: `codeBlock.exit`, `blockquote.exit`, `list.continueOrExit`,
+  ProseMirror's `exitCode`. A preset is named for the command it binds: `codeBlock.exitOnTripleEnter()`
+  binds `codeBlock.exitAfterBlankLines`.
 - `openX` and `closeX` are for UI the editor shows: `find.open`, `find.close`.
 - `showX` and `hideX` are for a layer over the text: `review.show`, `review.hide`.
 - `acceptX` and `rejectX` are for a proposed change.
 
 **R23. A command family varies by its last words: subject, then unit, then direction.**
 *Because:* CodeMirror's `cursorCharLeft`, `selectGroupForward` and `deleteLineBoundaryBackward`.
-*Ours:* `blockActions.moveUp` and `blockActions.moveDown`, `blockActions.selectAt(pos)`, `table.deleteLine`.
+*Ours:* `blockActions.moveUp` and `blockActions.moveDown`, `blockActions.selectAt(pos)`, `table.removeLineAt`.
+
+A creator whose position is required puts it first and says so with `…At` (`table.toggleHeaderAt(pos,
+axis)`, `codeBlock.removeAt(pos)`); one whose position is optional takes it last (`codeBlock.setWrap(wrap,
+pos?)`). A command at the cursor and its `…At` form share the rest of the name (`folding.toggle`,
+`folding.toggleAt(pos)`).
 
 **R24. "Can it run?" is the command called without `dispatch`. There is no `canX` function and no
 `can()` chain.**
@@ -452,7 +470,10 @@ so a creator is our version of Wordgard's `Command.bind(cmd, param)`.
 `active` and `enable` predicates rather than a second set of `can*` functions. CodeMirror commands
 have no dry run at all, which is a reason to keep ours honest (`test/dry-runs.test.ts`).
 *Ours:* `bold.toggle(state)` returns whether it applies. Whether it is already active is
-`isActive(state, "strong")`.
+`isActive(state, "strong")`. A hook field that answers the question is the bare adjective
+(`UseComposer.sendable`, `UseFind.replaceable`, `UseEmbedToolbar.convertible`). Where the dry run
+can't answer, because a named command claims its key even with nothing to do, the reader is a
+predicate: `composer.isSendable(state)`.
 
 ### Options
 
@@ -490,7 +511,7 @@ suffix, because `start` and `close` name commands.
 **R29. An event (an effect that no state keeps, heard by listeners) is a past participle.**
 *Because:* neither source has a separate kind for events. Ours follows DOM and React event naming,
 and the tense keeps an event from being mistaken for a command.
-*Ours:* `cancelled`, `uploaded`, `composer.trayFocusRequested`, `math.opened`.
+*Ours:* `cancelled`, `uploaded`, `composer.attachmentsFocusRequested`, `math.opened`.
 
 ### Reading state
 
@@ -576,7 +597,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 |---|---|---|---|
 | `defineAudio` | `audio()` | scripts/third-party/audio.ts |  |
 | `defineAutocomplete` | `autocompletion()` | packages/autocomplete/src/index.ts | R3: noun form, as CodeMirror's |
-| `defineAutomergeCursors` | `automergeCursors()` | packages/collaboration/src/automerge.ts | R15: later `automergeSync.cursors()` |
+| `defineAutomergeCursors` | `automergeSync.cursors()` | packages/collaboration/src/automerge.ts | R15 |
 | `defineAutomergeSync` | `automergeSync()` | packages/collaboration/src/automerge.ts | Names a library (R17) |
 | `defineBaseKeymap` | `baseKeymap()` | packages/extensions/src/base-keymap/index.ts |  |
 | `defineBasicExtension` | `basicSetup()` | packages/basic/src/index.ts | R18: no options; copy the array to change it |
@@ -620,7 +641,7 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineDateMentions` | `dateMentions()` | packages/mentions/src/dates/index.ts |  |
 | `defineDoc` | `doc()` | packages/extensions/src/doc/index.ts | Brings the `text` node (R20) |
 | `defineDropIndicator` | `dropIndicator()` | packages/extensions/src/drop-indicator/index.ts |  |
-| `defineEffect` | `Effect.define()` | packages/core/src/effect.ts | R6, R8 |
+| `defineEffect` | `StateEffect.define()` | packages/core/src/effect.ts | R6, R8 |
 | `defineEmbed` | `embed()` | packages/embed/src/index.ts |  |
 | `defineEmbedMarkdown` | folded into `embed()` | packages/embed/src/markdown/index.ts |  |
 | `defineEmbedViews` | folded into `embed()` from `/react` | packages/embed/src/react/index.ts |  |
@@ -727,8 +748,8 @@ means it disappears into the named feature (R16). Registry and script entries fo
 | `defineVideo` | `video()` | packages/media/src/video.ts |  |
 | `defineVideoViews` | folded into `video()` from `/react` | packages/media/src/react/video.tsx |  |
 | `defineWikiPaste` | `wikiPaste()` | scripts/third-party/paste-source.ts |  |
-| `defineYjsCursors` | `yjsCursors()` | packages/collaboration/src/yjs.ts | R15: later `yjsSync.cursors()` |
-| `defineYjsPositions` | `yjsPositions()` | packages/collaboration/src/yjs.ts | R15: later `yjsSync.positions()` |
+| `defineYjsCursors` | `yjsSync.cursors()` | packages/collaboration/src/yjs.ts | R15 |
+| `defineYjsPositions` | `yjsSync.positions()` | packages/collaboration/src/yjs.ts | R15 |
 | `defineYjsSync` | `yjsSync()` | packages/collaboration/src/yjs.ts | Names a library (R17) |
 | `definedEmojiCompletions` | `emojiCompletionsEnabled` | packages/emoji/src/completions.ts | A boolean facet, not a `define*` (matched by the grep); named like `EditorView.editable` |
 
@@ -745,3 +766,9 @@ becomes `plugin` and `keptPositions` becomes `keptPosition`: one input is one pl
 list of positions, as one input to `keymap` is one keymap. `scripts/check-api.mjs` fails a facet whose
 `name` isn't its binding, or is plural where one input isn't a record (`RECORD_FACETS` in
 `scripts/rules.ts`).
+
+The freeze round's renames (R7's required name, R15's namespaces, R22's `remove` and `exit`, R23's
+`…At`, R24's adjectives, `Effect` to `StateEffect`, `toc` to `table-of-contents`, the collapsible
+and folding entries) are listed in api-freeze.md, "Freeze round 3", and made by
+`scripts/rename/freeze.ts`, which an app can run over its own code (`--check` lists what it would
+change).

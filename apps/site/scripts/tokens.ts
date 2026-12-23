@@ -44,7 +44,7 @@ const PACKAGE_STYLES: Record<string, string[]> = {
   message: ["message"],
   "page-header": ["page"],
   table: ["table"],
-  "table-of-contents": ["toc"],
+  "table-of-contents": ["table-of-contents"],
   video: ["media"],
 };
 

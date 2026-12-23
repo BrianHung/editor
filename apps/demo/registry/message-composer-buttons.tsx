@@ -85,7 +85,7 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
       multiple
       hidden
       onChange={(e) => {
-        addFiles(e.target.files ?? []);
+        addAttachments(e.target.files ?? []);
         e.target.value = "";
       }}
     />,

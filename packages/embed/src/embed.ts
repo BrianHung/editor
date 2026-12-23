@@ -111,35 +111,38 @@ const fetchers = new WeakMap<Plugin, BookmarkFetcher>();
  * The lookups, made once for every `embed`: kept through a reconfigure (a mode change, a
  * menu's keys, a new `embed` in a compartment), so a lookup under way goes on.
  */
-const lookupViews = ViewPlugin.define((): PluginView => {
-  const controller = new AbortController();
-  return {
-    update(view, prevState) {
-      const before = bookmarkLookups.getState(prevState)?.pending;
-      const now = bookmarkLookups.getState(view.state)?.pending;
-      if (!now || now === before) return;
-      const plugin = bookmarkLookups.get(view.state);
-      const fetchBookmark = plugin && fetchers.get(plugin);
-      if (!fetchBookmark) return;
-      for (const url of now) {
-        if (before?.has(url)) continue;
-        // Null when the lookup failed: the card stays as it was.
-        const settle = (meta: BookmarkMetadata | null) => {
-          if (view.isDestroyed) return;
-          // The editor's own write, not the person's.
-          const tr = mode.markBookkeeping(view.state.tr);
-          if (meta) fill(tr, url, meta);
-          view.dispatch(StateEffect.add(tr, bookmarkSettled.of(url)));
-        };
-        fetchBookmark(url, controller.signal).then(
-          (meta) => settle(meta ?? {}),
-          () => settle(null),
-        );
-      }
-    },
-    destroy: () => controller.abort(),
-  };
-}, { name: "lookupViews" });
+const lookupViews = ViewPlugin.define(
+  (): PluginView => {
+    const controller = new AbortController();
+    return {
+      update(view, prevState) {
+        const before = bookmarkLookups.getState(prevState)?.pending;
+        const now = bookmarkLookups.getState(view.state)?.pending;
+        if (!now || now === before) return;
+        const plugin = bookmarkLookups.get(view.state);
+        const fetchBookmark = plugin && fetchers.get(plugin);
+        if (!fetchBookmark) return;
+        for (const url of now) {
+          if (before?.has(url)) continue;
+          // Null when the lookup failed: the card stays as it was.
+          const settle = (meta: BookmarkMetadata | null) => {
+            if (view.isDestroyed) return;
+            // The editor's own write, not the person's.
+            const tr = mode.markBookkeeping(view.state.tr);
+            if (meta) fill(tr, url, meta);
+            view.dispatch(StateEffect.add(tr, bookmarkSettled.of(url)));
+          };
+          fetchBookmark(url, controller.signal).then(
+            (meta) => settle(meta ?? {}),
+            () => settle(null),
+          );
+        }
+      },
+      destroy: () => controller.abort(),
+    };
+  },
+  { name: "lookupViews" },
+);
 
 /**
  * The plugin that fills in the cards of bookmarks put in or edited here without a title, one lookup

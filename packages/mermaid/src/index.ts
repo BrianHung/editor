@@ -1,5 +1,5 @@
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, nodeAttr, plugin, union } from "@editor-components/core";
+import { type Command, nodeAttr, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { diagramSize, downloadDiagram, downloads } from "./image";
 

@@ -39,7 +39,7 @@ function tableAtCursor(state: EditorState) {
 function HeaderSwitches() {
   const table = useEditorState(tableAtCursor);
   const run = useCommand();
-  const toggle = (axis: TableAxis) => table && run(tables.toggleHeader(table.pos, axis));
+  const toggle = (axis: TableAxis) => table && run(tables.toggleHeaderAt(table.pos, axis));
   return (
     <div className="flex gap-2">
       {(["row", "column"] as const).map((axis) => (

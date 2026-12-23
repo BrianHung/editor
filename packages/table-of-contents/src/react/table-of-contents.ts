@@ -24,6 +24,6 @@ export function tableOfContents(options: TableOfContentsViewsOptions = {}) {
 /** The `table_of_contents` block drawn with React. */
 tableOfContents.views = ({ component, filter }: TableOfContentsViewsOptions = {}) => {
   if (component && filter)
-    throw editorError("toc/component-with-filter", "tableOfContents.views: a component of your own takes its filter through useTableOfContents.");
+    throw editorError("table-of-contents/component-with-filter", "tableOfContents.views: a component of your own takes its filter through useTableOfContents.");
   return nodeComponents.of({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
 };

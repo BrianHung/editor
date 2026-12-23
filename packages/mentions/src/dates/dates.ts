@@ -1,4 +1,4 @@
-import { Facet} from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /**
@@ -211,7 +211,10 @@ function formatTime(ms: number, timeZone: string | undefined, locale: Intl.Local
   return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: named ? "short" : undefined }).format(ms);
 }
 
-export function formatDateRange(value: string | DateValue, { today = toISODate(new Date()), locale }: DateFormatOptions = {}): { start: string; end: string | null } {
+export function formatDateRange(
+  value: string | DateValue,
+  { today = toISODate(new Date()), locale }: DateFormatOptions = {},
+): { start: string; end: string | null } {
   const checked = normalizeDate(value);
   if (!checked) return { start: typeof value === "string" ? value : value.date, end: null };
   const { date, end, timeZone, format } = checked;

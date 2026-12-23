@@ -3,12 +3,13 @@ import {
   type Command,
   type Extension,
   mode,
-  plugin,
   transactionListener,
   union,
   ViewPlugin,
   isInCode,
-  changedRanges, type Facet } from "@editor-components/core";
+  changedRanges,
+  type Facet,
+} from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";

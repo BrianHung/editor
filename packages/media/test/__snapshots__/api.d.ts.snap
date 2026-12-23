@@ -13,7 +13,7 @@ interface UploadPresenceEntry {
 }
 interface UploadPresence {
     publish(uploads: readonly UploadPresenceEntry[]): void;
-    read(): Iterable<UploadPresenceEntry> | null;
+    get(): Iterable<UploadPresenceEntry> | null;
     subscribe(changed: () => void): () => void;
 }
 declare const uploadPresence: Facet<UploadPresence, UploadPresence | undefined>;
@@ -25,10 +25,10 @@ interface MediaUploadOptions {
     onProgress: (progress: MediaUploadProgress) => void;
     signal: AbortSignal;
 }
-type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{
+type MediaUploader = (file: File, options: MediaUploadOptions) => Promise<{
     src: string;
 }>;
-declare const mediaUpload: (upload: MediaUpload) => Extension;
+declare const mediaUpload: (upload: MediaUploader) => Extension;
 declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
     pos?: number | undefined;
     attrs?: Record<string, unknown> | undefined;
@@ -55,7 +55,7 @@ interface MediaBlockSpec {
     name: string;
     source?: string | undefined;
     accept?: ((file: File) => boolean) | undefined;
-    upload?: MediaUpload | undefined;
+    upload?: MediaUploader | undefined;
     fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
     measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
     naturalWidth?: boolean | undefined;
@@ -169,7 +169,7 @@ declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _ed
 declare namespace video {
     var markdown: _editor_components_core.Extension;
 }
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
@@ -286,12 +286,12 @@ interface UseMediaToolbar {
     src: string;
     align: MediaAlign;
     width: MediaWidth;
-    layout: BlockWidth | null;
-    caption: boolean;
+    blockWidth: BlockWidth | null;
+    captioned: boolean;
     setAlign: (align: MediaAlign) => void;
     setSize: (share: number | null) => void;
     setWidth: (width: MediaWidth) => void;
-    setLayout: (layout: BlockWidth | null) => void;
+    setBlockWidth: (width: BlockWidth | null) => void;
     toggleCaption: () => void;
     replace: () => void;
     remove: () => void;

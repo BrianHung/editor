@@ -1,6 +1,6 @@
 // .
 import { Schema, Node, AttributeSpec, NodeType, MarkSpec, NodeSpec, Attrs, MarkType } from "prosemirror-model";
-import { PluginKey, Command as Command$1, EditorState, Transaction, Plugin, PluginView } from "prosemirror-state";
+import { EditorState, PluginKey, Command as Command$1, Transaction, Plugin, PluginView } from "prosemirror-state";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { Mappable } from "prosemirror-transform";
 import { toggleMark as toggleMark$1 } from "prosemirror-commands";
@@ -8,11 +8,6 @@ import { InputRule } from "prosemirror-inputrules";
 interface ExtensionContext {
     schema: Schema;
 }
-interface ComputeContext extends ExtensionContext {
-    facet<I, O>(facet: Facet<I, O>): O;
-    plugin<T>(key: PluginKey<T>): T | undefined;
-}
-type Dependency = Facet<never, unknown> | PluginKey;
 interface Extension {
     readonly extension?: never;
 }
@@ -28,8 +23,9 @@ declare class Facet<I, O = readonly I[]> {
     readonly valueType?: O;
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(spec: Facet.Spec<I, O>): Facet<I, O>;
+    get(state: EditorState): O;
     of(value: I): Extension;
-    compute(deps: readonly Dependency[], get: (ctx: ComputeContext) => I): Extension;
+    compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
@@ -41,44 +37,48 @@ declare namespace Facet {
         name: string;
         static?: boolean | undefined;
     }
+    interface ComputeContext extends ExtensionContext {
+        facet<I, O>(facet: Facet<I, O>): O;
+        plugin<T>(key: PluginKey<T>): T | undefined;
+    }
+    type Dependency = Facet<never, unknown> | PluginKey;
+    type Filled<T> = {
+        [K in keyof T]-?: Exclude<T[K], undefined>;
+    };
+    type CombinedConfig<Options, Defaults> = {
+        [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+    };
 }
-type Filled<T> = {
-    [K in keyof T]-?: Exclude<T[K], undefined>;
-};
-type CombinedConfig<Options, Defaults> = {
-    [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-};
 declare function combineConfig<Options extends object, const Defaults extends {
     readonly [K in keyof Options]-?: unknown;
 }>(inputs: readonly Options[], defaults: Defaults, combine?: {
     [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
-}): CombinedConfig<Options, Defaults>;
-declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
+}): Facet.CombinedConfig<Options, Defaults>;
 type KeyBindings = Readonly<Record<string, Command$1 | null>>;
 declare const keymap: Facet<Readonly<Record<string, Command$1 | null>> | ((ctx: ExtensionContext) => KeyBindings), readonly (Readonly<Record<string, Command$1 | null>> | ((ctx: ExtensionContext) => KeyBindings))[]>;
-declare class EffectType<T> {
-    of(value: T): Effect<T>;
+declare class StateEffectType<T> {
+    of(value: T): StateEffect<T>;
     toString(): string;
 }
-declare class Effect<T> {
-    readonly type: Effect.Type<T>;
+declare class StateEffect<T> {
+    readonly type: StateEffect.Type<T>;
     readonly value: T;
-    map(mapping: Mappable): Effect<T> | undefined;
-    is<U>(type: Effect.Type<U>): this is Effect<U>;
-    static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T>;
-    static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
-    static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[];
+    map(mapping: Mappable): StateEffect<T> | undefined;
+    is<U>(type: StateEffect.Type<U>): this is StateEffect<U>;
+    static define<T = null>(spec: StateEffect.Spec<T>): StateEffect.Type<T>;
+    static add(tr: Transaction, ...effects: StateEffect<unknown>[]): Transaction;
+    static valuesOf<T>(tr: Transaction, type: StateEffect.Type<T>): T[];
 }
-declare namespace Effect {
+declare namespace StateEffect {
     interface Spec<T> {
         name: string;
         map?(value: T, mapping: Mappable): T | undefined;
     }
-    type Type<T> = EffectType<T>;
+    type Type<T> = StateEffectType<T>;
 }
 declare function sequence(...commands: Command$1[]): Command$1;
 declare function allowDocChange(tr: Transaction): Transaction;
-declare function directEdit(tr: Transaction): Transaction;
+declare function markDirect(tr: Transaction): Transaction;
 type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
 declare const plugin: Facet<PluginSource, readonly PluginSource[]>;
 declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
@@ -94,10 +94,10 @@ declare const nodeAttr: Facet<NodeAttrSpec, readonly NodeAttrSpec[]>;
 declare const nodeSpecs: Facet<Readonly<Record<string, NodeSpec>>, Readonly<Record<string, NodeSpec>>>;
 declare const markSpecs: Facet<Readonly<Record<string, MarkSpec>>, Readonly<Record<string, MarkSpec>>>;
 declare class Compartment {
-    static define(name?: string): Compartment;
+    static define(name: string): Compartment;
     of(extension: Extension): Extension;
     get(state: EditorState): Extension | undefined;
-    reconfigure(extension: Extension): Effect<unknown>;
+    reconfigure(extension: Extension): StateEffect<unknown>;
 }
 type Content = Node | Record<string, unknown> | string;
 declare function parseContent(schema: Schema, content: Content): Node;
@@ -118,7 +118,7 @@ declare const toggleWrap: (type: NodeType | string, attrs?: Attrs | null) => Com
 declare const insertNode: (type: Node | NodeType | string, attrs?: Attrs | null) => Command$1;
 declare const clearFormatting: Command$1;
 declare function isActive(state: EditorState, type: NodeType | MarkType | string, attrs?: Attrs): boolean;
-declare function define({ name, keys, prec, fallback }: Command.Options): Command.Named;
+declare function define({ name, keys, prec, fallback }: Command.Spec): Command.Named;
 declare function keysOf(state: EditorState, command: Command.Named): readonly string[];
 type Command = Command$1;
 declare namespace Command {
@@ -126,10 +126,10 @@ declare namespace Command {
         readonly name: string;
         readonly handler: Facet<Command$1>;
         readonly keyHandler: Facet<Command$1>;
-        readonly keymap: Extension;
+        readonly keyBinding: Extension;
         keys(keys: readonly string[]): Extension;
     }
-    interface Options {
+    interface Spec {
         name: string;
         keys?: readonly string[] | undefined;
         prec?: ((extension: Extension) => Extension) | undefined;
@@ -149,11 +149,16 @@ declare const redo: Command.Named;
 declare const indent: Command.Named;
 declare const outdent: Command.Named;
 declare const inputRule: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
-declare class ViewPlugin<V extends PluginView> {
-    static define<V extends PluginView>(name: string, create: (view: EditorView) => V): ViewPlugin<V>;
+declare class ViewPlugin<V extends PluginView> implements Extension {
+    readonly extension?: never;
+    static define<V extends PluginView>(create: (view: EditorView) => V, spec: ViewPlugin.Spec): ViewPlugin<V>;
     toString(): string;
-    readonly view: (view: EditorView) => PluginView;
     get(view: EditorView): V | null;
+}
+declare namespace ViewPlugin {
+    interface Spec {
+        name: string;
+    }
 }
 interface MeasureRequest<T> {
     readonly key?: unknown;
@@ -169,12 +174,12 @@ interface TransactionUpdate {
     readonly transactions: readonly Transaction[];
     readonly startState: EditorState;
     readonly state: EditorState;
-    readonly gap: boolean;
+    readonly untracked: boolean;
 }
 type TransactionListener = (update: TransactionUpdate) => void;
 declare const transactionListener: Facet<TransactionListener, readonly TransactionListener[]>;
-declare function onEffect<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
-declare const announce: Effect.Type<string>;
+declare function effectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
+declare const announce: StateEffect.Type<string>;
 type EditorMode = "edit" | "suggest" | "comment" | "view";
 interface ModeOptions {
     mode?: EditorMode | undefined;
@@ -182,11 +187,11 @@ interface ModeOptions {
 declare function mode({ mode: editorMode }?: ModeOptions): Extension;
 declare namespace mode {
     var allowDocChange: typeof allowDocChange;
-    var directEdit: typeof directEdit;
-    var bookkeeping: (tr: Transaction) => Transaction;
+    var markDirect: typeof markDirect;
+    var markBookkeeping: (tr: Transaction) => Transaction;
     var isEditable: (state: EditorState) => boolean;
+    var set: (mode: EditorMode) => Command$1;
 }
-declare const setMode: (mode: EditorMode) => Command$1;
 declare function modeOf(state: EditorState): EditorMode;
 type Named = {
     string: string;
@@ -267,9 +272,9 @@ interface DiagnosticCodes {
     "react/outside-node-view": "react";
     "react/transaction-dropped": "react";
     "review/block-marks-not-kept": "review";
+    "table-of-contents/component-with-filter": "table-of-contents";
     "table/invalid-colwidth": "table";
     "table/outside-root": "table";
-    "toc/component-with-filter": "toc";
     "toolbar/missing-extension": "toolbar";
 }
 type DiagnosticCode = keyof DiagnosticCodes;
@@ -278,37 +283,37 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, type CombinedConfig, Command, Compartment, type ComputeContext, type Content, type CreateStateOptions, type Dependency, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type Extension, type ExtensionContext, Facet, type Filled, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, enter, facetValue, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, onEffect, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, type PluginSource, Prec, StateEffect, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, effectListener, enter, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { Schema, Node } from "prosemirror-model";
 import { Mappable } from "prosemirror-transform";
-declare class EffectType<T> {
-    of(value: T): Effect<T>;
+declare class StateEffectType<T> {
+    of(value: T): StateEffect<T>;
     toString(): string;
 }
-declare class Effect<T> {
-    readonly type: Effect.Type<T>;
+declare class StateEffect<T> {
+    readonly type: StateEffect.Type<T>;
     readonly value: T;
-    map(mapping: Mappable): Effect<T> | undefined;
-    is<U>(type: Effect.Type<U>): this is Effect<U>;
-    static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T>;
-    static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction;
-    static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[];
+    map(mapping: Mappable): StateEffect<T> | undefined;
+    is<U>(type: StateEffect.Type<U>): this is StateEffect<U>;
+    static define<T = null>(spec: StateEffect.Spec<T>): StateEffect.Type<T>;
+    static add(tr: Transaction, ...effects: StateEffect<unknown>[]): Transaction;
+    static valuesOf<T>(tr: Transaction, type: StateEffect.Type<T>): T[];
 }
-declare namespace Effect {
+declare namespace StateEffect {
     interface Spec<T> {
         name: string;
         map?(value: T, mapping: Mappable): T | undefined;
     }
-    type Type<T> = EffectType<T>;
+    type Type<T> = StateEffectType<T>;
 }
 declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
 declare function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction;
 declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
-declare const remoteEffect: Effect.Type<true>;
+declare const remoteEffect: StateEffect.Type<true>;
 declare const remoteTransaction: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
 interface KeptPosition {
@@ -318,7 +323,7 @@ interface KeptPosition {
 declare const keptPosition: Facet<readonly KeptPosition[], readonly (readonly KeptPosition[])[]>;
 declare const positionFinder: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
 declare const historyTransaction: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
-declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
+declare function isHistoryTransaction(tr: Transaction, state: EditorState): boolean;
 interface ComponentTypes {
 }
 type NodeComponent = ComponentTypes extends {
@@ -330,10 +335,10 @@ type MarkComponent = ComponentTypes extends {
 declare const nodeComponents: Facet<Readonly<Record<string, NodeComponent>>, Readonly<Record<string, NodeComponent>>>;
 declare const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Readonly<Record<string, MarkComponent>>>;
 declare class Compartment {
-    static define(name?: string): Compartment;
+    static define(name: string): Compartment;
     of(extension: Extension): Extension;
     get(state: EditorState): Extension | undefined;
-    reconfigure(extension: Extension): Effect<unknown>;
+    reconfigure(extension: Extension): StateEffect<unknown>;
 }
 interface Components {
     nodes: Readonly<Record<string, NodeComponent>>;
@@ -354,11 +359,6 @@ declare function settle(state: EditorState): EditorState;
 interface ExtensionContext {
     schema: Schema;
 }
-interface ComputeContext extends ExtensionContext {
-    facet<I, O>(facet: Facet<I, O>): O;
-    plugin<T>(key: PluginKey<T>): T | undefined;
-}
-type Dependency = Facet<never, unknown> | PluginKey;
 interface Extension {
     readonly extension?: never;
 }
@@ -366,8 +366,9 @@ declare class Facet<I, O = readonly I[]> {
     readonly valueType?: O;
     static combineConfig: typeof combineConfig;
     static define<I, O = readonly I[]>(spec: Facet.Spec<I, O>): Facet<I, O>;
+    get(state: EditorState): O;
     of(value: I): Extension;
-    compute(deps: readonly Dependency[], get: (ctx: ComputeContext) => I): Extension;
+    compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
@@ -379,21 +380,29 @@ declare namespace Facet {
         name: string;
         static?: boolean | undefined;
     }
+    interface ComputeContext extends ExtensionContext {
+        facet<I, O>(facet: Facet<I, O>): O;
+        plugin<T>(key: PluginKey<T>): T | undefined;
+    }
+    type Dependency = Facet<never, unknown> | PluginKey;
+    type Filled<T> = {
+        [K in keyof T]-?: Exclude<T[K], undefined>;
+    };
+    type CombinedConfig<Options, Defaults> = {
+        [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+    };
 }
-type CombinedConfig<Options, Defaults> = {
-    [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-};
 declare function combineConfig<Options extends object, const Defaults extends {
     readonly [K in keyof Options]-?: unknown;
 }>(inputs: readonly Options[], defaults: Defaults, combine?: {
     [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
-}): CombinedConfig<Options, Defaults>;
+}): Facet.CombinedConfig<Options, Defaults>;
 interface TransactionUpdate {
     readonly view: EditorView;
     readonly transactions: readonly Transaction[];
     readonly startState: EditorState;
     readonly state: EditorState;
-    readonly gap: boolean;
+    readonly untracked: boolean;
 }
 type TransactionListener = (update: TransactionUpdate) => void;
 declare function recordTransactions(view: EditorView, startState: EditorState, applied: {
@@ -413,7 +422,7 @@ declare function textDirectionAt(view: EditorView, pos: number): Direction;
 declare const keepsBlockMarks: Facet<boolean, boolean>;
 declare function nodeMarksAsAttrs(): Extension;
 declare function withNodeMarks(doc: Node): Node;
-export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, historyTransaction, isRemoteTransaction, isUndoRedo, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, historyTransaction, isHistoryTransaction, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

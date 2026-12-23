@@ -1,4 +1,3 @@
-
 import { embedProvider, embed } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed, resolveIn } from "#internal";
 import { MediaBlock, useMediaBlock, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";

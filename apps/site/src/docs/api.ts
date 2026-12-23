@@ -81,7 +81,7 @@ export const extensionPoints: [string, string][] = [
     "Facet.define<Input, Output>({ combine, compare, enables })",
     "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration; `facet.compute(deps, (ctx) => …)` adds an input computed from other facets' values, and from a plugin's state when `deps` names its key (`ctx.plugin(key)`). `compare` says when a value combined again is the same.",
   ],
-  ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
+  ["facet.get(state)", "A facet's inputs, combined, in a state."],
   [
     "Command.define({ name, keys, prec, fallback })",
     "A ProseMirror `Command` whose handlers extensions add with `command.handler.of(fn)`; they run by precedence. `command.keyHandler.of(fn)` runs only from its keys, never from a button that runs the command.",
@@ -92,8 +92,8 @@ export const extensionPoints: [string, string][] = [
     "A listener told of each dispatch a view applies, once, after it is drawn: `transactionListener.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `untracked: true`.",
   ],
   [
-    "ViewPlugin, plugin.get(view)",
-    "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
+    "ViewPlugin.define(create, { name }), plugin.get(view)",
+    "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: the plugin is an extension, added as it is (`union(counter, …)`). One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
   ],
   ["effectListener(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [

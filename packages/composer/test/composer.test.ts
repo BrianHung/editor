@@ -51,7 +51,10 @@ const swap = (view: EditorView, effect: StateEffect<unknown>) => view.dispatch(S
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
   shown = { editing };
-  current = setup(union(composer({ attachments }), settings.of(composer.settings.of(shown)), basicSetup(), ...more), editing ? "<p>first draft</p>" : undefined);
+  current = setup(
+    union(composer({ attachments }), settings.of(composer.settings.of(shown)), basicSetup(), ...more),
+    editing ? "<p>first draft</p>" : undefined,
+  );
   composer.connect(current.view, handlers);
   return current;
 }
@@ -519,7 +522,7 @@ test("the box reads its callbacks when it needs them", async () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("a swapped composer.settings updates mode and placeholder live", () => {
+test("swapped composer.settings change mode and placeholder live", () => {
   // composer.settings swapped in a compartment sets the edit mode and the placeholder, live, and neither is an edit
   const { view } = box();
   const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
@@ -662,7 +665,10 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   // composer.focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => StateEffect.valuesOf(tr, composer.attachmentsFocusRequested)).length));
+  addTransactionListener(
+    view,
+    ({ transactions }) => void (requested += transactions.flatMap((tr) => StateEffect.valuesOf(tr, composer.attachmentsFocusRequested)).length),
+  );
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);

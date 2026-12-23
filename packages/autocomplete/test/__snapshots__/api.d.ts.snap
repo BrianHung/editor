@@ -1,7 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command, Extension, Facet } from "@editor-components/core";
-import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 type LabelMatchRanges = readonly (readonly [
@@ -72,7 +71,7 @@ declare class CompletionContext {
     addEventListener(_type: "abort", listener: () => void): void;
     get signal(): AbortSignal;
 }
-interface AutocompleteState {
+interface CompletionState {
     options: readonly CompletionOption[];
     highlighted: number;
     pending: boolean;
@@ -83,8 +82,8 @@ interface AutocompleteState {
     parent: CompletionOption | null;
     path: readonly number[];
 }
-declare function autocompleteOf(state: EditorState): AutocompleteState | null;
-interface AutocompleteOptions {
+declare function autocompletionOf(state: EditorState): CompletionState | null;
+interface AutocompletionOptions {
     sources?: readonly CompletionSource[] | undefined;
     activateOnTyping?: boolean | undefined;
     closeOnBlur?: boolean | undefined;
@@ -98,32 +97,27 @@ interface CompletionListOptions {
     columns?: number | undefined;
 }
 declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
-declare function autocompletion({ sources, ...options }?: AutocompleteOptions): Extension;
+declare function autocompletion({ sources, ...options }?: AutocompletionOptions): Extension;
 declare namespace autocompletion {
-    var keys: {
-        start: _editor_components_core.Command.Named;
-        next: _editor_components_core.Command.Named;
-        previous: _editor_components_core.Command.Named;
-        left: _editor_components_core.Command.Named;
-        right: _editor_components_core.Command.Named;
-        nextPage: _editor_components_core.Command.Named;
-        previousPage: _editor_components_core.Command.Named;
-        pick: _editor_components_core.Command.Named;
-        close: _editor_components_core.Command.Named;
-        keepCaret: _editor_components_core.Command.Named;
-    };
     var matchLabel: typeof matchLabel;
     var matchKeyword: typeof matchKeyword;
-    var optionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
-    var accept: prosemirror_state.Command;
+    var optionId: (id: string, list: Pick<CompletionState, "path">, index: number) => string;
+    var accept: _editor_components_core.Command.Named;
     var acceptAt: (index: number) => _editor_components_core.Command;
-    var close: prosemirror_state.Command;
+    var close: _editor_components_core.Command.Named;
     var highlight: typeof highlightCompletion;
     var setList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => _editor_components_core.Command;
-    var open: prosemirror_state.Command;
+    var open: _editor_components_core.Command.Named;
+    var next: _editor_components_core.Command.Named;
+    var previous: _editor_components_core.Command.Named;
+    var nextPage: _editor_components_core.Command.Named;
+    var previousPage: _editor_components_core.Command.Named;
+    var left: _editor_components_core.Command.Named;
+    var right: _editor_components_core.Command.Named;
+    var keepCaret: _editor_components_core.Command.Named;
     var openWith: (trigger: string) => _editor_components_core.Command;
 }
-export { type AutocompleteOptions, type AutocompleteState, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, autocompleteOf, autocompletion, completionSource };
+export { type AutocompletionOptions, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type CompletionState, type LabelMatch, type LabelMatchRanges, autocompletion, autocompletionOf, completionSource };
 
 // ./react
 import * as react from "react";

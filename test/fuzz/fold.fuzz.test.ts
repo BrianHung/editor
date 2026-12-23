@@ -53,7 +53,8 @@ function foldedBodies(state: EditorState): { pos: number; from: number; to: numb
 /** Whether `pos` is somewhere a fold hides: below the summary of a folded toggle. */
 function hidden(state: EditorState, pos: number) {
   const $pos = state.doc.resolve(pos);
-  for (let d = $pos.depth; d > 0; d--) if ($pos.index(d) > 0 && isToggle($pos.node(d), $pos.node(d - 1)) && folding.isFolded(state, $pos.before(d))) return true;
+  for (let d = $pos.depth; d > 0; d--)
+    if ($pos.index(d) > 0 && isToggle($pos.node(d), $pos.node(d - 1)) && folding.isFolded(state, $pos.before(d))) return true;
   return false;
 }
 

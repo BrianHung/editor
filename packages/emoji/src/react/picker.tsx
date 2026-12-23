@@ -10,7 +10,6 @@ import type { EmojiSelection, KeyLike, ShortcodeCompletion, EmojiStore } from "@
 import type { EditorState } from "prosemirror-state";
 import { emojiStoreOf, emojiConfig, suppliedStore, emojiCompletionConfig, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
 
-
 /**
  * The emoji data this editor uses: the store `emoji({ store })` was given, else
  * emoji-components' store (an `EmojiProvider`'s, or its shared one), which it supplies to the

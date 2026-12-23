@@ -18,8 +18,8 @@ const rules = [
   {
     form: /(get|set)Meta\(\s*["']composition["']/,
     use: "imeCompositionOf(tr) for an IME's text, from @editor-components/core (internal), or history.isolate for an undo step: the view owns the meta",
-    // The undo grouping's join, which prosemirror-history has no public way to ask for (see there).
-    unless: (file) => file === "packages/extensions/src/history/index.ts",
+    // A suggestion recording an IME's text carries on the view's meta, so the history keeps it in that composition's event.
+    unless: (file) => file === "packages/review/src/suggest.ts",
     registry: true,
   },
   {

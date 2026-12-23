@@ -22,8 +22,8 @@ interface CodeBlockOptions {
 }
 declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension;
 declare namespace codeBlock {
-    export var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
-    export var attrsOf: (of: {
+    var markdown: ({ captions }?: Pick<CodeBlockOptions, "captions">) => Extension;
+    var attrsOf: (of: {
         readonly attrs: Attrs;
     }) => _editor_components_core.AttrsOf<{
         readonly language: {
@@ -35,40 +35,39 @@ declare namespace codeBlock {
             readonly validate: "boolean";
         };
     }>;
-    export var spec: NodeSpec;
-    export var captionSpec: NodeSpec;
-    export var figureSpec: NodeSpec;
-    export var leaveOnTripleEnter: () => Extension;
-    export var leaveOnClosingFence: () => Extension;
-    export var leaveOnArrowDown: () => Extension;
-    export var languages: readonly CodeLanguage[];
-    export var languageLabel: (id: string) => string;
-    export var normalizeLanguage: (language: string | null | undefined) => string;
-    export var target: typeof targetCodeBlock;
-    export var exit: Command.Named;
-    export var toParagraph: prosemirror_state.Command;
-    var _a: prosemirror_state.Command;
-    export var deleteAt: (pos: number) => Command;
-    export var indent: prosemirror_state.Command;
-    export var outdent: prosemirror_state.Command;
-    export var newlineKeepingIndent: prosemirror_state.Command;
-    export var leaveAfterBlankLines: prosemirror_state.Command;
-    export var leaveAfterFence: prosemirror_state.Command;
-    export var leaveBelow: prosemirror_state.Command;
-    export var toggleWrap: prosemirror_state.Command;
-    export var toggleWrapAt: (pos: number) => Command;
-    export var toggleCaption: Command.Named;
-    export var toggleCaptionAt: (pos: number) => Command;
-    export var exitCaption: Command.Named;
-    export var openLanguageMenu: prosemirror_state.Command;
-    export var openLanguageMenuAt: (pos: number) => Command;
-    export var closeLanguageMenu: prosemirror_state.Command;
-    export var indentLines: (unit: string) => Command;
-    export var set: Command.Named;
-    export var setCaption: (caption: string | null, pos?: number) => Command;
-    export var setLanguage: (language: string, pos?: number) => Command;
-    export var setWrap: (wrap: boolean, pos?: number) => Command;
-    export { _a as delete };
+    var spec: NodeSpec;
+    var captionSpec: NodeSpec;
+    var figureSpec: NodeSpec;
+    var exitOnTripleEnter: () => Extension;
+    var exitOnClosingFence: () => Extension;
+    var exitOnArrowDown: () => Extension;
+    var languages: readonly CodeLanguage[];
+    var languageLabel: (id: string) => string;
+    var normalizeLanguage: (language: string | null | undefined) => string;
+    var targetOf: typeof targetCodeBlock;
+    var exit: Command.Named;
+    var toParagraph: prosemirror_state.Command;
+    var remove: prosemirror_state.Command;
+    var removeAt: (pos: number) => Command;
+    var indent: prosemirror_state.Command;
+    var outdent: prosemirror_state.Command;
+    var newlineKeepingIndent: prosemirror_state.Command;
+    var exitAfterBlankLines: prosemirror_state.Command;
+    var exitAfterFence: prosemirror_state.Command;
+    var exitBelow: prosemirror_state.Command;
+    var toggleWrap: prosemirror_state.Command;
+    var toggleWrapAt: (pos: number) => Command;
+    var toggleCaption: Command.Named;
+    var toggleCaptionAt: (pos: number) => Command;
+    var exitCaption: Command.Named;
+    var openLanguageMenu: prosemirror_state.Command;
+    var openLanguageMenuAt: (pos: number) => Command;
+    var closeLanguageMenu: prosemirror_state.Command;
+    var indentLines: (unit: string) => Command;
+    var set: Command.Named;
+    var setCaption: (caption: string | null, pos?: number) => Command;
+    var setLanguage: (language: string, pos?: number) => Command;
+    var setWrap: (wrap: boolean, pos?: number) => Command;
 }
 export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 
@@ -122,13 +121,13 @@ declare namespace parts {
     export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_LanguageButton as LanguageButton, parts_WrapButton as WrapButton };
 }
 declare function CodeBlockHeader(): react.JSX.Element;
-interface CodeBlockViewOptions {
+interface CodeBlockViewsOptions {
     header?: ComponentType | undefined;
     preview?: ComponentType | undefined;
     lineNumbers?: boolean | undefined;
 }
-declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewOptions): _editor_components_core.Extension;
+declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewsOptions): _editor_components_core.Extension;
 declare namespace codeBlock {
-    var views: ({ header, preview, lineNumbers }?: CodeBlockViewOptions) => _editor_components_core.Extension;
+    var views: ({ header, preview, lineNumbers }?: CodeBlockViewsOptions) => _editor_components_core.Extension;
 }
-export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };
+export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewsOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };

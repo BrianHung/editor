@@ -9,7 +9,6 @@ import {
   Prec,
   changedMapping,
   skipHistory,
-  skipsHistory,
 } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";

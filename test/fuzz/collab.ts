@@ -7,7 +7,26 @@ import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { loroSync } from "@editor-components/collaboration/loro";
 import { yjsSync } from "@editor-components/collaboration/yjs";
-import { type Command, createState, deleteBackward, enter, type Extension, indent, markSpecs, mode, modeOf, nodeSpecs, outdent, parseContent, plugin, redo, toggleMark, undo, union, skipHistory } from "@editor-components/core";
+import {
+  type Command,
+  createState,
+  deleteBackward,
+  enter,
+  type Extension,
+  indent,
+  markSpecs,
+  mode,
+  modeOf,
+  nodeSpecs,
+  outdent,
+  parseContent,
+  plugin,
+  redo,
+  toggleMark,
+  undo,
+  union,
+  skipHistory,
+} from "@editor-components/core";
 import { dispatchTransaction, withNodeMarks } from "@editor-components/core/binding";
 
 import { baseKeymap } from "@editor-components/extensions/base-keymap";

@@ -3,10 +3,10 @@ import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
-interface FindOptions {
+interface FindQuery {
     caseSensitive: boolean;
     wholeWord: boolean;
-    regex: boolean;
+    regexp: boolean;
 }
 interface FindMatch {
     from: number;
@@ -15,7 +15,7 @@ interface FindMatch {
 interface FindState {
     open: boolean;
     query: string;
-    options: FindOptions;
+    options: FindQuery;
     matches: readonly FindMatch[];
     current: number;
     error: string | null;
@@ -26,15 +26,15 @@ declare function find(): _editor_components_core.Extension;
 declare namespace find {
     var open: Command.Named;
     var next: Command.Named;
-    var prev: Command.Named;
+    var previous: Command.Named;
     var openWith: (query: string) => Command;
     var close: Command.Named;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
-    var setQuery: (query: string, options?: Partial<FindOptions>) => Command;
+    var setQuery: (query: string, options?: Partial<FindQuery>) => Command;
     var setReplacement: (replacement: string) => Command;
 }
-export { type FindMatch, type FindOptions, type FindState, find, findOf };
+export { type FindMatch, type FindQuery, type FindState, find, findOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
@@ -42,14 +42,14 @@ import * as react from "react";
 import { RefObject, ReactNode, ComponentProps } from "react";
 import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { FindState, FindOptions } from "@editor-components/find";
+import { FindState, FindQuery } from "@editor-components/find";
 import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 interface UseFind extends FindState {
     anchor: VirtualAnchor | null;
     total: number;
-    canReplace: boolean;
+    replaceable: boolean;
     setQuery: (query: string) => void;
-    setOption: (option: keyof FindOptions, on: boolean) => void;
+    setOption: (option: keyof FindQuery, on: boolean) => void;
     show: () => void;
     next: () => void;
     previous: () => void;
@@ -76,7 +76,7 @@ declare const Replace: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> 
 declare const ReplaceAll: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Close: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface ToggleProps extends Omit<ComponentProps<typeof Toggle$1>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
-    option: keyof FindOptions;
+    option: keyof FindQuery;
 }
 declare const Toggle: react.ForwardRefExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 type parts_ButtonProps = ButtonProps;

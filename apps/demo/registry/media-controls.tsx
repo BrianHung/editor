@@ -120,7 +120,7 @@ export function MediaToolbarButton({ label, keys, pressed, className, ...props }
 }
 
 /** Where the block sits: an alignment, the column's width, or (on a page) past the text column. */
-type Placement = MediaAlign | "column" | NonNullable<UseMediaToolbar["layout"]>;
+type Placement = MediaAlign | "column" | NonNullable<UseMediaToolbar["blockWidth"]>;
 
 interface PlacementOption {
   value: Placement;

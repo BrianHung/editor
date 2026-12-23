@@ -15,7 +15,7 @@ import {
 import { isRemoteTransaction, keepsBlockMarks, remoteEffect } from "@editor-components/core/binding";
 
 import { Fragment, type Node, type Schema } from "prosemirror-model";
-import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
+import type { PluginView, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, type Collaborator, cursorsWith, DEFAULT_IDLE_AFTER, identify, presencePlugin } from "./plugin";
@@ -26,7 +26,7 @@ export interface AutomergeCursor {
   head: A.Cursor;
 }
 
-/** What `automergeCursors` reads from presence: each person's `user` and `cursor` channels. */
+/** What `automergeSync.cursors` reads from presence: each person's `user` and `cursor` channels. */
 export interface AutomergeCursorPresence {
   user?: { name: string; color: string } | undefined;
   cursor?: AutomergeCursor | null | undefined;
@@ -58,7 +58,7 @@ export interface AutomergeDocHandle {
   doc(): A.Doc<unknown> | undefined;
 }
 
-/** Options for `automergeCursors`. */
+/** Options for `automergeSync.cursors`. */
 export interface AutomergeCursorsOptions {
   /** The handle @automerge/prosemirror's `syncPlugin` edits through. */
   handle: AutomergeDocHandle;

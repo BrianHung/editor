@@ -225,7 +225,7 @@ export interface UseTableControls {
    * Pointer handlers that make a part a drag handle for lines of these axes: dragging out shows the
    * rows (or columns) it adds as it goes, dragging back in hides the empty ones at the end it removes,
    * never one with something in it. Until the release that is a preview in this editor alone
-   * (`tables.previewResize`); the release makes it, as one transaction and one undo step. A press that
+   * (`tables.previewResizeAt`); the release makes it, as one transaction and one undo step. A press that
    * doesn't move stays a click.
    */
   getDragProps: (axes: readonly TableAxis[]) => TableDragProps;

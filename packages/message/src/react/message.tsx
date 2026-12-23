@@ -103,7 +103,10 @@ const caretAtEnd = (state: EditorState) =>
  * A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the
  * schema and node views of the box that wrote it.
  */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdownSource: markdown, streaming = false, children, render, ...props }, ref) {
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
+  { extension, content, markdownSource: markdown, streaming = false, children, render, ...props },
+  ref,
+) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
   if (markdown !== undefined && !md)
     throw editorError("message/no-markdown-rules", "Message.Root: `markdownSource` needs Markdown rules in the extension (each package's define*Markdown()).");

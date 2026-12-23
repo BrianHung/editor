@@ -61,7 +61,7 @@ async function peers(text: string) {
   return { view, bob, point, caret };
 }
 
-test("loroSync.cursors lists people, draws carets, hides resting names", async () => {
+test("loroSync.cursors lists people, draws carets, hides idle ones", async () => {
   // loroSync.cursors lists who is here, draws their caret with their name where they point, and hides the name while they rest
   const { view, point, caret } = await peers("hello");
   expect(view.state.doc.textContent).toBe("hello");

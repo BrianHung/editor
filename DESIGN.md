@@ -257,7 +257,7 @@ reasons live here.
   the app shows and in which features (comments) work. A fifth mode is a breaking change, made
   knowingly, since an exhaustive `switch` over `EditorMode` stops compiling.
 - **Facets have no derived inputs.** A facet's inputs are values (`of`), so its value is known
-  for a configuration, while plugins are made (`ctx.facet`) and in every state (`facetValue`).
+  for a configuration, while plugins are made (`ctx.facet`) and in every state (`facet.get(state)`).
   Core once had a `derive(state => value)` that noted what it read through a `Proxy` over the
   state; nothing used it, and it relied on prosemirror-state keeping plugin states as its own
   fields. What changes with the state is a plugin's state. If a facet needs a value worked out from

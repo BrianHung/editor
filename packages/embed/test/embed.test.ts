@@ -47,8 +47,7 @@ function pasteHTML(view: EditorView, html: string) {
 }
 
 /** The state's HTML, its embeds framed by its providers, as saved HTML is. */
-const savedHTML = (state: EditorState) =>
-  htmlOf(state.doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), embedProvider.get(state)) });
+const savedHTML = (state: EditorState) => htmlOf(state.doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), embedProvider.get(state)) });
 
 test("with no providers, links become bookmarks or links", () => {
   // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link

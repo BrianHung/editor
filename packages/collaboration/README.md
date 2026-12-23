@@ -27,7 +27,7 @@ The options are the library's own types: y-prosemirror's `ySyncPlugin` options (
 `yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`. `yjsSync.cursors` is its `yCursorPlugin`, drawing this package's caret and selection:
 
 ```ts
-import { yjsSync.cursors, yjsSync } from "@editor-components/collaboration/yjs";
+import { yjsSync } from "@editor-components/collaboration/yjs";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
@@ -53,7 +53,7 @@ When another peer deletes the node in a node selection, y-prosemirror throws and
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { loroSync.cursors, loroSync } from "@editor-components/collaboration/loro";
+import { loroSync } from "@editor-components/collaboration/loro";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType } from "loro-prosemirror";
 
@@ -77,7 +77,7 @@ A change kept out of the history (`skipHistory`), such as an upload's address or
 ```ts
 import { union } from "@editor-components/core";
 import { Presence } from "@automerge/automerge-repo";
-import { automergeSync.cursors, automergeSync } from "@editor-components/collaboration/automerge";
+import { automergeSync } from "@editor-components/collaboration/automerge";
 
 const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
@@ -99,7 +99,7 @@ With another binding, or your own presence, give the core people with positions 
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { collaborationCursors, collaborationCursors.set } from "@editor-components/collaboration";
+import { collaborationCursors } from "@editor-components/collaboration";
 
 const extension = union(basicSetup(), collaborationCursors());
 

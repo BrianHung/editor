@@ -1139,7 +1139,7 @@
         "@editor-components/mermaid@1.0.0-alpha.1",
         "mermaid@^12.4.1",
         "@editor-components/markdown@1.0.0-alpha.1",
-        "@editor-components/toc@1.0.0-alpha.1",
+        "@editor-components/table-of-contents@1.0.0-alpha.1",
         "@editor-components/page@1.0.0-alpha.1",
         "@editor-components/embed@1.0.0-alpha.1"
       ],
@@ -1419,7 +1419,7 @@
       "dependencies": [
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "@editor-components/toc@1.0.0-alpha.1"
+        "@editor-components/table-of-contents@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1439,7 +1439,7 @@
       "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs tableOfContents.",
       "dependencies": [
         "@editor-components/react@1.0.0-alpha.1",
-        "@editor-components/toc@1.0.0-alpha.1"
+        "@editor-components/table-of-contents@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",

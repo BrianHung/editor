@@ -137,7 +137,7 @@ Import `tokens.css`, `base.css` for the text, and the `styles.css` of each packa
 @import "@editor-components/table/styles.css";
 ```
 
-`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `toc` each ship `styles.css`. `content.css` combines them all. `base.css` draws prosemirror-tables' cells, so plain prosemirror-tables needs no package. `@editor-components/table/styles.css` adds the scroll area, breakout, sticky header row and resize preview.
+`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `table-of-contents` each ship `styles.css`. `content.css` combines them all. `base.css` draws prosemirror-tables' cells, so plain prosemirror-tables needs no package. `@editor-components/table/styles.css` adds the scroll area, breakout, sticky header row and resize preview.
 
 `<Editor.Content unstyled />` (or `Composer.Content`'s) opts one editor's text out of these stylesheets. It renders `data-unstyled`, which every text rule excludes. Tokens still apply, and menus and toolbars keep their styles.
 

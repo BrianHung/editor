@@ -98,8 +98,7 @@ describe("setToggleHeading", () => {
 });
 
 describe("continueOrLeaveList", () => {
-  test("Enter in an empty item leaves the list", () =>
-    apply(extension, d(ul(li(p("one")), li(p("<a>")))), list.continueOrExit, d(ul(li(p("one"))), p("<a>"))));
+  test("Enter in an empty item leaves the list", () => apply(extension, d(ul(li(p("one")), li(p("<a>")))), list.continueOrExit, d(ul(li(p("one"))), p("<a>"))));
 
   test("Enter in an empty nested item leaves every list", () =>
     apply(extension, d(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrExit, d(ul(li(p("one"))), p("<a>"))));

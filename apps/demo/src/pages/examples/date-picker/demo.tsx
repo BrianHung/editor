@@ -3,6 +3,7 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
 import { type DateValue, dateMentions as dateParts } from "@editor-components/mentions/dates";
+import { toISODate } from "@editor-components/mentions/dates/format";
 import { dateMentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -20,8 +21,8 @@ const line = (text: string, value: string | DateValue) => ({
   ],
 });
 
-const today = dateParts.toISO(new Date());
-const inThreeDays = dateParts.toISO(new Date(Date.now() + 3 * 86_400_000));
+const today = toISODate(new Date());
+const inThreeDays = toISODate(new Date(Date.now() + 3 * 86_400_000));
 const content = {
   type: "doc",
   content: [

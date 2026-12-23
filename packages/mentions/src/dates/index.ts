@@ -1,11 +1,6 @@
 import { plugin, union } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
-import {
-  mentionLocale,
-  mentionLocaleOf,
-  dateFormats,
-  isDateFormat,
-} from "./dates";
+import { mentionLocale, mentionLocaleOf, dateFormats, isDateFormat } from "./dates";
 import {
   datePickerPlugin,
   insertToday,

@@ -56,7 +56,7 @@ function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
   return [recorded, new Plugin<Transaction | null>({ key: lastEdit, state: { init: () => null, apply: (tr, last, state) => (asked(tr, state) ? tr : last) } })];
 }
 
-const historyConfig = Facet.define<HistoryOptions, Config>({
+const historyFacet = Facet.define<HistoryOptions, Config>({
   name: "history",
   combine: (inputs) => Facet.combineConfig(inputs, { depth: 200, newGroupDelay: 500, split: null }),
   enables: (self) =>
@@ -73,7 +73,7 @@ const historyConfig = Facet.define<HistoryOptions, Config>({
  * that edits, and known as such (`isHistoryTransaction`). Added twice, the options must agree.
  */
 export function history(options: HistoryOptions = {}): Extension {
-  return historyConfig.of(options);
+  return historyFacet.of(options);
 }
 
 /** Start an undo event with `tr`: prosemirror-history's `closeHistory`. Returns `tr`. */

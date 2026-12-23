@@ -29,7 +29,7 @@ Each adapter is its own entry point (`/yjs`, `/loro`, `/automerge`), with its li
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { yjsSync.cursors, yjsSync, yjsSync.undo } from "@editor-components/collaboration/yjs";
+import { yjsSync } from "@editor-components/collaboration/yjs";
 import { union } from "@editor-components/core";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
@@ -60,7 +60,7 @@ const extension = union(
 ```ts
 import { Presence, Repo } from "@automerge/automerge-repo";
 import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
-import { automergeSync.cursors, automergeSync } from "@editor-components/collaboration/automerge";
+import { automergeSync } from "@editor-components/collaboration/automerge";
 import { markSpecs, nodeSpecs, union } from "@editor-components/core";
 
 // Your repo syncs through its network adapter; the text lives at `path` in the document.
@@ -89,7 +89,7 @@ The binding defines its own schema, so the editor uses its nodes and marks. `aut
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { loroSync.cursors, loroSync } from "@editor-components/collaboration/loro";
+import { loroSync } from "@editor-components/collaboration/loro";
 import { plugin, union } from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin } from "loro-prosemirror";
@@ -111,7 +111,7 @@ With another binding, pass `collaborationCursors` each person's position in the 
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { collaborationCursors, collaborationCursors.set } from "@editor-components/collaboration";
+import { collaborationCursors } from "@editor-components/collaboration";
 import { union } from "@editor-components/core";
 
 const extension = union(basicSetup(), collaborationCursors());

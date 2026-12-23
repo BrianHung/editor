@@ -1,4 +1,4 @@
-// The freeze pass (docs/api-freeze.md, "Freeze round 2"): the renames three audits asked for before
+// The freeze pass (docs/api-freeze.md, "Freeze round 3"): the renames three audits asked for before
 // the API freezes, applied to the sources, the registry, the demos, the docs and the site's MDX and
 // API tables together, so no name is left behind in one of them. Each rule is a pattern and its
 // replacement, scoped to the files it may touch; a few rewrite calls (`facetValue(state, f)` is
@@ -18,7 +18,8 @@ const check = process.argv.includes("--check");
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 
 /** The files that read `useComposer()`'s fields by name. */
-const COMPOSER_READERS = /^(packages\/composer\/(README\.md|test\/react\.test\.tsx)|apps\/demo\/registry\/message-composer-buttons\.tsx|apps\/site\/content\/docs\/message-composer\/index\.mdx)$/;
+const COMPOSER_READERS =
+  /^(packages\/composer\/(README\.md|test\/react\.test\.tsx)|apps\/demo\/registry\/(message-composer-buttons|comment-composer|blocks\/(claude|slack)-composer\/\w+-composer)\.tsx|apps\/site\/content\/docs\/message-composer\/index\.mdx)$/;
 
 /** A rename: `from` (a regular expression's source, global) becomes `to`, in the files `scope` takes. */
 interface Rule {
@@ -70,8 +71,8 @@ const RULES: Rule[] = [
   // The menu keeps emoji-components' words (`suggestions`, `pick`, `dismiss`), so its menus draw it: its name says whose shape it is.
   { from: word("UseEmojiMenu"), to: "EmojiSuggestionsValue" },
   { from: member("composer", "canSend"), to: "composer.isSendable" },
-  { from: "\\blink\\.mode === \"edit\"", to: "link.editing" },
-  { from: "\\blink\\.mode === \"view\"", to: "!link.editing" },
+  { from: '\\blink\\.mode === "edit"', to: "link.editing" },
+  { from: '\\blink\\.mode === "view"', to: "!link.editing" },
   { from: "(?<![\\w$.-])review\\.goTo\\(1\\)", to: "review.next" },
   { from: "(?<![\\w$.-])review\\.goTo\\(-1\\)", to: "review.previous" },
   { from: "\\bcolor\\(\\{([^}]*)\\bblocks\\b", to: "color({$1types" },
@@ -88,12 +89,24 @@ const RULES: Rule[] = [
   // Package names say the feature's whole word, as `@codemirror/autocomplete` does.
   { from: "@editor-components/toc(?![\\w-])", to: "@editor-components/table-of-contents" },
   { from: "\\bpackages/toc(?![\\w-])", to: "packages/table-of-contents" },
-  { from: "(?<![\\w$.-])Heading(?=[\\s,;>)\\[\\]|}])", to: "HeadingEntry", only: /^packages\/table-of-contents\/src\/|^apps\/demo\/registry\/(table-of-contents|page-outline)\.tsx$/ },
+  {
+    from: "(?<![\\w$.-])Heading(?=[\\s,;>)\\[\\]|}])",
+    to: "HeadingEntry",
+    only: /^packages\/table-of-contents\/src\/|^apps\/demo\/registry\/(table-of-contents|page-outline)\.tsx$/,
+  },
   // A collapsible list or heading is the feature (its stored node keeps the toggle name), and folding is one feature of its own.
   { from: "(?<=@editor-components/extensions/|\\.\\./src/|\\.\\./)toggle-(list|heading)(?=[\"'])", to: "collapsible-$1", scope: "code" },
-  { from: "@editor-components/extensions/toggle-(list|heading)\\b", to: "@editor-components/extensions/collapsible-$1", only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$|^scripts\// },
+  {
+    from: "@editor-components/extensions/toggle-(list|heading)\\b",
+    to: "@editor-components/extensions/collapsible-$1",
+    only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$|^scripts\//,
+  },
   // The sync helpers in prose, wherever no import says where they come from.
-  { from: "(?<![\\w$.-])(yjsCursors|yjsPositions|yjsUndo|loroCursors|automergeCursors|setCollaborators|collaboratorsOf)(?![\\w$])", to: (name: string) => SYNC_MEMBERS.find(([n]) => n === name)?.[2] ?? name, only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$/ },
+  {
+    from: "(?<!\\nimport [^\\n]*)(?<![\\w$.-])(yjsCursors|yjsPositions|yjsUndo|loroCursors|automergeCursors|setCollaborators|collaboratorsOf)(?![\\w$])",
+    to: (name: string) => SYNC_MEMBERS.find(([n]) => n === name)?.[2] ?? name,
+    only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$/,
+  },
   // The placeholder's switch, one name in both options: what it does, not the decoration it uses.
   { from: "\\bplaceholderDecoration\\b", to: "markEmptyBlock" },
   { from: "(?<=placeholder\\(\\{[^}]*)\\bdecoration\\b", to: "markEmptyBlock" },
@@ -114,7 +127,7 @@ const RULES: Rule[] = [
       ["canSend", "sendable"],
       ["addFiles", "addAttachments"],
     ] as const
-  ).map(([from, to]): Rule => ({ from: `(?<![\\w$-])(?<!composer\\.)${from}(?![\\w$(])`, to, only: COMPOSER_READERS })),
+  ).map(([from, to]): Rule => ({ from: `(?<![\\w$-])(?<!composer\\.)${from}(?![\\w$])`, to, only: COMPOSER_READERS })),
   { from: "\\bdataset\\.pending\\b", to: "dataset.sending", only: /^packages\/composer\/test\// },
   { from: member("math", "setSource"), to: "math.setLatex" },
   { from: member("composer", "trayFocusRequested"), to: "composer.attachmentsFocusRequested" },
@@ -136,6 +149,14 @@ const RULES: Rule[] = [
   { from: word("autocompleteOf"), to: "autocompletionOf" },
   { from: member("table", "(resize|toggleHeader|previewResize|appendLine|clearLine|duplicateLine|insertLine|moveLine|selectLine)"), to: "table.$1At" },
   { from: member("table", "deleteLine"), to: "table.removeLineAt" },
+  // The same, where a file imports the namespace under another name.
+  {
+    from: member("tables", "(resize|toggleHeader|previewResize|appendLine|clearLine|duplicateLine|insertLine|moveLine|selectLine)"),
+    to: "tables.$1At",
+    scope: "code",
+  },
+  { from: member("tables", "deleteLine"), to: "tables.removeLineAt", scope: "code" },
+  { from: member("dateParts", "toISO"), to: "toISODate", scope: "code" },
   { from: member("blockActions", "add"), to: "blockActions.insertAt" },
   { from: member("blockIds", "find"), to: "blockIds.blockOf" },
   { from: word("blockTypeOf"), to: "activeBlockTypeOf" },
@@ -146,7 +167,6 @@ const RULES: Rule[] = [
   { from: word("FindOptions"), to: "FindQuery" },
   { from: word("DateOptions"), to: "DateFormatOptions" },
   { from: member("codeBlock", "target"), to: "codeBlock.targetOf" },
-
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -174,7 +194,13 @@ function rewriteCalls(file: string, text: string, name: string, rewrite: (args: 
     const visit = (node: ts.Node) => {
       if (found) return;
       ts.forEachChild(node, visit);
-      if (!found && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name && node.arguments[1]?.kind !== ts.SyntaxKind.ThisKeyword)
+      if (
+        !found &&
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === name &&
+        node.arguments[1]?.kind !== ts.SyntaxKind.ThisKeyword
+      )
         found = node;
     };
     visit(source);
@@ -272,7 +298,10 @@ function moveImports(text: string): string {
   for (const { names, from: pkg, to } of MOVED) {
     text = text.replace(importRe, (all, typeOnly: string | undefined, list: string, from: string) => {
       if (from !== pkg) return all;
-      const specs = list.split(",").map((s) => s.trim()).filter(Boolean);
+      const specs = list
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
       const bare = (s: string) => s.replace(/^type\s+/, "");
       const moved = specs.filter((s) => names.includes(bare(s)));
       if (!moved.length) return all;

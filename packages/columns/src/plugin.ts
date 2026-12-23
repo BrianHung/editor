@@ -233,7 +233,10 @@ export function columnsPlugin() {
           preview = null;
           // A peer corrects only its own edits, but two edits that meet can leave a row to repair, and
           // an undo maps through them: the next edit made here repairs every row.
-          if ((isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to)))
+          if (
+            (isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) &&
+            changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))
+          )
             stale = true;
         }
         const dropped = StateEffect.valuesOf(tr, setDrop).at(-1);

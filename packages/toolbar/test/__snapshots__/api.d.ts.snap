@@ -2,7 +2,7 @@
 import * as prosemirror_state from "prosemirror-state";
 import { SelectionBookmark, EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Command, Effect } from "@editor-components/core";
+import { Command, StateEffect } from "@editor-components/core";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
 }
@@ -11,7 +11,7 @@ declare function bubbleMenu(): _editor_components_core.Extension;
 declare namespace bubbleMenu {
     var close: prosemirror_state.Command;
     var focus: Command.Named;
-    var focusRequested: Effect.Type<null>;
+    var focusRequested: StateEffect.Type<null>;
 }
 export { type BubbleMenuState, bubbleMenu, bubbleMenuOf };
 
@@ -30,11 +30,10 @@ type GroupProps = ComponentProps<typeof Toolbar.Group>;
 declare const Root: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarRootProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Group: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarGroupProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
-    disabled?: boolean | undefined;
+    disabled?: boolean | ((state: EditorState) => boolean) | undefined;
     command?: Command | undefined;
     active?: boolean | undefined;
     keepsDocument?: boolean | undefined;
-    enabled?: ((state: EditorState) => boolean) | undefined;
 }
 declare const Button: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
@@ -65,7 +64,7 @@ declare namespace toolbar {
     export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
 }
 interface UseBubbleMenuOptions {
-    shouldShow?: ((state: EditorState) => boolean) | undefined;
+    show?: ((state: EditorState) => boolean) | undefined;
 }
 interface UseBubbleMenu {
     open: boolean;
@@ -83,7 +82,7 @@ interface UseBubbleMenu {
         onBlur: () => void;
     };
 }
-declare function useBubbleMenu({ shouldShow }?: UseBubbleMenuOptions): UseBubbleMenu;
+declare function useBubbleMenu({ show: shows }?: UseBubbleMenuOptions): UseBubbleMenu;
 type BubblePlacement = "above" | "after" | "beside";
 interface UseBubblePlacementOptions {
     placement?: BubblePlacement | undefined;

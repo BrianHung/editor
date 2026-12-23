@@ -11,7 +11,7 @@
   },
   {
     "file": "packages/core/src/facet.ts",
-    "code": "combined as CombinedConfig<Options, Defaults>",
+    "code": "combined as Facet.CombinedConfig<Options, Defaults>",
     "why": "`combineConfig`: options gathered by name from `Object.entries`, whose keys TypeScript types as strings, are each the option of that name."
   },
   {

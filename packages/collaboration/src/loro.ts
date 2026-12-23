@@ -94,7 +94,7 @@ export function loroSync(options: LoroSyncPluginProps): Extension {
   );
 }
 
-/** Options for `loroCursors`. */
+/** Options for `loroSync.cursors`. */
 export interface LoroCursorsOptions {
   /** The store (loro-prosemirror's `CursorEphemeralStore`) people's cursors travel in. */
   store: CursorEphemeralStore;

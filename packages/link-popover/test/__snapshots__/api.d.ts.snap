@@ -48,7 +48,7 @@ import { LinkPreviewTarget } from "@editor-components/link-popover";
 import { VirtualAnchor, CloseOptions } from "@editor-components/react";
 interface UseLinkPopover {
     open: boolean;
-    mode: "view" | "edit";
+    editing: boolean;
     href: string;
     link: {
         from: number;
@@ -66,7 +66,7 @@ interface UseLinkPopover {
     popupProps: {
         ref: (element: HTMLElement | null) => void;
         "data-slot": "link-popover";
-        "data-mode": "view" | "edit";
+        "data-editing": "" | undefined;
         onBlur: (e: FocusEvent<HTMLElement>) => void;
     };
 }
