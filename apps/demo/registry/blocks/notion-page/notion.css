@@ -304,6 +304,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
       padding-inline-start: calc(var(--editor-list-indent) - 2px);
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li)::before {
+      margin-block-start: 3px;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       line-height: 20px;
@@ -321,15 +324,12 @@
       position: relative;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
+      margin-block-start: 3px;
       display: block;
       position: absolute;
       inset-inline-start: 0px;
       width: 24px;
       text-align: center;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li:not([data-page] > :is(ul, ol) > li:first-child))::before,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li:not([data-page] > :is(ul, ol) > li:first-child))::before {
-      margin-block-start: 3px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       font:
@@ -632,10 +632,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(ul)
-      > :where(li:not([data-page] > :is(ul, ol) > li:first-child)):where(
-        .style-notion [data-slot="comment-popover"],
-        .style-notion [data-slot="comment-popover"] *
-      )::before {
+      > :where(li):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *)::before {
       margin-block-start: 3px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -660,10 +657,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(ol)
-      > :where(li:not([data-page] > :is(ul, ol) > li:first-child)):where(
-        .style-notion [data-slot="comment-popover"],
-        .style-notion [data-slot="comment-popover"] *
-      )::before {
+      > :where(li):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *)::before {
       margin-block-start: 3px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))

@@ -305,13 +305,11 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
       display: block;
+      margin-block-start: 0px;
       position: absolute;
       inset-inline-start: 3.75px;
       width: 7.5px;
       text-align: center;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li:not([data-page] > :is(ul, ol) > li:first-child))::before {
-      margin-block-start: 0px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       margin-block-start: calc(0px + 0px);
