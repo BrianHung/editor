@@ -20,8 +20,13 @@ async function errorsOf(page: Page, path: string) {
     if (message.type() === "error") errors.push(`console: ${message.text()}`);
   });
   await page.goto(path);
-  // A page that never settles is a failure of its own, not the whole crawl's timeout.
-  await page.waitForLoadState("networkidle", { timeout: 60_000 }).catch(() => errors.push("never settled: still loading after 60s"));
+  // Loaded once React has committed the page (`data-loaded`, which frame.tsx sets), not once the
+  // network is quiet, which six tabs beside other browsers' tests may take minutes to be. A page that
+  // never commits is a failure of its own, not the whole crawl's timeout.
+  await page
+    .locator("html[data-loaded]")
+    .waitFor({ state: "attached", timeout: 60_000 })
+    .catch(() => errors.push("never loaded: not committed after 60s"));
   if (await page.getByText("This page couldn't load").count()) errors.push("the error boundary's page");
   return errors;
 }

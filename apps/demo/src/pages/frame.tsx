@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { PaletteStyle } from "@/components/ui/color-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -41,6 +42,14 @@ const PAGES = [
   { href: "/examples/", label: "Examples" },
 ];
 
+/** Marks the page loaded once React has committed it: `data-loaded` on `<html>`, which the end-to-end tests wait for. */
+function Loaded() {
+  useEffect(() => {
+    document.documentElement.dataset.loaded = "";
+  }, []);
+  return null;
+}
+
 /** Renders a page: links to the others above it, in a column (or wide, for the gallery). */
 export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean | undefined } = {}) {
   const here = location.pathname;
@@ -69,6 +78,7 @@ export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean 
         </nav>
         {page}
       </main>
+      <Loaded />
     </TooltipProvider>,
   );
 }
