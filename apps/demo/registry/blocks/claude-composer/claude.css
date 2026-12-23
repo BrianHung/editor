@@ -151,6 +151,8 @@
     --editor-link-color: var(--claude-mention-text);
     --editor-menu-shortcut-tracking: normal;
     --editor-outline-line: var(--claude-text-text);
+    /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens * over 200ms as it takes focus. */
+    --editor-menu-duration: 0ms;
   }
   :where(.dark) .style-claude {
     --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -452,11 +454,6 @@
     /* A long menu's edges fade over 28px where there's more to scroll, eased. */
     .cn-message-composer-root {
       transition-duration: 200ms;
-    }
-
-    /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens * over 200ms as it takes focus. */
-    .cn-editor-menu-enter {
-      transition-duration: 0ms;
     }
 
     /* Claude's measured link popover open. */

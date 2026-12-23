@@ -158,6 +158,8 @@
     --editor-toolbar-border-width: 1px;
     --editor-toolbar-border: var(--slack-formatting-toolbar-root-border);
     --editor-menu-shortcut-tracking: normal;
+    /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a * tooltip fades in over 80ms and goes at once. */
+    --editor-menu-duration: 0ms;
   }
   @scope (.style-slack) {
     /* .style-slack [data-slot="message-composer"]: measured apart from the look's text. */
@@ -167,7 +169,6 @@
       --editor-h2-space: 15px;
       --editor-table-header-weight: 600;
     }
-    /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a * tooltip fades in over 80ms and goes at once. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)) {
       margin-block-start: 0.125rem;
     }
@@ -351,11 +352,6 @@
     .cn-editor-tooltip-popup-tooltip-duration {
       --tw-ease: linear;
       transition-timing-function: linear;
-    }
-
-    /* Slack's measured menu enter. */
-    .cn-editor-menu-enter {
-      transition-duration: 0ms;
     }
 
     /* Slack's measured autocomplete menu status. */

@@ -261,6 +261,11 @@
     --editor-menu-shortcut-tracking: normal;
     --editor-outline-line: var(--notion-rule-strong);
     --editor-outline-line-active: var(--notion-outline-active);
+    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
+    --editor-menu-duration: 200ms;
+    --editor-menu-typed-duration: 200ms;
+    --editor-menu-easing: ease;
+    --editor-menu-enter-scale: 0.96;
   }
   @scope (.style-notion) {
     /* .style-notion [data-slot="comment-popover"]: measured apart from the look's text. */
@@ -272,9 +277,11 @@
       --editor-divider-space: 6px;
       --editor-callout-padding: 12px;
     }
-    /* [data-menu="block"]: measured apart from the look's other menus. */
+    /* The block menu, measured apart from the look's other menus: its labels' room, and it grows from its
+       middle where the others grow from the side they open from. */
     [data-menu="block"] {
       --editor-menu-label-padding: 7px 8px 7px;
+      --editor-menu-origin: center;
     }
     /* [data-slot="comment-popover"]: measured apart from the look's other menus. */
     [data-slot="comment-popover"] {
@@ -1715,18 +1722,9 @@
         var(--notion-shadow-dark) 0 0 0 1px inset;
     }
 
-    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
+    /* The handle fades in and out over 200ms in Notion. */
     [data-slot="block-handle"] {
       transition-duration: 200ms;
-    }
-
-    /* Notion's measured menu enter. */
-    .cn-editor-menu-enter {
-      transition-duration: 200ms;
-      transition-timing-function: ease;
-    }
-    .cn-editor-menu-enter[data-starting-style] {
-      scale: 0.96;
     }
 
     /* Notion's measured formatting toolbar popup. */

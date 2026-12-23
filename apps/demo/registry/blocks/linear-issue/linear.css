@@ -208,6 +208,8 @@
     --editor-menu-shortcut-weight: 500;
     --editor-menu-shortcut-color: var(--linear-autocomplete-row-menu-text);
     --editor-outline-line: var(--linear-toggle-placeholder-text);
+    /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
+    --editor-menu-duration: 0ms;
   }
   :where(.dark) .style-linear {
     --editor-tooltip-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
@@ -231,7 +233,6 @@
       --editor-menu-label-padding: 6px 8px 4px;
       --editor-menu-item-radius: 4px;
     }
-    /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
     :where([data-slot="editor-content"]:not([data-unstyled])) {
       font-weight: 450;
       letter-spacing: -0.1px;
@@ -509,11 +510,6 @@
 }
 @layer utilities {
   @scope (.style-linear) {
-    /* Linear's measured menu enter. */
-    .cn-editor-menu-enter {
-      transition-duration: 0ms;
-    }
-
     /* Linear's measured link popover open. */
     .cn-link-popover-open {
       color: var(--linear-a-text);

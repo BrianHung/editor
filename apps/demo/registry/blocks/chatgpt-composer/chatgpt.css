@@ -156,6 +156,8 @@
     --editor-link-decoration: none;
     --editor-link-hover-decoration: underline;
     --editor-menu-shortcut-tracking: normal;
+    /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
+    --editor-menu-duration: 0ms;
   }
   :where(.dark) .style-chatgpt {
     --editor-composer-background: var(--chatgpt-message-composer-root-fill);
@@ -354,11 +356,6 @@
 }
 @layer utilities {
   @scope (.style-chatgpt) {
-    /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
-    .cn-editor-menu-enter {
-      transition-duration: 0ms;
-    }
-
     /* ChatGPT draws its popups with no border, but keeps one on the fields and dividers inside them. */
     .cn-find-bar-field,
     .cn-image-controls-checkbox,

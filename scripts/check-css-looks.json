@@ -3,7 +3,7 @@
   "looks": {
     "notion": {
       "block": "notion-page",
-      "maxOverrides": 274,
+      "maxOverrides": 272,
       "pending": [],
       "structural": [
         {
@@ -15,7 +15,7 @@
     },
     "linear": {
       "block": "linear-issue",
-      "maxOverrides": 159,
+      "maxOverrides": 158,
       "pending": [],
       "structural": [
         {
@@ -31,21 +31,21 @@
     },
     "slack": {
       "block": "slack-composer",
-      "maxOverrides": 159,
+      "maxOverrides": 158,
       "pending": [],
       "structural": [],
       "why": "Slack's composer, its menus and toolbar, measured against Slack. The look sets tokens; what remains are measurements no token carries, mostly per-menu sizes and Slack's composer controls. Lower it as those become tokens."
     },
     "claude": {
       "block": "claude-composer",
-      "maxOverrides": 118,
+      "maxOverrides": 117,
       "pending": [],
       "structural": [],
       "why": "Claude's prompt box and its menus, measured against Claude. The look sets tokens; what remains are measurements no token carries, such as the keys' blue row against the pointer's grey one. Lower it as those become tokens."
     },
     "chatgpt": {
       "block": "chatgpt-composer",
-      "maxOverrides": 104,
+      "maxOverrides": 103,
       "pending": [],
       "structural": [],
       "why": "ChatGPT's prompt box and its menus, measured against ChatGPT. The look sets tokens; what remains are measurements no token carries, mostly inside the prompt box. Lower it as those become tokens."
