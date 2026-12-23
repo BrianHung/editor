@@ -39,7 +39,7 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         finalFocus={false}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
-          "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
+          "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup text-popover-foreground shadow-editor-popup ring-0",
           "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -48,7 +48,7 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         <div data-slot="math-editor-source" className="flex items-start bg-accent/40 px-2.5 py-2">
           <Parts.Input
             render={<Textarea />}
-            className="cn-math-editor-input me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] placeholder:text-muted-foreground focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent"
+            className="cn-math-editor-input me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] placeholder:text-editor-menu-muted focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent"
           />
           <Parts.Done
             render={<Button />}

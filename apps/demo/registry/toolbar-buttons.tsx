@@ -44,7 +44,7 @@ const MARKS: MarkType[] = [
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "cn-toolbar-buttons h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) gap-0.5 rounded-md border-0 px-1 text-[length:inherit] text-current transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-accent hover:text-current dark:hover:bg-accent aria-expanded:bg-accent aria-expanded:text-current aria-disabled:opacity-40 data-active:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_6%)] data-active:text-accent-foreground data-active:hover:bg-accent data-popup-open:bg-accent";
+  "cn-toolbar-buttons h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) gap-0.5 rounded-[var(--editor-button-radius,var(--radius-md))] border-0 px-1 text-[length:inherit] text-editor-toolbar-button transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-button-hover hover:text-editor-toolbar-button-hover-foreground dark:hover:bg-editor-button-hover aria-expanded:bg-editor-button-hover aria-expanded:text-editor-toolbar-button-hover-foreground aria-disabled:opacity-40 data-active:bg-editor-toolbar-button-active data-active:text-editor-toolbar-button-active-foreground data-active:hover:bg-editor-button-hover data-popup-open:bg-editor-button-hover";
 
 /** A toolbar button's icon, --editor-icon-size square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-(--editor-icon-size)";
@@ -58,7 +58,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-border", className)}
+      className={cn("mx-0.5 my-1 bg-editor-toolbar-separator", className)}
       {...props}
     />
   );

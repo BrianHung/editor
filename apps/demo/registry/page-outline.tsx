@@ -60,7 +60,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
         data-slot="page-outline-nav"
         aria-label={label ?? say("Outline")}
         className={cn(
-          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto rounded-lg bg-popover px-3 pt-3 pb-3 opacity-0 shadow-md",
+          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto rounded-editor-popup bg-editor-popup px-3 pt-3 pb-3 opacity-0 shadow-editor-popup",
           "transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",
           "group-focus-within/outline:pointer-events-auto group-focus-within/outline:translate-x-0 group-focus-within/outline:opacity-100",
           "group-hover/outline:pointer-events-auto group-hover/outline:translate-x-0 group-hover/outline:opacity-100",
@@ -76,7 +76,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
                 onClick={go(heading)}
                 className={cn(
                   at(linkIndent, heading.level - min),
-                  "block rounded-md py-1 pe-1 text-muted-foreground text-sm leading-[1.3] no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary",
+                  "block rounded-[var(--editor-menu-item-radius,var(--radius-md))] py-1 pe-1 text-muted-foreground text-sm leading-[1.3] no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary",
                 )}
               >
                 <span className="line-clamp-2">{heading.text}</span>

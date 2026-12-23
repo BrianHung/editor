@@ -18,9 +18,9 @@ interface Draft {
 }
 
 /** A field over your `Input`. */
-const field = "cn-link-dialog-field h-9 rounded-md border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent";
+const field = "cn-link-dialog-field h-9 rounded-[var(--editor-menu-item-radius,var(--radius-md))] border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent";
 /** Cancel and Save over your `Button`. */
-const button = "cn-link-dialog h-9 gap-0 rounded-md px-3 font-bold disabled:opacity-40";
+const button = "cn-link-dialog h-9 gap-0 rounded-[var(--editor-menu-item-radius,var(--radius-md))] px-3 font-bold disabled:opacity-40";
 const cancel = cn(
   button,
   "cn-link-dialog-cancel border-border bg-transparent hover:bg-transparent dark:border-border dark:bg-transparent dark:hover:bg-transparent",
@@ -85,7 +85,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           finalFocus={() => view?.dom ?? true}
           data-slot="link-dialog"
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-popover p-7 text-foreground shadow-md outline-none",
+            "fixed top-1/2 left-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-editor-popup bg-editor-popup p-7 text-foreground shadow-editor-popup outline-none",
             className,
           )}
           {...props}
@@ -95,7 +95,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
             <DialogPrimitive.Close
               render={<Button variant="ghost" />}
               aria-label={say("Close")}
-              className="cn-link-dialog-close -my-1 -mr-2 size-9 flex-none rounded-md border-0 p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-0 dark:hover:bg-accent"
+              className="cn-link-dialog-close -my-1 -mr-2 size-9 flex-none rounded-[var(--editor-button-radius,var(--radius-md))] border-0 p-0 text-muted-foreground hover:bg-editor-menu-highlight hover:text-foreground focus-visible:ring-0 dark:hover:bg-editor-menu-highlight"
             >
               <EditorIcons.close aria-hidden className="size-(--editor-icon-size)" />
             </DialogPrimitive.Close>

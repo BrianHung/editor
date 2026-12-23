@@ -154,7 +154,7 @@ export function CodeLanguageMenu({
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
             "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
-            "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
+            "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup font-(--editor-menu-font-weight) text-popover-foreground shadow-editor-popup",
             menuEnter,
             className,
           )}
@@ -166,10 +166,10 @@ export function CodeLanguageMenu({
             data-slot="code-language-menu-search"
             className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground"
           />
-          <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
+          <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-editor-menu-muted empty:hidden">
             {say("No languages")}
           </Combobox.Empty>
-          <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">
+          <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] [scrollbar-width:thin] empty:hidden">
             {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
           </Combobox.List>
         </Combobox.Popup>

@@ -49,7 +49,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "cn-message-composer-root group/composer flex flex-col gap-2 rounded-lg border border-input bg-background p-3 shadow-none [transition-property:border-color,box-shadow] ease-[ease] focus-within:border-ring focus-within:shadow-none motion-reduce:transition-none",
+        "cn-message-composer-root group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer p-(--editor-composer-padding) shadow-editor-composer [transition-property:border-color,box-shadow] ease-[ease] focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -82,7 +82,7 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
     <ComposerPrimitive.Content
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
-        "cn-message-composer-content max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-max-height) group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] group-data-multiline/composer:[--editor-min-height:1lh] flex-1 overflow-y-auto px-1 [scrollbar-width:thin] [scrollbar-color:auto]",
+        "cn-message-composer-content max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-max-height) group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] group-data-multiline/composer:[--editor-min-height:1lh] flex-1 overflow-y-auto px-(--editor-composer-content-padding) [scrollbar-width:thin] [scrollbar-color:auto]",
         className,
       )}
       {...props}
@@ -104,7 +104,7 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
     <ComposerPrimitive.Expand
       data-slot="message-composer-expand"
       render={<Button variant="ghost" size="icon-sm" />}
-      className={cn("group/expand rounded-full text-muted-foreground hover:bg-accent hover:text-foreground dark:hover:bg-accent", className)}
+      className={cn("group/expand rounded-full text-muted-foreground hover:bg-editor-button-hover hover:text-foreground dark:hover:bg-editor-button-hover", className)}
       {...props}
     >
       <EditorIcons.expand className="size-(--editor-icon-size-sm) group-aria-pressed/expand:hidden" />

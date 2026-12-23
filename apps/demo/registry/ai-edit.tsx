@@ -136,7 +136,7 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
               </div>
             )}
             {error && (
-              <p data-slot="ai-edit-error" role="alert" className="px-2 py-1 text-muted-foreground">
+              <p data-slot="ai-edit-error" role="alert" className="px-2 py-1 text-editor-menu-muted">
                 {error.message || say("Something went wrong.")}
               </p>
             )}
@@ -145,7 +145,7 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
               aria-label={say("Instruction")}
               placeholder={say(asked ? "Tell AI what to do next…" : "Ask AI to edit…")}
               autoComplete="off"
-              className="h-8 rounded-md bg-transparent px-2 text-popover-foreground outline-none placeholder:text-muted-foreground"
+              className="h-8 rounded-[var(--editor-menu-item-radius,var(--radius-md))] bg-transparent px-2 text-popover-foreground outline-none placeholder:text-editor-menu-muted"
             />
             <EditorMenuSeparator />
             <Menu.List aria-label={say(asked ? "Use the reply" : "Edits")} className="flex flex-col outline-none">

@@ -224,7 +224,7 @@ export function MentionRow({
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="cn-mention-menu truncate font-medium" />
         {item.detail && (
-          <span className="cn-mention-menu-row truncate text-muted-foreground group-data-highlighted/item:text-muted-foreground">{item.detail}</span>
+          <span className="cn-mention-menu-row truncate text-editor-menu-muted group-data-highlighted/item:text-editor-menu-muted">{item.detail}</span>
         )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
@@ -234,10 +234,10 @@ export function MentionRow({
   if (item?.identifier) {
     return (
       <span {...row}>
-        <span aria-hidden className="cn-mention-menu-row-icon-size flex size-(--editor-icon-size) flex-none items-center justify-center">
+        <span aria-hidden className="cn-mention-menu-row-icon-size flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
-        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-muted-foreground">
+        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-editor-menu-muted">
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />

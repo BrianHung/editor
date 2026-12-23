@@ -126,15 +126,15 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="cn-autocomplete-row-menu-row flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground group-data-highlighted/item:text-inherit"
+          className="cn-autocomplete-row-menu-row flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
       )}
       <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-muted-foreground"> · {action}</span>}
-        {detail && <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-muted-foreground inline">{detail}</span>}
+        {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-editor-menu-muted"> · {action}</span>}
+        {detail && <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-editor-menu-muted inline">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}

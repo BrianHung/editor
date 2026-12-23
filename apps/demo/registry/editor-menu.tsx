@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover p-(--editor-menu-padding) font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
+  "cn-editor-menu-surface font-editor rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] font-(--editor-menu-font-weight) text-popover-foreground text-[length:inherit] shadow-editor-popup ring-0 outline-none";
 
 /**
  * How a menu opens from a click: a 75ms fade, no scale. Opened by the keys
@@ -39,11 +39,11 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-md px-(--editor-menu-item-padding) py-1 text-(length:--editor-menu-item-font-size) leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-popup-open:bg-accent";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding) py-1 text-(length:--editor-menu-item-font-size) leading-(--editor-menu-item-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-highlight";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "cn-editor-menu-highlighted-muted group-focus-visible/item:text-muted-foreground group-data-focus-visible/item:text-muted-foreground in-data-keys:group-data-highlighted/item:text-muted-foreground";
+  "cn-editor-menu-highlighted-muted group-focus-visible/item:text-editor-menu-muted group-data-focus-visible/item:text-editor-menu-muted in-data-keys:group-data-highlighted/item:text-editor-menu-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -149,7 +149,7 @@ const besideFallback = { side: "flip", align: "shift", fallbackAxisSide: "end" }
  * pulled past its own padding and border, beside its row only, not where it dropped under it.
  */
 const submenuAlign =
-  "cn-editor-menu-submenu-align data-[side=left]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=right]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=left]:data-[align=end]:-mb-[calc(0.25rem+1px)] data-[side=right]:data-[align=end]:-mb-[calc(0.25rem+1px)]";
+  "cn-editor-menu-submenu-align data-[side=left]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block,var(--editor-menu-padding))+var(--editor-popup-border-width))] data-[side=right]:data-[align=start]:-mt-[calc(var(--editor-menu-padding-block,var(--editor-menu-padding))+var(--editor-popup-border-width))] data-[side=left]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block,var(--editor-menu-padding))+var(--editor-popup-border-width))] data-[side=right]:data-[align=end]:-mb-[calc(var(--editor-menu-padding-block,var(--editor-menu-padding))+var(--editor-popup-border-width))]";
 
 /**
  * The popup, in `EditorPositioner`: against its trigger or `anchor`, kept on screen. Focus comes and
@@ -202,7 +202,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("px-2 pt-1.5 pb-1 font-medium text-xs text-muted-foreground leading-[1.2]", className)}
+      className={cn("p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height)", className)}
       {...props}
     />
   );
@@ -233,7 +233,7 @@ function EditorMenuShortcut({
       // Keys read left to right in right-to-left text too: ⌘⇧M, not M⇧⌘.
       dir="ltr"
       data-slot="editor-menu-shortcut"
-      className={cn("ml-auto flex flex-none gap-0 font-normal font-sans text-xs tracking-[0.1em] text-muted-foreground", highlightedMuted, className)}
+      className={cn("ml-auto flex flex-none gap-0 font-normal font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-[0.1em] text-editor-menu-shortcut", highlightedMuted, className)}
       {...props}
     >
       {(typeof keys === "string" ? splitKeys(keys) : keys).map((key, i) => (
@@ -264,7 +264,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground group-data-highlighted/item:text-inherit"
+          className="flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
@@ -274,7 +274,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="cn-editor-menu-row text-muted-foreground hidden before:ps-1 before:content-[''] before:[display:inherit]">{description}</span>
+          <span className="cn-editor-menu-row text-editor-menu-muted hidden before:ps-1 before:content-[''] before:[display:inherit]">{description}</span>
         )}
       </span>
     </>
@@ -405,7 +405,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />;
+  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator", className)} {...props} />;
 }
 
 /**
@@ -466,7 +466,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       </Row>
       <EditorIcons.chevronRight
         aria-hidden
-        className={cn("cn-editor-menu-submenu-trigger-icon size-(--editor-icon-size-sm) flex-none text-muted-foreground", highlightedMuted)}
+        className={cn("cn-editor-menu-submenu-trigger-icon size-(--editor-icon-size-sm) flex-none text-editor-menu-muted", highlightedMuted)}
       />
     </MenuPrimitive.SubmenuTrigger>
   );

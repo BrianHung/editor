@@ -269,11 +269,11 @@ export function BlockRow({
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {action && <span className="cn-slash-menu-block-row-menu-muted text-muted-foreground"> · {action}</span>}
+        {action && <span className="cn-slash-menu-block-row-menu-muted text-editor-menu-muted"> · {action}</span>}
         {description && (
           <>
             {" "}
-            <span className="cn-slash-menu-block-row-description-display truncate text-muted-foreground text-xs hidden">{description}</span>
+            <span className="cn-slash-menu-block-row-description-display truncate text-editor-menu-muted text-xs hidden">{description}</span>
           </>
         )}
       </span>
