@@ -62,7 +62,7 @@ function Bubble() {
 }
 ```
 
-The toolbar shows when text outside code is selected, the editor or toolbar has focus, and the pointer is up; `shouldShow(state)` overrides this. It shows in `"comment"` mode but never in `"view"`. Spread `popupProps` on the popover. Spread `partProps` on any popup the toolbar opens in its own portal, so moving focus there doesn't close the toolbar.
+The toolbar shows when text outside code is selected, the editor or toolbar has focus, and the pointer is up; `show(state)` overrides this. It shows in `"comment"` mode but never in `"view"`. Spread `popupProps` on the popover. Spread `partProps` on any popup the toolbar opens in its own portal, so moving focus there doesn't close the toolbar.
 
 Alt+F10 in the text moves focus into the toolbar, and Escape returns it. It is the named command `bubbleMenu.focus`. Rebind it with `bubbleMenu.focus.keys(["Mod-Shift-y"])`, or remove it with `bubbleMenu.focus.keys([])`. The command sends the event `bubbleMenu.focusRequested`, which `useBubbleMenu` handles. Your own toolbar listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While text is selected, the editable's `aria-keyshortcuts` names the bound keys (`Command.keysOf(state, bubbleMenu.focus)`) for screen readers.
 

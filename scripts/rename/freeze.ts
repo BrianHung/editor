@@ -86,6 +86,8 @@ const RULES: Rule[] = [
   // Message.Root's Markdown text, beside the `Markdown` serializer its other `markdown`s are.
   { from: "(?<=<Message(?:\\.Root)?\\b(?:[^<>]|=>)*?\\s)markdown=", to: "markdownSource=" },
   { from: "(?<=\\bshow\\(\\{[^}]*)\\bmarkdown(?=[:,} ])", to: "markdownSource", only: /^packages\/message\/test\// },
+  // Props spread into a Message: `{...(text ? { markdown: text } : { content })}`.
+  { from: "(?<=<Message(?:\\.Root)?\\b[^\\n]*\\{\\.\\.\\.[^\\n]*\\{ )markdown:", to: "markdownSource:" },
   // Package names say the feature's whole word, as `@codemirror/autocomplete` does.
   { from: "@editor-components/toc(?![\\w-])", to: "@editor-components/table-of-contents" },
   { from: "\\bpackages/toc(?![\\w-])", to: "packages/table-of-contents" },

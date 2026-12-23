@@ -49,7 +49,7 @@ export function MessageDemo() {
   const [sent, setSent] = React.useState<Node | string>("How do I debounce a function?");
   return (
     <div className="flex w-full max-w-xl flex-col gap-6">
-      <Message variant="bubble" extension={view} {...(typeof sent === "string" ? { markdown: sent } : { content: sent })} />
+      <Message variant="bubble" extension={view} {...(typeof sent === "string" ? { markdownSource: sent } : { content: sent })} />
       <Reply key={run} />
       <Editor.Root extension={extension}>
         <MessageComposer
