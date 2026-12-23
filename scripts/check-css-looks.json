@@ -68,12 +68,22 @@
     },
     "claude": {
       "block": "claude-composer",
-      "maxOverrides": 323,
+      "maxOverrides": 327,
       "pending": [
         {
           "token": "--editor-list-marker-inset",
           "why": "Claude hangs a flat list's marker at the indent's edge, and a to-do's box 0.625em in.",
           "selectors": ["> :where(.list-marker)"]
+        },
+        {
+          "token": "--editor-list-deep-markers",
+          "why": "Claude marks every level past the third as the third: a square, roman numerals.",
+          "selectors": [
+            ":where(ul ul ul)",
+            ":where(ol ol ol)",
+            "[data-list-kind=\"bullet\"] [data-list-kind=\"bullet\"] .prosemirror-flat-list",
+            "[data-list-kind=\"ordered\"] [data-list-kind=\"ordered\"] .prosemirror-flat-list"
+          ]
         }
       ],
       "structural": [],

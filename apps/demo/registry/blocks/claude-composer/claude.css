@@ -883,6 +883,23 @@
       --editor-list-indent: 32px;
       --editor-code-text: rgb(171 178 191);
     }
+    /* Waits for a token for what lists deeper than the third level take: Claude keeps the third level's square and roman numerals from there on, as a browser does, rather than starting over. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
+      list-style-type: var(--editor-bullet-3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
+      list-style-type: var(--editor-number-3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker) {
+      list-style-type: var(--editor-bullet-3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::marker {
+      content: counter(editor-list, var(--editor-number-3)) ". ";
+    }
   }
 }
 @layer utilities {
