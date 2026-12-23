@@ -82,7 +82,7 @@ suggestions.propose(heading.set({ level: 2 }))(view.state, view.dispatch);
 
 A review of changes since an earlier version (`review.show(before)`) also appears in `review.changesOf`, with `source: "diff"`, so one review bar handles both (`useReview` from `@editor-components/review/react`).
 
-A `dispatchFilter` rewrites each edit before it applies. `Editor.Root` and `dispatchTransaction` from `@editor-components/core/binding` run it. Without `suggestions`, suggest mode changes nothing.
+Each edit is recorded as suggestions as it applies, in `state.apply` as in a view, so a bare `EditorState` records it too. Without `suggestions`, suggest mode changes nothing.
 
 ## API Reference
 

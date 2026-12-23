@@ -1,5 +1,5 @@
 import { createState, plugin, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/binding";
+import { correctTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc, LoroList, LoroMap, LoroText } from "loro-crdt";
@@ -33,8 +33,7 @@ async function peers(text: string) {
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
     state: createState(union(basicSetup(), plugin.of(LoroSyncPlugin({ doc: mine })), loroSync.cursors({ store: ada, idleAfter: 1000 }))),
     dispatchTransaction(this: EditorView, tr) {
-      const next = filterDispatch(this.state, tr);
-      if (next) this.updateState(this.state.apply(next));
+      this.updateState(this.state.apply(correctTransaction(this.state, tr)));
     },
   });
   views.push(view);

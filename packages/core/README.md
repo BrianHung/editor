@@ -25,9 +25,9 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view.state, "strong");
 ```
 
-Give a plain view core's `dispatchTransaction`, from `@editor-components/core/binding`, as above. It runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
+Give a plain view core's `dispatchTransaction`, from `@editor-components/core/binding`, as above. It runs the extensions' corrections and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. A facet is a named slot that extensions add values to ([Facets](#facets)). Each built-in facet has an `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugin.of(plugin)`, `keymap.of({ "Mod-b": bold.toggle })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `dispatchFilter.of(fn)`. An extension such as `heading()` or `bold()` is a function that returns a union of these inputs. `Facet.define()` makes a new facet.
+An extension is an opaque value made of facet inputs. A facet is a named slot that extensions add values to ([Facets](#facets)). Each built-in facet has an `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugin.of(plugin)`, `keymap.of({ "Mod-b": bold.toggle })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)` and `correction.of(fn)`. An extension such as `heading()` or `bold()` is a function that returns a union of these inputs. `Facet.define()` makes a new facet.
 
 All input rules share one prosemirror-inputrules plugin. Backspace right after a rule fires takes it back, with or without an undo history.
 
@@ -49,8 +49,8 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `mode`, `mode.set`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |
 | `Facet.combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |
-| `dispatchTransaction` (from `@editor-components/core/binding`) | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
-| `filterDispatch`, `addTransactionListener`, `settle` (from `@editor-components/core/binding`) | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it (see [Dispatch filters](#dispatch-filters)); a listener added to a running view; a state with its reconfigured compartments' plugins made (see [Compartments](#compartments)). |
+| `dispatchTransaction` (from `@editor-components/core/binding`) | A plain view's `dispatchTransaction`: corrected, applied, and recorded for the listeners. |
+| `correctTransaction`, `addTransactionListener`, `settle` (from `@editor-components/core/binding`) | The transaction a view applies in place of another, with its corrections run (see [Corrections](#corrections)); a listener added to a running view; a state with its reconfigured compartments' plugins made (see [Compartments](#compartments)). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `readMutations` (from `@editor-components/core/binding`) | `readMutations(view, mutations)`: the transactions prosemirror-view's own observer makes of DOM mutations, held rather than dispatched, for a binding that draws the DOM itself and must read an edit the browser made without `beforeinput` (`Editor.Root` does). It uses the view's `readDOMChange` where prosemirror-view has one ([proposed upstream](../../docs/upstream/prosemirror-view-read-dom-change.md)), and otherwise its private reader, checked first: null where a release keeps it otherwise. |
 | `Command.define`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `undo`, `redo`, `Command.keysOf` | Commands that extensions add handlers to, with `command.handler.of(fn)` (or `command.keyHandler.of(fn)`, for its keys alone), rebound with `command.keys(keys)`; `Command.keysOf` reads the keys one is bound to (`ariaKeyShortcuts(keys)` in `@editor-components/react` writes them for `aria-keyshortcuts`). |
@@ -137,15 +137,13 @@ const withController = union(extension, controller.extension);
 
 `addTransactionListener(view, fn)`, from `@editor-components/core/binding`, adds a listener to a running view and returns a function that removes it. `useEffectListener` in `@editor-components/react` uses it.
 
-## Dispatch filters
+## Corrections
 
-`dispatchFilter` filters run on each dispatched transaction, highest precedence first. A filter returns the transaction, a replacement, or `null` to drop it. Suggest mode uses one to turn edits into suggestions. `filterDispatch(state, tr)`, from `@editor-components/core/binding`, runs them; `Editor.Root` and core's `dispatchTransaction` call it. If you keep the view's state yourself, call it before applying:
+Everything that judges or changes a transaction runs in `state.apply`, so a bare `EditorState` ends where a view does. A plugin's `filterTransaction` refuses a transaction and never changes it. A `correction` adds the steps that keep an invariant to each of the editor's own transactions. The suggest mode records an edit as suggestions in the same way. A view's dispatch runs them before it applies the transaction, so the fix is part of it. `state.apply` runs them after, in a transaction appended in the same undo event. If you keep the view's state yourself, apply each transaction as it comes, or run `correctTransaction(state, tr)` from `@editor-components/core/binding` first, as `Editor.Root` and core's `dispatchTransaction` do:
 
 ```ts fragment
 function dispatch(this: EditorView, tr: Transaction) {
-  const next = filterDispatch(state, tr);
-  if (!next) return;
-  const applied = state.applyTransaction(next);
+  const applied = state.applyTransaction(correctTransaction(state, tr));
   recordTransactions(this, state, applied);
   setState(applied.state);
 }
@@ -202,7 +200,7 @@ view.dispatch(StateEffect.add(view.state.tr, limit.reconfigure(union())));
 | Mode | The person can | The document |
 |---|---|---|
 | `"edit"` (the default) | Change it | Changes |
-| `"suggest"` | Change it, as suggestions | Changes only through a dispatch filter that records suggestions (`suggestions` in `@editor-components/review`), which marks the transactions it rewrites `mode.allowDocChange`. Without one, it doesn't change. |
+| `"suggest"` | Change it, as suggestions | Changes only as suggestions, recorded as each edit applies (`suggestions` in `@editor-components/review`), which marks its records `mode.allowDocChange`. Without one, it doesn't change. |
 | `"comment"` | Select text, and comment on it (`@editor-components/comments`, whose anchors are plugin state) | Doesn't change |
 | `"view"` | Select and copy text, open links, fold toggles | Doesn't change |
 

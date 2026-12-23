@@ -1,12 +1,9 @@
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
-import { Mapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { asExtension, Facet, type Extension } from "./facet";
-import { correction as correctionFacet, plugin } from "./extension";
-import { StateEffect, effectsIn, effectValues } from "./transaction";
-import { allowDocChange } from "./mode";
-import { isRemoteTransaction, isHistoryTransaction } from "./origin";
+import { plugin } from "./extension";
+import { StateEffect, effectValues } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -206,7 +203,7 @@ export function requestMeasure<T>(view: EditorView, request: MeasureRequest<T>):
 /** Run `view`'s waiting measure now, rather than in the next frame: for a test, or before reading a result of it. */
 requestMeasure.flush = (view: EditorView): void => measures.get(view)?.run();
 
-// How a view applies a transaction: through the dispatch filters, recorded, shown, then told to the listeners.
+// How a view applies a transaction: corrected, recorded, shown, then told to the listeners.
 
 /** One dispatch a view showed, as a listener hears it. */
 export interface TransactionUpdate {
@@ -430,34 +427,3 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
     log.added.delete(listener);
   };
 }
-
-/** Marks a transaction whose corrections ran as it was built, so `correctionsAfter` leaves it alone. */
-export const correctedKey = new PluginKey<true>("corrected");
-
-/**
- * The corrections of a transaction applied without a view's dispatch (`state.apply` in a test, a
- * server's transform), so no state breaks an invariant however it was made. ProseMirror can't add
- * steps to a transaction as it applies, so the transaction is built again from the state before it,
- * corrected, and the steps the corrections add follow it as one appended transaction, in the same
- * undo event. It comes right after the configuration's own plugin, so it is the first to see a
- * transaction, before any other plugin appends one.
- */
-export const correctionsAfter = new Plugin({
-  appendTransaction(trs, oldState, newState) {
-    const [tr] = trs;
-    if (trs.length !== 1 || !tr || tr.getMeta(correctedKey) || tr.getMeta("appendedTransaction")) return null;
-    if (!correctionFacet.get(oldState).length || isRemoteTransaction(tr, oldState) || isHistoryTransaction(tr, oldState)) return null;
-    const again = oldState.tr;
-    for (const step of tr.steps) again.step(step);
-    // The same selection in the document built again: any selection class maps, where only registered ones read back from JSON.
-    if (tr.selectionSet) again.setSelection(tr.selection.map(again.doc, new Mapping()));
-    const effects = effectsIn(tr);
-    if (effects.length) StateEffect.add(again, ...effects);
-    for (const correction of correctionFacet.get(oldState)) correction(again, oldState);
-    if (again.steps.length === tr.steps.length) return null;
-    // In the mode's guard as the edit it corrects, which the guard let through.
-    const out = allowDocChange(newState.tr.setMeta(correctedKey, true));
-    for (const step of again.steps.slice(tr.steps.length)) out.step(step);
-    return out;
-  },
-});

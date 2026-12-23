@@ -19,7 +19,12 @@ export interface HistoryOptions {
   split?: ((tr: Transaction, state: EditorState, previous: Transaction | null) => boolean) | undefined;
 }
 
-type Config = Facet.CombinedConfig<HistoryOptions, { depth: 200; newGroupDelay: 500; split: null }>;
+/** `HistoryOptions` with each option set. */
+interface Config {
+  depth: number;
+  newGroupDelay: number;
+  split: NonNullable<HistoryOptions["split"]> | null;
+}
 
 /** What `history.isolate` marks, so a transaction made again from it (a rebase) still starts an event. */
 const isolated = StateEffect.define<true>({ name: "historyIsolate" });

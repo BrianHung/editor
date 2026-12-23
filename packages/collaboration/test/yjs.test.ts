@@ -1,5 +1,5 @@
 import { createState, parseContent, plugin, union } from "@editor-components/core";
-import { filterDispatch, remoteTransaction } from "@editor-components/core/binding";
+import { correctTransaction, remoteTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";
@@ -38,8 +38,7 @@ async function peers(content: string) {
       state: createState(extension(doc)),
       // As Editor.Root dispatches. The binding dispatches while the view is being made.
       dispatchTransaction(this: EditorView, tr) {
-        const next = filterDispatch(this.state, tr);
-        if (next) this.updateState(this.state.apply(next));
+        this.updateState(this.state.apply(correctTransaction(this.state, tr)));
       },
     });
     views.push(view);

@@ -16,7 +16,6 @@ export { phrase, type Phrases, phrases } from "./phrases";
 export { type KeyBindings, keymap } from "./facet";
 export {
   correction,
-  dispatchFilter,
   markSpecs,
   type NodeAttrSpec,
   nodeAttr,
@@ -89,7 +88,9 @@ export {
 /** @internal */
 export { addAttrs, sameFor } from "./schema";
 /** @internal */
-export { blockMark } from "./extension";
+export { blockMark, rewrite } from "./extension";
+/** @internal */
+export { copyTransaction } from "./correct";
 /** @internal */
 export { formatFileSize, isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
 /** @internal */

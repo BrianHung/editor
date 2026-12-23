@@ -13,7 +13,8 @@
  */
 
 export { addTransactionListener, recordTransactions } from "./view";
-export { dispatchTransaction, filterDispatch } from "./dispatch";
+export { dispatchTransaction } from "./dispatch";
+export { correctTransaction } from "./correct";
 export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
 export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
 export {

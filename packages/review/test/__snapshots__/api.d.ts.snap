@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { Extension, Content, Command } from "@editor-components/core";
+import { Extension, Content, Command, StateEffect } from "@editor-components/core";
 interface Change {
     id: string;
     kind: "insert" | "delete" | "replace" | "format";
@@ -50,7 +49,7 @@ interface SuggestionsOptions {
 declare function suggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension;
 declare namespace suggestions {
     var propose: (command: Command) => Command;
-    var blocksReplaced: _editor_components_core.StateEffect.Type<ReplacedBlocks>;
+    var blocksReplaced: StateEffect.Type<ReplacedBlocks>;
     var blocksReplacedReasons: {
         readonly "not-invertible": "a step history can't undo";
         readonly "cursor-in-struck": "the cursor in a struck block";

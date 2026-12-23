@@ -2,13 +2,13 @@ import { docOf, stateOf } from "@editor-components/test-utils";
 import {
   Command,
   Compartment,
-  dispatchFilter,
   type EditorMode,
   StateEffect,
   type Extension,
   Facet,
   isActive,
   keymap,
+  plugin,
   Prec,
   undo,
   union,
@@ -25,7 +25,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { useNodePos } from "@handlewithcare/react-prosemirror";
-import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, TextSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -606,13 +606,10 @@ test("a transaction from an older state is dropped", async () => {
   warn.mockRestore();
 });
 
-test("a null dispatch filter drops the transaction silently", async () => {
-  // a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported
+test("a refused transaction changes nothing silently", async () => {
+  // a transaction a plugin's filter refuses changes nothing, and nothing is reported
   const states: EditorState[] = [];
-  const dropping = union(
-    extension,
-    dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr)),
-  );
+  const dropping = union(extension, plugin.of(new Plugin({ filterTransaction: (tr) => !tr.getMeta("drop") })));
   render(
     <Editor.Root extension={dropping} defaultContent={docOf(dropping, ({ doc, p }) => doc(p("hi")))} onStateChange={(state) => states.push(state)}>
       <Probe />

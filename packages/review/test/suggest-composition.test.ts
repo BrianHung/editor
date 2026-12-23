@@ -1,9 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { mode, undo, union } from "@editor-components/core";
+import { createState, mode, undo, union } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { suggestions } from "../src";
+import { endComposition } from "../src/suggest";
 
 const b = tagged(union(basicSetup(), suggestions()));
 
@@ -19,7 +20,7 @@ function paste(view: ReturnType<typeof setup>["view"], html: string) {
 }
 
 // docs/api-conventions.md, Remote edits, rule 3: "One that returns false during IME composition
-// breaks typing in Chinese, Japanese and Korean." The suggest mode's dispatch filter swaps a
+// breaks typing in Chinese, Japanese and Korean." The suggest mode's record once swapped a
 // composing transaction for a selection-only one when it lands in a struck block: the composed
 // text is in the DOM and never in the state.
 test("suggest mode never refuses composition transactions", () => {
@@ -37,13 +38,21 @@ test("suggest mode never refuses composition transactions", () => {
 });
 
 test("IME text is recorded as a suggestion on composition end", async () => {
-  current = setup(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" })), b.doc(b.p("hello")));
+  // text an IME composed goes in as typed and is recorded once the composition ends, in a bare state as in a view
+  const extension = union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" }));
+  current = setup(extension, b.doc(b.p("hello")));
   const { view } = current;
+  let bare = createState(extension, { content: b.doc(b.p("hello")) });
   view.dispatch(view.state.tr.insertText("你", 6).setMeta("composition", 1));
+  bare = bare.apply(bare.tr.insertText("你", 6).setMeta("composition", 1));
   expect(view.state.doc.textContent).toBe("hello你");
+  expect(bare.doc.toString()).toBe(view.state.doc.toString());
+  // The view ends it once it stops composing; a bare state, when given the end.
   await Promise.resolve();
+  bare = bare.apply(endComposition(bare.tr));
   const composed = view.state.doc.firstChild!.lastChild!;
   expect({ text: composed.text, marks: composed.marks.map((m) => m.type.name) }).toEqual({ text: "你", marks: ["insertion"] });
+  expect(bare.doc.toString()).toBe(view.state.doc.toString());
 });
 
 // A peer's text beside what an IME composed outlives the composition's undo (audit 29 N4): the

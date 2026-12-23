@@ -68,7 +68,7 @@ export default function Page() {
 
 `Editor.Content` renders no styles. It is a `role="textbox"` with `aria-multiline`.
 
-`Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (such as suggestions) applies. A filter that returns `null` drops the transaction. The state lives in a store outside React, read with `useSyncExternalStore`, so one render sees one state.
+`Editor.Root` applies each transaction as the editor records it (`correctTransaction`): with its corrections, and in the suggest mode as suggestions. A plugin's `filterTransaction` that refuses it leaves the state as it was. The state lives in a store outside React, read with `useSyncExternalStore`, so one render sees one state.
 
 A transaction made from a state React hasn't drawn yet is rebased with core's `rebaseTransaction`. Steps whose text is gone are dropped; an effect with a position needs `StateEffect.define({ map })`. A transaction that can't be rebased, such as one carrying a plugin's own meta or one older than the view's state, is dropped with a warning in development.
 

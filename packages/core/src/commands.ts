@@ -4,7 +4,7 @@ import { type Command as PMCommand, type EditorState, NodeSelection, TextSelecti
 import { liftTarget } from "prosemirror-transform";
 import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union } from "./facet";
 import { copyMeta, effectsIn, mapEffects, setEffects, skipHistory, skipsHistory, type StateEffect } from "./transaction";
-import { allowDocChange, isAllowedDocChange } from "./mode";
+import { allowDocChange, isAllowedDocChange, markDirect } from "./mode";
 import { StepMap } from "prosemirror-transform";
 import type { Transaction } from "prosemirror-state";
 import { mac } from "./dom";
@@ -331,9 +331,10 @@ export function sequence(...commands: Command[]): Command {
       if (!command(current, (t) => made.push(t), view)) return false;
       for (const t of made) {
         // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
-        // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
+        // Applied as it is, past the mode's guard and not recorded alone: the transaction dispatched
+        // whole is judged and recorded (the suggest mode's record of it).
         const effects = effectsIn(t);
-        const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
+        const applied = current.applyTransaction(markDirect(isAllowedDocChange(t) ? t : allowDocChange(t)));
         // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
         if (!applied.transactions.length) return false;
         for (const each of applied.transactions) extendWith(tr, each, each === t ? effects : effectsIn(each), each === t);

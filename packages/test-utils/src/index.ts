@@ -14,7 +14,7 @@ export function setup(extension: Extension, content?: string | Tagged | ((nodes:
   document.body.append(place);
   const view: EditorView = new EditorView(place, {
     state: typeof content === "string" || content === undefined ? createState(extension, { content }) : stateOf(extension, content),
-    // As Editor.Root dispatches: through the extensions' dispatch filters, recorded for the listeners.
+    // As Editor.Root dispatches: corrected, recorded for the listeners.
     dispatchTransaction,
   });
   const doc = () => view.state.doc.toString();

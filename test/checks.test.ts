@@ -198,7 +198,7 @@ test("each of audit 8's violations fails its check", () => {
   expect(pluginOfErrors("plugin.of(new Plugin({}));")).toEqual([]);
 }, 30_000);
 
-test("a judge of a transaction that changes it fails, however it is written", () => {
+test("a judge that changes its transaction fails, however written", () => {
   const source = `
 import { isPick, pick } from "./state";
 const undone = new WeakSet<Transaction>();
@@ -219,7 +219,7 @@ const marks = remoteTransaction.of((tr) => !!pick(tr));`;
   expect(mutatingFilters("packages/x/src/index.ts", source, coreFacets, load).map(({ line }) => line)).toEqual([12, 13, 14, 15]);
 });
 
-test("a combine that keeps one input fails unless it says which wins", () => {
+test("a combine keeping one input fails unless it says which wins", () => {
   const source = `
 const a = Facet.define<string, string>({ combine(xs) { const [first = ""] = xs; return first; } });
 const b = Facet.define<string, string>({ combine: (inputs) => inputs[inputs.length - 1] });
@@ -264,11 +264,11 @@ try { view.posAtDOM(node, 0); } catch (error) { report(error); }`;
   expect(catches(source).map(({ line }) => line)).toEqual([2, 3, 4, 12, 13]);
 });
 
-test("a type in another package's API that says how it was built fails", () => {
+test("a type in an API that says how it was built fails", () => {
   const snapshot = `
 declare function optionId(id: string, list: Pick<CompletionState, "path">, index: number): string;
 type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title">>;
-declare const config: Facet.CombinedConfig<Options, Defaults>;
+declare function compute(ctx: Facet.ComputeContext): Plugin;
 declare function make(spec: Facet.Spec<string>): Command.Named;
 interface ListProps extends Omit<useRender.ComponentProps<"div">, "id"> {}
 declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
@@ -277,6 +277,6 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps">;`;
   expect(borrowedHelpers(snapshot).map(({ line, name }) => [line, name])).toEqual([
     [2, 'Pick<CompletionState, "path">'],
     [3, 'Partial<Pick<BookmarkAttrs, "title">>'],
-    [4, "Facet.CombinedConfig"],
+    [4, "Facet.ComputeContext"],
   ]);
 });

@@ -1,5 +1,5 @@
 import { createState, parseContent, plugin, union } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/binding";
+import { correctTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
@@ -42,8 +42,7 @@ async function peers(content: string) {
       ),
     ),
     dispatchTransaction(this: EditorView, tr) {
-      const next = filterDispatch(this.state, tr);
-      if (next) this.updateState(this.state.apply(next));
+      this.updateState(this.state.apply(correctTransaction(this.state, tr)));
     },
   });
   views.push(view);

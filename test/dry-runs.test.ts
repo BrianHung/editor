@@ -11,7 +11,6 @@ import * as comments from "@editor-components/comments";
 import * as composer from "@editor-components/composer";
 import * as core from "@editor-components/core";
 import type { Command } from "@editor-components/core";
-import { filterDispatch } from "@editor-components/core/binding";
 import { insertParagraph } from "@editor-components/core";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
@@ -217,11 +216,10 @@ function where(doc: Node, test: (node: Node, parent: Node | null) => boolean): n
 /** The page in an editor of `extension`, with a comment, a suggestion and a file in the tray, so commands that take their ids have real ones. */
 function pageOf(name: string, extension: core.Extension) {
   let state = core.createState(extension, { content });
-  // Through the dispatch filters, as a view dispatches, which record the suggestion.
+  // Applied as a bare state applies it, which records the suggestion as a view does.
   const run = (command: Command) =>
     command(state, (tr) => {
-      const filtered = filterDispatch(state, tr);
-      if (filtered) state = state.apply(filtered);
+      state = state.apply(tr);
     });
   run(comments.comments.add("comment", { from: 1, to: 6 }));
   run(review.suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));

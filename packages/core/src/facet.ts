@@ -225,10 +225,6 @@ export declare namespace Facet {
   }
   /** What a computed input depends on: facets, and plugins by their key. */
   type Dependency = Facet<never, unknown> | PluginKey;
-  /** What `Facet.combineConfig` gives back: each option set, or else its default. */
-  type CombinedConfig<Options, Defaults> = {
-    [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-  };
 }
 
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
@@ -241,15 +237,16 @@ export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value 
 export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
 /**
- * Options from several inputs as one, for a facet's `combine`: each
- * from the input that sets it, else from `defaults`. Two inputs setting one option differently is a
- * conflict, which throws, unless `combine` says how to merge that option's values.
+ * Options from several inputs as one, for a facet's `combine`, as `Config`, the type the facet
+ * gives (inferred from it, or given): each option from the input that sets it, else from `defaults`,
+ * which has every option. Two inputs setting one option differently is a conflict, which throws,
+ * unless `combine` says how to merge that option's values.
  */
-export function combineConfig<Options extends object, const Defaults extends { readonly [K in keyof Options]-?: unknown }>(
-  inputs: readonly Options[],
-  defaults: Defaults,
-  combine: { [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined> } = {},
-): Facet.CombinedConfig<Options, Defaults> {
+export function combineConfig<Config extends object>(
+  inputs: readonly NoInfer<{ readonly [K in keyof Config]?: Config[K] | undefined }>[],
+  defaults: NoInfer<{ readonly [K in keyof Config]-?: Config[K] }>,
+  combine: NoInfer<{ readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K] }> = {},
+): Config {
   const combined: Record<string, unknown> = { ...defaults };
   // Each merge function takes its own option's values, which `combined[key]` holds.
   const merge = combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>;
@@ -266,7 +263,7 @@ export function combineConfig<Options extends object, const Defaults extends { r
         combined[key] = join(combined[key], value);
       }
     }
-  return combined as Facet.CombinedConfig<Options, Defaults>;
+  return combined as Config;
 }
 
 /** Two lists of the same items, in the same order. */

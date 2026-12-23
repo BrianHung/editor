@@ -10,7 +10,7 @@ import {
   logWarning,
   mode,
 } from "@editor-components/core";
-import { filterDispatch, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
+import { correctTransaction, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -103,10 +103,9 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
           );
         return;
       }
-      // What the extensions dispatch instead (an edit recorded as a suggestion), or nothing when one
-      // drops it; then the state's own filter, which refuses what the mode doesn't allow.
-      const tr = filterDispatch(prev, current);
-      if (!tr) return;
+      // As the editor records it (an edit as suggestions), applied in its place; the state's own
+      // filters then refuse what the mode doesn't allow.
+      const tr = correctTransaction(prev, current);
       // A transaction made from the view's state, which can be older than the newest, carries that
       // state's selection and stored marks. One that leaves the selection alone keeps the newest
       // instead, so a caret the arrows just moved doesn't go back, and the newest stored marks, as it

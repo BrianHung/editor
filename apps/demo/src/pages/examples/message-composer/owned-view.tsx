@@ -1,7 +1,7 @@
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, union } from "@editor-components/core";
-import { filterDispatch, recordTransactions } from "@editor-components/core/binding";
+import { recordTransactions } from "@editor-components/core/binding";
 
 import { Editor } from "@editor-components/react";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
@@ -46,10 +46,8 @@ export function OwnedViewDemo() {
   const [view, setView] = React.useState<EditorView | null>(null);
   const [sent, setSent] = React.useState<string[]>([]);
   const dispatch = React.useCallback(function dispatch(this: EditorView, tr: Transaction) {
-    const next = filterDispatch(latest.current, tr);
-    if (!next) return;
     // Recorded for the parts' listeners (the composer's events), as a view's dispatch records it.
-    const applied = latest.current.applyTransaction(next);
+    const applied = latest.current.applyTransaction(tr);
     recordTransactions(this, latest.current, applied);
     latest.current = applied.state;
     setState(latest.current);

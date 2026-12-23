@@ -211,14 +211,20 @@ test("combineConfig merges options and flags conflicts", () => {
     limit?: number | undefined;
     label?: string | null | undefined;
   }
+  // What the facet gives, which its `combine` is typed by, as CodeMirror's `combineConfig<Config>` is.
+  interface Config {
+    limit: number;
+    label: string | null;
+  }
   const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: null }];
-  const combined = Facet.combineConfig(inputs, { limit: 10, label: "none" });
+  const combined = Facet.combineConfig<Config>(inputs, { limit: 10, label: "none" });
   expect(combined).toEqual({ limit: 5, label: null });
-  expectTypeOf(combined).toEqualTypeOf<{ limit: number; label: string | null }>();
-  expect(Facet.combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
+  expectTypeOf(combined).toEqualTypeOf<Config>();
+  const facet = Facet.define<Options, Config>({ name: "options", combine: (given) => Facet.combineConfig(given, { limit: 10, label: "none" }) });
+  expectTypeOf(facet.get).returns.toEqualTypeOf<Config>();
   const conflicting: Options[] = [{ limit: 5 }, { limit: 7 }];
-  expect(() => Facet.combineConfig(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
-  expect(Facet.combineConfig(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
+  expect(() => Facet.combineConfig<Config>(conflicting, { limit: 10, label: "none" })).toThrow(expect.objectContaining({ code: "core/config-conflict" }));
+  expect(Facet.combineConfig<Config>(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });
 
 test("an input from a plugin's state follows that state", () => {

@@ -1,4 +1,4 @@
-import { StateEffect, Facet, mode, changedRanges, logWarning, randomId } from "@editor-components/core";
+import { StateEffect, Facet, mode, changedRanges, copyTransaction, logWarning, randomId } from "@editor-components/core";
 import { carryOver, copyMeta, keepsBlockMarks } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import { type Node, type ResolvedPos, Fragment, type Mark } from "prosemirror-model";
@@ -397,7 +397,7 @@ function refusal(tr: Transaction, state: EditorState): Transaction | null {
 /** How the editor's suggestions get their ids: `suggestions({ generateId })`. Two different ones conflict, which throws. */
 export const suggestionId = Facet.define<() => string, () => string>({
   combine: (ids) =>
-    Facet.combineConfig(
+    Facet.combineConfig<{ generate: () => string }>(
       ids.map((generate) => ({ generate })),
       { generate: randomId },
     ).generate,
@@ -569,7 +569,8 @@ function rangesOf(steps: readonly (AddMarkStep | RemoveMarkStep)[]): (AddMarkSte
  *    marks blocks, where the replica keeps no marks on them (`keepsBlockMarks`), is refused.
  */
 export function asProposal(edit: Transaction, state: EditorState): Transaction {
-  const tr = shaped(edit, state);
+  // Shaped on a copy: a rewrite leaves the edit it is given as it is.
+  const tr = shaped(copyTransaction(edit, state), state);
   const refused = refusal(tr, state);
   if (refused) return refused;
   const record = recorded(tr, state);

@@ -2,7 +2,8 @@ import { type InputRule, inputRules as inputRulesPlugin } from "prosemirror-inpu
 import type { Schema } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { announcements, correctionsAfter, measureCycle, transactionLog } from "./view";
+import { announcements, measureCycle, transactionLog } from "./view";
+import { corrections } from "./correct";
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./commands";
 import { assertIn, schemaOf } from "./schema";
@@ -11,7 +12,6 @@ import {
   blockMark,
   type Compartment,
   correction,
-  dispatchFilter,
   type MarkComponent,
   markComponents,
   markSpecs,
@@ -22,6 +22,7 @@ import {
   nodeViews,
   plugin,
   reconfigured,
+  rewrite,
 } from "./extension";
 import {
   computeInput,
@@ -262,8 +263,8 @@ export function resolveExtension(
     applySwaps,
   );
   // First, so its state, which `facet.get` reads, is applied before the plugins that read it in theirs.
-  const corrects = (groups.get(correction) ?? []).length > 0;
-  const out = firstOfEachKey([built.plugin, ...(corrects ? [correctionsAfter] : []), ...pluginList]);
+  const corrects = [correction, rewrite].some((facet) => (groups.get(facet) ?? []).length > 0);
+  const out = firstOfEachKey([built.plugin, ...(corrects ? [corrections] : []), ...pluginList]);
   built.plugins = out;
   return { schema, plugins: out, components };
 }
@@ -381,7 +382,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
   markSpecs,
   nodeAttr,
   blockMark,
-  dispatchFilter,
+  rewrite,
   correction,
   plugin,
   keymap,

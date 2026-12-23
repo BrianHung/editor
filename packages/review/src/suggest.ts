@@ -1,6 +1,6 @@
 import {
   type Command,
-  dispatchFilter,
+  copyTransaction,
   type Extension,
   markSpecs,
   mode,
@@ -11,7 +11,9 @@ import {
   blockMark,
   isDirectEdit,
   imeCompositionOf,
+  rewrite,
   skipHistory,
+  StateEffect,
 } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
@@ -22,17 +24,35 @@ import { history } from "@editor-components/extensions/history";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";
 import { type Node, Slice } from "prosemirror-model";
 
-// What an IME composes in the suggest mode: let through as typed, recorded once the composition ends.
+// What an IME composes in the suggest mode: let through as typed, recorded by the transaction that
+// ends the composition, as prosemirror-history joins a composition's transactions by its number.
 
 /** Whether ProseMirror dispatched `tr` for text an IME is composing. */
 const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
 
+/** Marks the transaction that ends a composition the suggest mode let through as typed, which records it. */
+const compositionEnd = StateEffect.define<true>({ name: "compositionEnd" });
+
+/** Marks a composition's record, or an end with nothing left to record: the composition is over. */
+const compositionRecorded = StateEffect.define<true>({ name: "compositionRecorded" });
+
 /**
- * `tr`, which an IME composed, let through as typed. The composition is an undo step of its own,
- * apart from the edits before it and after it: its record takes back what it composed and maps over
- * whatever a peer did meanwhile, and only within one step does an undo map that back exactly.
+ * @internal Mark `tr`, an empty transaction, as the end of the composition the suggest mode let
+ * through: it is recorded as a suggestion in its place, in `state.apply` as in a view. The plugin's
+ * view dispatches one once the view stops composing. Returns `tr`.
  */
-const composedAsTyped = (tr: Transaction, state: EditorState): Transaction => mode.allowDocChange(composingKey.getState(state) ? tr : history.isolate(tr));
+export const endComposition = (tr: Transaction): Transaction => StateEffect.add(tr, compositionEnd.of(true));
+
+/**
+ * `tr`, which an IME composed, let through as typed, on a transaction of its own (a rewrite leaves
+ * the one given as it is). The composition is an undo step of its own, apart from the edits before
+ * it and after it: its record takes back what it composed and maps over whatever a peer did
+ * meanwhile, and only within one step does an undo map that back exactly.
+ */
+function composedAsTyped(tr: Transaction, state: EditorState): Transaction {
+  const typed = copyTransaction(tr, state);
+  return mode.allowDocChange(composingKey.getState(state) ? typed : history.isolate(typed));
+}
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {
@@ -91,7 +111,7 @@ function recordComposition(state: EditorState, { steps, composition }: Composing
   edit.setSelection(state.selection.map(edit.doc, mapping.slice(n)));
   const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);
-  tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
+  StateEffect.add(tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())), compositionRecorded.of(true));
   // In the composition's undo event: it is the IME's text, so it carries the view's `composition`
   // meta, which prosemirror-history joins to that composition's event, through a peer's edit since.
   // Refused, the record takes back what was composed, and undo has nothing of either to take back.
@@ -123,14 +143,14 @@ function deletedSince(step: ReplaceStep, since: Mapping): boolean {
   return since.map(step.from, 1) >= since.map(step.from + step.slice.size, -1);
 }
 
-/** Holds what an IME composes in the suggest mode, and records it as a suggestion once the composition ends. */
+/** Holds what an IME composes in the suggest mode, and ends the composition once the view stops composing. */
 const compositionPlugin = () =>
   new Plugin<Composing | null>({
     key: composingKey,
     state: {
       init: () => null,
       apply(tr, value, old) {
-        if (tr.getMeta(composingKey) === null) return null;
+        if (StateEffect.valuesOf(tr, compositionRecorded).length) return null;
         const composition = imeCompositionOf(tr);
         if (!value) return composition !== null && tr.docChanged && modeOf(old) === "suggest" ? { steps: following([], tr), composition } : null;
         if (!tr.docChanged) return value;
@@ -142,9 +162,8 @@ const compositionPlugin = () =>
         if (view.composing || !composingKey.getState(view.state)) return;
         // Not in the update that ended it: ProseMirror is still drawing that one.
         queueMicrotask(() => {
-          const value = composingKey.getState(view.state);
-          if (view.isDestroyed || view.composing || !value) return;
-          view.dispatch(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null));
+          if (view.isDestroyed || view.composing || !composingKey.getState(view.state)) return;
+          view.dispatch(endComposition(view.state.tr));
           // The composition's step ends with its record: the next edit starts one.
           view.dispatch(history.isolate(view.state.tr));
         });
@@ -174,16 +193,20 @@ export interface SuggestionsOptions {
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});
 
 /**
- * What the suggest mode dispatches in place of `tr`: a local edit rewritten as suggestions. An undo
- * or redo goes through as it is, taking back or putting again what was suggested; so does an edit
- * that can't be a suggestion (`directEdit`: an upload's address going in, a move to another page).
+ * What the suggest mode records `tr` as: a local edit as suggestions, and the end of a composition
+ * as what it composed. An undo or redo goes through as it is, taking back or putting again what was
+ * suggested; so does an edit that can't be a suggestion (`markDirect`: an upload's address going in,
+ * a move to another page).
  */
-const suggest = (tr: Transaction, state: EditorState) => {
-  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
+function suggest(tr: Transaction, state: EditorState): Transaction {
+  const composing = composingKey.getState(state);
+  if (composing && StateEffect.valuesOf(tr, compositionEnd).length)
+    return recordComposition(state, composing) ?? StateEffect.add(state.tr, compositionRecorded.of(true));
+  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr))
+    return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
-  if (isComposed(tr)) return composedAsTyped(tr, state);
-  return isHistoryTransaction(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
-};
+  return isComposed(tr) ? composedAsTyped(tr, state) : asProposal(tr, state);
+}
 
 // One object for every call, so adding the feature twice adds one spec.
 const suggestionSpecs = { insertion: first(insertion), deletion: first(deletion), modification: modificationSpec };
@@ -200,7 +223,7 @@ export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions
     plugin.of(suggestChanges()),
     plugin.of(suggestionsPlugin()),
     plugin.of(compositionPlugin()),
-    dispatchFilter.of(suggest),
+    rewrite.of(suggest),
     generateId ? suggestionId.of(generateId) : union(),
     onBlocksReplaced ? effectListener(blocksReplaced, onBlocksReplaced) : union(),
   );

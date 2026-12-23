@@ -2,6 +2,7 @@ import { type Command, type EditorState, Plugin, type Transaction } from "prosem
 import { Compartment, plugin } from "./extension";
 import { Facet, type Extension } from "./facet";
 import { isHistoryTransaction, isRemoteTransaction } from "./origin";
+import { rewritten } from "./rewrite";
 import { addEffects, effectValues, StateEffect, skipHistory } from "./transaction";
 
 // What a transaction says to the mode's guard: let through, and not as a suggestion.
@@ -53,20 +54,30 @@ export type EditorMode = "edit" | "suggest" | "comment" | "view";
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
 
 /**
- * Whether the mode of `state` lets `tr` through: every change in the edit mode; in the suggest mode,
- * a change recorded as suggestions (`suggestions` marks its record `allowDocChange`) and none of the
- * person's own as made; in the others, no change of the document or its stored marks. Another
- * peer's change and an undo or redo always pass: a history's command refuses to run outside an
- * editable mode, and a binding's undo has written the shared document before it is applied, so
- * refusing it then would only part the editor from it. Asked of every transaction, in `state.apply`
- * as in a view, after the dispatch filters: what a plugin appends is asked too, so a plugin that
- * appends to an edit the mode lets through marks its own `allowDocChange` (block ids, a trailing
- * paragraph).
+ * @internal Whether the mode of `state` lets `tr` through as it is: every change in the edit mode;
+ * in the suggest mode, a change recorded as suggestions (`suggestions` marks its record
+ * `allowDocChange`) and none of the person's own as made; in the others, no change of the document
+ * or its stored marks. Another peer's change and an undo or redo always pass: a history's command
+ * refuses to run outside an editable mode, and a binding's undo has written the shared document
+ * before it is applied, so refusing it then would only part the editor from it.
  */
-function allows(state: EditorState, tr: Transaction): boolean {
+export function allowsAsIs(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
   if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) return true;
   return mode === "suggest" ? !tr.docChanged : !tr.docChanged && !tr.storedMarksSet;
+}
+
+/**
+ * Whether the mode of `state` lets `tr` through: as it is, or as the editor records it (`rewrite`:
+ * the suggest mode's edit as suggestions), which a view applies in its place and `state.apply`
+ * appends. Asked of every transaction, in `state.apply` as in a view: what a plugin appends is asked
+ * too, so a plugin that appends to an edit the mode lets through marks its own `allowDocChange`
+ * (block ids, a trailing paragraph).
+ */
+function allows(state: EditorState, tr: Transaction): boolean {
+  if (allowsAsIs(state, tr)) return true;
+  const recorded = rewritten(tr, state);
+  return recorded !== tr && allowsAsIs(state, recorded);
 }
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */

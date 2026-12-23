@@ -42,15 +42,14 @@ declare namespace Facet {
         plugin<T>(key: PluginKey<T>): T | undefined;
     }
     type Dependency = Facet<never, unknown> | PluginKey;
-    type CombinedConfig<Options, Defaults> = {
-        [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-    };
 }
-declare function combineConfig<Options extends object, const Defaults extends {
-    readonly [K in keyof Options]-?: unknown;
-}>(inputs: readonly Options[], defaults: Defaults, combine?: {
-    [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
-}): Facet.CombinedConfig<Options, Defaults>;
+declare function combineConfig<Config extends object>(inputs: readonly NoInfer<{
+    readonly [K in keyof Config]?: Config[K] | undefined;
+}>[], defaults: NoInfer<{
+    readonly [K in keyof Config]-?: Config[K];
+}>, combine?: NoInfer<{
+    readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K];
+}>): Config;
 type KeyBindings = Readonly<Record<string, Command$1 | null>>;
 declare const keymap: Facet<Readonly<Record<string, Command$1 | null>>, readonly Readonly<Record<string, Command$1 | null>>[]>;
 declare class StateEffectType<T> {
@@ -75,7 +74,6 @@ declare namespace StateEffect {
 }
 declare const plugin: Facet<Plugin<any> | readonly Plugin<any>[], readonly (Plugin<any> | readonly Plugin<any>[])[]>;
 declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
-declare const dispatchFilter: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
 declare const correction: Facet<(tr: Transaction, state: EditorState) => void, readonly ((tr: Transaction, state: EditorState) => void)[]>;
 interface NodeAttrSpec extends AttributeSpec {
     type: string | ((type: NodeType) => boolean);
@@ -294,7 +292,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, announcement, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, dispatchFilter, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttrsOf, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, announcement, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -385,15 +383,14 @@ declare namespace Facet {
         plugin<T>(key: PluginKey<T>): T | undefined;
     }
     type Dependency = Facet<never, unknown> | PluginKey;
-    type CombinedConfig<Options, Defaults> = {
-        [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-    };
 }
-declare function combineConfig<Options extends object, const Defaults extends {
-    readonly [K in keyof Options]-?: unknown;
-}>(inputs: readonly Options[], defaults: Defaults, combine?: {
-    [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined>;
-}): Facet.CombinedConfig<Options, Defaults>;
+declare function combineConfig<Config extends object>(inputs: readonly NoInfer<{
+    readonly [K in keyof Config]?: Config[K] | undefined;
+}>[], defaults: NoInfer<{
+    readonly [K in keyof Config]-?: Config[K];
+}>, combine?: NoInfer<{
+    readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K];
+}>): Config;
 interface TransactionUpdate {
     readonly view: EditorView;
     readonly transactions: readonly Transaction[];
@@ -407,8 +404,8 @@ declare function recordTransactions(view: EditorView, startState: EditorState, a
     transactions: readonly Transaction[];
 }): void;
 declare function addTransactionListener(view: EditorView, listener: TransactionListener): () => void;
-declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
 declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
+declare function correctTransaction(state: EditorState, tr: Transaction): Transaction;
 declare const remoteEffect: StateEffect.Type<true>;
 declare const remoteTransaction: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
@@ -432,7 +429,7 @@ declare function textDirectionAt(view: EditorView, pos: number): Direction;
 declare const keepsBlockMarks: Facet<boolean, boolean>;
 declare function nodeMarksAsAttrs(): Extension;
 declare function withNodeMarks(doc: Node): Node;
-export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, dispatchTransaction, filterDispatch, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, correctTransaction, dispatchTransaction, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

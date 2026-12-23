@@ -315,7 +315,7 @@ of attributes) and ProseMirror's `nodeViews` prop (a record keyed by node name) 
 | `nodeAttr` | one attribute on some node types | `nodeAttr.of({ type: "*", attr: "id", ... })` |
 | `plugin` | one ProseMirror plugin or a list of them; an editor's own is computed, as Wordgard's `editorPlugin` is made per editor | `plugin.compute([], ({ schema }) => [a, b])` |
 | `transactionListener` | one listener | `transactionListener.of(fn)` |
-| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `dispatchFilter`, `announcement`, `ownUndoEvent`, `positionFinder`, `sendRule`, `link.pasteChoice`, `clipboard.sourceReader`, `clipboard.blockParser`, `clipboard.inlineParser`, `keptPosition`, `blockMark`, a command's `handler` | one of each | `completionSource.of(people)` |
+| `completionSource`, `blockType`, `embedProvider`, `filePasteHandler`, `fileDropHandler`, `correction`, `announcement`, `ownUndoEvent`, `positionFinder`, `sendRule`, `link.pasteChoice`, `clipboard.sourceReader`, `clipboard.blockParser`, `clipboard.inlineParser`, `keptPosition`, `blockMark`, a command's `handler` | one of each | `completionSource.of(people)` |
 
 The record facets (`nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents`) are keyed by name
 across inputs, and precedence settles a name given twice: a name given at a higher precedence

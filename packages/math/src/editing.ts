@@ -82,7 +82,7 @@ const key = new PluginKey<PluginState>("math-editing");
 export const mathEditMode = Facet.define<MathEditMode, MathEditMode>({
   name: "mathEditMode",
   combine: (modes) =>
-    Facet.combineConfig(
+    Facet.combineConfig<{ edit: MathEditMode }>(
       modes.map((edit) => ({ edit })),
       { edit: "popover" },
     ).edit,

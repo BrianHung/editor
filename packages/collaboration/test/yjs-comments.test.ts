@@ -1,5 +1,5 @@
 import { createState, parseContent, plugin, union } from "@editor-components/core";
-import { filterDispatch, remoteTransaction } from "@editor-components/core/binding";
+import { correctTransaction, remoteTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { commentsOf, comments } from "@editor-components/comments";
@@ -37,8 +37,7 @@ async function peers(content: string) {
     const view = new EditorView(document.createElement("div"), {
       state: createState(extension(doc)),
       dispatchTransaction(this: EditorView, tr) {
-        const next = filterDispatch(this.state, tr);
-        if (next) this.updateState(this.state.apply(next));
+        this.updateState(this.state.apply(correctTransaction(this.state, tr)));
       },
     });
     views.push(view);

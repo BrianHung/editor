@@ -10,7 +10,6 @@ import {
   type Content,
   createState,
   deleteBackward,
-  dispatchFilter,
   StateEffect,
   type Extension,
   inputRule,
@@ -27,7 +26,7 @@ import {
   union,
 } from "../src";
 import { textOf } from "../src/serialize";
-import { filterDispatch, isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
+import { isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
 import { changedMapping, changedRanges, randomId, textSlice } from "../src";
 import { remoteEffect, remoteTransaction } from "../src/binding";
 
@@ -449,25 +448,6 @@ test("effects are typed values read back in order", () => {
   expect(StateEffect.valuesOf(tr, close).length > 0).toBe(true);
   expect(StateEffect.valuesOf(state.tr, close).length > 0).toBe(false);
   expect(StateEffect.valuesOf(state.tr, open)).toEqual([]);
-});
-
-test("a dispatch filter replaces or drops a transaction", () => {
-  // a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one
-  const later: string[] = [];
-  const state = stateOf(
-    union(
-      basics(),
-      Prec.high(dispatchFilter.of((tr) => (tr.getMeta("drop") ? null : tr))),
-      dispatchFilter.of((tr) => {
-        later.push(tr.getMeta("name"));
-        return tr.setMeta("seen", true);
-      }),
-    ),
-    ({ doc, p }) => doc(p("hi")),
-  );
-  expect(filterDispatch(state, state.tr.setMeta("drop", true).setMeta("name", "dropped"))).toBeNull();
-  expect(filterDispatch(state, state.tr.setMeta("name", "kept"))?.getMeta("seen")).toBe(true);
-  expect(later).toEqual(["kept"]);
 });
 
 test("randomId gives 12 fresh hex characters", () => {

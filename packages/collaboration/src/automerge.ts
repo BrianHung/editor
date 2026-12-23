@@ -1,21 +1,10 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
-import {
-  dispatchFilter,
-  StateEffect,
-  type Extension,
-  plugin,
-  Prec,
-  transactionListener,
-  union,
-  ViewPlugin,
-  editorError,
-  skipsHistory,
-} from "@editor-components/core";
-import { isRemoteTransaction, keepsBlockMarks, remoteEffect } from "@editor-components/core/binding";
+import { StateEffect, type Extension, plugin, Prec, transactionListener, union, ViewPlugin, editorError, skipsHistory } from "@editor-components/core";
+import { isRemoteTransaction, keepsBlockMarks, remoteEffect, remoteTransaction } from "@editor-components/core/binding";
 
 import { Fragment, type Node, type Schema } from "prosemirror-model";
-import type { PluginView, Transaction } from "prosemirror-state";
+import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, type Collaborator, cursorsWith, DEFAULT_IDLE_AFTER, identify, presencePlugin } from "./plugin";
@@ -283,8 +272,9 @@ function showing(tr: Transaction, held: Node): Transaction {
  * @automerge/prosemirror's `syncPlugin` for this editor, with what it brings in from other peers
  * known as theirs (`isRemoteTransaction`). The plugin marks nothing on the transactions it
  * dispatches, so it is given the handle through one that notes when it is applying another peer's
- * change, and the first transaction dispatched meanwhile, the change, is marked `remoteEffect`.
- * What plugins append to it, or a plugin view dispatches in answer, is this editor's own. Automerge
+ * change, and the first transaction asked about meanwhile, the change, is another peer's: a filter
+ * that leaves it as it is notes which it was, so `state.apply` knows it as a view does. What plugins
+ * append to it, or a plugin view dispatches in answer, is this editor's own. Automerge
  * has no undo manager of its own: undo is the editor's history (`history`). Made once per
  * schema, so a reconfigure keeps it. Its blocks carry attributes only as the adapter maps them, and
  * the nodes around them none, so it keeps no marks on blocks (`keepsBlockMarks`): a suggestion
@@ -292,25 +282,29 @@ function showing(tr: Transaction, held: Node): Transaction {
  *
  * The plugin draws a peer's change from Automerge's patches, which for several changes arriving
  * together (a sync message's, or ones held back until what they follow came) it can draw wrong, or
- * throw on (docs/upstream/automerge-prosemirror-batches.md). So the change it dispatches is made to
- * show what the replica holds (`showing`), and one it threw on is drawn from that alone.
+ * throw on (docs/upstream/automerge-prosemirror-batches.md). So what the replica holds is shown
+ * after the change, by a transaction of the peer's appended to it (`showing`), and a change it threw
+ * on is drawn from that alone.
  */
 export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
-  // The peer's change the binding is applying, until it dispatches it.
-  let applying: { doc: A.Doc<T> } | null = null;
+  // The peer's change the binding is applying, with its transaction once one is asked about.
+  let applying: { doc: A.Doc<T>; tr: Transaction | null } | null = null;
+  // Each peer's change the editor applied, with the replica's document after it.
+  const drawn = new WeakMap<Transaction, A.Doc<T>>();
   type Listener = Parameters<DocHandle<T>["on"]>[1];
   const wrapped = new WeakMap<Listener, Listener>();
   const wrap = (listener: Listener): Listener => {
     let marked = wrapped.get(listener);
     if (!marked) {
       marked = (change) => {
-        applying = change;
+        const current: { doc: A.Doc<T>; tr: Transaction | null } = { doc: change.doc, tr: null };
+        applying = current;
         try {
           listener(change);
         } catch (error) {
           // Thrown after the change was dispatched, it isn't the drawing's.
-          if (applying === null) throw error;
-          // Drawn again from no patches: an empty transaction, which the filter below fills.
+          if (current.tr) throw error;
+          // Drawn again from no patches: an empty transaction, which `showing` fills.
           listener({ ...change, patches: [] });
         } finally {
           applying = null;
@@ -327,6 +321,21 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
     off: (event, listener) => handle.off(event, wrapped.get(listener) ?? listener),
   };
   let made: { schema: Schema; adapter: SchemaAdapter; plugin: ReturnType<typeof syncPlugin> } | null = null;
+  const showsReplica = new Plugin({
+    filterTransaction(tr) {
+      if (applying && !applying.tr) {
+        applying.tr = tr;
+        drawn.set(tr, applying.doc);
+      }
+      return true;
+    },
+    appendTransaction(trs, _before, state) {
+      const doc = drawn.get(trs[0] ?? state.tr);
+      if (!doc || !made) return null;
+      const shown = showing(state.tr, pmDocFromSpans(made.adapter, A.spans(doc, path)));
+      return shown.docChanged ? StateEffect.add(shown, remoteEffect.of(true)) : null;
+    },
+  });
   return union(
     keepsBlockMarks.of(false),
     plugin.compute([], ({ schema }) => {
@@ -336,14 +345,10 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
       }
       return made.plugin;
     }),
-    Prec.highest(
-      dispatchFilter.of((tr) => {
-        if (!applying || !made) return tr;
-        const { doc } = applying;
-        applying = null;
-        return StateEffect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
-      }),
-    ),
+    // The first filter, so the change is noted before a later one asks whose it is.
+    Prec.highest(plugin.of(showsReplica)),
+    // Until then, the change is whatever is asked about while it applies: a view's dispatch asks its rewrite first.
+    remoteTransaction.of((tr) => drawn.has(tr) || applying?.tr === null),
   );
 }
 

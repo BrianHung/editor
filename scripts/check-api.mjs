@@ -11,7 +11,7 @@
 // cites another editor or an app (CodeMirror, Notion…): it says what the code does instead. And when
 // a facet's `combine` keeps its first input without saying the highest wins on purpose. And when a
 // `catch` drops its error without saying why, or a `try` wraps a view lookup that has an `OrNull`.
-// And when another package's API names one of core's tools for writing a facet (`Facet.CombinedConfig`)
+// And when another package's API names one of core's tools for writing a facet (`Facet.ComputeContext`)
 // rather than a contract (`Command.Named`), or a type built of another (`Pick`, `Partial`) but a
 // component's props. And when a `filterTransaction`, or a facet's input that judges a transaction,
 // changes the transaction it judges, and when a facet rewrites one. Each reads the syntax tree

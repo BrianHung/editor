@@ -97,12 +97,8 @@ export const extensionPoints: [string, string][] = [
   ],
   ["effectListener(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
-    "dispatchFilter",
-    "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)`, from `@editor-components/core/binding`, runs them.",
-  ],
-  [
     "dispatchTransaction",
-    "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
+    "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the corrections and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
     "StateEffect.define<T>({ name, map })",
@@ -988,7 +984,10 @@ export const modeApi: string[][] = [
   ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
   ["`mode.markDirect(tr)`", "An edit that can't be a suggestion: the suggest mode and `suggestions.propose` let it in as it is."],
   ["`mode.markBookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
-  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`; from `@editor-components/core/binding`."],
+  [
+    "`correctTransaction(state, tr)`",
+    "What a view applies in place of `tr`: recorded as suggestions in the suggest mode, with its corrections; `state.apply` ends the same. From `@editor-components/core/binding`.",
+  ],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`suggestions.propose(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],

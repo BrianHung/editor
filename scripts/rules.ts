@@ -424,7 +424,14 @@ const READERS = new Set([
   "changedMapping",
   "positionFinderOf",
   "StateEffect.valuesOf",
+  // Core's: what a transaction is recorded as, by rewrites that leave it as it is.
+  "rewritten",
+  // prosemirror-suggest-changes' record of a transaction, made on one of its own.
+  "transformToSuggestionTransaction",
 ]);
+
+/** Helpers of core's that read one argument, by its position, and change another: `copyMeta(from, to)`. */
+const READS_ARGUMENT: Readonly<Record<string, readonly number[]>> = { carryOver: [0], copyMeta: [0], copyTransaction: [0] };
 
 /** The methods by which a set or a map records a value without changing it. */
 const RECORDS = new Set(["add", "has", "get", "set", "delete"]);
@@ -463,7 +470,8 @@ function changeOf(fn: ts.FunctionLikeDeclaration, index: number, scope: Scope, s
     const callee = unwrap(call.expression);
     if (ts.isNewExpression(call)) return call;
     if (ts.isIdentifier(callee)) {
-      if (READERS.has(scope.original(callee.text)) || isAnswerParameter(call, callee.text)) return null;
+      const original = scope.original(callee.text);
+      if (READERS.has(original) || READS_ARGUMENT[original]?.includes(at) || isAnswerParameter(call, callee.text)) return null;
       const helper = scope.resolve(callee);
       return !helper || changeOf(helper.fn, at, helper.scope, seen) ? call : null;
     }
@@ -499,8 +507,10 @@ function changeOf(fn: ts.FunctionLikeDeclaration, index: number, scope: Scope, s
  * Each judge of a transaction that changes the transaction it judges: a `filterTransaction`, as a
  * method or a function, and each input of a facet (`transactionFacets`) that answers a question about
  * one. A judge answers, in `state.apply` as in a view, and leaves the transaction as it is; a change
- * it needs is a correction (core's `correction`) or an appended transaction. And each input given to
- * a facet that rewrites a transaction, which only a view runs.
+ * it needs is a correction (core's `correction`) or an appended transaction. A rewrite (core's
+ * `rewrite`, which `state.apply` runs as a view does) makes another transaction and leaves the one it
+ * is given as it is, so its inputs are held to the same; a facet that rewrites anywhere else is one
+ * only a view would run.
  */
 export function mutatingFilters(file: string, text: string, facets: ReadonlyMap<string, TransactionFacet> = new Map(), load: Load = () => undefined): Found[] {
   const source = parse(file, text);
@@ -525,16 +535,19 @@ export function mutatingFilters(file: string, text: string, facets: ReadonlyMap<
     else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "of" && node.arguments[0]) {
       const name = node.expression.expression;
       const facet = facets.get(ts.isPropertyAccessExpression(name) ? name.name.text : name.getText());
-      if (facet?.role === "rewrite")
+      if (facet?.role === "rewrite" && !isCore(facet.file))
         found.push({ line: lineOf(source, node), code: `${name.getText()}.of: rewrites a transaction, which only a view runs; make it a correction` });
-      else if (facet?.role === "answer") judge(node, node.arguments[0], facet.transactions, `${name.getText()}.of`);
+      else if (facet && facet.role !== "change") judge(node, node.arguments[0], facet.transactions, `${name.getText()}.of`);
     }
   });
   for (const [name, facet] of facets)
-    if (facet.file === file && facet.role === "rewrite")
+    if (facet.file === file && facet.role === "rewrite" && !isCore(facet.file))
       found.push({ line: facet.line, code: `${name}: a facet that rewrites a transaction, which only a view runs; make it a correction` });
   return found.sort((a, b) => a.line - b.line);
 }
+
+/** Whether `file` is core's source, whose rewrites `state.apply` runs (`packages/core/src/correct.ts`). */
+const isCore = (file: string) => /(?:^|\/)packages\/core\/src\//.test(file.replaceAll("\\", "/"));
 
 /** Whether a `combine` gives back one of its inputs, as `xs[0]`, `xs.at(-1)`, `xs.find(…)`, or a destructured `[first]`. */
 function keepsOneInput(fn: ts.FunctionLikeDeclaration): boolean {
@@ -693,7 +706,7 @@ export function silentCatches(file: string, text: string): Found[] {
 /**
  * The members of core's namespaces another package's API may name: each the contract of a value it
  * takes or gives (a named command, an effect's type, a spec it defines one with). The rest
- * (`Facet.CombinedConfig`, `Facet.ComputeContext`) are core's own tools for writing a facet: a
+ * (`Facet.ComputeContext`, `Facet.Dependency`) are core's own tools for writing a facet: a
  * signature that names one says how it was built, not what it is, so it names a type of its own.
  */
 const CONTRACTS: Readonly<Record<string, readonly string[]>> = {
@@ -716,7 +729,8 @@ function referenceOf(node: ts.Node): { name: string; args: readonly ts.TypeNode[
 
 const derivedOf = (node: ts.Node) => {
   const ref = referenceOf(node);
-  return ref && DERIVED.has(ref.name) && (ts.isTypeReferenceNode(node) ? ts.isIdentifier(node.typeName) : ts.isIdentifier(node.expression)) ? ref : null;
+  const bare = ts.isTypeReferenceNode(node) ? ts.isIdentifier(node.typeName) : ts.isExpressionWithTypeArguments(node) && ts.isIdentifier(node.expression);
+  return ref && DERIVED.has(ref.name) && bare ? ref : null;
 };
 
 /**

@@ -1,8 +1,9 @@
-import { type Command, createState, dispatchFilter, effectListener, undo, union, mode } from "@editor-components/core";
+import { type Command, createState, effectListener, plugin, undo, union, mode } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { suggestions, review } from "@editor-components/review";
 import type { Fragment, Node } from "prosemirror-model";
+import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 
 import { afterEach, expect, test } from "vitest";
@@ -26,7 +27,7 @@ const startState = createState(
   union(
     pageExtension,
     effectListener(blockActions.movedOut, ({ content }) => host.moved.push(content.content)),
-    dispatchFilter.of((tr) => (host.refusing ? null : tr)),
+    plugin.of(new Plugin({ filterTransaction: () => !host.refusing })),
   ),
   { content: START },
 );

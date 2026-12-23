@@ -16,15 +16,21 @@ export const plugin = Facet.define<Plugin | readonly Plugin[]>({ name: "plugin" 
 /** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
 export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews", static: true });
 
-/** Filters that replace or drop a dispatched transaction before it applies, highest precedence first. */
-export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
+/**
+ * @internal What a transaction of the editor's own is recorded as, highest precedence first: `tr`
+ * itself, or another transaction from the same state, made without changing `tr` (the suggest mode
+ * records an edit as suggestions). Run where corrections are, before them, and the mode's guard
+ * judges a transaction as its rewrite: so `state.apply` ends where a view's dispatch does.
+ */
+export const rewrite = Facet.define<(tr: Transaction, state: EditorState) => Transaction>({ name: "rewrite" });
 
 /**
- * Corrections that keep an invariant inside the transaction that would break it: each adds to `tr` the steps that restore it. They run on each of the editor's own
- * transactions as the view dispatches it, after the dispatch filters, so the fix is part of the
- * edit and undoes with it; a transaction applied without the view's dispatch (`state.apply`) is
- * corrected by a transaction appended to it, in the same undo event. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
- * corrected, nor on an undo or redo, which goes back to a document already corrected.
+ * Corrections that keep an invariant inside the transaction that would break it: each adds to `tr`
+ * the steps that restore it. A view's dispatch runs them on each of the editor's own transactions
+ * before it applies, so the fix is part of the edit and undoes with it; `state.apply` runs them on
+ * a copy and appends the steps they add, in the same undo event. A correction that only an edit
+ * needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own
+ * peer corrected, nor on an undo or redo, which goes back to a document already corrected.
  */
 export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
 

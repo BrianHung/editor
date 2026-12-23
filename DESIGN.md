@@ -245,8 +245,8 @@ reasons live here.
   Every mode lets through another peer's edit, so the documents never part, and a change marked
   with `mode.allowDocChange`: the app's own (loading a newer version, an upload putting its address in),
   which a suggest mode makes as it is. `"suggest"` lets through what leaves the document alone, a
-  change marked `mode.allowDocChange` (a package that records suggestions rewrites each local change in a
-  dispatch filter and marks what it wrote), and what plugins append to those. `"comment"` and `"view"` let through what
+  change marked `mode.allowDocChange` (a package that records suggestions records each local change as
+  it applies and marks what it wrote), and what plugins append to those. `"comment"` and `"view"` let through what
   leaves the document and the stored marks alone. A read-only mode isn't editable and says so to
   assistive technology; it can still take focus, so its text can be selected and copied.
   The modes stay in core, a closed union, on purpose. They are the access levels a shared document
@@ -263,10 +263,14 @@ reasons live here.
   fields. What changes with the state is a plugin's state. If a facet needs a value worked out from
   each state, it gets CodeMirror's `compute(deps, get)`, whose dependencies are said rather than
   guessed; adding it doesn't break anything.
-- **Dispatch filters.** `dispatchFilter` is the one place a transaction can be replaced or
-  dropped before it applies: recording an edit as a suggestion replaces one. Unlike ProseMirror's
-  `filterTransaction`, a filter runs once per dispatch, not on appended transactions.
-  `filterDispatch(state, tr)` (in `@editor-components/core/binding`) applies them; `Editor.Root` does on every dispatch.
+- **Nothing is view-only.** Every judgement and rewrite of a transaction runs in `state.apply`, so a
+  bare `EditorState` (a test, a server) ends where a view does. ProseMirror's `filterTransaction`
+  refuses and never changes; a `correction` adds steps; recording an edit as a suggestion replaces
+  it, which ProseMirror's `state.apply` can't do, so the mode's guard judges the edit as it will be
+  recorded and an appended transaction turns it into the record. A view's dispatch runs the same
+  rewrites and corrections first (`correctTransaction`, in `@editor-components/core/binding`) and
+  applies the result in place of the edit, so positions inside a suggested deletion map exactly.
+  `test/state-apply.test.ts` holds the two to one document, in the suggest mode and through a binding.
 - **Remote transactions.** A plugin that writes in `appendTransaction` (an id, a normalized
   attribute) skips another peer's edits (`isRemoteTransaction`): the peer that made the edit
   already wrote what it needed, and writing it again would make every peer write it differently.
