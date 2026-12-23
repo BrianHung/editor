@@ -1,5 +1,5 @@
 import type { Extension } from "@editor-components/core";
-import { folding as foldingParts, isFolded, toggleFold, toggleFoldAt } from "../collapsible-list/fold";
+import { folding as foldingParts, isFolded, toggleFold, toggleFoldAt } from "../list/fold";
 
 /**
  * Folding: a toggle (a collapsible list item, a flat list's toggle, a collapsible heading) folds away

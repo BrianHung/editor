@@ -1,8 +1,8 @@
 import { attrsReader, Command, phrases, plugin, Prec, ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
-import { blockOfFirstLine } from "../block-types/turn-into";
-import { flatListAttrsOf } from "../flat-list/attrs";
+import { blockOfFirstLine } from "../utils/structure";
+import { flatListAttrsOf } from "./shared";
 
 /** A to-do's attributes. */
 export const checklistAttrs = { checked: { default: false, validate: "boolean" } } as const satisfies Record<string, AttributeSpec>;

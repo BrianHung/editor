@@ -6,7 +6,7 @@ import { setup } from "@editor-components/test-utils";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { NodeSelection } from "prosemirror-state";
 import { blockActions } from "../src/block-actions";
-import { outdentList } from "../src/flat-list";
+import { outdentList } from "../src/list/flat";
 
 import { folding } from "../src/folding";
 

@@ -1,1 +1,1 @@
-export { collapsibleList, type CollapsibleListOptions } from "./toggle-list";
+export { collapsibleList, type CollapsibleListOptions } from "../list/collapsible";

@@ -8,7 +8,7 @@ import { list } from "../src/list";
 import { collapsibleList } from "../src/collapsible-list";
 import { folding } from "../src/folding";
 import { liftAtLineStart } from "../src/utils/schema";
-import { indentListItem, outdentListItem } from "../src/utils/list";
+import { indentListItem, outdentListItem } from "../src/list/shared";
 
 const extension = basicSetup();
 const builders = tagged<"toggle_list">(extension);

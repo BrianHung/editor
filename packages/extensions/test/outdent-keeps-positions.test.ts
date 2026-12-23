@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
-import { outdentListItem } from "../src/utils/list";
+import { outdentListItem } from "../src/list/shared";
 
 // Shift+Tab out of a list of another kind splits the list around the item, as turn-into's
 // `changeLists` does, rather than rebuild it: a comment, a peer's cursor or a remembered range in the

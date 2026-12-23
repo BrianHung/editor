@@ -1,17 +1,17 @@
 import { chainCommands } from "prosemirror-commands";
-import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { type AttributeSpec, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import type { Command } from "@editor-components/core";
-import { joinTextblockTo, sharedAttrs } from "./schema";
-import type { BlockType } from "../block-types";
+import { attrsReader, type Command } from "@editor-components/core";
+import type { BlockType } from "../blocks/types";
+import { joinTextblockTo, sharedAttrs } from "../utils/schema";
+import { holdsItems, setItemsListType } from "../utils/structure";
 
-/** Whether `node` is a list that holds `list_item`s: bullets, numbers, a toggle list. */
-export const holdsItems = (node: Node): boolean => {
-  const item = node.type.schema.nodes.list_item;
-  return !!item && node.type.contentMatch.defaultType === item;
-};
+/*
+ * What the list extensions share: the nested lists' commands, the words of every list's block
+ * type, and a flat list's attributes, which to-dos and folding read.
+ */
 
 /**
  * The list whose item the selection starts the line of. A block further down an item is its child,
@@ -61,25 +61,6 @@ function keepListKind(tr: Transaction, own: Node): Transaction {
   const depth = $from.depth - 2;
   if (depth < 0 || $from.node(depth + 1).type !== own.type.schema.nodes.list_item || $from.sharedDepth($to.pos) < depth) return tr;
   return setItemsListType(tr, { pos: $from.before(depth), start: $from.before(depth + 1), end: $to.after(depth + 1) }, own.type, own.attrs);
-}
-
-/**
- * Make the items from `start` to `end` of the list at `pos` a list of `type` where they are: the
- * list split around them, and the piece holding them given the type. Split rather than rebuilt, so
- * every position in the list maps on, a comment or another peer's cursor in an item left alone included.
- */
-export function setItemsListType(
-  tr: Transaction,
-  { pos, start, end }: { pos: number; start: number; end: number },
-  type: NodeType,
-  attrs: Attrs | null,
-): Transaction {
-  const list = tr.doc.nodeAt(pos);
-  if (!list) return tr;
-  const first = start === pos + 1;
-  if (end < pos + list.nodeSize - 1) tr.split(end);
-  if (!first) tr.split(start);
-  return tr.setNodeMarkup(first ? pos : start + 1, type, attrs);
 }
 
 /**
@@ -204,3 +185,13 @@ export const listTypes = {
     icon: "toggleList",
   },
 } satisfies Record<string, ListTypeText>;
+
+/** prosemirror-flat-list's attributes, with the types it gives them. */
+export const flatListAttrs = {
+  kind: { default: "bullet", splittable: true, validate: "string" },
+  order: { default: null, validate: "number|null" },
+  checked: { default: false, validate: "boolean" },
+  collapsed: { default: false, validate: "boolean" },
+} as const satisfies Record<string, AttributeSpec & { splittable?: boolean | undefined }>;
+
+export const flatListAttrsOf = attrsReader(flatListAttrs);

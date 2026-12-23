@@ -1,4 +1,4 @@
-import { checkboxInput } from "../utils/task";
+import { checkboxInput } from "../list/task";
 import { isDOMElement } from "@editor-components/core";
 
 /** A list item read from markup that has no nesting of its own, with the depth it belongs at. */

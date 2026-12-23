@@ -4,9 +4,9 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { parsersOf, pastedBlockParser, pastedInlineParser, pasteSourceReader } from "./pasted-blocks";
 import { colorSerializer } from "../color/values";
-import { checkboxInput, checklistAttrsOf, isTaskItem } from "../utils/task";
-import { flatListAttrsOf } from "../flat-list/attrs";
-import { list as lists } from "../list";
+import { checkboxInput, checklistAttrsOf, isTaskItem } from "../list/task";
+import { flatListAttrsOf } from "../list/shared";
+import { list as lists } from "../list/nested";
 import { monospaceCode, cleanGoogleDocs, cleanNotionHTML, cleanWord } from "./formats";
 
 /** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */

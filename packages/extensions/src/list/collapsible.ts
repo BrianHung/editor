@@ -1,7 +1,8 @@
 import type { NodeSpec } from "prosemirror-model";
 import { type Command, inputRule, nodeSpecs, union, type Extension, sameFor } from "@editor-components/core";
-import { toggleList, isItemOf, listTypes } from "../utils/list";
-import { blockType, turnInto } from "../block-types";
+import { toggleList, isItemOf, listTypes } from "./shared";
+import { blockType } from "../blocks/types";
+import { turnInto } from "../blocks/turn-into";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { folding } from "./fold";
 import { nodeType } from "../utils/schema";
