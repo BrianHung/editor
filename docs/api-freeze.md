@@ -1014,6 +1014,20 @@ audit 8's violations.
 | media | `MediaFileOptions = Pick<MediaBlockSpec, …>`; `parseFigure`/`figureAttrs` on `Pick<MediaAttrs, "align" \| "aspectRatio">`; `setAttrs(Partial<MediaBlockAttrsOf<N> & MediaAttrs>)` | `interface MediaFileOptions` (`MediaBlockSpec` extends it); `MediaFigureAttrs` (`MediaAttrs` extends it); `setAttrs(Partial<SetMediaAttrs<N>>)` | Same. |
 | toolbar/react | `useBubblePlacement(Pick<UseBubbleMenu, "open" \| "anchor" \| "endAnchor">, …)` | `useBubblePlacement(BubbleAnchors, …)`; `UseBubbleMenu` extends `BubbleAnchors` | Same. |
 
+### Looks as tokens: a look sets values, never restates the base
+
+Each look restated base CSS wherever a part read a fixed Tailwind class or a fixed value, so 2,126
+of its rules were overrides. The parts and the base now read tokens, each defaulting to the shadcn
+variable or the value it replaced, so an unstyled editor draws as before and a look sets a value.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (`/tokens`) | `TokenSpec`: `name`, `value`, `fallback`, `doc`; 74 tokens | `TokenSpec.reads` (new): what a part reads in a token's place while it is unset, when that is a shadcn/ui variable or a value rather than a token; 268 tokens, none removed | `check-css` holds every read of an unset token to its declared `reads`, so a look's value and the default can't drift apart. |
+| react (tokens) | (none) | Parts' surfaces: `--editor-popup-*`, `--editor-toolbar-*`, `--editor-tooltip-*`, `--editor-menu-*` (row, label, separator, icon, shortcut, padding by axis), `--editor-button-hover`, `-radius`, `--editor-switch-track`, `-checked`, `--editor-outline-line`, `-active`, `--editor-composer-*` (`-send-radius` among them), `--editor-media-*`, `--editor-bookmark-border`, `-radius`, `--editor-progress-track` | The registry's parts take their sizes, corners and colors from these, the shadcn way, instead of fixed classes a look had to beat. |
+| react (tokens) | (none) | Text: `--editor-link-color`, `-weight`, `-opacity`, `-decoration`, `-hover-decoration`; `--editor-code-border`, `-shadow`; `--editor-code-block-padding-block`, `-padding-inline`, `-color`, `--editor-code-header-space`; `--editor-mention-margin`; `--editor-query-*` (the `/`, `@` or `:` chip); `--editor-divider-color`; headings, block room, callouts, tables and to-dos | Measured values every look set by restating a rule. Toggle headings read `--editor-h1-space`…`--editor-h6-space`. |
+| react (tokens) | `--editor-bullet-1`…`-3`, `--editor-number-1`…`-3` | adds `--editor-bullet-font`, `--editor-number-font`, `--editor-number-numerals` (tabular), `--editor-list-marker-inset`, `--editor-bullet-shift`, `--editor-bullet-deep`, `--editor-number-deep`, the box layouts and the checkbox tokens | The three markers repeat at any depth, and a look that holds one past the third sets the deep token, so the depth-9 marker test passes in every look. |
+| message | inline code restyled inside a message (`0.85em`, its own padding and fill) | the page's inline code tokens; a box keeps `--editor-box-space` past the gap | A message's text is the page's text; a look sets it once. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked
