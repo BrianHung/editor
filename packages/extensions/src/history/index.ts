@@ -1,5 +1,5 @@
 import { Facet, mode, plugin, redo, StateEffect, undo, union, type Extension, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core";
-import { historyTransaction, isOwnUndoEvent, isRemoteTransaction, ownUndoEvent } from "@editor-components/core/binding";
+import { historyTransaction, isOwnUndoEvent, isRemoteTransaction, isHistoryTransaction as isUndoOrRedo, ownUndoEvent } from "@editor-components/core/binding";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history as pmHistory, isHistoryTransaction, redo as pmRedo, redoDepth, undo as pmUndo, undoDepth } from "prosemirror-history";
@@ -39,8 +39,26 @@ const asked = (tr: Transaction, state: EditorState) =>
   !isRemoteTransaction(tr, state);
 
 /**
+ * Whether `tr` is another's to take back, never this history's: another peer's change, or another
+ * history's undo or redo (a collaboration binding's undo manager), or appended to one.
+ */
+function othersOf(tr: Transaction, state: EditorState): boolean {
+  const root: Transaction | undefined = tr.getMeta("appendedTransaction");
+  const others = (t: Transaction) => isRemoteTransaction(t, state) || (isUndoOrRedo(t, state) && !isHistoryTransaction(t));
+  return others(tr) || (!!root && others(root));
+}
+
+/** The steps of `tr`, applied to `state` again, kept out of the history: what the history maps its events over. */
+function unrecorded(tr: Transaction, state: EditorState): Transaction {
+  const copy = state.tr;
+  for (const step of tr.steps) copy.step(step);
+  return skipHistory(copy);
+}
+
+/**
  * prosemirror-history's plugin, closing its event before each transaction `split` says starts one:
- * as `closeHistory` does, in `state.apply` as in a view, without changing the transaction.
+ * as `closeHistory` does, in `state.apply` as in a view, without changing the transaction. Another
+ * peer's change, and another history's undo, it maps its events over without recording.
  */
 function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
   const base = pmHistory({ depth, newGroupDelay });
@@ -52,7 +70,11 @@ function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
     ...base.spec,
     state: {
       init: field.init,
-      apply: (tr, value, old, next) => field.apply(tr, starts(tr, old) ? field.apply(closeHistory(old.tr), value, old, old) : value, old, next),
+      apply: (tr, value, old, next) => {
+        // Another's edit moves the events over it, and is none of them.
+        if (tr.docChanged && !skipsHistory(tr) && othersOf(tr, old)) return field.apply(unrecorded(tr, old), value, old, next);
+        return field.apply(tr, starts(tr, old) ? field.apply(closeHistory(old.tr), value, old, old) : value, old, next);
+      },
     },
   });
   const closing = new Plugin<boolean>({

@@ -11,11 +11,23 @@
 // cites another editor or an app (CodeMirror, Notion…): it says what the code does instead. And when
 // a facet's `combine` keeps its first input without saying the highest wins on purpose. And when a
 // `catch` drops its error without saying why, or a `try` wraps a view lookup that has an `OrNull`.
+// And when another package's API names one of core's tools for writing a facet (`Facet.CombinedConfig`)
+// rather than a contract (`Command.Named`). And when a `filterTransaction` changes the transaction it judges.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { booleanBundles, camelCaseValues, citedProducts, facetNameProblems, firstWins, productNames, silentCatches } from "./rules.ts";
+import {
+  booleanBundles,
+  borrowedHelpers,
+  mutatingFilters,
+  camelCaseValues,
+  citedProducts,
+  facetNameProblems,
+  firstWins,
+  productNames,
+  silentCatches,
+} from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -33,6 +45,8 @@ const facets = [];
 const cited = [];
 const silent = [];
 const catches = [];
+const borrowed = [];
+const filters = [];
 for (const dir of readdirSync(root)) {
   const file = join(root, dir, "package.json");
   if (!existsSync(file) || JSON.parse(readFileSync(file, "utf8")).private) continue;
@@ -48,6 +62,7 @@ for (const dir of readdirSync(root)) {
     bundles.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line}: ${name} has ${booleans}`);
   for (const { line, value } of camelCaseValues(lines.join("\n"))) camel.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line}: "${value}"`);
   for (const { entry, line, name } of productNames(lines.join("\n"))) products.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line} (${entry}): ${name}`);
+  if (dir !== "core") for (const { line, name } of borrowedHelpers(lines.join("\n"))) borrowed.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line}: ${name}`);
 }
 
 const sources = execFileSync("git", ["ls-files", "--", "*/src/*"], { cwd: root, encoding: "utf8" })
@@ -59,6 +74,7 @@ for (const file of sources) {
   if (!file.startsWith("test-utils/")) for (const { line, name } of citedProducts(text)) cited.push(`packages/${file}:${line}: ${name}`);
   for (const { line, code } of firstWins(text)) silent.push(`packages/${file}:${line}: ${code}`);
   for (const { line, code } of silentCatches(file, text)) catches.push(`packages/${file}:${line}: ${code}`);
+  for (const { line, code } of mutatingFilters(text)) filters.push(`packages/${file}:${line}: ${code}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
@@ -82,7 +98,27 @@ if (silent.length)
   );
 if (catches.length)
   console.error(`Errors dropped without a reason; say in a comment why the fallback is right, or use a lookup that answers null:\n  ${catches.join("\n  ")}`);
-if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length || cited.length || silent.length || catches.length)
+if (filters.length)
+  console.error(
+    `Transaction filters that change the transaction they judge; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
+  );
+if (borrowed.length)
+  console.error(
+    `Core's facet-writing tools in another package's API; name the type the signature means (a contract: scripts/rules.ts's CONTRACTS):\n  ${borrowed.join("\n  ")}`,
+  );
+if (
+  filters.length ||
+  borrowed.length ||
+  missing.length ||
+  wide.length ||
+  bundles.length ||
+  camel.length ||
+  products.length ||
+  facets.length ||
+  cited.length ||
+  silent.length ||
+  catches.length
+)
   process.exit(1);
 console.log(
   "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, names no product, names each facet for one input, and cites no other editor in a doc comment.",

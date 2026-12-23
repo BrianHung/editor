@@ -26,9 +26,13 @@ afterEach(() => {
 
 const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
-const status = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
+/** What the live region says once the selection rests. */
+const status = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return document.querySelector("[data-slot=editor-announcer]")?.textContent;
+};
 
-test("keyboard block selection: select, grow, move, edit, all", () => {
+test("keyboard block selection: select, grow, move, edit, all", async () => {
   // from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all
   const { view, press } = page(doc(p("one"), p("tw<a>o"), p("three"), p("four")));
   expect(press("Escape")).toBe(true);
@@ -36,18 +40,18 @@ test("keyboard block selection: select, grow, move, edit, all", () => {
   press("Shift-ArrowDown");
   press("Shift-ArrowDown");
   expect(texts(view.state.selection)).toEqual(["two", "three", "four"]);
-  expect(status()).toBe("3 blocks selected");
+  expect(await status()).toBe("3 blocks selected");
   press("Shift-ArrowUp");
   press("Shift-ArrowUp");
   press("Shift-ArrowUp");
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
   press("ArrowDown");
   expect(texts(view.state.selection)).toEqual(["three"]);
-  expect(status()).toBe("1 block selected");
+  expect(await status()).toBe("1 block selected");
   press("Enter");
   expect(view.state.selection).toBeInstanceOf(TextSelection);
   expect(view.state.selection.$from.parent.textContent).toBe("three");
-  expect(status()).toBe("");
+  expect(await status()).toBe("");
 
   press("Mod-a");
   expect(view.state.selection).toBeInstanceOf(TextSelection);
@@ -436,13 +440,13 @@ test("Shift-↑ from an item's child takes in the whole item", () => {
   expect(blocks(view)).toEqual(["before", "after"]);
 });
 
-test("Shift-↑ steps into an open list a line at a time", () => {
+test("Shift-↑ steps into an open list a line at a time", async () => {
   // Shift-↑ from the block under an open list steps into it a line at a time, as Notion's does, then takes the whole item; Shift-↓ steps back
   const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y"))), p("after<a>")));
   press("Escape");
   press("Shift-ArrowUp");
   expect(texts(view.state.selection)).toEqual(["y", "after"]);
-  expect(status()).toBe("2 blocks selected");
+  expect(await status()).toBe("2 blocks selected");
   press("Shift-ArrowUp");
   expect(texts(view.state.selection)).toEqual(["x", "y", "after"]);
   press("Shift-ArrowUp");

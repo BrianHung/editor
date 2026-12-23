@@ -44,7 +44,8 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `StateEffect.define`, `StateEffect.add`, `StateEffect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListener`, `effectListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `filePasteHandler`, `fileDropHandler` | Files pasted into the editor, or dropped on it from outside, come to each handler first, highest precedence first, until one returns true. A drop handler also gets `pos`, the position under the pointer. |
-| `announce` | An effect whose text screen readers say, from a polite live region the view owns: `StateEffect.add(tr, announce.of(phrase(state, "3 blocks selected")))`. For what a person sees happen but a screen reader wouldn't say. |
+| `announce` | An effect whose text screen readers say, from a polite live region the view owns: `StateEffect.add(tr, announce.of(phrase(state, "Folded")))`. For what an edit did that a person sees but a screen reader wouldn't say. |
+| `announcement` | What screen readers hear of a state rather than an edit, said once it rests (150ms): `announcement.of((before, after) => count(after) !== count(before) ? phrase(after, "$1 blocks selected", count(after)) : null)`. `""` clears what was said. No transaction carries it. |
 | `mode`, `mode.set`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |
 | `Facet.combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |

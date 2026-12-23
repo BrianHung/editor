@@ -1,5 +1,5 @@
 import {
-  announce,
+  announcement,
   StateEffect,
   phrase,
   ViewPlugin,
@@ -40,13 +40,6 @@ import {
   autocompleteConfig,
 } from "./state";
 
-/** The list an announcement is about: its name, and what it shows. */
-interface AnnouncedList {
-  /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `autocompletion.setList` was given it. */
-  label: string | undefined;
-  state: CompletionState;
-}
-
 /** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
 function countText(state: EditorState, count: number, label: string | undefined): string {
   if (label)
@@ -62,10 +55,7 @@ function countText(state: EditorState, count: number, label: string | undefined)
 const optionText = (state: EditorState, option: CompletionOption, index: number, count: number) =>
   phrase(state, "$1, $2 of $3", option.completion.displayLabel ?? option.completion.label, index + 1, count);
 
-/** How long the highlight rests before it is said, so arrowing past options says only the last. */
-const DELAY = 150;
-
-/** What was last said of a list: a new count, name or submenu is said as a count, a new highlight as an option. */
+/** What is said of a list: a new count, name or submenu is said as a count, a new highlight as an option. */
 interface Heard {
   label: string | undefined;
   count: number;
@@ -73,48 +63,33 @@ interface Heard {
   highlighted: number;
 }
 
-/**
- * What a screen reader hears of the list (`announce`): the text keeps focus, and
- * `aria-activedescendant` on a contenteditable is followed unreliably, so the list says how many
- * options it has and which one is highlighted, in the words of the editor's `phrases`.
- */
-class Announcer {
-  private heard: Heard | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor(private readonly view: EditorView) {}
-
-  /** Say what changed in the list on screen (null while none is), in the words of `state`'s editor. */
-  update(list: AnnouncedList | null, state: EditorState) {
-    if (!list) {
-      if (this.heard) this.say("");
-      this.heard = null;
-      return;
-    }
-    const open = list.state;
-    // A source still answering with nothing to show yet: wait for its answer rather than say "No results".
-    if (open.pending && !open.options.length) return;
-    const heard: Heard = { label: list.label, count: open.options.length, path: open.path.join("-"), highlighted: open.highlighted };
-    const was = this.heard;
-    this.heard = heard;
-    const option = open.options[heard.highlighted];
-    if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) this.say(countText(state, heard.count, list.label));
-    else if (was.highlighted !== heard.highlighted && option) this.say(optionText(state, option, heard.highlighted, heard.count));
-  }
-
-  /** Announce `message` once things rest, so arrowing past options says only the last; "" clears what was said. */
-  private say(message: string) {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      const { view } = this;
-      if (!view.isDestroyed) view.dispatch(ui(view.state, announce.of(message)));
-    }, DELAY);
-  }
-
-  destroy() {
-    clearTimeout(this.timer);
-  }
+/** What a screen reader has of the list `state` shows, or null while none shows; undefined while a source still answers with nothing to show. */
+function heardOf(state: EditorState): Heard | null | undefined {
+  const value = key.getState(state);
+  const open = value?.list && value.open;
+  if (!value?.list || !open) return null;
+  if (open.pending && !open.options.length) return undefined;
+  return { label: value.list.label, count: open.options.length, path: open.path.join("-"), highlighted: open.highlighted };
 }
+
+/**
+ * What a screen reader hears of the list (`announcement`): the text keeps focus, and
+ * `aria-activedescendant` on a contenteditable is followed unreliably, so the list says how many
+ * options it has and which one is highlighted, in the words of the editor's `phrases`, once the
+ * highlight rests. A source still answering with nothing to show yet says nothing, rather than
+ * "No results", until it answers.
+ */
+export const announceList = announcement.of((before, after) => {
+  const heard = heardOf(after);
+  if (heard === undefined) return null;
+  const was = heardOf(before) ?? null;
+  if (!heard) return was ? "" : null;
+  const open = key.getState(after)?.open;
+  const option = open?.options[heard.highlighted];
+  if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) return countText(after, heard.count, heard.label);
+  if (was.highlighted !== heard.highlighted && option) return optionText(after, option, heard.highlighted, heard.count);
+  return null;
+});
 
 const ui = <T>(state: EditorState, effect: StateEffect<T>) => skipHistory(StateEffect.add(state.tr, effect));
 
@@ -292,13 +267,10 @@ export class CompletionView implements PluginView {
   private readonly queries = new Set<Query>();
   private due = false;
   private blurTimer: ReturnType<typeof setTimeout> | undefined;
-  /** What says what the list on screen is. */
-  private readonly announcer: Announcer;
   /** The key held (`hold`), the event itself, to press again where no list opens: the view's, not the state's. */
   private held: KeyboardEvent | null = null;
 
   constructor(private readonly view: EditorView) {
-    this.announcer = new Announcer(view);
     this.update();
   }
 
@@ -312,7 +284,6 @@ export class CompletionView implements PluginView {
         if (!this.view.isDestroyed) this.ask();
       });
     }
-    this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, this.view.state);
   }
 
   /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
@@ -328,7 +299,6 @@ export class CompletionView implements PluginView {
   destroy() {
     clearTimeout(this.blurTimer);
     this.drop(true);
-    this.announcer.destroy();
   }
 
   /** Abort what the state no longer asks, or everything. */

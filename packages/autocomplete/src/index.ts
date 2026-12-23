@@ -4,6 +4,7 @@ import { type AutocompletionOptions, autocompleteConfig, isPick } from "./state"
 import {
   completionKeys,
   completionKeyHandlers,
+  announceList,
   autocompletePlugin,
   completionOptionId,
   acceptCompletionAt,
@@ -30,6 +31,7 @@ const completing: Extension = Prec.highest(
     plugin.compute([], () => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
     ...Object.values(completionKeys).map((command) => command.keyBinding),
     completionKeyHandlers,
+    announceList,
     // A picked option undoes on its own: the words typed after a mention undo without it.
     ownUndoEvent.of(isPick),
   ),

@@ -1,7 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
-import { announce, dispatchFilter, StateEffect, phrase, editorError } from "@editor-components/core";
+import { announcement, StateEffect, phrase, editorError } from "@editor-components/core";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
@@ -155,10 +155,10 @@ const said = (state: EditorState, count: number) => (count === 1 ? phrase(state,
 const blocksIn = (selection: Selection) => (isBlockSelection(selection) ? selection.blocks.length : 0);
 
 /**
- * A transaction that changes how many blocks are selected says the new count (`announce`), in the
- * editor's words, and one that leaves the blocks clears it.
+ * How many blocks are selected, said when it changes (`announcement`), in the editor's words, and
+ * cleared once no block is.
  */
-export const announceCount = dispatchFilter.of((tr, state) => {
-  const count = blocksIn(tr.selection);
-  return count !== blocksIn(state.selection) ? StateEffect.add(tr, announce.of(count ? said(state, count) : "")) : tr;
+export const announceCount = announcement.of((before, after) => {
+  const count = blocksIn(after.selection);
+  return count !== blocksIn(before.selection) ? (count ? said(after, count) : "") : null;
 });

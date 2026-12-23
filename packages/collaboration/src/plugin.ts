@@ -375,9 +375,6 @@ export function presencePlugin(
   });
 }
 
-/** Marks a binding's drawing of this editor's own undo or redo. */
-const undone = StateEffect.define<true>({ name: "undone" });
-
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo
  * manager's undo alike (`applied`), so one is this editor's undo or redo (`isHistoryTransaction`)
@@ -386,22 +383,20 @@ const undone = StateEffect.define<true>({ name: "undone" });
  * Asked as the transaction applies, while the undo manager says it is undoing.
  *
  * A transaction the binding drew is another peer's change, the document's first load, or its undo
- * manager's own undo: none is an edit this editor's history (prosemirror-history) may take back, so
- * each is kept out of it, as y-prosemirror and @automerge/prosemirror mark theirs and
- * loro-prosemirror does not. Otherwise ⌘Z under that history would take back the shared document.
+ * manager's own undo: none is an edit this editor's history may take back. `history` maps its
+ * events over them without recording them, as it does over every remote or other history's
+ * transaction, so nothing marks them.
  *
- * Marked before it applies, by a filter (`filterTransaction`), so a state made with `state.apply`
- * keeps it out as a view's does. What a plugin appends to such a transaction is kept out by every
- * reader that follows the transaction it was appended to: prosemirror-history reads that one's
- * `addToHistory` itself, and a binding's adapter reads it for its undo manager (`yjsSync`, `loroSync`).
+ * Which of them is this editor's undo is judged as each applies, by a filter
+ * (`filterTransaction`) that leaves the transaction as it is and always lets it through, so a
+ * state made with `state.apply` reads the same as a view's.
  */
 export function bindingTransactions(applied: (tr: Transaction) => boolean, undoing: (state: EditorState) => boolean): Extension {
-  const isUndone = (tr: Transaction) => StateEffect.valuesOf(tr, undone).at(-1) === true;
+  const undone = new WeakSet<Transaction>();
+  const isUndone = (tr: Transaction) => undone.has(tr);
   const marks = new Plugin({
     filterTransaction(tr, state) {
-      if (!applied(tr)) return true;
-      skipHistory(tr);
-      if (undoing(state) && !isUndone(tr)) StateEffect.add(tr, undone.of(true));
+      if (applied(tr) && undoing(state)) undone.add(tr);
       return true;
     },
   });

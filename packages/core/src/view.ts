@@ -257,6 +257,18 @@ interface Entry {
 export const announce = StateEffect.define<string>({ name: "announce" });
 
 /**
+ * What a screen reader hears of a state, rather than of an edit: given the state a view showed and
+ * the one it shows now, the text to say, "" to clear what was said, or null for nothing. Said once
+ * the view's state rests (150ms with no other), so a highlight arrowed past several options says
+ * only the last, and no transaction carries it: `announcement.of((before, after) => …)`. For
+ * what an edit did (a block folded), add `announce` to its transaction instead.
+ */
+export const announcement = Facet.define<(before: EditorState, after: EditorState) => string | null>({ name: "announcement" });
+
+/** How long a state rests before what `announcement` says of it is said. */
+const REST = 150;
+
+/**
  * A view's live region: out of sight, on the page from the time the view is made, so a screen reader
  * is already listening when the first announcement comes. It is outside the editable element, which
  * holds only the document.
@@ -273,6 +285,23 @@ class Announcer implements PluginView {
     doc.body.append(this.region);
   }
 
+  private resting: ReturnType<typeof setTimeout> | undefined;
+  /** The state last described, and the one before the changes since, for `announcement`. */
+  private described: EditorState | null = null;
+
+  /** Describe `state`, which follows `before`, once it rests: what `announcement` says of the change. */
+  describe(before: EditorState, state: EditorState) {
+    const from = this.described ?? before;
+    clearTimeout(this.resting);
+    if (!announcement.get(state).length) return;
+    this.resting = setTimeout(() => {
+      this.described = null;
+      const said = announcement.get(state).map((describe) => describe(from, state));
+      this.say(said.filter((text): text is string => text !== null));
+    }, REST);
+    this.described = from;
+  }
+
   /** Say `messages`, in place of what was said before: each a new node, so words said again are heard again. */
   say(messages: readonly string[]) {
     if (!messages.length) return;
@@ -286,6 +315,7 @@ class Announcer implements PluginView {
   }
 
   destroy() {
+    clearTimeout(this.resting);
     this.region.remove();
   }
 }
@@ -347,7 +377,9 @@ class TransactionLog implements PluginView {
     if (reached !== since) updates.unshift({ view, transactions: [], startState: last, state: pending[0]?.startState ?? now, untracked: true });
     const listeners = [...transactionListener.get(now), ...this.added];
     for (const update of updates) {
-      announcers.get(view)?.say(update.transactions.flatMap((tr) => effectValues(tr, announce)));
+      const announcer = announcers.get(view);
+      announcer?.say(update.transactions.flatMap((tr) => effectValues(tr, announce)));
+      announcer?.describe(update.startState, update.state);
       for (const listener of listeners) {
         try {
           listener(update);

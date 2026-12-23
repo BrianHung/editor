@@ -967,6 +967,25 @@ together; `--check` lists what it would still change.
 | extensions (text-align, hard-break) | ⌘⇧L/E/R/J and Shift-Enter, ⌘Enter in plain keymaps | `textAlign.set(align)`, one named command per alignment; `hardBreak.insert` | Every key a feature binds is a named command (audit rubric 6). |
 | core, media, find | `changedNodes`, `formatFileSize`, `scrollerOf` public | `@internal` | Helpers of our own parts. |
 
+### Audit rubric 7: contracts in public types, entries as features, inputs computed one way
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `Facet.Filled<T>` | removed | A type-level tool for writing a facet's `combine`; a signature that named it said how it was built. `check-api` now fails on any of core's facet-writing tools in another package's API. |
+| composer | `composer.settings` combined as `Facet.Filled<ComposerSettings>` | `ResolvedComposerSettings` | The type names what a reader gets. |
+| mentions | `mentionAttrsOf(node): Facet.Filled<MentionAttrs>` | `ResolvedMentionAttrs` | Same. |
+| mentions/dates | `normalizeDate(value): Facet.Filled<…>` | `ResolvedDateValue` | Same. |
+| autocomplete | resolved options typed with `Facet.Filled` | `ResolvedAutocompletionOptions` | Same. |
+| extensions | `./changes` (`changedNodes`) | core `@internal` | A helper of the packages' own parts, not a feature. `check-entries` fails on an entry that isn't one. |
+| extensions | `./files` (`filePasteHandler`, `fileDropHandler`, their contexts) | `@editor-components/core` | Built-in facets, beside `plugin` and `keymap`; every file feature (media, composer) reads them. |
+| extensions | `./scroller` (`scrollerOf`, `ScrollerOptions`) | core `@internal` | A DOM helper of the packages' own parts. |
+| core | `plugin.of((ctx) => …)`, `keymap.of((ctx) => …)`, `inputRule.of((ctx) => …)`; `PluginSource` | `plugin.compute(deps, (ctx) => …)` and the same for keymaps and input rules; `PluginSource` removed | One way to derive an input from the schema or other facets, as every other facet's; `of` takes a value. A computed input may read a `from` facet. |
+| core | `dispatchFilter` used to add announcements | `announcement.of((before, after) => text)` | What a screen reader hears of a state is derived from the state, said once it rests; no transaction is changed to carry it. `announce` stays for what an edit did. |
+| core/binding | (none) | `ownUndoEvent`, `isOwnUndoEvent` | Edits that are an undo event of their own: a picked completion, `history.isolate`. |
+| extensions/history | `history.isolate` started an event | ends one too | An isolated edit joins neither the edit before it nor the one after. |
+| math, review | `mathEditMode`, `suggestionId` kept the first input silently | `Facet.combineConfig` | Two different values conflict, and throw. |
+| collaboration | the binding filter marked transactions (`skipHistory`, an effect) | judges them and leaves them as they are | `history` maps its events over another peer's change and another history's undo without recording them. |
+
 #### Not applied
 
 - **`composer.send` as the "can send?" dry run** (naming C): the send command claims Enter even with
@@ -983,18 +1002,6 @@ together; `--check` lists what it would still change.
 The public API at the freeze. A name below changes only with a major version. Everything marked
 `@internal`, and every module no `exports` entry names, is not API.
 
-- **core** (`@editor-components/core`): `Facet` (`define`, `of`, `compute`, `from`, `get`,
-  `combineConfig`), `Prec`, `Compartment`, `StateEffect`, `Command` (`define`, `sequence`, `keysOf`,
-  `Named`), `ViewPlugin`, `requestMeasure`, `union`; the built-in facets `nodeSpecs`,
-  `markSpecs`, `nodeAttr`, `nodeViews`, `plugin`, `keymap`, `inputRule`, `correction`,
-  `dispatchFilter`, `transactionListener`, `onEffect`, `phrases` with `phrase`, `announce`;
-  `createState`, `parseContent`, `setContent`, `mode` (`set`, `markDirect`, `markBookkeeping`,
-  `allowDocChange`, `isEditable`), `modeOf`; the named commands
-  `enter`, `deleteBackward`, `deleteForward`, `undo`, `redo`, `indent`, `outdent`; the commands over
-  types (`toggleMark`, `setBlockType`, `toggleBlockType`, `toggleWrap`, `insertNode`,
-  `clearFormatting`, `isActive`); `attrsReader`; the diagnostic types. `/binding`: everything for code
-  that binds a view to a state or a replica, `resolveExtension` with `ResolvedExtension` and
-  `ResolveExtensionOptions` among it. `/serialize`.
 - **Features**: one bare-noun function per entry (`heading()`, `history()`, `find()`), with its
   commands, readers, effects and Markdown rules as members (`heading.toggle`, `history.isolate`,
   `find.open`, `bold.markdown`). Every shortcut a feature binds is a member that is a
@@ -1004,6 +1011,124 @@ The public API at the freeze. A name below changes only with a major version. Ev
   `phrases`).
 - **React**: per package, a part namespace (`Find`, `BlockHandle`, `Composer`), the `use<Part>` hook
   it is built from, and the views of its nodes; `@editor-components/react`'s `Editor` parts and hooks.
-- **Counts**: 307 runtime names in 317 entry exports (`count-exports`; 313 and 329 before freeze
-  round 3), 788 names with types across the API snapshots (807); core 67: the root 42, `/binding`
-  23, `/serialize` 2.
+
+Every entry and the names it exports, from the API snapshots:
+
+<!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
+
+110 entries: 317 values and 332 types.
+
+| Entry | Names |
+|---|---|
+| `@editor-components/autocomplete` | `CompletionContext`, `autocompletion`, `autocompletionOf`, `completionSource`, `AutocompletionOptions` (type), `Completion` (type), `CompletionListOptions` (type), `CompletionOption` (type), `CompletionResult` (type), `CompletionSection` (type), `CompletionSource` (type), `CompletionState` (type), `LabelMatch` (type), `LabelMatchRanges` (type) |
+| `@editor-components/autocomplete/react` | `parts as Autocomplete`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup` (type), `CompletionPreview` (type), `UseAutocomplete` (type), `UseCompletionListOptions` (type), `UseCompletionPreviewOptions` (type) |
+| `@editor-components/basic` | `basicSetup` |
+| `@editor-components/block-handle` | `blockHandle`, `blockHandleOf`, `BlockHandleState` (type), `BlockHover` (type) |
+| `@editor-components/block-handle/react` | `parts as BlockHandle`, `useBlockHandle`, `UseBlockHandle` (type) |
+| `@editor-components/block-ids` | `blockIds`, `BlockIdsOptions` (type) |
+| `@editor-components/block-selection` | `BlockSelection`, `blockSelection`, `isBlockSelection`, `keepBlockSelection`, `BlockSelectionOptions` (type) |
+| `@editor-components/block-selection/react` | `useSelectedBlocks`, `UseSelectedBlocks` (type) |
+| `@editor-components/character-count` | `characterCount`, `characterCountOf`, `CharacterCount` (type), `CharacterCountOptions` (type), `CharacterCountState` (type) |
+| `@editor-components/character-count/react` | `useCharacterCount`, `UseCharacterCount` (type) |
+| `@editor-components/code-block` | `codeBlock`, `CodeBlockOptions` (type), `CodeLanguage` (type) |
+| `@editor-components/code-block/react` | `parts as CodeBlock`, `CodeBlockHeader`, `codeBlock`, `useCodeBlock`, `useCodeLanguageMenu`, `CodeBlockViewsOptions` (type), `UseCodeBlock` (type), `UseCodeLanguageMenu` (type), `UseCodeLanguageMenuOptions` (type) |
+| `@editor-components/code-highlights` | `codeHighlights`, `cssVariablesTheme`, `CodeHighlighter` (type), `CodeHighlightsOptions` (type), `CodeLexer` (type), `CodeTheme` (type), `CodeToken` (type) |
+| `@editor-components/code-highlights/languages` | `loadLanguage` |
+| `@editor-components/collaboration` | `collaborationCursors`, `CollaborationCursorsOptions` (type), `Collaborator` (type), `CollaboratorIdentity` (type) |
+| `@editor-components/collaboration/yjs` | `yjsSync`, `YjsCursorsOptions` (type), `YjsSyncOptions` (type), `YjsUndoOptions` (type) |
+| `@editor-components/collaboration/loro` | `loroSync`, `LoroCursorsOptions` (type) |
+| `@editor-components/collaboration/automerge` | `automergeSync`, `AutomergeCursor` (type), `AutomergeCursorPresence` (type), `AutomergeCursorsOptions` (type), `AutomergeDocHandle` (type), `AutomergePresence` (type), `AutomergePresenceEvent` (type), `AutomergeSyncOptions` (type) |
+| `@editor-components/collaboration/react` | `useCollaborators` |
+| `@editor-components/columns` | `columns`, `ColumnDrop` (type), `ColumnSide` (type), `ColumnWidthsPreview` (type), `PlaceBesideOptions` (type) |
+| `@editor-components/columns/react` | `useColumnResize`, `ColumnGap` (type), `UseColumnResize` (type) |
+| `@editor-components/comments` | `comments`, `commentsOf`, `CommentAnchor` (type), `CommentRange` (type), `CommentsOptions` (type), `CommentsState` (type) |
+| `@editor-components/comments/react` | `useComments`, `CommentRangeWithAnchor` (type), `UseComments` (type) |
+| `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
+| `@editor-components/composer/react` | `composer as Composer`, `useAttachment`, `useComposer`, `UseAttachment` (type), `UseComposer` (type) |
+| `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `attrsReader`, `clearFormatting`, `correction`, `createState`, `deleteBackward`, `deleteForward`, `dispatchFilter`, `effectListener`, `enter`, `indent`, `inputRule`, `insertNode`, `isActive`, `keymap`, `markSpecs`, `mode`, `modeOf`, `nodeAttr`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `setBlockType`, `setContent`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `union`, `AttrsOf` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `PluginSource` (type), `TransactionListener` (type), `TransactionUpdate` (type) |
+| `@editor-components/core/binding` | `addTransactionListener`, `carryOver`, `copyMeta`, `dispatchTransaction`, `filterDispatch`, `historyTransaction`, `isHistoryTransaction`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `positionFinder`, `readMutations`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
+| `@editor-components/core/serialize` | `htmlOf`, `textOf`, `HTMLOptions` (type) |
+| `@editor-components/embed` | `embed`, `embedProvider`, `BookmarkAttrs` (type), `BookmarkFetcher` (type), `BookmarkMetadata` (type), `EmbedAttrs` (type), `EmbedMatch` (type), `EmbedOptions` (type), `EmbedProvider` (type) |
+| `@editor-components/embed/react` | `BookmarkView`, `EmbedView`, `embed`, `useEmbedPicker`, `useEmbedToolbar`, `EmbedViewsOptions` (type), `UseEmbedPicker` (type), `UseEmbedToolbar` (type) |
+| `@editor-components/emoji` | `emoji`, `emojiCompletions`, `EmojiCompletion` (type), `EmojiCompletionsOptions` (type), `EmojiKeywords` (type), `EmojiMatch` (type), `EmojiOptions` (type), `EmojiRank` (type) |
+| `@editor-components/emoji/react` | `EmojiPicker`, `useEmojiCompletions`, `useEmojiMenu`, `EmojiSuggestionsValue` (type), `UseEmojiCompletionsOptions` (type), `UseEmojiMenuOptions` (type) |
+| `@editor-components/extensions/base-keymap` | `baseKeymap` |
+| `@editor-components/extensions/block-actions` | `blockActions`, `BlockRange` (type), `MovedBlocks` (type) |
+| `@editor-components/extensions/block-keys` | `blockKeys`, `BlockKeysOptions` (type) |
+| `@editor-components/extensions/block-types` | `activeBlockTypeOf`, `blockType`, `blockTypesOf`, `hasTitle`, `setBlockTypeKeepingAttrs`, `turnInto`, `BlockType` (type), `TurnIntoOptions` (type) |
+| `@editor-components/extensions/block-width` | `blockWidth`, `BlockWidth` (type), `BlockWidthOptions` (type) |
+| `@editor-components/extensions/blockquote` | `blockquote`, `BlockquoteOptions` (type) |
+| `@editor-components/extensions/bold` | `bold`, `BoldOptions` (type) |
+| `@editor-components/extensions/callout` | `callout`, `CalloutAttrs` (type), `CalloutOptions` (type) |
+| `@editor-components/extensions/changes` |  |
+| `@editor-components/extensions/checklist` | `checklist` |
+| `@editor-components/extensions/click-below` | `clickBelow`, `ClickBelowOptions` (type) |
+| `@editor-components/extensions/clipboard` | `clipboard`, `ClipboardOptions` (type), `PasteSource` (type), `PasteSourceParsers` (type), `PasteSourceReader` (type), `PasteSources` (type), `PastedBlock` (type), `PastedBlockContext` (type), `PastedBlockParser` (type), `PastedInlineParser` (type), `PlainText` (type), `TableText` (type) |
+| `@editor-components/extensions/clipboard/block-json` | `blockJSON`, `JSONBlock` (type), `JSONBlockContext` (type) |
+| `@editor-components/extensions/code` | `code` |
+| `@editor-components/extensions/collapsible-heading` | `collapsibleHeading` |
+| `@editor-components/extensions/collapsible-list` | `collapsibleList`, `CollapsibleListOptions` (type) |
+| `@editor-components/extensions/color` | `color`, `resolveColor`, `ColorAttrs` (type), `ColorKind` (type), `ColorOptions` (type), `ColorResolver` (type), `Palette` (type), `PaletteEntry` (type), `PaletteValue` (type), `PastedColorResolver` (type), `PickedColor` (type) |
+| `@editor-components/extensions/doc` | `doc` |
+| `@editor-components/extensions/drop-indicator` | `dropIndicator` |
+| `@editor-components/extensions/files` | `fileDropHandler`, `filePasteHandler`, `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type) |
+| `@editor-components/extensions/flat-list` | `flatList`, `FlatListOptions` (type), `ItemKind` (type), `ListKind` (type) |
+| `@editor-components/extensions/focus-mode` | `focusMode`, `FocusModeOptions` (type) |
+| `@editor-components/extensions/folding` | `folding` |
+| `@editor-components/extensions/gap-cursor` | `gapCursor` |
+| `@editor-components/extensions/hard-break` | `hardBreak` |
+| `@editor-components/extensions/heading` | `heading`, `HeadingOptions` (type) |
+| `@editor-components/extensions/history` | `history`, `HistoryOptions` (type) |
+| `@editor-components/extensions/horizontal-rule` | `horizontalRule` |
+| `@editor-components/extensions/composition-span` | `compositionSpan` |
+| `@editor-components/extensions/inactive-selection` | `inactiveSelection` |
+| `@editor-components/extensions/invisible-characters` | `invisibleCharacters`, `InvisibleCharacter` (type), `InvisibleCharactersOptions` (type) |
+| `@editor-components/extensions/italic` | `italic`, `ItalicOptions` (type) |
+| `@editor-components/extensions/link` | `link`, `LinkOptions` (type), `LinkRange` (type), `PasteLinkChoice` (type), `PastedLink` (type), `SafeURLOptions` (type), `SetLinkOptions` (type) |
+| `@editor-components/extensions/list` | `list` |
+| `@editor-components/extensions/markdown-marks` | `markdownMarks`, `MarkdownMarksOptions` (type) |
+| `@editor-components/extensions/paragraph` | `paragraph` |
+| `@editor-components/extensions/placeholder` | `placeholder`, `PlaceholderOptions` (type) |
+| `@editor-components/extensions/scroller` |  |
+| `@editor-components/extensions/selection-sync` | `selectionSync` |
+| `@editor-components/extensions/strike` | `strike` |
+| `@editor-components/extensions/subscript` | `subscript` |
+| `@editor-components/extensions/superscript` | `superscript` |
+| `@editor-components/extensions/text-align` | `textAlign`, `Alignment` (type), `TextAlignOptions` (type) |
+| `@editor-components/extensions/trailing-node` | `trailingNode`, `TrailingNodeOptions` (type) |
+| `@editor-components/extensions/typography` | `typography`, `TypographyOptions` (type), `TypographyRule` (type) |
+| `@editor-components/extensions/underline` | `underline` |
+| `@editor-components/find` | `find`, `findOf`, `FindMatch` (type), `FindQuery` (type), `FindState` (type) |
+| `@editor-components/find/react` | `parts as Find`, `useFind`, `UseFind` (type) |
+| `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `LinkEditorHost` (type), `LinkPopoverOptions` (type), `LinkPopoverState` (type), `LinkPreviewTarget` (type) |
+| `@editor-components/link-popover/react` | `parts as LinkPopover`, `useLinkPopover`, `useLinkPreview`, `UseLinkPopover` (type), `UseLinkPreview` (type), `UseLinkPreviewOptions` (type) |
+| `@editor-components/markdown` | `Markdown`, `looksLikeMarkdown`, `markdown`, `markdownCopy`, `markdownOf`, `markdownPaste`, `markdownSlice`, `streamMarkdown`, `MarkdownPasteOptions` (type), `MarkdownStream` (type) |
+| `@editor-components/markdown/rules` | `closedBefore`, `closingToken`, `container`, `delimiterFlanks`, `formatAttrs`, `htmlElement`, `htmlTag`, `inlineMarkdown`, `leafContainer`, `markdownRule`, `parseAttrs`, `skipBlankLine`, `tokenAttrs`, `writeContainer`, `AttrValue` (type), `Flank` (type), `FrontMatterRule` (type), `HTMLElementOptions` (type), `MarkSerializerSpec` (type), `MarkdownItPlugin` (type), `MarkdownRule` (type), `NodeSerializer` (type) |
+| `@editor-components/math` | `math`, `MathEditMode` (type), `MathEditing` (type), `MathExit` (type), `MathOptions` (type), `MathSelect` (type), `OpenMathOptions` (type) |
+| `@editor-components/math/react` | `editor as MathEditor`, `math`, `useMathEditor`, `MathCloseOptions` (type), `UseMathEditor` (type) |
+| `@editor-components/media` | `file`, `image`, `mediaBlock`, `mediaUpload`, `uploadPresence`, `video`, `FileAttrs` (type), `ImageAttrs` (type), `MediaAlign` (type), `MediaAttrs` (type), `MediaBlockAttrs` (type), `MediaBlockAttrsOf` (type), `MediaBlockSpec` (type), `MediaFileOptions` (type), `MediaMeasureOptions` (type), `MediaSize` (type), `MediaUploadOptions` (type), `MediaUploadProgress` (type), `MediaUploader` (type), `MediaWidth` (type), `SetMediaAttrsOptions` (type), `SetMediaLinkOptions` (type), `UploadPresence` (type), `UploadPresenceEntry` (type), `UploadPresenceStatus` (type), `VideoAttrs` (type) |
+| `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useFileBlock`, `useFilePicker`, `useImagePicker`, `useImageToolbar`, `useMediaBlock`, `useMediaPicker`, `useMediaToolbar`, `useVideoPicker`, `useVideoToolbar`, `video`, `MediaBlockOptions` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseFileBlock` (type), `UseFilePicker` (type), `UseImagePicker` (type), `UseImageToolbar` (type), `UseMediaBlock` (type), `UseMediaOptions` (type), `UseMediaPicker` (type), `UseMediaToolbar` (type), `UseVideoPicker` (type), `UseVideoToolbar` (type) |
+| `@editor-components/mentions` | `mentions`, `LinkMetadata` (type), `LinkResolver` (type), `MentionAttrs` (type), `MentionKind` (type), `MentionSpecOptions` (type), `MentionsOptions` (type), `PageResolver` (type) |
+| `@editor-components/mentions/dates` | `dateMentions`, `DateChange` (type), `DateFormat` (type), `DateFormatOptions` (type), `DateMentionsOptions` (type), `DatePicker` (type), `DateSuggestion` (type), `DateValue` (type), `InsertDateMentionOptions` (type), `Weekday` (type) |
+| `@editor-components/mentions/dates/format` | `dateLabel`, `dateSuggestions`, `dayAndTime`, `firstDayOfWeek`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `DateFormatOptions` (type), `DateSuggestion` (type), `Weekday` (type) |
+| `@editor-components/mentions/react` | `DateMentionView`, `MentionView`, `dateMentions`, `mentions`, `useDatePicker`, `MentionViewProps` (type), `UseDatePicker` (type) |
+| `@editor-components/mermaid` | `mermaid`, `renderMermaid`, `CodePreview` (type), `DiagramImageOptions` (type), `MermaidApi` (type), `MermaidResult` (type), `RenderMermaidOptions` (type) |
+| `@editor-components/mermaid/react` | `MermaidPreview`, `useMermaidDiagram`, `MermaidPreviewProps` (type), `UseMermaidDiagram` (type) |
+| `@editor-components/message` | `copyOf`, `Copied` (type), `CopyOptions` (type) |
+| `@editor-components/message/react` | `message as Message`, `useMessage`, `UseMessage` (type) |
+| `@editor-components/page` | `pageAttrs`, `pageAttrsOf`, `pageTitle`, `pageTitleOf`, `PageAttrs` (type), `PageFont` (type), `PageTitleOptions` (type) |
+| `@editor-components/page/react` | `parts as PageHeader`, `isImageIcon`, `usePageAttrs`, `usePageHeader`, `UsePageAttrs` (type), `UsePageHeader` (type) |
+| `@editor-components/react` | `index_parts as Editor`, `PortalContainerProvider`, `ariaKeyShortcuts`, `elementAnchor`, `fieldKeyDown`, `isComposingKey`, `keepFocus`, `lineAnchor`, `rangeAnchor`, `rectOf`, `useCommand`, `useCommandEffect`, `useCompartment`, `useCopy`, `useEditable`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `useMode`, `useNodeProps`, `usePhrase`, `usePortalContainer`, `useTextDirection`, `CloseOptions` (type), `DocRange` (type), `FieldKeyEvent` (type), `NodeProps` (type), `Phrase` (type), `PortalContainerProviderProps` (type), `UseCopy` (type), `UseCopyOptions` (type), `UseKeymapOptions` (type), `VirtualAnchor` (type) |
+| `@editor-components/react/utils` | `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` (type) |
+| `@editor-components/react/tokens` | `editorTokens`, `isEditorToken`, `tokenGroups`, `EditorToken` (type), `TokenGroup` (type), `TokenName` (type), `TokenSpec` (type) |
+| `@editor-components/react/tokens.stylex` | `tokens` |
+| `@editor-components/review` | `review`, `suggestions`, `BlocksReplacedReason` (type), `Change` (type), `ReplacedBlocks` (type), `SuggestionsOptions` (type) |
+| `@editor-components/review/react` | `useReview`, `ReviewItem` (type), `UseReview` (type) |
+| `@editor-components/table` | `table`, `InsertTableOptions` (type), `TableAxis` (type), `TableCellTag` (type), `TableLine` (type), `TableOptions` (type), `TablePreviewPart` (type), `TableResize` (type), `TableResizePreview` (type) |
+| `@editor-components/table/react` | `controls as TableControls`, `table`, `tableAnchor`, `useTableControls`, `HoveredTable` (type), `TableAnchor` (type), `TableDragProps` (type), `TableLineCommand` (type), `TableMenu` (type), `TableMenuChange` (type), `TableMove` (type), `UseTableControls` (type) |
+| `@editor-components/table-of-contents` | `tableOfContents`, `HeadingEntry` (type), `ScrollToHeadingOptions` (type), `TableOfContentsAttrs` (type) |
+| `@editor-components/table-of-contents/react` | `TableOfContentsView`, `tableOfContents`, `useActiveHeading`, `useHeadings`, `useTableOfContents`, `TableOfContentsViewProps` (type), `TableOfContentsViewsOptions` (type), `UseActiveHeadingOptions` (type), `UseTableOfContents` (type), `UseTableOfContentsOptions` (type) |
+| `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `BubbleMenuState` (type) |
+| `@editor-components/toolbar/react` | `toolbar as Toolbar`, `useBubbleMenu`, `useBubblePlacement`, `BubblePlacement` (type), `BubblePlacementResult` (type), `UseBubbleMenu` (type), `UseBubbleMenuOptions` (type), `UseBubblePlacementOptions` (type) |
+
+<!-- /frozen-surface -->

@@ -51,7 +51,7 @@ export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
 export { effectListener, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
 
 // What a screen reader says of what it can't see.
-export { announce } from "./view";
+export { announce, announcement } from "./view";
 
 // What a person may do: edit, suggest, comment or view.
 export { type EditorMode, mode, type ModeOptions, modeOf } from "./mode";

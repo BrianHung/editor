@@ -304,3 +304,51 @@ export function facetNameProblems(file: string, text: string): Found[] {
   });
   return found;
 }
+
+/**
+ * The members of core's namespaces another package's API may name: each the contract of a value it
+ * takes or gives (a named command, an effect's type, a spec it defines one with). The rest
+ * (`Facet.CombinedConfig`, `Facet.ComputeContext`) are core's own tools for writing a facet: a
+ * signature that names one says how it was built, not what it is, so it names a type of its own.
+ */
+const CONTRACTS: Readonly<Record<string, readonly string[]>> = {
+  Command: ["Named", "Spec"],
+  StateEffect: ["Type", "Spec"],
+  ViewPlugin: ["Spec"],
+  Facet: ["Spec"],
+};
+
+/** Each core namespace member an API snapshot of another package names that isn't a contract (`CONTRACTS`). */
+export function borrowedHelpers(text: string): { line: number; name: string }[] {
+  const found: { line: number; name: string }[] = [];
+  text.split("\n").forEach((code, i) => {
+    for (const [, space = "", member = ""] of code.matchAll(/\b(Command|StateEffect|ViewPlugin|Facet)\.([A-Z]\w*)/g))
+      if (!CONTRACTS[space]?.includes(member)) found.push({ line: i + 1, name: `${space}.${member}` });
+  });
+  return found;
+}
+
+/** What changes a transaction: its own setters and steps, or core's helpers that mark one. */
+const CHANGES_TR = (tr: string) =>
+  new RegExp(
+    String.raw`\b${tr}\.(?:set\w*|step|maybeStep|insert\w*|delete\w*|replace\w*|add\w*|remove\w*|split|join|lift|wrap|scrollIntoView|ensureMarks)\(|\b(?:skipHistory|StateEffect\.add|history\.isolate|mode\.\w+)\(\s*${tr}\b`,
+  );
+
+/**
+ * Each `filterTransaction` that changes the transaction it judges: a filter answers whether a
+ * transaction applies, in `state.apply` as in a view, and leaves it as it is. A change it needs is
+ * a correction (core's `correction`) or an appended transaction.
+ */
+export function mutatingFilters(text: string): { line: number; code: string }[] {
+  const found: { line: number; code: string }[] = [];
+  for (const match of text.matchAll(/filterTransaction(?:\s*:\s*)?\(\s*(\w+)[^)]*\)\s*(?:=>\s*)?\{/g)) {
+    const tr = match[1] ?? "tr";
+    let depth = 1;
+    let i = (match.index ?? 0) + match[0].length;
+    const start = i;
+    for (; i < text.length && depth > 0; i++) depth += text[i] === "{" ? 1 : text[i] === "}" ? -1 : 0;
+    const body = text.slice(start, i);
+    if (CHANGES_TR(tr).test(body)) found.push({ line: text.slice(0, match.index).split("\n").length, code: match[0].trim() });
+  }
+  return found;
+}
