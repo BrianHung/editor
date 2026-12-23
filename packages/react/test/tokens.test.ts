@@ -12,7 +12,7 @@ test("tokens.css and tokens.stylex.ts match the manifest", () => {
 
 test("a token is a name the manifest declares", () => {
   expect(isEditorToken("--editor-font-size")).toBe(true);
-  // Colours are shadcn's: the editor has no token of its own for them.
+  // Page colours are shadcn's; a part's own colour is named for the part (--editor-menu-item-highlight).
   expect(isEditorToken("--editor-foreground")).toBe(false);
   expect(isEditorToken("--editor-my-own-menu-item-height")).toBe(false);
   expect(isEditorToken("--editor-menu-accent")).toBe(false);

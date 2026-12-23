@@ -123,7 +123,7 @@
       center / contain no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-    background: light-dark(rgb(253 235 236), rgb(80 44 41));
+    background: var(--editor-error-background);
     color: light-dark(rgb(212 76 71), rgb(229 100 88));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {

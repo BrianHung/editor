@@ -73,7 +73,7 @@
     border-radius: max(0px, calc(var(--radius, 10px) - 8px));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
+    background: var(--editor-media-fill, var(--muted, light-dark(#f5f5f5, #262626)));
     object-fit: contain;
   }
   /* Selected whole: a tint over it, reaching a little past its edges. */
@@ -98,7 +98,7 @@
     width: 0;
     min-width: 100%;
     padding: 6px 0 6px 2px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    color: var(--editor-media-caption-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     font-size: 0.875em;
     line-height: 1.4;
   }
@@ -199,7 +199,7 @@
     min-height: 4rem;
     aspect-ratio: var(--editor-media-aspect, 16 / 9);
     border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
+    background: var(--editor-media-placeholder-fill, var(--muted, light-dark(#f5f5f5, #262626)));
   }
   /* An image whose source didn't load: why, in its place, as wide as the column unless it has a width. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]:has([data-slot="media-error"])) {
@@ -215,7 +215,7 @@
     aspect-ratio: var(--editor-media-aspect, auto);
     padding: 1rem;
     border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
+    background: var(--editor-media-fill, var(--muted, light-dark(#f5f5f5, #262626)));
     color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font-size: 0.875rem;
     line-height: 1.5;
@@ -240,7 +240,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    color: var(--editor-media-placeholder-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     font-size: 0.875rem;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
@@ -256,7 +256,7 @@
     border: 0;
     border-radius: 2px;
     appearance: none;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
+    background: var(--editor-progress-track, var(--muted, light-dark(#f5f5f5, #262626)));
     color: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
@@ -276,7 +276,7 @@
     white-space: nowrap;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
+    color: var(--editor-media-error-color, var(--destructive, light-dark(#b91c1c, #f87171)));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
     padding: 0 4px;
@@ -298,9 +298,9 @@
     width: 100%;
     padding: 12px 36px 12px 12px;
     border: 0;
-    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    border-radius: var(--editor-media-placeholder-radius, max(0px, calc(var(--radius, 10px) - 2px)));
+    background: var(--editor-media-placeholder-fill, var(--muted, light-dark(#f5f5f5, #262626)));
+    color: var(--editor-media-placeholder-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     font: inherit;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -308,7 +308,7 @@
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    background: var(--editor-media-placeholder-hover, var(--accent, light-dark(#f5f5f5, #2a2a2a)));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):focus-visible {
     outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
@@ -386,7 +386,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
     flex: none;
     margin-inline-start: 3px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    color: var(--editor-media-caption-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     font-size: 12px;
     line-height: 16px;
     white-space: pre;
@@ -407,7 +407,7 @@
     border: 0;
     border-radius: 2px;
     appearance: none;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
+    background: var(--editor-progress-track, var(--muted, light-dark(#f5f5f5, #262626)));
     color: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
@@ -423,7 +423,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
     flex: none;
     margin-inline-start: 6px;
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
+    color: var(--editor-media-error-color, var(--destructive, light-dark(#b91c1c, #f87171)));
     font-size: 12px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]) {

@@ -35,9 +35,9 @@ function comment(text: string, indent: string): string {
 }
 
 /** A token in tokens.css: its default under its doc, or, left unset, a comment on what it is and falls back to. */
-function tokenCss({ name, value, fallback, doc }: TokenGroup["tokens"][number]): string[] {
+function tokenCss({ name, value, fallback, reads, doc }: TokenGroup["tokens"][number]): string[] {
   if (value !== undefined) return [...(doc ? [comment(doc, "    ")] : []), `    ${name}: ${value};`];
-  const unset = `${name} (unset${fallback ? `; falls back to ${fallback}` : ""})`;
+  const unset = `${name} (unset${fallback ? `; falls back to ${fallback}` : reads ? `; parts read ${reads}` : ""})`;
   return [comment(doc ? `${unset}: ${doc}` : `${unset}.`, "    ")];
 }
 

@@ -36,13 +36,18 @@ const isLook = (file) =>
   /^packages\/react\/src\/styles\/(tokens|content)\.css$/.test(file) ||
   /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)\.css$/.test(file) ||
   file.startsWith("apps/demo/src/");
-// Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it.
+// Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it, and
+// a theme.css utility a file names (`rounded-editor-popup`) uses the tokens the utility reads.
 const usedIn = new Map([...declared.keys()].map((name) => [name, new Set()]));
+const utilities = [...readFileSync(`${root}/packages/react/src/styles/theme.css`, "utf8").matchAll(/^\s*--[a-z]+(?:-weight)?-(editor[\w-]*):\s*(.*);$/gm)].map(
+  ([, utility = "", value = ""]) => ({ pattern: new RegExp(`-${utility}(?![\\w-])`), tokens: [...value.matchAll(/--editor-[\w-]*\w/g)].map((m) => m[0]) }),
+);
 for (const file of [...code, ...stylesheets().map((sheet) => relative(root, sheet.path)), "packages/react/src/styles/theme.css"]) {
   const text = readFileSync(`${root}/${file}`, "utf8");
   for (const problem of misreadFallbacks(text, declared)) problems.push(`${file}: ${problem}`);
   if (isLook(file) || file.endsWith("/tokens.ts")) continue;
   const found = usedTokens(text);
+  if (!file.endsWith("theme.css")) for (const { pattern, tokens } of utilities) if (pattern.test(text)) for (const name of tokens) found.names.add(name);
   for (const [name, files] of usedIn) if (found.names.has(name) || found.families.some((family) => name.startsWith(family))) files.add(file);
 }
 for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is in the token manifest, but no part or registry item reads or sets it`);

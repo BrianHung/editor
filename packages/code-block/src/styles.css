@@ -63,7 +63,7 @@
   /* A code block with a caption (`figure[data-node=code_figure]`): spaced as the code alone is, the code
      in it with no margin of its own, and the caption (its `figcaption`) under it, in the text's font. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="code_figure"]) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
+    margin-block: calc(var(--editor-block-gap) + var(--editor-box-space)) var(--editor-box-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > pre) {
     margin: 0;
@@ -136,7 +136,7 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    color: var(--editor-code-button-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     font: inherit;
     cursor: pointer;
     opacity: 0;
@@ -155,7 +155,7 @@
     opacity: 1;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-    color: var(--foreground, light-dark(#171717, #fafafa));
+    color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(pre:hover, pre:focus-within, pre[data-menu-open])
@@ -172,11 +172,11 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-      color: var(--foreground, light-dark(#171717, #fafafa));
+      background: var(--editor-control-hover, var(--accent, light-dark(#f5f5f5, #2a2a2a)));
+      color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-      color: var(--foreground, light-dark(#171717, #fafafa));
+      color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
     }
   }
   /* Delete, after a 1px rule, hidden unless a look shows it. */

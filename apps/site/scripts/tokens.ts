@@ -17,9 +17,9 @@ function shown(value: string): string {
 export function tokenTables(): Record<string, string[][]> {
   const tables: Record<string, string[][]> = {};
   for (const { heading, tokens } of tokenGroups)
-    tables[heading] = tokens.map(({ name, value, fallback, doc = "" }) => [
+    tables[heading] = tokens.map(({ name, value, fallback, reads, doc = "" }) => [
       code(name),
-      value !== undefined ? shown(value) : fallback ? `unset, falls back to ${code(fallback)}` : "unset",
+      value !== undefined ? shown(value) : fallback ? `unset, falls back to ${code(fallback)}` : reads ? `unset, reads ${shown(reads)}` : "unset",
       doc,
     ]);
   return tables;

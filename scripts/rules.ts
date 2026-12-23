@@ -143,6 +143,24 @@ export function usedTokens(text: string): { names: Set<string>; families: string
 interface Declared {
   value?: string | undefined;
   fallback?: string | undefined;
+  reads?: string | undefined;
+}
+
+/** Each `var(name, …)` in `code`, with the fallback it gives, balanced to its closing parenthesis. */
+function readsIn(code: string): { name: string; fallback: string | undefined }[] {
+  const out: { name: string; fallback: string | undefined }[] = [];
+  for (const m of code.matchAll(/var\(\s*(--editor-[\w-]*\w)\s*(,?)/g)) {
+    if (!m[2]) {
+      out.push({ name: m[1] ?? "", fallback: undefined });
+      continue;
+    }
+    let depth = 1;
+    let at = (m.index ?? 0) + m[0].length;
+    const start = at;
+    for (; at < code.length && depth; at++) depth += code[at] === "(" ? 1 : code[at] === ")" ? -1 : 0;
+    out.push({ name: m[1] ?? "", fallback: code.slice(start, at - 1).replace(/\s+/g, " ").trim() });
+  }
+  return out;
 }
 
 /**
@@ -163,6 +181,13 @@ export function misreadFallbacks(text: string, declared: ReadonlyMap<string, Dec
     if (token.value !== undefined) found.add(`${name} falls back to ${fallback}, but has a default, so never falls back`);
     else if (!token.fallback) found.add(`${name} falls back to ${fallback}, which the manifest doesn't declare`);
     else if (!reaches(fallback, token.fallback)) found.add(`${name} falls back to ${fallback}, not ${token.fallback} as the manifest declares`);
+  }
+  // A token left for a look to set reads, until then, what the manifest says it reads.
+  for (const { name, fallback } of readsIn(code)) {
+    const reads = declared.get(name)?.reads;
+    if (reads === undefined) continue;
+    if (fallback === undefined) found.add(`${name} is read with nothing in its place, not ${reads} as the manifest declares`);
+    else if (fallback !== reads) found.add(`${name} reads ${fallback} in its place, not ${reads} as the manifest declares`);
   }
   return [...found].sort();
 }
