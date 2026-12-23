@@ -66,10 +66,7 @@
 /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
 @layer utilities {
   @scope (.style-chatgpt) {
-    *.cn-editor-tooltip-popup-tooltip-duration {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
+    *.cn-editor-tooltip-popup-tooltip-duration,
     *.cn-editor-menu-enter {
       --tw-duration: 0ms;
       transition-duration: 0ms;
@@ -147,6 +144,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
       font-variant-numeric: tabular-nums;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
+      color: inherit;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
       color: light-dark(#0169cc, #339cff);
     }
@@ -156,6 +156,9 @@
   @scope (.style-chatgpt) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
       color: light-dark(#737373, #a3a3a3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
+      color: light-dark(#8f8f8f, #afafaf);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
       color: light-dark(#0d0d0d, #ededed);
@@ -220,11 +223,17 @@
           [data-list-kind="ordered"]
           .prosemirror-flat-list[data-list-kind="ordered"]
       )
+      > :where(.list-marker)::marker,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
       > :where(.list-marker)::marker {
       content: counter(editor-list, decimal) ". ";
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
       list-style: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
+      content: "";
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
       content: "Empty toggle. Click or drop blocks inside.";
@@ -240,6 +249,14 @@
     }
     :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
       content: "¶";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      content: attr(data-placeholder);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+      content: "";
     }
   }
 }
@@ -342,8 +359,15 @@
       background: none;
       color: inherit;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
+      background: var(--muted, light-dark(#f5f5f5, #262626));
+      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
       background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
+      background: currentColor;
     }
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
@@ -502,6 +526,9 @@
   @scope (.style-chatgpt) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+      background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
     }
   }
 }
@@ -778,7 +805,8 @@
     *.cn-editor-menu-item[data-highlighted]:focus-visible,
     *.cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-keys]) *.cn-editor-menu-item[data-highlighted],
-    *.cn-editor-menu-item[data-popup-open] {
+    *.cn-editor-menu-item[data-popup-open],
+    *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     }
     *.cn-editor-menu-surface {
@@ -788,6 +816,9 @@
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
     *.cn-editor-menu-item {
+      padding-inline: 8px;
+      font-size: 14px;
+      line-height: unset;
       gap: 12px;
       border-radius: 12px;
       --tw-leading: unset;
@@ -838,6 +869,9 @@
       padding-block: 4px;
       --tw-leading: 1.4;
       line-height: 1.4;
+    }
+    *.cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+      padding-right: 8px;
     }
     *[data-slot="editor-tooltip-arrow"] {
       display: none;
@@ -1073,13 +1107,14 @@
     *[data-slot="mention-identifier"] {
       color: light-dark(#6e6e6e, #afafaf);
     }
-    *.cn-media-controls-button-radius {
-      border-radius: 12px;
-    }
     *.cn-message-composer-buttons-send {
+      height: 36px;
       min-width: 36px;
       background-color: #2c67c5;
       color: #fff;
+    }
+    *.cn-media-controls-button-radius {
+      border-radius: 12px;
     }
     @media (hover: hover) {
       *.cn-message-composer-buttons-send:hover {
@@ -1307,6 +1342,9 @@
     *.cn-block-menu-section {
       padding: 8px 8px 4px;
     }
+    *.cn-chatgpt-composer-send {
+      width: 36px;
+    }
     *[data-slot="editor-menu-label"] {
       --tw-leading: 20px;
       line-height: 20px;
@@ -1331,7 +1369,16 @@
       padding: 2px 4px;
       font-size: 14px;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+      border: none;
+      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
+      padding: 1rem 1rem;
+      font-size: 0.85em;
+      color: inherit;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+      border: none;
+      color: inherit;
       padding: 0;
       font-size: 1em;
     }
@@ -1343,11 +1390,23 @@
       text-decoration-line: none;
       text-decoration-color: currentColor;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      color: inherit;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
       text-decoration-line: underline;
     }
     img.ProseMirror-separator {
       border: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
+      padding: 0.25rem 0.5rem;
+      font-size: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      font-weight: 600;
     }
   }
 }
@@ -1380,6 +1439,11 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
       padding-inline-start: 0;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+      > :where(.list-marker) {
+      inset-inline-start: var(--editor-list-indent);
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
       color: currentColor;
       text-decoration: none;
@@ -1407,6 +1471,10 @@
       > :where(h6):where(:not(:first-child)) {
       padding-inline-start: 0px;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
+      padding-inline-start: 1.6em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
       color: currentColor;
     }
@@ -1424,8 +1492,15 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      color: light-dark(#8f8f8f, #afafaf);
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
+      gap: 8px;
       padding-inline-start: 0.25em;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
+      padding-inline-start: calc(0px + 0.25em);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       margin-block-start: calc((1lh - 13px) / 2 + 0px);
@@ -1441,6 +1516,21 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
       color: currentColor;
       text-decoration: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
+      gap: 0.5rem;
+      border: none;
+      border-radius: max(0px, calc(var(--radius, 8px) - 2px));
+      background: light-dark(#ececec, #424242);
+      padding: 1rem;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
+      width: auto;
+      height: auto;
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
+      padding: 0px;
     }
   }
 }
@@ -1603,6 +1693,8 @@
       :where(h6):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       margin-block-start: 1em;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       margin-block-start: 0;
