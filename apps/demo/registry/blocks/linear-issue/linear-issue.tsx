@@ -6,7 +6,6 @@ import { union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
-import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
@@ -21,6 +20,7 @@ import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
 import { UserAvatar as Avatar } from "@/components/ui/user-avatar";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import { LinearMenus, linearMentionView } from "./linear-menus";
 import { LinearToolbar, linearKeys } from "./linear-toolbar";
@@ -209,9 +209,9 @@ function Breadcrumb() {
       <span className="flex shrink-0 items-center gap-2 whitespace-nowrap @max-[480px]:hidden">
         <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-[#d97706] font-semibold text-[10px] text-white">A</span>
         <span>Atlas</span>
-        <SFChevronRight size={9} className={MUTED} />
+        <EditorIcons.chevronRight className={cn("size-[9px]", MUTED)} />
         <span>Issues</span>
-        <SFChevronRight size={9} className={MUTED} />
+        <EditorIcons.chevronRight className={cn("size-[9px]", MUTED)} />
       </span>
       <span className="flex min-w-0 items-center gap-1.5">
         <span className={`shrink-0 whitespace-nowrap ${MUTED}`}>ENG-482</span>

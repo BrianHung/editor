@@ -24,28 +24,16 @@ rmSync(out, { recursive: true, force: true });
 cpSync(join(demo, "public"), out, { recursive: true });
 
 /**
- * Pages that moved: the guides named for apps, and each parts page, now its component's "Built on"
- * section; and `/docs/`, which has no page of its own, to the introduction. Cloudflare reads
- * `_redirects` from the assets.
+ * Pages that moved (content/moved.json, which scripts/check-moved.ts keeps whole), and `/docs/`,
+ * which has no page of its own, to the introduction. Cloudflare reads `_redirects` from the assets.
  */
+const moved: Record<string, string> = JSON.parse(readFileSync(join(content, "moved.json"), "utf8"));
 const REDIRECTS: [from: string, to: string][] = [
   ["/docs", "/"],
   ["/docs/", "/"],
-  ["/docs/build-a-notion-page/", "/docs/build-a-doc-editor/"],
-  ["/docs/build-a-linear-issue-editor/", "/docs/build-an-issue-editor/"],
-  ["/docs/build-a-slack-message-box/", "/docs/build-a-chat-composer/"],
-  ["/docs/build-a-chatgpt-prompt-box/", "/docs/build-a-prompt-box/"],
-  ["/docs/build-a-claude-prompt-box/", "/docs/build-a-prompt-box/"],
-  ["/docs/autocomplete-parts/", "/docs/autocomplete-menu/#built-on-useautocomplete"],
-  ["/docs/block-handle-parts/", "/docs/block-handle/#built-on-useblockhandle"],
-  ["/docs/composer-parts/", "/docs/message-composer/#built-on-usecomposer"],
-  ["/docs/find-parts/", "/docs/find/#built-on-usefind"],
-  ["/docs/link-popover-parts/", "/docs/link-popover/#built-on-uselinkpopover"],
-  ["/docs/math-editor-parts/", "/docs/math/#built-on-usematheditor"],
-  ["/docs/media-block-parts/", "/docs/image/#built-on-usemediablock"],
-  ["/docs/message-parts/", "/docs/message/#built-on-usemessage"],
-  ["/docs/table-controls-parts/", "/docs/table/#built-on-usetablecontrols"],
-  ["/docs/toolbar-parts/", "/docs/formatting-toolbar/#built-on-usebubblemenu"],
+  ...Object.entries(moved)
+    .filter(([from]) => from !== "//")
+    .map(([from, to]): [string, string] => [`/docs/${from}/`, `/docs/${to}`]),
 ];
 
 // --- Pages, in the sidebar's order (content/meta.json) ---

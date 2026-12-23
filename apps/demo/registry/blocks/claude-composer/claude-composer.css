@@ -1,9 +1,26 @@
-/* The box's own parts' colors, beside the look's tokens (claude.css). */
+/* claude */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.table-of-contents,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles,
+  editor-components.state;
 @layer editor-components.styles {
-  /* The box's text and its quieter labels */
-  /* A toolbar button's hover and open fill */
-  /* A button's tooltip: near-black in both modes */
-  /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
   /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
   .style-claude {
     --claude-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
@@ -26,33 +43,37 @@
     --claude-amber: #e49c06;
     --claude-amber-background: rgb(251 179 21 / 0.08);
     --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+    --claude-menu-highlighted-muted-text: #fff;
+    --claude-tooltip-kbd-text: rgb(255 255 255 / 0.57);
+    --claude-composer-corner-fill: light-dark(#fff, #262626);
+    --claude-message-composer-attachments-fill: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  }
+  @scope (.style-claude) {
+    /* An artifact's chip: its 16px icon 2px from the name on each side, sitting on the line (mention-chip) */
+    .style-claude [data-node="mention"][data-kind="page"] [data-slot="mention-icon"] {
+      width: 16px;
+      margin-inline: 2px;
+      vertical-align: baseline;
+      translate: 0 3px;
+    }
+
+    /* Claude's measured tooltip keys. */
+    .claude-tip [data-slot="editor-tooltip-keys"] {
+      font-size: 12px;
+    }
+
+    /* Claude's measured text. */
+    .dark .style-claude {
+      --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
+      --claude-note-shadow: var(--claude-tooltip-shadow);
+    }
   }
 }
-/* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
 @layer utilities {
   @scope (.style-claude) {
+    /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
     @media (hover: hover) {
-      :where(.style-claude, .style-claude *).cn-chatgpt-composer:hover {
-        background-color: var(--claude-button-hover);
-      }
-    }
-    @media (hover: hover) {
-      :where(.style-claude, .style-claude *).cn-chatgpt-composer:where(.dark, .dark *):hover {
-        background-color: var(--claude-button-hover);
-      }
-    }
-    :where(.style-claude, .style-claude *).cn-chatgpt-composer[aria-expanded="true"] {
-      background-color: var(--claude-button-hover);
-    }
-    :where(.style-claude, .style-claude *).cn-chatgpt-composer:active:not([aria-haspopup]) {
-      --tw-translate-y: 0px;
-    }
-    @media (hover: hover) {
-      :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover {
-        background-color: var(--claude-button-hover);
-      }
-    }
-    @media (hover: hover) {
+      :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover,
       :where(.style-claude, .style-claude *).cn-claude-composer-icon:where(.dark, .dark *):hover {
         background-color: var(--claude-button-hover);
       }
@@ -63,81 +84,38 @@
     :where(.style-claude, .style-claude *).cn-claude-composer-icon:active:not([aria-haspopup]) {
       --tw-translate-y: 0px;
     }
-    @media (hover: hover) {
-      :where(.style-claude, .style-claude *).cn-notion-page:hover {
-        background-color: var(--claude-button-hover);
-      }
+
+    /* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
+    :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup {
+      gap: 8px;
+      border-radius: 6px;
+      background-color: var(--claude-tip-background);
+      padding-inline: 8px;
+      padding-block: 3px;
+      color: var(--claude-menu-highlighted-muted-text);
+      font-size: 13px;
+      --tw-leading: 18px;
+      line-height: 18px;
+      box-shadow: var(--claude-tip-shadow);
     }
-    @media (hover: hover) {
-      :where(.style-claude, .style-claude *).cn-notion-page:where(.dark, .dark *):hover {
-        background-color: var(--claude-button-hover);
-      }
+    :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-tooltip-foreground b {
+      color: var(--claude-menu-highlighted-muted-text);
     }
-    :where(.style-claude, .style-claude *).cn-notion-page[aria-expanded="true"] {
-      background-color: var(--claude-button-hover);
+    :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+      padding-right: 8px;
     }
-    :where(.style-claude, .style-claude *).cn-notion-page:active:not([aria-haspopup]) {
-      --tw-translate-y: 0px;
+    :where(.claude-tip, .claude-tip *).cn-editor-tooltip-kbd {
+      height: auto;
+      min-width: auto;
+      padding-inline: 0px;
+      color: var(--claude-tooltip-kbd-text);
     }
-  }
-}
-/* An artifact's chip: its 16px icon 2px from the name on each side, sitting on the line (mention-chip) */
-@layer editor-components.styles {
-  @scope (.style-claude) {
-    .style-claude [data-node="mention"][data-kind="page"] [data-slot="mention-icon"] {
-      width: 16px;
-      margin-inline: 2px;
-      vertical-align: baseline;
-      translate: 0 3px;
+    :where(.claude-tip, .claude-tip *)[data-slot="editor-tooltip-arrow"] {
+      background-color: var(--claude-tip-background);
+      fill: var(--claude-tip-background);
     }
-  }
-}
-/* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
-@layer utilities {
-  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup {
-    gap: 8px;
-    border-radius: 6px;
-    background-color: var(--claude-tip-background);
-    padding-inline: 8px;
-    padding-block: 3px;
-    color: #fff;
-    font-size: 13px;
-    --tw-leading: 18px;
-    line-height: 18px;
-    box-shadow: var(--claude-tip-shadow);
-  }
-  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-tooltip-foreground b {
-    color: #fff;
-  }
-  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-    padding-right: 8px;
-  }
-  :where(.claude-tip, .claude-tip *).cn-editor-tooltip-kbd {
-    height: auto;
-    min-width: auto;
-    padding-inline: 0px;
-    color: rgb(255 255 255 / 0.57);
-  }
-  :where(.claude-tip, .claude-tip *)[data-slot="editor-tooltip-arrow"] {
-    background-color: var(--claude-tip-background);
-    fill: var(--claude-tip-background);
-  }
-}
-@layer editor-components.styles {
-  .claude-tip [data-slot="editor-tooltip-keys"] {
-    font-size: 12px;
-  }
-}
-@layer editor-components.styles {
-  @scope (.style-claude) {
-    .dark .style-claude {
-      --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
-      --claude-note-shadow: var(--claude-tooltip-shadow);
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-claude) {
+
+    /* Claude's measured tooltip popup tooltip. */
     :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
       margin-bottom: 4px;
     }
@@ -150,27 +128,21 @@
     :where(.style-claude, .style-claude *).cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
       margin-inline-start: 4px;
     }
-  }
-}
-/* A pasted text's card: a faint fill, its remove button a white disc. */
-@layer utilities {
-  @scope (.style-claude) {
+
+    /* A pasted text's card: a faint fill, its remove button a white disc. */
     :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-claude-composer-corner {
-      background-color: light-dark(#fff, #262626);
-      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+      background-color: var(--claude-composer-corner-fill);
+      color: var(--claude-text);
     }
     :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment {
-      background-color: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+      background-color: var(--claude-message-composer-attachments-fill);
     }
     :where(.style-claude .cn-claude-pasted, .style-claude .cn-claude-pasted *).cn-message-composer-attachments-attachment-remove {
-      background-color: light-dark(#fff, #262626);
-      color: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+      background-color: var(--claude-composer-corner-fill);
+      color: var(--claude-text);
     }
-  }
-}
-/* The box: no gap of its own, and a send button that stays, clear, while there's nothing to send. */
-@layer utilities {
-  @scope (.style-claude) {
+
+    /* The box: no gap of its own, and a send button that stays, clear, while there's nothing to send. */
     :where(.style-claude .cn-claude-box, .style-claude .cn-claude-box *)[data-slot="message-composer-send"]:disabled {
       display: inline-flex;
     }

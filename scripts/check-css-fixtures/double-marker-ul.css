@@ -1,0 +1,11 @@
+/* A `::before` bullet beside the browser's disc: audit 8. */
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    /* r */ :where(ul) > li::before {
+      content: "•";
+    }
+    :where(ul ul) {
+      list-style-type: disc;
+    }
+  }
+}

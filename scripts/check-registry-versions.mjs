@@ -4,10 +4,12 @@
 //   node scripts/check-registry-versions.mjs [--registry <url>] [--strict]
 //
 // npm's own registry by default. With `--strict` an unpublished version fails, since `shadcn add`
-// would fail for everyone: the site's deploy runs it so, as `npm run check:release-ready`. `npm run check:registry` only warns, since between releases
-// the pin is ahead of npm on purpose, and that mustn't turn the build red.
+// would fail for everyone: every deploy runs it so, as its wrangler config's build step, which
+// `wrangler deploy` runs first however it is called. `npm run check:registry` only warns, since
+// between releases the pin is ahead of npm on purpose, and that mustn't turn the build red; it
+// fails, though, on a wrangler config without that build step, so a new deploy target can't skip it.
 // check-install.mjs runs it against its local registry of this release's tarballs.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
@@ -41,7 +43,25 @@ export async function unresolvable(registry = "https://registry.npmjs.org") {
   return missing;
 }
 
+/** The gate every deploy's wrangler config runs as its build step. */
+export const GATE = "node ../../scripts/check-registry-versions.mjs --strict";
+
+/** Each app's wrangler config whose build step isn't the gate. */
+export function ungated() {
+  const apps = join(root, "apps");
+  return readdirSync(apps)
+    .map((app) => join(apps, app, "wrangler.jsonc"))
+    .filter((file) => existsSync(file))
+    .filter((file) => !readFileSync(file, "utf8").includes(`"command": "${GATE}"`))
+    .map((file) => file.slice(root.length + 1));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const loose = ungated();
+  if (loose.length) {
+    console.error(`These deploy without the release gate; give each \`"build": { "command": "${GATE}" }\`:\n  ${loose.join("\n  ")}`);
+    process.exit(1);
+  }
   const at = process.argv.indexOf("--registry");
   const registry = at > 0 ? process.argv[at + 1] : undefined;
   const strict = process.argv.includes("--strict");

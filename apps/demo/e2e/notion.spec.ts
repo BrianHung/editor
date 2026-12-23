@@ -260,7 +260,7 @@ test.describe("motion", () => {
     await atEnd(page);
     for (const [trigger, name] of [
       ["/", "Blocks"],
-      ["@", "People"],
+      ["@", "Mentions"],
     ] as const) {
       await page.keyboard.type(trigger);
       const menu = page.getByRole("listbox", { name });

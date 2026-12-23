@@ -204,16 +204,20 @@ const REACH = 0.92;
  * An SF symbol in a box its `className` sizes, by `AREA` and centred: each symbol's artwork is
  * cropped to itself, so drawn edge to edge every one would be a different size. Its strokes are
  * outlined 0.25px wider, to sit with the text beside it, or `weight` pixels for this
- * symbol alone: 0 for a glyph that is bold already.
+ * symbol alone: 0 for a glyph that is bold already. A `directional` glyph points along the line (a
+ * chevron to a submenu, a return arrow), so right to left it is mirrored.
  */
-function sf(Glyph: Glyph, { weight, className: own }: { weight?: number | undefined; className?: string | undefined } = {}): EditorIcon {
+function sf(
+  Glyph: Glyph,
+  { weight, className: own, directional = false }: { weight?: number | undefined; className?: string | undefined; directional?: boolean } = {},
+): EditorIcon {
   const name = Glyph.displayName ?? "";
   const [width, height] = ARTWORK[name] ?? [24, 24];
   const side = Math.max(Math.sqrt(width * height) / AREA, Math.max(width, height) / REACH);
   const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
   const style: CSSProperties & { "--sf-weight"?: string } = weight === undefined ? {} : { "--sf-weight": `${weight}px` };
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
-    <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, own, className)} style={style} />
+    <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, directional && "rtl:-scale-x-100", own, className)} style={style} />
   );
   Icon.displayName = name;
   return Icon;
@@ -362,7 +366,7 @@ export const EditorIcons = {
   fullWidth: sf(SFArrowLeftAndRight),
   caption: sf(SFTextBelowPhoto),
   // Code blocks
-  wrap: sf(SFArrowTurnDownLeft),
+  wrap: sf(SFArrowTurnDownLeft, { directional: true }),
   language: sf(SFCurlybraces),
   // A diagram's code block: its code, its diagram, or both
   showCode: sf(SFChevronLeftForwardslashChevronRight),
@@ -378,7 +382,7 @@ export const EditorIcons = {
   // Files
   file: sf(SFArrowUpDocument),
   send: sf(SFArrowUp, { weight: 1 }),
-  enter: sf(SFArrowTurnDownLeft),
+  enter: sf(SFArrowTurnDownLeft, { directional: true }),
   open: sf(SFGlobe, { weight: 0 }),
   search: sf(SFMagnifyingglass),
   emoji: sf(SFFaceSmiling),
@@ -390,8 +394,8 @@ export const EditorIcons = {
   findOptions: sf(SFSliderHorizontal3),
   // Indicators
   check: sf(SFCheckmark),
-  chevronLeft: sf(SFChevronLeft),
-  chevronRight: sf(SFChevronRight),
+  chevronLeft: sf(SFChevronLeft, { directional: true }),
+  chevronRight: sf(SFChevronRight, { directional: true }),
   chevronDown: ChevronDown,
   dropdown: Dropdown,
   chevronUp: sf(SFChevronUp),

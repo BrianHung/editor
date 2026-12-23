@@ -1,0 +1,8 @@
+/* The Notion look restyling Slack's block, which ships dead in notion-page: audit 8's S1. */
+@layer utilities {
+  @scope (.style-notion) {
+    /* r */ .cn-slack-composer-row {
+      border-radius: 4px;
+    }
+  }
+}

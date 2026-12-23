@@ -15,7 +15,6 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type CSSProperties, createContext, type ReactElement, type ReactNode, type RefObject, useContext, useRef } from "react";
-import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
@@ -353,7 +352,7 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
           tooltip={false}
           className={row}
           contentClassName="cn-notion-turn-into w-[220px] min-w-0 [--editor-menu-item-height:28px]"
-          chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
+          chevron={<EditorIcons.chevronRight aria-hidden className="size-[10px] me-[3px] flex-none text-(--notion-toolbar-muted)" />}
           trigger={(current) => (
             <>
               {/* The block's own icon, as its row in the menu has it; the T for text. */}

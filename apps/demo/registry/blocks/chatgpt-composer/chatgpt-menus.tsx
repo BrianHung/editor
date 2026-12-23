@@ -10,7 +10,6 @@ import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
 import { SFExclamationmarkBubble } from "sf-symbols-lib/monochrome/SFExclamationmarkBubble";
 import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
@@ -28,6 +27,7 @@ import { SFSquareGrid2x2 } from "sf-symbols-lib/monochrome/SFSquareGrid2x2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import { type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-row";
 import { mentionChips } from "@/components/ui/mention-chip";
@@ -260,7 +260,7 @@ function Row({
         <span className="flex-none">{label}</span>
         {description && <span className="cn-chatgpt-composer-row-menu-muted truncate text-muted-foreground">{description}</span>}
       </span>
-      {more && <SFChevronRight aria-hidden size={12} className="cn-chatgpt-composer-row-icon flex-none text-muted-foreground" />}
+      {more && <EditorIcons.chevronRight aria-hidden className="size-[12px] cn-chatgpt-composer-row-icon flex-none text-muted-foreground" />}
       {checked && (
         <>
           <SFCheckmark aria-hidden size={12} className="flex-none" />

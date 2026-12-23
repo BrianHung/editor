@@ -1,0 +1,6 @@
+/* A look rule in its layer but outside its @scope, so it reaches every editor on the page. */
+@layer editor-components.styles {
+  /* r */ .cn-editor-menu-item {
+    border-radius: 4px;
+  }
+}

@@ -5,5 +5,7 @@
   "name": "editor-components",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist" },
+  // `wrangler deploy` runs this first, however it is called: the registry it serves must install.
+  "build": { "command": "node ../../scripts/check-registry-versions.mjs --strict" },
   "workers_dev": true
 }

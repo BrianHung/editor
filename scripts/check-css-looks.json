@@ -1,0 +1,111 @@
+{
+  "//": "Per look: its block's folder; maxOverrides, the most rules it may set beyond its variable block, with why it needs that many; pending, the tokens it waits for from packages/react/src/styles/tokens.ts and the selectors of the rules standing in for each until then (a look's stand-in may draw markers or lay out its blocks; once the token exists the lint fails until the stand-in goes); structural, the layout overrides it makes on purpose, each with its reason.",
+  "looks": {
+    "notion": {
+      "block": "notion-page",
+      "maxOverrides": 628,
+      "pending": [
+        {
+          "token": "--editor-bullet-font",
+          "why": "Notion sets bullets and numbers in 24px Arial, centred in a 24px box: a ::marker can be neither sized apart from its line nor centred in a box.",
+          "selectors": [
+            "li)::before",
+            "> :where(.list-marker)",
+            ":where(ul)",
+            ":where(ol)",
+            ":where([data-node=\"toggle_list\"])",
+            "[data-slot=\"comment-popover\"] *)::before"
+          ]
+        }
+      ],
+      "structural": [
+        {
+          "match": "> :where([data-node=\"table\"], :has(> [data-node=\"table\"]))",
+          "reason": "Notion's tables run the page's full width, past the text's column."
+        }
+      ],
+      "why": "Notion's page, its seven menus, the toolbar and the comment popover, each measured against Notion: the parts set their own Tailwind classes, so each measured value the shadcn variables can't carry is a rule. Lower it as the parts take tokens."
+    },
+    "linear": {
+      "block": "linear-issue",
+      "maxOverrides": 459,
+      "pending": [
+        {
+          "token": "--editor-bullet-font",
+          "why": "Linear centres its bullets in a 7.5px box 3.75px in, in the text's font.",
+          "selectors": ["li)::before", "> :where(.list-marker)", ":where(ul)", ":where(ol)", ":where([data-node=\"toggle_list\"])"]
+        },
+        {
+          "token": "--editor-number-font",
+          "why": "Linear sets its numbers in tabular figures.",
+          "selectors": ["> li)::marker", "> :where(.list-marker)::marker"]
+        }
+      ],
+      "structural": [
+        {
+          "match": "[data-slot=\"code-gutter\"]",
+          "reason": "Linear's code blocks show line numbers."
+        },
+        {
+          "match": "[data-slot=\"code-delete\"]",
+          "reason": "Linear's code blocks show a delete button in their header."
+        }
+      ],
+      "why": "Linear's issue page and its menus, measured against Linear; most rules restyle registry parts whose classes no token reaches yet."
+    },
+    "slack": {
+      "block": "slack-composer",
+      "maxOverrides": 361,
+      "pending": [
+        {
+          "token": "--editor-list-marker-inset",
+          "why": "Slack hangs a flat list's marker at the indent's edge, and a to-do's box 1em and 8px inside it.",
+          "selectors": ["> :where(.list-marker)"]
+        }
+      ],
+      "structural": [],
+      "why": "Slack's composer, its menus and toolbar, measured against Slack; most rules restyle registry parts whose classes no token reaches yet."
+    },
+    "claude": {
+      "block": "claude-composer",
+      "maxOverrides": 327,
+      "pending": [
+        {
+          "token": "--editor-list-marker-inset",
+          "why": "Claude hangs a flat list's marker at the indent's edge, and a to-do's box 0.625em in.",
+          "selectors": ["> :where(.list-marker)"]
+        },
+        {
+          "token": "--editor-list-deep-markers",
+          "why": "Claude marks every level past the third as the third: a square, roman numerals.",
+          "selectors": [
+            ":where(ul ul ul)",
+            ":where(ol ol ol)",
+            "[data-list-kind=\"bullet\"] [data-list-kind=\"bullet\"] .prosemirror-flat-list",
+            "[data-list-kind=\"ordered\"] [data-list-kind=\"ordered\"] .prosemirror-flat-list"
+          ]
+        }
+      ],
+      "structural": [],
+      "why": "Claude's prompt box and its menus, measured against Claude; most rules restyle registry parts whose classes no token reaches yet."
+    },
+    "chatgpt": {
+      "block": "chatgpt-composer",
+      "maxOverrides": 352,
+      "pending": [
+        {
+          "token": "--editor-list-marker-inset",
+          "why": "ChatGPT hangs a flat list's marker at the indent's edge, and a to-do's box 0.25em in.",
+          "selectors": ["> :where(.list-marker)"]
+        },
+        {
+          "token": "--editor-number-font",
+          "why": "ChatGPT sets its numbers in tabular figures.",
+          "selectors": ["> li)::marker", "> :where(.list-marker)::marker"]
+        }
+      ],
+      "structural": [],
+      "why": "ChatGPT's prompt box and its menus, measured against ChatGPT; most rules restyle registry parts whose classes no token reaches yet."
+    }
+  }
+}

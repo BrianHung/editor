@@ -26,7 +26,7 @@ async function offset(page: Page, scene: string, typed: string, menu: string, ca
 test("page: menus sit 1px left, 6.5px below the chip", async ({ page }) => {
   for (const [typed, menu] of [
     [" /", "Blocks"],
-    [" @", "People"],
+    [" @", "Mentions"],
   ] as const) {
     const { dx, dy } = await offset(page, "Notion", typed, menu);
     expect(dx).toBeCloseTo(-1, 0);

@@ -1,0 +1,8 @@
+/* A look turning the browser's numbers on under its own counter ("a. a."): audit 8. */
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    /* r */ :where(ol ol ol ol) {
+      list-style-type: decimal;
+    }
+  }
+}

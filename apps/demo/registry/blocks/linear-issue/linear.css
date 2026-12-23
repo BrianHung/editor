@@ -1,13 +1,4 @@
-/*
- * Linear's issue editor, as measured: tokens and rules under `.style-linear`, so the look applies
- * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
- * above the content's in whatever order the files are imported. Put the class on an ancestor of the
- * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
- * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
- * Each layer's rules sit in `@scope` of the class, so a browser drops them by its ancestor filter
- * outside the look, and a subject never lists alternatives in one `:where()`: each gets its own
- * selector, so it is only tried on elements with that tag, class or attribute.
- */
+/* linear */
 @layer editor-components.tokens,
   editor-components.base,
   editor-components.table-of-contents,
@@ -47,7 +38,6 @@
     --editor-menu-width: 240px;
     --editor-toolbar-button-size: 28px;
     --editor-menu-item-height: 34px;
-    /* Measured without a fade at a long menu's edges. */
     --editor-menu-scroll-fade: 0px;
     --editor-list-indent: 24px;
     --editor-code-comment: light-dark(#8a8f98, #6b6f76);
@@ -64,21 +54,56 @@
     --editor-code-property: light-dark(#0e7c86, #6fd3d9);
     --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
     --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+    --editor-bullet-3: disc;
+    --linear-a-text: light-dark(lch(52.418 61.103 288.421), lch(80 80 288.43));
+    --linear-code-header-text: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+    --linear-code-actions-text: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
+    --linear-toggle-placeholder-text: light-dark(lch(66 1 282), lch(39.452 1.425 272));
+    --linear-checklist-box-fill: light-dark(#fff, lch(5.52 0.4 272));
+    --linear-math-block-fill: light-dark(rgb(253 235 236), rgb(80 44 41));
+    --linear-media-status-text: light-dark(#b91c1c, #f87171);
+    --linear-media-placeholder-fill: light-dark(#f5f5f5, #2a2a2a);
+    --linear-mention-text: light-dark(lch(9.794 0 282), lch(100 0 272));
+    --linear-media-controls-button-border: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
+    --linear-media-toolbar-bar-border: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
+    --linear-menu-item-fill: light-dark(lch(95 0 282), lch(20.82 1.3 272));
+    --linear-autocomplete-row-menu-text: light-dark(lch(40 1 282), lch(64.714 1.425 272));
+    --linear-autocomplete-menu-preview-shadow: lch(0 0 0 / 0.02);
+    --linear-autocomplete-menu-preview-shadow-2: lch(0 0 0 / 0.04);
+    --linear-block-menu-search-fill: light-dark(#f0f0f0, #2a2a2a);
+    --linear-mention-fill: #2563eb;
+    --linear-mention-menu-avatar-fill: #5e6ad2;
+    --linear-mention-menu-avatar-text: #fff;
+    --linear-toolbar-buttons-fill: light-dark(lch(93 0 282), lch(15.42 1.75 272));
+    --linear-issue-activity-article-border: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+    --linear-issue-activity-article-fill: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+    --linear-find-bar-toggle-text: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
+    --linear-toolbar-buttons-text: light-dark(lch(20 1 282), lch(91.178 1.425 272));
+    --linear-toolbar-buttons-fill-2: light-dark(lch(94.854 0.5 282), lch(18.233 1.75 272));
+    --linear-message-composer-buttons-fill: lch(47.918 59.303 288.421);
+    --linear-message-composer-buttons-text: lch(100 5 288.421);
+    --linear-message-composer-root-border: light-dark(lch(91.9 0 282), lch(22.193 1.93 272));
+    --linear-message-composer-send-fill: light-dark(lch(95 0 282), lch(13.86 1.75 272));
+    --linear-message-composer-send-text: light-dark(lch(20 1 282), lch(90.826 1.425 272));
+    --linear-tooltip-kbd-border: light-dark(lch(91.9 0 282), lch(20.28 1.93 272));
+    --linear-blockquote-fill: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
+    --linear-code-shadow: light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
+    --linear-code-fill: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
+    --linear-text-fill: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
+    --linear-text-border: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
+    --linear-code-gutter-text: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
+    --linear-code-header-fill: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
+    --linear-code-delete-fill: light-dark(lch(89 0 282), lch(17.873 1.93 272));
+    --linear-autocomplete-menu-preview-shadow-3: lch(0 0 0 / 0.125);
+    --linear-tooltip-popup-shadow: lch(0 0 0 / 0.3);
   }
-}
-/* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
-@layer editor-components.base {
   @scope (.style-linear) {
+    /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
     :where([data-slot="editor-content"]:not([data-unstyled])) {
       font-weight: 450;
       letter-spacing: -0.1px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      font-weight: 600;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1:not([data-node="title"])) {
       font-size: 22px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
@@ -87,6 +112,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
       font-size: 17px;
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1:not([data-node="title"])),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
       font-weight: 600;
     }
@@ -96,1548 +124,21 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
       border-radius: 6px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
-      color: light-dark(lch(52.418 61.103 288.421), lch(80 80 288.43));
-      text-decoration-line: none;
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
+      color: var(--linear-a-text);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       color: inherit;
     }
-    img.ProseMirror-separator {
-      border: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-  }
-}
-@layer editor-components.code-block {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
-      color: light-dark(#737373, #a3a3a3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-      color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-    }
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-        color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-      }
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-        color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
-      }
-    }
-  }
-}
-@layer editor-components.columns {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-  }
-}
-@layer editor-components.extensions {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
-    :where([data-slot="editor-invisible-character"]) {
-      color: light-dark(lch(66 1 282), lch(39.452 1.425 272));
-    }
-    :where([data-slot="editor-drop-indicator"]),
-    :where(.editor-drop-cursor) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-markdown-mark"]) {
-      color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      color: light-dark(lch(66 1 282), lch(39.452 1.425 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      background: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: light-dark(#fff, lch(5.52 0.4 272));
-      mask:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
-        1px 2px / 10px 9px no-repeat;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      color: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border-radius: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      display: flex;
-      justify-content: center;
-      width: auto;
-      margin-block-start: 0px;
-      font-size: inherit;
-      height: auto;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      width: 7.5px;
-      font: inherit;
-      margin-block-start: 0px;
-    }
-  }
-}
-@layer editor-components.math {
-  @scope (.style-linear) {
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
-        background: light-dark(#f5f5f5, #262626);
-      }
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):where([data-editing], .ProseMirror-selectednode),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-      background: var(--editor-selected);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
-      background: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
-      background: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-      background: light-dark(rgb(253 235 236), rgb(80 44 41));
-    }
-  }
-}
-@layer editor-components.media {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
-      color: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
-      color: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
-      color: var(--destructive, light-dark(#b91c1c, #f87171));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
-      background: none;
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
-      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: currentColor;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
-        background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-      }
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
-      background: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
-      color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
-      color: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
-      background: transparent;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
-      color: var(--destructive, light-dark(#b91c1c, #f87171));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
-      background: none;
-      color: inherit;
-    }
-  }
-}
-@layer editor-components.mentions {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
-      color: light-dark(#737373, #a3a3a3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-      color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
-    }
-  }
-}
-@layer editor-components.message {
-  @scope (.style-linear) {
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
-      font-weight: 450;
-      letter-spacing: -0.1px;
-    }
-  }
-}
-@layer editor-components.page {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
-      --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
-      --editor-font-size: 0.875rem;
-    }
-  }
-}
-@layer editor-components.table {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
-      box-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-linear) {
-    *.cn-date-picker-root {
-      background-color: light-dark(#e5e5e5, #2e2e2e);
-    }
-    *.cn-date-picker-root[data-checked] {
-      background-color: light-dark(#2563eb, #60a5fa);
-    }
-    *.cn-editor-menu-enter {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    *[data-slot="editor-menu-switch"] {
-      background-color: light-dark(#e5e5e5, #2e2e2e);
-    }
-    :is(:where(.group\/item)[data-checked] :where(.style-linear, .style-linear *)[data-slot="editor-menu-switch"]) {
-      background-color: light-dark(#2563eb, #60a5fa);
-    }
-    *.cn-link-popover-open {
-      color: light-dark(lch(52.418 61.103 288.421), lch(80 80 288.43));
-    }
-    *.cn-page-header-mono {
-      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    }
-    *[data-slot="page-outline-line"] {
-      background-color: light-dark(lch(66 1 282), lch(39.452 1.425 272));
-    }
-    *[data-slot="autocomplete-menu"] {
-      border-radius: 10px;
-    }
-    /* Linear's raised surfaces, measured in dark: a menu and the toolbar 16.43 L, their edges a step
- * further up (the menu's 29.39, the toolbar's 38.03); a quote's bar 20.03. */
-    *[data-slot="autocomplete-menu"],
-    *[data-slot="autocomplete-menu-footer"] {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="autocomplete-menu-separator"] {
-      background-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="autocomplete-menu-preview"],
-    *[data-slot="code-language-menu"] {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-notion-page-rule,
-    *.cn-slack-composer {
-      background-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-    }
-    *[data-slot="comment-threads"] {
-      border-radius: 10px;
-    }
-    *.cn-date-picker-field {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-date-picker-popup,
-    *.cn-date-picker-editor-popover-content {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-date-picker-options,
-    *.cn-editor-menu-surface,
-    *[data-slot="emoji-picker-header"] {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-editor-menu-surface {
-      border-radius: 10px;
-    }
-    *[data-slot="editor-menu-separator"] {
-      background-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="emoji-picker-skin-tone-options"] {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="emoji-picker-categories"] {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="emoji-picker-popover"] {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-find-bar-field {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="find-bar"] {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-formatting-toolbar-root {
-      border-radius: 9999px;
-      border-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-    }
-    *.cn-image-controls-checkbox {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="link-dialog"] {
-      border-radius: 10px;
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius,
-    *.cn-link-preview-popup-preview-radius,
-    *[data-slot="math-editor"] {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="media-toolbar-bar"] {
-      border-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-    }
-    *.cn-media-controls-surface {
-      border-radius: 10px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *.cn-media-controls-field {
-      --tw-shadow: 0 0 0 1px light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="media-picker-tab-list"] {
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(lch(91.9 0 282), lch(29.39 1.93 272)));
-    }
-    *.cn-media-controls-button-radius,
-    *.cn-media-controls-button-radius:where(.dark, .dark *) {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="page-header-cover-actions"],
-    *[data-slot="page-outline-nav"] {
-      border-radius: 10px;
-    }
-    *.cn-table-controls-grip {
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    *[data-slot="toolbar-buttons-separator"] {
-      background-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-    }
-  }
-}
-/* Light; dark's is under .dark */
-@layer editor-components.table-of-contents {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
-      background: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-      background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-linear) {
-    *[data-slot="ai-edit-error"],
-    *[data-slot="ai-edit-input"]::placeholder,
-    *.cn-autocomplete-menu-group {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="ai-edit-input"] {
-      border-radius: 6px;
-    }
-    *[data-slot="autocomplete-menu"] {
-      max-height: min(var(--available-height), 495px);
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-autocomplete-menu-status {
-      font-size: 13px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="autocomplete-menu-footer"] {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
-    *.cn-autocomplete-menu-close-item-kbd,
-    *[data-slot="autocomplete-row-shortcut"] {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="autocomplete-menu-preview"] {
-      box-shadow:
-        lch(0 0 0 / 0.02) 0 6px 18px,
-        lch(0 0 0 / 0.04) 0 3px 9px,
-        lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *[data-slot="autocomplete-row-enter-hint"] {
-      color: light-dark(#737373, #a3a3a3);
-    }
-    *[data-slot="autocomplete-row-badge"] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-autocomplete-row-menu-row,
-    *.cn-autocomplete-row-menu-row-menu-muted {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-autocomplete-row-menu-row-detail-size {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      display: none;
-    }
-    *[data-slot="block-menu-search"] {
-      border-radius: 6px;
-      background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-      overflow: hidden;
-    }
-    *[data-slot="block-menu-search"]::placeholder,
-    *[data-slot="block-menu-footer"],
-    *.cn-block-menu-section,
-    *.cn-chatgpt-composer-row,
-    *.cn-chatgpt-composer-row-menu-muted,
-    *.cn-chatgpt-composer-row-icon,
-    *[data-slot="chatgpt-composer-search-hint"],
-    *.cn-claude-composer-pill,
-    *.cn-claude-composer-model-menu,
-    *.cn-claude-composer-model-menu-menu-muted,
-    *.cn-linear-issue-muted,
-    *.cn-linear-issue-menus-menu-muted,
-    *.cn-notion-page-group,
-    *.cn-slack-composer-row-menu-muted,
-    *.cn-slack-composer-row-2,
-    *.cn-slack-composer-row-3,
-    *[data-slot="code-language-menu-search"]::placeholder {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-linear-issue-properties-circle {
-      stroke: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-notion-page-cell[data-highlighted] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *[data-slot="code-language-menu"],
-    *[data-slot="comment-threads"],
-    *.cn-date-picker-popup,
-    *.cn-date-picker-editor-popover-content,
-    *.cn-editor-menu-surface,
-    *[data-slot="emoji-picker-skin-tone-options"],
-    *[data-slot="emoji-picker-popover"],
-    *[data-slot="find-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *[data-slot="code-language-menu-search"] {
-      margin: 4px;
-      border-radius: 6px;
-      background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-    }
-    *.cn-code-language-menu-empty {
-      padding-inline: calc(4px + 10px);
-      font-size: 13px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-code-language-menu-list,
-    *.cn-find-bar-root,
-    *.cn-editor-menu-surface {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
-    *[data-slot="code-language-menu-item"],
-    *.cn-editor-menu-item {
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    *[data-slot="code-language-menu-item"][data-highlighted] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-comment-threads-active-thread,
-    *.cn-date-picker-trigger,
-    *.cn-date-picker-fields,
-    *.cn-editor-calendar-button-previous,
-    *.cn-editor-calendar-button-next,
-    *.cn-editor-calendar-weekday,
-    *.cn-editor-calendar-outside,
-    *.cn-editor-calendar-disabled,
-    :is(:where(.group\/item):focus-visible :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted)),
-    *[data-slot="editor-menu-label"],
-    *[data-slot="editor-menu-shortcut"],
-    *[data-slot="editor-menu-icon"],
-    *.cn-editor-menu-row,
-    *.cn-editor-menu-submenu-trigger-icon,
-    *.cn-emoji-picker-search-icon,
-    *[data-slot="emoji-picker-search-input"]::placeholder {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="editor-menu-separator"] {
-      margin-inline: calc(4px * -1);
-    }
-    @media (hover: hover) {
-      *[data-slot="comment-threads-marker"]:hover,
-      *.cn-date-picker-control:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-date-picker-item[data-highlighted] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    @media (hover: hover) {
-      *.cn-editor-calendar-cell:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-editor-calendar-range-start,
-    *.cn-editor-calendar-range-middle,
-    *.cn-editor-calendar-range-end,
-    *.cn-editor-menu-item[data-highlighted],
-    *.cn-editor-menu-item[data-highlighted]:focus-visible,
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible],
-    :where([data-keys]) *.cn-editor-menu-item[data-highlighted],
-    *.cn-editor-menu-item[data-popup-open] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
-    *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
-      margin-top: calc(calc(4px + 0.5px) * -1);
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
-    *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-      margin-bottom: calc(calc(4px + 0.5px) * -1);
-    }
-    *.cn-emoji-picker-icon {
-      border-radius: 6px;
-    }
-    @media (hover: hover) {
-      *.cn-emoji-picker-icon:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-emoji-picker-icon:focus-visible,
-    *.cn-emoji-picker-icon[aria-pressed="true"] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *[data-slot="emoji-picker-search-clear"] {
-      border-radius: 6px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *[data-slot="emoji-picker-search-clear"]:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *[data-slot="emoji-picker-empty"],
-    *[data-slot="emoji-picker-section-title"],
-    *[data-slot="emoji-picker-category"],
-    *.cn-find-bar-input::placeholder,
-    *.cn-find-bar-toggle {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="emoji-picker-cell"],
-    *.cn-find-bar-field,
-    *.cn-link-dialog-field,
-    *.cn-link-dialog,
-    *[data-slot="link-popover-suggestion"] {
-      border-radius: 6px;
-    }
-    *[data-slot="emoji-picker-cell"][data-highlighted],
-    *.cn-find-bar-toggle[data-pressed] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *[data-slot="emoji-picker"],
-    *.cn-formatting-toolbar-default-buttons {
-      font-size: 13px;
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle:hover {
-        color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      }
-    }
-    *.cn-find-bar-count,
-    *.cn-image-controls-alt-field,
-    *.cn-link-popover-field::placeholder,
-    *.cn-link-popover,
-    *.cn-link-popover-popup-icon,
-    *.cn-link-popover-popup-icon-menu-muted,
-    *.cn-link-popover-suggestion-row,
-    *.cn-link-popover-suggestion-row-menu-muted,
-    *.cn-link-popover-edit-with-suggestions-label-color,
-    *.cn-math-editor-input::placeholder,
-    *.cn-media-controls,
-    *.cn-media-controls[aria-expanded="true"],
-    *.cn-media-controls-field::placeholder {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-formatting-toolbar-root {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *[data-slot="link-dialog"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    @media (hover: hover) {
-      *.cn-link-dialog-close:hover,
-      *.cn-link-dialog-close:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      padding: 4px;
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *[data-slot="link-popover-suggestion"][data-highlighted],
-    *[data-slot="link-preview-pending"],
-    *[data-slot="math-editor-source"] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-link-popover-edit-with-suggestions,
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      padding: 4px;
-    }
-    *.cn-link-preview-popup-preview-radius,
-    *[data-slot="math-editor"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *[data-slot="media-toolbar-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-media-controls-surface,
-    *[data-slot="page-header-cover-actions"],
-    *[data-slot="page-outline-nav"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-media-controls-field {
-      border-radius: 6px;
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-media-controls-field:where(.dark, .dark *) {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-media-controls-primary {
-      border-radius: 6px;
-    }
-    *.cn-media-controls-tab {
-      border-radius: 6px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-tab:hover,
-      *.cn-media-controls-button-radius:hover,
-      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *[data-slot="media-link-form-hint"],
-    *.cn-mention-menu-row,
-    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row),
-    *[data-slot="mention-identifier"],
-    *[data-slot="model-menu-option-description"],
-    *.cn-page-header-quiet {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-media-controls-button-radius,
-    *.cn-page-header-remove,
-    *[data-slot="page-header-cover-option"],
-    *.cn-page-header,
-    *.cn-page-header-cover,
-    *.cn-page-header-cover-menu-item,
-    *[data-slot="page-header-icon-trigger"],
-    *.cn-page-header-icon {
-      border-radius: 6px;
-    }
-    *[data-slot="mention-menu"] {
-      max-height: min(var(--available-height), 495px);
-    }
-    @media (hover: hover) {
-      *.cn-page-header-quiet:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-        color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      }
-      *.cn-page-header-quiet:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-page-header-quiet[aria-expanded="true"] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-page-header:hover,
-      *.cn-page-header:where(.dark, .dark *):hover,
-      *[data-slot="page-header-icon-trigger"]:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *[data-slot="page-header-icon-trigger"][data-popup-open],
-    *[data-slot="page-header-font-item"][data-highlighted] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *[data-slot="page-header-font-item"] {
-      border-radius: 6px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *[data-slot="page-header-settings-menu"]:hover,
-      *[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *[data-slot="page-header-settings-menu"][aria-expanded="true"] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *.cn-page-link-address,
-    *[data-slot="page-link-address"] {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="page-outline-link"] {
-      border-radius: 6px;
-    }
-    *.cn-slash-menu-block-row {
-      width: 20px;
-      height: 20px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-slash-menu-block-row-menu-muted,
-    *.cn-slash-menu-block-row-description-display,
-    *[data-slot="slash-menu-markdown"],
-    *[data-slot="slash-menu-shortcut"] {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-table-controls-grip {
-      border-radius: 6px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-table-controls-add {
-      border-radius: 6px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-table-controls-add:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-    *.cn-table-controls-add[data-dragging] {
-      background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-    }
-    *[data-slot="table-of-contents"] {
-      border-radius: 6px;
-    }
-    @media (hover: hover) {
-      *.cn-table-of-contents-a:hover {
-        background-color: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-      }
-    }
-  }
-}
-/* Linear's `/` menu ends each row with the Markdown that makes it, not its keys. */
-@layer editor-components.mentions {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-      border-radius: 0;
-      padding: 0;
-      background: transparent;
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
-      border-radius: 9999px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
-      color: light-dark(#737373, #a3a3a3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
-      background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-      color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-linear) {
-    *[data-slot="autocomplete-row-shortcut"],
-    *[data-slot="editor-menu-shortcut"] {
-      gap: 3px;
-    }
-    *.cn-slack-composer-row,
-    *.cn-mention-menu-avatar-avatar-size,
-    *.cn-user-avatar-fallback {
-      background-color: #5e6ad2;
-      color: #fff;
-    }
-    *[data-slot="slash-menu-markdown"] {
-      display: flex;
-    }
-    /* The selection's toolbar: a pill of round 28px buttons, on the menus' surface. */
-    *.cn-notion-page-rule,
-    *.cn-slack-composer,
-    *[data-slot="toolbar-buttons-separator"] {
-      background-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-    }
-    *.cn-formatting-toolbar-root {
-      border-width: 0.5px;
-      padding: 4px;
-    }
-    *[data-slot="media-toolbar-bar"] {
-      border-color: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-message-composer-root {
-      border-radius: 10px;
-      border-width: 0.5px;
-    }
-    /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
-    *.cn-block-handle {
-      border-radius: 9999px;
-    }
-    @media (hover: hover) {
-      *.cn-block-handle:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-block-handle[data-popup-open] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-    }
-    *.cn-linear-issue-activity-article {
-      border-color: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-      background-color: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-    }
-    *.cn-linear-issue-properties {
-      border-color: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-    }
-    @media (hover: hover) {
-      *.cn-notion-page-icon:hover,
-      *.cn-notion-page:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-notion-page {
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-notion-page[data-active] {
-      color: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
-    }
-    *.cn-notion-page[data-popup-open] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-    }
-    @media (hover: hover) {
-      *.cn-notion-page-row:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-notion-page-row[data-popup-open] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-    }
-    *.cn-slack-composer-formatting-icon,
-    *.cn-find-bar-icon-icon-size,
-    *.cn-find-bar-row-icon,
-    *.cn-find-bar-row-icon-icon-size,
-    *.cn-find-bar-row-icon-2,
-    *.cn-link-popover-inline-link-field-icon,
-    *.cn-link-popover-inline-link-field-icon-icon-size,
-    *.cn-link-popover-popup-icon-icon-size,
-    *.cn-link-popover-popup-icon-2,
-    *.cn-link-popover-popup-icon-3,
-    *.cn-link-popover-popup-icon-4,
-    *.cn-toolbar-buttons-icon {
-      width: 16px;
-      height: 16px;
-    }
-    *[data-slot="comment-threads-marker"] {
-      border-radius: 9999px;
-    }
-    *.cn-find-bar-icon {
-      border-radius: 9999px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-icon:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-        color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      }
-      *.cn-find-bar-icon:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-find-bar-text {
-      border-radius: 9999px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-text:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-        color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      }
-      *.cn-find-bar-text:where(.dark, .dark *):hover,
-      *.cn-find-bar-toggle:hover,
-      *.cn-find-bar-toggle:where(.dark, .dark *):hover,
-      *.cn-link-popover:hover,
-      *.cn-link-popover:where(.dark, .dark *):hover,
-      *.cn-media-controls:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-find-bar-toggle,
-    *.cn-link-dialog-close,
-    *.cn-link-popover-field {
-      border-radius: 9999px;
-    }
-    *.cn-find-bar-toggle[data-pressed] {
-      color: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle[data-pressed]:hover {
-        color: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
-      }
-    }
-    *[data-slot="formatting-toolbar"],
-    *.cn-formatting-toolbar-root,
-    *.cn-formatting-toolbar-group,
-    *.cn-formatting-toolbar-group-toolbar-gap,
-    *.cn-formatting-toolbar-group-2 {
-      gap: 6px;
-    }
-    *.cn-link-popover {
-      border-radius: 9999px;
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    *.cn-link-popover-open,
-    *.cn-media-controls {
-      border-radius: 9999px;
-    }
-    *.cn-media-controls[aria-expanded="true"],
-    *.cn-media-controls[data-popup-open] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-    }
-    @media (hover: hover) {
-      *.cn-media-controls:where(.dark, .dark *):hover,
-      *.cn-message-composer-buttons-quiet:hover,
-      *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover,
-      *[data-slot="message-composer-attach"]:hover,
-      *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-message-composer-root {
-      border-color: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-      background-color: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:hover,
-      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
-      *.cn-page-link-address:hover,
-      *.cn-page-link-address:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *[data-slot="page-header-settings-menu"],
-    *.cn-page-link-address {
-      border-radius: 9999px;
-    }
-    *.cn-toolbar-buttons {
-      border-radius: 9999px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    @media (hover: hover) {
-      *.cn-toolbar-buttons:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-        color: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-      }
-      *.cn-toolbar-buttons:where(.dark, .dark *):hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-toolbar-buttons[aria-expanded="true"] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-toolbar-buttons[data-active] {
-      background-color: light-dark(lch(94.854 0.5 282), lch(18.233 1.75 272));
-      color: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
-    }
-    @media (hover: hover) {
-      *.cn-toolbar-buttons[data-active]:hover {
-        background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-      }
-    }
-    *.cn-toolbar-buttons[data-popup-open] {
-      background-color: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-    }
-    /* Focused, its border lightens over 150ms (dark). */
-    *.cn-chatgpt-composer {
-      background-color: lch(47.918 59.303 288.421);
-      color: lch(100 5 288.421);
-    }
-    @media (hover: hover) {
-      *.cn-chatgpt-composer:hover {
-        background-color: lch(47.918 59.303 288.421);
-        color: lch(100 5 288.421);
-      }
-      *.cn-chatgpt-composer:where(.dark, .dark *):hover {
-        background-color: lch(47.918 59.303 288.421);
-      }
-    }
-    *.cn-message-composer-buttons-send {
-      background-color: lch(47.918 59.303 288.421);
-      color: lch(100 5 288.421);
-    }
-    @media (hover: hover) {
-      *.cn-message-composer-buttons-send:hover {
-        background-color: lch(47.918 59.303 288.421);
-      }
-    }
-    *.cn-message-composer-root {
-      padding: 0.75rem 1rem;
-      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-      --tw-duration: 150ms;
-      transition-duration: 150ms;
-      --tw-ease: ease-in-out;
-      transition-timing-function: ease-in-out;
-    }
-    *.cn-message-composer-root:focus-within {
-      border-color: light-dark(lch(91.9 0 282), lch(22.193 1.93 272));
-      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-    }
-    *.cn-message-composer-content {
-      padding-inline: 0;
-    }
-    *[data-slot="message-composer-footer"] {
-      padding: 0 2px 2px 0;
-    }
-    /* Empty, a faint disc under the arrow */
-    *[data-slot="ai-edit-reply"],
-    *[data-slot="ai-edit-error"],
-    *[data-slot="ai-edit-input"] {
-      padding-inline: 10px;
-    }
-    *.cn-autocomplete-menu-group {
-      padding: 6px 10px 4px;
-      display: none;
-    }
-    :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
-      padding: 6px 10px 4px;
-    }
-    *[data-slot="autocomplete-menu"],
-    *[data-slot="autocomplete-menu-preview"],
-    *[data-slot="code-language-menu"],
-    *.cn-link-popover-editor-popover-content-menu-radius,
-    *.cn-link-preview-popup-preview-radius,
-    *.cn-media-controls-surface {
-      border-width: 0.5px;
-    }
-    *[data-slot="autocomplete-menu-separator"] {
-      height: 0.5px;
-    }
-    *.cn-autocomplete-menu-status {
-      padding-inline: 10px;
-    }
-    *.cn-autocomplete-row-menu-row {
-      width: 20px;
-      height: 20px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-autocomplete-row-menu-skeleton {
-      gap: 8px;
-      padding-inline: 10px;
-    }
-    *.cn-autocomplete-row-menu-skeleton-icon-size {
-      width: 20px;
-    }
-    *[data-slot="block-menu-footer"] {
-      padding: 0.25rem 0.5rem;
-    }
-    *.cn-block-menu-section {
-      padding: 0.375rem 10px 0.25rem;
-    }
-    *.cn-chatgpt-composer-send {
-      width: 24px;
-      height: 24px;
-    }
-    *.cn-chatgpt-composer-row {
-      width: 16px;
-      height: 16px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *.cn-editor-menu-item {
-      padding-inline: 10px;
-      gap: 8px;
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(4px + 0.5px) * -1);
-    }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
-    *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-      margin-bottom: calc(calc(4px + 0.5px) * -1);
-    }
-    *[data-slot="editor-menu-label"] {
-      padding: 6px 10px 4px;
-    }
-    *[data-slot="editor-menu-icon"] {
-      width: 20px;
-      height: 20px;
-    }
-    *[data-slot="editor-menu-separator"] {
-      height: 0.5px;
-    }
-    *.cn-emoji-menu-row {
-      width: 15px;
-      font-size: 15px;
-    }
-    *.cn-mention-menu-row-icon-size {
-      width: 20px;
-      height: 20px;
-    }
-    *.cn-message-composer-buttons-send {
-      height: 24px;
-      min-width: 24px;
-    }
-    *[data-slot="message-composer-send"]:disabled {
-      background-color: light-dark(lch(95 0 282), lch(13.86 1.75 272));
-      color: light-dark(lch(20 1 282), lch(90.826 1.425 272));
-    }
-    *[data-slot="message-composer-send"]:has(> svg:only-child) {
-      width: 24px;
-    }
-    *.cn-message-composer-buttons-send-icon {
-      width: 14px;
-      height: 14px;
-    }
-    *[data-slot="message-composer-stop"] {
-      width: 24px;
-    }
-    *.cn-message-composer-buttons-stop {
-      width: calc(14px * 0.75);
-      height: calc(14px * 0.75);
-    }
-    *[data-slot="message-composer-cancel"] {
-      height: 24px;
-    }
-    *[data-slot="message-composer-attach"] {
-      width: 24px;
-      height: 24px;
-    }
-    *.cn-slash-menu-icon,
-    *.cn-slash-menu-actions-icon,
-    *.cn-slash-menu-actions-icon-glyph-size {
-      width: 16px;
-      height: 16px;
-    }
-    *.cn-autocomplete-menu-group {
-      font-size: 12px;
-    }
-    /* The `:` list fits its rows, twelve of them */
-    *[data-slot="autocomplete-menu"] {
-      font-weight: 450;
-    }
-    *.cn-autocomplete-menu-list {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
-    *[data-slot="autocomplete-menu-separator"] {
-      margin-inline: calc(4px * -1);
-    }
-    *[data-slot="autocomplete-menu-separator"],
-    *[data-slot="editor-menu-separator"] {
-      margin-top: 5px;
-      margin-bottom: 5px;
-    }
-    *.cn-emoji-menu-popup {
-      max-height: min(var(--available-height), calc(12 * var(--editor-menu-item-height) + 2 * (4px + 0.5px)));
-    }
-    *.cn-autocomplete-menu-status {
-      margin-block: 4px;
-      margin-inline: 4px;
-    }
-    *.cn-autocomplete-menu-close-item-kbd {
-      font-size: 11px;
-    }
-    *[data-slot="autocomplete-row-shortcut"] {
-      font-weight: 500;
-      font-size: 11px;
-      --tw-tracking: normal;
-      letter-spacing: normal;
-    }
-    *[data-slot="block-menu-footer"] {
-      font-size: 11px;
-    }
-    *.cn-block-menu-section {
-      font-size: 12px;
-    }
-    *.cn-slack-composer-row {
-      width: 18px;
-      height: 18px;
-    }
-    *[data-slot="code-language-menu"] {
-      font-weight: 450;
-    }
-    *[data-slot="code-language-menu-item"] {
-      --tw-leading: unset;
-      line-height: unset;
-    }
-    *.cn-editor-menu-surface {
-      --tw-font-weight: 450;
-      font-weight: 450;
-    }
-    *.cn-editor-menu-item {
-      --tw-leading: unset;
-      line-height: unset;
-    }
-    *[data-slot="editor-menu-label"] {
-      font-size: 12px;
-    }
-    *[data-slot="editor-menu-shortcut"] {
-      --tw-font-weight: 500;
-      font-weight: 500;
-      font-size: 11px;
-      --tw-tracking: normal;
-      letter-spacing: normal;
-    }
-    *.cn-emoji-menu-popup-emoji-width {
-      width: max-content;
-    }
-    *.cn-mention-menu-avatar,
-    *.cn-mention-menu-avatar-avatar-size {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-mention-menu {
-      --tw-font-weight: 450;
-      font-weight: 450;
-    }
-    *[data-slot="slash-menu-markdown"] {
-      font-size: 11px;
-    }
-    *[data-slot="slash-menu-shortcut"] {
-      --tw-font-weight: 500;
-      font-weight: 500;
-      font-size: 11px;
-      --tw-tracking: normal;
-      letter-spacing: normal;
-    }
-    /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
-    *.cn-editor-tooltip-popup {
-      border-radius: 8px;
-      border-width: 0.5px;
-      border-color: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-      background-color: light-dark(lch(100 0 282), lch(16.433 1.3 272));
-      color: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-      padding-inline: 8px;
-      padding-block: 5px;
-      font-weight: 450;
-      font-size: 11px;
-      --tw-leading: 1.4;
-      line-height: 1.4;
-      box-shadow:
-        lch(0 0 0 / 0.02) 0 3px 6px -2px,
-        lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
-      margin-bottom: 8px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
-      margin-top: 8px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
-      margin-inline-end: 8px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
-      margin-inline-start: 8px;
-    }
-    :where(.style-linear, .style-linear *).cn-editor-tooltip-popup-tooltip-foreground b {
-      color: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-    }
-    *.cn-editor-tooltip-kbd {
-      border-width: 0.5px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    *[data-slot="editor-tooltip-arrow"] {
-      background-color: light-dark(lch(100 0 282), lch(16.433 1.3 272));
-      fill: light-dark(lch(100 0 282), lch(16.433 1.3 272));
-      display: none;
-    }
-    /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
-    *.cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
-    }
-    :is(:where(.style-linear, .style-linear *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"] {
-      border-radius: 3px;
-    }
-    *.cn-editor-tooltip-popup-tooltip-duration {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    *[data-slot="editor-tooltip-keys"] {
-      gap: 3px;
-    }
-    *.cn-editor-tooltip-kbd {
-      height: 21px;
-      min-width: 21px;
-      border-radius: 3px;
-      border-color: light-dark(lch(91.9 0 282), lch(20.28 1.93 272));
-      padding-inline: 4px;
-      color: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-    }
-    /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
-    *[data-slot="code-language-menu"] {
-      max-height: min(var(--available-height), 20rem);
-      width: min(176.5px, var(--available-width));
-    }
-    *.cn-editor-menu-surface {
-      border-width: 0.5px;
-    }
-    *.cn-code-language-menu-empty {
-      min-height: 32px;
-      padding-inline: calc(4px + 10px);
-    }
-    *[data-slot="code-language-menu-item"] {
-      min-height: 32px;
-      padding-inline: 10px;
-    }
-    /* Linear filters its language list as you type, with no field to show for it. */
-    *[data-slot="block-menu-search"] {
-      position: absolute;
-      margin: 0;
-      width: 1px;
-      height: 1px;
-      clip-path: inset(50%);
-    }
-    /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with
-   * 28px rows and 8px corners, each key in a 20px box. */
-    *.cn-toolbar-buttons-menu {
-      width: 200px;
-      min-width: 0px;
-    }
-  }
-}
-@layer editor-components.styles {
-  @scope (.style-linear) {
-    .style-linear [data-menu="toolbar"] {
-      --editor-menu-item-height: 28px;
-    }
-    .style-linear [data-menu="people"] {
-      --editor-menu-width: 350px;
-    }
-  }
-}
-@layer utilities {
-  @scope (.style-linear) {
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-reply"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-error"] {
-      padding-inline: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-input"] {
-      border-radius: 4px;
-      padding-inline: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group,
-    :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
-      padding: 6px 8px 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu"] {
-      border-radius: 8px;
-      font-weight: 500;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-status,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-row-menu-skeleton {
-      padding-inline: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu-preview"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-row-shortcut"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-shortcut"] {
-      gap: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-block-menu-section {
-      padding: 0.375rem 8px 0.25rem;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu"] {
-      border-radius: 8px;
-      font-weight: 500;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-item"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="comment-threads"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-popup,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-editor-popover-content {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-surface {
-      border-radius: 8px;
-      --tw-font-weight: 500;
-      font-weight: 500;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-item {
-      border-radius: 4px;
-      padding-inline: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-label"] {
-      padding: 6px 8px 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-shortcut-kbd {
-      height: 20px;
-      width: 20px;
-      border-radius: 4px;
-      border: 0.5px solid light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-emoji-picker-icon,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-search-clear"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-skin-tone-options"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-cell"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-popover"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-find-bar-field {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="find-bar"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog-field,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-dialog"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-popover-editor-popover-content-menu-radius {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-popover-suggestion"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-preview-popup-preview-radius,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="math-editor"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-surface {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-field,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-primary,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-tab,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-button-radius,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-remove,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-option"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover-menu-item {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-actions"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-icon-trigger"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-icon,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-font-item"] {
-      border-radius: 4px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-nav"] {
-      border-radius: 8px;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-link"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-grip,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-add,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="table-of-contents"] {
-      border-radius: 4px;
-    }
-    /* Linear draws its `/` menu without a shadow. */
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="code-language-menu"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="comment-threads"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-popup,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-editor-popover-content,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-editor-menu-surface,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-popover"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="find-bar"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="link-dialog"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-preview-popup-preview-radius,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="math-editor"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-media-controls-surface,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-header-cover-actions"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-outline-nav"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-table-controls-grip {
-      --tw-shadow: none;
-    }
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu-preview"] {
-      box-shadow: none;
-    }
-    /* The `@` menu: wider, with its sections' headings. */
-    :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group {
-      padding: 9px 10px 4.6px;
-      display: block;
-    }
-    :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group,
-    :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-block-menu-section {
-      padding: 9px 10px 4.6px;
-    }
-  }
-}
-/* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
-   * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
-@layer editor-components.base {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
+
+    /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)) {
       margin-block-start: 6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
       margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
-      margin-block-start: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ol),
@@ -1648,184 +149,30 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
       margin: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
-      list-style-type: lower-alpha;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
-      list-style-type: lower-roman;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
-      font-variant-numeric: tabular-nums;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
       margin-block: 0.75rem;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(pre),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(blockquote),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(hr) {
-      margin-block-start: 16px;
-    }
-    img.ProseMirror-separator {
-      margin: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      list-style: none;
-    }
-  }
-}
-@layer editor-components.extensions {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
-      margin-block-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
-      margin-block-start: 16px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
-      font-variant-numeric: tabular-nums;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker)::marker,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          .prosemirror-flat-list[data-list-kind="ordered"]
-      )
-      > :where(.list-marker)::marker,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          [data-list-kind="ordered"]
-          .prosemirror-flat-list[data-list-kind="ordered"]
-      )
-      > :where(.list-marker)::marker {
-      content: counter(editor-list, lower-roman) ". ";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(:first-child + *) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      list-style: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-      margin-block-start: 48px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-      margin-block-start: 32px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-      margin-block-start: 24px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
-      margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
-      content: "Empty toggle. Click or drop blocks inside.";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
-      content: "";
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
-      content: "·";
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
-      content: "¬";
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
-      content: "¶";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      content: attr(data-placeholder);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      margin-block-start: calc((1lh - 14px) / 2 + calc(5px - (1lh - 14px) / 2));
-      width: 14px;
-      height: 14px;
-      border: 1px solid light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-      border-radius: 3px;
-      cursor: default;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      content: "";
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      content: counter(list-item, disc);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker)::before {
-      content: counter(list-item, circle);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker)::before {
-      content: counter(list-item, disc);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker)::before,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker)::before {
-      content: counter(list-item, circle);
-    }
-  }
-}
-/* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows, to-dos
-   * 6px apart; 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before
-   * them, and 16, 16 and 6px over what follows (16px over a box after a third-level heading). Lists of
-   * different kinds side by side are separate blocks, 16px apart. */
-@layer editor-components.base {
-  @scope (.style-linear) {
+
+    /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows, to-dos * 6px apart; 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before * them, and 16, 16 and 6px over what follows (16px over a box after a third-level heading). Lists of * different kinds side by side are separate blocks, 16px apart. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
       margin-block-start: 48px;
-      line-height: 29.6px;
       letter-spacing: -0.07px;
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
+      color: var(--linear-mention-text);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1:not([data-node="title"])) {
+      line-height: 29.6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
       margin-block-start: 32px;
       line-height: 28px;
       letter-spacing: 0.05px;
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
+      color: var(--linear-mention-text);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
       margin-block-start: 24px;
       line-height: 24px;
       letter-spacing: 0.1px;
-      color: light-dark(lch(9.794 0 282), lch(100 0 272));
+      color: var(--linear-mention-text);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
       letter-spacing: inherit;
@@ -1864,50 +211,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(hr) {
       margin-block-start: 16px;
     }
-    img.ProseMirror-separator {
-      margin: 0;
-    }
-  }
-}
-@layer editor-components.extensions {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(:first-child + *) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-      margin-block-start: 48px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-      margin-block-start: 32px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
-      margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      content: "";
-    }
-  }
-}
-@layer editor-components.message {
-  @scope (.style-linear) {
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="checklist_item"])
-      + :where([data-node="checklist_item"]) {
-      margin-block-start: 6px;
-    }
-  }
-}
-/* Headings in the brightest text color: 22, 19 and 17px. */
-@layer editor-components.base {
-  @scope (.style-linear) {
+
+    /* Headings in the brightest text color: 22, 19 and 17px. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
       line-height: 1.25;
@@ -1922,7 +227,8 @@
       letter-spacing: inherit;
       color: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
       margin-block-start: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
@@ -1938,9 +244,8 @@
       line-height: 20px;
       color: inherit;
     }
-    /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a
-   * hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined,
-   * bold at 600. */
+
+    /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a * hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined, * bold at 600. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote)::before {
       content: "";
       position: absolute;
@@ -1948,19 +253,21 @@
       inset-inline-start: 0;
       width: 4px;
       border-radius: 2px;
-      background: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
+      background: var(--linear-blockquote-fill);
     }
+
+    /* Headings in the brightest text color: 22, 19 and 17px. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
       border-radius: 0.2em;
-      box-shadow: inset 0 0 0 0.5px light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
+      box-shadow: inset 0 0 0 0.5px var(--linear-code-shadow);
       box-decoration-break: clone;
-      background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
+      background: var(--linear-code-fill);
       padding: 0.5px 0.25em;
       font-size: 0.9375em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-      background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+      border: 0.5px solid var(--linear-issue-activity-article-border);
+      background: var(--linear-issue-activity-article-fill);
       font-size: 12px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
@@ -1978,17 +285,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
       width: fit-content;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])):hover {
       text-decoration-line: none;
-    }
-    [data-slot="editor-content"]:where(:not([data-unstyled])) *::selection {
-      background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
-    }
-    .ProseMirror-hideselection *::selection {
-      background: transparent;
-    }
-    img.ProseMirror-separator {
-      border: none;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
       padding-inline-start: 0;
@@ -2015,22 +314,18 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       margin-block-start: calc(0px + 0px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, disc);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
       border-collapse: collapse;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
+      border: 1px solid var(--border);
       padding: 0.25rem 0.5rem;
       font-size: inherit;
       line-height: inherit;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
+      background: var(--muted, var(--muted));
       font-weight: 600;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(*),
@@ -2039,9 +334,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(*) {
       margin-block-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, circle);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       content: "";
@@ -2052,29 +344,257 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       position: absolute;
       width: 2px;
-      background: light-dark(#2563eb, #60a5fa);
+      background: var(--primary);
     }
-  }
-}
-@layer editor-components.message {
-  @scope (.style-linear) {
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-      border-radius: 0.2em;
-      padding: 0.5px 0.25em;
-      background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
-      font-size: 0.9375em;
+
+    /* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
+      width: var(--editor-table-width);
     }
-    :where([data-slot="message-caret"]) {
-      border-radius: 9999px;
-      background: currentColor;
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
+      width: var(--editor-table-column-width);
     }
-  }
-}
-/* To-dos: a 14px box with 3px corners 5px from the line's top, 10px before the text. A checked box,
-   * measured in Linear: filled with the text's color, its check (Linear's own) in the page's, 1px from its
-   * start and 2px from its top; the text at 65% opacity, not struck through. */
-@layer editor-components.extensions {
-  @scope (.style-linear) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+      position: relative;
+      text-align: start;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+      position: absolute;
+      width: 2px;
+    }
+
+    /* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px * by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its * quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill * over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while * the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends * the row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past * the block's border). */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
+      border-block-start: 1px solid var(--border);
+    }
+    [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
+      background: var(--linear-text-fill);
+    }
+    .ProseMirror-hideselection ::selection {
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
+      background: var(--editor-selected);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
+      border-top-width: 2px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="bottom"])::after {
+      border-bottom-width: 2px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="left"])::after {
+      border-left-width: 2px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="right"])::after {
+      border-right-width: 2px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+      background: var(--primary);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+      padding-right: 16px;
+      padding-bottom: 12px;
+      padding-left: 16px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not(:has(> [data-slot="code-header"]))) {
+      padding-top: 12px;
+    }
+
+    /* Light; dark's is under .dark */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
+      background: var(--linear-menu-item-fill);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+      background: linear-gradient(var(--border, var(--border)), var(--border, var(--border))) bottom / 100% 1px repeat-x;
+    }
+
+    /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
+      margin-inline: -4px -6px;
+      padding: 2px 6px 2px 4px;
+      border: 1px solid var(--linear-text-border);
+      border-radius: 4px;
+      background: var(--linear-text-border);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
+      margin-inline: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
+      margin-inline-end: 0;
+      padding-inline-end: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    /* Linear's measured drop indicator, text. */
+    :where([data-slot="editor-drop-indicator"]),
+    :where(.editor-drop-cursor) {
+      background: var(--primary);
+    }
+
+    /* Linear's measured toggle placeholder, text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      color: var(--linear-toggle-placeholder-text);
+    }
+
+    /* Linear's measured checklist box. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
+      background: var(--foreground);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+      background: var(--linear-checklist-box-fill);
+      mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
+        1px 2px / 10px 9px no-repeat;
+    }
+
+    /* Linear's measured checklist. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
+      color: currentColor;
+    }
+
+    /* Linear's measured callout. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured callout icon. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
+      justify-content: center;
+      width: auto;
+      margin-block-start: 0px;
+      font-size: inherit;
+      height: auto;
+    }
+
+    /* Linear's measured callout body. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
+      padding: 0px;
+    }
+
+    /* Linear's measured text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      width: 7.5px;
+      font: inherit;
+      margin-block-start: 0px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
+      margin-block-start: 6px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
+      margin-block-start: 16px;
+    }
+
+    /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+      font-variant-numeric: tabular-nums;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+      list-style: none;
+    }
+
+    /* Linear's measured toggle heading. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
+      margin-block-start: 24px;
+    }
+
+    /* Linear's measured toggle placeholder. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
+      content: "Empty toggle. Click or drop blocks inside.";
+    }
+
+    /* Linear's measured text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
+      content: "";
+    }
+
+    /* Linear's measured invisible character. */
+    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+      content: "·";
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
+      content: "¬";
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
+      content: "¶";
+    }
+
+    /* Linear's measured text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+      content: attr(data-placeholder);
+    }
+
+    /* Linear's measured checklist box. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
+      margin-block-start: calc((1lh - 14px) / 2 + calc(5px - (1lh - 14px) / 2));
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--muted-foreground);
+      border-radius: 3px;
+      cursor: default;
+    }
+
+    /* Linear's measured toggle list. */
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+      > :where(:first-child + *) {
+      margin-block-start: 0px;
+    }
+
+    /* Linear's measured toggle heading. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
+      margin-block-start: 48px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
+      margin-block-start: 32px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
+      margin-block-start: 1em;
+    }
+
+    /* Linear's measured table of contents. */
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="toggle_heading"]:first-child)
+      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
+      margin-block-start: 0;
+    }
+
+    /* Linear's measured checklist box, toggle button. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
+      content: "";
+    }
+
+    /* To-dos: a 14px box with 3px corners 5px from the line's top, 10px before the text. A checked box, * measured in Linear: filled with the text's color, its check (Linear's own) in the page's, 1px from its * start and 2px from its top; the text at 65% opacity, not struck through. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
       padding-inline-start: calc(0px + 14px + 10px);
     }
@@ -2118,16 +638,16 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-inline: 0;
-      color: light-dark(lch(66 1 282), lch(39.452 1.425 272));
+      color: var(--linear-toggle-placeholder-text);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
       opacity: 0.3;
     }
     :where([data-slot="editor-invisible-character"]) {
-      color: light-dark(lch(66 1 282), lch(39.452 1.425 272));
+      color: var(--linear-toggle-placeholder-text);
     }
     :where([data-slot="editor-markdown-mark"]) {
-      color: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
+      color: var(--muted-foreground);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
       color: inherit;
@@ -2140,7 +660,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      border-color: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
+      border-color: var(--foreground);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
       text-decoration: none;
@@ -2150,51 +670,8 @@
       width: 7.5px;
       justify-content: center;
     }
-  }
-}
-/* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
-   * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
-@layer editor-components.base {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, circle);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, disc);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, circle);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, disc);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, circle);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-      width: var(--editor-table-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
-      width: var(--editor-table-column-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      position: relative;
-      text-align: start;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      position: absolute;
-      width: 2px;
-    }
-  }
-}
-@layer editor-components.extensions {
-  @scope (.style-linear) {
+
+    /* Linear's measured text. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       display: block;
       text-align: center;
@@ -2206,161 +683,91 @@
       inset-inline-start: calc(0px + 3.75px);
       display: block;
     }
+
+    /* Linear's measured callout. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
       gap: 0.5rem;
       border: none;
-      background: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
-      display: flex;
+      background: var(--muted);
       padding: 1rem;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker)::before {
-      content: counter(list-item, disc);
+
+    /* Linear's measured code figure. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
+      color: var(--muted-foreground);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker)::before {
-      content: counter(list-item, circle);
+
+    /* Linear's measured code header. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
+      color: var(--linear-code-header-text);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker)::before {
-      content: counter(list-item, disc);
+
+    /* Linear's measured code header, as it answers the pointer. */
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
+        color: var(--linear-code-header-text);
+      }
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(
-        [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          [data-list-kind="bullet"]
-          .prosemirror-flat-list[data-list-kind="bullet"]
-      )
-      > :where(.list-marker)::before {
-      content: counter(list-item, circle);
-    }
-  }
-}
-/* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
-@layer editor-components.autocomplete {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
-      margin-inline: -4px -6px;
-      padding: 2px 6px 2px 4px;
-      border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-      border-radius: 4px;
-      background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
-      margin-inline: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
-      margin-inline-end: 0;
-      padding-inline-end: 0;
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
-      margin-inline-start: 0;
-      padding-inline-start: 0;
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-    }
-  }
-}
-/* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px
-   * by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its
-   * quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill
-   * over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while
-   * the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends
-   * the row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past
-   * the block's border). */
-@layer editor-components.base {
-  @scope (.style-linear) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      border-block-start: 1px solid light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
-    }
-    [data-slot="editor-content"]:where(:not([data-unstyled])) *::selection {
-      background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
-    }
-    .ProseMirror-hideselection *::selection {
-      background: transparent;
-    }
-    img.ProseMirror-separator {
-      border: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      background: var(--editor-selected);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
-      border-top-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="bottom"])::after {
-      border-bottom-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="left"])::after {
-      border-left-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="right"])::after {
-      border-right-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      background: light-dark(#2563eb, #60a5fa);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      padding: 12px 16px;
-    }
-  }
-}
-@layer editor-components.code-block {
-  @scope (.style-linear) {
+
+    /* Linear's measured code gutter. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-gutter"]) {
       display: block;
       padding-inline-end: 20px;
-      color: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
+      color: var(--linear-code-gutter-text);
     }
+
+    /* Linear's measured code gutter, code preview. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]:empty) {
       display: none;
     }
+
+    /* Linear's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
       padding-block-start: calc(12px + 0px);
     }
+
+    /* Linear's measured code figure. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
       padding: 0.375rem 0 0.375rem 0.125rem;
-      color: light-dark(#737373, #a3a3a3);
+      color: var(--muted-foreground);
     }
+
+    /* Linear's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
       inset: 6px 10px auto auto;
       justify-content: flex-end;
       padding: 2px;
-      border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+      border: 0.5px solid var(--linear-issue-activity-article-border);
       border-radius: 9999px;
-      background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+      background: var(--linear-issue-activity-article-fill);
       opacity: 0;
       line-height: 16px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]),
+
+    /* Linear's measured code delete. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
       display: flex;
     }
+
+    /* Linear's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
       height: 26px;
       border-radius: 9999px;
     }
+
+    /* Linear's measured code actions. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
       width: 26px;
     }
+
+    /* Linear's measured code language. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
       padding-inline: 8px;
     }
+
+    /* Linear's measured code header, as it answers the pointer. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre:hover, pre:focus-within, pre[data-menu-open])
@@ -2370,8 +777,10 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-copied]) {
       opacity: 1;
     }
+
+    /* Linear's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-      color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+      color: var(--linear-code-header-text);
     }
     @media (hover: none) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]),
@@ -2379,26 +788,40 @@
         opacity: 1;
       }
     }
+
+    /* Linear's measured code header, as it answers the pointer. */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-        background: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
-        color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+        background: var(--linear-code-header-fill);
+        color: var(--linear-code-header-text);
       }
+    }
+
+    /* Linear's measured code actions, as it answers the pointer. */
+    @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-        color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
+        color: var(--linear-code-actions-text);
       }
     }
+
+    /* Linear's measured code delete. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
-      background: light-dark(lch(89 0 282), lch(17.873 1.93 272));
+      background: var(--linear-code-delete-fill);
     }
+
+    /* Linear's measured pre. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
       padding: 0;
       overflow-x: visible;
     }
+
+    /* Linear's measured code gutter. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-gutter"]) {
       padding-block: 12px;
       padding-inline-start: 16px;
     }
+
+    /* Linear's measured pre. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where(code) {
       width: auto;
       min-width: 0;
@@ -2409,17 +832,1835 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers][data-wrap]) > :where(code) {
       padding-inline-start: 16px;
     }
+
+    /* Linear's measured code preview. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-preview"]) {
       padding: 0 16px 12px;
+    }
+
+    /* Linear's `/` menu ends each row with the Markdown that makes it, not its keys. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--linear-mention-text);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
+      border-radius: 9999px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
+      background: color-mix(in oklab, var(--primary, var(--linear-mention-fill)) 12%, transparent);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
+      color: var(--muted-foreground);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+      color: var(--linear-mention-text);
+    }
+
+    /* Linear's measured text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
+      --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
+      --editor-font-size: 0.875rem;
+    }
+
+    /* Linear's measured table. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    /* Linear's measured math inline, math block, as it answers the pointer. */
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
+        background: var(--muted);
+      }
+    }
+
+    /* Linear's measured math inline, math block. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):where([data-editing], .ProseMirror-selectednode),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
+      background: var(--editor-selected);
+    }
+
+    /* Linear's measured math inline. */
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
+      background: var(--muted, var(--muted));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
+      background: currentColor;
+    }
+
+    /* Linear's measured math block. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
+      background: var(--muted, var(--muted));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
+      background: currentColor;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
+      background: var(--linear-math-block-fill);
+    }
+
+    /* Linear's measured media status. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
+      color: var(--primary);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
+      background: var(--primary);
+    }
+
+    /* Linear's measured media upload name. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
+      color: var(--foreground);
+    }
+
+    /* Linear's measured media status. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
+      color: var(--destructive, var(--linear-media-status-text));
+    }
+
+    /* Linear's measured media retry, media remove. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
+      background: none;
+      color: inherit;
+    }
+
+    /* Linear's measured media placeholder. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
+      background: var(--muted, var(--muted));
+      color: var(--muted-foreground, var(--muted-foreground));
+    }
+
+    /* Linear's measured media placeholder, as it answers the pointer. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
+      background: var(--accent, var(--linear-media-placeholder-fill));
+    }
+
+    /* Linear's measured media placeholder. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
+      background: currentColor;
+    }
+
+    /* Linear's measured media frame, as it answers the pointer. */
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+        background: var(--accent, var(--linear-media-placeholder-fill));
+      }
+    }
+
+    /* Linear's measured file link. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
+      background: currentColor;
+    }
+
+    /* Linear's measured file size. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
+      color: var(--muted-foreground, var(--muted-foreground));
+    }
+
+    /* Linear's measured file progress. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
+      color: var(--primary);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
+      background: var(--primary);
+    }
+
+    /* Linear's measured file error. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
+      color: var(--destructive, var(--linear-media-status-text));
+    }
+
+    /* Linear's measured file retry, file remove. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
+      background: none;
+      color: inherit;
+    }
+
+    /* Linear's measured text. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
+      background: var(--primary);
+    }
+
+    /* Linear's measured message. */
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
+      font-weight: 450;
+      letter-spacing: -0.1px;
+    }
+
+    /* Linear's measured checklist item. */
+    :where([data-slot="message"])
+      :where([data-slot="editor-content"]:not([data-unstyled]))
+      > :where([data-node="checklist_item"])
+      + :where([data-node="checklist_item"]) {
+      margin-block-start: 6px;
+    }
+
+    /* Linear's measured message. */
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+      border-radius: 0.2em;
+      padding: 0.5px 0.25em;
+      background: var(--linear-code-fill);
+      font-size: 0.9375em;
+    }
+
+    /* Linear's measured message caret. */
+    :where([data-slot="message-caret"]) {
+      border-radius: 9999px;
+      background: currentColor;
+    }
+
+    /* Linear's measured text. */
+    .style-linear [data-menu="toolbar"] {
+      --editor-menu-item-height: 28px;
+    }
+    .style-linear [data-menu="people"] {
+      --editor-menu-width: 350px;
+    }
+    /* Waits for --editor-bullet-font: Linear centres its bullets in a 7.5px box 3.75px in, set in the text's font, which a ::marker can't be placed in. Until then each list passes its level's tokens down, rotated one place per list of its kind, so the cycle the tokens name repeats at any depth. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
+      --linear-bullet-1: var(--linear-bullet-in-2, var(--editor-bullet-1));
+      --linear-bullet-2: var(--linear-bullet-in-3, var(--editor-bullet-2));
+      --linear-bullet-3: var(--linear-bullet-in-1, var(--editor-bullet-3));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
+      --linear-bullet-1: var(--linear-bullet-in-2, var(--editor-bullet-1));
+      --linear-bullet-2: var(--linear-bullet-in-3, var(--editor-bullet-2));
+      --linear-bullet-3: var(--linear-bullet-in-1, var(--editor-bullet-3));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) {
+      --linear-bullet-in-1: var(--linear-bullet-1);
+      --linear-bullet-in-2: var(--linear-bullet-2);
+      --linear-bullet-in-3: var(--linear-bullet-3);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      content: counter(list-item, var(--linear-bullet-1));
     }
   }
 }
 @layer utilities {
   @scope (.style-linear) {
-    *.cn-code-language-menu-header {
+    /* Linear's measured date picker root. */
+    .cn-date-picker-root {
+      background-color: var(--border);
+    }
+    .cn-date-picker-root[data-checked] {
+      background-color: var(--primary);
+    }
+
+    /* Linear's measured menu enter. */
+    .cn-editor-menu-enter {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+
+    /* Linear's measured menu switch. */
+    [data-slot="editor-menu-switch"] {
+      background-color: var(--border);
+    }
+    :is(:where(.group\/item)[data-checked] :where(.style-linear, .style-linear *)[data-slot="editor-menu-switch"]) {
+      background-color: var(--primary);
+    }
+
+    /* Linear's measured link popover open. */
+    .cn-link-popover-open {
+      color: var(--linear-a-text);
+    }
+
+    /* Linear's measured page header mono. */
+    .cn-page-header-mono {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    }
+
+    /* Linear's measured page outline line. */
+    [data-slot="page-outline-line"] {
+      background-color: var(--linear-toggle-placeholder-text);
+    }
+
+    /* Linear's measured autocomplete menu. */
+    [data-slot="autocomplete-menu"] {
+      border-radius: 10px;
+    }
+
+    /* Linear's raised surfaces, measured in dark: a menu and the toolbar 16.43 L, their edges a step * further up (the menu's 29.39, the toolbar's 38.03); a quote's bar 20.03. */
+    [data-slot="autocomplete-menu"],
+    [data-slot="autocomplete-menu-footer"] {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured autocomplete menu preview, code language menu. */
+    [data-slot="autocomplete-menu-preview"],
+    [data-slot="code-language-menu"] {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured comment threads. */
+    [data-slot="comment-threads"] {
+      border-radius: 10px;
+    }
+
+    /* Linear's measured date picker field. */
+    .cn-date-picker-field {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured date picker popup, date picker editor. */
+    .cn-date-picker-popup,
+    .cn-date-picker-editor-popover-content {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured date picker options, menu surface, emoji picker header. */
+    .cn-date-picker-options,
+    .cn-editor-menu-surface,
+    [data-slot="emoji-picker-header"] {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured menu surface. */
+    .cn-editor-menu-surface {
+      border-radius: 10px;
+    }
+
+    /* Linear's measured autocomplete menu separator, menu separator. */
+    [data-slot="autocomplete-menu-separator"],
+    [data-slot="editor-menu-separator"] {
+      background-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured emoji picker skin. */
+    [data-slot="emoji-picker-skin-tone-options"] {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured emoji picker categories. */
+    [data-slot="emoji-picker-categories"] {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured emoji picker popover. */
+    [data-slot="emoji-picker-popover"] {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured find bar field. */
+    .cn-find-bar-field {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured find bar. */
+    [data-slot="find-bar"] {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured formatting toolbar root. */
+    .cn-formatting-toolbar-root {
+      border-radius: 9999px;
+      border-color: var(--linear-media-toolbar-bar-border);
+    }
+
+    /* Linear's measured image controls checkbox. */
+    .cn-image-controls-checkbox {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured link dialog. */
+    [data-slot="link-dialog"] {
+      border-radius: 10px;
+    }
+
+    /* Linear's measured link popover editor, link preview popup, math editor. */
+    .cn-link-popover-editor-popover-content-menu-radius,
+    .cn-link-preview-popup-preview-radius,
+    [data-slot="math-editor"] {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured media toolbar bar. */
+    [data-slot="media-toolbar-bar"] {
+      border-color: var(--linear-media-toolbar-bar-border);
+    }
+
+    /* Linear's measured media controls surface. */
+    .cn-media-controls-surface {
+      border-radius: 10px;
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured media controls field. */
+    .cn-media-controls-field {
+      --tw-shadow: 0 0 0 1px light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
+    }
+
+    /* Linear's measured media picker tab. */
+    [data-slot="media-picker-tab-list"] {
+      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(lch(91.9 0 282), lch(29.39 1.93 272)));
+    }
+
+    /* Linear's measured media controls button. */
+    .cn-media-controls-button-radius,
+    .cn-media-controls-button-radius:where(.dark, .dark *) {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured page header cover, page outline nav. */
+    [data-slot="page-header-cover-actions"],
+    [data-slot="page-outline-nav"] {
+      border-radius: 10px;
+    }
+
+    /* Linear's measured table controls grip. */
+    .cn-table-controls-grip {
+      border-color: var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured ai edit error, ai edit input, autocomplete menu group. */
+    [data-slot="ai-edit-error"],
+    [data-slot="ai-edit-input"]::placeholder,
+    .cn-autocomplete-menu-group {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured ai edit input. */
+    [data-slot="ai-edit-input"] {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured autocomplete menu. */
+    [data-slot="autocomplete-menu"] {
+      max-height: min(var(--available-height), 495px);
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured autocomplete menu status. */
+    .cn-autocomplete-menu-status {
+      font-size: 13px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured autocomplete menu footer. */
+    [data-slot="autocomplete-menu-footer"] {
+      padding-block: 4px;
+      padding-inline: 4px;
+    }
+
+    /* Linear's measured autocomplete menu close, autocomplete row shortcut. */
+    .cn-autocomplete-menu-close-item-kbd,
+    [data-slot="autocomplete-row-shortcut"] {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured autocomplete menu preview. */
+    [data-slot="autocomplete-menu-preview"] {
+      box-shadow:
+        var(--linear-autocomplete-menu-preview-shadow) 0 6px 18px,
+        var(--linear-autocomplete-menu-preview-shadow-2) 0 3px 9px,
+        var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
+    }
+
+    /* Linear's measured autocomplete row enter. */
+    [data-slot="autocomplete-row-enter-hint"] {
+      color: var(--muted-foreground);
+    }
+
+    /* Linear's measured autocomplete row badge. */
+    [data-slot="autocomplete-row-badge"] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured autocomplete row menu. */
+    .cn-autocomplete-row-menu-row,
+    .cn-autocomplete-row-menu-row-menu-muted {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+    .cn-autocomplete-row-menu-row-detail-size {
+      color: var(--linear-autocomplete-row-menu-text);
+      display: none;
+    }
+
+    /* Linear's measured block menu search. */
+    [data-slot="block-menu-search"] {
+      border-radius: 6px;
+      background-color: color-mix(in srgb, var(--linear-block-menu-search-fill) 40%, transparent);
+      overflow: hidden;
+    }
+
+    /* Linear's measured block menu search, block menu footer, block menu section. */
+    [data-slot="block-menu-search"]::placeholder,
+    [data-slot="block-menu-footer"],
+    .cn-block-menu-section,
+    [data-slot="chatgpt-composer-search-hint"],
+    .cn-linear-issue-muted,
+    .cn-linear-issue-menus-menu-muted,
+    [data-slot="code-language-menu-search"]::placeholder {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured issue properties circle. */
+    .cn-linear-issue-properties-circle {
+      stroke: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured code language menu, comment threads, date picker popup. */
+    [data-slot="code-language-menu"],
+    [data-slot="comment-threads"],
+    .cn-date-picker-popup,
+    .cn-date-picker-editor-popover-content,
+    .cn-editor-menu-surface,
+    [data-slot="emoji-picker-skin-tone-options"],
+    [data-slot="emoji-picker-popover"],
+    [data-slot="find-bar"] {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured code language menu. */
+    [data-slot="code-language-menu-search"] {
+      margin: 4px;
+      border-radius: 6px;
+      background-color: color-mix(in srgb, var(--linear-block-menu-search-fill) 40%, transparent);
+    }
+    .cn-code-language-menu-empty {
+      padding-inline: calc(4px + 10px);
+      font-size: 13px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured code language menu, find bar root, menu surface. */
+    .cn-code-language-menu-list,
+    .cn-find-bar-root,
+    .cn-editor-menu-surface {
+      padding-block: 4px;
+      padding-inline: 4px;
+    }
+
+    /* Linear's measured code language menu, menu item. */
+    [data-slot="code-language-menu-item"],
+    .cn-editor-menu-item {
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Linear's measured code language menu, as it answers the pointer. */
+    [data-slot="code-language-menu-item"][data-highlighted] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured comment threads active, date picker trigger, date picker fields, as it answers the pointer. */
+    .cn-comment-threads-active-thread,
+    .cn-date-picker-trigger,
+    .cn-date-picker-fields,
+    .cn-editor-calendar-button-previous,
+    .cn-editor-calendar-button-next,
+    .cn-editor-calendar-weekday,
+    .cn-editor-calendar-outside,
+    .cn-editor-calendar-disabled,
+    :is(:where(.group\/item):focus-visible :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-focus-visible] :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted)),
+    [data-slot="editor-menu-label"],
+    [data-slot="editor-menu-shortcut"],
+    [data-slot="editor-menu-icon"],
+    .cn-editor-menu-row,
+    .cn-editor-menu-submenu-trigger-icon,
+    .cn-emoji-picker-search-icon,
+    [data-slot="emoji-picker-search-input"]::placeholder {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured menu separator. */
+    [data-slot="editor-menu-separator"] {
+      margin-inline: calc(4px * -1);
+    }
+
+    /* Linear's measured comment threads marker, date picker control, as it answers the pointer. */
+    @media (hover: hover) {
+      [data-slot="comment-threads-marker"]:hover,
+      .cn-date-picker-control:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured date picker item, as it answers the pointer. */
+    .cn-date-picker-item[data-highlighted] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured calendar cell, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-editor-calendar-cell:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured calendar range start, calendar range middle, calendar range end, as it answers the pointer. */
+    .cn-editor-calendar-range-start,
+    .cn-editor-calendar-range-middle,
+    .cn-editor-calendar-range-end,
+    .cn-editor-menu-item[data-highlighted],
+    .cn-editor-menu-item[data-highlighted]:focus-visible,
+    .cn-editor-menu-item[data-highlighted][data-focus-visible],
+    :where([data-keys]) .cn-editor-menu-item[data-highlighted],
+    .cn-editor-menu-item[data-popup-open] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured emoji picker icon. */
+    .cn-emoji-picker-icon {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured emoji picker icon, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-emoji-picker-icon:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+    .cn-emoji-picker-icon:focus-visible,
+    .cn-emoji-picker-icon[aria-pressed="true"] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured emoji picker search. */
+    [data-slot="emoji-picker-search-clear"] {
+      border-radius: 6px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured emoji picker search, as it answers the pointer. */
+    @media (hover: hover) {
+      [data-slot="emoji-picker-search-clear"]:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured emoji picker empty, emoji picker section, emoji picker category. */
+    [data-slot="emoji-picker-empty"],
+    [data-slot="emoji-picker-section-title"],
+    [data-slot="emoji-picker-category"],
+    .cn-find-bar-input::placeholder,
+    .cn-find-bar-toggle {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured emoji picker cell, find bar field, link dialog field. */
+    [data-slot="emoji-picker-cell"],
+    .cn-find-bar-field,
+    .cn-link-dialog-field,
+    .cn-link-dialog,
+    [data-slot="link-popover-suggestion"] {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured emoji picker cell, find bar toggle, as it answers the pointer. */
+    [data-slot="emoji-picker-cell"][data-highlighted],
+    .cn-find-bar-toggle[data-pressed] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured emoji picker, formatting toolbar default. */
+    [data-slot="emoji-picker"],
+    .cn-formatting-toolbar-default-buttons {
+      font-size: 13px;
+    }
+
+    /* Linear's measured find bar toggle, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-find-bar-toggle:hover {
+        color: var(--linear-autocomplete-row-menu-text);
+      }
+    }
+
+    /* Linear's measured find bar count, image controls alt, link popover field. */
+    .cn-find-bar-count,
+    .cn-image-controls-alt-field,
+    .cn-link-popover-field::placeholder,
+    .cn-link-popover,
+    .cn-link-popover-popup-icon,
+    .cn-link-popover-popup-icon-menu-muted,
+    .cn-link-popover-suggestion-row,
+    .cn-link-popover-suggestion-row-menu-muted,
+    .cn-link-popover-edit-with-suggestions-label-color,
+    .cn-math-editor-input::placeholder,
+    .cn-media-controls,
+    .cn-media-controls[aria-expanded="true"],
+    .cn-media-controls-field::placeholder {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured formatting toolbar root. */
+    .cn-formatting-toolbar-root {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured link dialog. */
+    [data-slot="link-dialog"] {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured link dialog close, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-link-dialog-close:hover,
+      .cn-link-dialog-close:where(.dark, .dark *):hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured link popover editor. */
+    .cn-link-popover-editor-popover-content-menu-radius {
+      padding: 4px;
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
+    [data-slot="link-popover-suggestion"][data-highlighted],
+    [data-slot="link-preview-pending"],
+    [data-slot="math-editor-source"] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured link popover edit, link popover editor. */
+    .cn-link-popover-edit-with-suggestions,
+    .cn-link-popover-editor-popover-content-menu-radius {
+      padding: 4px;
+    }
+
+    /* Linear's measured link preview popup, math editor. */
+    .cn-link-preview-popup-preview-radius,
+    [data-slot="math-editor"] {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured media toolbar bar. */
+    [data-slot="media-toolbar-bar"] {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured media controls surface, page header cover, page outline nav. */
+    .cn-media-controls-surface,
+    [data-slot="page-header-cover-actions"],
+    [data-slot="page-outline-nav"] {
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured media controls field. */
+    .cn-media-controls-field {
+      border-radius: 6px;
+      background-color: var(--linear-menu-item-fill);
+    }
+    .cn-media-controls-field:where(.dark, .dark *) {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured media controls primary. */
+    .cn-media-controls-primary {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured media controls tab. */
+    .cn-media-controls-tab {
+      border-radius: 6px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured media controls tab, media controls button, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-media-controls-tab:hover,
+      .cn-media-controls-button-radius:hover,
+      .cn-media-controls-button-radius:where(.dark, .dark *):hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured media link form, mention menu row, mention identifier, as it answers the pointer. */
+    [data-slot="media-link-form-hint"],
+    .cn-mention-menu-row,
+    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row),
+    [data-slot="mention-identifier"],
+    [data-slot="model-menu-option-description"],
+    .cn-page-header-quiet {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured media controls button, page header remove, page header cover. */
+    .cn-media-controls-button-radius,
+    .cn-page-header-remove,
+    [data-slot="page-header-cover-option"],
+    .cn-page-header,
+    .cn-page-header-cover,
+    .cn-page-header-cover-menu-item,
+    [data-slot="page-header-icon-trigger"],
+    .cn-page-header-icon {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured mention menu. */
+    [data-slot="mention-menu"] {
+      max-height: min(var(--available-height), 495px);
+    }
+
+    /* Linear's measured page header quiet, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-page-header-quiet:hover {
+        background-color: var(--linear-menu-item-fill);
+        color: var(--linear-autocomplete-row-menu-text);
+      }
+    }
+    @media (hover: hover) {
+      .cn-page-header-quiet:where(.dark, .dark *):hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured page header quiet. */
+    .cn-page-header-quiet[aria-expanded="true"] {
+      background-color: var(--linear-menu-item-fill);
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured page header, page header icon, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-page-header:hover,
+      .cn-page-header:where(.dark, .dark *):hover,
+      [data-slot="page-header-icon-trigger"]:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured page header icon, page header font, as it answers the pointer. */
+    [data-slot="page-header-icon-trigger"][data-popup-open],
+    [data-slot="page-header-font-item"][data-highlighted] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured page header font. */
+    [data-slot="page-header-font-item"] {
+      border-radius: 6px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured page header settings, as it answers the pointer. */
+    @media (hover: hover) {
+      [data-slot="page-header-settings-menu"]:hover,
+      [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured page header settings. */
+    [data-slot="page-header-settings-menu"][aria-expanded="true"] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured page link address. */
+    .cn-page-link-address,
+    [data-slot="page-link-address"] {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured page outline link. */
+    [data-slot="page-outline-link"] {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured slash menu block. */
+    .cn-slash-menu-block-row {
+      width: 20px;
+      height: 20px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured slash menu block, slash menu markdown, slash menu shortcut. */
+    .cn-slash-menu-block-row-menu-muted,
+    .cn-slash-menu-block-row-description-display,
+    [data-slot="slash-menu-markdown"],
+    [data-slot="slash-menu-shortcut"] {
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured table controls grip. */
+    .cn-table-controls-grip {
+      border-radius: 6px;
+      color: var(--linear-autocomplete-row-menu-text);
+      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured table controls add. */
+    .cn-table-controls-add {
+      border-radius: 6px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured table controls add, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-table-controls-add:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured table controls add. */
+    .cn-table-controls-add[data-dragging] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* Linear's measured table of contents. */
+    [data-slot="table-of-contents"] {
+      border-radius: 6px;
+    }
+
+    /* Linear's measured table of contents, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-table-of-contents-a:hover {
+        background-color: var(--linear-menu-item-fill);
+      }
+    }
+
+    /* Linear's measured autocomplete row shortcut, menu shortcut. */
+    [data-slot="autocomplete-row-shortcut"],
+    [data-slot="editor-menu-shortcut"] {
+      gap: 3px;
+    }
+
+    /* Linear's measured mention menu avatar, user avatar fallback. */
+    .cn-mention-menu-avatar-avatar-size,
+    .cn-user-avatar-fallback {
+      background-color: var(--linear-mention-menu-avatar-fill);
+      color: var(--linear-mention-menu-avatar-text);
+    }
+
+    /* Linear's measured slash menu markdown. */
+    [data-slot="slash-menu-markdown"] {
+      display: flex;
+    }
+
+    /* The selection's toolbar: a pill of round 28px buttons, on the menus' surface. */
+    [data-slot="toolbar-buttons-separator"] {
+      background-color: var(--linear-media-toolbar-bar-border);
+    }
+
+    /* Linear's measured formatting toolbar root. */
+    .cn-formatting-toolbar-root {
+      border-width: 0.5px;
+      padding: 4px;
+    }
+
+    /* Linear's measured media toolbar bar. */
+    [data-slot="media-toolbar-bar"] {
+      border-color: var(--linear-media-toolbar-bar-border);
+      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    }
+
+    /* Linear's measured message composer root. */
+    .cn-message-composer-root {
+      border-radius: 10px;
+      border-width: 0.5px;
+    }
+
+    /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
+    .cn-block-handle {
+      border-radius: 9999px;
+    }
+
+    /* Linear's measured block handle, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-block-handle:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured block handle. */
+    .cn-block-handle[data-popup-open] {
+      background-color: var(--linear-toolbar-buttons-fill);
+    }
+
+    /* Linear's measured issue activity article. */
+    .cn-linear-issue-activity-article {
+      border-color: var(--linear-issue-activity-article-border);
+      background-color: var(--linear-issue-activity-article-fill);
+    }
+
+    /* Linear's measured issue properties. */
+    .cn-linear-issue-properties {
+      border-color: var(--linear-issue-activity-article-border);
+    }
+
+    /* Linear's measured find bar icon, find bar row, link popover inline. */
+    .cn-find-bar-icon-icon-size,
+    .cn-find-bar-row-icon,
+    .cn-find-bar-row-icon-icon-size,
+    .cn-find-bar-row-icon-2,
+    .cn-link-popover-inline-link-field-icon,
+    .cn-link-popover-inline-link-field-icon-icon-size,
+    .cn-link-popover-popup-icon-icon-size,
+    .cn-link-popover-popup-icon-2,
+    .cn-link-popover-popup-icon-3,
+    .cn-link-popover-popup-icon-4,
+    .cn-toolbar-buttons-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Linear's measured comment threads marker. */
+    [data-slot="comment-threads-marker"] {
+      border-radius: 9999px;
+    }
+
+    /* Linear's measured find bar icon. */
+    .cn-find-bar-icon {
+      border-radius: 9999px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured find bar icon, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-find-bar-icon:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+        color: var(--linear-autocomplete-row-menu-text);
+      }
+    }
+    @media (hover: hover) {
+      .cn-find-bar-icon:where(.dark, .dark *):hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured find bar. */
+    .cn-find-bar-text {
+      border-radius: 9999px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured find bar, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-find-bar-text:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+        color: var(--linear-autocomplete-row-menu-text);
+      }
+    }
+
+    /* Linear's measured find bar, find bar toggle, link popover, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-find-bar-text:where(.dark, .dark *):hover,
+      .cn-find-bar-toggle:hover,
+      .cn-find-bar-toggle:where(.dark, .dark *):hover,
+      .cn-link-popover:hover,
+      .cn-link-popover:where(.dark, .dark *):hover,
+      .cn-media-controls:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured find bar toggle, link dialog close, link popover field. */
+    .cn-find-bar-toggle,
+    .cn-link-dialog-close,
+    .cn-link-popover-field {
+      border-radius: 9999px;
+    }
+
+    /* Linear's measured find bar toggle. */
+    .cn-find-bar-toggle[data-pressed] {
+      color: var(--linear-find-bar-toggle-text);
+    }
+
+    /* Linear's measured find bar toggle, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-find-bar-toggle[data-pressed]:hover {
+        color: var(--linear-find-bar-toggle-text);
+      }
+    }
+
+    /* Linear's measured formatting toolbar, formatting toolbar root, formatting toolbar group. */
+    [data-slot="formatting-toolbar"],
+    .cn-formatting-toolbar-root,
+    .cn-formatting-toolbar-group,
+    .cn-formatting-toolbar-group-toolbar-gap,
+    .cn-formatting-toolbar-group-2 {
+      gap: 6px;
+    }
+
+    /* Linear's measured link popover. */
+    .cn-link-popover {
+      border-radius: 9999px;
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+
+    /* Linear's measured link popover open, media controls. */
+    .cn-link-popover-open,
+    .cn-media-controls {
+      border-radius: 9999px;
+    }
+
+    /* Linear's measured media controls. */
+    .cn-media-controls[aria-expanded="true"],
+    .cn-media-controls[data-popup-open] {
+      background-color: var(--linear-toolbar-buttons-fill);
+    }
+
+    /* Linear's measured media controls, message composer buttons, message composer attach, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-media-controls:where(.dark, .dark *):hover,
+      .cn-message-composer-buttons-quiet:hover,
+      .cn-message-composer-buttons-quiet:where(.dark, .dark *):hover,
+      [data-slot="message-composer-attach"]:hover,
+      [data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured message composer root. */
+    .cn-message-composer-root {
+      border-color: var(--linear-issue-activity-article-border);
+      background-color: var(--linear-issue-activity-article-fill);
+    }
+
+    /* Linear's measured message composer expand, page link address, as it answers the pointer. */
+    @media (hover: hover) {
+      [data-slot="message-composer-expand"]:hover,
+      [data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
+      .cn-page-link-address:hover,
+      .cn-page-link-address:where(.dark, .dark *):hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured page header settings, page link address. */
+    [data-slot="page-header-settings-menu"],
+    .cn-page-link-address {
+      border-radius: 9999px;
+    }
+
+    /* Linear's measured toolbar buttons. */
+    .cn-toolbar-buttons {
+      border-radius: 9999px;
+      color: var(--linear-autocomplete-row-menu-text);
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+
+    /* Linear's measured toolbar buttons, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-toolbar-buttons:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+        color: var(--linear-toolbar-buttons-text);
+      }
+    }
+    @media (hover: hover) {
+      .cn-toolbar-buttons:where(.dark, .dark *):hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured toolbar buttons. */
+    .cn-toolbar-buttons[aria-expanded="true"] {
+      background-color: var(--linear-toolbar-buttons-fill);
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+    .cn-toolbar-buttons[data-active] {
+      background-color: var(--linear-toolbar-buttons-fill-2);
+      color: var(--linear-find-bar-toggle-text);
+    }
+
+    /* Linear's measured toolbar buttons, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-toolbar-buttons[data-active]:hover {
+        background-color: var(--linear-toolbar-buttons-fill);
+      }
+    }
+
+    /* Linear's measured toolbar buttons. */
+    .cn-toolbar-buttons[data-popup-open] {
+      background-color: var(--linear-toolbar-buttons-fill);
+    }
+
+    /* Linear's measured message composer buttons. */
+    .cn-message-composer-buttons-send {
+      background-color: var(--linear-message-composer-buttons-fill);
+      color: var(--linear-message-composer-buttons-text);
+    }
+
+    /* Linear's measured message composer buttons, as it answers the pointer. */
+    @media (hover: hover) {
+      .cn-message-composer-buttons-send:hover {
+        background-color: var(--linear-message-composer-buttons-fill);
+      }
+    }
+
+    /* Linear's measured message composer root. */
+    .cn-message-composer-root {
+      padding: 0.75rem 1rem;
+      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
+      --tw-duration: 150ms;
+      transition-duration: 150ms;
+      --tw-ease: ease-in-out;
+      transition-timing-function: ease-in-out;
+    }
+
+    /* Linear's measured message composer root, as it answers the pointer. */
+    .cn-message-composer-root:focus-within {
+      border-color: var(--linear-message-composer-root-border);
+      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
+    }
+
+    /* Linear's measured message composer content. */
+    .cn-message-composer-content {
+      padding-inline: 0;
+    }
+
+    /* Linear's measured message composer footer. */
+    [data-slot="message-composer-footer"] {
+      padding: 0 2px 2px 0;
+    }
+
+    /* Empty, a faint disc under the arrow */
+    [data-slot="ai-edit-reply"],
+    [data-slot="ai-edit-error"],
+    [data-slot="ai-edit-input"] {
+      padding-inline: 10px;
+    }
+
+    /* Linear's measured autocomplete menu group. */
+    .cn-autocomplete-menu-group {
+      padding: 6px 10px 4px;
+      display: none;
+    }
+    :where([data-slot="autocomplete-group"]:first-child) .cn-autocomplete-menu-group {
+      padding: 6px 10px 4px;
+    }
+
+    /* Linear's measured autocomplete menu, autocomplete menu preview, code language menu. */
+    [data-slot="autocomplete-menu"],
+    [data-slot="autocomplete-menu-preview"],
+    [data-slot="code-language-menu"],
+    .cn-link-popover-editor-popover-content-menu-radius,
+    .cn-link-preview-popup-preview-radius,
+    .cn-media-controls-surface {
+      border-width: 0.5px;
+    }
+
+    /* Linear's measured autocomplete menu separator. */
+    [data-slot="autocomplete-menu-separator"] {
+      height: 0.5px;
+    }
+
+    /* Linear's measured autocomplete menu status. */
+    .cn-autocomplete-menu-status {
+      padding-inline: 10px;
+    }
+
+    /* Linear's measured autocomplete row menu. */
+    .cn-autocomplete-row-menu-row {
+      width: 20px;
+      height: 20px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+    .cn-autocomplete-row-menu-skeleton {
+      gap: 8px;
+      padding-inline: 10px;
+    }
+    .cn-autocomplete-row-menu-skeleton-icon-size {
+      width: 20px;
+    }
+
+    /* Linear's measured block menu footer. */
+    [data-slot="block-menu-footer"] {
+      padding: 0.25rem 0.5rem;
+    }
+
+    /* Linear's measured block menu section. */
+    .cn-block-menu-section {
+      padding: 0.375rem 10px 0.25rem;
+    }
+
+    /* Linear's measured menu item. */
+    .cn-editor-menu-item {
+      padding-inline: 10px;
+      gap: 8px;
+    }
+
+    /* Linear's measured menu submenu align. */
+    .cn-editor-menu-submenu-align[data-side="right"][data-align="start"],
+    .cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
+      margin-top: calc(calc(4px + 0.5px) * -1);
+    }
+    .cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
+    .cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
+      margin-bottom: calc(calc(4px + 0.5px) * -1);
+    }
+
+    /* Linear's measured menu label. */
+    [data-slot="editor-menu-label"] {
+      padding: 6px 10px 4px;
+    }
+
+    /* Linear's measured menu icon. */
+    [data-slot="editor-menu-icon"] {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Linear's measured menu separator. */
+    [data-slot="editor-menu-separator"] {
+      height: 0.5px;
+    }
+
+    /* Linear's measured emoji menu row. */
+    .cn-emoji-menu-row {
+      width: 15px;
+      font-size: 15px;
+    }
+
+    /* Linear's measured mention menu row. */
+    .cn-mention-menu-row-icon-size {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Linear's measured message composer buttons. */
+    .cn-message-composer-buttons-send {
+      height: 24px;
+      min-width: 24px;
+    }
+
+    /* Linear's measured message composer send. */
+    [data-slot="message-composer-send"]:disabled {
+      background-color: var(--linear-message-composer-send-fill);
+      color: var(--linear-message-composer-send-text);
+    }
+    [data-slot="message-composer-send"]:has(> svg:only-child) {
+      width: 24px;
+    }
+
+    /* Linear's measured message composer buttons. */
+    .cn-message-composer-buttons-send-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Linear's measured message composer stop. */
+    [data-slot="message-composer-stop"] {
+      width: 24px;
+    }
+
+    /* Linear's measured message composer buttons. */
+    .cn-message-composer-buttons-stop {
+      width: calc(14px * 0.75);
+      height: calc(14px * 0.75);
+    }
+
+    /* Linear's measured message composer cancel. */
+    [data-slot="message-composer-cancel"] {
+      height: 24px;
+    }
+
+    /* Linear's measured message composer attach. */
+    [data-slot="message-composer-attach"] {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Linear's measured slash menu icon, slash menu actions. */
+    .cn-slash-menu-icon,
+    .cn-slash-menu-actions-icon,
+    .cn-slash-menu-actions-icon-glyph-size {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Linear's measured autocomplete menu group. */
+    .cn-autocomplete-menu-group {
+      font-size: 12px;
+    }
+
+    /* The `:` list fits its rows, twelve of them */
+    [data-slot="autocomplete-menu"] {
+      font-weight: 450;
+    }
+
+    /* Linear's measured autocomplete menu list. */
+    .cn-autocomplete-menu-list {
+      padding-block: 4px;
+      padding-inline: 4px;
+    }
+
+    /* Linear's measured autocomplete menu separator. */
+    [data-slot="autocomplete-menu-separator"] {
+      margin-inline: calc(4px * -1);
+    }
+
+    /* Linear's measured autocomplete menu separator, menu separator. */
+    [data-slot="autocomplete-menu-separator"],
+    [data-slot="editor-menu-separator"] {
+      margin-top: 5px;
+      margin-bottom: 5px;
+    }
+
+    /* Linear's measured emoji menu popup. */
+    .cn-emoji-menu-popup {
+      max-height: min(var(--available-height), calc(12 * var(--editor-menu-item-height) + 2 * (4px + 0.5px)));
+    }
+
+    /* Linear's measured autocomplete menu status. */
+    .cn-autocomplete-menu-status {
+      margin-block: 4px;
+      margin-inline: 4px;
+    }
+
+    /* Linear's measured autocomplete menu close. */
+    .cn-autocomplete-menu-close-item-kbd {
+      font-size: 11px;
+    }
+
+    /* Linear's measured autocomplete row shortcut. */
+    [data-slot="autocomplete-row-shortcut"] {
+      font-weight: 500;
+      font-size: 11px;
+      --tw-tracking: normal;
+      letter-spacing: normal;
+    }
+
+    /* Linear's measured block menu footer. */
+    [data-slot="block-menu-footer"] {
+      font-size: 11px;
+    }
+
+    /* Linear's measured code language menu. */
+    [data-slot="code-language-menu"] {
+      font-weight: 450;
+    }
+
+    /* Linear's measured menu surface. */
+    .cn-editor-menu-surface {
+      --tw-font-weight: 450;
+      font-weight: 450;
+    }
+
+    /* Linear's measured code language menu, menu item. */
+    [data-slot="code-language-menu-item"],
+    .cn-editor-menu-item {
+      --tw-leading: unset;
+      line-height: unset;
+    }
+
+    /* Linear's measured block menu section, menu label. */
+    .cn-block-menu-section,
+    [data-slot="editor-menu-label"] {
+      font-size: 12px;
+    }
+
+    /* Linear's measured menu shortcut. */
+    [data-slot="editor-menu-shortcut"] {
+      --tw-font-weight: 500;
+      font-weight: 500;
+      font-size: 11px;
+      --tw-tracking: normal;
+      letter-spacing: normal;
+    }
+
+    /* Linear's measured emoji menu popup. */
+    .cn-emoji-menu-popup-emoji-width {
+      width: max-content;
+    }
+
+    /* Linear's measured mention menu avatar. */
+    .cn-mention-menu-avatar,
+    .cn-mention-menu-avatar-avatar-size {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Linear's measured mention menu. */
+    .cn-mention-menu {
+      --tw-font-weight: 450;
+      font-weight: 450;
+    }
+
+    /* Linear's measured slash menu markdown. */
+    [data-slot="slash-menu-markdown"] {
+      font-size: 11px;
+    }
+
+    /* Linear's measured slash menu shortcut. */
+    [data-slot="slash-menu-shortcut"] {
+      --tw-font-weight: 500;
+      font-weight: 500;
+      font-size: 11px;
+      --tw-tracking: normal;
+      letter-spacing: normal;
+    }
+
+    /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
+    .cn-editor-tooltip-popup {
+      border-radius: 8px;
+      border-width: 0.5px;
+      border-color: var(--linear-media-controls-button-border);
+      background-color: var(--popover);
+      color: var(--linear-toolbar-buttons-text);
+      padding-inline: 8px;
+      padding-block: 5px;
+      font-weight: 450;
+      font-size: 11px;
+      --tw-leading: 1.4;
+      line-height: 1.4;
+      box-shadow:
+        var(--linear-autocomplete-menu-preview-shadow) 0 3px 6px -2px,
+        var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
+    }
+
+    /* Linear's measured tooltip popup tooltip. */
+    .cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
+      margin-bottom: 8px;
+    }
+    .cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
+      margin-top: 8px;
+    }
+    .cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
+      margin-inline-end: 8px;
+    }
+    .cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
+      margin-inline-start: 8px;
+    }
+    :where(.style-linear, .style-linear *).cn-editor-tooltip-popup-tooltip-foreground b {
+      color: var(--linear-toolbar-buttons-text);
+    }
+
+    /* Linear's measured tooltip kbd. */
+    .cn-editor-tooltip-kbd {
+      border-width: 0.5px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* Linear's measured tooltip arrow. */
+    [data-slot="editor-tooltip-arrow"] {
+      background-color: var(--popover);
+      fill: var(--popover);
+      display: none;
+    }
+
+    /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
+    .cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
+      padding-right: 8px;
+    }
+
+    /* Linear's measured kbd. */
+    :is(:where(.style-linear, .style-linear *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"] {
+      border-radius: 3px;
+    }
+
+    /* Linear's measured tooltip popup tooltip. */
+    .cn-editor-tooltip-popup-tooltip-duration {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+
+    /* Linear's measured tooltip keys. */
+    [data-slot="editor-tooltip-keys"] {
+      gap: 3px;
+    }
+
+    /* Linear's measured tooltip kbd. */
+    .cn-editor-tooltip-kbd {
+      height: 21px;
+      min-width: 21px;
+      border-radius: 3px;
+      border-color: var(--linear-tooltip-kbd-border);
+      padding-inline: 4px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
+    [data-slot="code-language-menu"] {
+      max-height: min(var(--available-height), 20rem);
+      width: min(176.5px, var(--available-width));
+    }
+
+    /* Linear's measured menu surface. */
+    .cn-editor-menu-surface {
+      border-width: 0.5px;
+    }
+
+    /* Linear's measured code language menu. */
+    .cn-code-language-menu-empty {
+      min-height: 32px;
+      padding-inline: calc(4px + 10px);
+    }
+    [data-slot="code-language-menu-item"] {
+      min-height: 32px;
+      padding-inline: 10px;
+    }
+
+    /* Linear filters its language list as you type, with no field to show for it. */
+    [data-slot="block-menu-search"] {
+      position: absolute;
+      margin: 0;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with * 28px rows and 8px corners, each key in a 20px box. */
+    .cn-toolbar-buttons-menu {
+      width: 200px;
+      min-width: 0px;
+    }
+
+    /* Linear's measured ai edit reply, ai edit error. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-reply"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-error"] {
+      padding-inline: 8px;
+    }
+
+    /* Linear's measured ai edit input. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-input"] {
+      border-radius: 4px;
+      padding-inline: 8px;
+    }
+
+    /* Linear's measured autocomplete menu group. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group,
+    :where([data-slot="autocomplete-group"]:first-child)
+      :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
+      padding: 6px 8px 4px;
+    }
+
+    /* Linear's measured autocomplete menu. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu"] {
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    /* Linear's measured autocomplete menu status, autocomplete row menu. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-status,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-row-menu-skeleton {
+      padding-inline: 8px;
+    }
+
+    /* Linear's measured autocomplete menu preview. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu-preview"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured autocomplete row shortcut, menu shortcut. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-row-shortcut"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-shortcut"] {
+      gap: 4px;
+    }
+
+    /* Linear's measured block menu search. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured block menu section. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-block-menu-section {
+      padding: 0.375rem 8px 0.25rem;
+    }
+
+    /* Linear's measured code language menu. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu"] {
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-item"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured comment threads, date picker popup, date picker editor. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="comment-threads"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-popup,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-editor-popover-content {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured menu surface. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-surface {
+      border-radius: 8px;
+      --tw-font-weight: 500;
+      font-weight: 500;
+    }
+
+    /* Linear's measured menu item. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-item {
+      border-radius: 4px;
+      padding-inline: 8px;
+    }
+
+    /* Linear's measured menu label. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-label"] {
+      padding: 6px 8px 4px;
+    }
+
+    /* Linear's measured menu shortcut kbd. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-shortcut-kbd {
+      height: 20px;
+      width: 20px;
+      border-radius: 4px;
+      border: 0.5px solid var(--linear-media-controls-button-border);
+    }
+
+    /* Linear's measured emoji picker icon, emoji picker search. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-emoji-picker-icon,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-search-clear"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured emoji picker skin. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-skin-tone-options"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured emoji picker cell. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-cell"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured emoji picker popover. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-popover"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured find bar field. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-find-bar-field {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured find bar. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="find-bar"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured link dialog field, link dialog. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog-field,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured link dialog, link popover editor. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-dialog"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-popover-editor-popover-content-menu-radius {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured link popover suggestion. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-popover-suggestion"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured link preview popup, math editor, media controls surface. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-preview-popup-preview-radius,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="math-editor"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-surface {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured media controls field, media controls primary, media controls tab. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-field,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-primary,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-tab,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-button-radius,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-remove,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-option"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover-menu-item {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured page header cover. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-actions"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured page header icon, page header font. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-icon-trigger"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-icon,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-font-item"] {
+      border-radius: 4px;
+    }
+
+    /* Linear's measured page outline nav. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-nav"] {
+      border-radius: 8px;
+    }
+
+    /* Linear's measured page outline link, table controls grip, table controls add. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-link"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-grip,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-add,
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="table-of-contents"] {
+      border-radius: 4px;
+    }
+
+    /* Linear draws its `/` menu without a shadow. */
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="code-language-menu"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="comment-threads"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-popup,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-editor-popover-content,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-editor-menu-surface,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-skin-tone-options"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-popover"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="find-bar"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="link-dialog"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-popover-editor-popover-content-menu-radius,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-preview-popup-preview-radius,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="math-editor"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-media-controls-surface,
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-header-cover-actions"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-outline-nav"],
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-table-controls-grip {
+      --tw-shadow: none;
+    }
+
+    /* Linear's measured autocomplete menu preview. */
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu-preview"] {
+      box-shadow: none;
+    }
+
+    /* The `@` menu: wider, with its sections' headings. */
+    :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group {
+      padding: 9px 10px 4.6px;
+      display: block;
+    }
+
+    /* Linear's measured autocomplete menu group, block menu section. */
+    :where([data-slot="autocomplete-group"]:first-child)
+      :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group,
+    :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-block-menu-section {
+      padding: 9px 10px 4.6px;
+    }
+
+    /* Linear's measured code language menu. */
+    .cn-code-language-menu-header {
       width: 26px;
       height: 26px;
     }
+
+    /* Linear's measured autocomplete menu, code language menu, comment threads. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="autocomplete-menu"],
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="code-language-menu"],
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="comment-threads"],
@@ -2431,44 +2672,60 @@
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="find-bar"] {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
+
+    /* Linear's measured autocomplete menu preview. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="autocomplete-menu-preview"] {
       box-shadow:
-        0 3px 8px lch(0 0 0 / 0.125),
-        0 2px 5px lch(0 0 0 / 0.125),
-        0 1px 1px lch(0 0 0 / 0.125);
+        0 3px 8px var(--linear-autocomplete-menu-preview-shadow-3),
+        0 2px 5px var(--linear-autocomplete-menu-preview-shadow-3),
+        0 1px 1px var(--linear-autocomplete-menu-preview-shadow-3);
     }
+
+    /* Linear's measured tooltip popup. */
     :where(.dark .style-linear, .dark .style-linear *).cn-editor-tooltip-popup {
-      box-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+      box-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
     }
+
+    /* Linear's measured formatting toolbar root. */
     :where(.dark .style-linear, .dark .style-linear *).cn-formatting-toolbar-root {
       --tw-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
     }
+
+    /* Linear's measured link dialog, link popover editor, link preview popup. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="link-dialog"],
     :where(.dark .style-linear, .dark .style-linear *).cn-link-popover-editor-popover-content-menu-radius,
     :where(.dark .style-linear, .dark .style-linear *).cn-link-preview-popup-preview-radius,
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="math-editor"] {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
+
+    /* Linear's measured media toolbar bar. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="media-toolbar-bar"] {
       --tw-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
     }
+
+    /* Linear's measured media controls surface. */
     :where(.dark .style-linear, .dark .style-linear *).cn-media-controls-surface {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
+
+    /* Linear's measured message composer root, as it answers the pointer. */
     :where(.dark .style-linear, .dark .style-linear *).cn-message-composer-root,
     :where(.dark .style-linear, .dark .style-linear *).cn-message-composer-root:focus-within {
       --tw-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
     }
+
+    /* Linear's measured page header cover, page outline nav, table controls grip. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="page-header-cover-actions"],
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="page-outline-nav"],
     :where(.dark .style-linear, .dark .style-linear *).cn-table-controls-grip {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
+
     /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
-    *[data-slot="autocomplete-row-badge"] {
+    [data-slot="autocomplete-row-badge"] {
       font-size: 11px;
       border-radius: 4px;
     }
   }
 }
-/* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */

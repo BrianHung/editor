@@ -1,0 +1,7 @@
+@layer editor-components.styles {
+  @scope (.style-notion) {
+    .cn-editor-menu-item {
+      border-radius: 4px;
+    }
+  }
+}

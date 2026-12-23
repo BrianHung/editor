@@ -263,6 +263,29 @@ export function sectionsByKind(items: readonly Mentionable[]): MentionSection[] 
   return kinds.map((kind) => ({ name: mentionSections[kind] ?? kind, items: items.filter((item) => item.kind === kind) }));
 }
 
+/**
+ * The `@` listbox, named for what its sources offer, which is also what the menu's announcements
+ * say: "People" when `people` (every source lists only people), else "Mentions", for a list that
+ * holds dates, pages or anything else too. It keeps its name as the query narrows the rows, so a
+ * screen reader isn't told of a new list on each key.
+ */
+export function MentionList({
+  people = false,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof AutocompleteMenu.List<MentionCompletion>>, "aria-label" | "children"> & { people?: boolean | undefined }) {
+  const say = usePhrase();
+  return (
+    <AutocompleteMenu.List<MentionCompletion> aria-label={say(people ? "People" : "Mentions")} className={className} {...props}>
+      {(option) => (
+        <AutocompleteMenu.Item>
+          <MentionRow option={option} />
+        </AutocompleteMenu.Item>
+      )}
+    </AutocompleteMenu.List>
+  );
+}
+
 export interface MentionMenuProps extends Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu"> {
   /** Sections in order, each with its heading and its things, or a search for them. `sectionsByKind(items)` groups one list by kind. */
   sections?: readonly MentionSection[] | undefined;
@@ -313,13 +336,7 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
     <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
       <AutocompleteMenu.Content>
         <AutocompleteMenu.Popup data-slot="mention-menu" menu="people" className={cn("max-h-[min(var(--available-height),18rem)]", className)} {...props}>
-          <AutocompleteMenu.List<MentionCompletion> aria-label={say(onlyPeople ? "People" : "Mentions")}>
-            {(option) => (
-              <AutocompleteMenu.Item>
-                <MentionRow option={option} />
-              </AutocompleteMenu.Item>
-            )}
-          </AutocompleteMenu.List>
+          <MentionList people={onlyPeople} />
           <AutocompleteMenu.Empty>{empty ?? say(onlyPeople ? "No one matches" : "No results")}</AutocompleteMenu.Empty>
           {searching && (
             <AutocompleteMenu.Pending>
