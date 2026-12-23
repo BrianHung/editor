@@ -970,9 +970,11 @@
 }
 @layer utilities {
   @scope (.style-notion) {
-    /* The page's outline, measured in Notion: rounder than its menus (14px, where they are 10px). */
+    /* The page's outline, measured in Notion: on the page's own color, not a menu's, and rounder than
+       its menus (14px, where they are 10px). */
     [data-slot="page-outline-nav"] {
       border-radius: 14px;
+      background-color: var(--background);
     }
 
     /* Notion's measured autocomplete row enter. */

@@ -156,7 +156,7 @@
     --editor-code-block-line-height: 18px;
     --editor-divider-color: var(--slack-hr-border);
     --editor-toolbar-border-width: 1px;
-    --editor-toolbar-border: var(--slack-message-composer-root-border);
+    --editor-toolbar-border: var(--slack-formatting-toolbar-root-border);
     --editor-menu-shortcut-tracking: normal;
   }
   @scope (.style-slack) {
