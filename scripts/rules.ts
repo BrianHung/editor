@@ -146,7 +146,10 @@ interface Declared {
   reads?: string | undefined;
 }
 
-/** Each `var(name, …)` in `code`, with the fallback it gives, balanced to its closing parenthesis. */
+/**
+ * Each `var(name, …)` in `code`, with the fallback it gives, balanced to its closing parenthesis. In
+ * a Tailwind class (`rounded-[…]`) an underscore is a space, so it is read as one.
+ */
 function readsIn(code: string): { name: string; fallback: string | undefined }[] {
   const out: { name: string; fallback: string | undefined }[] = [];
   for (const m of code.matchAll(/var\(\s*(--editor-[\w-]*\w)\s*(,?)/g)) {
@@ -162,6 +165,7 @@ function readsIn(code: string): { name: string; fallback: string | undefined }[]
       name: m[1] ?? "",
       fallback: code
         .slice(start, at - 1)
+        .replace(/_/g, " ")
         .replace(/\s+/g, " ")
         .trim(),
     });

@@ -322,7 +322,7 @@
     --editor-selected: oklch(from var(--primary, oklch(0.205 0 0)) 0.62 max(c, 0.17) calc(h + clamp(0, (0.03 - c) * 1000, 1) * (255 - h)) / 16%);
 
     /* # Popups: menus, popovers, the find bar, dialogs */
-    /* --editor-popup-radius (unset; parts read var(--radius-lg)): A popup's corners. */
+    /* --editor-popup-radius (unset; parts read var(--radius)): A popup's corners. */
     /* --editor-popup-background (unset; parts read var(--popover)): A popup's fill. */
     /* --editor-popup-border (unset; parts read var(--border)): A popup's border color. */
     /* A popup's border width. */
@@ -345,7 +345,7 @@
     --editor-toolbar-gap: 0.125rem;
 
     /* # Tooltips */
-    /* --editor-tooltip-radius (unset; parts read var(--radius-md)): A tooltip's corners. */
+    /* --editor-tooltip-radius (unset; parts read calc(var(--radius) - 2px)): A tooltip's corners. */
     /* --editor-tooltip-background (unset; parts read var(--foreground)): A tooltip's fill. */
     /* --editor-tooltip-foreground (unset; parts read var(--background)): A tooltip's text. */
     /* --editor-tooltip-shadow (unset; parts read 0 0 #0000): A tooltip's shadow. */
@@ -369,7 +369,7 @@
     /* # Menu rows */
     /* A menu's text weight. */
     --editor-menu-font-weight: 400;
-    /* --editor-menu-item-radius (unset; parts read var(--radius-md)): A row's corners. */
+    /* --editor-menu-item-radius (unset; parts read calc(var(--radius) - 2px)): A row's corners. */
     /* --editor-menu-item-highlight (unset; parts read var(--accent)): The highlighted row's fill. */
     /* --editor-menu-item-highlight-foreground (unset; parts read var(--accent-foreground)): The
        highlighted row's text. */
@@ -428,6 +428,16 @@
     /* --editor-menu-scroll-fade-mode (unset): `edge`: each fade grows over the first stretch of
        scroll; `progress`: the two trade off along the whole scroll. */
     /* --editor-menu-scroll-fade-curve (unset): `linear` or `ease`. */
+    /* How long a menu takes to fade in; `0ms` opens it at once. */
+    --editor-menu-duration: 75ms;
+    /* How long a menu opened by typing (`/`, `@`) takes to fade in; at once by default. */
+    --editor-menu-typed-duration: 0ms;
+    /* The curve a menu fades in on. */
+    --editor-menu-easing: ease-out;
+    /* The scale a menu grows from as it fades in: `0.96`. */
+    --editor-menu-enter-scale: 1;
+    /* --editor-menu-origin (unset; parts read var(--transform-origin)): The point a menu grows
+       from; by default the side it opens from. */
 
     /* # Pages */
     /* The text column; the whole element until a style sets it. */
@@ -461,7 +471,8 @@
     /* --editor-button-hover (unset; parts read var(--accent)): A quiet button's fill under the
        pointer, or while its menu is open: a toolbar's, the find bar's, a block's handle, the
        message box's. */
-    /* --editor-button-radius (unset; parts read var(--radius-md)): A quiet button's corners. */
+    /* --editor-button-radius (unset; parts read calc(var(--radius) - 2px)): A quiet button's
+       corners. */
 
     /* # Toolbar buttons */
     /* A toolbar button's width and height. */
@@ -525,7 +536,7 @@
     /* # The message box */
     /* How tall it grows before it scrolls. */
     --editor-composer-max-height: 12rem;
-    /* --editor-composer-radius (unset; parts read var(--radius-lg)): The box's corners. */
+    /* --editor-composer-radius (unset; parts read var(--radius)): The box's corners. */
     /* --editor-composer-background (unset; parts read var(--background)): The box's fill. */
     /* --editor-composer-border (unset; parts read var(--input)): The box's border color. */
     /* The box's border width. */

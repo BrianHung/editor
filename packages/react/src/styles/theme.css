@@ -8,12 +8,12 @@
   --font-editor: var(--editor-font);
   --font-editor-mono: var(--editor-font-mono);
 
-  --radius-editor-popup: var(--editor-popup-radius, var(--radius-lg));
+  --radius-editor-popup: var(--editor-popup-radius, var(--radius));
   --color-editor-popup: var(--editor-popup-background, var(--popover));
   --color-editor-popup-border: var(--editor-popup-border, var(--border));
   --shadow-editor-popup: var(--editor-popup-shadow, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
 
-  --radius-editor-toolbar: var(--editor-toolbar-radius, var(--editor-popup-radius, var(--radius-lg)));
+  --radius-editor-toolbar: var(--editor-toolbar-radius, var(--editor-popup-radius, var(--radius)));
   --color-editor-toolbar: var(--editor-toolbar-background, var(--editor-popup-background, var(--popover)));
   --color-editor-toolbar-border: var(--editor-toolbar-border, var(--editor-popup-border, var(--border)));
   --shadow-editor-toolbar: var(--editor-toolbar-shadow, var(--editor-popup-shadow, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)));
@@ -24,12 +24,12 @@
   --color-editor-toolbar-button-active: var(--editor-toolbar-button-active, color-mix(in oklab, var(--accent), var(--foreground) 6%));
   --color-editor-toolbar-button-active-foreground: var(--editor-toolbar-button-active-foreground, var(--accent-foreground));
 
-  --radius-editor-tooltip: var(--editor-tooltip-radius, var(--radius-md));
+  --radius-editor-tooltip: var(--editor-tooltip-radius, calc(var(--radius) - 2px));
   --color-editor-tooltip: var(--editor-tooltip-background, var(--foreground));
   --color-editor-tooltip-foreground: var(--editor-tooltip-foreground, var(--background));
   --shadow-editor-tooltip: var(--editor-tooltip-shadow, 0 0 #0000);
 
-  --radius-editor-menu-item: var(--editor-menu-item-radius, var(--radius-md));
+  --radius-editor-menu-item: var(--editor-menu-item-radius, calc(var(--radius) - 2px));
   --color-editor-menu-highlight: var(--editor-menu-item-highlight, var(--accent));
   --color-editor-menu-highlight-foreground: var(--editor-menu-item-highlight-foreground, var(--accent-foreground));
   --color-editor-menu-label: var(--editor-menu-label-color, var(--muted-foreground));
@@ -38,7 +38,7 @@
   --color-editor-menu-muted: var(--editor-menu-muted, var(--muted-foreground));
   --color-editor-menu-shortcut: var(--editor-menu-shortcut-color, var(--muted-foreground));
 
-  --radius-editor-composer: var(--editor-composer-radius, var(--radius-lg));
+  --radius-editor-composer: var(--editor-composer-radius, var(--radius));
   --color-editor-composer: var(--editor-composer-background, var(--background));
   --color-editor-composer-border: var(--editor-composer-border, var(--input));
   --color-editor-composer-focus-border: var(--editor-composer-focus-border, var(--ring));

@@ -243,7 +243,7 @@ const groups = [
     },
   ]),
   group("Popups: menus, popovers, the find bar, dialogs", [
-    { name: "--editor-popup-radius", reads: "var(--radius-lg)", doc: "A popup's corners." },
+    { name: "--editor-popup-radius", reads: "var(--radius)", doc: "A popup's corners." },
     { name: "--editor-popup-background", reads: "var(--popover)", doc: "A popup's fill." },
     { name: "--editor-popup-border", reads: "var(--border)", doc: "A popup's border color." },
     { name: "--editor-popup-border-width", value: "1px", doc: "A popup's border width." },
@@ -259,7 +259,7 @@ const groups = [
     { name: "--editor-toolbar-gap", value: "0.125rem", doc: "Between the toolbar's buttons." },
   ]),
   group("Tooltips", [
-    { name: "--editor-tooltip-radius", reads: "var(--radius-md)", doc: "A tooltip's corners." },
+    { name: "--editor-tooltip-radius", reads: "calc(var(--radius) - 2px)", doc: "A tooltip's corners." },
     { name: "--editor-tooltip-background", reads: "var(--foreground)", doc: "A tooltip's fill." },
     { name: "--editor-tooltip-foreground", reads: "var(--background)", doc: "A tooltip's text." },
     { name: "--editor-tooltip-shadow", reads: "0 0 #0000", doc: "A tooltip's shadow." },
@@ -274,7 +274,7 @@ const groups = [
   ]),
   group("Menu rows", [
     { name: "--editor-menu-font-weight", value: "400", doc: "A menu's text weight." },
-    { name: "--editor-menu-item-radius", reads: "var(--radius-md)", doc: "A row's corners." },
+    { name: "--editor-menu-item-radius", reads: "calc(var(--radius) - 2px)", doc: "A row's corners." },
     { name: "--editor-menu-item-highlight", reads: "var(--accent)", doc: "The highlighted row's fill." },
     { name: "--editor-menu-item-highlight-foreground", reads: "var(--accent-foreground)", doc: "The highlighted row's text." },
     { name: "--editor-menu-item-line-height", value: "1.25rem", doc: "A row's line height." },
@@ -311,6 +311,11 @@ const groups = [
       doc: "`edge`: each fade grows over the first stretch of scroll; `progress`: the two trade off along the whole scroll.",
     },
     { name: "--editor-menu-scroll-fade-curve", doc: "`linear` or `ease`." },
+    { name: "--editor-menu-duration", value: "75ms", doc: "How long a menu takes to fade in; `0ms` opens it at once." },
+    { name: "--editor-menu-typed-duration", value: "0ms", doc: "How long a menu opened by typing (`/`, `@`) takes to fade in; at once by default." },
+    { name: "--editor-menu-easing", value: "ease-out", doc: "The curve a menu fades in on." },
+    { name: "--editor-menu-enter-scale", value: "1", doc: "The scale a menu grows from as it fades in: `0.96`." },
+    { name: "--editor-menu-origin", reads: "var(--transform-origin)", doc: "The point a menu grows from; by default the side it opens from." },
   ]),
   group("Pages", [
     { name: "--editor-page-content-width", value: "100%", doc: "The text column; the whole element until a style sets it." },
@@ -336,7 +341,7 @@ const groups = [
       reads: "var(--accent)",
       doc: "A quiet button's fill under the pointer, or while its menu is open: a toolbar's, the find bar's, a block's handle, the message box's.",
     },
-    { name: "--editor-button-radius", reads: "var(--radius-md)", doc: "A quiet button's corners." },
+    { name: "--editor-button-radius", reads: "calc(var(--radius) - 2px)", doc: "A quiet button's corners." },
   ]),
   group("Toolbar buttons", [
     { name: "--editor-toolbar-button-size", value: "1.75rem", doc: "A toolbar button's width and height." },
@@ -388,7 +393,7 @@ const groups = [
   group("Collaborators' carets and selections", [{ name: "--editor-collab-color", doc: "Each person's color, which the part sets." }]),
   group("The message box", [
     { name: "--editor-composer-max-height", value: "12rem", doc: "How tall it grows before it scrolls." },
-    { name: "--editor-composer-radius", reads: "var(--radius-lg)", doc: "The box's corners." },
+    { name: "--editor-composer-radius", reads: "var(--radius)", doc: "The box's corners." },
     { name: "--editor-composer-background", reads: "var(--background)", doc: "The box's fill." },
     { name: "--editor-composer-border", reads: "var(--input)", doc: "The box's border color." },
     { name: "--editor-composer-border-width", value: "1px", doc: "The box's border width." },
