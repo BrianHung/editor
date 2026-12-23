@@ -94,7 +94,6 @@ for (const look of LOOKS)
 for (const look of LOOKS)
   test(`${LABEL[look]} cycles its list markers at any depth`, async ({ page }) => {
     // past the levels the tokens name, each level is marked as the one three above it (Claude's as the third), in both list models
-    test.fixme(look !== "notion" && look !== "claude", "The base's own markers stop changing at level 6, until packages/react's content.css cycles them.");
     await page.goto(`/gallery/#${look}`);
     for (const model of ["nested", "flat"]) {
       const editor = page.getByRole("textbox", { name: `${LABEL[look]} ${model} lists`, exact: true });

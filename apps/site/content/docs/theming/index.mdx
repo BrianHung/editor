@@ -5,7 +5,7 @@ description: Colors, sizes, dark mode and looks, from shadcn's variables and the
 
 import * as api from "@/docs/api";
 
-The editor uses your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables directly. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
+The editor uses your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables, through a token of the part's own where a look may set it apart. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
 
 ## shadcn's variables
 
@@ -32,7 +32,43 @@ A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn 
 }
 ```
 
-The [reference](#reference) lists every token and its default. With Tailwind CSS, `theme.css` adds utilities such as `font-editor`.
+The [reference](#reference) lists every token and its default. With Tailwind CSS, `theme.css` adds utilities for them, such as `font-editor` and `rounded-editor-popup`.
+
+## Parts' surfaces
+
+A part that a look draws apart from the page has tokens for its surface. Each is unset, and reads the shadcn/ui variable it stands for, so your theme still reaches it:
+
+- **Popups** (menus, popovers, the find bar, dialogs): `--editor-popup-radius`, `--editor-popup-background`, `--editor-popup-border`, `--editor-popup-border-width` and `--editor-popup-shadow`, which read `--radius-lg`, `--popover` and `--border`.
+- **The formatting toolbar**: `--editor-toolbar-radius`, `--editor-toolbar-background`, `--editor-toolbar-border` and `--editor-toolbar-shadow`, which read the popup's, and its buttons' `--editor-toolbar-button-active`.
+- **Menus**: `--editor-menu-padding-block` and `--editor-menu-padding-inline`, which read `--editor-menu-padding`; `--editor-menu-item-highlight` for the highlighted row and the controls inside a popup, which reads `--accent`; `--editor-menu-muted` for their secondary text, which reads `--muted-foreground`; and the label, separator, icon and shortcut tokens beside them.
+- **Quiet buttons** (a toolbar's, the find bar's, a block's handle): `--editor-button-hover` and `--editor-button-radius`, which read `--accent` and `--radius-md`.
+- **Tooltips**: `--editor-tooltip-background` and `--editor-tooltip-foreground`, which read `--foreground` and `--background`, and their size and spacing.
+- **Images, videos, files and embeds**: `--editor-media-fill`, the `--editor-media-placeholder-*` tokens for an empty block, `--editor-media-caption-color`, `--editor-media-error-color` and `--editor-progress-track`, which read `--muted`, `--muted-foreground`, `--accent` and `--destructive`.
+- **The message box**: `--editor-composer-radius`, `--editor-composer-background`, `--editor-composer-border`, the focus tokens, and `--editor-composer-button-size` for its buttons.
+
+```css
+.my-editor {
+  --editor-popup-radius: 12px;
+  --editor-popup-border-width: 0;
+  --editor-popup-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+}
+```
+
+## List markers
+
+Bullets and numbers are the browser's own markers, hung before the text. `--editor-bullet-1` to `--editor-bullet-3` and `--editor-number-1` to `--editor-number-3` name each level's style; past the third level the three repeat, unless `--editor-bullet-deep` or `--editor-number-deep` names one style for every deeper level. `--editor-number-numerals` sets the figures, tabular by default.
+
+To draw a marker of your own size and font, set its layout to `box`. The marker is then drawn centred in a box `--editor-list-marker-width` wide, `--editor-list-marker-inset` from the list's start, in `--editor-bullet-font` or `--editor-number-font`. `--editor-bullet-shift` moves a bullet up or down from its line:
+
+```css
+.my-editor {
+  --editor-bullet-layout: box;
+  --editor-bullet-font: 24px/1 Arial, sans-serif;
+  --editor-list-marker-width: 24px;
+}
+```
+
+`--editor-checkbox-layout: box` centres a to-do's box in the same place. Outside a boxed layout, a to-do's box sits `--editor-checkbox-inset` from the list's start, `--editor-checkbox-gap` before its text.
 
 ## Selection color
 
@@ -106,7 +142,7 @@ To write your own look, set shadcn's variables and the editor's tokens on a clas
 
 There are three ways to restyle the slash menu, from the least code to the most.
 
-**1. Variables.** The menu's surface reads `--popover`, its highlighted row `--accent`, and its corners `--radius`:
+**1. Variables.** The menu's surface reads `--popover`, its highlighted row `--accent`, and its corners `--radius`. The popup and menu-row tokens set them for menus alone:
 
 ```css
 .my-editor {
