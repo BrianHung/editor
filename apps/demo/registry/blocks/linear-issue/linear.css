@@ -46,6 +46,8 @@
     --editor-menu-width: 240px;
     --editor-toolbar-button-size: 28px;
     --editor-menu-item-height: 34px;
+    /* Measured without a fade at a long menu's edges. */
+    --editor-menu-scroll-fade: 0px;
     --editor-list-indent: 24px;
   }
 }
@@ -287,8 +289,7 @@
     *.cn-date-picker-root[data-checked] {
       background-color: light-dark(#2563eb, #60a5fa);
     }
-    *.cn-editor-menu-enter,
-    *.cn-editor-menu-motion[data-ending-style] {
+    *.cn-editor-menu-enter {
       --tw-duration: 0ms;
       transition-duration: 0ms;
     }

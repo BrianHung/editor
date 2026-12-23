@@ -65,14 +65,14 @@
  * over 200ms as it takes focus. */
 @layer utilities {
   @scope (.style-claude) {
-    *.cn-editor-menu-motion[data-ending-style] {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
     /* A long menu's edges fade over 28px where there's more to scroll, eased. */
     *.cn-message-composer-root {
       --tw-duration: 200ms;
       transition-duration: 200ms;
+    }
+    *.cn-editor-menu-enter {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
     }
   }
 }

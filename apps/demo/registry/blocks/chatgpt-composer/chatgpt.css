@@ -66,8 +66,11 @@
 /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
 @layer utilities {
   @scope (.style-chatgpt) {
-    *.cn-editor-menu-motion[data-ending-style],
     *.cn-editor-tooltip-popup-tooltip-duration {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
+    }
+    *.cn-editor-menu-enter {
       --tw-duration: 0ms;
       transition-duration: 0ms;
     }

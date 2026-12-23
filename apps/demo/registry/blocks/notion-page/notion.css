@@ -2023,11 +2023,6 @@
     *.cn-editor-menu-enter[data-starting-style] {
       scale: 0.96;
     }
-    *.cn-editor-menu-motion[data-ending-style] {
-      scale: 0.96;
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
     *.cn-editor-tooltip-popup-tooltip-duration {
       --tw-duration: 50ms;
       transition-duration: 50ms;
@@ -2663,6 +2658,7 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
       width: 12.8px;
       height: 12.8px;
+      transition: rotate 200ms ease-out;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-block: 8px;

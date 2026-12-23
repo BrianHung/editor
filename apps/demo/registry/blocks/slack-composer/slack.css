@@ -44,6 +44,8 @@
     --popover-foreground: light-dark(#1d1c1d, #d1d2d3);
     --editor-menu-item-height: 32px;
     --editor-menu-width: 32rem;
+    /* Measured without a fade at a long menu's edges. */
+    --editor-menu-scroll-fade: 0px;
     --editor-toolbar-button-size: 28px;
     --editor-composer-max-height: 329px;
   }
@@ -96,15 +98,15 @@
 }
 @layer utilities {
   @scope (.style-slack) {
-    *.cn-editor-menu-motion[data-ending-style] {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
     *.cn-editor-tooltip-popup-tooltip-duration {
       --tw-duration: 80ms;
       transition-duration: 80ms;
       --tw-ease: linear;
       transition-timing-function: linear;
+    }
+    *.cn-editor-menu-enter {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
     }
   }
 }
