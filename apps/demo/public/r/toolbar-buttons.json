@@ -11,7 +11,7 @@
     "@editor-components/math@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
     "@editor-components/toolbar@1.0.0-alpha.1",
-    "prosemirror-view@1.44.3"
+    "prosemirror-view@1.45.0"
   ],
   "registryDependencies": [
     "@editor/init",

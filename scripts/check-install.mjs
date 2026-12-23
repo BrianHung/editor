@@ -22,7 +22,8 @@
 //   type-check against what the rest installed. Each Vite app is then installed afresh from its
 //   package.json alone, without the lockfile. Any install that fails to resolve fails the check, as
 //   does prosemirror-view or react-prosemirror saved at another version than the registry's, a
-//   second prosemirror-view installed, or the built CSS putting Tailwind's utilities under the editor's.
+//   second prosemirror-view after any install or `shadcn add` (in every check, `--quick` too), or
+//   the built CSS putting Tailwind's utilities under the editor's.
 // - Recipes: each app recreation (`notion-page`, `slack-composer`, …) added alone to a fresh app with
 //   npm, as its docs page says, then a page that renders it type-checked and built.
 // `--keep` leaves the apps in place and prints where; `--only <check>` runs one of them, and `--pm` and
@@ -230,7 +231,23 @@ try {
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
   }
   // The quick check trusts the cache's metadata for what isn't ours; the full one asks, as a new app would.
-  const install = (dir, pm = "npm") => run(pm, ["install", ...(quick && pm === "npm" ? ["--prefer-offline"] : [])], dir, pm);
+  const install = async (dir, pm = "npm") => {
+    await run(pm, ["install", ...(quick && pm === "npm" ? ["--prefer-offline"] : [])], dir, pm);
+    await oneView(dir, pm);
+  };
+  /**
+   * Fails unless the app has one prosemirror-view, and with react-prosemirror the one its release
+   * peers on: a second copy breaks node views and `instanceof` across the two.
+   */
+  async function oneView(dir, pm) {
+    const views = copiesOf(join(dir, "node_modules"), "prosemirror-view");
+    const reactPm = join(dir, "node_modules/@handlewithcare/react-prosemirror/package.json");
+    const view = existsSync(reactPm) ? json(reactPm).peerDependencies["prosemirror-view"] : null;
+    if (views.size > 1 || (view && !views.has(view)))
+      throw new Error(`${dir}: prosemirror-view ${[...views].join(", ")}${view ? `; react-prosemirror needs only ${view}` : ""}`);
+    // npm's own view of the tree, as a person debugging it would run it: an unmet peer fails it.
+    if (pm === "npm" && views.size) await run("npm", ["ls", "prosemirror-view", "--all"], dir);
+  }
   const runScript = (dir, pm, script) => run(pm, ["run", script], dir, pm);
 
   const VITE_TAILWIND =
@@ -453,7 +470,10 @@ try {
         for (const template of (option("--template") ?? "vite,next").split(",")) {
           const name = `${template}-${pm}`;
           const dir = await initApp(name, template, pm);
-          const shadcn = (items) => run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
+          const shadcn = async (items) => {
+            await run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
+            await oneView(dir, pm);
+          };
           for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
           await shadcn(addArgs("recipes"));
           write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), app(template === "next"));
@@ -480,9 +500,6 @@ try {
             console.log(`\n${name}: installing afresh, without the lockfile`);
             for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
             await install(dir, pm);
-            const views = copiesOf(join(dir, "node_modules"), "prosemirror-view");
-            if (views.size !== 1 || !views.has(view))
-              throw new Error(`${name}: prosemirror-view ${[...views].join(", ")}; react-prosemirror needs only ${view}`);
             await runScript(dir, pm, "build");
             layered(dir);
           }

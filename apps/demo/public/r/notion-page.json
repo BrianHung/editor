@@ -18,7 +18,7 @@
     "@editor-components/review@1.0.0-alpha.1",
     "@editor-components/toolbar@1.0.0-alpha.1",
     "prosemirror-state@^1.4.4",
-    "prosemirror-view@1.44.3",
+    "prosemirror-view@1.45.0",
     "sf-symbols-lib@^2.0.1",
     "prosemirror-model@^1.25.13"
   ],

@@ -19,6 +19,11 @@
 // peers on exactly one prosemirror-view. A package that depends on it names that release exactly, so
 // its next one can't arrive asking for another prosemirror-view, and a peer range of ours (a range,
 // as check-pack wants) takes the release and its prosemirror-view.
+//
+// An app must end up with one copy of each ProseMirror core package (and of react-prosemirror): a
+// second prosemirror-view breaks node views and `instanceof` across the two. So a published package
+// peers on them, as ProseMirror's own packages and react-prosemirror do, never lists them in
+// `dependencies`, and the workspace's lockfile resolves each to one version.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -121,6 +126,21 @@ for (const dir of [...packages.keys()].map((name) => `packages/${name}`).concat(
       problems.push(`${dir}/package.json: ${field} has prosemirror-view@${deps["prosemirror-view"]}; ${REACT_PM}@${reactPm.version} needs exactly ${view}`);
   }
 }
+
+const SINGLETONS = ["prosemirror-model", "prosemirror-state", "prosemirror-transform", "prosemirror-view", REACT_PM];
+for (const name of packages.keys()) {
+  const manifest = JSON.parse(readFileSync(join(repo, "packages", name, "package.json"), "utf8"));
+  if (manifest.private) continue;
+  for (const dep of SINGLETONS.filter((dep) => dep in (manifest.dependencies ?? {})))
+    problems.push(`packages/${name}/package.json: dependencies has ${dep}; a published package peers on it, so the app has one copy`);
+}
+const resolved = new Map();
+for (const [path, entry] of Object.entries(JSON.parse(readFileSync(join(repo, "package-lock.json"), "utf8")).packages)) {
+  const dep = SINGLETONS.find((dep) => path === `node_modules/${dep}` || path.endsWith(`/node_modules/${dep}`));
+  if (dep && entry.version) resolved.set(dep, (resolved.get(dep) ?? new Set()).add(entry.version));
+}
+for (const [dep, versions] of resolved)
+  if (versions.size > 1) problems.push(`package-lock.json: ${dep} resolves to ${[...versions].join(", ")}; it must resolve to one version`);
 
 // Cycles among features: a depth-first walk over what each depends on.
 const edges = (name) => {

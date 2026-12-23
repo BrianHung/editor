@@ -18,7 +18,7 @@
     "@editor-components/table@1.0.0-alpha.1",
     "prosemirror-model@^1.25.13",
     "prosemirror-state@^1.4.4",
-    "prosemirror-view@1.44.3",
+    "prosemirror-view@1.45.0",
     "@pierre/highlights@^0.6.0",
     "@editor-components/columns@1.0.0-alpha.1",
     "@editor-components/block-ids@1.0.0-alpha.1",

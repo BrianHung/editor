@@ -12,7 +12,7 @@
     "@editor-components/toolbar@1.0.0-alpha.1",
     "ai@7.1.5",
     "prosemirror-state@^1.4.4",
-    "prosemirror-view@1.44.3"
+    "prosemirror-view@1.45.0"
   ],
   "registryDependencies": [
     "@editor/init",

@@ -11,10 +11,10 @@
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "@handlewithcare/react-prosemirror@3.4.1",
+        "@handlewithcare/react-prosemirror@4.0.2",
         "prosemirror-model@^1.25.13",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "utils"
@@ -192,7 +192,7 @@
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -222,7 +222,7 @@
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/mentions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -317,7 +317,7 @@
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3",
+        "prosemirror-view@1.45.0",
         "@editor-components/toolbar@1.0.0-alpha.1",
         "@base-ui/react@^1.9.0"
       ],
@@ -377,7 +377,7 @@
         "prosemirror-model@^1.25.13",
         "@editor-components/block-ids@1.0.0-alpha.1",
         "@editor-components/block-selection@1.0.0-alpha.1",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -432,7 +432,7 @@
         "@editor-components/math@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -488,7 +488,7 @@
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -994,7 +994,7 @@
         "@base-ui/react@^1.9.0",
         "@editor-components/link-popover@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1039,7 +1039,7 @@
         "@editor-components/link-popover@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1131,7 +1131,7 @@
         "@editor-components/table@1.0.0-alpha.1",
         "prosemirror-model@^1.25.13",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3",
+        "prosemirror-view@1.45.0",
         "@pierre/highlights@^0.6.0",
         "@editor-components/columns@1.0.0-alpha.1",
         "@editor-components/block-ids@1.0.0-alpha.1",
@@ -1248,7 +1248,7 @@
         "@editor-components/composer@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1371,7 +1371,7 @@
         "@editor-components/toolbar@1.0.0-alpha.1",
         "ai@7.1.5",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3"
+        "prosemirror-view@1.45.0"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1645,7 +1645,7 @@
         "@editor-components/review@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3",
+        "prosemirror-view@1.45.0",
         "sf-symbols-lib@^2.0.1",
         "prosemirror-model@^1.25.13"
       ],
@@ -1844,7 +1844,7 @@
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/table@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3",
+        "prosemirror-view@1.45.0",
         "sf-symbols-lib@^2.0.1"
       ],
       "registryDependencies": [
@@ -1909,7 +1909,7 @@
         "@editor-components/mentions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
-        "prosemirror-view@1.44.3",
+        "prosemirror-view@1.45.0",
         "sf-symbols-lib@^2.0.1"
       ],
       "registryDependencies": [

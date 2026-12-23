@@ -276,7 +276,7 @@
     "prosemirror-schema-list": "^1.5.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3"
+    "prosemirror-view": "^1.45.0"
   },
   "devDependencies": {
     "@editor-components/basic": "^1.0.0-alpha.1",
@@ -300,7 +300,7 @@
     "prosemirror-state": "^1.4.4",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "1.44.3",
+    "prosemirror-view": "1.45.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
