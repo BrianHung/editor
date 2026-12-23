@@ -3161,13 +3161,13 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
       margin-inline: 0px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
       margin-inline-end: 0;
       padding-inline-end: 0;
       border-start-end-radius: 0;
       border-end-end-radius: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query] + .autocomplete-placeholder) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
       margin-inline-start: 0;
       padding-inline-start: 0;
       border-start-start-radius: 0;
