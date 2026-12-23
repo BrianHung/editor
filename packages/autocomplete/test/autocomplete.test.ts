@@ -323,9 +323,16 @@ test("an open list is announced and pointed at by the text", async () => {
     vi.advanceTimersByTime(150);
     expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-1");
     expect(region?.textContent).toBe("Heading 2, 2 of 2");
+    // Escape closes it quietly; a query that matches nothing says so as the list closes on it, kept open (keepEmpty) or not.
     press("Escape");
     vi.advanceTimersByTime(150);
     expect(region?.textContent).toBe("");
+    type(" /h");
+    await vi.advanceTimersByTimeAsync(150);
+    expect(region?.textContent).toBe("Blocks, 2 results");
+    type("zq");
+    vi.advanceTimersByTime(150);
+    expect(region?.textContent).toBe("Blocks, no results");
     for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) expect(view.dom.hasAttribute(name)).toBe(false);
   } finally {
     vi.useRealTimers();

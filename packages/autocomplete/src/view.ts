@@ -71,18 +71,25 @@ function heardOf(state: EditorState): Heard | null | undefined {
   return { label: value.list.label, count: open.options.length, path: open.path.join("-"), highlighted: open.highlighted };
 }
 
+/** Whether the sources' answers still stand in `state` with none of their options matching: the list closed on the query, not on Escape, a pick or the cursor leaving. */
+const matchesNothing = (state: EditorState) => {
+  const value = key.getState(state);
+  return !value?.open && !!value?.active.some((a) => a.result);
+};
+
 /**
  * What a screen reader hears of the list (`announcement`): the text keeps focus, and
  * `aria-activedescendant` on a contenteditable is followed unreliably, so the list says how many
  * options it has and which one is highlighted, in the words of the editor's `phrases`, once the
- * highlight rests. A source still answering with nothing to show yet says nothing, rather than
- * "No results", until it answers.
+ * highlight rests. A query that matches nothing says so, whether or not the list stays open for it
+ * (`keepEmpty`); a list that closes for any other reason goes quiet. A source still answering with
+ * nothing to show yet says nothing, rather than "No results", until it answers.
  */
 export const announceList = announcement.of((before, after) => {
   const heard = heardOf(after);
   if (heard === undefined) return null;
   const was = heardOf(before) ?? null;
-  if (!heard) return was ? "" : null;
+  if (!heard) return !was ? null : matchesNothing(after) ? countText(after, 0, was.label) : "";
   const open = key.getState(after)?.open;
   const option = open?.options[heard.highlighted];
   if (!was || was.label !== heard.label || was.count !== heard.count || was.path !== heard.path) return countText(after, heard.count, heard.label);

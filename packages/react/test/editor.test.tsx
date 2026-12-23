@@ -315,6 +315,36 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });
 
+/** Its text moved within the Root: a new element, and a new view on it. */
+function Moving({ at }: { at: "top" | "bottom" }) {
+  return (
+    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("")))}>
+      <Probe />
+      {at === "top" ? <Editor.Content key="top" /> : <Editor.Content key="bottom" />}
+    </Editor.Root>
+  );
+}
+
+test("a view made again for moved text still finds positions in it", async () => {
+  // a Content that moves in its Root gets a new element and view; a point in the text still has a position
+  const { rerender } = render(<Moving at="top" />);
+  await act(async () => {});
+  rerender(<Moving at="bottom" />);
+  await act(async () => {});
+  // The text's own element answers a position (after the paragraph), as a click below its line asks.
+  const paragraph = view.dom.firstElementChild;
+  if (!paragraph) throw new Error("no paragraph");
+  vi.spyOn(view.dom, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 50));
+  vi.spyOn(paragraph, "getClientRects").mockReturnValue([new DOMRect(0, 0, 100, 20)] as unknown as DOMRectList);
+  const pointed = document.elementFromPoint;
+  document.elementFromPoint = () => view.dom;
+  try {
+    expect(view.posAtCoords({ left: 50, top: 30 })?.pos).toBe(2);
+  } finally {
+    document.elementFromPoint = pointed;
+  }
+});
+
 const mode = Compartment.define("mode");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 

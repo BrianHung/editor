@@ -1,5 +1,5 @@
 import type { EditorMode } from "@editor-components/core";
-import { ProseMirrorDoc, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
+import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps } from "react";
 import { useMode, usePhrase } from "../hooks";
 
@@ -24,6 +24,21 @@ const descriptions: Record<EditorMode, string> = {
 };
 
 /**
+ * Keeps the text's element described by the document's view description, which prosemirror-view
+ * finds a position by (`posAtCoords`, a click's start). react-prosemirror makes a new view on an
+ * element whose document is already drawn by making ProseMirror's own description of it and then
+ * destroying it, which takes the element's off with it while the React one goes on drawing: every
+ * point then answers -1, and the first click in an empty box (Safari's caret lands after its line
+ * break) throws. Runs after the view's document is drawn, for each view.
+ */
+function useDescribedDoc() {
+  useEditorEffect((view) => {
+    const described = Reflect.get(view, "docView");
+    if (described && Reflect.get(view.dom, "pmViewDesc") !== described) Reflect.set(view.dom, "pmViewDesc", described);
+  });
+}
+
+/**
  * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
  * read-only in the `"comment"` and `"view"` modes.
  */
@@ -33,6 +48,7 @@ export function Content({ unstyled, as, ...given }: ContentProps) {
   const say = usePhrase();
   const description = descriptions[mode] ? say(descriptions[mode]) : undefined;
   const unstyledAttr = unstyled || undefined;
+  useDescribedDoc();
   if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
   return (
     <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />
