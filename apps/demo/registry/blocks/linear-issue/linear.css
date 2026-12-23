@@ -210,16 +210,18 @@
     --editor-outline-line: var(--linear-toggle-placeholder-text);
     /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
     --editor-menu-duration: 0ms;
+    --linear-blocks-menu-shadow: none;
   }
   :where(.dark) .style-linear {
     --editor-tooltip-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
     --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
     --editor-popup-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
+    --linear-blocks-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
   }
   @scope (.style-linear) {
-    /* [data-menu="blocks"]: measured apart from the look's other menus. */
+    /* Linear's `/` menu has no shadow in light, and the popups' own in dark. */
     [data-menu="blocks"] {
-      --editor-popup-shadow: none;
+      --editor-popup-shadow: var(--linear-blocks-menu-shadow);
     }
     /* [data-menu="people"]: measured apart from the look's other menus. */
     [data-menu="people"] {

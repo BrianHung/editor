@@ -266,6 +266,8 @@
     --editor-menu-typed-duration: 200ms;
     --editor-menu-easing: ease;
     --editor-menu-enter-scale: 0.96;
+    /* Set here, not left to the default, so a Notion box inside another look keeps Notion's fill. */
+    --editor-composer-background: var(--background);
   }
   @scope (.style-notion) {
     /* .style-notion [data-slot="comment-popover"]: measured apart from the look's text. */
