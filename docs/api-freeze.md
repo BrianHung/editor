@@ -1016,7 +1016,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-110 entries: 317 values and 332 types.
+107 entries: 321 values and 334 types.
 
 | Entry | Names |
 |---|---|
@@ -1043,10 +1043,10 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/columns/react` | `useColumnResize`, `ColumnGap` (type), `UseColumnResize` (type) |
 | `@editor-components/comments` | `comments`, `commentsOf`, `CommentAnchor` (type), `CommentRange` (type), `CommentsOptions` (type), `CommentsState` (type) |
 | `@editor-components/comments/react` | `useComments`, `CommentRangeWithAnchor` (type), `UseComments` (type) |
-| `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
+| `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `ResolvedComposerSettings` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
 | `@editor-components/composer/react` | `composer as Composer`, `useAttachment`, `useComposer`, `UseAttachment` (type), `UseComposer` (type) |
-| `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `attrsReader`, `clearFormatting`, `correction`, `createState`, `deleteBackward`, `deleteForward`, `dispatchFilter`, `effectListener`, `enter`, `indent`, `inputRule`, `insertNode`, `isActive`, `keymap`, `markSpecs`, `mode`, `modeOf`, `nodeAttr`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `setBlockType`, `setContent`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `union`, `AttrsOf` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `PluginSource` (type), `TransactionListener` (type), `TransactionUpdate` (type) |
-| `@editor-components/core/binding` | `addTransactionListener`, `carryOver`, `copyMeta`, `dispatchTransaction`, `filterDispatch`, `historyTransaction`, `isHistoryTransaction`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `positionFinder`, `readMutations`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
+| `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `announcement`, `attrsReader`, `clearFormatting`, `correction`, `createState`, `deleteBackward`, `deleteForward`, `dispatchFilter`, `effectListener`, `enter`, `fileDropHandler`, `filePasteHandler`, `indent`, `inputRule`, `insertNode`, `isActive`, `keymap`, `markSpecs`, `mode`, `modeOf`, `nodeAttr`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `setBlockType`, `setContent`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `union`, `AttrsOf` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `TransactionListener` (type), `TransactionUpdate` (type) |
+| `@editor-components/core/binding` | `addTransactionListener`, `carryOver`, `copyMeta`, `dispatchTransaction`, `filterDispatch`, `historyTransaction`, `isHistoryTransaction`, `isOwnUndoEvent`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `ownUndoEvent`, `positionFinder`, `readMutations`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
 | `@editor-components/core/serialize` | `htmlOf`, `textOf`, `HTMLOptions` (type) |
 | `@editor-components/embed` | `embed`, `embedProvider`, `BookmarkAttrs` (type), `BookmarkFetcher` (type), `BookmarkMetadata` (type), `EmbedAttrs` (type), `EmbedMatch` (type), `EmbedOptions` (type), `EmbedProvider` (type) |
 | `@editor-components/embed/react` | `BookmarkView`, `EmbedView`, `embed`, `useEmbedPicker`, `useEmbedToolbar`, `EmbedViewsOptions` (type), `UseEmbedPicker` (type), `UseEmbedToolbar` (type) |
@@ -1060,7 +1060,6 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/blockquote` | `blockquote`, `BlockquoteOptions` (type) |
 | `@editor-components/extensions/bold` | `bold`, `BoldOptions` (type) |
 | `@editor-components/extensions/callout` | `callout`, `CalloutAttrs` (type), `CalloutOptions` (type) |
-| `@editor-components/extensions/changes` |  |
 | `@editor-components/extensions/checklist` | `checklist` |
 | `@editor-components/extensions/click-below` | `clickBelow`, `ClickBelowOptions` (type) |
 | `@editor-components/extensions/clipboard` | `clipboard`, `ClipboardOptions` (type), `PasteSource` (type), `PasteSourceParsers` (type), `PasteSourceReader` (type), `PasteSources` (type), `PastedBlock` (type), `PastedBlockContext` (type), `PastedBlockParser` (type), `PastedInlineParser` (type), `PlainText` (type), `TableText` (type) |
@@ -1070,8 +1069,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/collapsible-list` | `collapsibleList`, `CollapsibleListOptions` (type) |
 | `@editor-components/extensions/color` | `color`, `resolveColor`, `ColorAttrs` (type), `ColorKind` (type), `ColorOptions` (type), `ColorResolver` (type), `Palette` (type), `PaletteEntry` (type), `PaletteValue` (type), `PastedColorResolver` (type), `PickedColor` (type) |
 | `@editor-components/extensions/doc` | `doc` |
-| `@editor-components/extensions/drop-indicator` | `dropIndicator` |
-| `@editor-components/extensions/files` | `fileDropHandler`, `filePasteHandler`, `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type) |
+| `@editor-components/extensions/drop-indicator` | `dropIndicator`, `dropsAt` |
 | `@editor-components/extensions/flat-list` | `flatList`, `FlatListOptions` (type), `ItemKind` (type), `ListKind` (type) |
 | `@editor-components/extensions/focus-mode` | `focusMode`, `FocusModeOptions` (type) |
 | `@editor-components/extensions/folding` | `folding` |
@@ -1089,7 +1087,6 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/markdown-marks` | `markdownMarks`, `MarkdownMarksOptions` (type) |
 | `@editor-components/extensions/paragraph` | `paragraph` |
 | `@editor-components/extensions/placeholder` | `placeholder`, `PlaceholderOptions` (type) |
-| `@editor-components/extensions/scroller` |  |
 | `@editor-components/extensions/selection-sync` | `selectionSync` |
 | `@editor-components/extensions/strike` | `strike` |
 | `@editor-components/extensions/subscript` | `subscript` |
@@ -1108,8 +1105,8 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/math/react` | `editor as MathEditor`, `math`, `useMathEditor`, `MathCloseOptions` (type), `UseMathEditor` (type) |
 | `@editor-components/media` | `file`, `image`, `mediaBlock`, `mediaUpload`, `uploadPresence`, `video`, `FileAttrs` (type), `ImageAttrs` (type), `MediaAlign` (type), `MediaAttrs` (type), `MediaBlockAttrs` (type), `MediaBlockAttrsOf` (type), `MediaBlockSpec` (type), `MediaFileOptions` (type), `MediaMeasureOptions` (type), `MediaSize` (type), `MediaUploadOptions` (type), `MediaUploadProgress` (type), `MediaUploader` (type), `MediaWidth` (type), `SetMediaAttrsOptions` (type), `SetMediaLinkOptions` (type), `UploadPresence` (type), `UploadPresenceEntry` (type), `UploadPresenceStatus` (type), `VideoAttrs` (type) |
 | `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useFileBlock`, `useFilePicker`, `useImagePicker`, `useImageToolbar`, `useMediaBlock`, `useMediaPicker`, `useMediaToolbar`, `useVideoPicker`, `useVideoToolbar`, `video`, `MediaBlockOptions` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseFileBlock` (type), `UseFilePicker` (type), `UseImagePicker` (type), `UseImageToolbar` (type), `UseMediaBlock` (type), `UseMediaOptions` (type), `UseMediaPicker` (type), `UseMediaToolbar` (type), `UseVideoPicker` (type), `UseVideoToolbar` (type) |
-| `@editor-components/mentions` | `mentions`, `LinkMetadata` (type), `LinkResolver` (type), `MentionAttrs` (type), `MentionKind` (type), `MentionSpecOptions` (type), `MentionsOptions` (type), `PageResolver` (type) |
-| `@editor-components/mentions/dates` | `dateMentions`, `DateChange` (type), `DateFormat` (type), `DateFormatOptions` (type), `DateMentionsOptions` (type), `DatePicker` (type), `DateSuggestion` (type), `DateValue` (type), `InsertDateMentionOptions` (type), `Weekday` (type) |
+| `@editor-components/mentions` | `mentions`, `LinkMetadata` (type), `LinkResolver` (type), `MentionAttrs` (type), `MentionKind` (type), `MentionSpecOptions` (type), `MentionsOptions` (type), `PageResolver` (type), `ResolvedMentionAttrs` (type) |
+| `@editor-components/mentions/dates` | `dateMentions`, `DateChange` (type), `DateFormat` (type), `DateFormatOptions` (type), `DateMentionsOptions` (type), `DatePicker` (type), `DateSuggestion` (type), `DateValue` (type), `InsertDateMentionOptions` (type), `ResolvedDateValue` (type), `Weekday` (type) |
 | `@editor-components/mentions/dates/format` | `dateLabel`, `dateSuggestions`, `dayAndTime`, `firstDayOfWeek`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `DateFormatOptions` (type), `DateSuggestion` (type), `Weekday` (type) |
 | `@editor-components/mentions/react` | `DateMentionView`, `MentionView`, `dateMentions`, `mentions`, `useDatePicker`, `MentionViewProps` (type), `UseDatePicker` (type) |
 | `@editor-components/mermaid` | `mermaid`, `renderMermaid`, `CodePreview` (type), `DiagramImageOptions` (type), `MermaidApi` (type), `MermaidResult` (type), `RenderMermaidOptions` (type) |

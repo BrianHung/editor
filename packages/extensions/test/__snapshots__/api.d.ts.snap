@@ -152,9 +152,6 @@ declare namespace callout {
 }
 export { type CalloutAttrs, type CalloutOptions, callout };
 
-// ./changes
-export {};
-
 // ./checklist
 import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
@@ -423,27 +420,10 @@ export { doc };
 
 // ./drop-indicator
 import { Extension } from "@editor-components/core";
+import { Node, Slice } from "prosemirror-model";
+declare function dropsAt(doc: Node, pos: number, slice: Slice): boolean;
 declare function dropIndicator(): Extension;
-export { dropIndicator };
-
-// ./files
-import { EditorView } from "prosemirror-view";
-import { Facet } from "@editor-components/core";
-interface FilePasteContext {
-    view: EditorView;
-    event: ClipboardEvent;
-    files: File[];
-}
-interface FileDropContext {
-    view: EditorView;
-    event: DragEvent;
-    files: File[];
-    pos: number;
-}
-type FileHandler<Options> = (options: Options) => boolean;
-declare const filePasteHandler: Facet<FileHandler<FilePasteContext>>;
-declare const fileDropHandler: Facet<FileHandler<FileDropContext>>;
-export { type FileDropContext, type FileHandler, type FilePasteContext, fileDropHandler, filePasteHandler };
+export { dropIndicator, dropsAt };
 
 // ./flat-list
 import * as prosemirror_model from "prosemirror-model";
@@ -746,9 +726,6 @@ interface PlaceholderOptions {
 }
 declare function placeholder({ text, show, markEmptyBlock }: PlaceholderOptions): _editor_components_core.Extension;
 export { type PlaceholderOptions, placeholder };
-
-// ./scroller
-export {};
 
 // ./selection-sync
 import { Extension } from "@editor-components/core";

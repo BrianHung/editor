@@ -17,6 +17,9 @@ interface MentionAttrs {
     timeZone?: string | null | undefined;
     format?: string | null | undefined;
 }
+type ResolvedMentionAttrs = {
+    readonly [K in keyof MentionAttrs]-?: Exclude<MentionAttrs[K], undefined>;
+};
 interface MentionKind {
     prefix: string;
 }
@@ -41,7 +44,7 @@ interface MentionsOptions {
 declare function mentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): Extension;
 declare namespace mentions {
     var markdown: ({ kinds }?: Pick<MentionsOptions, "kinds">) => Extension;
-    var attrsOf: (node: prosemirror_model.Node) => _editor_components_core.Facet.Filled<MentionAttrs>;
+    var attrsOf: (node: prosemirror_model.Node) => ResolvedMentionAttrs;
     var spec: typeof mentionSpec;
     var defaultKinds: Record<string, MentionKind>;
     var insert: (attrs: MentionAttrs, range?: {
@@ -50,13 +53,12 @@ declare namespace mentions {
     }) => _editor_components_core.Command;
     var unmentionBackward: prosemirror_state.Command;
 }
-export { type LinkMetadata, type LinkResolver, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type PageResolver, mentions };
+export { type LinkMetadata, type LinkResolver, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type PageResolver, type ResolvedMentionAttrs, mentions };
 
 // ./dates
-import * as _editor_components_core from "@editor-components/core";
-import { Facet } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
 interface DateFormatOptions {
     today?: string | undefined;
     locale?: Intl.LocalesArgument | undefined;
@@ -68,15 +70,21 @@ interface DateValue {
     timeZone?: string | null | undefined;
     format?: DateFormat | null | undefined;
 }
+interface ResolvedDateValue {
+    date: string;
+    end: string | null;
+    timeZone: string | null;
+    format: DateFormat | null;
+}
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 interface DateSuggestion {
     label: string;
     date: string;
 }
-interface DatePicker extends Facet.Filled<DateValue> {
+interface DatePicker extends ResolvedDateValue {
     pos: number;
 }
-declare function dateValueOf(node: Node | null | undefined): Facet.Filled<DateValue> | null;
+declare function dateValueOf(node: Node | null | undefined): ResolvedDateValue | null;
 type DateChange = {
     days: {
         from: string;
@@ -131,7 +139,7 @@ declare namespace dateMentions {
     var dateOf: typeof dateValueOf;
     var localeOf: (state: prosemirror_state.EditorState) => Intl.LocalesArgument;
 }
-export { type DateChange, type DateFormat, type DateFormatOptions, type DateMentionsOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, dateMentions };
+export { type DateChange, type DateFormat, type DateFormatOptions, type DateMentionsOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type ResolvedDateValue, type Weekday, dateMentions };
 
 // ./dates/format
 declare function toISODate(date: Date): string;
@@ -171,7 +179,6 @@ import * as react from "react";
 import { ReactNode, FocusEvent } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
-import { Facet } from "@editor-components/core";
 import { MentionsOptions } from "@editor-components/mentions";
 type MentionViewProps = NodeViewComponentProps & {
     iconElement?: ReactNode | undefined;
@@ -185,6 +192,12 @@ interface DateValue {
     end?: string | null | undefined;
     timeZone?: string | null | undefined;
     format?: DateFormat | null | undefined;
+}
+interface ResolvedDateValue {
+    date: string;
+    end: string | null;
+    timeZone: string | null;
+    format: DateFormat | null;
 }
 type DateChange = {
     days: {
@@ -216,7 +229,7 @@ declare namespace dateMentions {
 }
 interface UseDatePicker {
     open: boolean;
-    value: Facet.Filled<DateValue> | null;
+    value: ResolvedDateValue | null;
     locale: Intl.LocalesArgument;
     setDate: (date: string | DateValue) => void;
     change: (change: DateChange) => void;

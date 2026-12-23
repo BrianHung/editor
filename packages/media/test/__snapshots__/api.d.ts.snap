@@ -2,10 +2,9 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState, Transaction } from "prosemirror-state";
 import { Node } from "prosemirror-model";
-import { EditorView } from "prosemirror-view";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Facet, Command } from "@editor-components/core";
-declare function pasteMediaURL(view: EditorView, url: string): boolean;
+import { EditorView } from "prosemirror-view";
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
     id: string;
@@ -29,12 +28,6 @@ type MediaUploader = (file: File, options: MediaUploadOptions) => Promise<{
     src: string;
 }>;
 declare const mediaUpload: (upload: MediaUploader) => Extension;
-declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
-    pos?: number | undefined;
-    attrs?: Record<string, unknown> | undefined;
-}): Promise<boolean>;
-declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
-declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
 type MediaAlign = "start" | "center" | "end";
 type MediaWidth = number | `${number}%` | null;
 interface MediaAttrs {
@@ -72,6 +65,10 @@ interface FileAttrs {
     mimeType: string | null;
     upload: string | null;
 }
+declare function file({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace file {
+    var markdown: _editor_components_core.Extension;
+}
 interface ImageAttrs extends MediaAttrs {
     src: string;
     alt: string | null;
@@ -79,12 +76,25 @@ interface ImageAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
+declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace image {
+    var markdown: _editor_components_core.Extension;
+    var insertInline: (attrs: {
+        src: string;
+        alt?: string | null | undefined;
+        title?: string | null | undefined;
+    }) => _editor_components_core.Command;
+}
 interface VideoAttrs extends MediaAttrs {
     src: string;
     poster: string | null;
     title: string | null;
     width: MediaWidth;
     upload: string | null;
+}
+declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare namespace video {
+    var markdown: _editor_components_core.Extension;
 }
 declare function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction;
 interface MediaBlockAttrs {
@@ -101,6 +111,13 @@ interface SetMediaLinkOptions {
     attrs?: Readonly<Record<string, unknown>> | undefined;
     pos?: number | undefined;
 }
+declare function pasteMediaURL(view: EditorView, url: string): boolean;
+declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
+    pos?: number | undefined;
+    attrs?: Record<string, unknown> | undefined;
+}): Promise<boolean>;
+declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
+declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
 declare const mediaBlock: {
     (spec: MediaBlockSpec): Extension;
     attrs: {
@@ -152,23 +169,6 @@ declare const mediaBlock: {
     retryUpload: typeof retryMediaUpload;
     pasteURL: typeof pasteMediaURL;
 };
-declare function file({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension;
-declare namespace file {
-    var markdown: _editor_components_core.Extension;
-}
-declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
-declare namespace image {
-    var markdown: _editor_components_core.Extension;
-    var insertInline: (attrs: {
-        src: string;
-        alt?: string | null | undefined;
-        title?: string | null | undefined;
-    }) => _editor_components_core.Command;
-}
-declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
-declare namespace video {
-    var markdown: _editor_components_core.Extension;
-}
 export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
 
 // ./react

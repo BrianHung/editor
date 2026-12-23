@@ -62,6 +62,11 @@ interface ComposerSettings {
     placeholder?: string | null | undefined;
     streaming?: boolean | undefined;
 }
+interface ResolvedComposerSettings {
+    editing: boolean;
+    placeholder: string | null;
+    streaming: boolean;
+}
 type SendRule = (state: EditorState) => string | null;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 interface PasteAsAttachmentOptions {
@@ -84,7 +89,7 @@ declare namespace composer {
     var removeAttachment: (id: string) => _editor_components_core.Command;
     var retryAttachment: (id: string) => _editor_components_core.Command;
     var isSendable: (state: prosemirror_state.EditorState) => boolean;
-    var settings: _editor_components_core.Facet<ComposerSettings, _editor_components_core.Facet.Filled<ComposerSettings>>;
+    var settings: _editor_components_core.Facet<ComposerSettings, ResolvedComposerSettings>;
     var attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
     var uploadProgressOf: (view: EditorView) => UploadProgress | null;
     var connect: typeof connectComposer;
@@ -103,7 +108,7 @@ declare namespace composer {
     var send: _editor_components_core.Command.Named;
     var stopReply: _editor_components_core.Command.Named;
 }
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerHandlers, type ComposerOptions, type ComposerSettings, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, composer, composerOf };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerHandlers, type ComposerOptions, type ComposerSettings, type ComposerState, type PasteAsAttachmentOptions, type ResolvedComposerSettings, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, composer, composerOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
