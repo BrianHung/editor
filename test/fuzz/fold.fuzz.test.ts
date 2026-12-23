@@ -114,11 +114,25 @@ function generate(seed: number): Action[] {
   return actions;
 }
 
-/** Each place `blocks` sit side by side in `doc`, in order: their parent's position (-1 for the document) and the first one's index. */
+/** Whether `node` is `block`, or `block` with blocks after its last one: a list Tab joined a line into. */
+const grownFrom = (node: Node, block: Node): boolean => {
+  if (node.eq(block)) return true;
+  const last = block.childCount - 1;
+  if (!node.sameMarkup(block) || block.isTextblock || last < 0 || node.childCount < block.childCount) return false;
+  for (let i = 0; i < last; i++) if (!node.child(i).eq(block.child(i))) return false;
+  return grownFrom(node.child(last), block.child(last)) && (node.childCount > block.childCount || !node.child(last).eq(block.child(last)));
+};
+
+/**
+ * Each place `blocks` sit side by side in `doc`, in order: their parent's position (-1 for the
+ * document) and the first one's index. The last may have grown at its end.
+ */
 function placesOf(doc: Node, blocks: readonly Node[]): { pos: number; index: number }[] {
   const found: { pos: number; index: number }[] = [];
+  const last = blocks.length - 1;
   const look = (parent: Node, pos: number) => {
-    for (let i = 0; i + blocks.length <= parent.childCount; i++) if (blocks.every((block, j) => parent.child(i + j).eq(block))) found.push({ pos, index: i });
+    for (let i = 0; i + blocks.length <= parent.childCount; i++)
+      if (blocks.every((block, j) => (j === last ? grownFrom(parent.child(i + j), block) : parent.child(i + j).eq(block)))) found.push({ pos, index: i });
   };
   look(doc, -1);
   doc.descendants((node, pos) => {
