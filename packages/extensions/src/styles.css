@@ -251,22 +251,22 @@
     padding-block-end: 0px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-    margin-block-start: 1.4em;
+    margin-block-start: var(--editor-h1-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-    margin-block-start: 1.2em;
+    margin-block-start: var(--editor-h2-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-    margin-block-start: 1em;
+    margin-block-start: var(--editor-h3-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-    margin-block-start: 1em;
+    margin-block-start: var(--editor-h4-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-    margin-block-start: 1em;
+    margin-block-start: var(--editor-h5-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-    margin-block-start: 1em;
+    margin-block-start: var(--editor-h6-space);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
     margin-block-start: 0;
@@ -489,8 +489,18 @@
       padding-inline-start: var(--editor-block-padding);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
-      margin-inline: calc((var(--editor-list-marker-width, var(--editor-list-indent)) - var(--editor-checkbox-size)) / 2 + var(--editor-list-marker-inset) - var(--editor-block-padding))
-        calc(var(--editor-list-indent) - var(--editor-list-marker-inset) - (var(--editor-list-marker-width, var(--editor-list-indent)) + var(--editor-checkbox-size)) / 2);
+      margin-inline: calc(
+          (var(--editor-list-marker-width, var(--editor-list-indent)) - var(--editor-checkbox-size)) /
+          2 +
+          var(--editor-list-marker-inset) -
+          var(--editor-block-padding)
+        )
+        calc(
+          var(--editor-list-indent) -
+          var(--editor-list-marker-inset) -
+          (var(--editor-list-marker-width, var(--editor-list-indent)) + var(--editor-checkbox-size)) /
+          2
+        );
     }
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -508,7 +518,8 @@
     mask: var(
       --editor-checkbox-mark,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
-        center / 100% no-repeat
+        center /
+      100% no-repeat
     );
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {

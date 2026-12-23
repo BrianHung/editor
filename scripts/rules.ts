@@ -158,7 +158,13 @@ function readsIn(code: string): { name: string; fallback: string | undefined }[]
     let at = (m.index ?? 0) + m[0].length;
     const start = at;
     for (; at < code.length && depth; at++) depth += code[at] === "(" ? 1 : code[at] === ")" ? -1 : 0;
-    out.push({ name: m[1] ?? "", fallback: code.slice(start, at - 1).replace(/\s+/g, " ").trim() });
+    out.push({
+      name: m[1] ?? "",
+      fallback: code
+        .slice(start, at - 1)
+        .replace(/\s+/g, " ")
+        .trim(),
+    });
   }
   return out;
 }

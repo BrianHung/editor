@@ -99,7 +99,7 @@
      line. Its text is --muted-foreground, its buttons' corners 4px. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
     position: relative;
-    padding-block-start: calc(1rem + 0.875rem);
+    padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
     position: absolute;

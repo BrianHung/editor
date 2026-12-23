@@ -120,6 +120,8 @@
     --editor-box-space: 0px;
     /* Above and below a divider. */
     --editor-divider-space: 0.5rem;
+    /* --editor-divider-color (unset; parts read var(--border, light-dark(#e5e5e5, #2e2e2e))): A
+       divider's line. */
 
     /* # Headings, by level */
     /* A level 1 heading's size. */
@@ -166,6 +168,15 @@
     /* # Text */
     /* Bold text's weight. */
     --editor-bold-weight: bolder;
+    /* --editor-link-color (unset; parts read currentColor): A link's text. */
+    /* A link's weight. */
+    --editor-link-weight: inherit;
+    /* A link's opacity, to fade it against the text. */
+    --editor-link-opacity: 1;
+    /* A link's line, as `text-decoration-line`: `none` draws none. */
+    --editor-link-decoration: underline;
+    /* --editor-link-hover-decoration (unset; falls back to --editor-link-decoration): A link's line
+       under the pointer. */
     /* --editor-link-underline (unset; parts read var(--muted-foreground, light-dark(#737373,
        #a3a3a3))): A link's underline color. */
     /* A link's underline thickness. */
@@ -174,6 +185,10 @@
     --editor-link-underline-offset: 3px;
     /* Inline code's corners. */
     --editor-code-radius: 0.25em;
+    /* Inline code's border, as the `border` shorthand. */
+    --editor-code-border: none;
+    /* Inline code's shadow, such as a hairline ring. */
+    --editor-code-shadow: none;
     /* --editor-code-background (unset; parts read var(--muted, light-dark(#f5f5f5, #262626))):
        Inline code's fill. */
     /* Inline code's text. */
@@ -191,6 +206,14 @@
        code block's corners. */
     /* --editor-code-block-background (unset; parts read var(--muted, light-dark(#f5f5f5,
        #262626))): A code block's fill. */
+    /* Above and below a code block's lines. */
+    --editor-code-block-padding-block: 1rem;
+    /* At the sides of a code block's lines. */
+    --editor-code-block-padding-inline: 1rem;
+    /* The room a code block keeps above its lines for its language and copy buttons. */
+    --editor-code-header-space: 0.875rem;
+    /* --editor-code-block-color (unset; parts read inherit): A code block's text, where its code
+       has no colors of its own. */
     /* A code block's text size. */
     --editor-code-block-font-size: 0.85em;
     /* --editor-code-block-line-height (unset; parts read inherit): A code block's line height. */
@@ -222,6 +245,20 @@
     /* A ticked to-do's opacity. */
     --editor-todo-done-opacity: 1;
 
+    /* # The `/`, `@` or `:` being typed, while its menu is open */
+    /* Above and below the chip. Past the line's height, it reaches over the lines around it. */
+    --editor-query-padding-block: 0px;
+    /* Before the text; the chip reaches back as far, so the text stays where it was. */
+    --editor-query-padding-start: 0.25rem;
+    /* After the text, reaching as far past it. */
+    --editor-query-padding-end: 0.25rem;
+    /* The chip's border, as the `border` shorthand. */
+    --editor-query-border: none;
+    /* The chip's corners. */
+    --editor-query-radius: 0.375rem;
+    /* --editor-query-background (unset; parts read var(--muted, light-dark(#f5f5f5, #262626))): The
+       chip's fill. */
+
     /* # Placeholders */
     /* --editor-placeholder (unset; parts read var(--muted-foreground, light-dark(#737373,
        #a3a3a3))): The hint an empty block shows, and invisible characters. */
@@ -245,6 +282,9 @@
        mention chip's corners. */
     /* Inside the chip. */
     --editor-mention-padding: 0 0.125em;
+    /* Outside a person's chip at its sides; a negative margin lets the chip's fill reach past the
+       text without moving it. A page's mention keeps none. */
+    --editor-mention-margin: 0px;
     /* --editor-mention-background (unset; parts read var(--muted, light-dark(#f5f5f5, #262626))):
        The chip's fill. */
     /* --editor-mention-color (unset; parts read inherit): The chip's text. */
@@ -355,8 +395,12 @@
        description, a detail. */
     /* --editor-menu-shortcut-color (unset; parts read var(--muted-foreground)): A row's shortcut
        keys. */
-    /* A row's shortcut keys' size. */
+    /* A row's shortcut keys' size, and its Markdown's. */
     --editor-menu-shortcut-font-size: 0.75rem;
+    /* A row's shortcut keys' weight. */
+    --editor-menu-shortcut-weight: 400;
+    /* Between a row's shortcut keys. */
+    --editor-menu-shortcut-tracking: 0.1em;
 
     /* # Menus and toolbars */
     /* A menu's width. */
@@ -403,6 +447,16 @@
     /* --editor-page-inset (unset): The page's inline inset, which the page sets and a table set to
        break out of the column adds to its own. */
 
+    /* # The page's outline */
+    /* --editor-outline-line (unset; parts read var(--muted-foreground)): A heading's line in the
+       outline beside the page. */
+    /* --editor-outline-line-active (unset; parts read var(--foreground)): The line of the heading
+       you are reading. */
+
+    /* # Switches */
+    /* --editor-switch-track (unset; parts read var(--border)): A switch's track while off. */
+    /* --editor-switch-checked (unset; parts read var(--primary)): A switch's track while on. */
+
     /* # Quiet buttons */
     /* --editor-button-hover (unset; parts read var(--accent)): A quiet button's fill under the
        pointer, or while its menu is open: a toolbar's, the find bar's, a block's handle, the
@@ -435,6 +489,10 @@
        light-dark(#737373, #a3a3a3))): An empty block's text and icon, and an upload's progress. */
     /* --editor-media-placeholder-radius (unset; parts read max(0px, calc(var(--radius, 10px) -
        2px))): An empty block's corners. */
+    /* --editor-bookmark-border (unset; parts read var(--border, light-dark(#e5e5e5, #2e2e2e))): A
+       link's card: its border color. */
+    /* --editor-bookmark-radius (unset; parts read max(0px, calc(var(--radius, 10px) - 2px))): A
+       link's card: its corners. */
     /* --editor-media-caption-color (unset; parts read var(--muted-foreground, light-dark(#737373,
        #a3a3a3))): A caption, and a file's size. */
     /* --editor-media-error-color (unset; parts read var(--destructive, light-dark(#b91c1c,
@@ -486,6 +544,8 @@
     /* The buttons' height: attach, send, stop. */
     --editor-composer-button-size: 2rem;
     /* --editor-composer-button-radius (unset; parts read calc(infinity*1px)): The buttons' corners. */
+    /* --editor-composer-send-radius (unset; falls back to --editor-composer-button-radius): Send's
+       and Stop's corners, when they differ from the other buttons'. */
     /* --editor-composer-send-background (unset; parts read var(--primary)): The send button's fill. */
     /* --editor-composer-send-foreground (unset; parts read var(--primary-foreground)): The send
        button's icon. */

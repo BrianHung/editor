@@ -47,6 +47,10 @@
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-block-gap);
   }
+  /* A box (code, a quote, a callout) keeps its room past the gap, as it does on a page. */
+  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + :is(pre, blockquote, aside)) {
+    margin-block-start: calc(var(--editor-block-gap) + var(--editor-box-space));
+  }
   :where([data-slot="message"])
     :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where(ul, ol, [data-node="checklist_item"])
@@ -58,14 +62,6 @@
     > :where([data-node="checklist_item"])
     + :where([data-node="checklist_item"]) {
     margin-block-start: var(--editor-block-gap);
-  }
-
-  /* Code in a line, as the page's. */
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-    border-radius: 0.25em;
-    padding: 0.1em 0.3em;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    font-size: 0.85em;
   }
 
   /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */

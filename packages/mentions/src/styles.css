@@ -33,7 +33,7 @@
     background: var(--editor-mention-background, var(--muted, light-dark(#f5f5f5, #262626)));
     color: var(--editor-mention-color, inherit);
     font-weight: var(--editor-mention-weight);
-    margin-inline: 0;
+    margin-inline: var(--editor-mention-margin);
     white-space: nowrap;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

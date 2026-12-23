@@ -298,9 +298,9 @@
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-    border: none;
+    border: var(--editor-code-border);
     border-radius: var(--editor-code-radius);
-    box-shadow: none;
+    box-shadow: var(--editor-code-shadow);
     box-decoration-break: slice;
     -webkit-box-decoration-break: slice;
     background: var(--editor-code-background, var(--muted, light-dark(#f5f5f5, #262626)));
@@ -314,8 +314,8 @@
     border: var(--editor-code-block-border);
     border-radius: var(--editor-code-block-radius, max(0px, calc(var(--radius, 8px) - 2px)));
     background: var(--editor-code-block-background, var(--muted, light-dark(#f5f5f5, #262626)));
-    color: inherit;
-    padding: 1rem 1rem;
+    color: var(--editor-code-block-color, inherit);
+    padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
     font-family: var(--editor-font-mono);
     font-size: var(--editor-code-block-font-size);
     line-height: var(--editor-code-block-line-height, inherit);
@@ -355,20 +355,20 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
     margin-block: var(--editor-divider-space);
     border: 0;
-    border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
+    border-block-start: 1px solid var(--editor-divider-color, var(--border, light-dark(#e5e5e5, #2e2e2e)));
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
-    color: currentColor;
-    opacity: 1;
-    font-weight: inherit;
-    text-decoration-line: underline;
+    color: var(--editor-link-color, currentColor);
+    opacity: var(--editor-link-opacity);
+    font-weight: var(--editor-link-weight);
+    text-decoration-line: var(--editor-link-decoration);
     text-decoration-color: var(--editor-link-underline, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
     text-decoration-thickness: var(--editor-link-underline-width);
     text-underline-offset: var(--editor-link-underline-offset);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
-    text-decoration-line: underline;
+    text-decoration-line: var(--editor-link-hover-decoration, var(--editor-link-decoration));
   }
 
   /* Selected text keeps the page's highlight, or the browser's: a look sets its own ::selection. */
