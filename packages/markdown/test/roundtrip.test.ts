@@ -2,6 +2,7 @@ import MarkdownIt from "markdown-it";
 import { describe, expect, test } from "vitest";
 import { closingToken } from "../src/rules";
 import { builders, markdown, roundTrips } from "./setup";
+import type { Node } from "prosemirror-model";
 
 const { n, m, text, doc, p } = builders();
 
@@ -500,4 +501,226 @@ test("closingToken per item is linear", () => {
   for (let i = 1, end = closingToken(tokens, 0); i < end; i = closingToken(counted, i) + 1);
   // Each item: its five tokens read about once. Read from the start each time, it would be millions.
   expect(reads).toBeLessThan(items * 12);
+});
+
+describe("mixed documents", () => {
+  const { n, m, text, doc, p } = builders();
+
+  describe("what used to be lost", () => {
+    test("a heading with a line break writes <br> and reads back", () => {
+      // a heading or toggle heading with a line break in it writes <br>, and reads back whole
+      expect(roundTrips(doc(n("heading", { level: 2 }, "a", n("hard_break"), "b")))).toBe("## a<br>b\n");
+      roundTrips(doc(n("toggle_heading", n("heading", { level: 1 }, "a", n("hard_break"), "b"), p("body"))));
+    });
+
+    test("a paragraph that is only a list's marker stays a paragraph", () => {
+      for (const s of ["+", "1.", "2.", "10.", "1)"]) roundTrips(doc(p(s)));
+    });
+
+    test("a heading's closing #s stay its text", () => {
+      for (const s of ["Title #", "C #", "a ##", "#"]) roundTrips(doc(n("heading", { level: 2 }, s)));
+      roundTrips(doc(p("Issue #")));
+    });
+
+    test("a backslash in an attribute's value comes back", () => {
+      roundTrips(doc(n("code_figure", n("code_block", { language: "typescript" }, "x"), n("code_caption", "\\d+\\.\\d+ and \\\\"))));
+      roundTrips(doc(n("callout", { icon: "\\!" }, p("x"))));
+    });
+
+    test("a URL after an underscore, in any case, stays text", () => {
+      for (const s of ["_http://x.com", "a_https://x.com", "_mailto:a@b.co", "x_FTP://x.com"]) roundTrips(doc(p(s)));
+      // A link is still a link.
+      roundTrips(doc(p(text("x.com", m("link", { href: "http://x.com" })))));
+    });
+
+    test("rules and headings alone aren't front matter", () => {
+      expect(markdown.parse("---\n# Title\n---\nEnd").toString()).toBe('doc(horizontal_rule, heading("Title"), horizontal_rule, paragraph("End"))');
+      expect(markdown.parse("---\n# one\n# two\n---\n").childCount).toBe(4);
+      // A comment before a key is still front matter.
+      expect(markdown.parse("---\n# note\nfoo: 1\n---\nEnd").toString()).toBe('doc(paragraph("End"))');
+    });
+  });
+
+  test("a link address with a space stays one link", () => {
+    // a link's address with a space in it stays one link, its spaces read back as %20 as markdown-it encodes them
+    const link = (href: string) => doc(p(text("x", m("link", { href, title: null }))));
+    expect(markdown.serialize(link("a b.html"))).toBe("[x](<a b.html>)\n");
+    expect(markdown.parse(markdown.serialize(link("a b.html"))).toJSON()).toEqual(link("a%20b.html").toJSON());
+    expect(markdown.parse(markdown.serialize(link("x y<z>.md"))).toJSON()).toEqual(link("x%20y%3Cz%3E.md").toJSON());
+    roundTrips(link("a%20b.html"));
+  });
+});
+
+describe("code inside a mark", () => {
+  // `code` excludes every other mark (`excludes: "_"`), so prosemirror-markdown's `openMark(code)`
+  // drops the enclosing strong/em/link from the parse stack, and `closeMark(code)` never puts it back:
+  // everything after the inline code loses the mark. Normal LLM / pasted Markdown.
+  test.each([
+    ["**Run `npm i` first**", "strong"],
+    ["*a `b` c*", "em"],
+    ["[see `x` here](http://a)", "link"],
+    ["~~a `b` c~~", "strike"],
+  ])("%s keeps its %s after the inline code", (source, mark) => {
+    const para = markdown.parse(source).firstChild!;
+    const last = para.lastChild!;
+    expect(last.marks.map((m) => m.type.name)).toContain(mark);
+  });
+
+  // The same for a mark that opens and closes around content (superscript excludes subscript).
+  test("nested sub and sup keep their order", () => {
+    const para = markdown.parse("<sub>a<sup>b</sup>c</sub>").firstChild!;
+    expect(para.lastChild!.marks.map((m) => m.type.name)).toEqual(["subscript"]);
+  });
+
+  // Code ranks last among the marks, so every other mark is written around it, never inside its backticks.
+  test.each(["superscript", "subscript"])("inline code inside %s round-trips", (mark) => {
+    const { m, text, doc, p } = builders();
+    const written = doc(p("x", text("n", m("code"), m(mark))));
+    const source = markdown.serialize(written);
+    expect(markdown.parse(source).toJSON(), source).toEqual(written.toJSON());
+  });
+});
+
+describe("inline after a block", () => {
+  const { n, doc, p } = builders();
+
+  /*
+   * prosemirror-markdown 1.14 holds a paragraph's inline output back until the paragraph ends, and
+   * the blank line that closes the block before it is written on the next `write`. An inline node
+   * that calls `write` puts that blank line inside its paragraph: `</details>\n\nDue <time…>` came out
+   * as `Due \n\n<time…>`. Each inline node here comes right after a block, first in its paragraph and
+   * after a word.
+   */
+
+  const inlines: Record<string, () => Node> = {
+    "a person mention": () => n("mention", { id: "u1", kind: "person", label: "Ada" }),
+    "a date mention": () => n("mention", { id: "2026-12-10", kind: "date", label: "Dec 10, 2026", date: "2026-12-10" }),
+    "an issue mention with a status": () => n("mention", { id: "i1", kind: "issue", label: "Fix it", identifier: "ENG-1", status: "done" }),
+    "a link mention": () => n("mention", { id: "https://x.dev/a", kind: "page", label: "A page", url: "https://x.dev/a", icon: "📄" }),
+    "inline math": () => n("math_inline", null, "x^2"),
+    "an inline image": () => n("image_inline", { src: "https://x.dev/i.png", alt: "icon", title: "Icon" }),
+  };
+
+  const blocks: Record<string, () => Node> = {
+    "a toggle": () => n("toggle_list", n("list_item", p("Summary"), p("Hidden"))),
+    "a code block": () => n("code_block", { language: "javascript" }, "let x = 1"),
+    "a list": () => n("bullet_list", n("list_item", p("one")), n("list_item", p("two"))),
+    "a quote": () => n("blockquote", p("Quoted")),
+    "a table": () => n("table", n("table_row", n("table_header", "A"), n("table_header", "B")), n("table_row", n("table_cell", "1"), n("table_cell", "2"))),
+  };
+
+  /** The Markdown of the paragraph after the block, which must be one line. */
+  const lastParagraph = (markdown: string) => markdown.trimEnd().split("\n\n").at(-1);
+
+  describe("an inline node right after a block stays in its paragraph", () => {
+    for (const [block, makeBlock] of Object.entries(blocks)) {
+      for (const [inline, makeInline] of Object.entries(inlines)) {
+        test(`${inline} after ${block}`, () => {
+          const first = roundTrips(doc(makeBlock(), p(makeInline(), " due")));
+          expect(lastParagraph(first)).toBe(markdown.serialize(doc(p(makeInline(), " due"))).trimEnd());
+          const after = roundTrips(doc(makeBlock(), p("Due ", makeInline())));
+          expect(lastParagraph(after)).toBe(markdown.serialize(doc(p("Due ", makeInline()))).trimEnd());
+        });
+      }
+
+      test(`a line break after ${block}`, () => {
+        const md = roundTrips(doc(makeBlock(), p("Due", n("hard_break"), "soon")));
+        expect(md.endsWith("\n\nDue\\\nsoon\n")).toBe(true);
+      });
+    }
+
+    test("inside a quote, after a block there, each line keeps one `>`", () => {
+      const md = roundTrips(
+        doc(n("blockquote", n("code_block", null, "x"), p("Due", n("hard_break"), n("image_inline", { src: "https://x.dev/i.png", alt: "i" }), " then"))),
+      );
+      expect(md).toBe("> ```\n> x\n> ```\n>\n> Due\\\n> ![i](https://x.dev/i.png) then\n");
+    });
+  });
+});
+
+describe("an item opening with a block", () => {
+  // A list item that opens with a quote or a heading (`- > q`) reads as an empty paragraph and the
+  // block (the schema's `paragraph block*`), and is written "- \n\n  > q": CommonMark lets an item
+  // start with at most one blank line, so the item ends empty and the quote leaves the list, which
+  // splits in two.
+  test.each(["- > q\n- b\n", "- # h\n- b\n", "1. > q\n"])("%j stays one list through a round trip", (source) => {
+    const doc = markdown.parse(source);
+    const written = markdown.serialize(doc);
+    expect(markdown.parse(written).toJSON(), JSON.stringify(written)).toEqual(doc.toJSON());
+  });
+});
+
+describe("overlapping marks", () => {
+  const { m, text, doc, p } = builders();
+
+  // Bold, then bold-italic, then italic was written "**ab*cd****ef*", whose "****" run CommonMark reads
+  // as literal asterisks, so the bold was lost (prosemirror-markdown's writer; the editor's toolbar
+  // makes this doc in two clicks).
+  test.each([
+    [
+      "bold → bold+italic → italic",
+      [
+        ["ab", ["strong"]],
+        ["cd", ["strong", "em"]],
+        ["ef", ["em"]],
+      ],
+    ],
+    [
+      "italic → bold+italic → bold",
+      [
+        ["ab", ["em"]],
+        ["cd", ["strong", "em"]],
+        ["ef", ["strong"]],
+      ],
+    ],
+    [
+      "italic, bold inside it, italic again",
+      [
+        ["ab", ["em"]],
+        ["cd", ["strong", "em"]],
+        ["ef", ["em"]],
+      ],
+    ],
+    [
+      "bold → bold+italic → italic, then words",
+      [
+        ["ab", ["strong"]],
+        ["cd", ["strong", "em"]],
+        ["ef", ["em"]],
+        [" gh", []],
+      ],
+    ],
+  ] as const)("%s round-trips", (_, runs) => {
+    const d = doc(p(...runs.map(([t, marks]) => text(t, ...marks.map((name) => m(name))))));
+    const written = markdown.serialize(d);
+    expect(markdown.parse(written).toJSON(), written).toEqual(d.toJSON());
+  });
+});
+
+describe("a tight item with code", () => {
+  const { n, doc, p } = builders();
+
+  // prosemirror-markdown's list writer puts a blank line between the blocks of an item whatever
+  // `tight` says, and markdown-it reads that blank line as a loose list. A tight list whose item holds
+  // a paragraph and then code (code from VS Code pasted in an item lands there) would come back
+  // loose, its spacing changing on every save. A fence may interrupt a paragraph, so the tight list
+  // needs no blank line.
+  test("a tight item with paragraph and code stays tight", () => {
+    const before = doc(n("bullet_list", n("list_item", p("x"), n("code_block", { language: "javascript" }, "a"))));
+    const written = markdown.serialize(before);
+    expect(markdown.parse(written).toString()).toBe(before.toString());
+    expect(markdown.parse(written).firstChild!.attrs.tight).toBe(true);
+  });
+});
+
+describe("trailing whitespace", () => {
+  const { n, doc, p } = builders();
+
+  // Leading whitespace is kept as a reference (`&#32;`, atLineStart); trailing whitespace is written
+  // bare and Markdown strips it, so "- " reads back as "-", and a heading's "a # " as "a #".
+  test("whitespace at the end of a textblock survives a round trip", () => {
+    for (const d of [doc(p("a  ")), doc(p("- ")), doc(n("heading", { level: 2 }, "a # "))]) {
+      expect(markdown.parse(markdown.serialize(d)).toJSON()).toEqual(d.toJSON());
+    }
+  });
 });

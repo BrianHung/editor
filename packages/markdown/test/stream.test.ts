@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Node } from "prosemirror-model";
 import { describe, expect, test, vi } from "vitest";
-import { streamMarkdown } from "../src";
+import { streamMarkdown, type Markdown, markdownOf } from "../src";
 import { markdown, markdownFor, page } from "./setup";
+import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
+import { createState } from "@editor-components/core";
 
 const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixtures", name), "utf8");
 
@@ -159,4 +161,87 @@ test("each push reads only unfinished blocks", () => {
   // A block here is under 90 characters; a push reads the open one, and once the one it finished.
   expect(most).toBeLessThan(300);
   expect(stream.text.length).toBeGreaterThan(19_000);
+});
+
+describe("front matter", () => {
+  // Markdown.parse strips front matter (frontMatterOf) but Stream.push parses the raw text, so while a
+  // page's Markdown streams, its front matter shows as a rule and a `title: …` setext heading.
+  test("streamed front matter never shows as a rule and a heading", () => {
+    const md = markdownFor(page());
+    const stream = streamMarkdown(md);
+    const text = '---\ntitle: "Plan"\n---\n\nHello\n\nWorld';
+    for (const ch of text) stream.push(ch);
+    const names: string[] = [];
+    stream.doc.forEach((node) => void names.push(node.type.name));
+    expect(names).not.toContain("horizontal_rule");
+  });
+});
+
+describe("lifted blocks", () => {
+  // The checklist rule lifts a task item's later paragraphs out to the top level, keeping their
+  // markdown-it line maps. `blockLines` takes the lifted paragraph's line for a block start and
+  // settles the item there, so the continuation is read alone: four spaces in, it reads as code.
+  test("a task item's indented continuation streams as parsed", () => {
+    const source = "- [ ] Step one\n\n    More detail.\n\n";
+    const stream = streamMarkdown(markdown);
+    for (const char of source) stream.push(char);
+    expect(stream.doc.toString()).toBe(markdown.parse(source).toString());
+  });
+});
+
+describe("against an oracle", () => {
+  const flat = markdownOf(createState(flatListSetup()));
+
+  const blocks = [
+    "Para with **bold** and *it* and `code`.",
+    "# Heading",
+    "## Heading *two*",
+    "- a\n- b",
+    "- a\n  - nested\n- b",
+    "1. one\n2. two",
+    "3. three\n4. four",
+    "1) paren",
+    "- [ ] task\n- [x] done",
+    "> quote\n> more",
+    "> - in quote",
+    "```ts\nconst a = 1;\n```",
+    "~~~\nplain\n~~~",
+    "---",
+    "Line one\nline two",
+    "| a | b |\n| - | - |\n| 1 | 2 |",
+    "$$\nx^2\n$$",
+    "* star item",
+    "+ plus item",
+    "Setext\n===",
+    "    indented code",
+    "<div>html</div>",
+  ];
+
+  /**
+   * At each point where the text so far ends a block with a blank line (nothing unfinished, no open
+   * fence), the stream's document is what `parse` reads of the text so far.
+   */
+  function check(md: Markdown, seed: number) {
+    let s = seed;
+    const rand = (n: number) => ((s = (s * 1103515245 + 12345) % 2147483648), s % n);
+    for (let run = 0; run < 150; run++) {
+      const parts = Array.from({ length: 2 + rand(5) }, () => blocks[rand(blocks.length)]!);
+      const source = parts.map((p) => `${p}\n\n`).join("");
+      const stream = streamMarkdown(md);
+      let at = 0;
+      while (at < source.length) {
+        const size = 1 + rand(7);
+        stream.push(source.slice(at, at + size));
+        at += size;
+        const sofar = source.slice(0, Math.min(at, source.length));
+        if (sofar.endsWith("\n\n")) {
+          expect(stream.doc.toJSON(), `run ${run}: ${JSON.stringify(sofar)}`).toEqual(md.parse(sofar).toJSON());
+        }
+      }
+      expect(stream.done().toJSON()).toEqual(md.parse(source).toJSON());
+    }
+  }
+
+  test("streamed prefixes parse alike (nested lists)", () => check(markdown, 3));
+  test("streamed prefixes parse alike (flat lists)", () => check(flat, 11));
 });
