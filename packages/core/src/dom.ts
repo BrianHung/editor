@@ -172,13 +172,13 @@ export function directionOf(element: Element): Direction {
   return win?.getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr";
 }
 
-/** The editor's base direction, as CodeMirror's `view.textDirection`: its element's CSS `direction`. */
+/** The editor's base direction: its element's CSS `direction`. */
 export function textDirection(view: EditorView): Direction {
   return directionOf(view.dom);
 }
 
 /**
- * The direction of the line at `pos`, `textDirection.at(view, pos)`, as CodeMirror's `view.textDirectionAt`: a block with a `dir`
+ * The direction of the line at `pos`, `textDirection.at(view, pos)`: a block with a `dir`
  * of its own, in an editor that runs the other way, gives its own.
  */
 function textDirectionAt(view: EditorView, pos: number): Direction {
@@ -192,7 +192,7 @@ export type ArrowDirection = "left" | "right" | "up" | "down";
 
 /**
  * @internal Whether an arrow moves forward in the document at `pos`: down, and right in left-to-right text or
- * left in right-to-left text, as CodeMirror's `cursorCharLeft` moves backward in left-to-right text.
+ * left in right-to-left text.
  * Without a view, right is forward.
  */
 export function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean {

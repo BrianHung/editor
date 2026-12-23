@@ -20,8 +20,7 @@ export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructo
 export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
 
 /**
- * Corrections that keep an invariant inside the transaction that would break it, as Wordgard's
- * `Correction`: each adds to `tr` the steps that restore it. They run on each of the editor's own
+ * Corrections that keep an invariant inside the transaction that would break it: each adds to `tr` the steps that restore it. They run on each of the editor's own
  * transactions as the view dispatches it, after the dispatch filters, so the fix is part of the
  * edit and undoes with it; a transaction applied without the view's dispatch (`state.apply`) is
  * corrected by a transaction appended to it, in the same undo event. A correction that only an edit needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own peer
@@ -109,7 +108,7 @@ export const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Read
 /** A compartment given other contents by a transaction: `compartment.reconfigure`. */
 export const reconfigured = StateEffect.define<{ compartment: Compartment; extension: Extension }>({ name: "reconfigured" });
 
-/** A part of the configuration that can change while the editor runs, as CodeMirror's: `of`, `reconfigure`, `get`. */
+/** A part of the configuration that can change while the editor runs: `of`, `reconfigure`, `get`. */
 export class Compartment {
   private constructor(
     /** @internal */
@@ -146,7 +145,7 @@ export class Compartment {
   }
 
   /**
-   * An effect that makes the compartment hold `extension`, as CodeMirror's `compartment.reconfigure`:
+   * An effect that makes the compartment hold `extension`:
    * add it to any transaction (`StateEffect.add(tr, compartment.reconfigure(extension))`). Facet values
    * change as the transaction applies. Plugins, keys, rules and views change once the view's dispatch
    * settles the state (`dispatchTransaction`, `Editor.Root`; a view whose state you keep calls

@@ -1,4 +1,3 @@
-import type { Facet } from "@editor-components/core";
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
@@ -276,7 +275,7 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
   return { select, setPickerOpen, retry, remove };
 }
 
-interface ResizeOptions extends Facet.Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
+interface ResizeOptions extends Required<{ [K in "fill" | "minWidth" | "minHeight"]: Exclude<MediaBlockOptions[K], undefined> }> {
   view: EditorView | null;
   editable: boolean;
   /** The element the content is drawn in, measured as a drag starts. */

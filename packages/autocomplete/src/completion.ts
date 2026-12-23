@@ -118,7 +118,7 @@ export function lineText(doc: Node, from: number, to: number): string {
   return text;
 }
 
-/** How far back from the cursor `textBefore` reads, as CodeMirror's `matchBefore` does. */
+/** How far back from the cursor `textBefore` reads: enough for any word or trigger, bounded for a long line. */
 const READ_BACK = 250;
 
 /** Whether a pattern's source ends in an anchoring `$`, not an escaped `\$`. */

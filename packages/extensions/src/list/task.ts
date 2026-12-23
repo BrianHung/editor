@@ -70,7 +70,7 @@ export const isTaskList = (list: Element): boolean => {
 
 /**
  * A to-do item as the to-do's content: its first line's words without the checkbox (an input, or
- * Google Docs' image of one), then the item's other blocks. A to-do holds one line, so the parser
+ * an image of one), then the item's other blocks. A to-do holds one line, so the parser
  * places those blocks, nested lists and later paragraphs, after it.
  */
 export function taskText(li: HTMLElement): HTMLElement {
@@ -92,7 +92,7 @@ export function taskText(li: HTMLElement): HTMLElement {
   return text;
 }
 
-/** A to-do's box drawn as an image, as Google Docs draws it: left out, as the to-do says whether it is ticked. */
+/** A to-do's box drawn as an image: left out, as the to-do says whether it is ticked. */
 export const checkboxImageRule: TagParseRule = { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true };
 
 /** Tick or untick the to-do the cursor is in. */

@@ -353,8 +353,8 @@ const unreachable = new FinalizationRegistry<Map<LiveTokenizer, Block>>((owners)
 });
 
 /**
- * An editor's live tokenizers, each held for the `Block` whose text it has. A tokenizer is a cache,
- * as CodeMirror's parse context is beside the immutable tree its state keeps: highlighting a block
+ * An editor's live tokenizers, each held for the `Block` whose text it has. A tokenizer is a cache
+ * beside the immutable tokens the state keeps: highlighting a block
  * takes the tokenizer from the block it last saw, sends it the edit, and gives it to the block it
  * made. A state whose tokenizer went to another (a dry run, a state never shown) finds none and
  * makes a new one, so no state reads a tokenizer out of step with its text.

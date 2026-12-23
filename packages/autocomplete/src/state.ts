@@ -105,7 +105,7 @@ export const submenuEffect = StateEffect.define<number | null>({ name: "submenuE
 export const listEffect = StateEffect.define<List>({ name: "listEffect" });
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
 export const listGoneEffect = StateEffect.define<string | null>({ name: "listGoneEffect" });
-/** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
+/** An option whose `apply` is a function was picked: the transaction it makes carries this. */
 export const pickedEffect = StateEffect.define<true>({ name: "pickedEffect" });
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
 export const holdEffect = StateEffect.define<boolean>({ name: "holdEffect" });
@@ -170,7 +170,7 @@ export function valid(result: CompletionResult, state: EditorState, pos: number)
   return typeof validFor === "function" ? validFor(query, from, pos, state) : anchored(validFor).test(query);
 }
 
-/** `expr` with a `^` at its start and a `$` at its end, each added where it is missing, as CodeMirror's `ensureAnchor`. */
+/** `expr` with a `^` at its start and a `$` at its end, each added where it is missing, so it matches only at the text's end. */
 function anchored(expr: RegExp): RegExp {
   const { source } = expr;
   const start = !source.startsWith("^");
@@ -206,8 +206,7 @@ function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transa
 
 /**
  * The sources' states with `answers` taken in, each mapped to this document. An answer goes to the
- * source still waiting on its request, wherever that source now is, as CodeMirror's `RunningQuery`
- * finds its own; an answer no source waits on is stale and dropped.
+ * source still waiting on its request, wherever that source now is; an answer no source waits on is stale and dropped.
  */
 function takeAnswers(active: readonly Active[], answers: readonly Answer[], state: EditorState, dismissed: number | null): readonly Active[] {
   let next: Active[] | null = null;
@@ -230,7 +229,7 @@ function takeAnswers(active: readonly Active[], answers: readonly Answer[], stat
 }
 
 /** The plugin state of a new editor: every source asked nothing, and no list. */
-export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Facet.Filled<AutocompletionOptions>): PluginState => ({
+export const initAutocomplete = (state: EditorState, read: (state: EditorState) => ResolvedAutocompletionOptions): PluginState => ({
   sources: read(state).sources,
   active: read(state).sources.map(() => inactive),
   open: null,
@@ -306,7 +305,7 @@ function mapDismissed(dismissed: number | null, kind: ReturnType<typeof changeKi
 }
 
 /**
- * `value` for the sources of a reconfigured editor, matched by identity, as CodeMirror's are: a source
+ * `value` for the sources of a reconfigured editor, matched by identity: a source
  * kept keeps its state, a new one starts afresh, and when any changed the list closes, its options
  * being from sources that moved or went.
  */
@@ -325,7 +324,7 @@ export function applyAutocomplete(
   value: PluginState,
   before: EditorState,
   state: EditorState,
-  read: (state: EditorState) => Facet.Filled<AutocompletionOptions>,
+  read: (state: EditorState) => ResolvedAutocompletionOptions,
 ): PluginState {
   const kind = value.picked && tr.docChanged ? "mapped" : changeKind(tr, before);
   const picked = effectsIn(tr).some((effect) => effect.is(pickedEffect));
@@ -385,7 +384,10 @@ export interface AutocompletionOptions {
 }
 
 /** The options besides the sources, each set. */
-type Config = Facet.Filled<Omit<AutocompletionOptions, "sources">>;
+type Config = Omit<ResolvedAutocompletionOptions, "sources">;
+
+/** `AutocompletionOptions` with each option set, from the inputs or the defaults. */
+export type ResolvedAutocompletionOptions = { [K in keyof AutocompletionOptions]-?: Exclude<AutocompletionOptions[K], undefined> };
 
 const first = <T>(higher: T): T => higher;
 

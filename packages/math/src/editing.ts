@@ -348,8 +348,8 @@ export const insertMathBlock: Command = (state, dispatch) => {
 export const insertMathInline = Command.define({ name: "insertMathInline", keys: ["Mod-Alt-e"], prec: Prec.high, fallback: mathInlineFromSelection });
 
 /**
- * A slice as plain text, with each whole equation in dollar signs: `$$x^2$$` in a line, which Notion
- * reads as an inline equation where one dollar is text, and `$$` lines around a block.
+ * A slice as plain text, with each whole equation in dollar signs: `$$x^2$$` in a line, which block editors
+ * read as an inline equation where one dollar is text, and `$$` lines around a block.
  */
 export function mathClipboardText(slice: Slice): string {
   return text(slice.content, slice.openStart, slice.openEnd);
@@ -372,7 +372,7 @@ function text(fragment: Fragment, openStart: number, openEnd: number): string {
   return out;
 }
 
-/** Plain text on the clipboard with equations in dollar signs, as Notion, Markdown and most math editors read them. */
+/** Plain text on the clipboard with equations in dollar signs, as Markdown and most math editors read them. */
 export const mathClipboardPlugin = () => new Plugin({ props: { clipboardTextSerializer: (slice) => mathClipboardText(slice) } });
 
 /** Take out the equation at `pos`: an inline one goes, a block one becomes an empty line, the cursor there. */

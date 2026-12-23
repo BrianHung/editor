@@ -13,7 +13,7 @@ import {
   dateValueOf,
 } from "./picker";
 
-export type { DateFormat, DateFormatOptions, DateValue } from "./dates";
+export type { DateFormat, DateFormatOptions, DateValue, ResolvedDateValue } from "./dates";
 export type { DateSuggestion, Weekday } from "./dates";
 export type { DateChange, DatePicker, InsertDateMentionOptions } from "./picker";
 

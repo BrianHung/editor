@@ -1,15 +1,4 @@
-import {
-  attrsReader,
-  type Command,
-  type Extension,
-  mode,
-  transactionListener,
-  union,
-  ViewPlugin,
-  isInCode,
-  changedRanges,
-  type Facet,
-} from "@editor-components/core";
+import { attrsReader, type Command, type Extension, mode, transactionListener, union, ViewPlugin, isInCode, changedRanges } from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
@@ -52,7 +41,7 @@ const mentionAttrs = {
   format: optional,
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
 
-export const mentionAttrsOf: (node: Node) => Facet.Filled<MentionAttrs> = attrsReader(mentionAttrs);
+export const mentionAttrsOf: (node: Node) => ResolvedMentionAttrs = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -80,6 +69,9 @@ export interface MentionAttrs {
   /** How a date mention writes its days (`DateFormat`); null for relative to today. */
   format?: string | null | undefined;
 }
+
+/** A mention's attributes as its node holds them: each set, null where an optional one isn't. */
+export type ResolvedMentionAttrs = { readonly [K in keyof MentionAttrs]-?: Exclude<MentionAttrs[K], undefined> };
 
 /** How a kind of mention reads as plain text: `prefix` comes before its label. */
 export interface MentionKind {
@@ -357,7 +349,7 @@ class Lookups implements PluginView {
  * Gives mentions of pages put in here their title and icon, asking `resolveLink` once per address
  * (again for one put back by undo, from what it said before), and for those the document opens
  * with. Only the peer that put a mention in looks it up; the others get its title with the edit.
- * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
+ * Each transaction is heard of once, after the view draws it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
 export function linkLookups(resolveLink: LinkResolver): Extension {

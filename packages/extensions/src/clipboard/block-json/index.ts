@@ -35,7 +35,7 @@ declare module "@editor-components/extensions/clipboard" {
 /** Only links that are web addresses, mail or phone. */
 const safeURL = (url: unknown): url is string => typeof url === "string" && /^(https?:|mailto:|tel:)/i.test(url);
 
-/** Notion's names for code languages as ids: `"Plain Text"` is none, `"Objective C"` is `objective-c`. */
+/** The block JSON's names for code languages as ids: `"Plain Text"` is none, `"Objective C"` is `objective-c`. */
 const language = (name: string) => {
   const id = name.trim().toLowerCase();
   return id === "plain text" ? "" : id.replace(/\s+/g, "-");
@@ -46,7 +46,7 @@ const item =
   (attrs: Record<string, string> = {}): PastedBlockParser<"block-json">["toHTML"] =>
   (b, ctx) => [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
 
-/** The kinds Notion's paste reads, after any `clipboard.blockParser` of an app's own. */
+/** The block kinds the block JSON holds, after any `clipboard.blockParser` of an app's own. */
 const blockKinds: readonly PastedBlockParser<"block-json">[] = [
   ...(["header", "sub_header", "sub_sub_header"] as const).map(
     (type, level): PastedBlockParser<"block-json"> => ({
@@ -120,7 +120,7 @@ const blockKinds: readonly PastedBlockParser<"block-json">[] = [
   ...["page", "alias", "table_row"].map((type): PastedBlockParser<"block-json"> => ({ source: "block-json", type, toHTML: () => [] })),
 ];
 
-/** The inline placeholders Notion's paste reads: an equation, and a date, a day or a range, reading as its first day. */
+/** The inline placeholders the block JSON holds: an equation, and a date, a day or a range, reading as its first day. */
 const inlineKinds: readonly PastedInlineParser<"block-json">[] = [
   {
     source: "block-json",
@@ -144,7 +144,7 @@ type RichText = [string, ([string] | [string, unknown])[]?][];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-/** `value` as a block, from Notion's JSON as it is on the clipboard, or null when it isn't one. */
+/** `value` as a block, from the block JSON as it is on the clipboard, or null when it isn't one. */
 function jsonBlock(id: string, value: unknown): JSONBlock | null {
   if (!isObject(value) || typeof value.type !== "string") return null;
   const { type, properties, format, content } = value;
@@ -157,7 +157,7 @@ function jsonBlock(id: string, value: unknown): JSONBlock | null {
   };
 }
 
-/** A Notion color as ours: `"red"` is a text color and `"red_background"` a background, both by name. */
+/** A block JSON color as ours: `"red"` is a text color and `"red_background"` a background, both by name. */
 function colorAttrs(color: unknown): Record<string, string> {
   if (typeof color !== "string" || color === "default") return {};
   const background = /^(.+)_background$/.exec(color)?.[1];
@@ -175,10 +175,10 @@ function richText(block: JSONBlock, key: string): RichText {
   });
 }
 
-/** The marks Notion's annotations stand for, as HTML any schema reads. */
+/** The marks the block JSON's annotations stand for, as HTML any schema reads. */
 const markTags: Record<string, string> = { b: "strong", i: "em", _: "u", s: "s", c: "code" };
 
-/** Notion's annotations that stand for a node, whose run's text is only a placeholder: an equation, a date, a person, a page. */
+/** The block JSON's annotations that stand for a node, whose run's text is only a placeholder: an equation, a date, a person, a page. */
 const placeholders = new Set(["e", "d", "u", "p"]);
 
 /**
@@ -198,7 +198,7 @@ function byKind<R>(readers: readonly R[], kind: (reader: R) => string): Map<stri
   return map;
 }
 
-/** Notion's blocks from one clipboard, written as HTML through the readers. */
+/** The block JSON's blocks from one clipboard, written as HTML through the readers. */
 class BlockJSONReader implements JSONBlockContext {
   private readonly readers: Map<string, PastedBlockParser<"block-json">>;
   private readonly inlines: Map<string, PastedInlineParser<"block-json">>;

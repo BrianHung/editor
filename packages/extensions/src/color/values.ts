@@ -90,7 +90,7 @@ export function paletteCSS(palette: Palette, selector = ":where(:root)"): string
 }
 
 /**
- * What a color pasted from another app (an inline `color` or `background-color`, as Google Docs, Word
+ * What a color pasted from another app (an inline `color` or `background-color`, as word processors
  * and copied web pages write them) is stored as: a palette's name, a CSS color, or null to drop it.
  */
 export type PastedColorResolver = (css: string, kind: ColorKind) => string | null;

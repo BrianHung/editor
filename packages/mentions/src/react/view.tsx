@@ -4,9 +4,8 @@ import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { useIsNodeSelected, useNodePos } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";
-import { type DateValue, dateMentions } from "@editor-components/mentions/dates";
+import { type ResolvedDateValue, dateMentions } from "@editor-components/mentions/dates";
 import { useToday } from "./use-date-picker";
-import type { Facet } from "@editor-components/core";
 
 /** Whether an icon is a picture's address rather than an emoji. */
 const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);
@@ -66,7 +65,7 @@ export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(functio
  * while the page hydrates, today and the reader's time zone aren't known, so it is the date written
  * out, as in plain text, until the next render.
  */
-function RelativeDate({ value }: { value: Facet.Filled<DateValue> }) {
+function RelativeDate({ value }: { value: ResolvedDateValue }) {
   const today = useToday();
   const locale = useEditorState(dateMentions.localeOf);
   if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;

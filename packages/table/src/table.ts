@@ -172,7 +172,7 @@ const BLOCKS = "address, article, aside, blockquote, dd, div, dl, dt, figure, fo
 const holdsBlocks = (node: Node): boolean => isDOMElement(node) && (node.matches(BLOCKS) || !!node.querySelector(BLOCKS));
 
 /**
- * A cell's content as inline content: Google Docs, Word and Notion wrap a cell's text in paragraphs,
+ * A cell's content as inline content: word processors and block editors wrap a cell's text in paragraphs,
  * which a cell of inline content can't hold, so each block's words become a line, joined by line
  * breaks. A cell of inline content already is read as it is.
  */

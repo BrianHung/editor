@@ -11,7 +11,6 @@ import {
   arrowIsForward,
   isComposing,
   type Extension,
-  type Facet,
   union,
 } from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
@@ -36,7 +35,7 @@ import {
   listGoneEffect,
   startEffect,
   submenuEffect,
-  type AutocompletionOptions,
+  type ResolvedAutocompletionOptions,
   autocompleteConfig,
 } from "./state";
 
@@ -285,8 +284,7 @@ interface Query {
 
 /**
  * An editor's completions: it asks the sources the state waits on, takes in their answers, says
- * what the list on screen is, and lets a held key go once they answer, as CodeMirror's completion
- * plugin does. It asks in a microtask, never while the view updates.
+ * what the list on screen is, and lets a held key go once they answer. It asks in a microtask, never while the view updates.
  */
 export class CompletionView implements PluginView {
   private readonly asked = new WeakSet<Request>();
@@ -465,8 +463,7 @@ const sideways =
 const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
 
 /**
- * The open list's keys, each a named command bound above the editor's own, as CodeMirror's
- * `completionKeymap` is. `open`, `accept` and `close` are also what a button or a part runs: what
+ * The open list's keys, each a named command bound above the editor's own. `open`, `accept` and `close` are also what a button or a part runs: what
  * their keys do besides is a key handler (`keyHandler`), so a click picks as Enter does.
  */
 export const completionKeys = {
@@ -497,7 +494,7 @@ export const completionKeyHandlers: Extension = union(
 /**
  * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until
  * the answer comes, then it picks from the list, dismisses one kept open empty, or, where no list
- * opens, goes on to the text. Before a list shows, the key is the text's, as in CodeMirror.
+ * opens, goes on to the text. Before a list shows, the key is the text's.
  */
 function holdPendingKey(view: EditorView, event: KeyboardEvent, hold: (event: KeyboardEvent) => boolean): boolean {
   const value = key.getState(view.state);
@@ -514,7 +511,7 @@ function endsBlock(state: EditorState, pos: number): boolean {
 }
 
 /** The plugin, reading its sources and options from each state (from facets). */
-export function autocompletePlugin(read: (state: EditorState) => Facet.Filled<AutocompletionOptions>): Plugin<PluginState> {
+export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocompletionOptions): Plugin<PluginState> {
   const completions = ViewPlugin.define((view) => new CompletionView(view), { name: "completions" });
   return new Plugin<PluginState>({
     key,

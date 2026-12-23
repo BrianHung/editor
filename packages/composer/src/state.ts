@@ -55,7 +55,7 @@ const first = <T>(higher: T): T => higher;
  * editor runs: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
-export const composerSettings = Facet.define<ComposerSettings, Facet.Filled<ComposerSettings>>({
+export const composerSettings = Facet.define<ComposerSettings, ResolvedComposerSettings>({
   name: "composerSettings",
   // `Composer.Root`'s props, and an app's own compartment, set what `composer`'s options set too: the higher wins.
   combine: (inputs) =>
@@ -66,7 +66,7 @@ export const composerSettings = Facet.define<ComposerSettings, Facet.Filled<Comp
 export const rootSettings = Compartment.define("composer-root");
 
 /** What the box is shown as in `state`. */
-export const configOf = (state: EditorState): Facet.Filled<ComposerSettings> => composerSettings.get(state);
+export const configOf = (state: EditorState): ResolvedComposerSettings => composerSettings.get(state);
 
 /**
  * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
@@ -294,6 +294,13 @@ export interface ComposerSettings {
   placeholder?: string | null | undefined;
   /** A reply to the conversation is coming in: nothing sends until it ends, and `composer.stopReply` calls `onStop`. */
   streaming?: boolean | undefined;
+}
+
+/** What the box is shown as: each of `ComposerSettings` set, from the inputs or the defaults. */
+export interface ResolvedComposerSettings {
+  editing: boolean;
+  placeholder: string | null;
+  streaming: boolean;
 }
 
 /** A rule in `composer.sendRule`: why the message can't go, or null. */

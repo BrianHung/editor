@@ -216,7 +216,7 @@ export type Command = PMCommand;
 
 export declare namespace Command {
   /**
-   * A command that extensions add handlers to, as Wordgard's commands: run, it asks each handler in
+   * A command that extensions add handlers to: run, it asks each handler in
    * precedence order until one applies, then its fallback.
    */
   export interface Named extends PMCommand {

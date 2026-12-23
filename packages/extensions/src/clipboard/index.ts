@@ -9,7 +9,7 @@ import { flatListAttrsOf } from "../list/shared";
 import { list as lists } from "../list/nested";
 import { monospaceCode, cleanGoogleDocs, cleanNotionHTML, cleanWord } from "./formats";
 
-/** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */
+/** To-dos in a row as one `<ul>` of checkbox items, which Markdown and most editors read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
   for (const todo of [...root.querySelectorAll("div[data-node=checklist_item]")]) {
     const previous = todo.previousElementSibling;
@@ -212,7 +212,7 @@ const HEADING = ":is(h1, h2, h3, h4, h5, h6)";
 
 /**
  * Headings as headings, and not bold: a paragraph with `role="heading"` (Word for the web) is one,
- * and a heading is bold by its own style, so bold over all of it (Google Docs and Word write it on
+ * and a heading is bold by its own style, so bold over all of it (word processors write it on
  * every run) isn't emphasis.
  */
 function headings(doc: Document) {
@@ -232,7 +232,7 @@ function headings(doc: Document) {
   }
 }
 
-/** A link's underline and blue are how it is drawn, not marks of their own (Google Docs and Word write them out). */
+/** A link's underline and blue are how it is drawn, not marks of their own (word processors write them out). */
 function links(doc: Document) {
   for (const el of doc.body.querySelectorAll<HTMLElement>("a[href], a[href] [style]")) {
     for (const property of ["text-decoration", "text-decoration-line", "color"]) el.style.removeProperty(property);
@@ -258,7 +258,7 @@ function details(doc: Document) {
   }
 }
 
-/** A list written straight inside a list (Google Docs nests them so) goes in the item before it. */
+/** A list written straight inside a list (some word processors nest them so) goes in the item before it. */
 function listsInLists(doc: Document) {
   for (const list of doc.body.querySelectorAll(":is(ul, ol) > :is(ul, ol)")) {
     const previous = list.previousElementSibling;
@@ -267,7 +267,7 @@ function listsInLists(doc: Document) {
 }
 
 /**
- * A to-do can't hold blocks, so to-dos nested under one (GitHub, Google Docs) follow it instead: its
+ * A to-do can't hold blocks, so to-dos nested under one (from Markdown or a word processor) follow it instead: its
  * list is split after it, and the lists it held go between.
  */
 function nestedTasks(doc: Document) {
@@ -282,7 +282,7 @@ function nestedTasks(doc: Document) {
 }
 
 /**
- * To-do items marked by a `data-type` and a `data-done` attribute (Linear's), as checkbox items: the
+ * To-do items marked by a `data-type` and a `data-done` attribute, as checkbox items: the
  * box first, then their lines out of the wrapper they are drawn in.
  */
 function todoItems(doc: Document) {
@@ -343,7 +343,7 @@ interface NormalizeOptions {
 }
 
 /**
- * @internal Pasted HTML as this editor's parse rules read it best: Word's, Google Docs' and Notion's own markup
+ * @internal Pasted HTML as this editor's parse rules read it best: word processors' and block editors' own markup
  * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with,
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
@@ -398,8 +398,8 @@ const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => 
 
 /**
  * Pasted blocks keep their kind: only a plain paragraph opens into the line it lands in. A heading,
- * a list or a quote first in what was pasted starts a block of its own after the line's text, as
- * Notion's paste does, rather than giving its words to that line. Part of one block (words copied
+ * a list or a quote first in what was pasted starts a block of its own after the line's text,
+ * rather than giving its words to that line. Part of one block (words copied
  * from a heading) is still just its words.
  */
 function keepPastedBlocks(slice: Slice, schema: Schema): Slice {
@@ -495,7 +495,7 @@ const plain = Prec.lowest(
 );
 
 /**
- * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
+ * Copy and paste with word processors' and other editors' HTML, keeping their lists, marks, to-dos,
  * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
  * read first by a `clipboard.sourceReader` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.

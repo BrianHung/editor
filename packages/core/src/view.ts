@@ -16,7 +16,7 @@ interface Live<V> {
 
 /**
  * A plugin's view that lives as long as its editor has the plugin, and that code holding the view
- * reaches with `get`, as CodeMirror's `ViewPlugin`. It is an extension: `union(completions, …)`
+ * reaches with `get`. It is an extension: `union(completions, …)`
  * adds a plugin with its view to the editor.
  */
 export class ViewPlugin<V extends PluginView> implements Extension {
@@ -109,8 +109,7 @@ export declare namespace ViewPlugin {
 }
 
 /**
- * A layout read and the DOM write that follows from it, run in a view's next measure: CodeMirror's
- * `MeasureRequest`.
+ * A layout read and the DOM write that follows from it, run in a view's next measure.
  */
 export interface MeasureRequest<T> {
   /** Requests with the same key are one: a later one replaces the one still waiting. */
@@ -188,7 +187,7 @@ export const measureCycle = new Plugin({ view: measures.view });
 
 /**
  * Read `view`'s layout and then write from it in the next animation frame, batched with every other
- * request: all reads first, then all writes, as CodeMirror's `view.requestMeasure`. A plugin's
+ * request: all reads first, then all writes. A plugin's
  * `update` and a transaction listener measure through it rather than reading the layout as the view
  * draws. Nothing runs once the view is destroyed, and nothing runs in an editor without
  * `resolveExtension`'s plugins.
@@ -208,7 +207,7 @@ requestMeasure.flush = (view: EditorView): void => measures.get(view)?.run();
 
 // How a view applies a transaction: through the dispatch filters, recorded, shown, then told to the listeners.
 
-/** One dispatch a view showed, as a listener hears it: CodeMirror's `ViewUpdate`. */
+/** One dispatch a view showed, as a listener hears it. */
 export interface TransactionUpdate {
   readonly view: EditorView;
   /** The transactions applied, the dispatched one and those appended to it. Empty when `untracked`. */
@@ -224,7 +223,7 @@ export interface TransactionUpdate {
 /** Called once for each dispatch a view shows, after the view shows it. */
 export type TransactionListener = (update: TransactionUpdate) => void;
 
-/** Listeners told of each dispatch a view shows, after it draws it, as CodeMirror's `EditorView.updateListener`. */
+/** Listeners told of each dispatch a view shows, after it draws it. */
 export const transactionListener = Facet.define<TransactionListener>({ name: "transactionListener" });
 
 /** A listener for each value of `type` a view's transactions carry. */
@@ -249,8 +248,7 @@ interface Entry {
 }
 
 /**
- * Text for screen readers to say, from a live region the view owns, as CodeMirror's
- * `EditorView.announce`: for what a person sees happen but a screen reader wouldn't say, such as how
+ * Text for screen readers to say, from a live region the view owns: for what a person sees happen but a screen reader wouldn't say, such as how
  * many blocks are selected, or which option a list highlights. Add it to the transaction that does
  * it, in the editor's words (`phrase`). Said politely, once the view shows the transaction. An empty
  * text says nothing and clears what was said, once what it was about is gone (a list closed).

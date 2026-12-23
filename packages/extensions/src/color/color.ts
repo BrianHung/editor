@@ -217,7 +217,7 @@ export interface ColorOptions {
   resolve?: ColorResolver | undefined;
   /**
    * What a color pasted as an inline style becomes. Default: dropped, since another app writes its
-   * theme's colors on everything (Google Docs gives all text `color: #000000`). `color.matchPalette(palette)`
+   * theme's colors on everything (a word processor may give all text `color: #000000`). `color.matchPalette(palette)`
    * keeps the ones near a palette's colors, as their names. Colors copied from this editor keep their
    * stored values either way.
    */

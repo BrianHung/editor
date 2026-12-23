@@ -156,11 +156,9 @@ export function cleanWord(doc: Document) {
   wordOnlineLists(doc);
 }
 
-/**
- * Google Docs. It wraps what it copies in `<b id="docs-internal-guid-…">` and writes every run of
- * text as a `<span>` with all of its styles inline: bold as `font-weight: 700`, a link's underline
- * and blue on the span inside the link, and a ticked to-do struck through.
- */
+// Google Docs. It wraps what it copies in `<b id="docs-internal-guid-…">` and writes every run of
+// text as a `<span>` with all of its styles inline: bold as `font-weight: 700`, a link's underline
+// and blue on the span inside the link, and a ticked to-do struck through.
 
 /** Take CSS properties off an element's inline style. */
 function unstyle(el: HTMLElement, ...properties: string[]) {
@@ -169,7 +167,7 @@ function unstyle(el: HTMLElement, ...properties: string[]) {
 
 const isGoogleDocs = (doc: Document) => doc.querySelector('[id^="docs-internal-guid-"]') !== null;
 
-/** Google Docs' HTML as its words mean it. */
+/** A `docs-internal-guid` document's HTML as its words mean it. */
 export function cleanGoogleDocs(doc: Document) {
   if (!isGoogleDocs(doc)) return;
   const wrapper = doc.querySelector('b[id^="docs-internal-guid-"]');
@@ -191,13 +189,11 @@ export function cleanGoogleDocs(doc: Document) {
   }
 }
 
-/**
- * Notion's HTML, which is its Markdown export as HTML: a to-do is an item that starts `[x]`, a
- * callout is the text `<aside>`, and colors and toggles aren't in it. Its blocks, read first when
- * `blockJSON` is registered, are `./block-json`.
- */
+// Notion's HTML, which is its Markdown export as HTML: a to-do is an item that starts `[x]`, a
+// callout is the text `<aside>`, and colors and toggles aren't in it. Its blocks, read first when
+// `blockJSON` is registered, are `./block-json`.
 
-/** Whether HTML came from Notion: it ends with a `<!-- notionvc: … -->` comment. */
+/** Whether HTML is a block export: it ends with a `<!-- notionvc: … -->` comment. */
 function isNotion(doc: Document): boolean {
   const walker = doc.createTreeWalker(doc.body, 128 /* NodeFilter.SHOW_COMMENT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) if (/^\s*notionvc:/.test(node.nodeValue ?? "")) return true;
@@ -222,7 +218,7 @@ function firstText(el: Element): Text | null {
   return null;
 }
 
-/** Notion's HTML as its blocks mean it: `[x]` items as to-dos, and the `<aside>` text as a callout. */
+/** A block export's HTML as its blocks mean it: `[x]` items as to-dos, and the `<aside>` text as a callout. */
 export function cleanNotionHTML(doc: Document) {
   if (!isNotion(doc)) return;
   for (const li of doc.body.querySelectorAll("li")) {
@@ -255,7 +251,7 @@ export function cleanNotionHTML(doc: Document) {
 }
 
 /**
- * Code written as text in a monospace font, which is how Google Docs and Word hold it: a run of
+ * Code written as text in a monospace font, which is how word processors hold it: a run of
  * paragraphs all in one is a code block, and monospace words in a line are inline code.
  */
 
@@ -286,7 +282,7 @@ function outer(p: Element) {
   return el;
 }
 
-/** Whether a text node is in an element that keeps its whitespace (Google Docs' `pre-wrap` spans), up to `line`. */
+/** Whether a text node is in an element that keeps its whitespace (`pre-wrap` spans), up to `line`. */
 function keepsSpaces(text: Node, line: Element) {
   for (let el = text.parentElement; el && el !== line.parentElement; el = el.parentElement)
     if (/^(pre|pre-wrap|break-spaces)$/.test(el.style.whiteSpace)) return true;

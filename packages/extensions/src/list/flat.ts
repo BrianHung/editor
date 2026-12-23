@@ -423,7 +423,7 @@ const markers = (node: Node): DOMOutputSpec[] =>
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
- * to-dos from elsewhere in every shape `isTaskItem` knows (a checkbox in the item's first line, Google Docs' `role="checkbox"`).
+ * to-dos from elsewhere in every shape `isTaskItem` knows (a checkbox in the item's first line, a `role="checkbox"` element).
  */
 const parseRules: TagParseRule[] = [
   {

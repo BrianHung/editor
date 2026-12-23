@@ -170,6 +170,14 @@ export interface DateValue {
   format?: DateFormat | null | undefined;
 }
 
+/** A `DateValue` in one form, as `normalizeDate` gives it: each field set, null where it has none. */
+export interface ResolvedDateValue {
+  date: string;
+  end: string | null;
+  timeZone: string | null;
+  format: DateFormat | null;
+}
+
 /** Whether two ISO values are of one kind: both days, or both times. */
 const sameKind = (a: string, b: string) => !!fromISODate(a) === !!fromISODate(b);
 
@@ -181,7 +189,7 @@ const sortKey = (iso: string) => (fromISODate(iso) ? utc(iso) : Date.parse(iso))
  * kind (the two swapped when the end comes first), a time zone `Intl` knows, a format of
  * `dateFormats`; `"relative"` and the defaults as null.
  */
-export function normalizeDate(value: string | DateValue): Facet.Filled<DateValue> | null {
+export function normalizeDate(value: string | DateValue): ResolvedDateValue | null {
   const { date, end = null, timeZone = null, format = null } = typeof value === "string" ? { date: value } : value;
   if (!dayAndTime(date) || (end !== null && (!dayAndTime(end) || !sameKind(date, end)))) return null;
   if ((timeZone !== null && !isTimeZone(timeZone)) || (format !== null && !isDateFormat(format))) return null;

@@ -91,6 +91,21 @@ export function productNames(snapshot: string): { entry: string; line: number; n
   return found;
 }
 
+/**
+ * Editors and apps a doc comment never cites: a published comment says what the code does, and
+ * how it compares with another editor is for `docs/naming.md`. Case-sensitive, as words.
+ */
+const CITED = /\b(?:CodeMirror|Wordgard|Google Docs|Notion|Slack|Linear|ChatGPT|Claude|Tiptap|Lexical|Quill)\b/g;
+
+/** Each product an editor's doc comment (`/** … *\/`) names, by line. */
+export function citedProducts(text: string): { line: number; name: string }[] {
+  const found: { line: number; name: string }[] = [];
+  for (const comment of text.matchAll(/\/\*\*[\s\S]*?\*\//g))
+    for (const match of comment[0].matchAll(CITED))
+      found.push({ line: text.slice(0, (comment.index ?? 0) + (match.index ?? 0)).split("\n").length, name: match[0] });
+  return found;
+}
+
 export interface Found {
   readonly line: number;
   readonly code: string;

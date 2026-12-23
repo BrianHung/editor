@@ -7,12 +7,13 @@
 // value an option takes is camelCase rather than kebab-case (the same section). And when an entry's
 // API names a product (Notion, Slack…): behaviour and formats are named, never the app that has
 // them (the same section). And when a facet's `name` isn't its binding, or is plural though one input
-// isn't a record keyed by name (docs/naming.md, R12).
+// isn't a record keyed by name (docs/naming.md, R12). And when a doc comment in a package's source
+// cites another editor or an app (CodeMirror, Notion…): it says what the code does instead.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { booleanBundles, camelCaseValues, facetNameProblems, productNames } from "./rules.ts";
+import { booleanBundles, camelCaseValues, citedProducts, facetNameProblems, productNames } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -27,6 +28,7 @@ const bundles = [];
 const camel = [];
 const products = [];
 const facets = [];
+const cited = [];
 for (const dir of readdirSync(root)) {
   const file = join(root, dir, "package.json");
   if (!existsSync(file) || JSON.parse(readFileSync(file, "utf8")).private) continue;
@@ -47,8 +49,11 @@ for (const dir of readdirSync(root)) {
 const sources = execFileSync("git", ["ls-files", "--", "*/src/*"], { cwd: root, encoding: "utf8" })
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f));
-for (const file of sources)
-  for (const { line, code } of facetNameProblems(file, readFileSync(join(root, file), "utf8"))) facets.push(`packages/${file}:${line}: ${code}`);
+for (const file of sources) {
+  const text = readFileSync(join(root, file), "utf8");
+  for (const { line, code } of facetNameProblems(file, text)) facets.push(`packages/${file}:${line}: ${code}`);
+  if (!file.startsWith("test-utils/")) for (const { line, name } of citedProducts(text)) cited.push(`packages/${file}:${line}: ${name}`);
+}
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
 if (wide.length)
@@ -63,7 +68,9 @@ if (camel.length) console.error(`String values in camelCase; write them in kebab
 if (products.length)
   console.error(`Product names in an entry's API; name the behaviour, or the format (\`./clipboard/block-json\`):\n  ${products.join("\n  ")}`);
 if (facets.length) console.error(`Facets named for something other than one input (docs/naming.md, R12):\n  ${facets.join("\n  ")}`);
-if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length) process.exit(1);
+if (cited.length)
+  console.error(`Doc comments citing another editor or app; say what the code does (comparisons go in docs/naming.md):\n  ${cited.join("\n  ")}`);
+if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length || cited.length) process.exit(1);
 console.log(
-  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, names no product, and names each facet for one input.",
+  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, names no product, names each facet for one input, and cites no other editor in a doc comment.",
 );

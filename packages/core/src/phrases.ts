@@ -9,7 +9,7 @@ import { Facet } from "./facet";
 export type Phrases = Readonly<Record<string, string>>;
 
 /**
- * Translations, as CodeMirror's `EditorState.phrases`: `phrases.of({ Bold: "Fett" })`. The first
+ * Translations: `phrases.of({ Bold: "Fett" })`. The first
  * input that has a phrase wins, so a higher-precedence record overrides a lower one.
  */
 export const phrases = Facet.define<Phrases>({ name: "phrases" });

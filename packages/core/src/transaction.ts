@@ -21,7 +21,7 @@ class StateEffectType<T> {
   }
 }
 
-/** A value a transaction carries to the plugins that read it, as CodeMirror's `StateEffect`. */
+/** A value a transaction carries to the plugins that read it, typed and mapped through its changes. */
 export class StateEffect<T> {
   /** @internal */
   constructor(

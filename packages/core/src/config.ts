@@ -46,7 +46,7 @@ import {
 /**
  * Every part in an extension tree, highest precedence first, each once, where it is highest: a
  * part, or the same object or function given to one facet again (a feature added twice, as
- * `history()` is in CodeMirror, gives its specs and plugins once). A compartment holds what
+ * `history()` often is, gives its specs and plugins once). A compartment holds what
  * `contents` gives it. A name a record facet (`nodeSpecs`) has at a higher precedence is left out
  * of its records at lower ones, so `Prec.high(nodeSpecs.of({ doc }))` replaces the `doc` another
  * extension gives; at one precedence, two values for a name throw.

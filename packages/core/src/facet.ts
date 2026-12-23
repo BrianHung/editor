@@ -17,7 +17,7 @@ export interface ExtensionContext {
   schema: Schema;
 }
 
-/** A piece of an editor's configuration: facet inputs, or a union of extensions. Opaque, as CodeMirror's. */
+/** A piece of an editor's configuration: facet inputs, or a union of extensions. Opaque. */
 export interface Extension {
   readonly extension?: never;
 }
@@ -87,7 +87,7 @@ const at =
     makeExtension({ ...treeOf(extension), level });
 
 /**
- * Precedence, as CodeMirror's `Prec`: `Prec.high(extension)` puts the parts in it that set none of
+ * Precedence: `Prec.high(extension)` puts the parts in it that set none of
  * their own ahead of every extension at the default precedence, wherever it is in the tree.
  */
 export const Prec = {
@@ -103,7 +103,7 @@ export const Prec = {
   lowest: at(0),
 };
 
-/** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facet.get(state)`. */
+/** An extension point: inputs from extensions, combined into one value read with `facet.get(state)`. */
 export class Facet<I, O = readonly I[]> {
   /**
    * The type of the facet's value, never set: its declaration keeps `O` in the published types, so a
@@ -136,7 +136,7 @@ export class Facet<I, O = readonly I[]> {
   }
 
   /**
-   * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
+   * Options from several inputs as one, for a facet's `combine`: each
    * from the input that sets it, else from `defaults`.
    */
   static combineConfig = combineConfig;
@@ -146,7 +146,7 @@ export class Facet<I, O = readonly I[]> {
     return new Facet(spec.name, spec);
   }
 
-  /** The facet's value in `state`, as CodeMirror's `state.facet(facet)`. */
+  /** The facet's value in `state`. */
   get(state: EditorState): O {
     return facetValue(state, this);
   }
@@ -157,8 +157,8 @@ export class Facet<I, O = readonly I[]> {
   }
 
   /**
-   * An extension that adds an input computed from the values of the facets in `deps`, as
-   * CodeMirror's `facet.compute`: `get` reads them with `ctx.facet`. It is computed when the
+   * An extension that adds an input computed from the values of the facets in `deps`:
+   * `get` reads them with `ctx.facet`. It is computed when the
    * configuration is resolved, and again when a compartment changes the inputs of one of `deps`.
    * A plugin's key among `deps` (`ctx.plugin(key)`) makes it follow that plugin's state, as `from`
    * does: computed again in a state where what the plugin holds has changed.
@@ -169,7 +169,7 @@ export class Facet<I, O = readonly I[]> {
   }
 
   /**
-   * An extension that adds an input read from a plugin's state, as CodeMirror's `facet.from(field)`:
+   * An extension that adds an input read from a plugin's state:
    * `get` of what `key` holds (undefined in a state without the plugin), so the facet's value follows
    * it from state to state, the same value while the plugin's state is. A computed input
    * (`compute`) can't read such a facet, and the facets an editor is built from can't take one.
@@ -224,8 +224,6 @@ export declare namespace Facet {
   }
   /** What a computed input depends on: facets, and plugins by their key. */
   type Dependency = Facet<never, unknown> | PluginKey;
-  /** Options with every one set, as a facet's `combine` gives them back. */
-  type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
   /** What `Facet.combineConfig` gives back: each option set, or else its default. */
   type CombinedConfig<Options, Defaults> = {
     [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
@@ -242,7 +240,7 @@ export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value 
 export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
 /**
- * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
+ * Options from several inputs as one, for a facet's `combine`: each
  * from the input that sets it, else from `defaults`. Two inputs setting one option differently is a
  * conflict, which throws, unless `combine` says how to merge that option's values.
  */

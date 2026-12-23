@@ -57,6 +57,7 @@ export type {
   AttachmentFile,
   AttachmentFiles,
   ComposerSettings,
+  ResolvedComposerSettings,
   ComposerHandlers,
   ComposerOptions,
   ComposerState,

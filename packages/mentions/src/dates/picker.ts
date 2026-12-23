@@ -1,14 +1,14 @@
-import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory, type Facet } from "@editor-components/core";
+import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MentionAttrs, mentions } from "@editor-components/mentions";
-import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
+import { type DateFormat, type DateValue, type ResolvedDateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
-export interface DatePicker extends Facet.Filled<DateValue> {
+export interface DatePicker extends ResolvedDateValue {
   pos: number;
 }
 
@@ -21,7 +21,7 @@ const key = new PluginKey<number | null>("date-picker");
 export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && mentions.attrsOf(node).kind === "date" && mentions.attrsOf(node).date !== null;
 
-export function dateValueOf(node: Node | null | undefined): Facet.Filled<DateValue> | null {
+export function dateValueOf(node: Node | null | undefined): ResolvedDateValue | null {
   if (!isDateMention(node)) return null;
   const { date, end, timeZone, format } = mentions.attrsOf(node);
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
@@ -76,7 +76,7 @@ export type DateChange =
 const HOUR = 3_600_000;
 
 /** `value` with `change` made, in its time zone or where the code runs; null when the change makes no date. */
-function changed(value: Facet.Filled<DateValue>, change: DateChange): DateValue | null {
+function changed(value: ResolvedDateValue, change: DateChange): DateValue | null {
   const zone = value.timeZone ?? undefined;
   const start = dayAndTime(value.date, zone);
   const end = value.end === null ? null : dayAndTime(value.end, zone);
