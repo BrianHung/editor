@@ -511,6 +511,7 @@ function useMenuFilter() {
  */
 function useViewIfInEditor() {
   try {
+    // biome-ignore lint/correctness/useHookAtTopLevel: it reads its context before it throws, so every render calls the same hooks
     return useEditorView();
   } catch {
     return null;

@@ -18,14 +18,7 @@ import { type ComponentProps, type CSSProperties, createContext, type ReactEleme
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/lib/editor-icons";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuGroup,
-  EditorMenuItem,
-  EditorMenuRadioGroup,
-  EditorMenuTrigger,
-} from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip, useShortcut } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, commentOnSelection, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
@@ -245,12 +238,7 @@ function ColorButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent
-        {...partProps}
-        {...placement}
-        aria-label="Color"
-        className="cn-notion-color-menu w-[190px] min-w-0 p-0"
-      >
+      <EditorMenuContent {...partProps} {...placement} aria-label="Color" className="cn-notion-color-menu w-[190px] min-w-0 p-0">
         <RecentSwatches recent={recent} onPick={pick} />
         <SwatchGroup label="Text color">
           <EditorMenuRadioGroup

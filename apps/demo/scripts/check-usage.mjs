@@ -248,7 +248,12 @@ for (const d of ts.getPreEmitDiagnostics(program)) {
       `${relative(root, d.file.fileName)}:${line + 1}  ${message} (the docs show this demo as code to copy; it must compile in an app with the registry installed)`,
     );
 }
-for (const page of ["index.html", ...readdirSync(demo).filter((dir) => statSync(join(demo, dir)).isDirectory() && dir !== "node_modules").map((dir) => join(dir, "index.html"))]) {
+for (const page of [
+  "index.html",
+  ...readdirSync(demo)
+    .filter((dir) => statSync(join(demo, dir)).isDirectory() && dir !== "node_modules")
+    .map((dir) => join(dir, "index.html")),
+]) {
   let html;
   try {
     html = readFileSync(join(demo, page), "utf8");

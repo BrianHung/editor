@@ -121,11 +121,7 @@ function SelectRow({
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
             <Select.Popup className="cn-date-picker-popup max-h-(--available-height) min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md outline-none">
               {Object.entries(items).map(([item, text]) => (
-                <Select.Item
-                  key={item}
-                  value={item}
-                  className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}
-                >
+                <Select.Item key={item} value={item} className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}>
                   <Select.ItemText>{text}</Select.ItemText>
                   <Select.ItemIndicator>
                     <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" />

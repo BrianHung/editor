@@ -5,14 +5,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockChoices, useRunnable } from "@/components/ui/block-types";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuItem,
-  EditorMenuRadioGroup,
-  EditorMenuRadioItem,
-  EditorMenuTrigger,
-} from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/components/ui/editor-tooltip";
 import { toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/components/ui/toolbar-buttons";
@@ -136,7 +129,6 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
-     
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
       shortcut={choice.shortcut ?? (shortcuts && choice.type.shortcut ? keyLabels(choice.type.shortcut, names) : undefined)}
@@ -179,13 +171,7 @@ export function ToolbarMenu({
           {trigger ?? <EditorIcons.more className={toolbarIcon} />}
         </Toolbar.Button>
       </EditorTooltip>
-      <EditorMenuContent
-        {...partProps}
-        data-menu="toolbar"
-        aria-label={name}
-        className={toolbarMenu}
-        sideOffset={6}
-      >
+      <EditorMenuContent {...partProps} data-menu="toolbar" aria-label={name} className={toolbarMenu} sideOffset={6}>
         {children}
       </EditorMenuContent>
     </EditorMenu>

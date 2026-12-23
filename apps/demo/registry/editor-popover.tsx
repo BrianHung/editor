@@ -44,7 +44,15 @@ export type EditorPositionerProps = EditorPlacementProps & {
  * as well as a trigger, 4px off and kept 8px inside the screen. Menus, popovers, tooltips and the
  * toolbar each put their own `Popup` in it, so they are placed and layered alike.
  */
-export function EditorPositioner({ parts: { Portal, Positioner }, container, sideOffset = 4, collisionPadding = 8, className, children, ...placement }: EditorPositionerProps) {
+export function EditorPositioner({
+  parts: { Portal, Positioner },
+  container,
+  sideOffset = 4,
+  collisionPadding = 8,
+  className,
+  children,
+  ...placement
+}: EditorPositionerProps) {
   const editorContainer = usePortalContainer();
   return (
     <Portal container={container ?? editorContainer}>
@@ -87,7 +95,20 @@ export function EditorPopoverContent({
   return (
     <EditorPositioner
       parts={PopoverPrimitive}
-      {...{ anchor, side, sideOffset, align, alignOffset, collisionAvoidance, collisionBoundary, collisionPadding, sticky, positionMethod, disableAnchorTracking, container }}
+      {...{
+        anchor,
+        side,
+        sideOffset,
+        align,
+        alignOffset,
+        collisionAvoidance,
+        collisionBoundary,
+        collisionPadding,
+        sticky,
+        positionMethod,
+        disableAnchorTracking,
+        container,
+      }}
     >
       <PopoverPrimitive.Popup data-slot="editor-popover-content" className={cn("z-50 origin-(--transform-origin) outline-none", className)} {...props} />
     </EditorPositioner>

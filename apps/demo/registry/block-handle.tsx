@@ -71,32 +71,32 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
       <EditorPositioner
         parts={Popover}
         anchor={moving.anchor}
-          dir={dir}
-          side={dir === "rtl" ? "right" : "left"}
-          align="center"
+        dir={dir}
+        side={dir === "rtl" ? "right" : "left"}
+        align="center"
         sideOffset={0}
         collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
         className="z-30"
       >
-          <Popover.Popup
-            {...handle.popupProps}
-            data-slot="block-handle"
-            {...props}
-            ref={popup}
-            data-leaving={moving.leaving || undefined}
-            data-arrived={moving.arrived || undefined}
-            initialFocus={false}
-            finalFocus={false}
-            role="presentation"
-            className={cn(
-              // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
-              "flex items-center pe-1 font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
-              "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
-              className,
-            )}
-          >
-            {children}
-          </Popover.Popup>
+        <Popover.Popup
+          {...handle.popupProps}
+          data-slot="block-handle"
+          {...props}
+          ref={popup}
+          data-leaving={moving.leaving || undefined}
+          data-arrived={moving.arrived || undefined}
+          initialFocus={false}
+          finalFocus={false}
+          role="presentation"
+          className={cn(
+            // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
+            "flex items-center pe-1 font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
+            "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
+            className,
+          )}
+        >
+          {children}
+        </Popover.Popup>
       </EditorPositioner>
     </Popover.Root>
   );

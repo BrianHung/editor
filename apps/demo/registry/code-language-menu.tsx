@@ -141,38 +141,38 @@ export function CodeLanguageMenu({
       <EditorPositioner
         parts={Combobox}
         anchor={menu.anchor}
-          side="bottom"
-          align="start"
-          // The gap is the popup's margin, 4px, so a style sets it from CSS.
-          sideOffset={0}
+        side="bottom"
+        align="start"
+        // The gap is the popup's margin, 4px, so a style sets it from CSS.
+        sideOffset={0}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
       >
-          <Combobox.Popup
-            data-slot="code-language-menu"
-            aria-label={say("Languages")}
-            {...props}
-            className={cn(
-              "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-              "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
-              "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
-              menuEnter,
-              className,
-            )}
-          >
-            <Combobox.Input
-              autoFocus
-              aria-label={say("Search languages")}
-              placeholder={say("Search for a language…")}
-              data-slot="code-language-menu-search"
-              className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground"
-            />
-            <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
-              {say("No languages")}
-            </Combobox.Empty>
-            <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">
-              {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
-            </Combobox.List>
-          </Combobox.Popup>
+        <Combobox.Popup
+          data-slot="code-language-menu"
+          aria-label={say("Languages")}
+          {...props}
+          className={cn(
+            "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
+            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
+            "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
+            menuEnter,
+            className,
+          )}
+        >
+          <Combobox.Input
+            autoFocus
+            aria-label={say("Search languages")}
+            placeholder={say("Search for a language…")}
+            data-slot="code-language-menu-search"
+            className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground"
+          />
+          <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
+            {say("No languages")}
+          </Combobox.Empty>
+          <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">
+            {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
+          </Combobox.List>
+        </Combobox.Popup>
       </EditorPositioner>
     </Combobox.Root>
   );
@@ -181,11 +181,7 @@ export function CodeLanguageMenu({
 /** A language's row, checked while it is the block's. */
 function LanguageItem({ language }: { language: CodeLanguage }) {
   return (
-    <Combobox.Item
-      data-slot="code-language-menu-item"
-      value={language}
-      className={cn(menuItem, "min-h-7 flex-none")}
-    >
+    <Combobox.Item data-slot="code-language-menu-item" value={language} className={cn(menuItem, "min-h-7 flex-none")}>
       <span className="flex-1 truncate">{language.label}</span>
       <Combobox.ItemIndicator>
         <EditorIcons.check aria-hidden className="cn-code-language-menu-item-icon size-(--editor-icon-size-sm) flex-none" />

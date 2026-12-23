@@ -133,13 +133,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
               What can I help you with?
             </h2>
           )}
-          <ClaudeComposer
-            docked={chatting}
-            placeholder={chatting ? "Reply" : "How can I help you today?"}
-            onSend={send}
-            streaming={streaming}
-            onStop={stop}
-          />
+          <ClaudeComposer docked={chatting} placeholder={chatting ? "Reply" : "How can I help you today?"} onSend={send} streaming={streaming} onStop={stop} />
         </div>
       </div>
     </SceneFrame>

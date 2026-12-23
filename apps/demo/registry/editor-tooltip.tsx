@@ -146,39 +146,39 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
       <TooltipTrigger delay={delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
       {/* The gap is the popup's margin, so a style sets it from CSS. */}
       <EditorPositioner parts={TooltipPrimitive} side={side ?? defaultSide} sideOffset={0}>
-          <TooltipPrimitive.Popup
-            data-slot="editor-tooltip"
-            className={cn(
-              "cn-editor-tooltip-popup flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line rounded-md bg-foreground px-3 py-1.5 text-center font-normal font-editor text-background text-xs",
-              "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-1.5 data-[side=bottom]:mt-1.5 data-[side=left]:me-1.5 data-[side=right]:ms-1.5",
-              "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
-              "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
-              // Fades in over 150ms; goes at once, as nothing changes as it ends.
-              "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 motion-reduce:transition-none",
-              className,
-            )}
-            {...props}
-          >
-            <span>{label}</span>
-            {keys && (
-              <span data-slot="editor-tooltip-keys" dir="ltr" className="flex gap-0.5">
-                {keys.map((key, i) => (
-                  <Kbd
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-                    key={i}
-                    className="cn-editor-tooltip-kbd h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-editor text-[length:inherit] text-background"
-                  >
-                    {key}
-                  </Kbd>
-                ))}
-              </span>
-            )}
-            {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
-            <TooltipPrimitive.Arrow
-              data-slot="editor-tooltip-arrow"
-              className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground block data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"
-            />
-          </TooltipPrimitive.Popup>
+        <TooltipPrimitive.Popup
+          data-slot="editor-tooltip"
+          className={cn(
+            "cn-editor-tooltip-popup flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line rounded-md bg-foreground px-3 py-1.5 text-center font-normal font-editor text-background text-xs",
+            "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-1.5 data-[side=bottom]:mt-1.5 data-[side=left]:me-1.5 data-[side=right]:ms-1.5",
+            "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
+            "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
+            // Fades in over 150ms; goes at once, as nothing changes as it ends.
+            "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 motion-reduce:transition-none",
+            className,
+          )}
+          {...props}
+        >
+          <span>{label}</span>
+          {keys && (
+            <span data-slot="editor-tooltip-keys" dir="ltr" className="flex gap-0.5">
+              {keys.map((key, i) => (
+                <Kbd
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
+                  key={i}
+                  className="cn-editor-tooltip-kbd h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-editor text-[length:inherit] text-background"
+                >
+                  {key}
+                </Kbd>
+              ))}
+            </span>
+          )}
+          {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
+          <TooltipPrimitive.Arrow
+            data-slot="editor-tooltip-arrow"
+            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground block data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"
+          />
+        </TooltipPrimitive.Popup>
       </EditorPositioner>
     </Tooltip>
   );

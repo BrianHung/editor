@@ -196,41 +196,41 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
       <EditorPositioner
         parts={Popover}
         {...position}
-          // Shifted along the line to stay on screen, a row after the selection near the edge of a
-          // phone keeps the screen's width, rather than the sliver left after the selection.
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        // Shifted along the line to stay on screen, a row after the selection near the edge of a
+        // phone keeps the screen's width, rather than the sliver left after the selection.
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         className={cn(hidesWithAnchor && "data-anchor-hidden:invisible")}
       >
-          <Popover.Popup
-            {...popupProps}
-            ref={popupRef}
-            initialFocus={false}
-            finalFocus={false}
-            role="presentation"
-            // Appears at once, as a style can fade it in; goes at once.
-            className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none [transition-property:opacity,scale] ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
+        <Popover.Popup
+          {...popupProps}
+          ref={popupRef}
+          initialFocus={false}
+          finalFocus={false}
+          role="presentation"
+          // Appears at once, as a style can fade it in; goes at once.
+          className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none [transition-property:opacity,scale] ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
+        >
+          {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
+          <Toolbar.Root
+            aria-label={say("Formatting")}
+            {...props}
+            className={cn(
+              "cn-formatting-toolbar-root editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+              className,
+            )}
           >
-            {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
-            <Toolbar.Root
-              aria-label={say("Formatting")}
-              {...props}
-              className={cn(
-                "cn-formatting-toolbar-root editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
-                className,
+            <BubblePartProvider value={partProps}>
+              {commenting ? (
+                <>
+                  {onComment && <CommentButton onComment={onComment} />}
+                  {actions}
+                </>
+              ) : (
+                (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
               )}
-            >
-              <BubblePartProvider value={partProps}>
-                {commenting ? (
-                  <>
-                    {onComment && <CommentButton onComment={onComment} />}
-                    {actions}
-                  </>
-                ) : (
-                  (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
-                )}
-              </BubblePartProvider>
-            </Toolbar.Root>
-          </Popover.Popup>
+            </BubblePartProvider>
+          </Toolbar.Root>
+        </Popover.Popup>
       </EditorPositioner>
     </Popover.Root>
   );

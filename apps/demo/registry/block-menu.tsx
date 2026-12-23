@@ -173,11 +173,7 @@ export function BlockActionsButton({
   const say = usePhrase();
   return (
     <Menu.FilterProvider {...filter.provider}>
-      <EditorMenu
-        {...filter.root}
-        open={open}
-        onOpenChange={setOpen}
-      >
+      <EditorMenu {...filter.root} open={open} onOpenChange={setOpen}>
         <EditorMenuTrigger
           data-slot="block-menu-actions-button"
           aria-label={say("Block actions")}

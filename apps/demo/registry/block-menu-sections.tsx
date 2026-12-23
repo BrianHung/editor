@@ -763,7 +763,6 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
-     
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className={rowIcon} />}
     >
