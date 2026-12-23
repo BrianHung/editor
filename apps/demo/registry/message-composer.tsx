@@ -104,7 +104,10 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
     <ComposerPrimitive.Expand
       data-slot="message-composer-expand"
       render={<Button variant="ghost" size="icon-sm" />}
-      className={cn("group/expand rounded-full text-muted-foreground hover:bg-editor-button-hover hover:text-foreground dark:hover:bg-editor-button-hover", className)}
+      className={cn(
+        "group/expand rounded-full text-muted-foreground hover:bg-editor-button-hover hover:text-foreground dark:hover:bg-editor-button-hover",
+        className,
+      )}
       {...props}
     >
       <EditorIcons.expand className="size-(--editor-icon-size-sm) group-aria-pressed/expand:hidden" />

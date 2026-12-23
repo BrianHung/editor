@@ -60,7 +60,7 @@ import "./chatgpt-composer.css";
  */
 const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full text-foreground hover:text-foreground aria-expanded:text-foreground  cn-chatgpt-composer-icon${RING}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
-const SEND = `cn-chatgpt-composer-send ml-1 size-8 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
+const SEND = `cn-chatgpt-composer-send ml-1 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 export interface ChatGPTComposerProps extends Omit<ComponentProps<"div">, "children" | "onSend"> {
   /** The empty box's text. Default "Ask ChatGPT". */
   placeholder?: string | undefined;

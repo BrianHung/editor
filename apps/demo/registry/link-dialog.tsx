@@ -18,7 +18,8 @@ interface Draft {
 }
 
 /** A field over your `Input`. */
-const field = "cn-link-dialog-field h-9 rounded-[var(--editor-menu-item-radius,var(--radius-md))] border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent";
+const field =
+  "cn-link-dialog-field h-9 rounded-[var(--editor-menu-item-radius,var(--radius-md))] border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent";
 /** Cancel and Save over your `Button`. */
 const button = "cn-link-dialog h-9 gap-0 rounded-[var(--editor-menu-item-radius,var(--radius-md))] px-3 font-bold disabled:opacity-40";
 const cancel = cn(

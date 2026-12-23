@@ -246,7 +246,8 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "cn-autocomplete-menu-group p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height) static top-0 z-1 bg-transparent block";
+const groupLabel =
+  "cn-autocomplete-menu-group p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height) static top-0 z-1 bg-transparent block";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -335,7 +336,7 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       ref={ref}
       className={cn(
         "relative flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-        "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup font-normal text-popover-foreground shadow-editor-popup",
+        "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup font-(--editor-menu-font-weight) text-popover-foreground shadow-editor-popup",
         className,
       )}
       {...props}
@@ -435,7 +436,13 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator block" />}
+      {i > 0 && (
+        <div
+          aria-hidden
+          data-slot="autocomplete-menu-separator"
+          className="mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator block"
+        />
+      )}
       <Autocomplete.Group
         className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
@@ -514,7 +521,11 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="autocomplete-menu-footer"
-      className={cn("flex-none border-editor-menu-separator border-t py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] empty:hidden", bare && "border-t-0", className)}
+      className={cn(
+        "flex-none border-editor-menu-separator border-t py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] empty:hidden",
+        bare && "border-t-0",
+        className,
+      )}
       {...props}
     />
   );

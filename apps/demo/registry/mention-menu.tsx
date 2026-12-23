@@ -234,7 +234,10 @@ export function MentionRow({
   if (item?.identifier) {
     return (
       <span {...row}>
-        <span aria-hidden className="cn-mention-menu-row-icon-size flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center">
+        <span
+          aria-hidden
+          className="cn-mention-menu-row-icon-size flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center"
+        >
           <KindIcon item={item} />
         </span>
         <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-editor-menu-muted">

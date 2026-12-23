@@ -202,7 +202,10 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height)", className)}
+      className={cn(
+        "p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height)",
+        className,
+      )}
       {...props}
     />
   );
@@ -233,7 +236,11 @@ function EditorMenuShortcut({
       // Keys read left to right in right-to-left text too: ⌘⇧M, not M⇧⌘.
       dir="ltr"
       data-slot="editor-menu-shortcut"
-      className={cn("ml-auto flex flex-none gap-0 font-normal font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-[0.1em] text-editor-menu-shortcut", highlightedMuted, className)}
+      className={cn(
+        "ml-auto flex flex-none gap-0 font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-(--editor-menu-shortcut-tracking) text-editor-menu-shortcut",
+        highlightedMuted,
+        className,
+      )}
       {...props}
     >
       {(typeof keys === "string" ? splitKeys(keys) : keys).map((key, i) => (
@@ -386,7 +393,7 @@ function EditorMenuCheckboxItem({
         <span
           aria-hidden
           data-slot="editor-menu-switch"
-          className="flex h-4.5 w-7.5 flex-none rounded-full bg-border p-0.5 transition-[background] duration-200 group-data-checked/item:bg-primary"
+          className="flex h-4.5 w-7.5 flex-none rounded-full bg-[var(--editor-switch-track,var(--border))] p-0.5 transition-[background] duration-200 group-data-checked/item:bg-[var(--editor-switch-checked,var(--primary))]"
         >
           <span className="cn-editor-menu-checkbox-item aspect-square h-full rounded-full bg-background transition-transform duration-200 ease-out group-data-checked/item:translate-x-3 motion-reduce:transition-none" />
         </span>
@@ -405,7 +412,13 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator", className)} {...props} />;
+  return (
+    <MenuPrimitive.Separator
+      data-slot="editor-menu-separator"
+      className={cn("mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator", className)}
+      {...props}
+    />
+  );
 }
 
 /**

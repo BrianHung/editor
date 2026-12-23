@@ -104,7 +104,10 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         )}
         {...props}
       >
-        <Find.Root value={find} className="cn-find-bar-root flex flex-col gap-1 py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))]">
+        <Find.Root
+          value={find}
+          className="cn-find-bar-root flex flex-col gap-1 py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))]"
+        >
           <FindRow />
           {replace && <ReplaceRow />}
         </Find.Root>

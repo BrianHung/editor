@@ -382,7 +382,9 @@ function PageIconGlyph({ icon }: { icon: string }) {
     <Header.Icon
       className={cn(
         "flex size-full items-center justify-center leading-none",
-        isImageIcon(icon) ? "cn-page-header-icon overflow-hidden rounded-[var(--editor-menu-item-radius,var(--radius-md))]" : "cn-page-header-icon-icon-size text-[calc(78px*0.82)]",
+        isImageIcon(icon)
+          ? "cn-page-header-icon overflow-hidden rounded-[var(--editor-menu-item-radius,var(--radius-md))]"
+          : "cn-page-header-icon-icon-size text-[calc(78px*0.82)]",
       )}
     />
   );

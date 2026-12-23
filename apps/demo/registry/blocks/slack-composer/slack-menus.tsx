@@ -274,7 +274,7 @@ export function SlackMenus({ className, ...props }: Omit<ComponentProps<typeof A
         <AutocompleteMenu.Popup menu={list.menu} className={cn(list.className, className)} {...props}>
           <AutocompleteMenu.List<SlackOption> aria-label={list.label}>
             {(option) => (
-              <AutocompleteMenu.Item className={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}>
+              <AutocompleteMenu.Item className={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5" : undefined}>
                 <Row option={option} />
               </AutocompleteMenu.Item>
             )}

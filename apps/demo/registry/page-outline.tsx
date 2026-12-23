@@ -51,7 +51,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
             data-active={heading === active ? "" : undefined}
             className={cn(
               at(lineWidth, heading.level - min),
-              "h-0.5 rounded-full bg-muted-foreground transition-[background-color,box-shadow] duration-200 data-active:bg-foreground data-active:shadow-none",
+              "h-0.5 rounded-full bg-[var(--editor-outline-line,var(--muted-foreground))] transition-[background-color,box-shadow] duration-200 data-active:bg-[var(--editor-outline-line-active,var(--foreground))] data-active:shadow-none",
             )}
           />
         ))}

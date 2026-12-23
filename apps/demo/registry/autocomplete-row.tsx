@@ -32,7 +32,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       aria-hidden
       dir="ltr"
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex flex-none gap-0 font-normal font-sans text-xs text-muted-foreground tracking-[0.1em] hidden"
+      className="ml-auto flex flex-none gap-0 font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-(--editor-menu-shortcut-tracking) text-editor-menu-shortcut hidden"
     >
       {typeof keys === "string"
         ? keys
