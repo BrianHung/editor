@@ -3,7 +3,7 @@ import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
-import { useStopEvent } from "@handlewithcare/react-prosemirror";
+import { useNodePos, useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -189,13 +189,15 @@ export function useMediaBlockState({
   const view = useEditorView();
   const editable = useEditable();
   const dragging = useDragging();
-  const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === getPos());
+  // `getPos` is for effects and handlers; what renders reads the position as a value.
+  const pos = useNodePos();
+  const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === pos);
   const inCaption = useEditorState((state) => {
     const { $from } = state.selection;
-    return $from.depth > 0 && $from.parent.type === node.type && $from.before() === getPos();
+    return $from.depth > 0 && $from.parent.type === node.type && $from.before() === pos;
   });
-  const pickerOpen = useEditorState((state) => mediaPickerOf(state) === getPos());
-  const upload = useEditorState((state) => mediaUploadAt(state, getPos()), shallowEqual);
+  const pickerOpen = useEditorState((state) => mediaPickerOf(state) === pos);
+  const upload = useEditorState((state) => mediaUploadAt(state, pos), shallowEqual);
 
   const frame = useRef<HTMLDivElement | null>(null);
   const frameRef = useCallback((el: HTMLDivElement | null) => {

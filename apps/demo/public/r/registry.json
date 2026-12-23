@@ -403,7 +403,8 @@
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/extensions@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2"
       ],
       "registryDependencies": [
         "@editor/init",

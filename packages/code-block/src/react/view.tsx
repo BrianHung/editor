@@ -2,6 +2,7 @@ import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
 import { useMergedRef } from "@editor-components/react/utils";
+import { useNodePos } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, forwardRef, useCallback } from "react";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 import { CopyButton, LanguageButton, WrapButton } from "./parts";
@@ -31,13 +32,12 @@ function useCodeBlockState(): UseCodeBlock {
   const editable = useEditable();
   const say = usePhrase();
   const { language, wrap } = codeBlock.attrsOf(node);
-  const captioned = useEditorState((state) => {
-    const pos = getPos();
-    return pos !== undefined && state.doc.resolve(pos).parent.type.name === "code_figure";
-  });
+  // `getPos` is for effects and handlers; what renders reads the position as a value.
+  const pos = useNodePos();
+  const captioned = useEditorState((state) => pos !== undefined && state.doc.resolve(pos).parent.type.name === "code_figure");
   const menuOpen = useEditorState((state) => {
     const open = codeLanguageMenuOf(state);
-    return open !== null && open === getPos();
+    return open !== null && open === pos;
   });
   const { copied, copy: copyText } = useCopy();
   const setMenuOpen = useCallback(

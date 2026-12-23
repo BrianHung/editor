@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import { useNodePos } from "@handlewithcare/react-prosemirror";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
 import { keepFocus, useEditorState, usePhrase } from "@editor-components/react";
@@ -152,24 +153,22 @@ function Items({
 const sectionLabel = "cn-block-menu-section [padding:0.375rem_0.5rem_0.25rem] font-medium text-xs text-muted-foreground";
 
 /**
- * A ⋯ button that opens the menu of the block at `getPos()`: `children`, the same actions as the
+ * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the
  * handle's (`BlockMenuItems`) by default. For a block's own header: a code block's.
  */
 export function BlockActionsButton({
-  getPos,
   className,
   children = <BlockMenuItems />,
   onMouseDown,
   ...props
 }: Omit<ComponentProps<typeof EditorMenuTrigger>, "children"> & {
-  /** The block's position, as a node view's `getPos` gives it. */
-  getPos: () => number;
   /** The menu's items. Default `<BlockMenuItems />`. */
   children?: ReactNode | undefined;
 }) {
   const [open, setOpen] = useState(false);
+  const pos = useNodePos();
   const block = useEditorState(
-    (state) => (open ? nodeRangeAt(state, getPos()) : null),
+    (state) => (open ? nodeRangeAt(state, pos) : null),
     (a, b) => a?.from === b?.from && a?.to === b?.to,
   );
   const { focus, filter, state } = useBlockMenuState({ block, open });

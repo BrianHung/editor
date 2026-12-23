@@ -2,7 +2,7 @@ import { dateLabel, formatDateRange } from "@editor-components/mentions/dates/fo
 import { mentions } from "@editor-components/mentions";
 import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
-import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
+import { useIsNodeSelected, useNodePos } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";
 import { type DateValue, dateMentions } from "@editor-components/mentions/dates";
 import { useToday } from "./use-date-picker";
@@ -94,10 +94,11 @@ function RelativeDate({ value }: { value: Facet.Filled<DateValue> }) {
  * button that opens its picker, with `aria-haspopup="dialog"` and `aria-expanded`.
  */
 export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function DateMentionView(props, ref) {
-  const { node, getPos } = props.nodeProps;
+  const { node } = props.nodeProps;
   const date = dateMentions.dateOf(node);
+  const pos = useNodePos();
   // A date opens a picker: say so, and whether it is open, to assistive technology.
-  const expanded = useEditorState((state) => !!date && dateMentions.pickerOf(state)?.pos === getPos());
+  const expanded = useEditorState((state) => !!date && dateMentions.pickerOf(state)?.pos === pos);
   if (!date) return <MentionView {...props} ref={ref} />;
   return <MentionView {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
 });

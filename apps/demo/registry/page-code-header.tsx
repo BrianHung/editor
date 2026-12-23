@@ -53,7 +53,7 @@ function CodePreviewMenu() {
  * A diagram's block adds Code, Preview or Split, Expand and Download. Laid out as the header's own (`display: contents`).
  */
 export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
-  const { editable, remove, getPos } = useCodeBlock();
+  const { editable, remove } = useCodeBlock();
   const say = usePhrase();
   return (
     <span data-slot="page-code-header" className={cn("contents", className)} {...props}>
@@ -65,7 +65,7 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
         {editable && (
           <>
             <CodeHeaderWrap />
-            <BlockActionsButton getPos={getPos} className={codeHeaderButton}>
+            <BlockActionsButton className={codeHeaderButton}>
               <CodeBlockMenuItems />
             </BlockActionsButton>
             {/* Hidden unless a style shows it. */}
