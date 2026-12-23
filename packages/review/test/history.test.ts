@@ -6,7 +6,8 @@ import { history } from "@editor-components/extensions/history";
 import type { Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { review, suggestions } from "../src";
-import { reviewBaseOf, reviewOf } from "../src/review";
+import { reviewBaseOf } from "../src/review";
+import { reviewOf } from "../src/state";
 
 const docs = tagged(union(basicSetup(), review(), suggestions()));
 

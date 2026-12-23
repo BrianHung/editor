@@ -1,7 +1,7 @@
 import { Command, StateEffect, modeOf } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { reviewOf, withCurrent, placed } from "./review";
+import { reviewOf, withCurrent, placed } from "./state";
 import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
 import type { Node } from "prosemirror-model";
 import { Transform } from "prosemirror-transform";
