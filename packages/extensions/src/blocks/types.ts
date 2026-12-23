@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { Command, Facet, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
+import { Command, Facet, keymap, phrase, type Phrases, phrases, isActive, selectedNodes } from "@editor-components/core";
 import { hasTitle } from "../utils/structure";
 import { setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
@@ -120,24 +120,28 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
 }
 
 /**
- * The kind of block the selection is in, of `types` (by default every kind the editor offers): the
- * wrapper whose title it is (a list item's line, a toggle heading's heading), then its textblock
- * when that isn't a plain paragraph (a heading in a quote), then the wrapper nearest it (a quote, a
- * callout), then its paragraph.
+ * The kind of block the selection is in, of `types` (by default every kind the editor offers), read
+ * from its block: the first it holds whole (`selectedNodes`: a selected quote is a quote), else the
+ * textblock it is in. The wrapper whose title that block is (a list item's line, a toggle heading's
+ * heading), then the block when it isn't a plain paragraph (a heading in a quote), then the wrapper
+ * nearest it (a quote, a callout), then its paragraph.
  */
 export function activeBlockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
   const { $from } = state.selection;
-  const textblock = $from.parent;
+  const whole = selectedNodes(state.selection)?.[0]?.node;
+  const block = whole ?? $from.parent;
+  // The depth of the node holding the block.
+  const parent = whole ? $from.depth : $from.depth - 1;
   const active = types.filter((type) => type.active?.(state));
-  const own = active.find((type) => type.node === textblock.type.name);
-  const title = $from.depth > 0 && $from.index(-1) === 0 && hasTitle($from.node(-1));
-  const plain = textblock.type === state.schema.topNodeType.contentMatch.defaultType;
+  const own = active.find((type) => type.node === block.type.name);
+  const title = parent > 0 && $from.index(parent) === 0 && hasTitle($from.node(parent));
+  const plain = block.type === state.schema.topNodeType.contentMatch.defaultType;
   if (own && !title && !plain) return own;
   let nearest: BlockType | undefined;
   let deepest = -1;
   for (const type of active) {
     if (type === own) continue;
-    for (let depth = $from.depth - 1; depth > deepest; depth--) {
+    for (let depth = parent; depth > deepest; depth--) {
       if ($from.node(depth).type.name !== type.node) continue;
       nearest = type;
       deepest = depth;

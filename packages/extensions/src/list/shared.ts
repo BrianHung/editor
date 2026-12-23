@@ -6,7 +6,7 @@ import { type EditorState, TextSelection, type Transaction } from "prosemirror-s
 import { attrsReader, type Command } from "@editor-components/core";
 import type { BlockType } from "../blocks/types";
 import { joinTextblockTo, sharedAttrs } from "../utils/schema";
-import { holdsItems, setItemsListType } from "../utils/structure";
+import { holdsItems, lineOf, setItemsListType } from "../utils/structure";
 
 /*
  * What the list extensions share: the nested lists' commands, the words of every list's block
@@ -18,7 +18,7 @@ import { holdsItems, setItemsListType } from "../utils/structure";
  * not in the list.
  */
 const lineList = (state: EditorState) => {
-  const { $from } = state.selection;
+  const $from = lineOf(state.selection);
   if ($from.depth < 2 || $from.index(-1) !== 0 || !holdsItems($from.node(-2))) return null;
   return { node: $from.node(-2), pos: $from.before(-2) };
 };

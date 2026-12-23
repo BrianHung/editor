@@ -24,7 +24,7 @@ import { InputRule } from "prosemirror-inputrules";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { folding, isFolded } from "./fold";
 import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "./task";
-import { blockOfFirstLine } from "../utils/structure";
+import { blockOfFirstLine, lineOf } from "../utils/structure";
 import {
   markdownRule,
   type MarkdownItPlugin,
@@ -423,7 +423,7 @@ const isListKind = (kind: string): kind is ListKind => kinds.includes(kind);
 
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
-  const item = blockOfFirstLine(state.selection.$from);
+  const item = blockOfFirstLine(lineOf(state.selection));
   const kind = item && isListNode(item) ? flatListAttrsOf(item).kind : null;
   return kind && isListKind(kind) ? kind : null;
 }

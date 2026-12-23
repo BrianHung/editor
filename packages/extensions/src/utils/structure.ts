@@ -1,5 +1,6 @@
 import { type Attrs, type Node, NodeRange, type NodeType, type ResolvedPos, Fragment, Slice } from "prosemirror-model";
-import { TextSelection, type Transaction } from "prosemirror-state";
+import { type Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { selectedNodes } from "@editor-components/core";
 import { canJoin, liftTarget, ReplaceAroundStep, findWrapping } from "prosemirror-transform";
 import { sharedAttrs } from "./schema";
 
@@ -51,6 +52,22 @@ export function hasTitle(wrapper: Node) {
 }
 
 /** The block whose first line `$pos` is in (a list item, a to-do, a toggle): the textblock's parent when it is that parent's first child, else null. */
+/**
+ * The line a selection stands for, which a block type's predicates read: where it starts in text,
+ * or, for one holding blocks whole (`selectedNodes`: a selected block, a block selection), the start
+ * of the first block's first line.
+ */
+export function lineOf(selection: Selection): ResolvedPos {
+  const first = selectedNodes(selection)?.[0];
+  if (!first) return selection.$from;
+  let { node, pos } = first;
+  while (!node.isTextblock && node.firstChild) {
+    node = node.firstChild;
+    pos++;
+  }
+  return node.isTextblock ? selection.$from.doc.resolve(pos + 1) : selection.$from;
+}
+
 export const blockOfFirstLine = ($pos: ResolvedPos): Node | null => ($pos.depth >= 2 && $pos.index(-1) === 0 ? $pos.node(-1) : null);
 
 /** A span of text positions, from the start of one textblock to the end of another. */

@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { createState, union } from "@editor-components/core";
-import { blockTypesOf } from "@editor-components/extensions/block-types";
+import { activeBlockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { table } from "@editor-components/table";
 import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
 import { flatList } from "@editor-components/extensions/flat-list";
@@ -91,6 +91,46 @@ test("every Turn into target turns a block however it is selected", () => {
         .filter((type) => type.turnInto && type.id !== "text" && !keepBlockSelection(type.turnInto)(state, () => {}))
         .map((type) => type.id);
       expect(refused, `${setup}, ${kind} selection`).toEqual([]);
+    }
+  }
+  // A quote, a callout or code blocks, selected as a node, as text across two blocks or as blocks, is
+  // its own kind, and can be turned into every other: code into a toggle heading as into a heading.
+  const blocks = union(basicSetup(), callout(), collapsibleHeading(), blockSelection({ marquee: false, announce: false }));
+  const sources = {
+    quote: "<blockquote><p>one</p><p>two</p></blockquote><p>after</p>",
+    callout: '<aside data-node="callout"><p>one</p><p>two</p></aside><p>after</p>',
+    code: "<pre><code>one</code></pre><pre><code>two</code></pre><p>after</p>",
+  };
+  for (const [source, content] of Object.entries(sources)) {
+    const base = createState(blocks, { content });
+    const at = (word: string) => {
+      let pos = 0;
+      base.doc.descendants((node, p) => void (node.isText && node.text === word && (pos = p)));
+      return pos;
+    };
+    // The last block before the closing paragraph: the quote itself, or the second code block.
+    const last = base.doc.content.size - (base.doc.lastChild?.nodeSize ?? 0) - base.doc.child(base.doc.childCount - 2).nodeSize;
+    const kinds: Record<string, Selection> = {
+      node: NodeSelection.create(base.doc, 0),
+      text: TextSelection.create(base.doc, at("one"), at("two") + 3),
+      block: BlockSelection.create(base.doc, 0, last),
+    };
+    for (const [kind, selection] of Object.entries(kinds)) {
+      const state = base.apply(base.tr.setSelection(selection));
+      const where = `${source}, ${kind} selection`;
+      expect(activeBlockTypeOf(state)?.id, where).toBe(source);
+      const refused = blockTypesOf(state)
+        .filter((type) => type.turnInto && type.id !== source && !keepBlockSelection(type.turnInto)(state))
+        .map((type) => type.id);
+      expect(refused, where).toEqual([]);
+    }
+    if (source !== "code") continue;
+    for (const [kind, selection] of Object.entries(kinds)) {
+      let state = base.apply(base.tr.setSelection(selection));
+      const toggle = blockTypesOf(state).find((type) => type.id === "toggle-heading-2")?.turnInto;
+      expect(toggle && keepBlockSelection(toggle)(state, (tr) => (state = state.apply(tr))), kind).toBe(true);
+      expect(state.doc.firstChild?.type.name, kind).toBe("toggle_heading");
+      expect(state.doc.firstChild?.firstChild?.textContent, kind).toBe("one");
     }
   }
 });

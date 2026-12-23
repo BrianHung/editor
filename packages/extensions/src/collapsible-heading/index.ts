@@ -1,7 +1,8 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
+import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
+import { lineOf } from "../utils/structure";
 import { heading } from "../heading";
 
 import { blockType, turnInto } from "../block-types";
@@ -13,9 +14,9 @@ import { toggles } from "../utils/markdown";
 
 const headingAttrsOf = heading.attrsOf;
 
-/** The toggle heading whose heading holds the cursor, if any. */
+/** The toggle heading whose heading is the selection's line (`lineOf`), if any. */
 function toggleHeadingAt(state: EditorState) {
-  const { $from } = state.selection;
+  const $from = lineOf(state.selection);
   if ($from.depth < 2 || $from.index(-1) !== 0 || $from.parent.type.name !== "heading") return null;
   const node = $from.node(-1);
   return node.type.name === "toggle_heading" ? { pos: $from.before(-1), node, heading: $from.parent } : null;
@@ -70,9 +71,9 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until 
 }
 
 /**
- * Make the block at the cursor a toggle heading of `level`, or set the level of the toggle heading
- * it is already in, failing when it is that level. A heading keeps its section inside, and the other
- * blocks the selection covers go inside too.
+ * Make the textblock at the cursor, of any type, a toggle heading of `level`, or set the level of the
+ * toggle heading it is already in, failing when it is that level or the schema has no place for one
+ * there. A heading keeps its section inside, and the other blocks the selection covers go inside too.
  */
 const setToggleHeading =
   ({ level }: { level: number }): Command =>
@@ -83,9 +84,9 @@ const setToggleHeading =
       dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
       return true;
     }
-    const { $from, to: until } = state.selection;
-    if (!$from.parent.isTextblock || isInCode($from) || $from.depth < 1) return false;
-    if (!toggleHeadingRange(state.doc, $from.pos, level, until)) return false;
+    const $from = lineOf(state.selection);
+    const until = state.selection.to;
+    if (!$from.parent.isTextblock || !toggleHeadingRange(state.doc, $from.pos, level, until)) return false;
     if (dispatch) {
       const tr = state.tr;
       wrapInToggleHeading(tr, $from.pos, level, until);
@@ -103,7 +104,7 @@ const unsetToggleHeading: Command = (state, dispatch) => {
     const range = new NodeRange(state.doc.resolve(at.pos + 1), state.doc.resolve(at.pos + at.node.nodeSize - 1), state.doc.resolve(at.pos + 1).depth);
     const target = liftTarget(range);
     const tr = target === null ? state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content) : state.tr.lift(range, target);
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + state.selection.$from.parentOffset)).scrollIntoView());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + lineOf(state.selection).parentOffset)).scrollIntoView());
   }
   return true;
 };

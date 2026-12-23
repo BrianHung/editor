@@ -98,4 +98,4 @@ export { translate } from "./phrases";
 /** @internal */
 export { type EditorErrorOptions, editorError, logWarning } from "./diagnostic";
 /** @internal */
-export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions } from "./commands";
+export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions, selectedNodes } from "./commands";

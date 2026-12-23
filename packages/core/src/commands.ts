@@ -1,6 +1,6 @@
 import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
-import { type Command as PMCommand, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command as PMCommand, type EditorState, NodeSelection, type Selection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union } from "./facet";
 import { copyMeta, effectsIn, mapEffects, setEffects, skipHistory, skipsHistory, type StateEffect } from "./transaction";
@@ -181,8 +181,27 @@ function isInside(state: EditorState, type: NodeType | string): boolean {
 }
 
 /**
+ * @internal The nodes a selection holds whole, each the outermost wholly inside it, for any
+ * selection but one in text: a selected node, every block of the document, or the blocks another
+ * package's selection holds (a block selection). Null for a selection in text or an empty one, which
+ * the textblocks it touches and the nodes around it stand for.
+ */
+export function selectedNodes(selection: Selection): readonly { node: Node; pos: number }[] | null {
+  if (selection instanceof TextSelection || selection.empty) return null;
+  const { from, to } = selection;
+  const nodes: { node: Node; pos: number }[] = [];
+  selection.$from.doc.nodesBetween(from, to, (node, pos) => {
+    if (pos < from || pos + node.nodeSize > to) return true;
+    nodes.push({ node, pos });
+    return false;
+  });
+  return nodes.length ? nodes : null;
+}
+
+/**
  * Whether a mark or node type is active: a mark in the selection, every selected textblock of a
- * textblock type, or a selected or enclosing node of any other.
+ * textblock type, or for any other every node the selection holds whole (`selectedNodes`) or a node
+ * around it.
  */
 export function isActive(state: EditorState, type: NodeType | MarkType | string, attrs?: Attrs): boolean {
   const mark = typeof type === "string" ? state.schema.marks[type] : type instanceof MarkType ? type : undefined;
@@ -191,8 +210,7 @@ export function isActive(state: EditorState, type: NodeType | MarkType | string,
   if (!node) return false;
   if (node.isTextblock) return isBlockActive(state, node, attrs);
   const matches = (n: Node) => n.type === node && hasAttrs(n.attrs, attrs);
-  const { selection } = state;
-  return (selection instanceof NodeSelection && matches(selection.node)) || around(state, matches);
+  return !!selectedNodes(state.selection)?.every(({ node }) => matches(node)) || around(state, matches);
 }
 
 const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
