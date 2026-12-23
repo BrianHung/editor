@@ -95,7 +95,7 @@ describe("indentListItem and outdentListItem", () => {
     ));
 });
 
-test.each(["nested", "flat"] as const)("Shift+Tab on a top-level bullet leaves it a bullet, in %s lists", (lists) => {
+test.each(["nested", "flat"] as const)("Shift+Tab keeps a top-level bullet, in %s lists", (lists) => {
   const ed = setup(pageSetup({ lists }), "<ul><li><p>a</p></li></ul>");
   ed.select(3);
   ed.press("Shift-Tab");
@@ -234,7 +234,7 @@ describe("flat lists", () => {
       expect(outline(view.state.doc)).toBe('bullet("ab")');
     });
 
-    test("Backspace at a nested item's start with items under it lifts before it joins", () => {
+    test("Backspace in a nested item with children lifts first", () => {
       // Backspace twice at a nested item's start, with an item under it, leaves its line text with the item under it, never joined above
       const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li></ul>");
       select(6); // the start of "b"

@@ -52,7 +52,7 @@ for (const [where, label] of [
   ["/gallery/", "Notion"],
   ["/gallery/", "Slack"],
 ] as const) {
-  test(`a folded toggle hides every block under it: ${label || "default look"}`, async ({ page }) => {
+  test(`a folded toggle hides its blocks: ${label || "default look"}`, async ({ page }) => {
     // every kind of block inside a folded toggle list and a folded toggle heading is hidden, in each look
     for (const kind of ["toggle list", "toggle heading 2"]) {
       await page.goto(where);
