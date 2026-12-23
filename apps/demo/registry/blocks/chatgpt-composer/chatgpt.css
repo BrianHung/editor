@@ -145,33 +145,24 @@
     --editor-menu-padding-inline: 8px;
     --editor-menu-separator: transparent;
     --editor-popup-border: transparent;
+    --editor-query-padding-start: 0px;
+    --editor-query-padding-end: 0px;
+    --editor-query-radius: 0px;
+    --editor-query-background: transparent;
+    --editor-toolbar-border-width: 1px;
+    --editor-link-color: var(--primary);
+    --editor-link-underline: currentColor;
+    --editor-link-weight: 500;
+    --editor-link-decoration: none;
+    --editor-link-hover-decoration: underline;
+    --editor-menu-shortcut-tracking: normal;
   }
-  :where(.dark) .style-chatgpt{
+  :where(.dark) .style-chatgpt {
     --editor-composer-background: var(--chatgpt-message-composer-root-fill);
     --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     --editor-composer-focus-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   }
   @scope (.style-chatgpt) {
-    /* Lists, measured in ChatGPT: each level 32px in, a disc or a number at every level, in tabular figures. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
-      color: var(--primary);
-      text-decoration-color: currentColor;
-    }
-
-    /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a line 14px, 2px by 4px in, 4px corners. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      font-size: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
-      font-weight: 500;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])) {
-      text-decoration-line: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])):hover {
-      text-decoration-line: underline;
-    }
-
     /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at * 24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule. * Measured in dark; light is code on a light grey. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h1:not([data-node="title"])):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
@@ -191,19 +182,8 @@
       line-height: 1.25;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      padding-right: 8px;
-      padding-bottom: 8px;
-      padding-left: 8px;
-      line-height: 20px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre:not(:has(> [data-slot="code-header"]))):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      padding-top: 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      font-size: 1em;
+      line-height: 18px;
     }
 
     /* ChatGPT's measured message composer. */
@@ -235,14 +215,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       min-height: 20px;
-    }
-
-    /* ChatGPT draws no chip behind the `/`, `@` or `:` being typed. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
-      margin-inline: 0;
-      padding: 0;
-      border-radius: 0;
-      background: transparent;
     }
 
     /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a line 14px, 2px by 4px in, 4px corners. */
@@ -299,20 +271,6 @@
     }
 
     /* ChatGPT's measured code header, code actions, as it answers the pointer. */
-
-    /* ChatGPT's measured message composer. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre:has(> [data-slot="code-header"])):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      padding-block-start: calc(8px + 0.875rem);
-    }
-
-    /* ChatGPT's measured math inline, math block, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
-        background: var(--muted);
-      }
-    }
 
     /* ChatGPT's measured media retry, media remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
@@ -378,7 +336,7 @@
     .style-chatgpt [data-slot="message-composer"] {
       --editor-list-indent: 20px;
       --editor-code-block-font-size: 12px;
-      --editor-code-block-line-height: 18px;
+      --editor-code-block-line-height: 20px;
       --editor-code-block-background: var(--chatgpt-message-composer-fill);
       --editor-h5-size: 1em;
       --editor-h6-size: 0.875em;
@@ -389,6 +347,8 @@
       --editor-code-radius: 2px;
       --editor-code-background: var(--chatgpt-menu-item-fill);
       --editor-code-font-size: 1em;
+      --editor-code-block-padding-block: 8px;
+      --editor-code-block-padding-inline: 8px;
     }
   }
 }
@@ -424,12 +384,6 @@
     /* ChatGPT's measured autocomplete menu preview, code language menu. */
     [data-slot="autocomplete-menu-preview"] {
       border-width: 0px;
-    }
-
-    /* ChatGPT's measured date picker root, menu switch. */
-    .cn-date-picker-root[data-checked],
-    :is(:where(.group\/item)[data-checked] :where(.style-chatgpt, .style-chatgpt *)[data-slot="editor-menu-switch"]) {
-      background-color: var(--primary);
     }
 
     /* ChatGPT's measured link popover open. */
@@ -491,13 +445,6 @@
         0 4px 80px 8px var(--chatgpt-autocomplete-menu-preview-shadow-2);
     }
 
-    /* ChatGPT's measured autocomplete row shortcut. */
-    [data-slot="autocomplete-row-shortcut"] {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-      --tw-tracking: normal;
-      letter-spacing: normal;
-    }
-
     /* ChatGPT's measured autocomplete label, autocomplete row match. */
     :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark,
     [data-slot="autocomplete-row-match"] {
@@ -525,7 +472,6 @@
       padding-inline: 8px;
     }
 
-
     /* ChatGPT's measured block menu search. */
     [data-slot="block-menu-search"] {
       border-radius: 6px;
@@ -540,6 +486,7 @@
 
     /* ChatGPT's measured block menu section. */
     .cn-block-menu-section {
+      padding: 8px 8px 4px;
       font-weight: 400;
       font-size: 14px;
     }
@@ -593,13 +540,6 @@
       font-size: 14px;
       --tw-leading: unset;
       line-height: unset;
-    }
-
-
-
-    /* ChatGPT's measured menu shortcut. */
-    [data-slot="editor-menu-shortcut"] {
-      letter-spacing: normal;
     }
 
     /* ChatGPT's measured menu row. */
@@ -662,7 +602,6 @@
       }
     }
 
-
     /* ChatGPT's measured link popover field. */
     .cn-link-popover-field {
       border-radius: 4px;
@@ -681,18 +620,15 @@
       background-color: var(--chatgpt-menu-item-fill);
     }
 
-
-
     /* ChatGPT's measured media toolbar bar. */
     [data-slot="media-toolbar-bar"] {
       border-color: transparent;
       --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
     }
 
-
     /* ChatGPT's measured media link form, mention menu row, mention identifier, as it answers the pointer. */
     [data-slot="media-link-form-hint"],
-    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt,.style-chatgpt *).cn-mention-menu-row) {
+    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row) {
       color: var(--chatgpt-menu-highlighted-muted-text);
     }
 
@@ -738,17 +674,6 @@
       display: inline;
     }
 
-    /* ChatGPT's measured slash menu markdown. */
-    [data-slot="slash-menu-markdown"] {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-    }
-
-    /* ChatGPT's measured slash menu shortcut. */
-    [data-slot="slash-menu-shortcut"] {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-      letter-spacing: normal;
-    }
-
     /* ChatGPT's measured slash menu actions. */
     .cn-slash-menu-actions-icon,
     .cn-slash-menu-actions-icon-glyph-size {
@@ -760,7 +685,6 @@
     .cn-table-controls-grip {
       --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
     }
-
 
     /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
     .cn-autocomplete-menu-group {
@@ -783,27 +707,27 @@
     }
 
     /* ChatGPT's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="code-language-menu"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="comment-threads"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-date-picker-popup,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-editor-menu-surface,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="find-bar"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-formatting-toolbar-root,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="link-dialog"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="math-editor"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-media-controls-surface,
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="page-header-cover-actions"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="page-outline-nav"] {
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface,
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"] {
       --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     }
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *)[data-slot="media-toolbar-bar"],
-    :where(.dark .style-chatgpt,.dark .style-chatgpt *).cn-table-controls-grip {
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"],
+    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
       --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     }
 

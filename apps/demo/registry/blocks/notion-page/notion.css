@@ -180,7 +180,6 @@
     --editor-table-font-size: 14px;
     --editor-popup-border-width: 0px;
     --editor-toolbar-radius: 14px;
-    --editor-popup-background: var(--background);
     --editor-menu-label-color: var(--notion-text-heading);
     --editor-menu-separator-inset: 8px;
     --editor-menu-icon-size: 20px;
@@ -210,11 +209,13 @@
     --editor-checkbox-radius: 1.5px;
     --editor-checkbox-border: var(--notion-icon-strong);
     --editor-checkbox-checked: var(--notion-blue);
-    --editor-checkbox-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E") center / 14px no-repeat;
+    --editor-checkbox-mark:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E")
+      center / 14px no-repeat;
     --editor-text-padding: 8px;
     --editor-h1-padding: 32px;
     --editor-box-space: 8px;
-    --editor-bullet-font: 24px/1 Arial, sans-serif;
+    --editor-bullet-font: 24px / 1 Arial, sans-serif;
     --editor-bullet-shift: -0.5px;
     --editor-toolbar-button-color: var(--notion-icon-strong);
     --editor-toolbar-button-duration: 0ms;
@@ -222,7 +223,7 @@
     --editor-toolbar-button-active: transparent;
     --editor-toolbar-button-active-foreground: var(--notion-blue);
     --editor-toolbar-separator: var(--notion-menu-separator);
-    --editor-popup-radius: 14px;
+    --editor-popup-radius: 10px;
     --editor-menu-label-padding: 6px 8px 8px;
     --editor-popup-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     --editor-button-hover: var(--muted);
@@ -241,10 +242,29 @@
     --editor-media-placeholder-fill: var(--notion-field);
     --editor-media-placeholder-hover: var(--notion-field);
     --editor-media-error-color: var(--notion-error);
+    --editor-query-padding-block: 5.5px;
+    --editor-query-padding-start: 5.5px;
+    --editor-query-padding-end: 5.5px;
+    --editor-query-radius: 6px;
+    --editor-query-background: var(--notion-hover-faint);
+    --editor-code-block-padding-block: 36px;
+    --editor-code-block-padding-inline: 22px;
+    --editor-code-header-space: 0px;
+    --editor-link-underline: var(--notion-link-underline);
+    --editor-link-underline-width: 0.05em;
+    --editor-link-opacity: 0.7;
+    --editor-bookmark-border: var(--notion-border-strong);
+    --editor-bookmark-radius: 10px;
+    --editor-divider-color: var(--notion-rule);
+    --editor-switch-track: var(--notion-switch-off);
+    --editor-switch-checked: var(--notion-blue);
+    --editor-menu-shortcut-tracking: normal;
+    --editor-outline-line: var(--notion-rule-strong);
+    --editor-outline-line-active: var(--notion-outline-active);
   }
   @scope (.style-notion) {
     /* .style-notion [data-slot="comment-popover"]: measured apart from the look's text. */
-    .style-notion [data-slot="comment-popover"]{
+    .style-notion [data-slot="comment-popover"] {
       --editor-h2-padding: 28px;
       --editor-h3-padding: 24px;
       --editor-quote-padding: 0 0 0 22px;
@@ -253,11 +273,11 @@
       --editor-callout-padding: 12px;
     }
     /* [data-menu="block"]: measured apart from the look's other menus. */
-    [data-menu="block"]{
+    [data-menu="block"] {
       --editor-menu-label-padding: 7px 8px 7px;
     }
     /* [data-slot="comment-popover"]: measured apart from the look's other menus. */
-    [data-slot="comment-popover"]{
+    [data-slot="comment-popover"] {
       --editor-composer-button-size: 20px;
       --editor-composer-background: var(--popover);
       --editor-composer-padding: 9px 10px;
@@ -269,7 +289,7 @@
       --editor-block-padding: 0px;
     }
     /* [data-menu="color"]: measured apart from the look's other menus. */
-    [data-menu="color"]{
+    [data-menu="color"] {
       --editor-menu-icon-size: 26px;
       --editor-menu-label-padding: 6px 8px 9.5px;
     }
@@ -281,9 +301,6 @@
 
     /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
-      color: inherit;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
       border-color: var(--primary);
@@ -296,23 +313,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list) {
       padding-inline-end: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      padding-right: 22px;
-      padding-bottom: 36px;
-      padding-left: 22px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not(:has(> [data-slot="code-header"]))) {
-      padding-top: 36px;
-    }
 
     /* A toggle with nothing inside has a faint arrow, the placeholder's grey. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
-      text-decoration-color: var(--notion-link-underline);
-      text-decoration-thickness: 0.05em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])) {
-      opacity: 0.7;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
       padding-inline-start: 0;
     }
@@ -458,16 +460,6 @@
       padding-block-end: 5px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-right: 22px;
-      padding-bottom: 36px;
-      padding-left: 22px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre:not(:has(> [data-slot="code-header"]))):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-top: 36px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(ul):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
@@ -504,15 +496,7 @@
       background: var(--notion-blue-faint);
     }
 
-    /* Notion's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
-      margin-inline: calc(-1 * 5.5px);
-      padding: 5.5px;
-      border-radius: 6px;
-      background: var(--notion-hover-faint);
-    }
+    /* The `/` hint, measured in Notion: fainter than a placeholder. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
       color: var(--notion-text-faint);
     }
@@ -595,6 +579,7 @@
       :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
       > :where(h6):where(:not(:first-child)) {
       padding-block-start: 8px;
+      padding-inline-start: 2px;
     }
 
     /* Notion's measured toggle list. */
@@ -753,9 +738,6 @@
     }
 
     /* Notion's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
-      padding-block-start: calc(36px + 0px);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
       inset: 6px 6px auto auto;
       gap: 9px;
@@ -988,6 +970,11 @@
 }
 @layer utilities {
   @scope (.style-notion) {
+    /* The page's outline, measured in Notion: rounder than its menus (14px, where they are 10px). */
+    [data-slot="page-outline-nav"] {
+      border-radius: 14px;
+    }
+
     /* Notion's measured autocomplete row enter. */
     [data-slot="autocomplete-row-enter-hint"] {
       background-color: var(--notion-kbd);
@@ -1044,11 +1031,6 @@
     /* Notion's measured link popover open. */
     .cn-link-popover-open {
       color: inherit;
-    }
-
-    /* Notion's measured page outline line. */
-    [data-slot="page-outline-line"] {
-      background-color: var(--notion-rule-strong);
     }
 
     /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and * a 1px rule, a 12px "+", the menus' hover; light measured too. */
@@ -1108,7 +1090,6 @@
       background-color: var(--notion-field);
     }
 
-
     /* Notion's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
     [data-slot="math-editor-source"] {
       background-color: var(--accent);
@@ -1120,7 +1101,6 @@
       --tw-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
     }
 
-
     /* Notion's measured media picker tab. */
     [data-slot="media-picker-tab-list"] {
       --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082)));
@@ -1131,7 +1111,6 @@
       border-color: var(--notion-rule);
     }
 
-
     /* Notion's measured page header settings, as it answers the pointer. */
     @media (hover: hover) {
       [data-slot="page-header-settings-menu"]:hover,
@@ -1140,9 +1119,8 @@
       }
     }
 
-    /* Notion's measured page outline line. */
+    /* The line of the heading you are reading, measured in Notion: in dark, a soft glow around it. */
     [data-slot="page-outline-line"][data-active] {
-      background-color: var(--notion-outline-active);
       --tw-shadow: 0 0 3px light-dark(transparent, #d3d3d3);
     }
 
@@ -1163,7 +1141,6 @@
       color: var(--notion-blue);
     }
 
-
     /* Notion's measured table of contents. */
     .cn-table-of-contents-nav {
       color: var(--notion-gray);
@@ -1172,15 +1149,9 @@
       background-color: var(--editor-selected);
     }
 
-
     /* Notion's measured toc link. */
     [data-slot="toc-link-text"] {
       background-image: linear-gradient(var(--notion-rule), var(--notion-rule));
-    }
-
-    /* Notion's measured autocomplete row shortcut. */
-    [data-slot="autocomplete-row-shortcut"] {
-      color: var(--notion-text-tertiary);
     }
 
     /* Notion's measured autocomplete row menu. */
@@ -1220,13 +1191,11 @@
       line-height: 1.2;
     }
 
-
     /* Notion's measured menu row. */
     .cn-editor-menu-row,
     .cn-slash-menu-block-row-description-display {
       display: block;
     }
-
 
     /* Notion's measured media controls tab. */
     .cn-media-controls-tab {
@@ -1234,7 +1203,7 @@
     }
 
     /* Notion's measured mention menu row, mention identifier, model menu option, as it answers the pointer. */
-    :is(:where(.group\/item)[data-highlighted] :where(.style-notion,.style-notion *).cn-mention-menu-row) {
+    :is(:where(.group\/item)[data-highlighted] :where(.style-notion, .style-notion *).cn-mention-menu-row) {
       color: var(--notion-text-menu);
     }
 
@@ -1335,18 +1304,11 @@
 
     /* Notion's measured autocomplete row shortcut. */
     [data-slot="autocomplete-row-shortcut"] {
-      letter-spacing: normal;
       display: flex;
-    }
-
-    /* Notion's measured menu shortcut. */
-    [data-slot="editor-menu-shortcut"] {
-      letter-spacing: normal;
     }
 
     /* Notion's measured slash menu shortcut. */
     [data-slot="slash-menu-shortcut"] {
-      letter-spacing: normal;
       display: flex;
     }
 
@@ -1365,12 +1327,6 @@
     .cn-autocomplete-row-menu-skeleton-menu-skeleton,
     .cn-autocomplete-row-menu-skeleton-2 {
       background-color: var(--notion-fill);
-    }
-
-    /* Notion's measured slash menu markdown, slash menu shortcut. */
-    [data-slot="slash-menu-markdown"],
-    [data-slot="slash-menu-shortcut"] {
-      color: var(--notion-text-tertiary);
     }
 
     /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
@@ -1503,13 +1459,6 @@
     .cn-date-picker-root {
       height: 18px;
       width: 30px;
-      background-color: var(--notion-switch-off);
-    }
-
-    /* Notion's measured date picker root. */
-    .cn-date-picker-root[data-checked],
-    :is(:where(.group\/item)[data-checked] :where(.style-notion, .style-notion *)[data-slot="editor-menu-switch"]) {
-      background-color: var(--notion-blue);
     }
 
     /* Notion's measured date picker thumb, menu checkbox item. */
@@ -1572,7 +1521,6 @@
       height: 20px;
     }
 
-
     /* Notion's measured page icon, page, as it answers the pointer. */
     @media (hover: hover) {
       .cn-notion-page-icon:hover,
@@ -1628,7 +1576,6 @@
       }
     }
 
-
     /* Notion's measured find bar toggle. */
     .cn-find-bar-toggle[data-pressed] {
       color: var(--notion-blue);
@@ -1658,12 +1605,10 @@
       padding: 14px 12px;
     }
 
-
     /* Notion's measured media toolbar bar. */
     [data-slot="media-toolbar-bar"] {
       --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     }
-
 
     /* Notion's measured media controls field. */
     .cn-media-controls-field {
@@ -1820,8 +1765,9 @@
     }
 
     /* Notion's measured autocomplete menu group, block menu section. */
-    :where([data-slot="autocomplete-group"]:first-child) :where(.style-notion [data-menu="block"],.style-notion [data-menu="block"] *).cn-autocomplete-menu-group,
-    :where(.style-notion [data-menu="block"],.style-notion [data-menu="block"] *).cn-block-menu-section {
+    :where([data-slot="autocomplete-group"]:first-child)
+      :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group,
+    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-block-menu-section {
       padding: 7px 8px 7px;
     }
 
@@ -1916,27 +1862,27 @@
     }
 
     /* Notion's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="code-language-menu"],
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="comment-threads"],
-    :where(.dark .style-notion,.dark .style-notion *).cn-date-picker-popup,
-    :where(.dark .style-notion,.dark .style-notion *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-notion,.dark .style-notion *).cn-editor-menu-surface,
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="find-bar"],
-    :where(.dark .style-notion,.dark .style-notion *).cn-formatting-toolbar-root,
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="link-dialog"],
-    :where(.dark .style-notion,.dark .style-notion *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-notion,.dark .style-notion *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="math-editor"],
-    :where(.dark .style-notion,.dark .style-notion *).cn-media-controls-surface,
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="page-header-cover-actions"],
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="page-outline-nav"] {
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="code-language-menu"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="comment-threads"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-popup,
+    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-editor-popover-content,
+    :where(.dark .style-notion, .dark .style-notion *).cn-editor-menu-surface,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-skin-tone-options"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-popover"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="find-bar"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-formatting-toolbar-root,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="link-dialog"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-link-popover-editor-popover-content-menu-radius,
+    :where(.dark .style-notion, .dark .style-notion *).cn-link-preview-popup-preview-radius,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="math-editor"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-media-controls-surface,
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-header-cover-actions"],
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-outline-nav"] {
       --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
     }
-    :where(.dark .style-notion,.dark .style-notion *)[data-slot="media-toolbar-bar"],
-    :where(.dark .style-notion,.dark .style-notion *).cn-table-controls-grip {
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="media-toolbar-bar"],
+    :where(.dark .style-notion, .dark .style-notion *).cn-table-controls-grip {
       --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
     }
 

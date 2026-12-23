@@ -170,7 +170,9 @@
     --editor-checkbox-border: var(--muted-foreground);
     --editor-checkbox-checked: var(--foreground);
     --editor-checkbox-mark-color: var(--linear-checklist-box-fill);
-    --editor-checkbox-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E") 1px 2px / 10px 9px no-repeat;
+    --editor-checkbox-mark:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
+      1px 2px / 10px 9px no-repeat;
     --editor-checkbox-gap: 10px;
     --editor-toolbar-separator: var(--linear-media-toolbar-bar-border);
     --editor-toolbar-button-color: var(--linear-autocomplete-row-menu-text);
@@ -191,23 +193,38 @@
     --editor-menu-separator: var(--linear-media-controls-button-border);
     --editor-popup-border: var(--linear-media-controls-button-border);
     --editor-toolbar-border: var(--linear-media-toolbar-bar-border);
+    --editor-query-padding-block: 2px;
+    --editor-query-padding-start: 4px;
+    --editor-query-padding-end: 6px;
+    --editor-query-border: 1px solid var(--linear-text-border);
+    --editor-query-radius: 4px;
+    --editor-query-background: var(--linear-text-border);
+    --editor-code-shadow: inset 0 0 0 0.5px var(--linear-code-shadow);
+    --editor-code-block-padding-block: 12px;
+    --editor-code-header-space: 0px;
+    --editor-link-color: var(--linear-a-text);
+    --editor-link-decoration: none;
+    --editor-menu-shortcut-tracking: normal;
+    --editor-menu-shortcut-weight: 500;
+    --editor-menu-shortcut-color: var(--linear-autocomplete-row-menu-text);
+    --editor-outline-line: var(--linear-toggle-placeholder-text);
   }
-  :where(.dark) .style-linear{
+  :where(.dark) .style-linear {
     --editor-tooltip-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
     --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
     --editor-popup-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
   }
   @scope (.style-linear) {
     /* [data-menu="blocks"]: measured apart from the look's other menus. */
-    [data-menu="blocks"]{
+    [data-menu="blocks"] {
       --editor-popup-shadow: none;
     }
     /* [data-menu="people"]: measured apart from the look's other menus. */
-    [data-menu="people"]{
+    [data-menu="people"] {
       --editor-menu-label-padding: 9px 10px 4.6px;
     }
     /* [data-menu="toolbar"]: measured apart from the look's other menus. */
-    [data-menu="toolbar"]{
+    [data-menu="toolbar"] {
       --editor-popup-radius: 8px;
       --editor-menu-font-weight: 500;
       --editor-menu-item-padding: 8px;
@@ -227,9 +244,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
       font-weight: 600;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
-      color: var(--linear-a-text);
     }
 
     /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
@@ -298,13 +312,6 @@
     }
 
     /* Headings in the brightest text color: 22, 19 and 17px. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      box-shadow: inset 0 0 0 0.5px var(--linear-code-shadow);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])):hover {
-      text-decoration-line: none;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(*),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) + :where(*) {
       margin-block-start: 16px;
@@ -323,22 +330,8 @@
     .ProseMirror-hideselection ::selection {
       background: transparent;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      padding-bottom: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not(:has(> [data-slot="code-header"]))) {
-      padding-top: 12px;
-    }
 
     /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
-      margin-inline: -4px -6px;
-      padding: 2px 6px 2px 4px;
-      border: 1px solid var(--linear-text-border);
-      border-radius: 4px;
-      background: var(--linear-text-border);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
       margin-inline: 0px;
     }
@@ -358,11 +351,6 @@
     /* Linear's measured checklist box. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       cursor: default;
-    }
-
-    /* Linear's measured toggle heading. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-      margin-block-start: 48px;
     }
 
     /* Linear's measured table of contents. */
@@ -389,11 +377,6 @@
       display: block;
       padding-inline-end: 20px;
       color: var(--linear-code-gutter-text);
-    }
-
-    /* Linear's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
-      padding-block-start: calc(12px + 0px);
     }
 
     /* Linear's measured code header. */
@@ -499,14 +482,6 @@
       --editor-font-size: 0.875rem;
     }
 
-    /* Linear's measured math inline, math block, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
-        background: var(--muted);
-      }
-    }
-
     /* Linear's measured media retry, media remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
@@ -534,25 +509,9 @@
 }
 @layer utilities {
   @scope (.style-linear) {
-    /* Linear's measured date picker root. */
-    .cn-date-picker-root {
-      background-color: var(--border);
-    }
-    .cn-date-picker-root[data-checked] {
-      background-color: var(--primary);
-    }
-
     /* Linear's measured menu enter. */
     .cn-editor-menu-enter {
       transition-duration: 0ms;
-    }
-
-    /* Linear's measured menu switch. */
-    [data-slot="editor-menu-switch"] {
-      background-color: var(--border);
-    }
-    :is(:where(.group\/item)[data-checked] :where(.style-linear, .style-linear *)[data-slot="editor-menu-switch"]) {
-      background-color: var(--primary);
     }
 
     /* Linear's measured link popover open. */
@@ -563,11 +522,6 @@
     /* Linear's measured page header mono. */
     .cn-page-header-mono {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    }
-
-    /* Linear's measured page outline line. */
-    [data-slot="page-outline-line"] {
-      background-color: var(--linear-toggle-placeholder-text);
     }
 
     /* Linear's measured autocomplete menu preview, code language menu. */
@@ -602,7 +556,6 @@
     }
 
     /* Linear's measured autocomplete menu close, autocomplete row shortcut. */
-    [data-slot="autocomplete-row-shortcut"],
     .cn-autocomplete-row-menu-row,
     .cn-autocomplete-row-menu-row-menu-muted {
       color: var(--linear-autocomplete-row-menu-text);
@@ -666,22 +619,16 @@
 
     /* Linear's measured comment threads active, date picker trigger, date picker fields, as it answers the pointer. */
     [data-slot="editor-menu-label"],
-    [data-slot="editor-menu-shortcut"],
     [data-slot="editor-menu-icon"],
     .cn-editor-menu-row {
       color: var(--linear-autocomplete-row-menu-text);
     }
 
-
-
-
     /* Linear's measured emoji picker search. */
     [data-slot="media-link-form-hint"],
-    :is(:where(.group\/item)[data-highlighted] :where(.style-linear,.style-linear *).cn-mention-menu-row) {
+    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row) {
       color: var(--linear-autocomplete-row-menu-text);
     }
-
-
 
     /* Linear's measured link popover editor. */
     .cn-link-popover-editor-popover-content-menu-radius,
@@ -722,18 +669,10 @@
       color: var(--linear-autocomplete-row-menu-text);
     }
 
-    /* Linear's measured slash menu block, slash menu markdown, slash menu shortcut. */
-    [data-slot="slash-menu-markdown"],
-    [data-slot="slash-menu-shortcut"] {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
     /* Linear's measured table controls grip. */
     .cn-table-controls-grip {
       --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
-
-
 
     /* Linear's measured autocomplete row shortcut, menu shortcut. */
     [data-slot="autocomplete-row-shortcut"],
@@ -757,7 +696,6 @@
     [data-slot="media-toolbar-bar"] {
       --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
-
 
     /* Linear's measured issue activity article. */
     .cn-linear-issue-activity-article {
@@ -794,7 +732,6 @@
       }
     }
 
-
     /* Linear's measured find bar toggle, link dialog close, link popover field. */
     .cn-link-popover-field {
       border-radius: 9999px;
@@ -830,7 +767,6 @@
     .cn-toolbar-buttons[aria-expanded="true"] {
       color: var(--linear-autocomplete-row-menu-text);
     }
-
 
     /* Linear's measured message composer buttons, as it answers the pointer. */
     @media (hover: hover) {
@@ -886,7 +822,6 @@
       margin-bottom: -4.5px;
     }
 
-
     /* Linear's measured emoji menu row. */
     .cn-emoji-menu-row {
       width: 15px;
@@ -931,14 +866,6 @@
       font-size: 11px;
     }
 
-    /* Linear's measured autocomplete row shortcut. */
-    [data-slot="autocomplete-row-shortcut"] {
-      font-weight: 500;
-      font-size: 11px;
-      --tw-tracking: normal;
-      letter-spacing: normal;
-    }
-
     /* Linear's measured block menu footer. */
     [data-slot="block-menu-footer"] {
       font-size: 11px;
@@ -947,12 +874,6 @@
     /* Linear's measured code language menu, menu item. */
     [data-slot="code-language-menu-item"] {
       line-height: unset;
-    }
-
-    /* Linear's measured menu shortcut. */
-    [data-slot="editor-menu-shortcut"] {
-      font-weight: 500;
-      letter-spacing: normal;
     }
 
     /* Linear's measured emoji menu popup. */
@@ -970,18 +891,6 @@
     /* Linear's measured mention menu. */
     .cn-mention-menu {
       font-weight: 450;
-    }
-
-    /* Linear's measured slash menu markdown. */
-    [data-slot="slash-menu-markdown"] {
-      font-size: 11px;
-    }
-
-    /* Linear's measured slash menu shortcut. */
-    [data-slot="slash-menu-shortcut"] {
-      font-weight: 500;
-      font-size: 11px;
-      letter-spacing: normal;
     }
 
     /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
@@ -1083,7 +992,8 @@
     }
 
     /* Linear's measured autocomplete menu group. */
-    :where([data-slot="autocomplete-group"]:first-child) :where(.style-linear [data-menu="toolbar"],.style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
+    :where([data-slot="autocomplete-group"]:first-child)
+      :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
       padding: 6px 8px 4px;
     }
 
@@ -1106,7 +1016,7 @@
 
     /* Linear's measured block menu search. */
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"],
-    :where(.style-linear [data-menu="toolbar"],.style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"] {
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"] {
       border-radius: 4px;
     }
 
@@ -1124,7 +1034,7 @@
     }
 
     /* Linear draws its `/` menu without a shadow. */
-    :where(.style-linear [data-menu="blocks"],.style-linear [data-menu="blocks"] *).cn-table-controls-grip {
+    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-table-controls-grip {
       --tw-shadow: none;
     }
 
@@ -1164,7 +1074,7 @@
     }
 
     /* Linear's measured page header cover, page outline nav, table controls grip. */
-    :where(.dark .style-linear,.dark .style-linear *).cn-table-controls-grip {
+    :where(.dark .style-linear, .dark .style-linear *).cn-table-controls-grip {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
 

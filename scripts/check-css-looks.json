@@ -3,7 +3,7 @@
   "looks": {
     "notion": {
       "block": "notion-page",
-      "maxOverrides": 628,
+      "maxOverrides": 274,
       "pending": [],
       "structural": [
         {
@@ -11,11 +11,11 @@
           "reason": "Notion's tables run the page's full width, past the text's column."
         }
       ],
-      "why": "Notion's page, its seven menus, the toolbar and the comment popover, each measured against Notion: the parts set their own Tailwind classes, so each measured value the shadcn variables can't carry is a rule. Lower it as the parts take tokens."
+      "why": "Notion's page, its seven menus, the toolbar and the comment popover, measured against Notion. The look sets tokens; what remains are measurements no token carries: per-menu sizes, Notion's own spacing between particular blocks, and states (the keys' row, a pressed control) drawn apart from the rest. Lower it as those become tokens."
     },
     "linear": {
       "block": "linear-issue",
-      "maxOverrides": 459,
+      "maxOverrides": 159,
       "pending": [],
       "structural": [
         {
@@ -27,28 +27,28 @@
           "reason": "Linear's code blocks show a delete button in their header."
         }
       ],
-      "why": "Linear's issue page and its menus, measured against Linear; most rules restyle registry parts whose classes no token reaches yet."
+      "why": "Linear's issue page and its menus, measured against Linear. The look sets tokens; what remains are measurements no token carries, mostly per-menu sizes and the toolbar menu's own spacing. Lower it as those become tokens."
     },
     "slack": {
       "block": "slack-composer",
-      "maxOverrides": 361,
+      "maxOverrides": 159,
       "pending": [],
       "structural": [],
-      "why": "Slack's composer, its menus and toolbar, measured against Slack; most rules restyle registry parts whose classes no token reaches yet."
+      "why": "Slack's composer, its menus and toolbar, measured against Slack. The look sets tokens; what remains are measurements no token carries, mostly per-menu sizes and Slack's composer controls. Lower it as those become tokens."
     },
     "claude": {
       "block": "claude-composer",
-      "maxOverrides": 327,
+      "maxOverrides": 118,
       "pending": [],
       "structural": [],
-      "why": "Claude's prompt box and its menus, measured against Claude; most rules restyle registry parts whose classes no token reaches yet."
+      "why": "Claude's prompt box and its menus, measured against Claude. The look sets tokens; what remains are measurements no token carries, such as the keys' blue row against the pointer's grey one. Lower it as those become tokens."
     },
     "chatgpt": {
       "block": "chatgpt-composer",
-      "maxOverrides": 352,
+      "maxOverrides": 104,
       "pending": [],
       "structural": [],
-      "why": "ChatGPT's prompt box and its menus, measured against ChatGPT; most rules restyle registry parts whose classes no token reaches yet."
+      "why": "ChatGPT's prompt box and its menus, measured against ChatGPT. The look sets tokens; what remains are measurements no token carries, mostly inside the prompt box. Lower it as those become tokens."
     }
   }
 }
