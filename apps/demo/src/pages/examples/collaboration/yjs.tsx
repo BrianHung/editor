@@ -1,4 +1,4 @@
-import { yjsCursors, yjsSync, yjsUndo } from "@editor-components/collaboration/yjs";
+import { yjsSync } from "@editor-components/collaboration/yjs";
 import { parseContent, plugin, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
@@ -79,7 +79,7 @@ const isUploadEntry = (value: unknown): value is UploadPresenceEntry =>
 function awarenessUploads(r: Replica): UploadPresence {
   return {
     publish: (uploads) => r.awareness.setLocalStateField("uploads", uploads),
-    read() {
+    get() {
       if (!r.online) return null;
       const uploads: UploadPresenceEntry[] = [];
       r.awareness.getStates().forEach((state, clientId) => {
@@ -97,7 +97,7 @@ function awarenessUploads(r: Replica): UploadPresence {
 
 /**
  * y-prosemirror in an editor: the document is the replica's, cursors come from its awareness
- * (`yjsCursors`), and undo takes back only this person's changes (`yjsUndo`), through turning the
+ * (`yjsSync.cursors`), and undo takes back only this person's changes (`yjsSync.undo`), through turning the
  * connection off and on. `seed` is HTML for a replica that starts with the document. Images and
  * files paste in and upload, and the other editor follows the upload through the awareness
  * (`awarenessUploads`).
@@ -116,8 +116,8 @@ function yjs(r: Replica, seed?: string) {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       return [];
     }),
-    yjsUndo(),
-    yjsCursors({ awareness: r.awareness, user: r.person }),
+    yjsSync.undo(),
+    yjsSync.cursors({ awareness: r.awareness, user: r.person }),
   );
 }
 

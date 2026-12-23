@@ -187,7 +187,7 @@ export function checklist(): Extension {
   return (made ??= union(
     nodeSpecs.of(checklistSpecs),
     enter.handler.of(continueTodo),
-    toggleChecked.keymap,
+    toggleChecked.keyBinding,
     todoShortcuts,
     inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
     plugin.of(pressToTick()),

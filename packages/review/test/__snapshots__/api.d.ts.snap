@@ -24,7 +24,8 @@ declare namespace review {
     var rejectAll: prosemirror_state.Command;
     var changesOf: typeof changesOf;
     var currentChangeOf: typeof currentChangeOf;
-    var goTo: (direction: 1 | -1) => Command;
+    var next: prosemirror_state.Command;
+    var previous: prosemirror_state.Command;
     var select: (id: string) => Command;
 }
 declare function showReview(before: Content): Command;
@@ -49,7 +50,7 @@ interface SuggestionsOptions {
 declare function suggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension;
 declare namespace suggestions {
     var propose: (command: Command) => Command;
-    var blocksReplaced: _editor_components_core.Effect.Type<ReplacedBlocks>;
+    var blocksReplaced: _editor_components_core.StateEffect.Type<ReplacedBlocks>;
     var blocksReplacedReasons: {
         readonly "not-invertible": "a step history can't undo";
         readonly "cursor-in-struck": "the cursor in a struck block";

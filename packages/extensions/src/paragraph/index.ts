@@ -20,7 +20,7 @@ let made: Extension | undefined;
 export function paragraph(): Extension {
   return (made ??= union(
     Prec.highest(nodeSpecs.of(paragraphSpecs)),
-    setParagraph.keymap,
+    setParagraph.keyBinding,
     blockType.of({ ...textBlockType, command: setParagraph }),
     paragraph.markdown,
   ));

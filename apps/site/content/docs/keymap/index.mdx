@@ -139,11 +139,11 @@ Every keymap has a [precedence](/docs/concepts/#precedence). A key that a higher
 
 So when a `/` or `@` menu is open, Enter picks an item instead of sending: the menu's keys are `highest`, above the box's `high`. Escape likewise closes an open menu before it cancels an edit.
 
-The menu's keys are named commands in `autocompletion.keys` from `@editor-components/autocomplete`:
+The menu's keys are named commands, members of `autocompletion` from `@editor-components/autocomplete`:
 
-- `start` (⌃Space)
+- `open` (⌃Space)
 - `next` and `previous` (↓ ↑), `nextPage` and `previousPage`
-- `pick` (Enter, Tab) and `close` (Escape)
+- `accept` (Enter, Tab) and `close` (Escape)
 - `left` and `right` (← →), which move through a grid, or into and out of a submenu with `submenuKeys`. They swap in right-to-left text.
 - `keepCaret` (Home, End in a menu)
 
@@ -155,7 +155,7 @@ import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(composer(), autocompletion.keys.pick.keys(["Tab"]));
+union(composer(), autocompletion.accept.keys(["Tab"]));
 ```
 
 ## Keys for a component you own

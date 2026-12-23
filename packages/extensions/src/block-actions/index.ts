@@ -1,4 +1,4 @@
-import { Command, Effect, mode, modeOf, Prec, union, type Extension, insertParagraph, skipHistory } from "@editor-components/core";
+import { Command, StateEffect, mode, modeOf, Prec, union, type Extension, insertParagraph, skipHistory } from "@editor-components/core";
 
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -177,7 +177,7 @@ export interface MovedBlocks {
   content: Slice;
 }
 
-const blocksMovedOut = Effect.define<MovedBlocks>({ name: "blocksMovedOut" });
+const blocksMovedOut = StateEffect.define<MovedBlocks>({ name: "blocksMovedOut" });
 
 const moveBlocksOut =
   (to: string): Command =>
@@ -185,7 +185,7 @@ const moveBlocksOut =
     const range = blockRangeOf(state);
     if (!range || modeOf(state) !== "edit") return false;
     const content = state.doc.slice(range.from, range.to);
-    const moving = (tr: Transaction) => Effect.add(mode.directEdit(skipHistory(tr)), blocksMovedOut.of({ to, content }));
+    const moving = (tr: Transaction) => StateEffect.add(mode.markDirect(skipHistory(tr)), blocksMovedOut.of({ to, content }));
     return deleteBlock(state, dispatch && ((tr) => dispatch(moving(tr))), view);
   };
 
@@ -269,11 +269,11 @@ let made: Extension | undefined;
  * `blockActions.duplicate` (⌘D) duplicates them. Rebind one with its `bind`: `blockActions.duplicate.keys(["Mod-Shift-d"])`.
  */
 export function blockActions(): Extension {
-  return (made ??= union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap));
+  return (made ??= union(moveBlockUp.keyBinding, moveBlockDown.keyBinding, duplicateBlock.keyBinding));
 }
 
 /** Add an empty block beside the block at `pos`, below it or with `above` above it, as a handle's add button does. */
-blockActions.add = addBlock;
+blockActions.insertAt = addBlock;
 
 /** Select the block at `pos` as a node, as a click on its handle does. */
 blockActions.selectAt = selectBlockAt;
@@ -311,7 +311,7 @@ blockActions.moveOut = moveBlocksOut;
 
 /**
  * Carried by the transaction that moved blocks out (`blockActions.moveOut`), so the host takes them only
- * once they have left: `onEffect(blockActions.movedOut, ({ to, content }) => pages.append(to, content))`.
+ * once they have left: `effectListener(blockActions.movedOut, ({ to, content }) => pages.append(to, content))`.
  */
 blockActions.movedOut = blocksMovedOut;
 

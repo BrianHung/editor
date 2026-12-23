@@ -1,4 +1,4 @@
-import { Compartment, Facet, facetValue, union } from "@editor-components/core";
+import { Compartment, Facet, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
@@ -19,7 +19,7 @@ function Probe() {
   return null;
 }
 
-const slot = Compartment.define();
+const slot = Compartment.define("slot");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 function Hold({ value }: { value: string }) {
   // A stable extension, as useExtension's docs ask for.
@@ -40,11 +40,11 @@ test("a shared compartment returns to the still-mounted part", async () => {
   );
   const { rerender } = render(tree(true));
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("b");
+  expect(label.get(view.state)).toBe("b");
   rerender(tree(false));
   await act(async () => {});
   // "a" is still mounted and still asks for its value.
-  expect(facetValue(view.state, label)).toBe("a");
+  expect(label.get(view.state)).toBe("a");
 });
 
 let copy!: (t: string) => void;

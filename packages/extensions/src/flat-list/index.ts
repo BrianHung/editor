@@ -21,7 +21,7 @@ import {
 import { joinAfterList, listTypes } from "../utils/list";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorState, Transaction } from "prosemirror-state";
-import { folding, isFolded } from "../toggle-list/fold";
+import { folding, isFolded } from "../collapsible-list/fold";
 import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "../utils/task";
 import { blockOfFirstLine } from "../block-types/turn-into";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
@@ -36,8 +36,6 @@ import {
 import { toggles } from "../utils/markdown";
 import { splitBlock } from "prosemirror-commands";
 import { liftTarget } from "prosemirror-transform";
-
-export { isFolded, toggleFold, toggleFoldAt } from "../toggle-list/fold";
 
 /*
  * A plain item is a block with blocks under it, and no marker: its line is drawn where the blocks
@@ -508,9 +506,9 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     deleteBackward.handler.of(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler.of(indentList),
     outdent.handler.of(outdentList),
-    toggleFlatList({ kind: "bullet" }).keymap,
-    toggleFlatList({ kind: "ordered" }).keymap,
-    toggleChecked.keymap,
+    toggleFlatList({ kind: "bullet" }).keyBinding,
+    toggleFlatList({ kind: "ordered" }).keyBinding,
+    toggleChecked.keyBinding,
     todoShortcuts,
     inputRule.of(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),

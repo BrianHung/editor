@@ -84,7 +84,7 @@ function Here() {
  */
 function Peer({ person, binding, connect, content }: Pair & { person: Person }) {
   const [online, setOnline] = useState(true);
-  const [network] = useState(() => Compartment.define());
+  const [network] = useState(() => Compartment.define("network"));
   const connection = useMemo(connect, [connect]);
   const extension = useMemo(() => union(binding, network.of(union())), [binding, network]);
   return (

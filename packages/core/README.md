@@ -41,10 +41,10 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 |---|---|
 | `Facet.define`, `facetValue` | Extension points, and their values in a state. |
 | `Compartment.define` | A part of the configuration that can change while the editor runs. |
-| `Effect.define`, `Effect.add`, `Effect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
-| `transactionListener`, `onEffect` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
-| `announce` | An effect whose text screen readers say, from a polite live region the view owns, as CodeMirror's `EditorView.announce`: `Effect.add(tr, announce.of(phrase(state, "3 blocks selected")))`. For what a person sees happen but a screen reader wouldn't say. |
-| `mode`, `setMode`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
+| `StateEffect.define`, `StateEffect.add`, `StateEffect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
+| `transactionListener`, `effectListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
+| `announce` | An effect whose text screen readers say, from a polite live region the view owns, as CodeMirror's `EditorView.announce`: `StateEffect.add(tr, announce.of(phrase(state, "3 blocks selected")))`. For what a person sees happen but a screen reader wouldn't say. |
+| `mode`, `mode.set`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |
 | `Facet.combineConfig` | Merges config facet inputs over defaults; two inputs that set a field differently, with no way given to join them, throw (`core/config-conflict`). |
 | `dispatchTransaction` (from `@editor-components/core/binding`) | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
@@ -61,7 +61,7 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 | `isActive` | Whether a mark or node type, or its name, is active in a state or a view. |
 | `htmlOf`, `textOf`, `HTMLOptions` (from `@editor-components/core/serialize`) | A document written out as HTML or text, with or without a DOM. `htmlOf(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `isRemoteTransaction` (from `@editor-components/core/binding`) | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
-| `remoteEffect`, `remoteTransaction`, `historyTransaction`, `isUndoRedo`, `positionFinder`, `keptPosition`, `KeptPosition`, `keepsBlockMarks` (from `@editor-components/core/binding`) | What a collaboration binding tells the editor: which transactions are a peer's and which its own undo manager's, how it finds positions again after a peer's change, and whether its replica keeps marks on blocks. See [Collaboration](#collaboration). |
+| `remoteEffect`, `remoteTransaction`, `historyTransaction`, `isHistoryTransaction`, `positionFinder`, `keptPosition`, `KeptPosition`, `keepsBlockMarks` (from `@editor-components/core/binding`) | What a collaboration binding tells the editor: which transactions are a peer's and which its own undo manager's, how it finds positions again after a peer's change, and whether its replica keeps marks on blocks. See [Collaboration](#collaboration). |
 | `attrsReader`, `AttrsOf` | Typed reads of a node's attributes from its spec, with no cast. |
 | `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
 | `textDirection`, `textDirection.at`, `Direction` (from `@editor-components/core/binding`) | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
@@ -73,24 +73,24 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 An effect is a typed value a transaction carries to a plugin's state, in place of an untyped `setMeta`:
 
 ```ts
-import { Effect } from "@editor-components/core";
+import { StateEffect } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 
-const setOpen = Effect.define<boolean>({ name: "setOpen" });
+const setOpen = StateEffect.define<boolean>({ name: "setOpen" });
 
 const menu = new Plugin<boolean>({
-  state: { init: () => false, apply: (tr, open) => Effect.valuesOf(tr, setOpen).at(-1) ?? open },
+  state: { init: () => false, apply: (tr, open) => StateEffect.valuesOf(tr, setOpen).at(-1) ?? open },
 });
 
-view.dispatch(Effect.add(view.state.tr, setOpen.of(true)));
+view.dispatch(StateEffect.add(view.state.tr, setOpen.of(true)));
 ```
 
-`Effect.valuesOf(tr, kind)` returns the values of every effect of a kind, in order; `.at(-1)` is the last. For an effect with no value, `Effect.define<null>({ name })`, check `Effect.valuesOf(tr, kind).length > 0`. An effect that adds to a value should read every value, so `Command.sequence(add(a), add(b))` keeps both.
+`StateEffect.valuesOf(tr, kind)` returns the values of every effect of a kind, in order; `.at(-1)` is the last. For an effect with no value, `StateEffect.define<null>({ name })`, check `StateEffect.valuesOf(tr, kind).length > 0`. An effect that adds to a value should read every value, so `Command.sequence(add(a), add(b))` keeps both.
 
 An effect that holds a position needs a `map`, so the position moves when other changes apply first. `Command.sequence` and `Editor.Root` call it. Return `undefined` when the target is gone to drop the effect. An effect without `map` is carried unchanged.
 
 ```ts fragment
-const openMenu = Effect.define<number>({
+const openMenu = StateEffect.define<number>({
   name: "openMenu",
   map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)),
 });
@@ -101,21 +101,21 @@ const openMenu = Effect.define<number>({
 An effect that no plugin state keeps is an event, such as a callback running or focus moving. Listen for it rather than storing it in state:
 
 ```ts
-import { Effect, onEffect, transactionListener, union } from "@editor-components/core";
+import { StateEffect, effectListener, transactionListener, union } from "@editor-components/core";
 
-const cancelled = Effect.define<null>({ name: "cancelled" });
+const cancelled = StateEffect.define<null>({ name: "cancelled" });
 const extension = union(
-  onEffect(cancelled, (_, { view }) => onCancel(view)),
+  effectListener(cancelled, (_, { view }) => onCancel(view)),
   transactionListener.of(({ startState, state }) => {
     if (state.doc !== startState.doc) save(state.doc);
   }),
 );
-view.dispatch(Effect.add(view.state.tr, cancelled.of(null)));
+view.dispatch(StateEffect.add(view.state.tr, cancelled.of(null)));
 ```
 
 A `transactionListener` hears each dispatch the view applies, once, in order, after the view draws it. The update has the applied `transactions` (including any a plugin appended), `startState` and `state`. A command only asked whether it applies never reaches it. When React draws only the newest of several states, the listener still hears each.
 
-If you keep the view's state yourself, call `recordTransactions(view, startState, applied)` from `@editor-components/core/binding` with what `applyTransaction` returned. A state set another way (`view.updateState`), or over a hundred dispatches before a draw, reaches listeners as one update with `gap: true`, no transactions, and both states.
+If you keep the view's state yourself, call `recordTransactions(view, startState, applied)` from `@editor-components/core/binding` with what `applyTransaction` returned. A state set another way (`view.updateState`), or over a hundred dispatches before a draw, reaches listeners as one update with `untracked: true`, no transactions, and both states.
 
 Code outside the view, such as a toolbar elsewhere on the page, listens through an extension it gives the editor. Every view made from it has the listener, so a remount needs no reattaching.
 
@@ -123,8 +123,8 @@ Code outside the view, such as a toolbar elsewhere on the page, listens through 
 const listeners = new Set<(tr: Transaction) => void>();
 const controller = {
   extension: transactionListener.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
-  onEffect: <T>(type: Effect.Type<T>, fn: (value: T) => void) => {
-    const hear = (tr: Transaction) => Effect.valuesOf(tr, type).forEach(fn);
+  effectListener: <T>(type: StateEffect.Type<T>, fn: (value: T) => void) => {
+    const hear = (tr: Transaction) => StateEffect.valuesOf(tr, type).forEach(fn);
     listeners.add(hear);
     return () => listeners.delete(hear);
   },
@@ -151,7 +151,7 @@ function dispatch(this: EditorView, tr: Transaction) {
 
 ## Facets
 
-A facet is a named slot that any package can define and extensions add inputs to. `facetValue(state, facet)` reads the combined inputs, highest precedence first:
+A facet is a named slot that any package can define and extensions add inputs to. `facet.get(state)` reads the combined inputs, highest precedence first:
 
 ```ts fragment
 import { Facet, plugin, facetValue, union } from "@editor-components/core";
@@ -163,7 +163,7 @@ export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", ena
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
 
 // Where it is needed, with a real EditorState:
-const buttons = facetValue(view.state, toolbarButtons);
+const buttons = toolbarButtons.get(view.state);
 ```
 
 `combine` turns the inputs into one value, by default their array; `combine([])` is the value with no inputs. `enables` names an extension added once to any editor that uses the facet.
@@ -182,20 +182,20 @@ A compartment is a part of the configuration that can change while the editor ru
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, Effect, union } from "@editor-components/core";
+import { Compartment, createState, StateEffect, union } from "@editor-components/core";
 import { characterCount } from "@editor-components/character-count";
 
 const limit = Compartment.define("limit");
 const state = createState(union(basicSetup(), limit.of(characterCount({ maxCharacters: 280 }))));
 
-view.dispatch(Effect.add(view.state.tr, limit.reconfigure(union())));
+view.dispatch(StateEffect.add(view.state.tr, limit.reconfigure(union())));
 ```
 
 `compartment.reconfigure(extension)` changes it. It is an effect, so it can ride in any transaction. Plugins, keys, rules and views change when the dispatch settles the state; if you keep the view's state yourself, call `settle(state)` from `@editor-components/core/binding`. Plugins in both configurations keep their state. A compartment can't hold nodes or marks, since the schema is fixed. In React, `useCompartment(limit, extension)` applies an extension while a component is mounted.
 
 ## Modes
 
-`mode({ mode })` sets what people may do with the document, like a shared document's access levels. `setMode(mode)` changes it while the editor runs, and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
+`mode({ mode })` sets what people may do with the document, like a shared document's access levels. `mode.set(mode)` changes it while the editor runs, and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
 
 | Mode | The person can | The document |
 |---|---|---|
@@ -206,15 +206,15 @@ view.dispatch(Effect.add(view.state.tr, limit.reconfigure(union())));
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, setMode, union } from "@editor-components/core";
+import { createState, mode, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 
 const view = new EditorView(document.body, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
-setMode("comment")(view.state, view.dispatch);
+mode.set("comment")(view.state, view.dispatch);
 ```
 
-The mode applies to every change, whatever its source. In `"comment"` and `"view"`, only changes that leave the document and stored marks alone go through, such as a selection or a fold. Another peer's edit always goes through. So does a change marked `mode.allowDocChange(tr)`, which suggest mode still records as a suggestion. `mode.directEdit(tr)` also skips suggest mode, for an edit such as a move to another page. `mode.bookkeeping(tr)` marks the app's own writes: they go through, aren't suggestions, and skip undo.
+The mode applies to every change, whatever its source. In `"comment"` and `"view"`, only changes that leave the document and stored marks alone go through, such as a selection or a fold. Another peer's edit always goes through. So does a change marked `mode.allowDocChange(tr)`, which suggest mode still records as a suggestion. `mode.markDirect(tr)` also skips suggest mode, for an edit such as a move to another page. `mode.markBookkeeping(tr)` marks the app's own writes: they go through, aren't suggestions, and skip undo.
 
 In `"comment"` and `"view"` the text has `contenteditable="false"` and `aria-readonly="true"`. It keeps a `tabindex`, so it can take focus and its text can be selected. Every mode sets `data-mode` on it. Parts that edit read the mode (`useEditable`, `useMode` in React) and hide or disable themselves.
 
@@ -228,14 +228,14 @@ import { list } from "@editor-components/extensions/list";
 import { enter, Prec } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
-const quoteKeys = enter.handler.of(blockquote.leave);
+const quoteKeys = enter.handler.of(blockquote.exit);
 // A higher precedence runs first.
-const listKeys = Prec.high(enter.handler.of(list.continue));
+const listKeys = Prec.high(enter.handler.of(list.continueItem));
 ```
 
 `command.keys(keys)` replaces a command's default keys; the highest `keys` wins. `command.keys([])` removes them. Every package's keys are named commands, so this rebinds any of them: `union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads a command's keys for a hint or `aria-keyshortcuts`; `ariaKeyShortcuts(keys)` from `@editor-components/react` formats them.
 
-`command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continue)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
+`command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continueItem)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap. A plugin's `handleKeyDown`, and a keymap above low precedence, run before any handler, so an open menu takes Enter first.
 
@@ -244,7 +244,7 @@ const listKeys = Prec.high(enter.handler.of(list.continue));
 A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches other peers' edits as transactions. `isRemoteTransaction(tr, state)`, from `@editor-components/core/binding`, identifies them. A binding that dispatches them itself adds the `remoteEffect` effect, also from `@editor-components/core/binding`, the entry for binding authors:
 
 ```ts fragment
-view.dispatch(Effect.add(tr, remoteEffect.of(true)));
+view.dispatch(StateEffect.add(tr, remoteEffect.of(true)));
 ```
 
 A binding that marks them its own way registers a test with the `remoteTransaction` facet. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`yjsSync`, `loroSync`, `automergeSync`):
@@ -258,7 +258,7 @@ remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true
 
 Don't use `addToHistory: false` to detect them: local edits kept out of undo carry it too.
 
-A binding's own undo (`yUndoPlugin`, `LoroUndoPlugin`) is a local undo, not a remote edit. `isUndoRedo(tr, state)` detects undo for every history registered with the `historyTransaction` facet; `history` and each `define…Sync` register theirs. An app using prosemirror-history's plugin without `history` registers it:
+A binding's own undo (`yUndoPlugin`, `LoroUndoPlugin`) is a local undo, not a remote edit. `isHistoryTransaction(tr, state)` detects undo for every history registered with the `historyTransaction` facet; `history` and each `define…Sync` register theirs. An app using prosemirror-history's plugin without `history` registers it:
 
 ```ts
 import { historyTransaction } from "@editor-components/core/binding";

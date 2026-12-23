@@ -1,7 +1,8 @@
 "use client";
 
 import { Command } from "@editor-components/core";
-import { ariaKeyShortcuts as bindingsAria, shallowEqual, useEditorState, usePortalContainer } from "@editor-components/react";
+import { ariaKeyShortcuts as bindingsAria, useEditorState, usePortalContainer } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
 import { Kbd } from "@/components/ui/kbd";

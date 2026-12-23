@@ -40,7 +40,7 @@
     "@editor-components/message": "^1.0.0-alpha.1",
     "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/table": "^1.0.0-alpha.1",
-    "@editor-components/toc": "^1.0.0-alpha.1",
+    "@editor-components/table-of-contents": "^1.0.0-alpha.1",
     "@editor-components/toolbar": "^1.0.0-alpha.1",
     "@pierre/highlights": "^0.6.0",
     "@tailwindcss/postcss": "^4.3.5",

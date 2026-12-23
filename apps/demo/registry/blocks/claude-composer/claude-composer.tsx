@@ -69,10 +69,10 @@ const claudeMessage = () =>
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
       code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
-      leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
+      leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
-      history: { group: history.grouping.word },
+      history: { split: history.split.word },
     }),
     markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   );
@@ -89,8 +89,8 @@ function Voice() {
 
 /** Voice beside Dictate once there is text, Send having taken its place at the end. */
 function VoiceWhileTyping() {
-  const { isEmpty } = useComposer();
-  return isEmpty ? null : <Voice />;
+  const { empty } = useComposer();
+  return empty ? null : <Voice />;
 }
 
 /** Send, ↑ in both boxes as claude.ai draws it; Voice in its place while the box is empty. */

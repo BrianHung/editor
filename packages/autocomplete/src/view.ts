@@ -1,17 +1,18 @@
 import {
   announce,
-  Effect,
+  StateEffect,
   phrase,
-  type Filled,
   ViewPlugin,
   Command,
-  facetValue,
   Prec,
   mode,
   editorError,
   skipHistory,
   arrowIsForward,
   isComposing,
+  type Extension,
+  type Facet,
+  union,
 } from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
@@ -20,7 +21,7 @@ import {
   cursor,
   PENDING,
   type Request,
-  type AutocompleteState,
+  type CompletionState,
   type Answer,
   answerEffect,
   closeEffect,
@@ -35,7 +36,7 @@ import {
   listGoneEffect,
   startEffect,
   submenuEffect,
-  type AutocompleteOptions,
+  type AutocompletionOptions,
   autocompleteConfig,
 } from "./state";
 
@@ -43,7 +44,7 @@ import {
 interface AnnouncedList {
   /** The listbox's `aria-label` ("Blocks"), or a submenu's option label, as `autocompletion.setList` was given it. */
   label: string | undefined;
-  state: AutocompleteState;
+  state: CompletionState;
 }
 
 /** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
@@ -115,7 +116,7 @@ class Announcer {
   }
 }
 
-const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(Effect.add(state.tr, effect));
+const ui = <T>(state: EditorState, effect: StateEffect<T>) => skipHistory(StateEffect.add(state.tr, effect));
 
 export const openCompletion: Command = (state, dispatch) => {
   if (!key.getState(state)) return false;
@@ -132,7 +133,7 @@ export const openCompletionWith =
       const { $from } = state.selection;
       const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset, undefined, "\ufffc");
       const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
-      dispatch(Effect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
+      dispatch(StateEffect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
     }
     return true;
   };
@@ -201,10 +202,10 @@ function pick(index: number | null): Command {
     if (!dispatch) return true;
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    const tr = Effect.add(state.tr, closeEffect.of(false));
+    const tr = StateEffect.add(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else if (view) {
-      dispatch(skipHistory(Effect.add(tr, pickedEffect.of(true))));
+      dispatch(skipHistory(StateEffect.add(tr, pickedEffect.of(true))));
       apply(view, completion, from, to);
       // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
       if (key.getState(view.state)?.picked) view.dispatch(skipHistory(view.state.tr));
@@ -234,7 +235,7 @@ export const closeCompletionSubmenu: Command = (state, dispatch) => {
   return true;
 };
 
-export const completionOptionId = (id: string, list: Pick<AutocompleteState, "path">, index: number) => [id, ...list.path, index].join("-");
+export const completionOptionId = (id: string, list: Pick<CompletionState, "path">, index: number) => [id, ...list.path, index].join("-");
 
 /** Options for `autocompletion.setList`. */
 export interface CompletionListOptions {
@@ -319,7 +320,8 @@ export class CompletionView implements PluginView {
     clearTimeout(this.blurTimer);
     this.blurTimer = setTimeout(() => {
       const { view } = this;
-      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(skipHistory(Effect.add(view.state.tr, closeEffect.of(false))));
+      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
+        view.dispatch(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))));
     }, 10);
   }
 
@@ -384,14 +386,14 @@ export class CompletionView implements PluginView {
       if (view.isDestroyed || query.context.aborted || !this.queries.has(query)) return;
       this.queries.delete(query);
     }
-    view.dispatch(skipHistory(Effect.add(view.state.tr, answerEffect.of(answers))));
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, answerEffect.of(answers))));
     this.release();
   }
 
   /** Keep Enter or Tab, the key `event` pressed, until the sources have answered. */
   hold(event: KeyboardEvent): true {
     this.held = event;
-    this.view.dispatch(skipHistory(Effect.add(this.view.state.tr, holdEffect.of(true))));
+    this.view.dispatch(skipHistory(StateEffect.add(this.view.state.tr, holdEffect.of(true))));
     return true;
   }
 
@@ -406,7 +408,7 @@ export class CompletionView implements PluginView {
     if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
     const event = this.held;
     this.held = null;
-    view.dispatch(skipHistory(Effect.add(view.state.tr, holdEffect.of(false))));
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, holdEffect.of(false))));
     if (acceptCompletion(view.state, view.dispatch, view)) return;
     if (key.getState(view.state)?.open || !event) closeCompletion(view.state, view.dispatch, view);
     else view.someProp("handleKeyDown", (f) => f(view, event));
@@ -442,7 +444,7 @@ const inGrid =
 const withSubmenuKeys =
   (command: Command): Command =>
   (state, dispatch, view) =>
-    !!openList(state) && !ownsKeys(state) && facetValue(state, autocompleteConfig).submenuKeys && command(state, dispatch, view);
+    !!openList(state) && !ownsKeys(state) && autocompleteConfig.get(state).submenuKeys && command(state, dispatch, view);
 
 /**
  * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
@@ -461,30 +463,35 @@ const sideways =
 
 const command = (name: string, keys: readonly string[], fallback: Command): Command.Named => Command.define({ name, keys, prec: Prec.highest, fallback });
 
+/**
+ * The open list's keys, each a named command bound above the editor's own, as CodeMirror's
+ * `completionKeymap` is. `open`, `accept` and `close` are also what a button or a part runs: what
+ * their keys do besides is a key handler (`keyHandler`), so a click picks as Enter does.
+ */
 export const completionKeys = {
-  start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
+  open: command("openCompletion", ["Ctrl-Space"], openCompletion),
   next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1, "row"))),
   previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1, "row"))),
   left: command("completionLeft", ["ArrowLeft"], sideways("left")),
   right: command("completionRight", ["ArrowRight"], sideways("right")),
   nextPage: command("nextCompletionPage", ["PageDown"], whileOpen(moveCompletionHighlight(1, "page"))),
   previousPage: command("previousCompletionPage", ["PageUp"], whileOpen(moveCompletionHighlight(-1, "page"))),
-  pick: command(
-    "pickCompletion",
-    ["Enter", "Tab"],
-    // An empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
+  accept: command("acceptCompletion", ["Enter", "Tab"], acceptCompletion),
+  close: command("closeCompletion", ["Escape"], closeCompletion),
+  keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
+} satisfies Record<string, Command.Named>;
+
+/** What the keys of `accept` and `close` do beyond running the command. */
+export const completionKeyHandlers: Extension = union(
+  // Over a list that takes its own keys, nothing; an empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
+  completionKeys.accept.keyHandler.of(
     whileOpen(
       (state, dispatch, view) => acceptCompletion(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view)),
     ),
   ),
-  close: command(
-    "closeCompletion",
-    ["Escape"],
-    (state, dispatch, view) =>
-      (facetValue(state, autocompleteConfig).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
-  ),
-  keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
-} satisfies Record<string, Command.Named>;
+  // With submenu keys, Escape closes the open submenu first.
+  completionKeys.close.keyHandler.of((state, dispatch, view) => autocompleteConfig.get(state).submenuKeys && closeCompletionSubmenu(state, dispatch, view)),
+);
 
 /**
  * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until
@@ -506,8 +513,8 @@ function endsBlock(state: EditorState, pos: number): boolean {
 }
 
 /** The plugin, reading its sources and options from each state (from facets). */
-export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
-  const completions = ViewPlugin.define("completions", (view) => new CompletionView(view));
+export function autocompletePlugin(read: (state: EditorState) => Facet.Filled<AutocompletionOptions>): Plugin<PluginState> {
+  const completions = ViewPlugin.define((view) => new CompletionView(view), { name: "completions" });
   return new Plugin<PluginState>({
     key,
     state: {

@@ -72,7 +72,7 @@
     "@editor-components/page": "^1.0.0-alpha.1",
     "@editor-components/table": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
-    "@editor-components/toc": "^1.0.0-alpha.1",
+    "@editor-components/table-of-contents": "^1.0.0-alpha.1",
     "jsdom": "^26.1.0",
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.13",

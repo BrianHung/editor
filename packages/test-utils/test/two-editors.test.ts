@@ -17,7 +17,7 @@ import { mentions } from "@editor-components/mentions";
 import { mermaid } from "@editor-components/mermaid";
 import { review, suggestions } from "@editor-components/review";
 import { table } from "@editor-components/table";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import { bubbleMenu } from "@editor-components/toolbar";
 import { afterEach, expect, test } from "vitest";
 import { setup } from "../src";

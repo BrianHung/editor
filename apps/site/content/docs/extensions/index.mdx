@@ -22,7 +22,7 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view.state, "strong");
 ```
 
-`dispatchTransaction` from `@editor-components/core/binding` runs dispatch filters and records transactions for `transactionListener` and `onEffect`. `Editor.Root` does this for you.
+`dispatchTransaction` from `@editor-components/core/binding` runs dispatch filters and records transactions for `transactionListener` and `effectListener`. `Editor.Root` does this for you.
 
 ## What an extension holds
 
@@ -119,7 +119,7 @@ The color commands fail when nothing would change. The `color-menu` component li
 
 <DefList rows={api.parts} />
 
-`useEditorState` re-renders only when its selected value changes. Pass `equal`, such as `shallowEqual`, when `select` returns a new object each time.
+`useEditorState` re-renders only when its selected value changes. Pass `equal`, such as `shallowEqual` from `@editor-components/react/utils`, when `select` returns a new object each time.
 
 <DefList rows={api.hooks} />
 

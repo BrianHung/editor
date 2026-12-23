@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { file, mediaUpload, type MediaUpload } from "@editor-components/media";
+import { file, mediaUpload, type MediaUploader } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
 import { fileBlock, FilePicker } from "@/components/ui/file-block";
@@ -10,7 +10,7 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 // Stands in for your storage: it reports progress for a second, then keeps the file in the page
 // (a blob: URL). A file whose name has "fail" in it fails the first time, to show Retry.
 const failed = new Set<string>();
-const upload: MediaUpload = (file, { onProgress, signal }) =>
+const upload: MediaUploader = (file, { onProgress, signal }) =>
   new Promise((resolve, reject) => {
     let loaded = 0;
     // Deleting or undoing the block while it uploads stops the upload.

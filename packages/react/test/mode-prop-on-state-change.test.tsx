@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const extension = basicSetup();
 
-// The `mode` prop's `setMode` is applied as every transaction is, so `onStateChange` ("called after
+// The `mode` prop's `mode.set` is applied as every transaction is, so `onStateChange` ("called after
 // every transaction") hears it: an app that keeps the last state it was told of (to save it, or to
 // drive a second view) has the new mode.
 test("onStateChange hears the transaction a new mode prop makes", async () => {

@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/composer",
   "version": "1.0.0-alpha.1",
-  "description": "A message box: the keys that send, a pending send, an edit mode, and headless React parts to lay it out as any chat app's.",
+  "description": "A message box: the keys that send, a pending send, an edit mode, and unstyled React parts to lay it out as any chat app's.",
   "keywords": [
     "prosemirror",
     "editor",

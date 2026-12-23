@@ -15,4 +15,4 @@ let made: Extension | undefined;
 
 /** ProseMirror's own keys (Enter splits, Backspace joins, ⌘A selects all), after every extension's. */
 export const baseKeymap = (): Extension =>
-  (made ??= union(Prec.low(keymap.of(rest)), enter.keymap, Prec.low(union(deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))))));
+  (made ??= union(Prec.low(keymap.of(rest)), enter.keyBinding, Prec.low(union(deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))))));

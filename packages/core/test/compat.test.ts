@@ -9,7 +9,7 @@ import { NodeSelection, TextSelection, type Transaction } from "prosemirror-stat
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { Command, createState, Effect, isActive, keymap, markSpecs, mode, nodeSpecs, onEffect, plugin, setContent, toggleMark, union } from "../src";
+import { Command, createState, StateEffect, isActive, keymap, markSpecs, mode, nodeSpecs, effectListener, plugin, setContent, toggleMark, union } from "../src";
 import { htmlOf, textOf } from "../src/serialize";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { isAllowedDocChange } from "../src/transaction";
@@ -143,14 +143,14 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("sequence carries selection, stored marks and effects", () => {
     const view = make();
-    const ping = Effect.define<string>({ name: "ping" });
+    const ping = StateEffect.define<string>({ name: "ping" });
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: stateOf(
         union(
           nodeSpecs.of(nodes),
           markSpecs.of(marks),
-          onEffect(ping, (value) => pinged.at(-1)?.push(value)),
+          effectListener(ping, (value) => pinged.at(-1)?.push(value)),
         ),
         ({ doc, p }) => doc(p("hello world")),
       ),
@@ -159,7 +159,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const at =
       (pos: number, value: string): Command =>
       (state, dispatch) => {
-        dispatch?.(Effect.add(state.tr.setSelection(TextSelection.create(state.doc, pos)), ping.of(value)));
+        dispatch?.(StateEffect.add(state.tr.setSelection(TextSelection.create(state.doc, pos)), ping.of(value)));
         return true;
       };
     pinged.push([]);

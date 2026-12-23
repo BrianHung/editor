@@ -1,4 +1,4 @@
-import { Effect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
+import { StateEffect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -45,12 +45,12 @@ interface HighlightState {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = Effect.define<CodeHighlighter>({ name: "loadedEffect" });
+const loadedEffect = StateEffect.define<CodeHighlighter>({ name: "loadedEffect" });
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
-const paintEffect = Effect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>({ name: "paintEffect" });
+const paintEffect = StateEffect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>({ name: "paintEffect" });
 
 function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
-  const { highlights, theme, guessLanguage: guess } = config;
+  const { highlighter: highlights, theme, guessLanguage: guess } = config;
   if (typeof highlights !== "function") {
     const highlighter = { pierre: highlights, theme: themeOf(highlights, optionsFor(theme, highlights)), tokenizers, guess };
     const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
@@ -78,7 +78,7 @@ function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokeniz
  * Pierre if it is here, keeping the tokenizers, which it frees as blocks no longer hold them.
  */
 function reconfigured(doc: Node, value: HighlightState, config: CodeHighlightsOptions): HighlightState {
-  return init(doc, value.pierre ? { ...config, highlights: value.pierre } : config, value.tokenizers);
+  return init(doc, value.pierre ? { ...config, highlighter: value.pierre } : config, value.tokenizers);
 }
 
 function apply(tr: Transaction, previous: HighlightState, config: CodeHighlightsOptions): HighlightState {
@@ -141,7 +141,7 @@ export class Loader {
   constructor(readonly options: CodeHighlightsOptions) {}
 
   loadPierre(): Promise<CodeHighlighter> {
-    const { highlights } = this.options;
+    const { highlighter: highlights } = this.options;
     if (typeof highlights !== "function") return Promise.resolve(highlights);
     if (!this.pierre) {
       const started = highlights();
@@ -264,7 +264,7 @@ class HighlightsView implements PluginView {
 
   /** Load Pierre when it is wanted: for any language without `loadLanguage`; with it, as the class says. */
   private load() {
-    const { highlights, loadLanguage } = this.loader.options;
+    const { highlighter: highlights, loadLanguage } = this.loader.options;
     const state = this.current;
     if (!state || state.pierre || this.waiting || typeof highlights !== "function") return;
     const cursorInCode = this.view.hasFocus() && isInCode(this.view.state.selection.$from);
@@ -283,8 +283,8 @@ class HighlightsView implements PluginView {
   }
 
   /** Bring what loaded into the state, unless Pierre beat it there. */
-  private dispatch(effect: Effect<unknown>) {
-    if (!this.destroyed && !this.current?.pierre) this.view.dispatch(Effect.add(this.view.state.tr, effect));
+  private dispatch(effect: StateEffect<unknown>) {
+    if (!this.destroyed && !this.current?.pierre) this.view.dispatch(StateEffect.add(this.view.state.tr, effect));
   }
 }
 

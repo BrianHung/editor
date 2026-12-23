@@ -19,10 +19,9 @@ import { announcements, correctionsAfter, measureCycle, transactionLog } from ".
 import { clickCount, composingKeymap, mac } from "./dom";
 import { inputRule } from "./commands";
 import { assertIn, schemaOf } from "./schema";
-import { Effect, effectValues } from "./transaction";
+import { StateEffect, effectValues } from "./transaction";
 import {
   computeContext,
-  type Dependency,
   type ExtensionContext,
   type Extension,
   facetValues,
@@ -40,7 +39,6 @@ import {
   locate,
   contentsOf,
   keymap,
-  facetValue,
 } from "./facet";
 
 // The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
@@ -144,8 +142,6 @@ export const markComponents: Facet<Readonly<Record<string, MarkComponent>>, Read
   static: true,
 });
 
-let compartmentCount = 0;
-
 /** A part of the configuration that can change while the editor runs, as CodeMirror's: `of`, `reconfigure`, `get`. */
 export class Compartment {
   private constructor(
@@ -154,7 +150,7 @@ export class Compartment {
   ) {}
 
   /** Define a compartment, named for debugging. */
-  static define(name = `compartment${++compartmentCount}`): Compartment {
+  static define(name: string): Compartment {
     return new Compartment(name);
   }
 
@@ -184,13 +180,13 @@ export class Compartment {
 
   /**
    * An effect that makes the compartment hold `extension`, as CodeMirror's `compartment.reconfigure`:
-   * add it to any transaction (`Effect.add(tr, compartment.reconfigure(extension))`). Facet values
+   * add it to any transaction (`StateEffect.add(tr, compartment.reconfigure(extension))`). Facet values
    * change as the transaction applies. Plugins, keys, rules and views change once the view's dispatch
    * settles the state (`dispatchTransaction`, `Editor.Root`; a view whose state you keep calls
    * `settle` from `@editor-components/core/binding`). Nodes and marks can't change: the schema is
    * fixed when the state is made. In a state without the compartment, the effect does nothing.
    */
-  reconfigure(extension: Extension): Effect<unknown> {
+  reconfigure(extension: Extension): StateEffect<unknown> {
     return reconfigured.of({ compartment: this, extension });
   }
 }
@@ -417,7 +413,7 @@ export function resolveExtension(
     { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
     applySwaps,
   );
-  // First, so its state, which `facetValue` reads, is applied before the plugins that read it in theirs.
+  // First, so its state, which `facet.get` reads, is applied before the plugins that read it in theirs.
   const corrects = (groups.get(correction) ?? []).length > 0;
   const out = firstOfEachKey([built.plugin, ...(corrects ? [correctionsAfter] : []), ...pluginList]);
   built.plugins = out;
@@ -425,7 +421,7 @@ export function resolveExtension(
 }
 
 /**
- * What parts are made with: each facet's value (for `facetValue` to hand back, and for computed
+ * What parts are made with: each facet's value (for `facet.get` to hand back, and for computed
  * inputs to read), `make`, which makes a plugin, keymap or rule part, and `once`, which makes a part
  * again only when the inputs of a facet it was computed from changed (a compartment's `reconfigure`).
  */
@@ -447,7 +443,7 @@ function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, 
 /** The inputs of every facet `part` is computed from, and of those they are computed from. */
 function readOf(part: Part, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>): Map<Facet<unknown, unknown>, readonly Part[]> {
   const read = new Map<Facet<unknown, unknown>, readonly Part[]>();
-  const visit = (deps: readonly Dependency[]) => {
+  const visit = (deps: readonly Facet.Dependency[]) => {
     for (const dep of deps) {
       if (!(dep instanceof Facet)) continue;
       if (read.has(dep)) continue;
@@ -546,7 +542,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
 ];
 
 /** A compartment given other contents by a transaction: `compartment.reconfigure`. */
-const reconfigured = Effect.define<{ compartment: Compartment; extension: Extension }>({ name: "reconfigured" });
+const reconfigured = StateEffect.define<{ compartment: Compartment; extension: Extension }>({ name: "reconfigured" });
 
 /**
  * The facet values `built`'s tree has with `contents` in its compartments, or null when the change
@@ -570,7 +566,7 @@ function swappedValues(
 
 /**
  * What `built`'s compartments hold after `tr`'s reconfigurations: its marking plugin's state, which
- * `facetValue` reads. A change past facet values waits, `unsettled`, for `settle`.
+ * `facet.get` reads. A change past facet values waits, `unsettled`, for `settle`.
  */
 function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapped | null {
   let next = value;
@@ -765,5 +761,5 @@ export function translate(records: readonly Phrases[], english: string, insert: 
  * `phrase(state, "$1 of $2", 3, 12)`.
  */
 export function phrase(state: EditorState, english: string, ...insert: unknown[]): string {
-  return translate(facetValue(state, phrases), english, insert);
+  return translate(phrases.get(state), english, insert);
 }

@@ -70,9 +70,9 @@ Every captioned media block has:
 
 ## Uploads
 
-`mediaUpload(upload)` sets where media files go, whether pasted, dropped or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it runs, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, takes precedence. Without either, files become `data:` URLs.
+`mediaUpload(upload)` sets where media files go, whether pasted, dropped or chosen in a picker. A `MediaUploader` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it runs, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, takes precedence. Without either, files become `data:` URLs.
 
-A block is added when its upload starts. Its `upload` attributes hold the upload's id and file name until it finishes, so every peer sees "Uploading… photo.png". The uploading peer also shows the file and its progress, which is never written to the document. The finished address is written outside undo history, so one undo removes the block. These writes are bookkeeping (`mode.bookkeeping`): every mode allows them, and suggest mode doesn't turn them into suggestions.
+A block is added when its upload starts. Its `upload` attributes hold the upload's id and file name until it finishes, so every peer sees "Uploading… photo.png". The uploading peer also shows the file and its progress, which is never written to the document. The finished address is written outside undo history, so one undo removes the block. These writes are bookkeeping (`mode.markBookkeeping`): every mode allows them, and suggest mode doesn't turn them into suggestions.
 
 ### Presence: who is still uploading
 
@@ -93,7 +93,7 @@ import { uploadPresence, type UploadPresenceEntry } from "@editor-components/med
 
 uploadPresence.of({
   publish: (uploads) => awareness.setLocalStateField("uploads", uploads),
-  read: () =>
+  get: () =>
     provider.wsconnected
       ? [...awareness.getStates()].flatMap(([client, state]): UploadPresenceEntry[] => (client === awareness.clientID ? [] : (state.uploads ?? [])))
       : null,
@@ -113,7 +113,7 @@ const events = ["update", "snapshot", "goodbye", "pruning"] as const;
 
 uploadPresence.of({
   publish: (uploads) => presence.broadcast("uploads", [...uploads]),
-  read: () => (repo.peers.length ? Object.values(presence.getPeerStates().value).flatMap(({ value }) => value.uploads ?? []) : null),
+  get: () => (repo.peers.length ? Object.values(presence.getPeerStates().value).flatMap(({ value }) => value.uploads ?? []) : null),
   subscribe(changed) {
     for (const event of events) presence.on(event, changed);
     return () => events.forEach((event) => presence.off(event, changed));
@@ -223,7 +223,7 @@ The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shi
 
 Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 
-`useMediaToolbar({ types? })` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text; `useVideoToolbar`, `useVideoPicker` and `useFilePicker` cover their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
+`useMediaToolbar({ types? })` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text; `useVideoToolbar`, `useVideoPicker` and `useFilePicker` cover their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
 
 ## Markdown
 

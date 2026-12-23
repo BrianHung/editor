@@ -5,7 +5,10 @@ import { codeBlock } from "@editor-components/code-block";
 import { codeHighlights, cssVariablesTheme } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { bold } from "@editor-components/extensions/bold";
+import { code } from "@editor-components/extensions/code";
+import { italic } from "@editor-components/extensions/italic";
 import { history } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
 import { linkPopover } from "@editor-components/link-popover";
@@ -37,9 +40,9 @@ const TEXT: MessageOptions = {
   // ``` and a space (or ```lang and Shift+Enter) start a code block with a line after it.
   code: { fenceOn: "space", lineAfterFence: true },
   // A closing ``` or ↓ at the end leaves it.
-  leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
+  leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
   // One ⌘Z takes back a word.
-  history: { group: history.grouping.word },
+  history: { split: history.split.word },
   // A skill in the text is a mention, written `/name`.
   mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } },
 };
@@ -184,14 +187,16 @@ const extension = union(
   composer.newLineOnShiftEnter(),
   // ↑ in the empty box brings back the last message.
   composer.recallOnArrows(),
-  // ⌘B, ⌘I and ⌘E do nothing, and ⌘K is the app's search: the box leaves them alone.
-  Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true, "Mod-e": () => true })),
+  // ⌘B, ⌘I and ⌘E format nothing, and ⌘K is the app's search: the box binds none of them.
+  bold.toggle.keys([]),
+  italic.toggle.keys([]),
+  code.toggle.keys([]),
   linkPopover.edit.keys([]),
   message(TEXT),
   // **bold** and *italic* show their asterisks while the caret is in them.
   markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   // A fence names no language here: the code is highlighted as what it looks like.
-  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
+  codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
 );
 
 /** A prompt box: Markdown and highlighted code, long pastes as cards, `/` commands and skills, `+`, the model and its mode under it, Stop while a reply streams, and keys left to the app. */
@@ -205,7 +210,7 @@ export function PromptBoxDemo() {
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
         <Message key={i} variant="bubble" extension={VIEW} content={m.doc} />
       ))}
-      {(reply || streaming) && <Message extension={VIEW} markdown={reply} streaming={streaming} />}
+      {(reply || streaming) && <Message extension={VIEW} markdownSource={reply} streaming={streaming} />}
       <Editor.Root extension={extension}>
         <MessageComposer
           placeholder="How can I help you today?"

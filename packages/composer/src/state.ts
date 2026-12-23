@@ -1,8 +1,8 @@
-import { Compartment, Effect, Facet, facetValue, type Filled, mode, skipHistory } from "@editor-components/core";
+import { Compartment, StateEffect, Facet, mode, skipHistory } from "@editor-components/core";
 import { textOf } from "@editor-components/core/serialize";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 
 /* The box's plugin state, the effects that change it, and what reads it. */
 
@@ -26,19 +26,19 @@ export interface PluginState {
 export const key = new PluginKey<PluginState>("composer");
 
 /** The message going out. */
-export const sending = Effect.define<Sent>({ name: "sending" });
+export const sending = StateEffect.define<Sent>({ name: "sending" });
 /** Its `onSend` settled; with the message, when it failed and comes back. */
-export const settled = Effect.define<Sent | null>({ name: "settled" });
+export const settled = StateEffect.define<Sent | null>({ name: "settled" });
 /** Leave without saving: an event, which `onCancel` hears. */
-export const cancelled = Effect.define<null>({ name: "cancelled" });
+export const cancelled = StateEffect.define<null>({ name: "cancelled" });
 /** Open the last message sent, to edit: an event, which `onEditLast` hears. */
-export const editingLast = Effect.define<null>({ name: "editingLast" });
+export const editingLast = StateEffect.define<null>({ name: "editingLast" });
 /** Stop the reply coming in: an event, which `onStop` hears. */
-export const stopped = Effect.define<null>({ name: "stopped" });
+export const stopped = StateEffect.define<null>({ name: "stopped" });
 /** A send was refused, for this reason: an event, which `onRefused` hears. */
-export const refused = Effect.define<string>({ name: "refused" });
+export const refused = StateEffect.define<string>({ name: "refused" });
 /** The box shows this message of its history again, or, null, is empty again after the newest. */
-export const recalling = Effect.define<number | null>({ name: "recalling" });
+export const recalling = StateEffect.define<number | null>({ name: "recalling" });
 
 /**
  * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
@@ -52,11 +52,11 @@ const first = <T>(higher: T): T => higher;
  * What the app shows the box as: whether it edits a message already sent, its placeholder, and
  * whether a reply is streaming. Each field is the first (highest) input's that sets it. Give the
  * values to `composer`, or hold them in a compartment of your own to change them while the
- * editor runs: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`,
+ * editor runs: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
-export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig>>({
-  name: "composerConfig",
+export const composerSettings = Facet.define<ComposerSettings, Facet.Filled<ComposerSettings>>({
+  name: "composerSettings",
   // `Composer.Root`'s props, and an app's own compartment, set what `composer`'s options set too: the higher wins.
   combine: (inputs) =>
     Facet.combineConfig(inputs, { editing: false, placeholder: null, streaming: false }, { editing: first, placeholder: first, streaming: first }),
@@ -66,25 +66,25 @@ export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig
 export const rootSettings = Compartment.define("composer-root");
 
 /** What the box is shown as in `state`. */
-export const configOf = (state: EditorState): Filled<ComposerConfig> => facetValue(state, composerConfig);
+export const configOf = (state: EditorState): Facet.Filled<ComposerSettings> => composerSettings.get(state);
 
 /**
  * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
- * with `useEffectListener(composer.trayFocusRequested, …)`.
+ * with `useEffectListener(composer.attachmentsFocusRequested, …)`.
  */
-export const trayFocusRequested = Effect.define<null>({ name: "trayFocusRequested" });
+export const trayFocusRequested = StateEffect.define<null>({ name: "attachmentsFocusRequested" });
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
   text?: string | undefined;
 }
 /** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
-export const attached = Effect.define<readonly (Attaching & { id: string })[]>({ name: "attached" });
+export const attached = StateEffect.define<readonly (Attaching & { id: string })[]>({ name: "attached" });
 /** A file out of it. */
-export const detached = Effect.define<string>({ name: "detached" });
+export const detached = StateEffect.define<string>({ name: "detached" });
 /** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */
-export const uploaded = Effect.define<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>({ name: "uploaded" });
+export const uploaded = StateEffect.define<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>({ name: "uploaded" });
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */
 export const ui = (tr: Transaction) => skipHistory(tr);
@@ -96,7 +96,7 @@ export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
   if (!value) return null;
   const { pending, attachments } = value;
-  return { pending: !!pending, attachments: attachments ?? none, ...configOf(state) };
+  return { sending: !!pending, attachments: attachments ?? none, ...configOf(state) };
 }
 
 /** Whether the box takes files: `composer`'s `attachments`. */
@@ -136,7 +136,7 @@ export const sendRefusalOf = (state: EditorState): string | null => (ready(state
 
 /** What the first of the `composer.sendRule` that says gives, or null. */
 export function refusalOf(state: EditorState): string | null {
-  for (const rule of facetValue(state, sendRule)) {
+  for (const rule of sendRule.get(state)) {
     const reason = rule(state);
     if (reason) return reason;
   }
@@ -213,10 +213,10 @@ export interface SentMessage {
 }
 
 /**
- * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
+ * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerSettings`).
  * What it calls is `composer.connect`'s.
  */
-export interface ComposerOptions extends ComposerConfig {
+export interface ComposerOptions extends ComposerSettings {
   /**
    * A tray of files that go with the message: files pasted or dropped go to it, and
    * `composer.addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
@@ -227,7 +227,7 @@ export interface ComposerOptions extends ComposerConfig {
    * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s
    * name), for a box that draws its own (`[data-slot=composer][data-empty]`).
    */
-  placeholderDecoration?: boolean | undefined;
+  markEmptyBlock?: boolean | undefined;
 }
 
 /**
@@ -263,25 +263,25 @@ export interface ComposerHandlers {
    * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
    * where the file went. Without it, a file is ready as soon as it is attached.
    */
-  upload?: MediaUpload | undefined;
+  upload?: MediaUploader | undefined;
 }
 
 /** What `composerOf` reads. */
 export interface ComposerState {
   /** Sent, and its `onSend` hasn't settled. */
-  pending: boolean;
+  sending: boolean;
   /** The files in the tray, in the order they were added. */
   attachments: readonly Attachment[];
-  /** Editing a message already sent (`composerConfig`'s `editing`). */
+  /** Editing a message already sent (`composer.settings`'s `editing`). */
   editing: boolean;
-  /** Shown while the box is empty (`composerConfig`'s `placeholder`). */
+  /** Shown while the box is empty (`composer.settings`'s `placeholder`). */
   placeholder: string | null;
-  /** A reply is coming in (`composerConfig`'s `streaming`): nothing sends, and `composer.stopReply` applies. */
+  /** A reply is coming in (`composer.settings`'s `streaming`): nothing sends, and `composer.stopReply` applies. */
   streaming: boolean;
 }
 
-/** What the app shows the box as, which can change while it runs: `composerConfig`'s input. */
-export interface ComposerConfig {
+/** What the app shows the box as, which can change while it runs: `composer.settings`'s input. */
+export interface ComposerSettings {
   /**
    * Editing a message already sent: sending saves it, and the text stays while the save lands, for
    * the app to close the box; Escape cancels.
@@ -289,7 +289,7 @@ export interface ComposerConfig {
   editing?: boolean | undefined;
   /**
    * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
-   * `composer({ placeholderDecoration: false })`; null shows none.
+   * `composer({ markEmptyBlock: false })`; null shows none.
    */
   placeholder?: string | null | undefined;
   /** A reply to the conversation is coming in: nothing sends until it ends, and `composer.stopReply` calls `onStop`. */

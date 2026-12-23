@@ -132,7 +132,7 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
           >
             {asked && (
               <div data-slot="ai-edit-reply" className="max-h-72 overflow-y-auto px-2 py-1">
-                <Message extension={replies} markdown={reply} streaming={busy} />
+                <Message extension={replies} markdownSource={reply} streaming={busy} />
               </div>
             )}
             {error && (

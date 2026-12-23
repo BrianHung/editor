@@ -7,7 +7,7 @@ import { copyOf } from "@editor-components/message";
 import { pageAttrs } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
 import { blockIds } from "@editor-components/block-ids";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { DOMParser, type Node as PMNode } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";

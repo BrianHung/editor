@@ -1,5 +1,5 @@
 import { type Content, createState, type Extension, nodeSpecs, union } from "@editor-components/core";
-import { blockTypeOf, blockType, blockTypesOf } from "@editor-components/extensions/block-types";
+import { activeBlockTypeOf, blockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { flatList } from "@editor-components/extensions/flat-list";
 import { heading as headingFeature } from "@editor-components/extensions/heading";
 import { EditorView } from "prosemirror-view";
@@ -77,10 +77,10 @@ describe("blockTypes", () => {
   });
 });
 
-describe("blockTypeOf", () => {
+describe("activeBlockTypeOf", () => {
   const kind = (html: string, extension?: Extension) => {
     const { view } = page(html, "x", extension);
-    return blockTypeOf(view.state)?.id;
+    return activeBlockTypeOf(view.state)?.id;
   };
 
   test("a paragraph is text, a heading its level", () => {
@@ -117,7 +117,7 @@ describe("blockTypesOf", () => {
 
   test("an extension's paragraph type stands", () => {
     // an extension's own paragraph type stands, and a schema without a paragraph gets none
-    const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
+    const own = { id: "text", title: "Body", group: "text", node: "paragraph", shortcut: "Mod-Alt-0" };
     expect(blockTypesOf(createState(union(basics(), blockType.of(own))))).toEqual([own]);
     const noParagraph = union(nodeSpecs.of({ doc: { content: "heading+" } }), text(), heading());
     expect(blockTypesOf(createState(noParagraph))).toEqual([]);
@@ -126,7 +126,7 @@ describe("blockTypesOf", () => {
   test("a block's keys move with its command, in the menus too", () => {
     const moved = union(headingFeature.toggle({ level: 4 }).keys([]), flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]), flatListSetup());
     const { view, press } = page("<p>x</p>", "x", moved);
-    const keys = Object.fromEntries(blockTypesOf(view.state).map((type) => [type.id, type.keys]));
+    const keys = Object.fromEntries(blockTypesOf(view.state).map((type) => [type.id, type.shortcut]));
     expect([keys["heading-1"], keys["heading-4"], keys["to-do-list"], keys["bulleted-list"]]).toEqual(["Mod-Alt-1", undefined, "Mod-Alt-4", "Mod-Shift-8"]);
     expect(blockTypesOf(view.state)).toBe(blockTypesOf(view.state));
     expect(press("Mod-Alt-4")).toBe(true);

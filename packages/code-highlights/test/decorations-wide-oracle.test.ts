@@ -11,7 +11,7 @@ import { codeHighlights } from "../src";
 // A wider oracle than incremental-oracle: a guessed language, transactions of several steps,
 // captions, language changes and whole-block replaces, against a fresh highlight each step.
 const guessLanguage = (code: string) => (code.includes("def") ? "python" : code.includes("const") ? "typescript" : null);
-const extension = union(basicSetup(), codeHighlights({ highlights, guessLanguage }));
+const extension = union(basicSetup(), codeHighlights({ highlighter: highlights, guessLanguage }));
 const decos = (state: EditorState) =>
   state.plugins
     .flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find() ?? [])

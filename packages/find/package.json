@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/find",
   "version": "1.0.0-alpha.1",
-  "description": "Find and replace for @editor-components/core: matches marked in the text, options for case, whole words and regular expressions, and headless React parts.",
+  "description": "Find and replace for @editor-components/core: matches marked in the text, options for case, whole words and regular expressions, and unstyled React parts.",
   "keywords": [
     "prosemirror",
     "editor",

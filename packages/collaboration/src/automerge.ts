@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
   dispatchFilter,
-  Effect,
+  StateEffect,
   type Extension,
   plugin,
   Prec,
@@ -15,7 +15,7 @@ import {
 import { isRemoteTransaction, keepsBlockMarks, remoteEffect } from "@editor-components/core/binding";
 
 import { Fragment, type Node, type Schema } from "prosemirror-model";
-import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
+import type { PluginView, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, type Collaborator, cursorsWith, DEFAULT_IDLE_AFTER, identify, presencePlugin } from "./plugin";
@@ -26,7 +26,7 @@ export interface AutomergeCursor {
   head: A.Cursor;
 }
 
-/** What `automergeCursors` reads from presence: each person's `user` and `cursor` channels. */
+/** What `automergeSync.cursors` reads from presence: each person's `user` and `cursor` channels. */
 export interface AutomergeCursorPresence {
   user?: { name: string; color: string } | undefined;
   cursor?: AutomergeCursor | null | undefined;
@@ -58,7 +58,7 @@ export interface AutomergeDocHandle {
   doc(): A.Doc<unknown> | undefined;
 }
 
-/** Options for `automergeCursors`. */
+/** Options for `automergeSync.cursors`. */
 export interface AutomergeCursorsOptions {
   /** The handle @automerge/prosemirror's `syncPlugin` edits through. */
   handle: AutomergeDocHandle;
@@ -190,7 +190,7 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function automergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
+function automergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -213,8 +213,7 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
     },
   );
 
-  const publishers = ViewPlugin.define("publishers", (view) => new CursorPublisher(view, text, presence));
-  const publish = new Plugin({ view: publishers.view });
+  const publishers = ViewPlugin.define((view) => new CursorPublisher(view, text, presence), { name: "publishers" });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
   const published = transactionListener.of(({ view, transactions, startState, state }) => {
@@ -224,7 +223,8 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
 
   return union(
     cursorsWith(() => activity),
-    plugin.of([listen, publish]),
+    plugin.of(listen),
+    publishers,
     published,
   );
 }
@@ -341,8 +341,11 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
         if (!applying || !made) return tr;
         const { doc } = applying;
         applying = null;
-        return Effect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
+        return StateEffect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
       }),
     ),
   );
 }
+
+/** Other people's cursors and selections, from automerge-repo's presence, and this person's, published to it. */
+automergeSync.cursors = automergeCursors;

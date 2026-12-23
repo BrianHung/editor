@@ -17,19 +17,19 @@ import demo from "@/pages/examples/markdown/demo.tsx?raw";
 
 ## Usage
 
-Each extension brings its own Markdown rules (`heading.markdown`, `table.markdown`), which `markdownOf`, `markdownPaste()` and `markdownCopy()` use:
+Each extension brings its own Markdown rules (`heading.markdown`, `table.markdown`), which `markdownOf` and `markdown()` (`markdownPaste()` with `markdownCopy()`) use:
 
 ```tsx
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
+import { markdown, markdownOf } from "@editor-components/markdown";
 import { table } from "@editor-components/table";
 
-const extension = union(basicSetup(), table(), markdownPaste(), markdownCopy());
+const extension = union(basicSetup(), table(), markdown());
 
-const markdown = markdownOf(view.state);
-const text = markdown.serialize(view.state.doc);
-const doc = markdown.parse("# Plan\n\n- [ ] Ship");
+const rules = markdownOf(view.state);
+const text = rules.serialize(view.state.doc);
+const doc = rules.parse("# Plan\n\n- [ ] Ship");
 ```
 
 `markdownOf(state)` returns the editor's `Markdown`, with a prosemirror-markdown `serializer` and `parser` built from the extension's rules. `new Markdown(schema, rules)` builds one without an editor. Rules for nodes the schema lacks are skipped.

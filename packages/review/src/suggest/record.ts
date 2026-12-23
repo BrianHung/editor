@@ -1,4 +1,4 @@
-import { Effect, Facet, facetValue, mode, changedRanges, logWarning, randomId } from "@editor-components/core";
+import { StateEffect, Facet, mode, changedRanges, logWarning, randomId } from "@editor-components/core";
 import { carryOver, copyMeta, keepsBlockMarks } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import { type Node, type ResolvedPos, Fragment, type Mark } from "prosemirror-model";
@@ -422,9 +422,9 @@ export interface ReplacedBlocks {
 
 /**
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
- * `onEffect(suggestions.blocksReplaced, (why) => log(why.reason))`.
+ * `effectListener(suggestions.blocksReplaced, (why) => log(why.reason))`.
  */
-export const blocksReplaced = Effect.define<ReplacedBlocks>({ name: "blocksReplaced" });
+export const blocksReplaced = StateEffect.define<ReplacedBlocks>({ name: "blocksReplaced" });
 
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps
@@ -566,12 +566,12 @@ export function asProposal(edit: Transaction, state: EditorState): Transaction {
   const refused = refusal(tr, state);
   if (refused) return refused;
   const record = recorded(tr, state);
-  return marksBlocks(record) && !facetValue(state, keepsBlockMarks) ? unkept(state) : record;
+  return marksBlocks(record) && !keepsBlockMarks.get(state) ? unkept(state) : record;
 }
 
 /** The library's record of `tr` where it is exact, else its blocks recorded as replaced. */
 function recorded(tr: Transaction, state: EditorState): Transaction {
-  const generateId = facetValue(state, suggestionId);
+  const generateId = suggestionId.get(state);
   const library = libraryRecord(tr, state, generateId);
   if (library instanceof Error) return replaced(tr, state, generateId, "threw", library);
   const reason = inexactness(library, tr, state);
@@ -601,7 +601,7 @@ function unkept(state: EditorState): Transaction {
 /** `tr` recorded as the blocks it changed replaced, carrying why (`suggestions.blocksReplaced`). */
 function replaced(tr: Transaction, state: EditorState, generateId: () => string, reason: BlocksReplacedReason, error?: Error): Transaction {
   const why: ReplacedBlocks = { reason, message: blocksReplacedReasons[reason], ...(error && { error }) };
-  return Effect.add(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));
+  return StateEffect.add(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));
 }
 
 /**

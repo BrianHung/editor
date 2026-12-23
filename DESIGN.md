@@ -25,7 +25,7 @@ CSS tokens for the style, and components you copy into your project and own.
      `EditorState`.
    - A mode (`mode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
-   - Effects (`Effect.define`) and listeners (`transactionListener`) as CodeMirror has them. An
+   - Effects (`StateEffect.define`) and listeners (`transactionListener`) as CodeMirror has them. An
      effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
      when its transaction is applied after other changes. Listeners hear what a view applied, which
      the view records where it dispatches (`dispatchTransaction`, `recordTransactions`), so a plugin's
@@ -169,7 +169,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   (`undo`, `findNext`), and one of ours that does something else has another name.
 - **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
   (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`mode.isEditable`); at a position,
-  `<thing>At(state, pos)` (`blockIds.at`). A plugin changes its state through effects (`Effect.define`),
+  `<thing>At(state, pos)` (`blockIds.at`). A plugin changes its state through effects (`StateEffect.define`),
   every one of a transaction's read in order (`effectsIn(tr)`), and last-wins (`effectOf`) only for a
   kind declared `{ set: true }`; never through `tr.setMeta`.
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
@@ -257,7 +257,7 @@ reasons live here.
   the app shows and in which features (comments) work. A fifth mode is a breaking change, made
   knowingly, since an exhaustive `switch` over `EditorMode` stops compiling.
 - **Facets have no derived inputs.** A facet's inputs are values (`of`), so its value is known
-  for a configuration, while plugins are made (`ctx.facet`) and in every state (`facetValue`).
+  for a configuration, while plugins are made (`ctx.facet`) and in every state (`facet.get(state)`).
   Core once had a `derive(state => value)` that noted what it read through a `Proxy` over the
   state; nothing used it, and it relied on prosemirror-state keeping plugin states as its own
   fields. What changes with the state is a plugin's state. If a facet needs a value worked out from
@@ -283,7 +283,7 @@ reasons live here.
   `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
-  it would send: `composer.send.keyHandlers.of(list.continue)`, while the Send button still sends. The
+  it would send: `composer.send.keyHandlers.of(list.continueItem)`, while the Send button still sends. The
   command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
   the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it

@@ -26,8 +26,8 @@ import * as heading from "@editor-components/extensions/heading";
 import * as invisibleCharacters from "@editor-components/extensions/invisible-characters";
 import * as link from "@editor-components/extensions/link";
 import * as textAlign from "@editor-components/extensions/text-align";
-import * as toggleHeading from "@editor-components/extensions/toggle-heading";
-import * as toggleList from "@editor-components/extensions/toggle-list";
+import * as toggleHeading from "@editor-components/extensions/collapsible-heading";
+import { folding } from "@editor-components/extensions/folding";
 import * as find from "@editor-components/find";
 import * as math from "@editor-components/math";
 import * as media from "@editor-components/media";
@@ -37,7 +37,7 @@ import * as mermaid from "@editor-components/mermaid";
 import * as pageAttrs from "@editor-components/page";
 import * as review from "@editor-components/review";
 import * as table from "@editor-components/table";
-import * as toc from "@editor-components/toc";
+import * as toc from "@editor-components/table-of-contents";
 import type { Node } from "prosemirror-model";
 import { AllSelection, EditorState, NodeSelection, Selection, Transaction } from "prosemirror-state";
 import { CellSelection } from "prosemirror-tables";
@@ -317,19 +317,19 @@ const creatorsOn = ({
   "composer.addAttachments": () => [composer.composer.addAttachments([new File(["a"], "a.txt")])],
   "codeBlock.indentLines": () => [codeBlock.codeBlock.indentLines("\t")],
   "composer.convertAttachmentToText": () => [composer.composer.convertAttachmentToText(attachmentId)],
-  "blockActions.add": () => [blockActions.blockActions.add(headingPos), blockActions.blockActions.add(headingPos, { above: true })],
+  "blockActions.insertAt": () => [blockActions.blockActions.insertAt(headingPos), blockActions.blockActions.insertAt(headingPos, { above: true })],
   "comments.add": () => [comments.comments.add(commentId)],
-  "table.appendLine": () => [table.table.appendLine(tablePos, "row"), table.table.appendLine(tablePos, "column")],
-  "table.clearLine": () => lists.map((line) => table.table.clearLine(tablePos, line)),
-  "table.deleteLine": () => lists.map((line) => table.table.deleteLine(tablePos, line)),
-  "table.duplicateLine": () => lists.map((line) => table.table.duplicateLine(tablePos, line)),
-  "table.insertLine": () => lists.flatMap((line) => [table.table.insertLine(tablePos, line, "before"), table.table.insertLine(tablePos, line, "after")]),
+  "table.appendLineAt": () => [table.table.appendLineAt(tablePos, "row"), table.table.appendLineAt(tablePos, "column")],
+  "table.clearLineAt": () => lists.map((line) => table.table.clearLineAt(tablePos, line)),
+  "table.removeLineAt": () => lists.map((line) => table.table.removeLineAt(tablePos, line)),
+  "table.duplicateLineAt": () => lists.map((line) => table.table.duplicateLineAt(tablePos, line)),
+  "table.insertLineAt": () => lists.flatMap((line) => [table.table.insertLineAt(tablePos, line, "before"), table.table.insertLineAt(tablePos, line, "after")]),
   "math.closeTo": () => (["before", "after", "select"] as const).map((exit) => math.math.closeTo(exit)),
   "embed.convert": () => [embed.embed.convert("bookmark", embedPos), embed.embed.convert("embed", bookmarkPos)],
-  "codeBlock.deleteAt": () => [codeBlock.codeBlock.deleteAt(codePos)],
+  "codeBlock.removeAt": () => [codeBlock.codeBlock.removeAt(codePos)],
   "blockActions.moveOut": () => [blockActions.blockActions.moveOut("elsewhere")],
   "mediaBlock.editCaptionAt": () => [media.mediaBlock.editCaptionAt(imagePos)],
-  "review.goTo": () => [review.review.goTo(1), review.review.goTo(-1)],
+  "review.next": () => [review.review.next, review.review.previous],
   "autocompletion.highlight": () => [autocomplete.autocompletion.highlight(0)],
   "embed.insertBookmark": () => [embed.embed.insertBookmark("https://example.com")],
   "columns.insert": () => [columns.columns.insert(2)],
@@ -343,7 +343,7 @@ const creatorsOn = ({
   insertParagraph: () => [insertParagraph(headingPos)],
   "table.insert": () => [table.table.insert({ rows: 2, columns: 2 })],
   keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.heading.set({ level: 2 }))],
-  "table.moveLine": () => (["row", "column"] as const).map((axis) => table.table.moveLine(tablePos, { axis, index: 1 }, 0)),
+  "table.moveLineAt": () => (["row", "column"] as const).map((axis) => table.table.moveLineAt(tablePos, { axis, index: 1 }, 0)),
   "codeBlock.openLanguageMenuAt": () => [codeBlock.codeBlock.openLanguageMenuAt(codePos)],
   "autocompletion.openWith": () => [autocomplete.autocompletion.openWith("/")],
   "find.openWith": () => [find.find.openWith("one")],
@@ -353,19 +353,19 @@ const creatorsOn = ({
   "link.pasteAs": () => [link.link.pasteAs("embed", pasted), link.link.pasteAs("link", pasted)],
   "columns.placeBeside": () => [columns.columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
   "columns.previewWidths": () => [columns.columns.previewWidths([0.4, 0.6], columnsPos), columns.columns.previewWidths(null, columnsPos)],
-  "table.previewResize": () => [table.table.previewResize(tablePos, { row: 1, column: -1 }), table.table.previewResize(tablePos, null)],
+  "table.previewResizeAt": () => [table.table.previewResizeAt(tablePos, { row: 1, column: -1 }), table.table.previewResizeAt(tablePos, null)],
   "suggestions.propose": () => [review.suggestions.propose(heading.heading.set({ level: 2 }))],
   "review.reject": () => [review.review.reject(suggestionId)],
   "composer.removeAttachment": () => [composer.composer.removeAttachment(attachmentId)],
   "comments.remove": () => [comments.comments.remove(commentId)],
   "mediaBlock.removeAt": () => [media.mediaBlock.removeAt(imagePos)],
-  "table.resize": () => [table.table.resize(tablePos, { row: 1, column: 1 }), table.table.resize(tablePos, { row: -1, column: -1 })],
+  "table.resizeAt": () => [table.table.resizeAt(tablePos, { row: 1, column: 1 }), table.table.resizeAt(tablePos, { row: -1, column: -1 })],
   "composer.retryAttachment": () => [composer.composer.retryAttachment(attachmentId)],
   "color.remember": () => [color.color.remember({ kind: "background", color: "red" })],
   "tableOfContents.scrollTo": () => [toc.tableOfContents.scrollTo("Title")],
   "blockActions.selectAt": () => [blockActions.blockActions.selectAt(headingPos)],
   "review.select": () => [review.review.select(suggestionId)],
-  "table.selectLine": () => lists.map((line) => table.table.selectLine(tablePos, line)),
+  "table.selectLineAt": () => lists.map((line) => table.table.selectLineAt(tablePos, line)),
   "comments.setActive": () => [comments.comments.setActive(commentId), comments.comments.setActive(null)],
   "color.setBackground": () => [color.color.setBackground("red"), color.color.setBackground(null)],
   "color.setBlock": () => [color.color.setBlock({ color: "red" })],
@@ -375,7 +375,7 @@ const creatorsOn = ({
   "codeBlock.setLanguage": () => [codeBlock.codeBlock.setLanguage("ts", codePos)],
   "mermaid.setCodePreview": () => [mermaid.mermaid.setCodePreview("split", codePos)],
   "codeBlock.setWrap": () => [codeBlock.codeBlock.setWrap(true, codePos)],
-  setCollaborators: () => [collaboration.setCollaborators([])],
+  "collaborationCursors.set": () => [collaboration.collaborationCursors.set([])],
   "color.set": () => [color.color.set("red"), color.color.set(null)],
   "columns.setWidths": () => [columns.columns.setWidths([1, 2], columnsPos)],
   "comments.set": () => [comments.comments.set([]), comments.comments.set([{ id: commentId, from: 1, to: 3 }])],
@@ -388,8 +388,8 @@ const creatorsOn = ({
   "heading.set": () => [heading.heading.set({ level: 2 })],
   "invisibleCharacters.set": () => [invisibleCharacters.invisibleCharacters.set(true)],
   "link.set": () => [link.link.set("https://example.com")],
-  "math.setSource": () => [math.math.setSource("x^2")],
-  setMode: () => [core.setMode("view"), core.setMode("edit")],
+  "math.setLatex": () => [math.math.setLatex("x^2")],
+  "mode.set": () => [core.mode.set("view"), core.mode.set("edit")],
   "mediaBlock.setAlign": () => [media.mediaBlock.setAlign("start", imagePos)],
   "mediaBlock.setAttrs": () => [media.mediaBlock.setAttrs({ align: "end" }, { pos: imagePos })],
   "mediaBlock.setLink": () => [media.mediaBlock.setLink("https://example.com/a.png")],
@@ -404,11 +404,11 @@ const creatorsOn = ({
   toggleBlockType: () => [core.toggleBlockType("heading", { level: 2 })],
   "codeBlock.toggleCaptionAt": () => [codeBlock.codeBlock.toggleCaptionAt(codePos)],
   "codeBlock.toggleWrapAt": () => [codeBlock.codeBlock.toggleWrapAt(codePos)],
-  toggleFoldAt: () => [toggleList.toggleFoldAt(togglePos), toggleList.toggleFoldAt(toggleHeadingPos)],
+  "folding.toggleAt": () => [folding.toggleAt(togglePos), folding.toggleAt(toggleHeadingPos)],
   "heading.toggle": () => [heading.heading.toggle({ level: 2 })],
   "flatList.toggle": () => [flatList.flatList.toggle({ kind: "bullet" })],
   toggleMark: () => [core.toggleMark("bold")],
-  "table.toggleHeader": () => [table.table.toggleHeader(tablePos, "row"), table.table.toggleHeader(tablePos, "column")],
+  "table.toggleHeaderAt": () => [table.table.toggleHeaderAt(tablePos, "row"), table.table.toggleHeaderAt(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
   turnInto: () => [
     blockTypes.turnInto(heading.heading.set({ level: 2 })),

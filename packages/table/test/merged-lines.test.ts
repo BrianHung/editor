@@ -21,9 +21,9 @@ test("clearing a row keeps next-row cells a rowspan reaches", () =>
   apply(
     extension,
     doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-    table.clearLine(0, { axis: "row", index: 0 }),
+    table.clearLineAt(0, { axis: "row", index: 0 }),
     doc(tableNode(tr(td({ rowspan: 2 }), td()), tr(td("c"))), p()),
   ));
 
 test("nothing goes before a header row", () =>
-  apply(extension, doc(tableNode(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), table.insertLine(0, { axis: "row", index: 1 }, "before"), null));
+  apply(extension, doc(tableNode(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), table.insertLineAt(0, { axis: "row", index: 1 }, "before"), null));

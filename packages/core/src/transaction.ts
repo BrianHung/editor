@@ -1,6 +1,6 @@
 import { type Command, type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
 import { type Mappable, Mapping, StepMap, ReplaceStep, type Step } from "prosemirror-transform";
-import { Facet, facetValue } from "./facet";
+import { Facet } from "./facet";
 import { Fragment, type Node } from "prosemirror-model";
 
 // What a transaction changed: its mapping with whole-document replaces narrowed, and the ranges it wrote.
@@ -98,7 +98,7 @@ export function changedMapping(tr: Transaction): Mapping {
 /**
  * @internal Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
  * kept across edits (an open menu's block, an effect's target) follows the node it points at.
- * Pass it as `Effect.define`'s `map`.
+ * Pass it as `StateEffect.define`'s `map`.
  */
 export function mapPos(pos: number, mapping: Mappable): number | undefined {
   const moved = mapping.mapResult(pos, 1);
@@ -123,8 +123,31 @@ function maps(map: StepMap): boolean {
  * in place has an empty map (a mark, a node's attributes, and the unexported step that inverts a
  * mark over a mark), so what it wrote is where the documents before and after it differ.
  */
-export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
-  let ranges: { from: number; to: number }[] = [];
+export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): readonly Range[] {
+  // Each `appendTransaction` and plugin asks of the same transactions as they apply: worked out once for them.
+  if (include) return rangesOf(transactions, include);
+  const [only] = transactions;
+  if (only && transactions.length === 1) {
+    const known = rangesOfOne.get(only);
+    if (known?.steps === only.steps.length) return known.ranges;
+    const ranges = rangesOf(transactions);
+    rangesOfOne.set(only, { steps: only.steps.length, ranges });
+    return ranges;
+  }
+  let known = rangesOfMany.get(transactions);
+  if (!known || transactions.some((tr, i) => known?.steps[i] !== tr.steps.length)) {
+    known = { steps: transactions.map((tr) => tr.steps.length), ranges: rangesOf(transactions) };
+    rangesOfMany.set(transactions, known);
+  }
+  return known.ranges;
+}
+
+type Range = { readonly from: number; readonly to: number };
+const rangesOfOne = new WeakMap<Transaction, { steps: number; ranges: readonly Range[] }>();
+const rangesOfMany = new WeakMap<readonly Transaction[], { steps: readonly number[]; ranges: readonly Range[] }>();
+
+function rangesOf(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): readonly Range[] {
+  let ranges: Range[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
     changedMapping(tr).maps.forEach((map, i) => {
@@ -139,76 +162,76 @@ export function changedRanges(transactions: readonly Transaction[], include?: (t
   return ranges;
 }
 
-/** A type of state effect, made with `Effect.define`: `Effect.Type`. */
-class EffectType<T> {
+/** A type of state effect, made with `StateEffect.define`: `StateEffect.Type`. */
+class StateEffectType<T> {
   /** @internal */
   constructor(
     /** @internal */
-    readonly spec: Effect.Spec<T>,
+    readonly spec: StateEffect.Spec<T>,
   ) {}
 
   /** An effect of this type holding `value`. */
-  of(value: T): Effect<T> {
-    return new Effect(this, value);
+  of(value: T): StateEffect<T> {
+    return new StateEffect(this, value);
   }
 
   toString(): string {
-    return `Effect:${this.spec.name}`;
+    return `StateEffect:${this.spec.name}`;
   }
 }
 
 /** A value a transaction carries to the plugins that read it, as CodeMirror's `StateEffect`. */
-export class Effect<T> {
+export class StateEffect<T> {
   /** @internal */
   constructor(
-    readonly type: Effect.Type<T>,
+    readonly type: StateEffect.Type<T>,
     readonly value: T,
   ) {}
 
   /** This effect mapped through `mapping`, or undefined when that deletes it. */
-  map(mapping: Mappable): Effect<T> | undefined {
+  map(mapping: Mappable): StateEffect<T> | undefined {
     const { spec } = this.type;
     const mapped = spec.map ? spec.map(this.value, mapping) : this.value;
-    return mapped === undefined ? undefined : mapped === this.value ? this : new Effect(this.type, mapped);
+    return mapped === undefined ? undefined : mapped === this.value ? this : new StateEffect(this.type, mapped);
   }
 
   /** Whether this effect is of the given type. */
-  is<U>(type: Effect.Type<U>): this is Effect<U> {
+  is<U>(type: StateEffect.Type<U>): this is StateEffect<U> {
     const own: unknown = this.type;
     return own === type;
   }
 
-  /** Define a new effect type: `Effect.define<boolean>({ name: "setOpen" })`. */
-  static define<T = null>(spec: Effect.Spec<T>): Effect.Type<T> {
-    return new EffectType(spec);
+  /** Define a new effect type: `StateEffect.define<boolean>({ name: "setOpen" })`. */
+  static define<T = null>(spec: StateEffect.Spec<T>): StateEffect.Type<T> {
+    return new StateEffectType(spec);
   }
 
   /** Add effects to `tr`, after those it carries. Returns `tr`. */
-  static add(tr: Transaction, ...effects: Effect<unknown>[]): Transaction {
+  static add(tr: Transaction, ...effects: StateEffect<unknown>[]): Transaction {
     return addEffects(tr, ...effects);
   }
 
   /** The values of `tr`'s effects of `type`, in order. */
-  static valuesOf<T>(tr: Transaction, type: Effect.Type<T>): T[] {
+  static valuesOf<T>(tr: Transaction, type: StateEffect.Type<T>): T[] {
     return effectValues(tr, type);
   }
 }
 
-export declare namespace Effect {
-  /** What `Effect.define` makes an effect type from. */
+export declare namespace StateEffect {
+  /** What `StateEffect.define` makes an effect type from. */
   interface Spec<T> {
     /** The type's name, for debugging: `toString` and error messages show it. */
     name: string;
     /** How a value moves through a change: undefined when the change deletes it. Without it, values are kept as they are. */
     map?(value: T, mapping: Mappable): T | undefined;
   }
-  /** A type of state effect, made with `Effect.define`. */
-  type Type<T> = EffectType<T>;
+  /** A type of state effect, made with `StateEffect.define`. */
+  type Type<T> = StateEffectType<T>;
 }
 
 /** `effects`, each mapped through `mapping`, without those it deletes. */
-export function mapEffects(effects: readonly Effect<unknown>[], mapping: Mappable): Effect<unknown>[] {
-  const result: Effect<unknown>[] = [];
+export function mapEffects(effects: readonly StateEffect<unknown>[], mapping: Mappable): StateEffect<unknown>[] {
+  const result: StateEffect<unknown>[] = [];
   for (const effect of effects) {
     const mapped = effect.map(mapping);
     if (mapped) result.push(mapped);
@@ -219,37 +242,46 @@ export function mapEffects(effects: readonly Effect<unknown>[], mapping: Mappabl
 const effectsKey = new PluginKey("effects");
 
 /** @internal The effects `tr` carries, in the order they were added. */
-export function effectsIn(tr: Transaction): readonly Effect<unknown>[] {
+export function effectsIn(tr: Transaction): readonly StateEffect<unknown>[] {
   return tr.getMeta(effectsKey) ?? [];
 }
 
 /** The values of `tr`'s effects of `type`, in order. */
-export function effectValues<T>(tr: Transaction, type: Effect.Type<T>): T[] {
+export function effectValues<T>(tr: Transaction, type: StateEffect.Type<T>): T[] {
   const values: T[] = [];
   for (const effect of effectsIn(tr)) if (effect.is(type)) values.push(effect.value);
   return values;
 }
 
 /** Replace the effects `tr` carries. */
-export const setEffects = (tr: Transaction, effects: readonly Effect<unknown>[]): Transaction => tr.setMeta(effectsKey, effects.length ? effects : undefined);
+export const setEffects = (tr: Transaction, effects: readonly StateEffect<unknown>[]): Transaction =>
+  tr.setMeta(effectsKey, effects.length ? effects : undefined);
 
 /** Add effects to `tr`, after those it carries. Returns `tr`. */
-export function addEffects(tr: Transaction, ...effects: Effect<unknown>[]): Transaction {
+export function addEffects(tr: Transaction, ...effects: StateEffect<unknown>[]): Transaction {
   return setEffects(tr, [...effectsIn(tr), ...effects]);
 }
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
-/** A transaction's meta, which ProseMirror keeps private but a command may set under any key (`closeHistory`'s). */
-const metaOf = (tr: Transaction) => (tr as unknown as { meta: Readonly<Record<string, unknown>> }).meta;
+/**
+ * The meta keys a transaction made in place of another keeps: those ProseMirror's own modules set
+ * and read, prosemirror-history's `closeHistory` among them. ProseMirror keeps a transaction's meta
+ * private, so a key no module here knows (a plugin's, an app's) isn't kept; what this library marks
+ * rides on effects, which are.
+ */
+const KEPT_META = ["addToHistory", "closeHistory$", "composition", "paste", "pointer", "uiEvent"] as const;
 
 /**
  * Copy `from`'s meta to `to`, for a transaction made in place of another (a rebase, a suggestion's
- * record): every key a command set, under any name, but those in `skip`. An appended transaction's
- * mark is its own, so it is never copied. Returns `to`.
+ * record): each key ProseMirror's modules set (`addToHistory`, `closeHistory`'s, `composition`,
+ * `paste`, `pointer`, `uiEvent`) that `from` has, but those in `skip`. Returns `to`.
  */
 export function copyMeta(from: Transaction, to: Transaction, skip: readonly string[] = []): Transaction {
-  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction" && !skip.includes(key)) to.setMeta(key, value);
+  for (const key of KEPT_META) {
+    const value: unknown = from.getMeta(key);
+    if (value !== undefined && !skip.includes(key)) to.setMeta(key, value);
+  }
   return to;
 }
 
@@ -268,7 +300,7 @@ export function carryOver(from: Transaction, to: Transaction, selection: Selecti
  * effects, and its meta when it is a command's own, but `addToHistory`, which is the whole
  * sequence's (`sequence`).
  */
-function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[], own: boolean): Transaction {
+function extendWith(tr: Transaction, next: Transaction, effects: readonly StateEffect<unknown>[], own: boolean): Transaction {
   const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
@@ -350,7 +382,7 @@ export function sequence(...commands: Command[]): Command {
 // Another peer's edits, told apart from this editor's own.
 
 /** The effect that marks a transaction as another peer's edit. */
-export const remoteEffect = Effect.define<true>({ name: "remoteEffect" });
+export const remoteEffect = StateEffect.define<true>({ name: "remoteEffect" });
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
 export const remoteTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransaction" });
@@ -358,7 +390,7 @@ export const remoteTransaction = Facet.define<(tr: Transaction) => boolean>({ na
 /** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
 export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
   if (effectValues(tr, remoteEffect).length) return true;
-  for (const recognise of facetValue(state, remoteTransaction)) if (recognise(tr)) return true;
+  for (const recognise of remoteTransaction.get(state)) if (recognise(tr)) return true;
   return false;
 }
 
@@ -387,7 +419,7 @@ export const positionFinder = Facet.define<(tr: Transaction, state: EditorState)
 
 /** @internal How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
 export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
-  for (const find of facetValue(state, positionFinder)) {
+  for (const find of positionFinder.get(state)) {
     const found = find(tr, state);
     if (found) return found;
   }
@@ -407,8 +439,8 @@ export const historyTransaction = Facet.define<(tr: Transaction) => boolean>({ n
  * (`historyTransaction`). Such a transaction is this editor's own, never another peer's, even
  * when a binding applies it as it applies a peer's change. `state` is any state of the editor.
  */
-export function isUndoRedo(tr: Transaction, state: EditorState): boolean {
-  for (const recognise of facetValue(state, historyTransaction)) if (recognise(tr)) return true;
+export function isHistoryTransaction(tr: Transaction, state: EditorState): boolean {
+  for (const recognise of historyTransaction.get(state)) if (recognise(tr)) return true;
   return false;
 }
 
@@ -432,11 +464,11 @@ export function imeCompositionOf(tr: Transaction): number | null {
 }
 
 /** Lets a local change through in any mode. */
-const allowed = Effect.define<true>({ name: "allowed" });
+const allowed = StateEffect.define<true>({ name: "allowed" });
 
 /**
  * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
- * person's edit: the suggest mode records it as a suggestion unless it is also a `directEdit`.
+ * person's edit: the suggest mode records it as a suggestion unless it is also marked `markDirect`.
  * Returns `tr`.
  */
 export function allowDocChange(tr: Transaction): Transaction {
@@ -447,23 +479,23 @@ export function allowDocChange(tr: Transaction): Transaction {
 export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
 
 /** Marks a change that goes in as it is, never as a suggestion. */
-const direct = Effect.define<true>({ name: "direct" });
+const direct = StateEffect.define<true>({ name: "direct" });
 
 /**
  * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as
  * it is (a move to another page, whose rejected deletion would leave the blocks in both places).
  * It passes the mode's guard only with `allowDocChange` too. Returns `tr`.
  */
-export function directEdit(tr: Transaction): Transaction {
+export function markDirect(tr: Transaction): Transaction {
   return addEffects(tr, direct.of(true));
 }
 
-/** @internal Whether `tr` is marked with `directEdit`. */
+/** @internal Whether `tr` is marked with `markDirect`. */
 export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
 
 /**
  * Mark `tr` as the app's own bookkeeping (an upload's source going in, a link's title): every mode
- * lets it through (`allowDocChange`), none records it as a suggestion (`directEdit`), and no undo
+ * lets it through (`allowDocChange`), none records it as a suggestion (`markDirect`), and no undo
  * takes it back (`skipHistory`). Returns `tr`.
  */
-export const bookkeeping = (tr: Transaction): Transaction => skipHistory(directEdit(allowDocChange(tr)));
+export const markBookkeeping = (tr: Transaction): Transaction => skipHistory(markDirect(allowDocChange(tr)));

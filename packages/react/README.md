@@ -33,7 +33,7 @@ export default function Page() {
 
 `usePhrase()` returns `say(english, ...args)`, which translates a phrase through the editor's `phrases` facet (see core's [Phrases](../core/README.md#phrases)). Every part uses it. Outside an editor it returns the English. `useTextDirection()` returns the editor's text direction, for a part beside the text or a popup in a portal (`dir={useTextDirection()}`).
 
-`<Editor.Provider view={view} state={state}>` connects the hooks and parts to a view you create. Render it with `view.state` after every `updateState`. `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`mode`, `setMode`).
+`<Editor.Provider view={view} state={state}>` connects the hooks and parts to a view you create. Render it with `view.state` after every `updateState`. `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`mode`, `mode.set`).
 
 `extension`, `schema` and `defaultContent` are read on mount. `schema` replaces the schema made from the extension, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
@@ -55,7 +55,8 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `defaultAction`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `useMergedRef`, `SetRef`, `useLatest`, `useIsomorphicLayoutEffect`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Say`, `useTextDirection`, `shallowEqual`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react/utils` | `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
 | `/tokens.css` | The editor's own sizes and spacing (`--editor-*`); colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
@@ -69,7 +70,7 @@ export default function Page() {
 
 `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (such as suggestions) applies. A filter that returns `null` drops the transaction. The state lives in a store outside React, read with `useSyncExternalStore`, so one render sees one state.
 
-A transaction made from a state React hasn't drawn yet is rebased with core's `rebaseTransaction`. Steps whose text is gone are dropped; an effect with a position needs `Effect.define({ map })`. A transaction that can't be rebased, such as one carrying a plugin's own meta or one older than the view's state, is dropped with a warning in development.
+A transaction made from a state React hasn't drawn yet is rebased with core's `rebaseTransaction`. Steps whose text is gone are dropped; an effect with a position needs `StateEffect.define({ map })`. A transaction that can't be rebased, such as one carrying a plugin's own meta or one older than the view's state, is dropped with a warning in development.
 
 `Editor.Root`'s `onStateChange(state, transactions)` runs after each dispatch it applies. `transactions` lists the dispatched one first, then those plugins appended. Check `transactions.some((tr) => tr.docChanged)`, not only the first.
 
@@ -78,18 +79,22 @@ A transaction made from a state React hasn't drawn yet is rebased with core's `r
 Nothing here positions itself. For a popover of your own:
 
 - `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)` and `rectOf(view, { from, to })` return a box in the text. `elementAnchor` finds its element again at each measurement. Pass any of them as a Base UI or Floating UI `anchor`.
-- `<PortalContainerProvider container={element}>` and `usePortalContainer()` set where the popover renders. `scrollerOf(element)` from `@editor-components/extensions/scroller` returns the box it should stay inside.
+- `<PortalContainerProvider container={element}>` and `usePortalContainer()` set where the popover renders.
 - A hook's `close({ focus: false })` closes without returning focus to the text.
 
 Other helpers:
 
 - `useCopy({ duration? })` returns `copy(text)` and a brief `copied` flag.
 - `keepFocus(onMouseDown?)` is an `onMouseDown` for a button that leaves focus and the selection in the text.
-- `defaultAction(handler, action)` runs your handler, then the part's `action` unless the handler called `preventDefault()`.
 - `fieldKeyDown(onKeyDown, own)` is the keydown handler for a field beside the text. It runs your handler, then `own`, and skips keys an IME is composing.
+
+From `@editor-components/react/utils`, React helpers that know nothing of editors, for parts of your own:
+
+- `defaultAction(handler, action)` runs your handler, then the part's `action` unless the handler called `preventDefault()`.
 - `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
 - `useLatest(value)` holds the last committed render's value, for a key or listener created once.
 - `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
+- `shallowEqual(a, b)` compares two objects' own fields, for `useEditorState`'s `equal`.
 
 The hooks in the other packages share one shape for a popover of your own:
 
@@ -132,7 +137,7 @@ Import `tokens.css`, `base.css` for the text, and the `styles.css` of each packa
 @import "@editor-components/table/styles.css";
 ```
 
-`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `toc` each ship `styles.css`. `content.css` combines them all. `base.css` draws prosemirror-tables' cells, so plain prosemirror-tables needs no package. `@editor-components/table/styles.css` adds the scroll area, breakout, sticky header row and resize preview.
+`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `table-of-contents` each ship `styles.css`. `content.css` combines them all. `base.css` draws prosemirror-tables' cells, so plain prosemirror-tables needs no package. `@editor-components/table/styles.css` adds the scroll area, breakout, sticky header row and resize preview.
 
 `<Editor.Content unstyled />` (or `Composer.Content`'s) opts one editor's text out of these stylesheets. It renders `data-unstyled`, which every text rule excludes. Tokens still apply, and menus and toolbars keep their styles.
 

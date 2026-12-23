@@ -8,7 +8,7 @@ import type { DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { codeHighlights } from "../src";
 
-const extension = union(basicSetup(), codeHighlights({ highlights }));
+const extension = union(basicSetup(), codeHighlights({ highlighter: highlights }));
 const decos = (state: EditorState) =>
   state.plugins
     .flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find() ?? [])

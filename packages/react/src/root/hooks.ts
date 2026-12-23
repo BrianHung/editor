@@ -5,10 +5,10 @@ import {
   type EditorMode,
   type Extension,
   parseContent,
-  setMode,
   union,
   changedMapping,
   logWarning,
+  mode,
 } from "@editor-components/core";
 import { filterDispatch, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
@@ -189,12 +189,12 @@ export function useAddedExtensions(store: Store, base: Extension, own: readonly 
 const NONE: readonly Extension[] = [];
 
 /**
- * A new `mode` prop, set as a part would set it, with `setMode`: one way to write the mode, so the
+ * A new `mode` prop, set as a part would set it, with `mode.set`: one way to write the mode, so the
  * prop and a part that switched it never hold it apart. Applied as every transaction is, so
  * `onStateChange` hears it.
  */
 export function useModeProp(
-  mode: EditorMode,
+  editorMode: EditorMode,
   store: Store,
   view: EditorView | null,
   commit: (view: EditorView | null, prev: EditorState, tr: Transaction) => void,
@@ -202,8 +202,8 @@ export function useModeProp(
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new mode sets it.
   useIsomorphicLayoutEffect(() => {
     const prev = store.get();
-    setMode(mode)(prev, (tr) => commit(view, prev, tr));
-  }, [mode]);
+    mode.set(editorMode)(prev, (tr) => commit(view, prev, tr));
+  }, [editorMode]);
 }
 
 /**

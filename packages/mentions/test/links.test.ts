@@ -1,4 +1,4 @@
-import { createState, Effect, union } from "@editor-components/core";
+import { createState, StateEffect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
 
 import { basicSetup } from "@editor-components/basic";
@@ -7,7 +7,7 @@ import { setup, tagged } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { mentions, type LinkMetadata, type ResolveLink } from "../src";
+import { mentions, type LinkMetadata, type LinkResolver } from "../src";
 import { linkHost, linkMention } from "../src/schema";
 import { remoteEffect } from "@editor-components/core/binding";
 
@@ -28,7 +28,7 @@ function resolver() {
   const asked: string[] = [];
   const answers = new Map<string, (meta: LinkMetadata | null) => void>();
   const failures = new Map<string, (error: Error) => void>();
-  const resolveLink: ResolveLink = (url) =>
+  const resolveLink: LinkResolver = (url) =>
     new Promise((resolve, reject) => {
       asked.push(url);
       answers.set(url, resolve);
@@ -49,7 +49,7 @@ function paste(view: EditorView, text: string) {
 }
 
 const URL = "https://prosemirror.net/docs/";
-const page = (resolveLink: ResolveLink) => (current = setup(union(basicSetup(), mentions({ resolveLink })), b.doc(b.p("See"))));
+const page = (resolveLink: LinkResolver) => (current = setup(union(basicSetup(), mentions({ resolveLink })), b.doc(b.p("See"))));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
   return node ? mentions.attrsOf(node) : null;
@@ -157,7 +157,7 @@ test("a peer's mention is looked up by that peer", () => {
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
   if (!mention) throw new Error("No mention node.");
-  view.dispatch(Effect.add(view.state.tr.insert(4, mention.create(linkMention(URL))), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insert(4, mention.create(linkMention(URL))), remoteEffect.of(true)));
   expect(asked).toEqual([]);
   // The same mention typed here is looked up.
   view.dispatch(view.state.tr.insert(1, mention.create(linkMention(URL))));

@@ -1,4 +1,5 @@
-import type { Filled } from "@editor-components/core";
+import { toISODate } from "@editor-components/mentions/dates/format";
+import type { Facet } from "@editor-components/core";
 import { dateMentions, type DateChange, type DatePicker, type DateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
@@ -10,7 +11,7 @@ export interface UseDatePicker {
   /** A date mention's picker is open. */
   open: boolean;
   /** What it holds (its `date`, `end`, `timeZone` and `format`), or null while none is open. */
-  value: Filled<DateValue> | null;
+  value: Facet.Filled<DateValue> | null;
   /** The locale to write days in, from `dateMentions({ locale })`; undefined for the runtime's. */
   locale: Intl.LocalesArgument;
   /** Point it at another date (`dateMentions.setDate`) and close the picker, focus back in the text. */
@@ -147,7 +148,7 @@ function subscribe(listener: () => void) {
 }
 
 /** The same string while the day is the same, so React sees no change until it isn't. */
-const today = () => dateMentions.toISO(new Date());
+const today = () => toISODate(new Date());
 
 /**
  * The server, and the page as it hydrates, don't know the reader's day: the server's time zone may

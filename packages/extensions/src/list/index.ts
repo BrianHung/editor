@@ -190,8 +190,8 @@ export function list(): Extension {
     deleteBackward.handler.of(joinAfterList(holdsItems)),
     indent.handler.of(indentListItem),
     outdent.handler.of(outdentListItem),
-    toggleBulletList.keymap,
-    toggleOrderedList.keymap,
+    toggleBulletList.keyBinding,
+    toggleOrderedList.keyBinding,
     inputRule.of(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
@@ -293,10 +293,10 @@ list.markdown = markdownRule.of({
 list.orderedAttrsOf = orderedListAttrsOf;
 
 /** Enter in a list item: a new item, or out of the list from an empty one. */
-list.continue = continueList;
+list.continueItem = continueList;
 
 /** Enter in a list item, leaving the list from an empty item first. */
-list.continueOrLeave = continueOrLeaveList;
+list.continueOrExit = continueOrLeaveList;
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `list.toggleBullet.keys(keys)`. */
 list.toggleBullet = toggleBulletList;

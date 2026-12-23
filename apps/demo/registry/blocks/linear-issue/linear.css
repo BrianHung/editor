@@ -10,7 +10,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -500,7 +500,7 @@
   }
 }
 /* Light; dark's is under .dark */
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-linear) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(lch(95 0 282), lch(20.82 1.3 272));

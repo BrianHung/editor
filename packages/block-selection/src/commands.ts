@@ -1,5 +1,5 @@
 import { blockActions } from "@editor-components/extensions/block-actions";
-import { isFolded } from "@editor-components/extensions/toggle-list";
+import { folding } from "@editor-components/extensions/folding";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
@@ -87,7 +87,7 @@ function nextInOrder(state: EditorState, pos: number, dir: -1 | 1): number | nul
   let at = pos;
   if (dir > 0) {
     let node = doc.nodeAt(pos);
-    while (node && !node.isTextblock && !node.isAtom && node.firstChild?.isBlock && !node.type.spec.isolating && !isFolded(state, at)) {
+    while (node && !node.isTextblock && !node.isAtom && node.firstChild?.isBlock && !node.type.spec.isolating && !folding.isFolded(state, at)) {
       at += 1;
       node = node.firstChild;
     }
@@ -106,7 +106,7 @@ function nextInOrder(state: EditorState, pos: number, dir: -1 | 1): number | nul
 function lastShownIn(state: EditorState, pos: number): number {
   let at = pos;
   for (let node = state.doc.nodeAt(at); node && !node.isTextblock && !node.isAtom && node.lastChild?.isBlock; ) {
-    if (node.type.spec.isolating || isFolded(state, at)) break;
+    if (node.type.spec.isolating || folding.isFolded(state, at)) break;
     at += node.nodeSize - 1 - node.lastChild.nodeSize;
     node = node.lastChild;
   }

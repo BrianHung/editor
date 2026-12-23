@@ -15,6 +15,7 @@ const STATES = new Set(
     "commenting",
     "cover",
     "dragging",
+    "editing",
     "empty",
     "expanded",
     "fill",

@@ -1,7 +1,8 @@
-import type { Filled } from "@editor-components/core";
+import type { Facet } from "@editor-components/core";
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
-import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
@@ -273,7 +274,7 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
   return { select, setPickerOpen, retry, remove };
 }
 
-interface ResizeOptions extends Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
+interface ResizeOptions extends Facet.Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
   view: EditorView | null;
   editable: boolean;
   /** The element the content is drawn in, measured as a drag starts. */

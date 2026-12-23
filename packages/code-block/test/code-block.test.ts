@@ -51,9 +51,9 @@ test("Enter keeps the indent; Backspace at start makes a paragraph", () => {
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("leaveCodeOnTripleEnter leaves on a second blank line", () => {
-  // with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them
-  const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), codeBlock.leaveOnTripleEnter())));
+test("exitCodeOnTripleEnter leaves on a second blank line", () => {
+  // with exitCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them
+  const { type, press, doc: outline } = (current = setup(union(doc(), paragraph(), codeBlock(), codeBlock.exitOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
@@ -66,9 +66,9 @@ test("leaveCodeOnTripleEnter leaves on a second blank line", () => {
 const plain = (options?: Parameters<typeof codeBlock>[0], content?: Parameters<typeof setup>[1], ...ways: Extension[]) =>
   (current = setup(union(doc(), paragraph(), codeBlock(options), ...ways), content));
 
-test("leaveCodeOnClosingFence leaves on a last-line fence", () => {
-  // with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code
-  const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnClosingFence());
+test("exitCodeOnClosingFence leaves on a last-line fence", () => {
+  // with exitCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code
+  const { type, press, doc } = plain({}, undefined, codeBlock.exitOnClosingFence());
   type("```a");
   press("Enter");
   type("```");
@@ -82,7 +82,7 @@ test("leaveCodeOnClosingFence leaves on a last-line fence", () => {
   other.press("Enter");
   expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
   // A block of only the fence goes, a paragraph in its place.
-  const only = plain({}, undefined, codeBlock.leaveOnClosingFence());
+  const only = plain({}, undefined, codeBlock.exitOnClosingFence());
   only.type("```");
   only.type("```");
   only.press("Enter");
@@ -133,7 +133,7 @@ test('fenceOn "space" opens the block on the space', () => {
 
 test("lineAfterFence adds an empty line after a final block", () => {
   // lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to
-  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, codeBlock.leaveOnClosingFence());
+  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, codeBlock.exitOnClosingFence());
   type("``` a");
   expect(doc()).toBe('doc(code_block("a"), paragraph)');
   press("Enter");
@@ -190,14 +190,14 @@ test("codeBlock.indentLines indents lines and undoes as one", () => {
   expect(view.state.doc.textContent).toBe("ab\ncd\nef");
 });
 
-test("leaveCodeOnArrowDown adds a paragraph after the last block", () => {
-  // with leaveCodeOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's
-  const { type, press, doc } = plain({}, undefined, codeBlock.leaveOnArrowDown());
+test("exitCodeOnArrowDown adds a paragraph after the last block", () => {
+  // with exitCodeOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's
+  const { type, press, doc } = plain({}, undefined, codeBlock.exitOnArrowDown());
   type("```a");
   expect(press("ArrowDown")).toBe(true);
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
-  const other = plain({}, undefined, codeBlock.leaveOnArrowDown());
+  const other = plain({}, undefined, codeBlock.exitOnArrowDown());
   other.type("```a");
   other.press("Enter");
   other.type("c");
@@ -254,9 +254,9 @@ test("commands target a position or the selection's block", () => {
   run(codeBlock.closeLanguageMenu);
   expect(codeLanguageMenuOf(view.state)).toBe(null);
   expect(view.state.doc.child(1).attrs.language).toBe("python");
-  for (const command of [codeBlock.setLanguage("ts", 0), codeBlock.deleteAt(0), codeBlock.toggleWrapAt(99), codeBlock.openLanguageMenuAt(99)])
+  for (const command of [codeBlock.setLanguage("ts", 0), codeBlock.removeAt(0), codeBlock.toggleWrapAt(99), codeBlock.openLanguageMenuAt(99)])
     expect(run(command)).toBe(false);
-  expect(run(codeBlock.deleteAt(3))).toBe(true);
+  expect(run(codeBlock.removeAt(3))).toBe(true);
   expect(view.state.doc.childCount).toBe(2);
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
@@ -334,7 +334,7 @@ test("adding a caption keeps every position in the code", () => {
 
 test("deleting a captioned code block takes its figure with it", () => {
   const { doc, run } = page('<p>a</p><figure data-node="code_figure"><pre><code>x</code></pre><figcaption>Setup</figcaption></figure>');
-  expect(run(codeBlock.deleteAt(3))).toBe(true);
+  expect(run(codeBlock.removeAt(3))).toBe(true);
   expect(doc()).toBe('doc(paragraph("a"))');
 });
 

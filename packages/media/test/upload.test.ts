@@ -1,4 +1,4 @@
-import { type EditorMode, Effect, type Extension, mode, setMode, union } from "@editor-components/core";
+import { type EditorMode, StateEffect, type Extension, mode, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
@@ -15,7 +15,7 @@ import {
   image,
   uploadPresence,
   video,
-  type MediaUpload,
+  type MediaUploader,
   type MediaUploadOptions,
   mediaBlock,
   type UploadPresence,
@@ -39,15 +39,15 @@ beforeAll(() => {
 /** An upload the test answers: each call waits for `finish` or `fail`, and keeps its options. */
 function controlled() {
   const calls: (MediaUploadOptions & { file: File; finish: (src: string) => void; fail: () => void })[] = [];
-  const upload: MediaUpload = (file, options) =>
+  const upload: MediaUploader = (file, options) =>
     new Promise((resolve, reject) => calls.push({ ...options, file, finish: (src) => resolve({ src }), fail: () => reject(new Error("offline")) }));
   return { upload, calls };
 }
 
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
-const kinds = (upload: MediaUpload) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
-const page = (upload: MediaUpload, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
+const kinds = (upload: MediaUploader) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
+const page = (upload: MediaUploader, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
   const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
   current = editor;
   return editor;
@@ -73,7 +73,7 @@ function presenceRoom() {
         lists.set(name, uploads);
         changed();
       },
-      read: () => (offline.has(name) ? null : [...lists].flatMap(([peer, list]) => (peer === name || offline.has(peer) ? [] : list))),
+      get: () => (offline.has(name) ? null : [...lists].flatMap(([peer, list]) => (peer === name || offline.has(peer) ? [] : list))),
       subscribe(listener) {
         listeners.add(listener);
         return () => listeners.delete(listener);
@@ -93,7 +93,7 @@ function presenceRoom() {
 }
 
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
-function twoEditors(upload: MediaUpload, room = presenceRoom()) {
+function twoEditors(upload: MediaUploader, room = presenceRoom()) {
   const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
   const { peers, sync } = collabPeers(({ doc, p }) => doc(p()), { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
@@ -337,7 +337,7 @@ test("a binding's undo returns the block to its uploader", async () => {
   await settled();
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png");
 
-  const fromBinding = (tr: Transaction) => view.dispatch(Effect.add(tr, remoteEffect.of(true)));
+  const fromBinding = (tr: Transaction) => view.dispatch(StateEffect.add(tr, remoteEffect.of(true)));
   fromBinding(view.state.tr.delete(0, view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize));
   expect(calls[0]!.signal.aborted).toBe(true);
   fromBinding(view.state.tr.insert(0, wentIn));
@@ -361,7 +361,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
     const done = mediaBlock.upload(view, [png()]);
     await settled();
     expect(calls).toHaveLength(1);
-    setMode(editorMode)(view.state, view.dispatch);
+    mode.set(editorMode)(view.state, view.dispatch);
     calls[0]!.finish("https://cdn.example/chart.png");
     expect(await done).toBe(true);
     expect(view.state.doc.firstChild!.attrs, editorMode).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });
@@ -511,7 +511,7 @@ test("an orphaned upload opens as unfinished", async () => {
   // With presence: uploading until presence has said, then unfinished when nobody lists it.
   const room = presenceRoom();
   let ready = false;
-  const { view } = page(async () => ({ src: "" }), stuck, uploadPresence.of({ ...room.peer("me"), read: () => (ready ? [] : null) }));
+  const { view } = page(async () => ({ src: "" }), stuck, uploadPresence.of({ ...room.peer("me"), get: () => (ready ? [] : null) }));
   marked(view);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   ready = true;
@@ -553,9 +553,9 @@ test("upload effects in one transaction apply in order", async () => {
   calls[0]!.fail();
   await first;
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(Effect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(Effect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
 });
 
@@ -586,7 +586,7 @@ test("the later of two progress effects holds", async () => {
   await settled();
   expect(calls.length).toBe(1);
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(Effect.add(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
+  view.dispatch(StateEffect.add(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
 });
 

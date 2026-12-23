@@ -88,8 +88,7 @@ codeBlock();
 - An extension that has state an app reads exports functions of a state for it, never a mutable
   object.
 - What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
-  value the extension holds in a compartment (`Compartment.define`), read with `facetValue(state,
-  facet)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
+  value the extension holds in a compartment (`Compartment.define`), read with `facet.get(state)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
   the one way to change it: an effect added to any transaction, as CodeMirror's
   `compartment.reconfigure` (`useCompartment` in React). Facet values change as the
   transaction applies; plugins, keys and views once the view's dispatch settles the state
@@ -108,7 +107,7 @@ codeBlock();
   spec is `<feature>.spec` (`codeBlock.spec`, `embed.spec`), or `<feature>.<node>Spec` for a second
   node (`embed.bookmarkSpec`), for a schema of your own; one made from options is a function
   (`mentions.spec(options)`). Its attribute reader is `<feature>.attrsOf`, its key handlers and
-  helpers are members too (`codeBlock.leaveOnTripleEnter`, `link.isSafeURL`). A spec that only the
+  helpers are members too (`codeBlock.exitOnTripleEnter`, `link.isSafeURL`). A spec that only the
   feature reads isn't exported.
 - A package with a React interface has a root `define<Feature>` that owns its plugin state and keys
   (`linkPopover`, `blockHandle`, `bubbleMenu`), so they don't depend on a component
@@ -150,7 +149,7 @@ review.accept(id);
   ProseMirror's own `tr.setNodeMarkup(pos, …)` and `NodeSelection.create(doc, pos)` name it. Every
   command puts it in one of two places:
   - **first and required, in an `…At` creator**, beside a value for the selection's block:
-    `toggleFold` and `toggleFoldAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
+    `folding.toggle` and `folding.toggleAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `math.openAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
     `codeBlock.setWrap(wrap, pos?)`, `blockWidth.set(width, pos?)`, `columns.setWidths(widths, pos?)` and
@@ -161,9 +160,9 @@ review.accept(id);
     core's `toggleMark(type, attrs?, options?)`, which keeps prosemirror-commands' signature.
 
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
-  apart (`insertParagraph(pos)`, `blockActions.add(pos, { above })`). Table's commands are the one family
+  apart (`insertParagraph(pos)`, `blockActions.insertAt(pos, { above })`). Table's commands are the one family
   that names its subject rather than a block: they take the table's position first
-  (`table.toggleHeader(tablePos, "row")`, `table.moveLine(tablePos, …)`), as the table is what they
+  (`table.toggleHeaderAt(tablePos, "row")`, `table.moveLineAt(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
@@ -176,7 +175,7 @@ review.accept(id);
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
   reason (`splitListItem`, say). The one throw is a mistake in the calling code, not a command that
   doesn't apply.
-- One command per action, each named for it (`table.insertLine`, `table.deleteLine`), never one
+- One command per action, each named for it (`table.insertLineAt`, `table.removeLineAt`), never one
   command switched by a string argument.
 - Commands of several steps compose with `Command.sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
@@ -246,20 +245,20 @@ and are named for what they return:
 
 | Shape | Returns | Examples |
 |---|---|---|
-| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
+| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompletionOf`, `changesOf`, `blockTypesOf` |
 | `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIds.at`, `comments.at`, `linkPopover.previewTargetAt` |
 
-A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with
-`Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
+A plugin's state changes through effects: `StateEffect.define<T>({ name })` makes one, a command adds it with
+`StateEffect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
 A transaction can carry several effects of one kind (`Command.sequence(comments.add(a), comments.add(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
-`for (const value of Effect.valuesOf(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `Effect.define<T>({ name })`, may be read last-wins with
-`Effect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+`for (const value of StateEffect.valuesOf(tr, addEffect)) …`. Only a kind
+declared to set one whole value, `StateEffect.define<T>({ name })`, may be read last-wins with
+`StateEffect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
@@ -273,8 +272,8 @@ class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
 }
-const presses = ViewPlugin.define("presses", (view) => new Press(view));
-const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
+const presses = ViewPlugin.define((view) => new Press(view), { name: "presses" });
+const pressing = union(presses, plugin.of(new Plugin({ props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } })));
 ```
 
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
@@ -291,19 +290,19 @@ plugin state for a view or a hook to compare with the last one it saw.
 
 ```ts fragment
 // The package: the command dispatches the effect, and nothing stores it.
-export const bubbleMenu.focusRequested = Effect.define<null>({ name: "bubbleMenu.focusRequested" });
-dispatch(Effect.add(state.tr, bubbleMenu.focusRequested.of(null)).setMeta("addToHistory", false));
+export const bubbleMenu.focusRequested = StateEffect.define<null>({ name: "bubbleMenu.focusRequested" });
+dispatch(StateEffect.add(state.tr, bubbleMenu.focusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
-onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
+effectListener(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
 // …or in a component, with the latest render's closure.
 useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
 ```
 
 - **One mechanism, after CodeMirror's.** `transactionListener` is core's one listener facet, as
   `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
-  (`{ view, transactions, startState, state, gap }`) for every dispatch the view applies, its
-  appended transactions included, once each, in order, after the view has drawn it. `onEffect(type,
+  (`{ view, transactions, startState, state, untracked }`) for every dispatch the view applies, its
+  appended transactions included, once each, in order, after the view has drawn it. `effectListener(type,
   fn)` is a listener for one kind of effect, and `useEffectListener(type, fn)` in
   `@editor-components/react` is the same for a component. `addTransactionListener(view, fn)` adds
   one to a running view, which is how the hook works without reconfiguring the editor (so it works
@@ -319,10 +318,10 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   `Editor.Root`), never in a plugin's `apply`, and when it draws it tells its listeners of each
   dispatch since the state it last told of, then lets go of them. A state holds no state before it,
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
-  dispatches before one draw) is one update with `gap: true` and the two states, never silence.
+  dispatches before one draw) is one update with `untracked: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
-  makes. An effect kind that holds one has a `map` (`Effect.define({ name, map })`, CodeMirror's
-  `Effect.define({ map })`), so the effect follows its text when the transaction is applied
+  makes. An effect kind that holds one has a `map` (`StateEffect.define({ name, map })`, CodeMirror's
+  `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
@@ -349,7 +348,7 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   `Editor.Root`'s own `mode` prop is the one exception: the root owns the store, which it sets
   synchronously, so it sets the mode from a layout effect and the new mode is drawn in the same paint.
 - A controlled prop is a client of the command that sets the same value, never a second way to write
-  it: `Editor.Root`'s `mode` runs `setMode`, so a part that ran `setMode` and the prop never hold the
+  it: `Editor.Root`'s `mode` runs `mode.set`, so a part that ran `mode.set` and the prop never hold the
   mode apart.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
   link popover lives while the popover's hook does. State and keys that work without it are the
@@ -462,11 +461,11 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 ## Options and names
 
-- Options are objects, never positional booleans: `list.continueOrLeave`.
+- Options are objects, never positional booleans: `list.continueOrExit`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
-  `keepFirstHeading`, `codeBlock.leaveOnTripleEnter()`.
+  `keepFirstHeading`, `codeBlock.exitOnTripleEnter()`.
 - A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the
-  composer's key behaviours are: `union(codeBlock(), codeBlock.leaveOnTripleEnter())`. An options
+  composer's key behaviours are: `union(codeBlock(), codeBlock.exitOnTripleEnter())`. An options
   interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
   is a list (`typography({ rules })`).
 - A string value an option takes is kebab-case, as a `data-*` attribute that reflects it is:
@@ -524,14 +523,14 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `code-block/outside-block` | Error | useCodeBlock must be inside a code block's header or preview. |
 | `code-highlights/line-out-of-range` | RangeError | Line <line> is past the block's <…> lines. |
 | `code-highlights/unknown-language` | Error | No @pierre/highlights language "<name>" |
-| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension. |
+| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsSync.cursors), in the editor's extension. |
 | `collaboration/not-in-schema` | RangeError | "<name>" isn't in the editor's schema. |
 | `columns/no-block` | RangeError | No block at <at> to place beside |
 | `comments/no-item` | RangeError | No item at <i> |
 | `comments/range-outside-doc` | RangeError | Comment range <from>-<to> is outside the document |
 | `composer/missing-extension` | Error | Composer.Root: put composer() in the editor's extension. |
 | `composer/no-attachment` | Error | Composer.Attachment: give it an attachment, or put it inside Composer.Attachments. |
-| `composer/no-attachments` | warning | useComposer().addFiles: the box takes no files. Make its extension with composer({ attachments: true }). |
+| `composer/no-attachments` | warning | useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }). |
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
 | `core/config-conflict` | Error | Config merge conflict for field "<key>". |
 | `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
@@ -559,8 +558,8 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `media/not-data-url` | TypeError | Not read as a data: URL |
 | `media/outside-root` | Error | MediaBlock parts go inside <MediaBlock.Root>. |
 | `mentions/missing-extension` | Error | useDatePicker needs dateMentions() in the editor's extension. |
-| `message/no-content` | Error | Message.Root: give it the message, as `content` or `markdown`. |
-| `message/no-markdown-rules` | Error | Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()). |
+| `message/no-content` | Error | Message.Root: give it the message, as `content` or `markdownSource`. |
+| `message/no-markdown-rules` | Error | Message.Root: `markdownSource` needs Markdown rules in the extension (each package's define*Markdown()). |
 | `message/outside-root` | Error | useMessage must be called inside <Message.Root>. |
 | `page/invalid-attr` | RangeError | A page's <attr> can't be <…> |
 | `page/outside-root` | Error | <PageHeader.<part>> must be inside <PageHeader.Root>. |
@@ -570,9 +569,9 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
+| `table-of-contents/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
-| `toc/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `toolbar/missing-extension` | Error | useBubbleMenu needs bubbleMenu() in the editor's extension. |
 <!-- diagnostics:end -->
 
@@ -635,7 +634,7 @@ the packages safe under any collaboration binding:
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
 8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with an effect
-   (`Effect.define` from core), no document change, and `addToHistory: false`. So does an event
+   (`StateEffect.define` from core), no document change, and `addToHistory: false`. So does an event
    (asking a toolbar for focus), which only listeners hear.
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through

@@ -11,6 +11,7 @@ import {
   arrowIsForward,
   isDOMElement,
   insertParagraph,
+  mode,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
@@ -48,6 +49,22 @@ import { moveTableLine } from "./move";
  * `data-selection-edge` ("top left"), so a look can draw a ring around the range,
  * where prosemirror-tables' `.selectedCell` marks every cell alike.
  */
+/**
+ * prosemirror-tables' editing plugin, whose repair of a table (`fixTables`, after an edit or a peer's
+ * change) passes the mode's guard: it keeps the table well formed, so it isn't an edit of the person's.
+ */
+function tableEditingIn(): Plugin {
+  const { spec } = tableEditing({ allowTableNodeSelection: true });
+  const { appendTransaction: repair } = spec;
+  return new Plugin({
+    ...spec,
+    appendTransaction(trs, oldState, state) {
+      const tr = repair?.call(this, trs, oldState, state);
+      return tr?.docChanged ? mode.allowDocChange(tr) : tr;
+    },
+  });
+}
+
 const selectionEdges = new Plugin({
   props: {
     decorations({ doc, selection }) {
@@ -342,7 +359,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
       union(
         resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         // A table selected whole is a block (the block handle selects it so), not all its cells.
-        plugin.of(tableEditing({ allowTableNodeSelection: true })),
+        plugin.of(tableEditingIn()),
         plugin.of(selectionEdges),
         plugin.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
         plugin.of(previewPlugin),
@@ -379,22 +396,22 @@ table.markdown = tableMarkdown;
  * end, in one undo step: what dragging its "+" bars does. A line with anything in it is never
  * removed, nor the first. False when nothing would change.
  */
-table.resize = resizeTable;
+table.resizeAt = resizeTable;
 
 /**
  * Turn the header row (or column) of the table at `tablePos` on or off: the first line's cells
  * become prosemirror-tables' `table_header` cells, or `table_cell` again. The corner, in both lines,
  * stays a header while the other line is one.
  */
-table.toggleHeader = toggleTableHeader;
+table.toggleHeaderAt = toggleTableHeader;
 
 /**
- * Show what `table.resize(tablePos, resize)` would do without doing it: rows and columns it adds are
+ * Show what `table.resizeAt(tablePos, resize)` would do without doing it: rows and columns it adds are
  * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
  * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
- * until `table.resize` makes the change, which also ends the preview. `null` ends it without a change.
+ * until `table.resizeAt` makes the change, which also ends the preview. `null` ends it without a change.
  */
-table.previewResize = previewTableResize;
+table.previewResizeAt = previewTableResize;
 
 /**
  * Insert a table of `rows` and `columns` in place of the empty line the cursor is on, or after the line
@@ -410,22 +427,22 @@ table.insert = insertTable;
 table.exit = exitTable;
 
 /** Add a row under the table at `tablePos`, or a column at its right. */
-table.appendLine = appendTableLine;
+table.appendLineAt = appendTableLine;
 
 /** Empty the cells of a row (or column) of the table at `tablePos`, as one undo step. */
-table.clearLine = clearTableLine;
+table.clearLineAt = clearTableLine;
 
 /** Delete a row (or column) of the table at `tablePos`, as one undo step. The only row or column can't be deleted. */
-table.deleteLine = deleteTableLine;
+table.removeLineAt = deleteTableLine;
 
 /** Copy a row (or column) of the table at `tablePos` in after itself, as one undo step. */
-table.duplicateLine = duplicateTableLine;
+table.duplicateLineAt = duplicateTableLine;
 
 /**
  * Insert an empty row (or column) before or after a line of the table at `tablePos`, as one undo
  * step, with the new line selected. A header row (or column) stays first: nothing goes in before it.
  */
-table.insertLine = insertTableLine;
+table.insertLineAt = insertTableLine;
 
 /**
  * Move a row or column of the table at `tablePos` so it is at `to`: after the line there when it
@@ -438,7 +455,7 @@ table.insertLine = insertTableLine;
  * lines. (prosemirror-tables' `moveTableRow` replaces the whole table, and throws with merged cells.)
  * The moved line is selected, and the move is its own undo step.
  */
-table.moveLine = moveTableLine;
+table.moveLineAt = moveTableLine;
 
 /** Select a whole row or column of the table at `tablePos`. */
-table.selectLine = selectTableLine;
+table.selectLineAt = selectTableLine;

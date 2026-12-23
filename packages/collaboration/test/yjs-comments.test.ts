@@ -8,7 +8,7 @@ import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import * as Y from "yjs";
 import { afterEach, expect, test } from "vitest";
-import { yjsPositions } from "../src/yjs";
+import { yjsSync } from "../src/yjs";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -29,7 +29,7 @@ async function peers(content: string) {
       plugin.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       plugin.of(yUndoPlugin()),
       remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
-      yjsPositions(),
+      yjsSync.positions(),
     );
   const seed = createState(basicSetup(), { content });
   prosemirrorToYXmlFragment(parseContent(seed.schema, content), docs[0].getXmlFragment("prosemirror"));

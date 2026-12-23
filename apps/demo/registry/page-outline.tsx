@@ -1,8 +1,8 @@
 "use client";
 
 import { useEditorView, usePhrase } from "@editor-components/react";
-import { type Heading, tableOfContents } from "@editor-components/toc";
-import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
+import { type HeadingEntry, tableOfContents } from "@editor-components/table-of-contents";
+import { useActiveHeading, useHeadings } from "@editor-components/table-of-contents/react";
 import type { ComponentProps, MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
   const active = useActiveHeading({ headings: list });
   if (list.length < minHeadings) return null;
   const min = Math.min(...list.map((h) => h.level));
-  const go = (heading: Heading) => (event: MouseEvent) => {
+  const go = (heading: HeadingEntry) => (event: MouseEvent) => {
     event.preventDefault();
     if (!view) return;
     view.focus();

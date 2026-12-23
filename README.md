@@ -100,7 +100,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | [`@editor-components/page`](packages/page/README.md) | A page layout, title and header, with the page's settings on the `doc` node |
 | [`@editor-components/review`](packages/review/README.md) | The changes between two documents, block by block, with accept and reject |
 | [`@editor-components/table`](packages/table/README.md) | Tables, on prosemirror-tables |
-| [`@editor-components/toc`](packages/toc/README.md) | The page's headings as a table of contents |
+| [`@editor-components/table-of-contents`](packages/table-of-contents/README.md) | The page's headings as a table of contents |
 | [`@editor-components/toolbar`](packages/toolbar/README.md) | Headless toolbars, and a toolbar over the selected text |
 
 ## Contributing

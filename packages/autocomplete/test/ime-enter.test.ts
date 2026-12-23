@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
+import { autocompletionOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
@@ -28,7 +28,7 @@ test("Enter while an IME composes doesn't pick", async () => {
   const { view, type } = current;
   type("/he");
   await settle();
-  expect(autocompleteOf(view.state)?.options.length).toBe(1);
+  expect(autocompletionOf(view.state)?.options.length).toBe(1);
   view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
   expect(view.composing).toBe(true);
   const enter = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, isComposing: true, bubbles: true, cancelable: true });

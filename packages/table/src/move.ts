@@ -29,7 +29,7 @@ function block(map: TableMap, axis: TableAxis, index: number): { start: number; 
 }
 
 /**
- * Where moving line `index` of `table` to `to` lands, as `table.moveLine` moves it: the lines that
+ * Where moving line `index` of `table` to `to` lands, as `table.moveLineAt` moves it: the lines that
  * move (`moving`, merged cells' lines with it) and the edge between lines they go before (`at`).
  * Null when it doesn't move: `to` is among the moving lines, out of the table, or before a header.
  */

@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, Facet, facetValue, union } from "@editor-components/core";
+import { Compartment, createState, Facet, union } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -61,7 +61,7 @@ test("useCompartment holds after the owner sets a new state", async () => {
   // under Editor.Provider, a part's useCompartment still holds after the owner sets a new state
   render(<Owner />);
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("part");
+  expect(label.get(view.state)).toBe("part");
   await act(async () => reset());
-  expect(facetValue(view.state, label)).toBe("part");
+  expect(label.get(view.state)).toBe("part");
 });

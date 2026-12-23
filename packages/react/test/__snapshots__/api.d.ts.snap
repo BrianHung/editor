@@ -1,11 +1,11 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, RefCallback, DependencyList, useEffect, ComponentType, SyntheticEvent, MouseEventHandler } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
-import { Extension, Content as Content$1, EditorMode, Command, Compartment, Effect, TransactionUpdate, KeyBindings } from "@editor-components/core";
+import { Extension, Content as Content$1, EditorMode, Command, Compartment, StateEffect, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
 import { Direction } from "@editor-components/core/binding";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
@@ -48,11 +48,6 @@ type index_parts_StaticProps = StaticProps;
 declare namespace index_parts {
     export { index_parts_Content as Content, type index_parts_ContentProps as ContentProps, index_parts_Provider as Provider, type index_parts_ProviderProps as ProviderProps, index_parts_Root as Root, type index_parts_RootProps as RootProps, index_parts_Static as Static, type index_parts_StaticProps as StaticProps };
 }
-declare const useIsomorphicLayoutEffect: typeof useEffect;
-declare function useLatest<T>(value: T): {
-    readonly current: T;
-};
-declare function shallowEqual<T>(a: T, b: T): boolean;
 declare function useEditorState(): EditorState;
 declare function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
 declare function useEditorView(): EditorView | null;
@@ -66,14 +61,10 @@ interface UseKeymapOptions {
 }
 declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void;
 declare function useCompartment(compartment: Compartment, extension: Extension): void;
-declare function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
+declare function useEffectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
 declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
-type SetRef<T> = RefCallback<T> | {
-    current: T | null;
-} | null | undefined;
-declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
-type Say = (english: string, ...insert: unknown[]) => string;
-declare function usePhrase(): Say;
+type Phrase = (english: string, ...insert: unknown[]) => string;
+declare function usePhrase(): Phrase;
 declare function useTextDirection(): Direction;
 interface UseCopy {
     copied: boolean;
@@ -93,7 +84,7 @@ type NodeProps = NodeViewComponentProps["nodeProps"];
 declare function useNodeProps(): NodeProps;
 interface VirtualAnchor {
     getBoundingClientRect: () => DOMRect;
-    contextElement?: Element | undefined;
+    contextElement: Element | undefined;
 }
 declare function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor;
 interface DocRange {
@@ -104,7 +95,6 @@ declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | nul
 declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
 declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
 declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
-declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
 interface CloseOptions {
     focus?: boolean | undefined;
 }
@@ -121,7 +111,21 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type Say, type SetRef, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, defaultAction, elementAnchor, fieldKeyDown, isComposingKey, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useIsomorphicLayoutEffect, useKeymap, useLatest, useMergedRef, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, keepFocus, lineAnchor, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
+
+// ./utils
+import { SyntheticEvent, RefCallback, useEffect } from "react";
+declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
+declare const useIsomorphicLayoutEffect: typeof useEffect;
+declare function useLatest<T>(value: T): {
+    readonly current: T;
+};
+declare function shallowEqual<T>(a: T, b: T): boolean;
+type SetRef<T> = RefCallback<T> | {
+    current: T | null;
+} | null | undefined;
+declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
+export { type SetRef, defaultAction, shallowEqual, useIsomorphicLayoutEffect, useLatest, useMergedRef };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

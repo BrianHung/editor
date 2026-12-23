@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { Command, createState, Effect, type Extension, union } from "@editor-components/core";
+import { Command, createState, StateEffect, type Extension, union } from "@editor-components/core";
 import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -37,7 +37,7 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   return view;
 }
 
-test("blockHandle.openMenu moves with bind; bind([]) takes ⌘/ off", () => {
+test("blockHandle.openMenu moves with keys(); keys([]) frees ⌘/", () => {
   const moved = mount(union(basicSetup(), blockHandle(), blockHandle.openMenu.keys(["Mod-j"])), "<p>one</p>", 2);
   expect(press(moved, "Mod-/")).toBe(false);
   expect(press(moved, "Mod-j")).toBe(true);
@@ -71,7 +71,9 @@ test("the hovered block lives outside the state", async () => {
   expect([hover.get(), transactions]).toEqual([5, 0]);
   expect(blockHandle.hoverOf(view)).toBe(hover);
   // Another peer puts a block above it.
-  view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
+  view.dispatch(
+    StateEffect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)),
+  );
   expect(hover.get()).toBe(11);
   blockHandle.hide(view);
   expect([hover.get(), transactions]).toEqual([null, 1]);

@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -23,7 +23,7 @@ const hear = (entries: UploadPresenceEntry[]) =>
   });
 const presence = uploadPresence.of({
   publish: () => {},
-  read: () => heard,
+  get: () => heard,
   subscribe: (changed) => {
     listeners.add(changed);
     return () => listeners.delete(changed);
@@ -112,7 +112,7 @@ test("the toolbar sets width share, alignment and alt", async () => {
 
 /** An image another peer put in and is uploading into, as it arrives here. */
 const remoteUpload = (attrs: Record<string, unknown>) =>
-  act(() => view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remoteEffect.of(true))));
+  act(() => view.dispatch(StateEffect.add(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remoteEffect.of(true))));
 
 test("a peer's uploading image shows its status", async () => {
   // an image another peer is uploading keeps its box and says it is uploading, with no button to pick one

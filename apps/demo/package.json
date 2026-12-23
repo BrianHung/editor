@@ -46,7 +46,7 @@
     "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/review": "^1.0.0-alpha.1",
     "@editor-components/table": "^1.0.0-alpha.1",
-    "@editor-components/toc": "^1.0.0-alpha.1",
+    "@editor-components/table-of-contents": "^1.0.0-alpha.1",
     "@editor-components/toolbar": "^1.0.0-alpha.1",
     "@handlewithcare/react-prosemirror": "4.0.2",
     "@pierre/highlights": "^0.6.0",

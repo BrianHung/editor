@@ -48,14 +48,14 @@ test("Mod- unbinding uses the platform's name for the key", () => {
   expect(lower).not.toHaveBeenCalled();
 });
 
-test("an unrecorded state is heard as a gap, never silence", () => {
+test("an unrecorded state is heard as untracked, never silence", () => {
   // listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence
   const heard = vi.fn();
   const ext = union(nodes, transactionListener.of(heard));
   view = new EditorView(document.createElement("div"), { state: stateOf(ext, ({ doc, p }) => doc(p("a"))), dispatchTransaction });
   view.updateState(stateOf(ext, ({ doc, p }) => doc(p("replaced"))));
   expect(heard).toHaveBeenCalledTimes(1);
-  expect(heard.mock.calls[0]?.[0].gap).toBe(true);
+  expect(heard.mock.calls[0]?.[0].untracked).toBe(true);
 });
 
 test("sequence keeps a command's closeHistory", () => {

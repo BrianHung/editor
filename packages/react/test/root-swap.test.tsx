@@ -1,6 +1,6 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, Facet, facetValue, keymap, union, Effect } from "@editor-components/core";
+import { Compartment, Facet, keymap, union, StateEffect } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -8,7 +8,7 @@ import { Editor, useEditorView, useExtension } from "../src";
 
 afterEach(cleanup);
 
-const slot = Compartment.define();
+const slot = Compartment.define("slot");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 const extension = union(basicSetup(), slot.of(label.of("tree")));
 const keys = keymap.of({ "Mod-j": () => true });
@@ -38,9 +38,9 @@ test("a reconfigured compartment survives a part's extension", async () => {
   );
   const { rerender } = render(tree(false));
   await act(async () => {});
-  await act(async () => void view.dispatch(Effect.add(view.state.tr, slot.reconfigure(label.of("swapped")))));
-  expect(facetValue(view.state, label)).toBe("swapped");
+  await act(async () => void view.dispatch(StateEffect.add(view.state.tr, slot.reconfigure(label.of("swapped")))));
+  expect(label.get(view.state)).toBe("swapped");
   rerender(tree(true));
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("swapped");
+  expect(label.get(view.state)).toBe("swapped");
 });

@@ -35,8 +35,8 @@ import { selectionSync } from "@editor-components/extensions/selection-sync";
 import { strike } from "@editor-components/extensions/strike";
 import { subscript } from "@editor-components/extensions/subscript";
 import { superscript } from "@editor-components/extensions/superscript";
-import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
-import { collapsibleList } from "@editor-components/extensions/toggle-list";
+import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
+import { collapsibleList } from "@editor-components/extensions/collapsible-list";
 import { typography } from "@editor-components/extensions/typography";
 import { underline } from "@editor-components/extensions/underline";
 import { markdownCopy, markdownPaste } from "@editor-components/markdown";
@@ -55,7 +55,7 @@ import type { MathOptions } from "@editor-components/math";
 import { pageAttrs, pageTitle } from "@editor-components/page";
 import { math } from "@editor-components/math/react";
 import { table } from "@editor-components/table";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import type { EditorState } from "prosemirror-state";
 import { lastCodeLanguage } from "@/components/ui/code-language-menu";
 import { lastColorKey } from "@/components/ui/color-menu";
@@ -87,19 +87,19 @@ export interface PageOptions {
   title?: string | undefined;
   /**
    * Options for quotes (`blockquote`): `trigger`, `" ` (the default, `> ` making a toggle list)
-   * or `> `; `enter`, the next block after the quote (`"leave"`, the default, a quote being one
+   * or `> `; `enter`, the next block after the quote (`"exit"`, the default, a quote being one
    * block) or a new line in it until an empty one (`"continue"`).
    */
   blockquote?: BlockquoteOptions | undefined;
   /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
   lists?: "nested" | "flat" | undefined;
-  /** Options for code blocks (`codeBlock`); a key out of one is an extension beside the page's: `leaveCodeOnTripleEnter()`. */
+  /** Options for code blocks (`codeBlock`); a key out of one is an extension beside the page's: `exitCodeOnTripleEnter()`. */
   codeBlock?: CodeBlockOptions | undefined;
   /** Options for equations (`math`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
   math?: MathOptions | undefined;
   /** Options for the page's keys (`blockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
   blockKeys?: BlockKeysOptions | undefined;
-  /** Options for undo (`history`): `group: history.grouping.typing` for every edit but typing to undo on its own. */
+  /** Options for undo (`history`): `split: history.split.typing` for every edit but typing to undo on its own. */
   history?: HistoryOptions | undefined;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
   palette?: Palette | undefined;
@@ -127,7 +127,7 @@ export function pageSetup({
   history: historyOptions,
   palette = defaultPalette,
 }: PageOptions = {}) {
-  const quote = { trigger: '"', enter: "leave", ...quoteOptions } satisfies BlockquoteOptions;
+  const quote = { trigger: '"', enter: "exit", ...quoteOptions } satisfies BlockquoteOptions;
   // `> ` makes a toggle list, unless it makes a quote.
   const toggleTrigger = quote.trigger === ">" ? null : ">";
   return union(
@@ -142,7 +142,7 @@ export function pageSetup({
     union(horizontalRule(), hardBreak()),
     union(bold(), italic(), underline(), strike(), code(), subscript(), superscript()),
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
-    color({ paste: color.matchPalette(palette), blocks: ["paragraph", "heading"] }),
+    color({ paste: color.matchPalette(palette), types: ["paragraph", "heading"] }),
     link(),
     clipboard({ colors: { palette, scheme: "light" } }),
     history(historyOptions),
@@ -164,7 +164,7 @@ export function pageSetup({
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     mermaid(),
     // Code colors are `--editor-code-<token>` variables, so a style restyles code with CSS.
-    codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
+    codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
     table(),
     find(),
     math(mathOptions),

@@ -103,15 +103,15 @@ const extension = union(composer(), message());
 
 `onSend` receives the text (line breaks as `\n`), the document and the files, and the box empties. If it returns a promise, the send stays pending until it settles, and a rejection restores the text. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
 
-A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addFiles()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
+A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addAttachments()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
 
 ```tsx
 import { useComposer } from "@/components/message-composer";
 
 function ModelSelect({ value, onChange }: { value: string; onChange: (model: string) => void }) {
-  const { isPending } = useComposer();
+  const { sending } = useComposer();
   return (
-    <select aria-label="Model" disabled={isPending} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select aria-label="Model" disabled={sending} value={value} onChange={(e) => onChange(e.target.value)}>
       <option>Fast</option>
       <option>Thorough</option>
     </select>
@@ -208,7 +208,7 @@ A menu of your own passes `anchor={menuAnchor ?? anchor}` to its positioner, fro
 
 ### Attachments
 
-With `composer({ attachments: true })` and `upload`, pasted, dropped and picked files go to a tray above the text. Each uploads right away, with a progress bar. The message sends once all uploads finish. A tray of your own hears ← with `useEffectListener(composer.trayFocusRequested, …)`.
+With `composer({ attachments: true })` and `upload`, pasted, dropped and picked files go to a tray above the text. Each uploads right away, with a progress bar. The message sends once all uploads finish. A tray of your own hears ← with `useEffectListener(composer.attachmentsFocusRequested, …)`.
 
 <ComponentPreview code={attachments}>
   <AttachmentsDemo />
@@ -217,11 +217,11 @@ With `composer({ attachments: true })` and `upload`, pasted, dropped and picked 
 ```tsx
 import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
+const upload: MediaUploader = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
 
 const extension = union(composer({ attachments: true }), message());
 
@@ -241,9 +241,9 @@ const extension = union(composer({ attachments: true }), message());
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes. It reports `onProgress`, stops when `signal` aborts, and resolves with `{ src }`. Without `upload`, each attachment's `src` is null and the app sends the `file` itself.
+`upload` is the same `MediaUploader` an image block takes. It reports `onProgress`, stops when `signal` aborts, and resolves with `{ src }`. Without `upload`, each attachment's `src` is null and the app sends the `file` itself.
 
-`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addFiles(files)`.
+`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addAttachments(files)`.
 
 The tray's files are not part of the text, so undo doesn't affect them. Upload progress is outside the editor's state, so it never redraws the text. Outside React, subscribe to `composer.uploadProgressOf(view)`.
 
@@ -378,7 +378,7 @@ const extension = union(composer(), composer.sendRule.of((state) => (state.doc.t
 <MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
 
-A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.canSend` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
+A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
 
 `composer.send.keyHandler.of(fn)` gives the send key another meaning, which the button ignores. With `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
@@ -407,7 +407,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composerConfig.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`. This is not an edit.
+Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composer.settings.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. This is not an edit.
 
 ### Layouts from state
 
@@ -640,7 +640,7 @@ const composer = useComposer();
 
 ```css
 [data-slot="composer"][data-focused] { border-color: var(--ring); }
-[data-slot="composer"][data-pending] { opacity: 0.6; }
+[data-slot="composer"][data-sending] { opacity: 0.6; }
 ```
 
 <AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
@@ -693,7 +693,7 @@ The buttons at the end: a model picker, then `Send`.
 
 #### Send
 
-Sends the message, or saves the edit. Its name is Send, or Save while editing ([phrases](/docs/translating/)). It runs `composer.send`. It is disabled when there is nothing to send or a send is pending (`data-pending`). When a send rule refuses, it stays enabled with `data-refused`.
+Sends the message, or saves the edit. Its name is Send, or Save while editing ([phrases](/docs/translating/)). It runs `composer.send`. It is disabled when there is nothing to send or a send is pending (`data-sending`). When a send rule refuses, it stays enabled with `data-refused`.
 
 <PropsTable rows={api.composerSendProps} />
 

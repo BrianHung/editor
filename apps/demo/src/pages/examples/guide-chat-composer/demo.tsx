@@ -3,7 +3,7 @@
 import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
+import { deleteBackward, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { code } from "@editor-components/extensions/code";
 import { strike } from "@editor-components/extensions/strike";
@@ -67,12 +67,10 @@ const extension = union(
   emojiCompletions({ rank: "shortest" }),
   // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
   Prec.high(
-    keymap.of({
-      Backspace: (state, dispatch, view) => {
-        if (!mentions.unmentionBackward(state, dispatch)) return false;
-        if (view) autocompletion.open(view.state, view.dispatch, view);
-        return true;
-      },
+    deleteBackward.handler.of((state, dispatch, view) => {
+      if (!mentions.unmentionBackward(state, dispatch)) return false;
+      if (view) autocompletion.open(view.state, view.dispatch, view);
+      return true;
     }),
   ),
   message(TEXT),

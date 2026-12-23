@@ -1,6 +1,6 @@
 "use client";
 
-import { type BlockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
+import { type BlockType, activeBlockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { useEditorState, usePhrase } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import type { Command } from "@editor-components/core";
@@ -97,9 +97,9 @@ export function useBlockChoices(options: BlockChoicesOptions = {}): BlockChoice[
   return useMemo(() => blockChoices(types, { ids, looks }).map((choice) => ({ ...choice, label: say(choice.label) })), [types, ids, looks, say]);
 }
 
-/** The choice the selection is in (`blockTypeOf`): a list says more than the paragraph in it. */
+/** The choice the selection is in (`activeBlockTypeOf`): a list says more than the paragraph in it. */
 export const currentChoice = <C extends BlockChoice>(state: EditorState, choices: readonly C[]): C | undefined => {
-  const type = blockTypeOf(
+  const type = activeBlockTypeOf(
     state,
     choices.map((c) => c.type),
   );

@@ -28,7 +28,7 @@ function Popover() {
   if (!link.open) return null;
   return (
     <LinkPopover.Root value={link}>
-      <div {...link.popupProps}>{link.mode === "edit" ? <LinkPopover.Input onKeyDown={(e) => e.key === "Escape" && e.preventDefault()} /> : null}</div>
+      <div {...link.popupProps}>{link.editing ? <LinkPopover.Input onKeyDown={(e) => e.key === "Escape" && e.preventDefault()} /> : null}</div>
     </LinkPopover.Root>
   );
 }

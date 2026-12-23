@@ -1,4 +1,4 @@
-import { Effect, type Extension, nodeAttr, plugin, union, changedMapping, changedRanges, randomId } from "@editor-components/core";
+import { StateEffect, type Extension, mode, nodeAttr, plugin, union, changedMapping, changedRanges, randomId } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node, NodeType } from "prosemirror-model";
@@ -56,7 +56,7 @@ export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {})
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
-const assigned = Effect.define<null>({ name: "assigned" });
+const assigned = StateEffect.define<null>({ name: "assigned" });
 
 function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => string): Plugin<IdsState> {
   const clean: IdsState = { stale: false, carriers };
@@ -66,7 +66,7 @@ function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => strin
     state: {
       init: (_, state) => (complete(state.doc, carriers) ? clean : dirty),
       apply(tr, value, _before, state) {
-        if (Effect.valuesOf(tr, assigned).length > 0) return clean;
+        if (StateEffect.valuesOf(tr, assigned).length > 0) return clean;
         // Another peer's edit carries the ids its writer gave. It can still leave a repeat (two peers
         // moved the same block at once) or a block without one (a peer without block-ids), which the
         // next edit made here repairs.
@@ -83,7 +83,8 @@ function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => strin
       const stale = blockIdsKey.getState(state)?.stale;
       if (!stale && !changed.some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers))) return null;
       const tr = assignIds(state, carriers, changed, generateId, (pos) => idBefore(trs, before.doc, pos, carriers));
-      return tr.docChanged || stale ? Effect.add(tr, assigned.of(null)) : null;
+      // In the mode's guard as the edit it follows, which the guard let through (a suggested block gets its id).
+      return tr.docChanged || stale ? StateEffect.add(mode.allowDocChange(tr), assigned.of(null)) : null;
     },
   });
 }
@@ -199,4 +200,4 @@ blockIds.at = blockIdAt;
 blockIds.idOf = blockIdOf;
 
 /** The block with this id, and the position before it. Null without the extension. */
-blockIds.find = findBlock;
+blockIds.blockOf = findBlock;

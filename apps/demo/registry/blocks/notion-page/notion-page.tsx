@@ -6,7 +6,6 @@ import type { SentMessage } from "@editor-components/composer";
 import { createState, union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { history } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
 import { suggestions } from "@editor-components/review";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
@@ -59,7 +58,7 @@ const notionPage = pageSetup({
   blockKeys: { tabNests: true },
   // Edits in quick succession at one place undo together, two quick Backspaces that lift an item
   // included; paced ones undo one at a time. Undo reaches far back, as Notion's does.
-  history: { group: history.grouping.nearby, depth: 1000 },
+  history: { depth: 1000 },
   // Tab in code inserts a tab, as Notion's does.
   codeBlock: { indentUnit: "	" },
   palette: notionPalette,

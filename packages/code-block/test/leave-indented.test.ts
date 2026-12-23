@@ -12,8 +12,8 @@ const plain = (way: Extension) => (current = setup(union(doc(), paragraph(), cod
 
 // Enter keeps the line's indent, so in indented code the blank lines are "  ", never "\n\n":
 // triple Enter never leaves.
-test("codeBlock.leaveOnTripleEnter() leaves indented code too", () => {
-  const { type, press, doc } = plain(codeBlock.leaveOnTripleEnter());
+test("codeBlock.exitOnTripleEnter() leaves indented code too", () => {
+  const { type, press, doc } = plain(codeBlock.exitOnTripleEnter());
   type("```a");
   press("Enter");
   type("  b");
@@ -25,8 +25,8 @@ test("codeBlock.leaveOnTripleEnter() leaves indented code too", () => {
 });
 
 // Likewise a closing fence typed on an auto-indented line (Markdown allows up to three spaces).
-test("leaveCodeOnClosingFence leaves on an indented fence", () => {
-  const { type, press, doc } = plain(codeBlock.leaveOnClosingFence());
+test("exitCodeOnClosingFence leaves on an indented fence", () => {
+  const { type, press, doc } = plain(codeBlock.exitOnClosingFence());
   type("```a");
   press("Enter");
   type("  b");

@@ -1,11 +1,11 @@
-/** Options for `scrollerOf`. */
+/** @internal Options for `scrollerOf`. */
 export interface ScrollerOptions {
   /** Only an element whose content overflows it, so one that scrolls now. */
   overflowing?: boolean | undefined;
 }
 
 /**
- * The nearest element above `el` that scrolls vertically, or null when only the page does. With
+ * @internal The nearest element above `el` that scrolls vertically, or null when only the page does. With
  * `overflowing`, only one whose content overflows it.
  */
 export function scrollerOf(el: Element, { overflowing = false }: ScrollerOptions = {}): HTMLElement | null {

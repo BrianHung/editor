@@ -1,8 +1,8 @@
-import { facetValue } from "@editor-components/core";
 import { embedProvider, embed } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed, resolveIn } from "#internal";
 import { MediaBlock, useMediaBlock, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
-import { type NodeViewComponentProps, useEditorState, useEditorView, usePhrase, shallowEqual, useCommand } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState, useEditorView, usePhrase, useCommand } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { type CSSProperties, forwardRef, useMemo, useState, useSyncExternalStore, useCallback } from "react";
 
 /** The narrowest and shortest a dragged frame gets, in CSS pixels. */
@@ -64,7 +64,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const say = usePhrase();
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
-  const providers = useEditorState((state) => facetValue(state, embedProvider));
+  const providers = useEditorState((state) => embedProvider.get(state));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
   // The origin of the editor's own window, which isn't the global one in a frame; unknown (null) on
   // a server and while hydrating, so a frame drawn there is drawn as for the page's own origin.
@@ -180,7 +180,7 @@ export interface UseEmbedToolbar extends UseMediaToolbar {
   /** Show it as the other kind: an embed as a bookmark card, a bookmark as an embed (when a provider takes its link). */
   convert: () => void;
   /** Whether `convert` would do anything. */
-  canConvert: boolean;
+  convertible: boolean;
 }
 
 /** The embed or bookmark selected whole, or under the pointer, in the nearest `<Editor.Root>`. */
@@ -189,11 +189,11 @@ export function useEmbedToolbar(): UseEmbedToolbar {
   const { pos, type, src } = toolbar;
   const kind = type === "embed" || type === "bookmark" ? type : null;
   const extra = useEditorState((state) => {
-    if (!kind || !src) return { provider: null, canConvert: false };
+    if (!kind || !src) return { provider: null, convertible: false };
     const resolved = resolveIn(state, src);
     return {
       provider: kind === "embed" ? (resolved?.provider.title ?? null) : null,
-      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== embed.genericProvider.name,
+      convertible: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== embed.genericProvider.name,
     };
   }, shallowEqual);
   const run = useCommand();
@@ -202,7 +202,7 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     ...extra,
     kind,
     url: src,
-    sized: kind === "embed" && toolbar.width !== null && toolbar.width !== "100%" && !toolbar.layout,
+    sized: kind === "embed" && toolbar.width !== null && toolbar.width !== "100%" && !toolbar.blockWidth,
     convert: useCallback(() => pos !== null && kind && run(embed.convert(kind === "embed" ? "bookmark" : "embed", pos)), [run, pos, kind]),
   };
 }

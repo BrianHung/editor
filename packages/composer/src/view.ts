@@ -1,5 +1,5 @@
 import {
-  Effect,
+  StateEffect,
   transactionListener,
   type TransactionUpdate,
   ViewPlugin,
@@ -195,7 +195,7 @@ class ComposerView {
     const report = (news: Omit<Parameters<typeof uploaded.of>[0], "id">) => {
       const { view } = this;
       if (view.isDestroyed || !attachmentsOf(view.state).some((a) => a.id === id)) return;
-      view.dispatch(ui(Effect.add(view.state.tr, uploaded.of({ id, ...news }))));
+      view.dispatch(ui(StateEffect.add(view.state.tr, uploaded.of({ id, ...news }))));
     };
     const file = this.files.get(id)?.file;
     if (!file) return report({ status: "failed" });
@@ -258,7 +258,7 @@ class ComposerView {
     const value = key.getState(view.state);
     if (view.isDestroyed || value?.pending !== sent) return;
     const back = failed && !configOf(view.state).editing && !messageText(view.state.doc) && !value.attachments?.length;
-    const tr = ui(Effect.add(view.state.tr, settled.of(back ? sent : null)));
+    const tr = ui(StateEffect.add(view.state.tr, settled.of(back ? sent : null)));
     if (back) tr.replaceWith(0, view.state.doc.content.size, sent.doc.content);
     view.dispatch(tr);
   }
@@ -267,7 +267,7 @@ class ComposerView {
 /** How each send ended, whether it failed: a view mounted on the state while it was pending (a box remounted) settles it too. */
 const deliveries = new WeakMap<Sent, Promise<boolean>>();
 
-const composers = ViewPlugin.define("composers", (view) => new ComposerView(view));
+const composers = ViewPlugin.define((view) => new ComposerView(view), { name: "composers" });
 
 export const composerViewOf = (view: EditorView): ComposerView | null => composers.get(view);
 
@@ -394,7 +394,7 @@ export function connectComposer(view: EditorView, handlers: ComposerHandlers): (
  * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
  * `disabled` reads; `composer.send` sends.
  */
-export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
+export const isSendable = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
 
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
@@ -403,9 +403,9 @@ export const canSend = (state: EditorState): boolean => ready(state) && refusalO
  */
 const send: Command = (state, dispatch) => {
   const value = key.getState(state);
-  if (!value || !canSend(state)) return false;
+  if (!value || !isSendable(state)) return false;
   if (dispatch) {
-    const tr = Effect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
+    const tr = StateEffect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
     // step, not with the typing just before.
     dispatch(configOf(state).editing ? ui(tr) : history.isolate(tr).delete(0, state.doc.content.size));
@@ -417,21 +417,21 @@ const send: Command = (state, dispatch) => {
 const refuse: Command = (state, dispatch) => {
   const reason = sendRefusalOf(state);
   if (reason === null) return false;
-  dispatch?.(ui(Effect.add(state.tr, refused.of(reason))));
+  dispatch?.(ui(StateEffect.add(state.tr, refused.of(reason))));
   return true;
 };
 
-/** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
+/** Stop the reply coming in: `onStop`. Applies only while one streams (`composer.settings`'s `streaming`). */
 const stop: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).streaming) return false;
-  dispatch?.(ui(Effect.add(state.tr, stopped.of(null))));
+  dispatch?.(ui(StateEffect.add(state.tr, stopped.of(null))));
   return true;
 };
 
 /** Leave the edit without saving: `onCancel`. Applies only while editing. */
 const cancel: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).editing) return false;
-  dispatch?.(ui(Effect.add(state.tr, cancelled.of(null))));
+  dispatch?.(ui(StateEffect.add(state.tr, cancelled.of(null))));
   return true;
 };
 
@@ -439,7 +439,7 @@ const cancel: Command = (state, dispatch) => {
 const editLast: Command = (state, dispatch, view) => {
   const value = key.getState(state);
   if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isComposerEmpty(state)) return false;
-  dispatch?.(ui(Effect.add(state.tr, editingLast.of(null))));
+  dispatch?.(ui(StateEffect.add(state.tr, editingLast.of(null))));
   return true;
 };
 
@@ -447,7 +447,7 @@ const attach =
   (files: readonly Attaching[]): Command =>
   (state, dispatch) => {
     if (!key.getState(state)?.attachments || !files.length || !mode.isEditable(state)) return false;
-    dispatch?.(ui(Effect.add(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
+    dispatch?.(ui(StateEffect.add(state.tr, attached.of(files.map((file) => ({ id: randomId(), ...file }))))));
     return true;
   };
 
@@ -458,7 +458,7 @@ const recall =
     const sent = index === null ? null : key.getState(state)?.history[index];
     if (dispatch) {
       const tr = sent ? state.tr.replaceWith(0, state.doc.content.size, sent.content) : state.tr.delete(0, state.doc.content.size);
-      dispatch(Effect.add(tr.setSelection(Selection.atEnd(tr.doc)), recalling.of(index)).scrollIntoView());
+      dispatch(StateEffect.add(tr.setSelection(Selection.atEnd(tr.doc)), recalling.of(index)).scrollIntoView());
     }
     return true;
   };
@@ -530,7 +530,7 @@ export const convertAttachmentToText =
       const put = isInCode(state.selection.$from)
         ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
         : state.tr.replaceSelection(textSlice(state.schema, text));
-      const tr = skipHistory(Effect.add(put, detached.of(id)));
+      const tr = skipHistory(StateEffect.add(put, detached.of(id)));
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -541,7 +541,7 @@ export const removeAttachment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!attachmentsOf(state).some((a) => a.id === id)) return false;
-    dispatch?.(ui(Effect.add(state.tr, detached.of(id))));
+    dispatch?.(ui(StateEffect.add(state.tr, detached.of(id))));
     return true;
   };
 
@@ -550,7 +550,7 @@ export const retryAttachment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!attachmentsOf(state).some((a) => a.id === id && a.status === "failed")) return false;
-    dispatch?.(ui(Effect.add(state.tr, uploaded.of({ id, status: "uploading" }))));
+    dispatch?.(ui(StateEffect.add(state.tr, uploaded.of({ id, status: "uploading" }))));
     return true;
   };
 
@@ -558,7 +558,7 @@ export const retryAttachment =
 const intoTray: Command = (state, dispatch) => {
   const { selection, doc } = state;
   if (!attachmentsOf(state).length || !selection.empty || selection.from !== Selection.atStart(doc).from) return false;
-  dispatch?.(ui(Effect.add(state.tr, trayFocusRequested.of(null))));
+  dispatch?.(ui(StateEffect.add(state.tr, trayFocusRequested.of(null))));
   return true;
 };
 
@@ -620,7 +620,7 @@ export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrLeave), newLine.handler.of(list.continueOrLeave));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrExit), newLine.handler.of(list.continueOrExit));
 
 /** Options for `pasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {

@@ -234,8 +234,8 @@ export const RECORD_FACETS = new Set(["nodeSpecs", "markSpecs", "nodeViews", "no
 /**
  * Each `Facet.define` whose `name` isn't its binding (a private `…Facet` binding names the facet
  * without the suffix), or whose name is plural when one input isn't a record keyed by name: a facet
- * is named for one input, as `keymap` and `updateListener` are. A predicate (`keepsBlockMarks`) reads
- * as a verb, and a name made at run time (a command's `${name} handler`) is the command's.
+ * is named for one input, as `keymap` and `updateListener` are. One record of settings is `…Settings`,
+ * a plural noun for one thing. A predicate (`keepsBlockMarks`) reads as a verb, and a name made at run time (a command's `${name} handler`) is the command's.
  */
 export function facetNameProblems(file: string, text: string): Found[] {
   const source = parse(file, text);
@@ -254,7 +254,7 @@ export function facetNameProblems(file: string, text: string): Found[] {
     const binding = node.name.text.replace(/Facet$/, "");
     const code = `${node.name.text}: "${name}"`;
     if (name !== binding) found.push({ line: lineOf(source, node), code: `${code} (the name isn't the binding)` });
-    else if (/s$/.test(name) && !RECORD_FACETS.has(name) && !/^(keeps|is|has)[A-Z]/.test(name))
+    else if (/s$/.test(name) && !RECORD_FACETS.has(name) && !/Settings$/.test(name) && !/^(keeps|is|has)[A-Z]/.test(name))
       found.push({ line: lineOf(source, node), code: `${code} (plural, but one input isn't a record keyed by name)` });
   });
   return found;

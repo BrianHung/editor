@@ -7,9 +7,8 @@ import {
   union,
   ViewPlugin,
   type Extension,
-  Effect,
+  StateEffect,
   Facet,
-  facetValue,
   mode,
   Prec,
   isDOMElement,
@@ -73,7 +72,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = Effect.define<PastedLink>({ name: "pasted" });
+const pasted = StateEffect.define<PastedLink>({ name: "pasted" });
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -88,7 +87,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
   state: {
     init: () => null,
     apply(tr, link, _old, state) {
-      const set = Effect.valuesOf(tr, pasted).at(-1);
+      const set = StateEffect.valuesOf(tr, pasted).at(-1);
       if (set) return set;
       if (!link || !(tr.docChanged || tr.selectionSet)) return link;
       if (!isRemoteTransaction(tr, state)) return null;
@@ -111,7 +110,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
       const link: PastedLink = { from, to: from + url.length, url };
       const tr = state.tr.insertText(url, from).addMark(link.from, link.to, type.create({ href: url }));
       tr.setSelection(TextSelection.create(tr.doc, link.to)).setMeta("uiEvent", "paste").scrollIntoView();
-      view.dispatch(Effect.add(tr, pasted.of(link)));
+      view.dispatch(StateEffect.add(tr, pasted.of(link)));
       return true;
     },
   },
@@ -128,7 +127,7 @@ const pastedLinkOf = (state: EditorState): PastedLink | null => key.getState(sta
 function pasteLinkChoicesOf(state: EditorState): string[] {
   const link = pastedLinkOf(state);
   if (!link) return [];
-  const kinds = facetValue(state, pasteLinkChoice).flatMap(({ kind, command }) => (command(link)(state) ? [kind] : []));
+  const kinds = pasteLinkChoice.get(state).flatMap(({ kind, command }) => (command(link)(state) ? [kind] : []));
   return kinds.length ? [...new Set([...kinds, "link"])] : [];
 }
 
@@ -141,7 +140,7 @@ const pasteLinkAs =
       dispatch?.(skipHistory(state.tr.setSelection(TextSelection.create(state.doc, target.to))));
       return true;
     }
-    const choice = facetValue(state, pasteLinkChoice).find((c) => c.kind === kind);
+    const choice = pasteLinkChoice.get(state).find((c) => c.kind === kind);
     return !!choice && choice.command(target)(state, dispatch && ((tr) => dispatch(history.isolate(tr))));
   };
 
@@ -264,7 +263,7 @@ class Press implements PluginView {
   }
 }
 
-const presses = ViewPlugin.define("linkPresses", (view) => new Press(view));
+const presses = ViewPlugin.define((view) => new Press(view), { name: "linkPresses" });
 
 /**
  * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in

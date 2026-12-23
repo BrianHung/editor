@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge";
 import { Presence } from "@automerge/automerge-repo/slim";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
-import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
+import { automergeSync } from "@editor-components/collaboration/automerge";
 import { markSpecs, nodeSpecs, union } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
@@ -114,7 +114,7 @@ function room() {
 /**
  * @automerge/prosemirror in an editor. Its blocks are the adapter's schema, so the editor takes
  * that schema's nodes and marks, with ProseMirror's own history. Cursors travel in automerge-repo's
- * `Presence` (`automergeCursors`). The plugins are made once, so turning the connection off
+ * `Presence` (`automergeSync.cursors`). The plugins are made once, so turning the connection off
  * and on keeps them.
  */
 function automerge(handle: Replica) {
@@ -125,7 +125,7 @@ function automerge(handle: Replica) {
     history(),
     baseKeymap(),
     automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
-    automergeCursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
+    automergeSync.cursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
   );
 }
 

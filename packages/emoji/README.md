@@ -107,7 +107,7 @@ function EmojiCompletions({ look }: { look: "list" | "grid" }) {
 
 ### `useEmojiMenu({ ownKeys? })`
 
-Returns the open `:` list in the shape emoji-components' suggestion menus take. `UseEmojiMenu` matches emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `EmojiMenuAnchor` at the `:`), and prop getters that merge your props. Highlighting, picking and dismissing go to the autocomplete; keys stay with the editor. Call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` with `emoji()` and `emojiCompletions()` in the view's state:
+Returns the open `:` list in the shape emoji-components' suggestion menus take. `EmojiSuggestionsValue` matches emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `VirtualAnchor` at the `:`), and prop getters that merge your props. Highlighting, picking and dismissing go to the autocomplete; keys stay with the editor. Call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` with `emoji()` and `emojiCompletions()` in the view's state:
 
 ```tsx fragment
 function ComposerEmojiMenu() {

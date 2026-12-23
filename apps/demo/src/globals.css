@@ -24,7 +24,7 @@
 @import "@editor-components/page/styles.css";
 @import "@editor-components/review/styles.css";
 @import "@editor-components/table/styles.css";
-@import "@editor-components/toc/styles.css";
+@import "@editor-components/table-of-contents/styles.css";
 @import "../registry/blocks/notion-page/notion.css";
 @import "../registry/blocks/linear-issue/linear.css";
 @import "../registry/blocks/slack-composer/slack.css";

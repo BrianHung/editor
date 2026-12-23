@@ -11,9 +11,8 @@ import {
   createState,
   deleteBackward,
   dispatchFilter,
-  Effect,
+  StateEffect,
   type Extension,
-  facetValue,
   inputRule,
   isActive,
   keymap,
@@ -251,33 +250,33 @@ test("changedMapping keeps two far-apart changes apart", () => {
 test("effects map through later steps or are dropped", () => {
   // an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried
   const state = stateOf(basics(), ({ doc, p }) => doc(p("hello world")));
-  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
-  const plain = Effect.define<number>({ name: "plain" });
+  const at = StateEffect.define<number>({ name: "at", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const plain = StateEffect.define<number>({ name: "plain" });
   const tr = state.tr.insertText("Oh, ", 1);
   expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
   expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
   // A sequence moves the effects of each command through the steps of the ones after it.
-  const mark: Command = (s, dispatch) => (dispatch?.(Effect.add(s.tr, at.of(7))), true);
+  const mark: Command = (s, dispatch) => (dispatch?.(StateEffect.add(s.tr, at.of(7))), true);
   const type: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("Oh, ", 1)), true);
   let sent: Transaction | undefined;
   Command.sequence(mark, type)(state, (t) => (sent = t));
-  expect(sent && Effect.valuesOf(sent, at)).toEqual([11]);
+  expect(sent && StateEffect.valuesOf(sent, at)).toEqual([11]);
 });
 
 test("rebaseTransaction moves steps and effects, keeps meta", () => {
-  // rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused
+  // rebaseTransaction: steps and effects over what was applied since; ProseMirror's meta kept, an unknown key not, a plugin's own refused
   const extension = union(
     basics(),
     plugin.of(() => history()),
   );
   const state = stateOf(extension, ({ doc, p }) => doc(p("hello world")));
-  const at = Effect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
+  const at = StateEffect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
-  const stale = Effect.add(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
+  const stale = StateEffect.add(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
   const rebased = rebaseTransaction(stale, transactions, now);
   expect(rebased && now.apply(rebased).doc.textContent).toBe("Oh, hello big world");
-  expect(rebased && [Effect.valuesOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
+  expect(rebased && [StateEffect.valuesOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, undefined]);
   // Not reached by what was applied since.
   expect(rebaseTransaction(stale, [], now)).toBeNull();
   // An undo carries the history it leaves, for the older document: it can't be moved.
@@ -297,7 +296,7 @@ test("isRemoteTransaction reads effects and binding marks", () => {
     ),
   );
   const tr = () => state.tr.insertText("x", 1);
-  expect(isRemoteTransaction(Effect.add(tr(), remoteEffect.of(true)), state)).toBe(true);
+  expect(isRemoteTransaction(StateEffect.add(tr(), remoteEffect.of(true)), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "here" }), state)).toBe(false);
   // Only the binding's own key: another plugin of the same name is not it.
@@ -330,7 +329,7 @@ describe("input rules", () => {
   test("Backspace takes back the last rule, bound once", () => {
     // Backspace takes back the rule that just fired, bound once however many extensions add rules
     const view = mount(union(basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))));
-    expect(facetValue(view.state, deleteBackward.handler).filter((handler) => handler === undoInputRule)).toHaveLength(1);
+    expect(deleteBackward.handler.get(view.state).filter((handler) => handler === undoInputRule)).toHaveLength(1);
     type(view, "a<-");
     expect(deleteBackward(view.state, view.dispatch)).toBe(true);
     expect(view.state.doc.textContent).toBe("a<-");
@@ -438,17 +437,17 @@ test("textSlice makes a paragraph per line, open at ends", () => {
 });
 
 test("effects are typed values read back in order", () => {
-  const open = Effect.define<number>({ name: "open" });
-  const close = Effect.define<null>({ name: "close" });
+  const open = StateEffect.define<number>({ name: "open" });
+  const close = StateEffect.define<null>({ name: "close" });
   const state = createState(basics());
-  const tr = Effect.add(state.tr, open.of(1), close.of(null));
-  Effect.add(tr, open.of(2));
-  expect(Effect.valuesOf(tr, open)).toEqual([1, 2]);
-  expect(Effect.valuesOf(tr, open).at(-1)).toBe(2);
-  expect(Effect.valuesOf(tr, close).at(-1)).toBeNull();
-  expect(Effect.valuesOf(tr, close).length > 0).toBe(true);
-  expect(Effect.valuesOf(state.tr, close).length > 0).toBe(false);
-  expect(Effect.valuesOf(state.tr, open)).toEqual([]);
+  const tr = StateEffect.add(state.tr, open.of(1), close.of(null));
+  StateEffect.add(tr, open.of(2));
+  expect(StateEffect.valuesOf(tr, open)).toEqual([1, 2]);
+  expect(StateEffect.valuesOf(tr, open).at(-1)).toBe(2);
+  expect(StateEffect.valuesOf(tr, close).at(-1)).toBeNull();
+  expect(StateEffect.valuesOf(tr, close).length > 0).toBe(true);
+  expect(StateEffect.valuesOf(state.tr, close).length > 0).toBe(false);
+  expect(StateEffect.valuesOf(state.tr, open)).toEqual([]);
 });
 
 test("a dispatch filter replaces or drops a transaction", () => {

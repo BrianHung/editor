@@ -10,7 +10,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -618,7 +618,7 @@
   }
 }
 /* ChatGPT's #8f8f8f, a step darker in light for 4.5:1 on the menu and its highlight */
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-chatgpt) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));

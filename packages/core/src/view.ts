@@ -2,9 +2,9 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import { Mapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { Facet, type Extension, facetValue } from "./facet";
-import { correction as correctionFacet, dispatchFilter, settle } from "./config";
-import { Effect, effectsIn, effectValues, isRemoteTransaction, isUndoRedo } from "./transaction";
+import { asExtension, Facet, type Extension } from "./facet";
+import { correction as correctionFacet, dispatchFilter, plugin, settle } from "./config";
+import { allowDocChange, StateEffect, effectsIn, effectValues, isRemoteTransaction, isHistoryTransaction } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -15,30 +15,36 @@ interface Live<V> {
 
 /**
  * A plugin's view that lives as long as its editor has the plugin, and that code holding the view
- * reaches with `get`, as CodeMirror's `ViewPlugin`: `new Plugin({ view: completions.view })`.
+ * reaches with `get`, as CodeMirror's `ViewPlugin`. It is an extension: `union(completions, …)`
+ * adds a plugin with its view to the editor.
  */
-export class ViewPlugin<V extends PluginView> {
+export class ViewPlugin<V extends PluginView> implements Extension {
+  /** Marks it as an extension, as every `Extension` is: never set. */
+  declare readonly extension?: never;
   /** Each editor's instance; null once it went with its editor, until the editor makes the plugin's view again. */
   private readonly live = new WeakMap<EditorView, Live<V> | null>();
   /** Whether each list of plugins seen has this one. */
   private readonly lists = new WeakMap<readonly Plugin[], boolean>();
 
   private constructor(
+    private readonly create: (view: EditorView) => V,
     /** @internal */
     readonly name: string,
-    private readonly create: (view: EditorView) => V,
-  ) {}
+  ) {
+    // Made when an editor is first built with it: `plugin` may not be defined yet as this module loads.
+    asExtension(this, () => plugin.of(new Plugin({ view: this.view })));
+  }
 
-  /** Define a view plugin, named for debugging, whose instance `create` makes for each editor it is in. */
-  static define<V extends PluginView>(name: string, create: (view: EditorView) => V): ViewPlugin<V> {
-    return new ViewPlugin(name, create);
+  /** Define a view plugin, whose instance `create` makes for each editor it is in. */
+  static define<V extends PluginView>(create: (view: EditorView) => V, spec: ViewPlugin.Spec): ViewPlugin<V> {
+    return new ViewPlugin(create, spec.name);
   }
 
   toString(): string {
     return `ViewPlugin:${this.name}`;
   }
 
-  /** The plugin spec's `view`. */
+  /** @internal The plugin spec's `view`, for a plugin of a package's own that also holds state or props. */
   readonly view = (view: EditorView): PluginView => {
     const live = this.live.get(view) ?? this.make(view);
     live.held++;
@@ -90,6 +96,14 @@ export class ViewPlugin<V extends PluginView> {
     const live = { value: this.create(view), seen: view.state, held: 0 };
     this.live.set(view, live);
     return live;
+  }
+}
+
+export declare namespace ViewPlugin {
+  /** What `ViewPlugin.define` makes a view plugin from. */
+  interface Spec {
+    /** Its name, for debugging. */
+    name: string;
   }
 }
 
@@ -166,7 +180,7 @@ class Measure implements PluginView {
   }
 }
 
-const measures = ViewPlugin.define("measures", (view) => new Measure(view));
+const measures = ViewPlugin.define((view) => new Measure(view), { name: "measures" });
 
 /** The plugin that runs each view's measure cycle; `resolveExtension` adds it to every editor. */
 export const measureCycle = new Plugin({ view: measures.view });
@@ -196,14 +210,14 @@ requestMeasure.flush = (view: EditorView): void => measures.get(view)?.run();
 /** One dispatch a view showed, as a listener hears it: CodeMirror's `ViewUpdate`. */
 export interface TransactionUpdate {
   readonly view: EditorView;
-  /** The transactions applied, the dispatched one and those appended to it. Empty in a gap. */
+  /** The transactions applied, the dispatched one and those appended to it. Empty when `untracked`. */
   readonly transactions: readonly Transaction[];
   /** The state before them. */
   readonly startState: EditorState;
   /** The state they made. */
   readonly state: EditorState;
   /** Whether the view reached `state` by transactions that weren't recorded. */
-  readonly gap: boolean;
+  readonly untracked: boolean;
 }
 
 /** Called once for each dispatch a view shows, after the view shows it. */
@@ -213,7 +227,7 @@ export type TransactionListener = (update: TransactionUpdate) => void;
 export const transactionListener = Facet.define<TransactionListener>({ name: "transactionListener" });
 
 /** A listener for each value of `type` a view's transactions carry. */
-export function onEffect<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {
+export function effectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {
   return transactionListener.of((update) => {
     for (const tr of update.transactions) for (const value of effectValues(tr, type)) listener(value, update);
   });
@@ -240,7 +254,7 @@ interface Entry {
  * it, in the editor's words (`phrase`). Said politely, once the view shows the transaction. An empty
  * text says nothing and clears what was said, once what it was about is gone (a list closed).
  */
-export const announce = Effect.define<string>({ name: "announce" });
+export const announce = StateEffect.define<string>({ name: "announce" });
 
 /**
  * A view's live region: out of sight, on the page from the time the view is made, so a screen reader
@@ -276,12 +290,12 @@ class Announcer implements PluginView {
   }
 }
 
-const announcers = ViewPlugin.define("announcements", (view) => new Announcer(view));
+const announcers = ViewPlugin.define((view) => new Announcer(view), { name: "announcements" });
 
 /** The plugin that owns each view's live region for `announce`; `resolveExtension` adds it to every editor. */
 export const announcements = new Plugin({ view: announcers.view });
 
-/** How many dispatches a view keeps for its listeners before it draws: past this, the oldest are a gap. */
+/** How many dispatches a view keeps for its listeners before it draws: past this, the oldest are heard as one untracked update. */
 const LOG_LIMIT = 100;
 
 const key = new PluginKey<Place>("transactions");
@@ -315,7 +329,7 @@ class TransactionLog implements PluginView {
     if (!at || last === now) return;
     this.told = now;
     const since = key.getState(last);
-    // The same place reconfigured. A state made afresh has no entries leading to it, so it is heard as a gap.
+    // The same place reconfigured. A state made afresh has no entries leading to it, so it is heard as untracked.
     if (!since || since === at) return;
     // Back from here to the place last told of. What was applied after this state stays, for a later draw.
     const pending: Entry[] = [];
@@ -329,9 +343,9 @@ class TransactionLog implements PluginView {
       reached = entry.from;
     }
     this.log = this.log.slice(shown + 1);
-    const updates: TransactionUpdate[] = pending.map(({ transactions, startState, state }) => ({ view, transactions, startState, state, gap: false }));
-    if (reached !== since) updates.unshift({ view, transactions: [], startState: last, state: pending[0]?.startState ?? now, gap: true });
-    const listeners = [...facetValue(now, transactionListener), ...this.added];
+    const updates: TransactionUpdate[] = pending.map(({ transactions, startState, state }) => ({ view, transactions, startState, state, untracked: false }));
+    if (reached !== since) updates.unshift({ view, transactions: [], startState: last, state: pending[0]?.startState ?? now, untracked: true });
+    const listeners = [...transactionListener.get(now), ...this.added];
     for (const update of updates) {
       announcers.get(view)?.say(update.transactions.flatMap((tr) => effectValues(tr, announce)));
       for (const listener of listeners) {
@@ -348,7 +362,7 @@ class TransactionLog implements PluginView {
   }
 }
 
-const logs = ViewPlugin.define("transactionLogs", (view) => new TransactionLog(view));
+const logs = ViewPlugin.define((view) => new TransactionLog(view), { name: "transactionLogs" });
 
 /**
  * Record that `view` applied `transactions` to `startState`, for its listeners to hear once it
@@ -390,7 +404,7 @@ const correctedKey = new PluginKey<true>("corrected");
 
 /** Run `state`'s corrections on `tr`, when it is an edit of the editor's own, and mark it corrected. */
 function correct(tr: Transaction, state: EditorState): Transaction {
-  if (!isRemoteTransaction(tr, state) && !isUndoRedo(tr, state)) for (const correction of facetValue(state, correctionFacet)) correction(tr, state);
+  if (!isRemoteTransaction(tr, state) && !isHistoryTransaction(tr, state)) for (const correction of correctionFacet.get(state)) correction(tr, state);
   return tr.setMeta(correctedKey, true);
 }
 
@@ -400,7 +414,7 @@ function correct(tr: Transaction, state: EditorState): Transaction {
  */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
-  for (const filter of facetValue(state, dispatchFilter)) {
+  for (const filter of dispatchFilter.get(state)) {
     next = filter(next, state);
     if (!next) return null;
   }
@@ -419,17 +433,17 @@ export const correctionsAfter = new Plugin({
   appendTransaction(trs, oldState, newState) {
     const [tr] = trs;
     if (trs.length !== 1 || !tr || tr.getMeta(correctedKey) || tr.getMeta("appendedTransaction")) return null;
-    if (!facetValue(oldState, correctionFacet).length) return null;
+    if (!correctionFacet.get(oldState).length || isRemoteTransaction(tr, oldState) || isHistoryTransaction(tr, oldState)) return null;
     const again = oldState.tr;
     for (const step of tr.steps) again.step(step);
     // The same selection in the document built again: any selection class maps, where only registered ones read back from JSON.
     if (tr.selectionSet) again.setSelection(tr.selection.map(again.doc, new Mapping()));
     const effects = effectsIn(tr);
-    if (effects.length) Effect.add(again, ...effects);
-    if (isRemoteTransaction(tr, oldState) || isUndoRedo(tr, oldState)) return null;
-    for (const correction of facetValue(oldState, correctionFacet)) correction(again, oldState);
+    if (effects.length) StateEffect.add(again, ...effects);
+    for (const correction of correctionFacet.get(oldState)) correction(again, oldState);
     if (again.steps.length === tr.steps.length) return null;
-    const out = newState.tr.setMeta(correctedKey, true);
+    // In the mode's guard as the edit it corrects, which the guard let through.
+    const out = allowDocChange(newState.tr.setMeta(correctedKey, true));
     for (const step of again.steps.slice(tr.steps.length)) out.step(step);
     return out;
   },

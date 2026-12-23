@@ -5,7 +5,7 @@ import { CodeCaptionView, codeBlockView } from "./view";
 import { nodeComponents } from "@editor-components/core/binding";
 
 /** Options for `codeBlock.views`. */
-export interface CodeBlockViewOptions {
+export interface CodeBlockViewsOptions {
   /** Your own header, drawn from `useCodeBlock()`; `CodeBlockHeader` by default. */
   header?: ComponentType | undefined;
   /** What shows under the code: a diagram from `@editor-components/mermaid/react`. */
@@ -18,7 +18,7 @@ export interface CodeBlockViewOptions {
 }
 
 /** `codeBlock()` from the root entry, drawn with React (`codeBlock.views`). */
-export function codeBlock(options: CodeBlockOptions & CodeBlockViewOptions = {}) {
+export function codeBlock(options: CodeBlockOptions & CodeBlockViewsOptions = {}) {
   return union(baseCodeBlock(options), codeBlock.views(options));
 }
 
@@ -28,5 +28,5 @@ export function codeBlock(options: CodeBlockOptions & CodeBlockViewOptions = {})
  * `header` to draw your own from `useCodeBlock()`, `preview` for what shows under the code, and
  * `lineNumbers` for a gutter of line numbers.
  */
-codeBlock.views = ({ header, preview, lineNumbers = false }: CodeBlockViewOptions = {}) =>
+codeBlock.views = ({ header, preview, lineNumbers = false }: CodeBlockViewsOptions = {}) =>
   nodeComponents.of({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });

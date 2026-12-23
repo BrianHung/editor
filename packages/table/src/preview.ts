@@ -1,4 +1,4 @@
-import { type Command, Effect, Facet, facetValue, changedMapping, mapPos, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, Facet, changedMapping, mapPos, skipHistory } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap, addColumn, addRow, removeColumn, removeRow, type TableRect } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -52,7 +52,7 @@ export interface TableResize {
 }
 
 /**
- * How many lines `table.resize` would really add or remove at the end of the table at `tablePos`: no
+ * How many lines `table.resizeAt` would really add or remove at the end of the table at `tablePos`: no
  * more empty ones than there are, and never the first. Null when there is no table there.
  */
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {
@@ -102,7 +102,7 @@ export interface TablePreviewSpec {
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
-export const setPreview = Effect.define<TableResizePreview | null>({
+export const setPreview = StateEffect.define<TableResizePreview | null>({
   name: "setPreview",
   map: (preview, mapping) => {
     if (!preview) return null;
@@ -112,10 +112,10 @@ export const setPreview = Effect.define<TableResizePreview | null>({
 });
 
 /**
- * Show what `table.resize(tablePos, resize)` would do without doing it: rows and columns it adds are
+ * Show what `table.resizeAt(tablePos, resize)` would do without doing it: rows and columns it adds are
  * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
  * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
- * until `table.resize` makes the change, which also ends the preview. `null` ends it without a change.
+ * until `table.resizeAt` makes the change, which also ends the preview. `null` ends it without a change.
  */
 export const previewTableResize =
   (tablePos: number, resize: TableResize | null): Command =>
@@ -128,7 +128,7 @@ export const previewTableResize =
     }
     const current = previewKey.getState(state) ?? null;
     if (same(current, next)) return true;
-    dispatch?.(skipHistory(Effect.add(state.tr, setPreview.of(next))));
+    dispatch?.(skipHistory(StateEffect.add(state.tr, setPreview.of(next))));
     return true;
   };
 
@@ -193,7 +193,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
   const columns = map.width + Math.min(preview.column, 0);
   const spec: TablePreviewSpec = { tablePreview: { column: preview.column } };
   const decorations: Decoration[] = [Decoration.node(preview.pos, preview.pos + table.nodeSize, {}, spec)];
-  const widget = facetValue(state, tablePreviewWidget);
+  const widget = tablePreviewWidget.get(state);
   const tag = (pos: number | undefined) => (pos !== undefined && table.nodeAt(pos)?.type.spec.tableRole === "header_cell" ? "th" : "td");
   const lastColumnHeader = columnIsHeader(map, table, map.width - 1);
 
@@ -240,7 +240,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
   state: {
     init: () => null,
     apply(tr, value) {
-      if (Effect.valuesOf(tr, setPreview).length > 0) return Effect.valuesOf(tr, setPreview).at(-1) ?? null;
+      if (StateEffect.valuesOf(tr, setPreview).length > 0) return StateEffect.valuesOf(tr, setPreview).at(-1) ?? null;
       if (!value || !tr.docChanged) return value;
       const pos = changedMapping(tr).mapResult(value.pos, 1);
       if (pos.deleted) return null;

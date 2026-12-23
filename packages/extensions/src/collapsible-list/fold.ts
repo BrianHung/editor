@@ -1,6 +1,6 @@
 import {
   Command,
-  Effect,
+  StateEffect,
   Prec,
   deleteBackward,
   deleteForward,
@@ -36,7 +36,7 @@ export interface Folds {
 }
 export const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
-export const flipFold = Effect.define<number>({ name: "flipFold", map: mapPos });
+export const flipFold = StateEffect.define<number>({ name: "flipFold", map: mapPos });
 
 /**
  * Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle
@@ -70,7 +70,7 @@ export const toggleFoldAt =
     const summary = node?.firstChild;
     if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
     if (dispatch) {
-      const tr = skipHistory(Effect.add(state.tr, flipFold.of(pos)));
+      const tr = skipHistory(StateEffect.add(state.tr, flipFold.of(pos)));
       const bodyFrom = pos + 1 + summary.nodeSize;
       const { from, to } = state.selection;
       // To the end of the summary's text, or the summary itself when it holds none (a divider).
@@ -133,7 +133,7 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
       const at = tr.mapping.map(pos + node.nodeSize);
       // The next toggle: another item, or another toggle of a flat list.
       tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
-      Effect.add(tr, flipFold.of(at)).setSelection(TextSelection.create(tr.doc, at + 2));
+      StateEffect.add(tr, flipFold.of(at)).setSelection(TextSelection.create(tr.doc, at + 2));
     }
     dispatch(tr.scrollIntoView());
   }
@@ -433,7 +433,7 @@ const foldPlugin = () =>
     state: {
       init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set()) }),
       apply(tr, prev) {
-        const flips = Effect.valuesOf(tr, flipFold);
+        const flips = StateEffect.valuesOf(tr, flipFold);
         if (!tr.docChanged && !tr.selectionSet && !flips.length) return prev;
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;
@@ -470,7 +470,7 @@ const foldPlugin = () =>
 export const folding = Prec.high(
   union(
     plugin.of(foldPlugin()),
-    toggleFold.keymap,
+    toggleFold.keyBinding,
     enter.handler.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
     deleteBackward.handler.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
     deleteForward.handler.of(joinForwardAcrossToggle),

@@ -107,10 +107,12 @@ render(stream.done());
 
 ```ts
 import { union } from "@editor-components/core";
-import { markdownCopy, markdownPaste } from "@editor-components/markdown";
+import { markdown } from "@editor-components/markdown";
 
-union(extension, markdownPaste(), markdownCopy());
+union(extension, markdown());
 ```
+
+`markdown({ test? })` is both of these; add one alone for one direction.
 
 - `markdownPaste({ test? })` turns pasted plain text that looks like Markdown (`looksLikeMarkdown`) into blocks. HTML pastes as it is, as does text pasted as plain text (⌘⇧V) or into code.
 - `markdownCopy()` puts the copy on the clipboard as Markdown plain text. Part of one block copies its words and marks, without the block's syntax (`## `, a fence). The clipboard's HTML is unchanged. Without it, the plain text has no Markdown.

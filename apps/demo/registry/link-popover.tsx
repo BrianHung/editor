@@ -3,7 +3,8 @@
 import { linkPopover, linkPopoverOf } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
-import { isComposingKey, keepFocus, useEditorState, useExtension, useLatest, usePhrase } from "@editor-components/react";
+import { isComposingKey, keepFocus, useEditorState, useExtension, usePhrase } from "@editor-components/react";
+import { useLatest } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -139,7 +140,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           {...link.popupProps}
-          aria-label={say(link.mode === "edit" ? "Edit link" : "Link")}
+          aria-label={say(link.editing ? "Edit link" : "Link")}
           initialFocus={false}
           finalFocus={false}
           className={cn(
@@ -147,12 +148,12 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
             "cn-link-popover-editor-popover-content-popover-width flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
             "cn-link-popover-editor-popover-content-menu-radius rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md ring-0",
             "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
-            link.mode === "edit" && suggestions && "p-0",
+            link.editing && suggestions && "p-0",
             className,
           )}
           {...props}
         >
-          {link.mode === "edit" ? (
+          {link.editing ? (
             suggestions ? (
               <EditWithSuggestions
                 link={link}

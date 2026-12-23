@@ -2,7 +2,7 @@
 
 import { resolveColor } from "@editor-components/extensions/color";
 import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
-import { tableOfContents, useTableOfContents } from "@editor-components/toc/react";
+import { tableOfContents, useTableOfContents } from "@editor-components/table-of-contents/react";
 import { cn } from "@/lib/utils";
 
 /**

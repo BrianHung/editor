@@ -1,4 +1,5 @@
-import { elementAnchor, useEditorState, useEditorView, useExtension, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
 import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
@@ -56,7 +57,7 @@ function useTableMove(view: EditorView | null, hovered: HoveredTable | null, mov
     const landing = (to: number) => (node ? (tableLineLanding(node, m.axis, m.from, to)?.at ?? null) : null);
     const wanted = moveTarget(m.table, m.axis, m.from, e.clientX, e.clientY, landing);
     // Where it can't go (before a header row), it stays where it is.
-    const fits = wanted && pos >= 0 && (wanted.to === m.from || table.moveLine(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
+    const fits = wanted && pos >= 0 && (wanted.to === m.from || table.moveLineAt(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
     const next = fits ? wanted : moveTarget(m.table, m.axis, m.from, m.x, m.y, landing);
     const over = next && lineCell(view, pos, m.axis, next.to);
     if (!next || !over) return;
@@ -69,7 +70,7 @@ function useTableMove(view: EditorView | null, hovered: HoveredTable | null, mov
     // Both lines found again: another peer may have added or taken lines since the pointer last moved.
     const from = pos >= 0 ? lineIndex(view, pos, m.axis, m.cell) : null;
     const to = pos >= 0 ? lineIndex(view, pos, m.axis, m.over) : null;
-    if (commit && from !== null && to !== null) table.moveLine(pos, { axis: m.axis, index: from }, to)(view.state, view.dispatch);
+    if (commit && from !== null && to !== null) table.moveLineAt(pos, { axis: m.axis, index: from }, to)(view.state, view.dispatch);
     view.focus();
   }, []);
   const { active, propsFor, finish } = usePointerDrag(view, move, { follow, end });
@@ -105,7 +106,7 @@ interface TableResize {
  */
 function preview(view: EditorView, d: Drag, target: Lines | null) {
   const pos = tablePos(view, d.table);
-  if (pos >= 0) table.previewResize(pos, target)(view.state, view.dispatch);
+  if (pos >= 0) table.previewResizeAt(pos, target)(view.state, view.dispatch);
 }
 
 /**
@@ -122,7 +123,7 @@ function useTableResize(view: EditorView | null, hovered: HoveredTable | null, d
   const end = useCallback((d: Drag, commit: boolean, view: EditorView) => {
     const at = dragged(view, d);
     // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
-    if (!(commit && at && table.resize(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
+    if (!(commit && at && table.resizeAt(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
   }, []);
   const { active, propsFor, finish } = usePointerDrag(view, drag, { follow, end });
 
@@ -161,7 +162,7 @@ const lineStart = (rect: Rect, axis: TableAxis) => (axis === "row" ? rect.top : 
  * A row's or column's menu, open: which line, and the grip it hangs from. The hook keeps its table's
  * element, so `run` finds the table wherever edits meanwhile have moved it.
  */
-export interface OpenTableMenu {
+export interface TableMenu {
   line: TableLine;
   /** The grip it hangs from, to position the menu against. */
   anchor: VirtualAnchor;
@@ -178,8 +179,8 @@ export interface TableMenuChange {
 }
 
 /**
- * A command for a line of the table at `tablePos`: one of the root's (`table.duplicateLine`,
- * `table.deleteLine`), or `(pos, line) => table.insertLine(pos, line, "before")`.
+ * A command for a line of the table at `tablePos`: one of the root's (`table.duplicateLineAt`,
+ * `table.removeLineAt`), or `(pos, line) => table.insertLineAt(pos, line, "before")`.
  */
 export type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 
@@ -190,7 +191,7 @@ export interface UseTableControls {
   /** Whether the hovered table (or the open menu's) has a header row and a header column: for the menu's switches. */
   header: { row: boolean; column: boolean } | null;
   /** The line the menu is open for. */
-  menu: OpenTableMenu | null;
+  menu: TableMenu | null;
   /** Whether the row or column menu is open. */
   menuOpen: boolean;
   /**
@@ -216,7 +217,7 @@ export interface UseTableControls {
   moving: TableMove | null;
   /**
    * Pointer handlers that make a grip a drag handle for its line: dragged along the
-   * table, the row (or column) goes where it's dropped (`table.moveLine`, one undo step), never before
+   * table, the row (or column) goes where it's dropped (`table.moveLineAt`, one undo step), never before
    * a header. A press that doesn't move stays a click, which opens the menu; Escape drops the move.
    */
   getMoveProps: (axis: TableAxis) => TableDragProps;
@@ -224,7 +225,7 @@ export interface UseTableControls {
    * Pointer handlers that make a part a drag handle for lines of these axes: dragging out shows the
    * rows (or columns) it adds as it goes, dragging back in hides the empty ones at the end it removes,
    * never one with something in it. Until the release that is a preview in this editor alone
-   * (`tables.previewResize`); the release makes it, as one transaction and one undo step. A press that
+   * (`tables.previewResizeAt`); the release makes it, as one transaction and one undo step. A press that
    * doesn't move stays a click.
    */
   getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
@@ -251,13 +252,13 @@ export function useTableControls(): UseTableControls {
   const toggleHeader = useCallback(
     (axis: TableAxis) => {
       const pos = view && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
-      if (view?.editable && pos >= 0) tables.toggleHeader(pos, axis)(view.state, view.dispatch);
+      if (view?.editable && pos >= 0) tables.toggleHeaderAt(pos, axis)(view.state, view.dispatch);
     },
     [view, hovered, menuTable],
   );
   const append = useCallback(
     (axis: TableAxis) => {
-      if (view?.editable && hovered) tables.appendLine(hovered.pos, axis)(view.state, view.dispatch);
+      if (view?.editable && hovered) tables.appendLineAt(hovered.pos, axis)(view.state, view.dispatch);
     },
     [view, hovered],
   );
@@ -351,7 +352,7 @@ function useHoverTracking(
 
 /** The row or column menu of the hovered table: opening it on a grip, and running a command on its line. */
 function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
-  const [menu, setMenu] = useState<OpenTableMenu | null>(null);
+  const [menu, setMenu] = useState<TableMenu | null>(null);
   // While a menu is open its grip stays put (the menu hangs from it). A ref, so a measure right
   // after an action already sees the menu closed.
   const menuOpen = useRef(false);
@@ -377,7 +378,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
       if (!view?.editable || !hovered || !trigger) return;
       const at = axis === "row" ? hovered.row : hovered.column;
       const line = { axis, index: at.index };
-      if (!tables.selectLine(hovered.pos, line)(view.state, view.dispatch)) return;
+      if (!tables.selectLineAt(hovered.pos, line)(view.state, view.dispatch)) return;
       const cells = selectedCells(view.state, hovered.pos);
       menuOffset.current = cells ? line.index - lineStart(cells, axis) : 0;
       menuOpen.current = true;

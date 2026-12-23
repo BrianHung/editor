@@ -70,7 +70,7 @@ class DropIndicator implements PluginView {
   }
 }
 
-const indicators = ViewPlugin.define("indicators", (view) => new DropIndicator(view));
+const indicators = ViewPlugin.define((view) => new DropIndicator(view), { name: "indicators" });
 
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;

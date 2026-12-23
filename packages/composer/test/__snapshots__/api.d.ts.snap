@@ -1,12 +1,11 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Facet, Filled, Extension } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import { MediaUpload } from "@editor-components/media";
+import { MediaUploader } from "@editor-components/media";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
-declare const composerConfig: Facet<ComposerConfig, Filled<ComposerConfig>>;
 declare function composerOf(state: EditorState): ComposerState | null;
 declare function isComposerEmpty(state: EditorState): boolean;
 interface Attachment {
@@ -38,9 +37,9 @@ interface SentMessage {
     doc: Node;
     attachments: readonly SentAttachment[];
 }
-interface ComposerOptions extends ComposerConfig {
+interface ComposerOptions extends ComposerSettings {
     attachments?: boolean | undefined;
-    placeholderDecoration?: boolean | undefined;
+    markEmptyBlock?: boolean | undefined;
 }
 interface ComposerHandlers {
     onSend?: ((message: SentMessage) => unknown) | undefined;
@@ -49,16 +48,16 @@ interface ComposerHandlers {
     onEditLast?: (() => void) | undefined;
     onStop?: (() => void) | undefined;
     onFiles?: ((files: File[]) => void) | undefined;
-    upload?: MediaUpload | undefined;
+    upload?: MediaUploader | undefined;
 }
 interface ComposerState {
-    pending: boolean;
+    sending: boolean;
     attachments: readonly Attachment[];
     editing: boolean;
     placeholder: string | null;
     streaming: boolean;
 }
-interface ComposerConfig {
+interface ComposerSettings {
     editing?: boolean | undefined;
     placeholder?: string | null | undefined;
     streaming?: boolean | undefined;
@@ -69,7 +68,7 @@ interface PasteAsAttachmentOptions {
     minLength?: number | undefined;
 }
 declare function pasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension;
-declare function composer({ attachments, placeholderDecoration, editing, placeholder: placeholderText, streaming, }?: ComposerOptions): Extension;
+declare function composer({ attachments, markEmptyBlock, editing, placeholder: placeholderText, streaming }?: ComposerOptions): Extension;
 declare namespace composer {
     var sendOnEnter: () => Extension;
     var sendOnModEnter: () => Extension;
@@ -84,7 +83,8 @@ declare namespace composer {
     var convertAttachmentToText: (id: string) => _editor_components_core.Command;
     var removeAttachment: (id: string) => _editor_components_core.Command;
     var retryAttachment: (id: string) => _editor_components_core.Command;
-    var canSend: (state: prosemirror_state.EditorState) => boolean;
+    var isSendable: (state: prosemirror_state.EditorState) => boolean;
+    var settings: _editor_components_core.Facet<ComposerSettings, _editor_components_core.Facet.Filled<ComposerSettings>>;
     var attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
     var uploadProgressOf: (view: EditorView) => UploadProgress | null;
     var connect: typeof connectComposer;
@@ -92,7 +92,7 @@ declare namespace composer {
     var isSending: (state: prosemirror_state.EditorState) => boolean;
     var refusalOf: (state: prosemirror_state.EditorState) => string | null;
     var sendRule: _editor_components_core.Facet<SendRule, readonly SendRule[]>;
-    var trayFocusRequested: _editor_components_core.Effect.Type<null>;
+    var attachmentsFocusRequested: _editor_components_core.StateEffect.Type<null>;
     var attachmentsOf: (state: prosemirror_state.EditorState) => readonly Attachment[];
     var cancelEdit: _editor_components_core.Command.Named;
     var editLast: _editor_components_core.Command.Named;
@@ -103,7 +103,7 @@ declare namespace composer {
     var send: _editor_components_core.Command.Named;
     var stopReply: _editor_components_core.Command.Named;
 }
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, composer, composerConfig, composerOf };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerHandlers, type ComposerOptions, type ComposerSettings, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, composer, composerOf };
 
 // ./react
 import * as _base_ui_react_types from "@base-ui/react/types";
@@ -196,21 +196,21 @@ declare namespace composer {
     export { composer_Attachment as Attachment, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentError as AttachmentError, composer_AttachmentLines as AttachmentLines, composer_AttachmentName as AttachmentName, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentProgress as AttachmentProgress, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentSize as AttachmentSize, composer_Attachments as Attachments, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_Content as Content, type composer_ContentProps as ContentProps, composer_End as End, composer_Expand as Expand, composer_Footer as Footer, composer_Header as Header, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, type composer_RootProps as RootProps, composer_Send as Send, composer_Start as Start, composer_Stop as Stop };
 }
 interface UseComposer {
-    isEmpty: boolean;
-    isMultiline: boolean;
-    isPending: boolean;
-    isEditing: boolean;
-    isStreaming: boolean;
-    isFocused: boolean;
-    isDisabled: boolean;
+    empty: boolean;
+    multiline: boolean;
+    sending: boolean;
+    editing: boolean;
+    streaming: boolean;
+    focused: boolean;
+    disabled: boolean;
     menuAnchor: Element | VirtualAnchor | null;
-    canSend: boolean;
+    sendable: boolean;
     refusal: string | null;
     attachments: readonly Attachment$1[];
     canAttach: boolean;
-    addFiles(files: Iterable<File>): boolean;
+    addAttachments(files: Iterable<File>): boolean;
     removeAttachment(id: string): boolean;
-    retry(id: string): boolean;
+    retryAttachment(id: string): boolean;
     send(): boolean;
     cancel(): boolean;
     stop(): boolean;

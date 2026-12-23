@@ -38,7 +38,7 @@ Only the peer that makes a block gives it an id. block-ids never assigns or chan
 block-ids detects remote transactions with `isRemoteTransaction` from `@editor-components/core/binding`. The `yjsSync`, `loroSync` and `automergeSync` bindings in `@editor-components/collaboration` register theirs. Your own binding marks each transaction with the `remoteEffect` effect, or registers its plugin key with `remoteTransaction`. Both are in `@editor-components/core/binding`; see core's Collaboration section.
 
 ```ts fragment
-view.dispatch(Effect.add(tr, remoteEffect.of(true)));
+view.dispatch(StateEffect.add(tr, remoteEffect.of(true)));
 ```
 
 Without the mark, each peer would give the same new block a different id.
@@ -61,12 +61,12 @@ blockIds({
 ```ts
 import { blockIds } from "@editor-components/block-ids";
 
-blockIds.find(state, "3f9a0c1e2b4d"); // { node, pos } or null
+blockIds.blockOf(state, "3f9a0c1e2b4d"); // { node, pos } or null
 blockIds.at(state); // the id of the innermost block around the cursor
 blockIds.at(state, pos);
 ```
 
-Both read only the node types the extension gives ids, so an `id` attribute on another node is ignored. Without the extension they find nothing. In `blockIds.find`'s result, `pos` is the position before the block, as `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
+Both read only the node types the extension gives ids, so an `id` attribute on another node is ignored. Without the extension they find nothing. In `blockIds.blockOf`'s result, `pos` is the position before the block, as `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
 
 ## License
 

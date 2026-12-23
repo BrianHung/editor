@@ -39,11 +39,11 @@ export interface MessageOptions {
   code?: CodeBlockOptions | undefined;
   /**
    * The keys out of a code block, which a box wants, as its line key (Enter, or Shift+Enter where
-   * Enter sends) is a new line in one: `codeBlock.leaveOnTripleEnter()`, `codeBlock.leaveOnClosingFence()` or
-   * `codeBlock.leaveOnArrowDown()`. Default the first and the last, as most editors.
+   * Enter sends) is a new line in one: `codeBlock.exitOnTripleEnter()`, `codeBlock.exitOnClosingFence()` or
+   * `codeBlock.exitOnArrowDown()`. Default the first and the last, as most editors.
    */
   leaveCode?: Extension | undefined;
-  /** Options for `history`: what one undo takes back, a word (`history.grouping.word`) or a burst of edits (`history.grouping.burst`). */
+  /** Options for `history`: where an undo event starts, at each word (`history.split.word`). */
   history?: HistoryOptions | undefined;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
   tableText?: TableText | undefined;
@@ -64,7 +64,7 @@ export function message({
   mentions: mentionOptions,
   blocks = ["list", "quote", "code"],
   code: codeBlockOptions,
-  leaveCode = union(codeBlock.leaveOnTripleEnter(), codeBlock.leaveOnArrowDown()),
+  leaveCode = union(codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown()),
   history: historyOptions,
   tableText,
   inlineSyntax = "markdown",

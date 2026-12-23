@@ -9,7 +9,7 @@ import type { Decoration, DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import { codeHighlights } from "../src";
 
-const extension = union(basicSetup(), math(), codeHighlights({ highlights }));
+const extension = union(basicSetup(), math(), codeHighlights({ highlighter: highlights }));
 type Deco = Decoration & { type: { attrs: Record<string, string> } };
 const decorationsOf = (state: EditorState) =>
   state.plugins.flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find() ?? []) as Deco[];

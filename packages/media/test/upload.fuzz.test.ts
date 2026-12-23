@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, type EditorMode, Effect, mode, plugin, setMode, undo, union } from "@editor-components/core";
+import { Compartment, type EditorMode, StateEffect, mode, plugin, undo, union } from "@editor-components/core";
 
 import { setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
@@ -7,7 +7,7 @@ import { type Node, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
-import { file, image, uploadPresence, type MediaUpload, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
+import { file, image, uploadPresence, type MediaUploader, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
 import { mediaUploadAt, uploadsOf } from "../src/upload";
 import { remoteEffect } from "@editor-components/core/binding";
 
@@ -66,7 +66,7 @@ function lines(doc: Node) {
 async function execute(actions: Action[]) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const calls: { done: boolean; finish: () => void; fail: () => void }[] = [];
-  const upload: MediaUpload = (file) =>
+  const upload: MediaUploader = (file) =>
     new Promise((resolve, reject) => {
       const call = { done: false, finish: () => resolve({ src: CDN + file.name }), fail: () => reject(new Error("offline")) };
       calls.push(call);
@@ -138,7 +138,7 @@ async function execute(actions: Action[]) {
         }
       } else if (kind === "mode") {
         editorMode = pick(MODES, a)!;
-        setMode(editorMode)(view.state, view.dispatch);
+        mode.set(editorMode)(view.state, view.dispatch);
       } else if (kind === "retry" && block) void mediaBlock.retryUpload(view, block.pos);
       else if (kind === "link" && block?.node.type.name === "image") {
         linked++;
@@ -194,7 +194,7 @@ test("a second successful replacement undoes in one step", async () => {
   // a second replacement that succeeds undoes back to the block's own file, in one step
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
-  const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
+  const upload: MediaUploader = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
   view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
@@ -220,7 +220,7 @@ test("a swapped uploadPresence is the one used", async () => {
     const listeners = new Set<() => void>();
     const presence: UploadPresence = {
       publish: () => {},
-      read: () => entries,
+      get: () => entries,
       subscribe: (changed) => (listeners.add(changed), () => listeners.delete(changed)),
     };
     return { presence, listeners };
@@ -228,13 +228,13 @@ test("a swapped uploadPresence is the one used", async () => {
   // The first room says another peer is uploading u1; the room swapped in says nobody is.
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), ({ doc, p }) => doc(p()));
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
-  view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(Effect.add(view.state.tr, slot.reconfigure(uploadPresence.of(second.presence))));
+  view.dispatch(StateEffect.add(view.state.tr, slot.reconfigure(uploadPresence.of(second.presence))));
   await flush();
   for (const listener of second.listeners) listener();
   await flush();

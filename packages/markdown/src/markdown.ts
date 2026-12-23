@@ -1,6 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { facetValue, plugin, editorError, isInCode } from "@editor-components/core";
+import { type Extension, plugin, editorError, isInCode, union } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Node, type Schema, Slice, type Mark } from "prosemirror-model";
@@ -460,7 +460,7 @@ const built = new WeakMap<readonly MarkdownRule[], Markdown>();
  * configuration: `markdownOf(view.state).serialize(view.state.doc)`.
  */
 export function markdownOf(state: EditorState): Markdown {
-  const rules = facetValue(state, markdownRule);
+  const rules = markdownRule.get(state);
   if (!rules.length)
     throw editorError("markdown/no-rules", "This editor has no Markdown rules: its features bring them (`heading()`), or add some with `markdownRule.of`.");
   let markdown = built.get(rules);
@@ -492,7 +492,7 @@ export function markdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
-          if (plain || isInCode($context) || !facetValue(view.state, markdownRule).length || !test(text)) return passOn;
+          if (plain || isInCode($context) || !markdownRule.get(view.state).length || !test(text)) return passOn;
           // Open, so a single line of text joins the line it lands in, as pasted HTML does; a title
           // the schema adds to every document isn't part of what was pasted.
           return markdownSlice(view.state, text);
@@ -524,7 +524,7 @@ export function markdownCopy() {
       props: {
         clipboardTextSerializer(slice, view) {
           // An empty string leaves the text to ProseMirror.
-          if (!facetValue(view.state, markdownRule).length) return "";
+          if (!markdownRule.get(view.state).length) return "";
           const markdown = markdownOf(view.state);
           const { schema } = markdown;
           const part = partOfOne(slice);
@@ -537,4 +537,13 @@ export function markdownCopy() {
       },
     }),
   );
+}
+
+/**
+ * Markdown on the clipboard both ways: copied content's plain text as Markdown (`markdownCopy`), and
+ * pasted text that reads as Markdown read into blocks (`markdownPaste`, with `options`). Each
+ * feature's Markdown rules say how its blocks read and write.
+ */
+export function markdown(options: MarkdownPasteOptions = {}): Extension {
+  return union(markdownCopy(), markdownPaste(options));
 }

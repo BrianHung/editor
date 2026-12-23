@@ -1,4 +1,4 @@
-import { Effect, plugin, type Extension, skipHistory } from "@editor-components/core";
+import { StateEffect, plugin, type Extension, skipHistory } from "@editor-components/core";
 
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -6,7 +6,7 @@ import { scrollerOf } from "../scroller";
 
 const key = new PluginKey<boolean>("inactive-selection");
 /** Whether the text has focus. */
-const setFocused = Effect.define<boolean>({ name: "setFocused" });
+const setFocused = StateEffect.define<boolean>({ name: "setFocused" });
 
 /**
  * Say whether the text has focus, without moving the page. Drawing or clearing the spans replaces
@@ -17,7 +17,7 @@ const setFocused = Effect.define<boolean>({ name: "setFocused" });
 function setFocus(view: EditorView, focused: boolean) {
   const scroller = scrollerOf(view.dom) ?? view.dom.ownerDocument.scrollingElement;
   const top = scroller?.scrollTop ?? 0;
-  view.dispatch(skipHistory(Effect.add(view.state.tr, setFocused.of(focused))));
+  view.dispatch(skipHistory(StateEffect.add(view.state.tr, setFocused.of(focused))));
   if (scroller && scroller.scrollTop !== top) scroller.scrollTop = top;
 }
 
@@ -35,7 +35,7 @@ export function inactiveSelection(): Extension {
       key,
       state: {
         init: () => false,
-        apply: (tr, focused) => Effect.valuesOf(tr, setFocused).at(-1) ?? focused,
+        apply: (tr, focused) => StateEffect.valuesOf(tr, setFocused).at(-1) ?? focused,
       },
       props: {
         decorations(state) {
@@ -49,7 +49,7 @@ export function inactiveSelection(): Extension {
         },
       },
       view: (view) => {
-        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(Effect.add(view.state.tr, setFocused.of(true)))));
+        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(StateEffect.add(view.state.tr, setFocused.of(true)))));
         return {};
       },
     }),

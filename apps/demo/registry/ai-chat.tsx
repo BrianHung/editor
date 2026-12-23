@@ -4,7 +4,8 @@ import { useChat } from "@ai-sdk/react";
 import { composer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
-import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
+import { Editor, useCommand, useEditorState, usePhrase } from "@editor-components/react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { messageView, Message } from "@/components/message";
@@ -70,7 +71,7 @@ export function AiChat({ transport, renderReply, placeholder, className, ...prop
             const streaming = busy && i === turns.length - 1;
             return (
               <div key={turn.id} data-slot="ai-chat-reply" className="group/reply flex flex-col gap-1">
-                {renderReply ? renderReply(text, streaming) : <Message extension={messages} markdown={text} streaming={streaming} />}
+                {renderReply ? renderReply(text, streaming) : <Message extension={messages} markdownSource={text} streaming={streaming} />}
                 {!streaming && text && (
                   <CopyToComposer
                     markdown={text}
@@ -117,7 +118,7 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
           )}
         </div>
       )}
-      {text && <Message variant="bubble" extension={messages} markdown={text} />}
+      {text && <Message variant="bubble" extension={messages} markdownSource={text} />}
     </div>
   );
 }

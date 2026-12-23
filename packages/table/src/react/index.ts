@@ -2,7 +2,7 @@ export * as TableControls from "./controls";
 export { table } from "./preview";
 export {
   type HoveredTable,
-  type OpenTableMenu,
+  type TableMenu,
   type TableAnchor,
   type TableDragProps,
   type TableLineCommand,

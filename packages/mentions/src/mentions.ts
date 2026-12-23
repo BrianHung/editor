@@ -8,9 +8,9 @@ import {
   linkLookups,
   linkMentionChoice,
   openLinkMentions,
-  type ResolveLink,
+  type LinkResolver,
   pageLinkRule,
-  type ResolvePage,
+  type PageResolver,
   defaultMentionKinds,
   type MentionKind,
   mentionSpec,
@@ -55,14 +55,14 @@ export interface MentionsOptions {
   /** How each kind reads as plain text. Defaults to `@` before people, groups and dates, `#` before channels, and nothing before the rest. */
   kinds?: Record<string, MentionKind> | undefined;
   /** Turn a typed `[[Title]]` into a mention of the page this finds. Without it, `[[` is text. */
-  resolvePage?: ResolvePage | undefined;
+  resolvePage?: PageResolver | undefined;
   /**
    * Looks up a web page's title and icon, for mentions of it. With it, a web address pasted over no
    * selection offers "Mention" in the paste menu (`link.pasteChoice`): a chip with the site's icon and
    * the page's title, showing the address's host until this answers and the address if it fails.
    * It may answer at once or with a promise.
    */
-  resolveLink?: ResolveLink | undefined;
+  resolveLink?: LinkResolver | undefined;
   /**
    * What Backspace just after a mention does: `"delete"` it whole (the default), `"select"` it so the
    * next Backspace deletes it, or turn it back into `"text"`, less its last character.

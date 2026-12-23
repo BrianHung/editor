@@ -1,18 +1,19 @@
-import { type EditorMode, mode, modeOf, setMode, union } from "@editor-components/core";
+import { type EditorMode, mode, modeOf, union } from "@editor-components/core";
 import { collabPeers, setup, tagged, stateOf } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { checklist } from "../src/checklist";
-import { isFolded, toggleFoldAt } from "../src/toggle-list";
+
+import { folding } from "../src/folding";
 import { basicSetup } from "@editor-components/basic";
 
 const b = tagged(basicSetup());
 
-/** `state` in `mode`, as the `setMode` command leaves it. */
-function inMode(state: EditorState, mode: EditorMode): EditorState {
+/** `state` in `mode`, as the `mode.set` command leaves it. */
+function inMode(state: EditorState, to: EditorMode): EditorState {
   let next = state;
-  setMode(mode)(state, (tr) => (next = state.apply(tr)));
+  mode.set(to)(state, (tr) => (next = state.apply(tr)));
   return next;
 }
 
@@ -81,8 +82,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(doc()).not.toContain("checked=true");
     // The toggle is the list's item.
     const toggle = view.state.doc.child(0).nodeSize + 1;
-    expect(current!.run(toggleFoldAt(toggle))).toBe(true);
-    expect(isFolded(view.state, toggle)).toBe(true);
+    expect(current!.run(folding.toggleAt(toggle))).toBe(true);
+    expect(folding.isFolded(view.state, toggle)).toBe(true);
   });
 
   test("a click on a link opens it in a new tab", () => {
@@ -114,7 +115,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 });
 
 describe("the mode", () => {
-  test("defaults to edit; setMode keeps plugin state", () => {
+  test("defaults to edit; mode.set keeps plugin state", () => {
     const state = stateOf(union(basicSetup(), mode()), ({ doc, p }) => doc(p("Hi")));
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
@@ -132,7 +133,7 @@ describe("the mode", () => {
     expect(doc()).toBe('doc(paragraph("Hi!"))');
     expect(view.editable).toBe(true);
     expect(view.dom.hasAttribute("aria-readonly")).toBe(false);
-    setMode("view")(view.state, view.dispatch);
+    mode.set("view")(view.state, view.dispatch);
     expect(view.dom.getAttribute("aria-readonly")).toBe("true");
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
     expect(view.state.selection.from).toBe(1);

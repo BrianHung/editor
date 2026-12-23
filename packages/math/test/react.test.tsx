@@ -1,4 +1,4 @@
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -111,7 +111,7 @@ test("a peer edit shows without moving the field's cursor", async () => {
   await run(mathCommands.openAt(1, { select: "end" }));
   input().setSelectionRange(1, 1);
   // Another peer types before it, in the same equation.
-  await act(async () => void view.dispatch(Effect.add(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
+  await act(async () => void view.dispatch(StateEffect.add(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
   expect(input().value).toBe("xab");
   expect(input().selectionStart).toBe(2);
 });

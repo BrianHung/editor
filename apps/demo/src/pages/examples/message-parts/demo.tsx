@@ -19,7 +19,7 @@ export function MessagePartsDemo() {
     <div className="flex w-full max-w-xl flex-col items-start gap-2">
       <Message.Root
         extension={messages}
-        markdown={reply.slice(0, length)}
+        markdownSource={reply.slice(0, length)}
         streaming={streaming}
         className="w-full rounded-lg border p-4 data-streaming:border-dashed"
       >

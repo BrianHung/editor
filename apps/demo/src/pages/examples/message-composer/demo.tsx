@@ -1,7 +1,7 @@
 import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 import { Editor, keepFocus, useCommand } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -17,7 +17,7 @@ const people: Mentionable[] = [
 ];
 
 /** Where your storage puts a file; here, the page keeps it as a blob: URL. */
-const upload: MediaUpload = async (file) => ({ src: URL.createObjectURL(file) });
+const upload: MediaUploader = async (file) => ({ src: URL.createObjectURL(file) });
 
 const MODELS = ["Fast", "Balanced", "Thorough"];
 

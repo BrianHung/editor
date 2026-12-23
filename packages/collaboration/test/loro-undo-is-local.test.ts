@@ -1,5 +1,5 @@
 import { createState, plugin, transactionListener, union } from "@editor-components/core";
-import { dispatchTransaction, isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { dispatchTransaction, isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
@@ -31,7 +31,7 @@ test("Loro undo of own typing is local, not a peer's", async () => {
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));
-              history.push(isUndoRedo(tr, state));
+              history.push(isHistoryTransaction(tr, state));
             }
         }),
       ),

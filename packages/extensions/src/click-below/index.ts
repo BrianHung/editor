@@ -6,7 +6,7 @@ import type { EditorView } from "prosemirror-view";
 /** Options for `clickBelow`. */
 export interface ClickBelowOptions {
   /** The block a click below the last one starts. Default `paragraph`. */
-  node?: string | undefined;
+  type?: string | undefined;
 }
 
 const key = new PluginKey("click-below");
@@ -24,7 +24,7 @@ function isBelowLastBlock(view: EditorView, y: number) {
  * after a toggle heading, a table or a code block, without keeping an empty paragraph at the end
  * of every document (that is `trailingNode`).
  */
-export function clickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
+export function clickBelow({ type: name = "paragraph" }: ClickBelowOptions = {}) {
   // Before the gap cursor's own click, which would put a gap cursor after a last table or code block.
   return Prec.high(
     plugin.of(
@@ -33,7 +33,7 @@ export function clickBelow({ node = "paragraph" }: ClickBelowOptions = {}) {
           key,
           props: {
             handleClick(view, _pos, event) {
-              const type = schema.nodes[node];
+              const type = schema.nodes[name];
               const { doc } = view.state;
               const last = doc.lastChild;
               if (!type || !last || !view.editable || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;

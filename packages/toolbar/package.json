@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/toolbar",
   "version": "1.0.0-alpha.1",
-  "description": "Toolbars for an editor: headless React parts with buttons that run commands and show what's on, and a toolbar over the selected text.",
+  "description": "Toolbars for an editor: unstyled React parts with buttons that run commands and show what's on, and a toolbar over the selected text.",
   "keywords": [
     "prosemirror",
     "editor",

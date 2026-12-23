@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Compartment, phrases, union, Effect } from "@editor-components/core";
+import { Compartment, phrases, union, StateEffect } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -7,13 +7,13 @@ import { Editor, useEditorView, usePhrase } from "../src";
 
 afterEach(cleanup);
 
-const language = Compartment.define();
+const language = Compartment.define("language");
 const german = phrases.of({ Contents: "Inhalt", Done: "Erledigt", "Viewing only": "Nur lesen", Send: "Senden" });
 
 let swap: (to: ReturnType<typeof phrases.of>) => void;
 function Send() {
   const view = useEditorView();
-  if (view) swap = (to) => view.dispatch(Effect.add(view.state.tr, language.reconfigure(to)));
+  if (view) swap = (to) => view.dispatch(StateEffect.add(view.state.tr, language.reconfigure(to)));
   return <button type="button">{usePhrase()("Send")}</button>;
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
+import { dayAndTime, firstDayOfWeek, formatLongDate, fromISODate, toISODate } from "@editor-components/mentions/dates/format";
 import { Select } from "@base-ui/react/select";
 import { Switch } from "@base-ui/react/switch";
 import { type DateFormat, dateMentions } from "@editor-components/mentions/dates";
 import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
-import { type Say, useEditorState, usePhrase, usePortalContainer } from "@editor-components/react";
+import { type Phrase, useEditorState, usePhrase, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
@@ -25,7 +26,7 @@ const FORMAT_LABELS: Record<DateFormat, string> = {
 const LOCAL = "local";
 
 /** Every time zone the runtime knows, by name, and the reader's own first. */
-const timeZones = (say: Say): Record<string, string> =>
+const timeZones = (say: Phrase): Record<string, string> =>
   Object.fromEntries([[LOCAL, say("Local time")], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
 
 const field = "cn-date-picker-field flex h-7 items-center gap-2 rounded-md border border-border px-2 text-sm";
@@ -54,7 +55,7 @@ function DateField({
     <div className={field}>
       <span className="min-w-0 flex-1 truncate">
         <span className="sr-only">{label}: </span>
-        <span data-slot="date-picker-value">{dateMentions.formatLong(day, { locale })}</span>
+        <span data-slot="date-picker-value">{formatLongDate(day, { locale })}</span>
       </span>
       {time !== null && (
         <input
@@ -154,8 +155,8 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
   const picker = useDatePicker();
   const { open, value, close, anchor, popupProps } = picker;
   const zone = value?.timeZone ?? undefined;
-  const start = value && dateMentions.dayAndTime(value.date, zone);
-  const end = value?.end ? dateMentions.dayAndTime(value.end, zone) : null;
+  const start = value && dayAndTime(value.date, zone);
+  const end = value?.end ? dayAndTime(value.end, zone) : null;
   const say = usePhrase();
   return (
     <Popover
@@ -189,7 +190,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
           <>
             <DateFields picker={picker} start={start} end={end} />
             <DateCalendar picker={picker} start={start} end={end} />
-            <DateOptions picker={picker} timed={start.time !== null} ranged={!!end} />
+            <DateFormatOptions picker={picker} timed={start.time !== null} ranged={!!end} />
           </>
         )}
       </EditorPopoverContent>
@@ -218,7 +219,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
           <button
             type="button"
             className={cn(control, "cn-date-picker-fields font-medium text-muted-foreground text-xs")}
-            onClick={() => setDate(dateMentions.toISO(new Date()))}
+            onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}
           </button>
@@ -243,15 +244,15 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
   const { locale, setDate, change } = picker;
   // Which mention it is open on: its calendar is drawn afresh, on its month, for each.
   const pos = useEditorState((state) => dateMentions.pickerOf(state)?.pos ?? null);
-  const from = dateMentions.fromISO(start.day) || undefined;
-  const to = (end && dateMentions.fromISO(end.day)) || undefined;
+  const from = fromISODate(start.day) || undefined;
+  const to = (end && fromISODate(end.day)) || undefined;
   const pickDay = (day: Date | undefined) => {
     if (!day) return;
-    if (start.time !== null) change({ days: { from: dateMentions.toISO(day) } });
-    else setDate(dateMentions.toISO(day));
+    if (start.time !== null) change({ days: { from: toISODate(day) } });
+    else setDate(toISODate(day));
   };
   const pickRange = (range: DateRange | undefined) => {
-    if (range?.from) change({ days: { from: dateMentions.toISO(range.from), to: dateMentions.toISO(range.to ?? range.from) } });
+    if (range?.from) change({ days: { from: toISODate(range.from), to: toISODate(range.to ?? range.from) } });
   };
   // Keyed by the mention, so another mention's picker opens on its own month, and one calendar
   // stays as an end or times come and go, focus where it was.
@@ -263,7 +264,7 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
       selected={from && { from, to }}
       {...(from && { defaultMonth: from })}
       onSelect={pickRange}
-      weekStartsOn={dateMentions.firstDayOfWeek(locale)}
+      weekStartsOn={firstDayOfWeek(locale)}
       autoFocus
     />
   ) : (
@@ -274,14 +275,14 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
       selected={from}
       {...(from && { defaultMonth: from })}
       onSelect={pickDay}
-      weekStartsOn={dateMentions.firstDayOfWeek(locale)}
+      weekStartsOn={firstDayOfWeek(locale)}
       autoFocus
     />
   );
 }
 
 /** End date and Include time, the format, and with a time its zone. */
-function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
+function DateFormatOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
   const { value, change, partProps } = picker;
   const say = usePhrase();
   const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, say(FORMAT_LABELS[format])])), [say]);

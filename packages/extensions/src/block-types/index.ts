@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { Command, Facet, facetValue, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
+import { Command, Facet, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
 import { hasTitle, setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
 export { hasTitle, setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
@@ -34,10 +34,11 @@ export interface BlockType {
   /** What typed at a line's start makes it: `"##"`, `"-"`, `"[]"`. */
   markdown?: string | undefined;
   /**
-   * The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. With `command`, `blockTypesOf`
-   * gives the first key it is bound to, so a menu shows a rebinding (`command.keys(keys)`).
+   * The key that makes it, as ProseMirror writes keys: `"Mod-Alt-1"`, for a menu to show. With
+   * `command`, `blockTypesOf` gives the first key it is bound to, so a menu shows a rebinding
+   * (`command.keys(keys)`).
    */
-  keys?: string | undefined;
+  shortcut?: string | undefined;
   /** The named command its keys run: `heading.toggle({ level: 1 })`. */
   command?: Command.Named | undefined;
   /**
@@ -72,8 +73,8 @@ const withKeys = new WeakMap<readonly BlockType[], WeakMap<object, readonly Bloc
 /** `type` with the key its command is bound to in `state`'s editor, or none when it is bound to none. */
 function bound(state: EditorState, type: BlockType): BlockType {
   if (!type.command) return type;
-  const keys = Command.keysOf(state, type.command)[0];
-  return keys === type.keys ? type : { ...type, keys };
+  const shortcut = Command.keysOf(state, type.command)[0];
+  return shortcut === type.shortcut ? type : { ...type, shortcut };
 }
 
 /** `type` in the words of `state`'s editor; its English title stays one of its keywords, so a search in English still finds it. */
@@ -91,7 +92,7 @@ function translated(state: EditorState, type: BlockType): BlockType {
  * list for the same configuration, so a selector that reads it re-renders only when it changes.
  */
 export function blockTypesOf(state: EditorState): readonly BlockType[] {
-  const types = facetValue(state, blockType);
+  const types = blockType.get(state);
   let list = types;
   if (state.schema.nodes.paragraph && !types.some((type) => type.node === "paragraph")) {
     list = withText.get(types) ?? [textBlockType, ...types];
@@ -99,14 +100,14 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
   }
   if (list.some((type) => type.command)) {
     // The keymaps are one array per configuration: whatever rebinds a key changes them.
-    const keymaps = facetValue(state, keymap);
+    const keymaps = keymap.get(state);
     let byKeys = withKeys.get(list);
     if (!byKeys) withKeys.set(list, (byKeys = new WeakMap()));
     let keyed = byKeys.get(keymaps);
     if (!keyed) byKeys.set(keymaps, (keyed = list.map((type) => bound(state, type))));
     list = keyed;
   }
-  const records = facetValue(state, phrases);
+  const records = phrases.get(state);
   if (!records.length) return list;
   let byWords = inWords.get(list);
   if (!byWords) inWords.set(list, (byWords = new WeakMap()));
@@ -121,7 +122,7 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
  * when that isn't a plain paragraph (a heading in a quote), then the wrapper nearest it (a quote, a
  * callout), then its paragraph.
  */
-export function blockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
+export function activeBlockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
   const { $from } = state.selection;
   const textblock = $from.parent;
   const active = types.filter((type) => type.active?.(state));

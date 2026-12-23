@@ -3,7 +3,7 @@ import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { deleteBackward } from "@editor-components/core";
 import { setup, tagged } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { toggleFoldAt } from "../src/toggle-list";
+import { folding } from "../src/folding";
 
 // Backspace at the start of a code block joins its text to the line before. ProseMirror's own join
 // (`joinMaybeClear`, through `clearIncompatible`) turns the code's "\n"s into the schema's
@@ -24,7 +24,7 @@ test("after a folded toggle, code lines become hard breaks", () => {
   const extension = basicSetup();
   const { doc, p, li, pre, toggle_list } = tagged<"toggle_list">(extension);
   const ed = setup(extension, doc(toggle_list(li(p("A"), p("body"))), pre("x\ny")));
-  expect(ed.run(toggleFoldAt(1))).toBe(true);
+  expect(ed.run(folding.toggleAt(1))).toBe(true);
   ed.select(ed.view.state.doc.child(0).nodeSize + 1);
   ed.run(deleteBackward);
   expect(ed.view.state.doc.firstChild?.firstChild?.firstChild?.textContent).not.toContain("\n");

@@ -1,8 +1,8 @@
-import { attrsReader, Facet, facetValue, editorError } from "@editor-components/core";
+import { attrsReader, Facet, editorError } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { MediaUpload } from "./upload";
+import type { MediaUploader } from "./upload";
 
 /**
  * Where a media block narrower than its column sits in it: against the side a line starts from,
@@ -162,7 +162,7 @@ export interface MediaBlockSpec {
   /** Which files it takes, when pasted, dropped or chosen. None without it. */
   accept?: ((file: File) => boolean) | undefined;
   /** Where its files upload. Default: the app's (`mediaUpload`), else a `data:` URL. */
-  upload?: MediaUpload | undefined;
+  upload?: MediaUploader | undefined;
   /** The attributes a block takes from its file as it goes in (its name, size and type). */
   fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
   /**
@@ -207,7 +207,7 @@ export const mediaBlockFacet: Facet<MediaBlockSpec> = Facet.define<MediaBlockSpe
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {
-  return facetValue(state, mediaBlockFacet).find((spec) => spec.name === name);
+  return mediaBlockFacet.get(state).find((spec) => spec.name === name);
 }
 
 /** Whether a node is one of the editor's media blocks. */
@@ -217,7 +217,7 @@ export const isMedia = (state: EditorState, node: Node | null | undefined): node
 export const mediaSourceOf = (state: EditorState, node: Node): string => textAttr(node, mediaSpec(state, node.type.name)?.source ?? "src");
 
 /** The first media block that takes a file. */
-export const specFor = (state: EditorState, file: File): MediaBlockSpec | undefined => facetValue(state, mediaBlockFacet).find((spec) => spec.accept?.(file));
+export const specFor = (state: EditorState, file: File): MediaBlockSpec | undefined => mediaBlockFacet.get(state).find((spec) => spec.accept?.(file));
 
 /** How long a source may take to say its size before it is given up on. */
 const TIMEOUT = 10_000;

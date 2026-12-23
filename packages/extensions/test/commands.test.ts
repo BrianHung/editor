@@ -11,7 +11,7 @@ import { heading } from "../src/heading";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { textAlign } from "../src/text-align";
-import { collapsibleHeading } from "../src/toggle-heading";
+import { collapsibleHeading } from "../src/collapsible-heading";
 
 const extension = union(
   doc(),
@@ -21,10 +21,10 @@ const extension = union(
   collapsibleHeading(),
   codeBlock(),
   code(),
-  color({ blocks: ["paragraph", "heading"] }),
+  color({ types: ["paragraph", "heading"] }),
   textAlign(),
 );
-const quotes = union(doc(), paragraph(), blockquote(), color({ blocks: ["paragraph", "blockquote"] }));
+const quotes = union(doc(), paragraph(), blockquote(), color({ types: ["paragraph", "blockquote"] }));
 const builders = tagged<"toggle_heading" | "color" | "code">(extension);
 const { doc: d, p, h1, h2, ul, li, pre } = builders;
 const toggle: Builder =
@@ -98,13 +98,12 @@ describe("setToggleHeading", () => {
 });
 
 describe("continueOrLeaveList", () => {
-  test("Enter in an empty item leaves the list", () =>
-    apply(extension, d(ul(li(p("one")), li(p("<a>")))), list.continueOrLeave, d(ul(li(p("one"))), p("<a>"))));
+  test("Enter in an empty item leaves the list", () => apply(extension, d(ul(li(p("one")), li(p("<a>")))), list.continueOrExit, d(ul(li(p("one"))), p("<a>"))));
 
   test("Enter in an empty nested item leaves every list", () =>
-    apply(extension, d(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrLeave, d(ul(li(p("one"))), p("<a>"))));
+    apply(extension, d(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrExit, d(ul(li(p("one"))), p("<a>"))));
 
-  test("Enter in an item with text splits it", () => apply(extension, d(ul(li(p("one<a>two")))), list.continueOrLeave, d(ul(li(p("one")), li(p("<a>two"))))));
+  test("Enter in an item with text splits it", () => apply(extension, d(ul(li(p("one<a>two")))), list.continueOrExit, d(ul(li(p("one")), li(p("<a>two"))))));
 });
 
 describe("color.set and color.setBackground", () => {

@@ -210,7 +210,7 @@ describe("colors", () => {
   });
 
   test("blocks given colors keep them beside their other styles", () => {
-    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), ({ doc, p }) => doc(p("x")));
+    current = setup(union(doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })), ({ doc, p }) => doc(p("x")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
@@ -225,7 +225,7 @@ describe("colors", () => {
   test("a palette's HTML writes block and mark colors", () => {
     // a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
-    current = setup(union(doc(), paragraph(), textAlign(), color({ blocks: ["paragraph"] })), ({ doc, p }) => doc(p("x"), p("y")));
+    current = setup(union(doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })), ({ doc, p }) => doc(p("x"), p("y")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     current.select(4, 5);
@@ -272,7 +272,7 @@ describe("the selection while focus is elsewhere", () => {
 });
 
 describe("adding a block beside another, as a block's + does", () => {
-  const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => blockActions.add(pos, { above })(view.state, view.dispatch);
+  const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => blockActions.insertAt(pos, { above })(view.state, view.dispatch);
 
   test("beside a list item adds another item", () => {
     // beside a list item, another item of the list; beside a list of one, an item inside it
@@ -299,7 +299,7 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(view.state.doc.child(3).type.name).toBe("paragraph");
 
     const flat = setup(flatListSetup(), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
-    expect(blockActions.add(0)(flat.view.state, flat.view.dispatch)).toBe(true);
+    expect(blockActions.insertAt(0)(flat.view.state, flat.view.dispatch)).toBe(true);
     const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
     expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);
     flat.destroy();

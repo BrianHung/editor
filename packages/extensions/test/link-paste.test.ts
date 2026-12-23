@@ -1,4 +1,4 @@
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -102,9 +102,9 @@ describe("a pasted link", () => {
     const { view, select } = page();
     select(4);
     paste(view, URL);
-    view.dispatch(Effect.add(view.state.tr.insertText("> ", 1), remoteEffect.of(true)));
+    view.dispatch(StateEffect.add(view.state.tr.insertText("> ", 1), remoteEffect.of(true)));
     expect(link.pastedOf(view.state)).toEqual({ from: 6, to: 6 + URL.length, url: URL });
-    view.dispatch(Effect.add(view.state.tr.delete(8, 10), remoteEffect.of(true)));
+    view.dispatch(StateEffect.add(view.state.tr.delete(8, 10), remoteEffect.of(true)));
     expect(link.pastedOf(view.state)).toBeNull();
   });
 });

@@ -52,8 +52,13 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props
 
 /** Props for `Toolbar.Button`. */
 export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
-  /** Disabled whatever the command says; `false` never enables one that doesn't apply. */
-  disabled?: boolean | undefined;
+  /**
+   * Disabled whatever the command says, or a function of the state for where that isn't whenever
+   * `command` doesn't apply: a clear-formatting button that stays on over text with nothing to clear
+   * (keep it stable, as `command`). `false` never enables one that doesn't apply. Default:
+   * disabled when `command`'s dry run fails.
+   */
+  disabled?: boolean | ((state: EditorState) => boolean) | undefined;
   /**
    * What it does: any ProseMirror command, disabled when it wouldn't apply. Without one it is only
    * one of the toolbar's controls, for what it renders: a menu's trigger.
@@ -66,11 +71,6 @@ export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "d
    * that can't edit (`"comment"`, `"view"`) too. Otherwise such a mode disables it. Default false.
    */
   keepsDocument?: boolean | undefined;
-  /**
-   * Whether it is enabled, where that isn't whenever `command` applies: a clear-formatting button
-   * that stays on over text with nothing to clear. Keep it stable, as `command`. Default: `command`'s dry run.
-   */
-  enabled?: ((state: EditorState) => boolean) | undefined;
 }
 
 /**
@@ -81,7 +81,7 @@ export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "d
  * Inside a `Root` it is Base UI's `Toolbar.Button`; outside one, a plain button.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { command, active, keepsDocument = false, enabled, disabled: off, onMouseDown, onClick, render, ...props },
+  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -89,11 +89,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
   const runs = useEditorState(
     useCallback(
-      (state: EditorState) => !command || ((keepsDocument || mode.isEditable(state)) && (enabled ?? command)(state)),
-      [command, enabled, keepsDocument],
+      (state: EditorState) => !command || ((keepsDocument || mode.isEditable(state)) && (typeof off === "function" ? !off(state) : command(state))),
+      [command, off, keepsDocument],
     ),
   );
-  const disabled = !!off || !runs;
+  const disabled = off === true || !runs;
   const own = {
     type: "button" as const,
     "data-slot": "toolbar-button",

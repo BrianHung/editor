@@ -143,7 +143,7 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
       closeOnClick
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
-      shortcut={choice.shortcut ?? (shortcuts && choice.type.keys ? keyLabels(choice.type.keys, names) : undefined)}
+      shortcut={choice.shortcut ?? (shortcuts && choice.type.shortcut ? keyLabels(choice.type.shortcut, names) : undefined)}
       aria-label={choice.content ? choice.label : undefined}
     >
       {choice.content ?? choice.label}

@@ -1,4 +1,4 @@
-import { Command, plugin, Prec, union, Effect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
+import { Command, plugin, Prec, union, StateEffect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -6,13 +6,13 @@ import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } 
 import type { DecorationSet, EditorView } from "prosemirror-view";
 
 /** How a query is matched. */
-export interface FindOptions {
+export interface FindQuery {
   /** Letters must match in case. Off by default. */
   caseSensitive: boolean;
   /** A match can't start or end inside a word. Off by default. */
   wholeWord: boolean;
   /** The query is a JavaScript regular expression. Off by default. */
-  regex: boolean;
+  regexp: boolean;
 }
 
 /** A match, as document positions. */
@@ -28,7 +28,7 @@ export interface FindState {
   /** What is being looked for. Kept when find closes, for the next time it opens. */
   query: string;
   /** Case, whole words and regular expressions, each on or off. */
-  options: FindOptions;
+  options: FindQuery;
   /** Every match, in document order. Empty while closed. */
   matches: readonly FindMatch[];
   /** The index in `matches` of the match that is selected, or -1 when the selection isn't one. */
@@ -42,15 +42,15 @@ export interface FindState {
 interface PluginState {
   open: boolean;
   query: string;
-  options: FindOptions;
+  options: FindQuery;
   error: string | null;
   replacement: string;
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = Effect.define<PluginState>({ name: "setFind" });
+const setFind = StateEffect.define<PluginState>({ name: "setFind" });
 
-const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
+const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regexp: false }, error: null, replacement: "" };
 
 /** What prosemirror-search looks for while find is closed: nothing. */
 const nothing = new SearchQuery({ search: "" });
@@ -73,12 +73,12 @@ function regexError(source: string): string | null {
 function update(
   state: EditorState,
   prev: PluginState,
-  change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> | undefined },
+  change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindQuery> | undefined },
 ): Transaction {
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };
-  if (next.open && options.regex && next.query) next.error = regexError(next.query);
-  const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
+  if (next.open && options.regexp && next.query) next.error = regexError(next.query);
+  const tr = skipHistory(StateEffect.add(state.tr, setFind.of(next)));
   if (!next.open) return setSearchState(tr, nothing);
   const query = searchQuery(next);
   const { from } = state.selection;
@@ -102,7 +102,7 @@ const searchQuery = ({ query, options, replacement }: PluginState) =>
     search: query,
     caseSensitive: options.caseSensitive,
     wholeWord: options.wholeWord,
-    regexp: options.regex,
+    regexp: options.regexp,
     literal: true,
     replace: replacement,
     filter: notDeleted,
@@ -145,7 +145,7 @@ const reveal = (view: EditorView) =>
 function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => Effect.valuesOf(tr, setFind).at(-1) ?? prev },
+    state: { init: () => initial, apply: (tr, prev) => StateEffect.valuesOf(tr, setFind).at(-1) ?? prev },
     props: {
       handleScrollToSelection(view) {
         if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
@@ -206,7 +206,7 @@ const openFind = Command.define({
     if (!find) return false;
     const selected = selectedQuery(state);
     // With regular expressions on, the text is still what to find: escaped.
-    const query = selected && find.options.regex ? selected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : selected;
+    const query = selected && find.options.regexp ? selected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : selected;
     dispatch?.(update(state, find, { open: true, query: query ?? find.query }));
     return true;
   },
@@ -224,7 +224,7 @@ const openFindWith =
 
 /** Look for `query`, with `options` changed as given, and select the first match from the selection on. */
 const setFindQuery =
-  (query: string, options?: Partial<FindOptions>): Command =>
+  (query: string, options?: Partial<FindQuery>): Command =>
   (state, dispatch) => {
     const find = key.getState(state);
     if (!find) return false;
@@ -243,7 +243,7 @@ const setFindReplacement =
     if (!find) return false;
     if (dispatch) {
       const next = { ...find, replacement };
-      const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
+      const tr = skipHistory(StateEffect.add(state.tr, setFind.of(next)));
       const search = getSearchState(state);
       dispatch(find.open && search ? setSearchState(tr, searchQuery(next), search.range) : tr);
     }
@@ -273,7 +273,7 @@ const closeFind = Command.define({
 });
 
 const findNextMatch = Command.define({ name: "findNext", keys: ["Mod-g"], prec: Prec.default, fallback: findNext });
-const findPrevMatch = Command.define({ name: "findPrev", keys: ["Shift-Mod-g"], prec: Prec.default, fallback: findPrev });
+const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g"], prec: Prec.default, fallback: findPrev });
 
 /**
  * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
@@ -285,10 +285,10 @@ export function find() {
   return union(
     plugin.of(() => [findPlugin(), search()]),
     revealSelectedMatch,
-    openFind.keymap,
-    findNextMatch.keymap,
-    findPrevMatch.keymap,
-    closeFind.keymap,
+    openFind.keyBinding,
+    findNextMatch.keyBinding,
+    findPrevMatch.keyBinding,
+    closeFind.keyBinding,
   );
 }
 
@@ -302,7 +302,7 @@ find.open = openFind;
 find.next = findNextMatch;
 
 /** Select the previous match, wrapping from the first to the last (⇧⌘G): prosemirror-search's `findPrev`. */
-find.prev = findPrevMatch;
+find.previous = findPrevMatch;
 
 /** Open find looking for `query`, as `find.open` does the selected text. */
 find.openWith = openFindWith;

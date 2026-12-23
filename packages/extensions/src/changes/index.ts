@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 
 /**
- * The nodes `test` picks in `ranges` of `doc` (`changedRanges`) or just beside them, each once: the
+ * @internal The nodes `test` picks in `ranges` of `doc` (`changedRanges`) or just beside them, each once: the
  * nodes a change can have made, moved or touched, for a plugin that looks only at those.
  */
 export function changedNodes(doc: Node, ranges: readonly { from: number; to: number }[], test: (node: Node) => boolean): { node: Node; pos: number }[] {

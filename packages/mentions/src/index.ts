@@ -1,5 +1,5 @@
-export type { LinkMetadata, ResolveLink } from "./schema";
-export type { ResolvePage } from "./schema";
+export type { LinkMetadata, LinkResolver } from "./schema";
+export type { PageResolver } from "./schema";
 export type {
   MentionAttrs,
   MentionKind,

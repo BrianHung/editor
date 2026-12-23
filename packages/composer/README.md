@@ -8,7 +8,7 @@ A message box for an `@editor-components/react` editor, with a send key, a pendi
 npm install @editor-components/composer @editor-components/core @editor-components/extensions @editor-components/react
 ```
 
-`/react` needs `@editor-components/react`. `@editor-components/media` is optional and provides the `MediaUpload` type of `upload`. Menus (`/`, `@`, `:`) come from `@editor-components/autocomplete` and the packages that add sources to it.
+`/react` needs `@editor-components/react`. `@editor-components/media` is optional and provides the `MediaUploader` type of `upload`. Menus (`/`, `@`, `:`) come from `@editor-components/autocomplete` and the packages that add sources to it.
 
 ## Usage
 
@@ -32,7 +32,7 @@ import { hardBreak } from "@editor-components/extensions/hard-break";
 import { italic } from "@editor-components/extensions/italic";
 import { link } from "@editor-components/extensions/link";
 import { paragraph } from "@editor-components/extensions/paragraph";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 import { Editor, useCommand } from "@editor-components/react";
 import { useState } from "react";
 
@@ -50,16 +50,16 @@ function SlashButton() {
 
 /** The app's own model select, reading the box. */
 function ModelSelect({ value, onChange }: { value: string; onChange: (model: string) => void }) {
-  const { isPending } = useComposer();
+  const { sending } = useComposer();
   return (
-    <select aria-label="Model" disabled={isPending} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select aria-label="Model" disabled={sending} value={value} onChange={(e) => onChange(e.target.value)}>
       <option>Fast</option>
       <option>Thorough</option>
     </select>
   );
 }
 
-export function Prompt({ send, upload }: { send: (message: SentMessage, model: string) => Promise<void>; upload: MediaUpload }) {
+export function Prompt({ send, upload }: { send: (message: SentMessage, model: string) => Promise<void>; upload: MediaUploader }) {
   const [model, setModel] = useState("Fast");
   return (
     <Editor.Root extension={message}>
@@ -102,7 +102,7 @@ Under `Editor.Provider`, the box works with a view your app creates. Put `compos
 
 | Part | Renders | Props and state |
 |---|---|---|
-| `Composer.Root` | `div` | Inside an editor with `composer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `composer.editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `onRefused(reason)` (a send one of the `composer.sendRule` held back), and `menuAnchor`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-pending`, `data-refused` (one of the `composer.sendRule` holds the message back), `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
+| `Composer.Root` | `div` | Inside an editor with `composer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `composer.editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `onRefused(reason)` (a send one of the `composer.sendRule` held back), and `menuAnchor`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-sending`, `data-refused` (one of the `composer.sendRule` holds the message back), `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
 | `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. `Editor.Content`'s props, `unstyled` too, for text a style of yours draws whole, and `autoFocus`, as on an input: read once as the text mounts, `true` or `"end"` puts the caret after the text, as an edit goes on from what was sent, `"start"` before it; it tries again on each frame for half a second while the text can't take focus yet, as in a popover that is opening. It is the text's and not the box's because the text is what takes focus, and it may mount after the box (a reply field shown on demand) or inside a part of yours that wraps it. |
 | `Composer.Header`, `.Footer`, `.Start`, `.End` | `div` | Boxes to lay out in; optional. |
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Runs `composer.send`, as the send key does, so its handlers apply. Keeps focus in the text. |
@@ -112,8 +112,8 @@ Under `Editor.Provider`, the box works with a view your app creates. Put `compos
 
 `useComposer()`, anywhere in the editor, returns:
 
-- State: `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `composer.canSend`, `refusal` (a `composer.sendRule` reason, or null), `menuAnchor`, `attachments` and `canAttach` (whether the box accepts files).
-- Actions: `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `composer.removeAttachment(id)` and `retry(id)`. `send()` runs `composer.send`, as the key and `Composer.Send` do, and returns whether the message was sent.
+- State: `empty`, `multiline`, `sending`, `editing`, `focused`, `disabled`, `sendable`, `refusal` (a `composer.sendRule` reason, or null), `menuAnchor`, `attachments` and `canAttach` (whether the box accepts files).
+- Actions: `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`. `send()` runs `composer.send`, as the key and `Composer.Send` do, and returns whether the message was sent.
 
 The buttons' and tray's names are phrases, translated with core's `phrases` facet.
 
@@ -126,15 +126,15 @@ Each key runs a named command, bound at high precedence:
 - `composer.cancelEdit` calls `onCancel` while editing.
 - `composer.stopReply` calls `onStop` on Escape while a reply streams.
 - `composer.editLast` calls `onEditLast` in an empty box.
-- `composer.focusAttachments` moves into the tray on ↑, or the backward arrow (← or, in right-to-left text, →), at the start of the text. It sends the `composer.trayFocusRequested` event; a tray of your own listens with `useEffectListener`.
+- `composer.focusAttachments` moves into the tray on ↑, or the backward arrow (← or, in right-to-left text, →), at the start of the text. It sends the `composer.attachmentsFocusRequested` event; a tray of your own listens with `useEffectListener`.
 
 By default, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit or stops a reply.
 
 The Send button also runs `composer.send`. Key-only behavior is a key handler (`composer.send.keyHandler`), which the button never runs.
 
-A send rule decides whether a message may be sent. Add one with `composer.sendRule.of(rule)`; `rule(state)` returns a reason it can't, or null. `composer.canSend` and the Send button ask rules often, so a rule must only answer, never act. Show the reason in `onRefused(reason)`, which runs once per refused send.
+A send rule decides whether a message may be sent. Add one with `composer.sendRule.of(rule)`; `rule(state)` returns a reason it can't, or null. `composer.isSendable` and the Send button ask rules often, so a rule must only answer, never act. Show the reason in `onRefused(reason)`, which runs once per refused send.
 
-While a rule refuses, `composer.canSend` is false, `useComposer().refusal` holds the reason, and `Composer.Root` and `Composer.Send` have `data-refused`. Send stays enabled, so pressing it shows why.
+While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` holds the reason, and `Composer.Root` and `Composer.Send` have `data-refused`. Send stays enabled, so pressing it shows why.
 
 ```tsx fragment
 // Over 4,000 characters, nothing sends: say so when someone tries.
@@ -201,17 +201,17 @@ The box has no menus of its own. The editor's completion sources set which menus
 
 Attachments are the box's state, not its text. They never become nodes, and undo doesn't affect them.
 
-With `composer({ attachments: true })`, pasted or dropped files go to the tray, ahead of a media block's file handlers. `addFiles` adds files from a picker. Each file uploads when added, through a `MediaUpload` like `mediaUpload`'s: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Send waits for every upload. `onSend`'s message has `attachments`, and a failed send restores them with the text.
+With `composer({ attachments: true })`, pasted or dropped files go to the tray, ahead of a media block's file handlers. `addAttachments` adds files from a picker. Each file uploads when added, through a `MediaUploader` like `mediaUpload`'s: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Send waits for every upload. `onSend`'s message has `attachments`, and a failed send restores them with the text.
 
 `composer.pasteAsAttachment({ minLength })` sends a paste of 5,000 characters or more to the tray as `Pasted text.txt`. `composer.convertAttachmentToText(id)` puts the text back in the box. You draw the chip with `data-pasted`, `AttachmentLines` and `AttachmentEdit`. A text file's content is its `AttachmentFile`'s `text`.
 
 In the tray, the arrow keys, Home and End move between files, and Backspace or Delete removes one. → past the last file, or Escape, returns to the text.
 
-The placeholder is the text's `aria-placeholder`. By default it is also `data-placeholder` on the empty block, which `base.css` draws. `composer({ placeholderDecoration: false })` turns that off.
+The placeholder is the text's `aria-placeholder`. By default it is also `data-placeholder` on the empty block, which `base.css` draws. `composer({ markEmptyBlock: false })` turns that off.
 
 Without React, use `composer({ attachments: true })` and `composer.connect(view, { onSend, onRefused, upload })` for the handlers; `Composer.Root` calls it from its props. Then `composer.addAttachments(files)`, `composer.convertAttachmentToText(id)`, `composer.removeAttachment(id)`, `composer.retryAttachment(id)` and `composer.attachmentsOf(state)`. Upload progress is kept outside the editor's state, so it never redraws the editor. `composer.uploadProgressOf(view)` returns a store to subscribe to (`get(id)`, `subscribe(listener)`), or null without a composer.
 
-The `composerConfig` facet holds how the box displays. `composer({ editing, placeholder, streaming })` sets the starting values. To change them while the editor runs, hold `composerConfig.of({ … })` in a compartment and reconfigure it: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`. `Composer.Root`'s `editing`, `placeholder` and `streaming` props override both, and work under `Editor.Provider` too. `composerOf(state)` reads the current values.
+The `composer.settings` facet holds how the box displays. `composer({ editing, placeholder, streaming })` sets the starting values. To change them while the editor runs, hold `composer.settings.of({ … })` in a compartment and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. `Composer.Root`'s `editing`, `placeholder` and `streaming` props override both, and work under `Editor.Provider` too. `composerOf(state)` reads the current values.
 
 ### On a phone
 
@@ -221,7 +221,7 @@ No part checks the viewport. Put controls in `Start` and `End`, and move them wi
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `composer`, `composer.pasteAsAttachment`, `composer.connect`, `composerConfig`, `composer.sendRule`, `composer.refusalOf`, `SendRule`, `composer.send`, `composer.newLine`, `composer.cancelEdit`, `composer.editLast`, `composer.focusAttachments`, `composer.trayFocusRequested`, `composer.sendOnEnter`, `composer.sendOnModEnter`, `composer.newLineOnShiftEnter`, `composer.newLineOnEnter`, `composer.cancelOnEscape`, `composer.editLastOnArrowUp`, `composer.recallPrevious`, `composer.recallNext`, `composer.recallOnArrows`, `composer.continueListOnSend`, `composerOf`, `composer.isEmpty`, `composer.isSending`, `composer.canSend`, `composer.attachmentsOf`, `composer.attachmentFilesOf`, `composer.uploadProgressOf`, `composer.stopReply`, `composer.addAttachments`, `composer.convertAttachmentToText`, `composer.removeAttachment`, `composer.retryAttachment`, `SentMessage`, `SentAttachment`, `UploadProgress`, `PasteAsAttachmentOptions`, `Attachment`, `AttachmentFile`, `AttachmentFiles`, `ComposerConfig`, `ComposerHandlers`, `ComposerOptions`, `ComposerState` |
+| `@editor-components/composer` | `composer`, `composer.pasteAsAttachment`, `composer.connect`, `composer.settings`, `composer.sendRule`, `composer.refusalOf`, `SendRule`, `composer.send`, `composer.newLine`, `composer.cancelEdit`, `composer.editLast`, `composer.focusAttachments`, `composer.attachmentsFocusRequested`, `composer.sendOnEnter`, `composer.sendOnModEnter`, `composer.newLineOnShiftEnter`, `composer.newLineOnEnter`, `composer.cancelOnEscape`, `composer.editLastOnArrowUp`, `composer.recallPrevious`, `composer.recallNext`, `composer.recallOnArrows`, `composer.continueListOnSend`, `composerOf`, `composer.isEmpty`, `composer.isSending`, `composer.isSendable`, `composer.attachmentsOf`, `composer.attachmentFilesOf`, `composer.uploadProgressOf`, `composer.stopReply`, `composer.addAttachments`, `composer.convertAttachmentToText`, `composer.removeAttachment`, `composer.retryAttachment`, `SentMessage`, `SentAttachment`, `UploadProgress`, `PasteAsAttachmentOptions`, `Attachment`, `AttachmentFile`, `AttachmentFiles`, `ComposerSettings`, `ComposerHandlers`, `ComposerOptions`, `ComposerState` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `UseAttachment`, `UseComposer` |
 
 ## License

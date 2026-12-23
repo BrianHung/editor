@@ -855,7 +855,7 @@
         "@editor-components/mermaid",
         "mermaid",
         "@editor-components/markdown",
-        "@editor-components/toc",
+        "@editor-components/table-of-contents",
         "@editor-components/page",
         "@editor-components/embed"
       ],
@@ -1081,7 +1081,7 @@
       "type": "registry:ui",
       "title": "Table of Contents",
       "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs tableOfContents.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react", "@editor-components/toc"],
+      "dependencies": ["@editor-components/extensions", "@editor-components/react", "@editor-components/table-of-contents"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {
@@ -1095,7 +1095,7 @@
       "type": "registry:ui",
       "title": "Page Outline",
       "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs tableOfContents.",
-      "dependencies": ["@editor-components/react", "@editor-components/toc"],
+      "dependencies": ["@editor-components/react", "@editor-components/table-of-contents"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {

@@ -93,7 +93,7 @@ export function paletteCSS(palette: Palette, selector = ":where(:root)"): string
  * What a color pasted from another app (an inline `color` or `background-color`, as Google Docs, Word
  * and copied web pages write them) is stored as: a palette's name, a CSS color, or null to drop it.
  */
-export type PastedColor = (css: string, kind: ColorKind) => string | null;
+export type PastedColorResolver = (css: string, kind: ColorKind) => string | null;
 
 /** A color as red, green and blue from 0 to 255, or null for one that isn't a hex or `rgb()`, or is transparent. */
 function parseRGB(css: string): [number, number, number] | null {
@@ -139,7 +139,7 @@ const GRAY = 0.12;
  */
 const GRAY_TEXT = 0.15;
 
-export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number | undefined } = {}): PastedColor {
+export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number | undefined } = {}): PastedColorResolver {
   const entries = (kind: ColorKind) =>
     Object.entries(palette).flatMap(([name, entry]) => {
       const value = entry[kind];
@@ -175,7 +175,7 @@ export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHue
 }
 
 /** Pasted colors are dropped: another app's colors are its own theme's. */
-export const dropPastedColor: PastedColor = () => null;
+export const dropPastedColor: PastedColorResolver = () => null;
 
 /** A resolver that writes out `palette`'s colors for one scheme, for HTML read without the palette's CSS. CSS colors pass through. */
 const paletteResolver =

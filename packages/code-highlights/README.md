@@ -20,22 +20,22 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 
 const extension = union(
   basicSetup(),
-  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage }),
+  codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage }),
 );
 ```
 
 A block is highlighted in its `language`. A block without a language, or in a language Pierre has no lexer for, stays plain.
 
-`highlights`, `loadLanguage` and `theme` are typed as `CodeHighlighter`, `CodeLexer` and `CodeTheme`: the parts of `@pierre/highlights` this package reads. Requiring a new minor of Pierre while it is 0.x, or a new major after 1.0, is a major release of this package.
+`highlighter`, `loadLanguage` and `theme` are typed as `CodeHighlighter`, `CodeLexer` and `CodeTheme`: the parts of `@pierre/highlights` this package reads. Requiring a new minor of Pierre while it is 0.x, or a new major after 1.0, is a major release of this package.
 
 ## Loading
 
 Code is plain until its highlighter loads. Then it is highlighted once and updated edit by edit:
 
 1. `loadLanguage` loads each language the page uses, about 20 KB of Wasm each, and highlights its blocks whole.
-2. `highlights` loads next, when the browser is idle or the cursor enters code. It is Pierre's live tokenizer, with every lexer in one module (about 190 KB compressed). Until it arrives, colors move with the text as it is edited.
+2. `highlighter` loads next, when the browser is idle or the cursor enters code. It is Pierre's live tokenizer, with every lexer in one module (about 190 KB compressed). Until it arrives, colors move with the text as it is edited.
 
-A read-only editor with `loadLanguage` loads `highlights` only when its code changes, such as from a collaborator's edit. Editors made from one `codeHighlights` share what it loads. Without `loadLanguage`, `highlights` loads the first time a block has a language. To highlight from the first render, pass the module itself (`import * as highlights from "@pierre/highlights"`).
+A read-only editor with `loadLanguage` loads `highlighter` only when its code changes, such as from a collaborator's edit. Editors made from one `codeHighlights` share what it loads. Without `loadLanguage`, `highlights` loads the first time a block has a language. To highlight from the first render, pass the module itself (`import * as highlights from "@pierre/highlights"`).
 
 `loadLanguage` imports each language by name, in its own chunk. Any function from a name to a language module works, such as one that lists only your site's languages.
 
@@ -47,7 +47,7 @@ Code is colored by a theme object in JavaScript, or by CSS variables.
 
 ### A theme
 
-By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color. The page's `color-scheme` picks one, with no re-highlight. The themes load with the first language, or with `highlights`.
+By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color. The page's `color-scheme` picks one, with no re-highlight. The themes load with the first language, or with `highlighter`.
 
 `theme` takes any theme `@pierre/highlights` exports, or a light and a dark one:
 
@@ -55,8 +55,8 @@ By default each token gets Pierre Light and Pierre Dark in one `light-dark()` co
 import { codeHighlights } from "@editor-components/code-highlights";
 import { githubDark, githubLight } from "@pierre/highlights";
 
-codeHighlights({ highlights, theme: githubDark });
-codeHighlights({ highlights, theme: { light: githubLight, dark: githubDark } });
+codeHighlights({ highlighter: highlights, theme: githubDark });
+codeHighlights({ highlighter: highlights, theme: { light: githubLight, dark: githubDark } });
 ```
 
 The theme is fixed when the editor is created. To change it, create the extension again.
@@ -68,7 +68,7 @@ The theme is fixed when the editor is created. To change it, create the extensio
 ```ts
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 
-codeHighlights({ highlights, theme: cssVariablesTheme });
+codeHighlights({ highlighter: highlights, theme: cssVariablesTheme });
 ```
 
 Set the variables on the editor or an ancestor. A class restyles one editor, with no re-highlight:

@@ -1,4 +1,4 @@
-import { createState, Effect, type Extension, onEffect, union, changedMapping } from "@editor-components/core";
+import { createState, StateEffect, type Extension, effectListener, union, changedMapping } from "@editor-components/core";
 import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -27,7 +27,7 @@ let requested = 0;
 afterEach(() => view?.destroy());
 function mount(extension: Extension, html: string, from: number, to = from) {
   requested = 0;
-  const heard = onEffect(bubbleMenu.focusRequested, () => requested++);
+  const heard = effectListener(bubbleMenu.focusRequested, () => requested++);
   const state = createState(union(extension, heard), { content: html });
   view = new EditorView(document.createElement("div"), {
     state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))),
@@ -57,13 +57,13 @@ test("a dismissed toolbar returns only when the selection moves", () => {
   const v = mount(union(basicSetup(), bubbleMenu()), "<p>one</p><p>hello</p>", 6, 11);
   bubbleMenu.close(v.state, v.dispatch);
   // A remote edit above it, as steps.
-  v.dispatch(Effect.add(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));
+  v.dispatch(StateEffect.add(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");
   expect(bubbleMenuOf(v.state)?.dismissed).not.toBe(null);
   // One written over the whole document, as y-prosemirror writes it, the selection kept in the text.
   const before = v.state;
   const first = before.schema.node("paragraph", null, before.schema.text("first"));
-  const all = Effect.add(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remoteEffect.of(true));
+  const all = StateEffect.add(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remoteEffect.of(true));
   all.setSelection(before.selection.map(all.doc, changedMapping(all)));
   v.dispatch(all);
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");

@@ -23,17 +23,17 @@ import { Editor } from "@editor-components/react";
 </Editor.Root>
 ```
 
-Outside React, `mode` adds it to the extension and the `setMode` command changes it. The mode is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state when it changes:
+Outside React, `mode` adds it to the extension and the `mode.set` command changes it. The mode is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state when it changes:
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, setMode, union } from "@editor-components/core";
+import { createState, mode, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
 const view = new EditorView(place, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
-setMode("edit")(view.state, view.dispatch);
+mode.set("edit")(view.state, view.dispatch);
 ```
 
 <AttrTable head={["Mode", "What the person can do"]} rows={api.modes} />

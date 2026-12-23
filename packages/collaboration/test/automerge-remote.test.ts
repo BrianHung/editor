@@ -5,7 +5,7 @@ import { createState, markSpecs, nodeSpecs, transactionListener, union } from "@
 import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { type AutomergePresence, automergeCursors, automergeSync } from "../src/automerge";
+import { type AutomergePresence, automergeSync } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
@@ -57,7 +57,7 @@ test("automergeSync marks peer changes remote, own changes local", async () => {
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
     automergeSync({ handle, path, adapter: basicSchemaAdapter }),
-    automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
+    automergeSync.cursors({ handle, path, adapter: basicSchemaAdapter, presence }),
     comments({ onChange: (comments) => void reported.push(comments) }),
     transactionListener.of(({ transactions, state }) => {
       for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));

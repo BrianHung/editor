@@ -4,8 +4,7 @@ import {
   Prec,
   union,
   type Command,
-  facetValue,
-  Effect,
+  StateEffect,
   mode,
   ViewPlugin,
   editorError,
@@ -49,7 +48,7 @@ export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "descriptio
  * Looks up a page's title, description, picture and icon: your server reading its `<meta>` tags,
  * or a service. The editor never fetches anything itself.
  */
-export type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
+export type BookmarkFetcher = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 
 /** What a supported link pasted on an empty line becomes: see `EmbedOptions.paste`. */
 type EmbedPaste = "menu" | "embed" | "link";
@@ -77,7 +76,7 @@ function pasteEmbedLink(toEmbed: (link: PastedLink) => Command): (view: EditorVi
     if (!url) return false;
     const from = view.state.selection.from;
     const link: PastedLink = { from, to: from + text.length, url: url.href };
-    const providers = facetValue(view.state, embedProvider).filter((p) => p.name !== genericProvider.name);
+    const providers = embedProvider.get(view.state).filter((p) => p.name !== genericProvider.name);
     if (!resolveEmbed(url.href, providers)) return false;
     // The link goes in first, so undo gives it back as text.
     view.dispatch(insertLink(view.state, text));
@@ -93,7 +92,7 @@ interface Lookups {
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
 /** A link's lookup settled, with a card or without one. */
-const bookmarkSettled = Effect.define<string>({ name: "bookmarkSettled" });
+const bookmarkSettled = StateEffect.define<string>({ name: "bookmarkSettled" });
 
 /** Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. */
 export function isBookmarkPending(state: EditorState, url: string): boolean {
@@ -101,60 +100,63 @@ export function isBookmarkPending(state: EditorState, url: string): boolean {
 }
 
 /** Bookmark cards filled in by `fetchBookmark`. */
-function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark | undefined }): Plugin[] {
+function embedPlugins({ fetchBookmark }: { fetchBookmark: BookmarkFetcher | undefined }): Plugin[] {
   return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
 /** Each bookmark plugin's `fetchBookmark`, read by the one view of them all as the state holds it. */
-const fetchers = new WeakMap<Plugin, FetchBookmark>();
+const fetchers = new WeakMap<Plugin, BookmarkFetcher>();
 
 /**
  * The lookups, made once for every `embed`: kept through a reconfigure (a mode change, a
  * menu's keys, a new `embed` in a compartment), so a lookup under way goes on.
  */
-const lookupViews = ViewPlugin.define("lookupViews", (): PluginView => {
-  const controller = new AbortController();
-  return {
-    update(view, prevState) {
-      const before = bookmarkLookups.getState(prevState)?.pending;
-      const now = bookmarkLookups.getState(view.state)?.pending;
-      if (!now || now === before) return;
-      const plugin = bookmarkLookups.get(view.state);
-      const fetchBookmark = plugin && fetchers.get(plugin);
-      if (!fetchBookmark) return;
-      for (const url of now) {
-        if (before?.has(url)) continue;
-        // Null when the lookup failed: the card stays as it was.
-        const settle = (meta: BookmarkMetadata | null) => {
-          if (view.isDestroyed) return;
-          // The editor's own write, not the person's.
-          const tr = mode.bookkeeping(view.state.tr);
-          if (meta) fill(tr, url, meta);
-          view.dispatch(Effect.add(tr, bookmarkSettled.of(url)));
-        };
-        fetchBookmark(url, controller.signal).then(
-          (meta) => settle(meta ?? {}),
-          () => settle(null),
-        );
-      }
-    },
-    destroy: () => controller.abort(),
-  };
-});
+const lookupViews = ViewPlugin.define(
+  (): PluginView => {
+    const controller = new AbortController();
+    return {
+      update(view, prevState) {
+        const before = bookmarkLookups.getState(prevState)?.pending;
+        const now = bookmarkLookups.getState(view.state)?.pending;
+        if (!now || now === before) return;
+        const plugin = bookmarkLookups.get(view.state);
+        const fetchBookmark = plugin && fetchers.get(plugin);
+        if (!fetchBookmark) return;
+        for (const url of now) {
+          if (before?.has(url)) continue;
+          // Null when the lookup failed: the card stays as it was.
+          const settle = (meta: BookmarkMetadata | null) => {
+            if (view.isDestroyed) return;
+            // The editor's own write, not the person's.
+            const tr = mode.markBookkeeping(view.state.tr);
+            if (meta) fill(tr, url, meta);
+            view.dispatch(StateEffect.add(tr, bookmarkSettled.of(url)));
+          };
+          fetchBookmark(url, controller.signal).then(
+            (meta) => settle(meta ?? {}),
+            () => settle(null),
+          );
+        }
+      },
+      destroy: () => controller.abort(),
+    };
+  },
+  { name: "lookupViews" },
+);
 
 /**
  * The plugin that fills in the cards of bookmarks put in or edited here without a title, one lookup
  * of a link at a time. A link found to have no card gets an empty title, so it isn't asked again; a
  * lookup that failed leaves the title out, to be asked again by the next bookmark of it put in.
  */
-function bookmarkPlugin(fetchBookmark: FetchBookmark) {
+function bookmarkPlugin(fetchBookmark: BookmarkFetcher) {
   const plugin = new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
       init: () => ({ pending: new Set() }),
       apply(tr, lookups, _old, state) {
         let { pending } = lookups;
-        const settled = Effect.valuesOf(tr, bookmarkSettled);
+        const settled = StateEffect.valuesOf(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const back = changedMapping(tr).invert();
@@ -203,7 +205,7 @@ function fill(tr: Transaction, url: string, meta: BookmarkMetadata) {
 }
 
 /** The link's frame, from the editor's providers; null when none takes it. */
-export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProvider));
+export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, embedProvider.get(state));
 
 /** An embed's attributes for a resolved link: a new frame starts at its provider's size and shape. */
 const frameAttrs = (resolved: ResolvedEmbed): Partial<EmbedAttrs> => ({ url: resolved.url, aspectRatio: resolved.aspectRatio, height: null });
@@ -337,7 +339,7 @@ export interface EmbedOptions {
    * Looks up a bookmarked page's title, description, picture and icon, for a bookmark put in on this
    * peer. Without it, a bookmark shows its link.
    */
-  fetchBookmark?: FetchBookmark | undefined;
+  fetchBookmark?: BookmarkFetcher | undefined;
 }
 
 /**

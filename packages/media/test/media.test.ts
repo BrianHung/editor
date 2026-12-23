@@ -4,7 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { mediaBlock, type MediaMeasureOptions, type MediaSize, type MediaUpload } from "../src";
+import { mediaBlock, type MediaMeasureOptions, type MediaSize, type MediaUploader } from "../src";
 import { mediaPickerOf } from "#internal";
 import { mediaUploadAt } from "../src/upload";
 
@@ -30,7 +30,7 @@ const audio = nodeSpecs.of({
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
-const page = (upload: MediaUpload, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
+const page = (upload: MediaUploader, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
   (current = setup(
     union(basicSetup(), audio, mediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure })),
     ({ doc, p }) => doc(p()),

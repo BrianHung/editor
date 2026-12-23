@@ -4,10 +4,9 @@ import {
   Compartment,
   dispatchFilter,
   type EditorMode,
-  Effect,
+  StateEffect,
   type Extension,
   Facet,
-  facetValue,
   isActive,
   keymap,
   Prec,
@@ -174,7 +173,7 @@ const keymapRan: string[] = [];
 const sendCommand = Command.define({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
 const menuKeys = Prec.highest(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }));
-const keymapExtension = union(doc(), paragraph(), sendCommand.keymap, menuKeys);
+const keymapExtension = union(doc(), paragraph(), sendCommand.keyBinding, menuKeys);
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
   return (
@@ -315,7 +314,7 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });
 
-const mode = Compartment.define();
+const mode = Compartment.define("mode");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
@@ -336,7 +335,7 @@ test("useCompartment swaps and restores a compartment", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("view");
+  expect(label.get(view.state)).toBe("view");
   rerender(
     <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
       <Probe />
@@ -344,7 +343,7 @@ test("useCompartment swaps and restores a compartment", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("tree");
+  expect(label.get(view.state)).toBe("tree");
 });
 
 function Owned({ show, value }: { show: boolean; value: string }) {
@@ -378,15 +377,15 @@ test("useCompartment swaps facet values under Provider", async () => {
   // under Editor.Provider, useCompartment swaps a compartment's facet values in a transaction and gives them back
   const { rerender } = render(<Owned show value="view" />);
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("view");
+  expect(label.get(view.state)).toBe("view");
   const plugins = view.state.plugins;
   rerender(<Owned show value="comment" />);
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("comment");
+  expect(label.get(view.state)).toBe("comment");
   expect(view.state.plugins).toBe(plugins);
   rerender(<Owned show={false} value="comment" />);
   await act(async () => {});
-  expect(facetValue(view.state, label)).toBe("tree");
+  expect(label.get(view.state)).toBe("tree");
 });
 
 test("a new extension after mount warns once in development", async () => {
@@ -518,8 +517,8 @@ test("two undrawn transactions both land, rebased in order", async () => {
 
 test("a stale change keeps selection, effects and meta", async () => {
   // a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out
-  const typed = Effect.define<string>({ name: "typed" });
-  const marked = Effect.define<number>({ name: "marked", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = StateEffect.define<string>({ name: "typed" });
+  const marked = StateEffect.define<number>({ name: "marked", map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
@@ -529,7 +528,12 @@ test("a stale change keeps selection, effects and meta", async () => {
         seen.push(
           transactions
             .slice(0, 1)
-            .flatMap((tr) => [Effect.valuesOf(tr, typed).at(-1), Effect.valuesOf(tr, marked).at(-1), tr.getMeta("addToHistory"), tr.getMeta("other")]),
+            .flatMap((tr) => [
+              StateEffect.valuesOf(tr, typed).at(-1),
+              StateEffect.valuesOf(tr, marked).at(-1),
+              tr.getMeta("addToHistory"),
+              tr.getMeta("other"),
+            ]),
         )
       }
     >
@@ -542,21 +546,22 @@ test("a stale change keeps selection, effects and meta", async () => {
     const older = view.state;
     view.dispatch(later(older.tr.insertText("Oh, ", 1)));
     // Made before the first was drawn: types at "world", puts the cursor after what it typed, and
-    // marks "world", whose position moves on by what the first typed. Its meta is carried, its own key included.
-    const tr = Effect.add(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
+    // marks "world", whose position moves on by what the first typed. ProseMirror's metas are carried;
+    // a key of its own isn't, there being no public way to list a transaction's metas.
+    const tr = StateEffect.add(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 11)));
   });
   expect(view.state.doc.textContent).toBe("Oh, hello big world");
   expect(view.state.selection.from).toBe(15);
   expect(seen).toEqual([
     [undefined, undefined, undefined, undefined],
-    ["big", 15, false, 1],
+    ["big", 15, false, undefined],
   ]);
   await act(async () => {
     const older = view.state;
     view.dispatch(later(older.tr.delete(1, 5)));
     // Its text deleted by the one before: nothing of it is left to apply, and its mark goes with it.
-    view.dispatch(Effect.add(older.tr.delete(2, 4), marked.of(2)));
+    view.dispatch(StateEffect.add(older.tr.delete(2, 4), marked.of(2)));
   });
   expect(view.state.doc.textContent).toBe("hello big world");
   expect(seen.at(-1)).toEqual([undefined, undefined, undefined, undefined]);
@@ -625,13 +630,13 @@ test("a null dispatch filter drops the transaction silently", async () => {
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = Effect.define<string>({ name: "labelled" });
+const labelled = StateEffect.define<string>({ name: "labelled" });
 
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
   useCommandEffect(
     () => (state, dispatch) => {
-      dispatch?.(Effect.add(state.tr, labelled.of(text)));
+      dispatch?.(StateEffect.add(state.tr, labelled.of(text)));
       return true;
     },
     [text],
@@ -758,7 +763,7 @@ test("the mode prop makes view and comment read-only", async () => {
   expect(view.state.doc.textContent).toBe("hello");
   expect(changes).toEqual([]);
   await act(async () => {
-    view.dispatch(Effect.add(view.state.tr.insertText("!", 6), remoteEffect.of(true)));
+    view.dispatch(StateEffect.add(view.state.tr.insertText("!", 6), remoteEffect.of(true)));
   });
   expect(changes).toEqual(["hello!"]);
 
@@ -786,7 +791,7 @@ test("the mode prop makes view and comment read-only", async () => {
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */
-const ping = Effect.define<number>({ name: "ping" });
+const ping = StateEffect.define<number>({ name: "ping" });
 const heard: string[] = [];
 function Listener({ name }: { name: string }) {
   useEffectListener(ping, (value) => heard.push(`${name} ${value}`));
@@ -809,17 +814,17 @@ test("useEffectListener hears each effect once until unmount", async () => {
   const { rerender } = render(<ListeningHost name="a" listening />);
   await act(async () => {});
   await act(async () => {
-    view.dispatch(Effect.add(view.state.tr, ping.of(1)));
+    view.dispatch(StateEffect.add(view.state.tr, ping.of(1)));
     // A second in the same task: React draws only the newest state.
-    view.dispatch(Effect.add(view.state.tr, ping.of(2)));
+    view.dispatch(StateEffect.add(view.state.tr, ping.of(2)));
   });
   rerender(<ListeningHost name="b" listening />);
   await act(async () => {
-    view.dispatch(Effect.add(view.state.tr.insertText("!"), ping.of(3)));
+    view.dispatch(StateEffect.add(view.state.tr.insertText("!"), ping.of(3)));
   });
   rerender(<ListeningHost name="b" listening={false} />);
   await act(async () => {
-    view.dispatch(Effect.add(view.state.tr, ping.of(4)));
+    view.dispatch(StateEffect.add(view.state.tr, ping.of(4)));
   });
   expect(heard).toEqual(["a 1", "a 2", "b 3"]);
 });

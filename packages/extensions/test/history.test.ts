@@ -1,10 +1,10 @@
-import { redo, undo, union } from "@editor-components/core";
+import { createState, redo, undo, union } from "@editor-components/core";
+import type { Transaction } from "prosemirror-state";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { setup, tagged } from "@editor-components/test-utils";
+import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { baseKeymap } from "../src/base-keymap";
-import { bold } from "../src/bold";
 import { doc } from "../src/doc";
 import { flatList } from "../src/flat-list";
 import { history } from "../src/history";
@@ -13,7 +13,6 @@ import { paragraph } from "../src/paragraph";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const burst = tagged(union(doc(), paragraph(), bold()));
 const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), paragraph(), history(options))));
 
 test("typing undoes as one step, however many words", () => {
@@ -23,15 +22,15 @@ test("typing undoes as one step, however many words", () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test('group "word": an autolinking space still ends a word', () => {
-  const { type, run, view } = (current = setup(union(doc(), paragraph(), link(), history({ group: history.grouping.word }))));
+test('split "word": an autolinking space still ends a word', () => {
+  const { type, run, view } = (current = setup(union(doc(), paragraph(), link(), history({ split: history.split.word }))));
   type("see https://a.com next");
   run(undo);
   expect(view.state.doc.textContent).toBe("see https://a.com");
 });
 
-test('group "word": undo takes back a word at a time', () => {
-  const { type, run, view } = editor({ group: history.grouping.word });
+test('split "word": undo takes back a word at a time', () => {
+  const { type, run, view } = editor({ split: history.split.word });
   type("one two  three");
   run(undo);
   expect(view.state.doc.textContent).toBe("one two");
@@ -41,10 +40,10 @@ test('group "word": undo takes back a word at a time', () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test('group "typing": typing groups, other edits stand alone', () => {
-  // group "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes
+test('split "typing": typing groups, other edits stand alone', () => {
+  // split "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes
   const { type, press, run, view, select } = (current = setup(
-    union(doc(), paragraph(), flatList(), history({ group: history.grouping.typing }), baseKeymap()),
+    union(doc(), paragraph(), flatList(), history({ split: history.split.typing }), baseKeymap()),
     "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
   ));
   const outline = () => view.state.doc.toString();
@@ -62,39 +61,24 @@ test('group "typing": typing groups, other edits stand alone', () => {
   expect(outline()).toBe(start);
 });
 
-test('group "burst": typing and formatting undo as one', () => {
-  const { type, press, run, view, select } = (current = setup(
-    union(doc(), paragraph(), bold(), history({ group: history.grouping.burst })),
-    burst.doc(burst.p()),
-  ));
-  type("one **two** three");
-  select(1, 4);
-  press("Mod-b");
-  expect(view.state.doc.toString()).toBe('doc(paragraph(strong("one"), " ", strong("two"), " three"))');
+test("history.isolate starts an event; two configs must agree", () => {
+  const { run, view } = editor();
+  const edit = (text: string, mark = (tr: Transaction) => tr) => view.dispatch(mark(view.state.tr.insertText(text, 1)));
+  edit("one");
+  edit("two");
+  edit("three", history.isolate);
+  expect([history.undoDepth(view.state), view.state.doc.textContent]).toEqual([2, "threetwoone"]);
   run(undo);
-  expect(view.state.doc.textContent).toBe("");
+  expect(view.state.doc.textContent).toBe("twoone");
+  run(redo);
+  expect(view.state.doc.textContent).toBe("threetwoone");
+  expect(() => createState(union(doc(), paragraph(), history({ depth: 10 }), history({ depth: 20 })))).toThrow(/depth/);
 });
 
-test("history.join: far-apart edits undo and redo as one step", () => {
-  const { run, view } = editor();
-  const edit = (pos: number, text: string, mark = history.join) => view.dispatch(mark(view.state.tr.insertText(text, pos)));
-  edit(1, "end", (tr) => tr);
-  edit(1, "start ");
-  edit(10, " middle");
-  edit(1, "next ", history.isolate);
-  expect(view.state.doc.textContent).toBe("next start end middle");
-  expect(history.undoDepth(view.state)).toBe(2);
-  run(undo);
-  expect(view.state.doc.textContent).toBe("start end middle");
-  run(undo);
-  expect([view.state.doc.textContent, history.undoDepth(view.state), history.redoDepth(view.state)]).toEqual(["", 0, 2]);
-  run(redo);
-  expect(view.state.doc.textContent).toBe("start end middle");
-  // After an undo there is no step to join: the joined edit starts one.
-  run(undo);
-  edit(1, "again");
-  run(undo);
-  expect(view.state.doc.textContent).toBe("");
+test("split holds in state.apply, without a view", () => {
+  let state = createState(union(doc(), paragraph(), history({ split: () => true })));
+  for (const text of ["a", "b"]) state = state.apply(state.tr.insertText(text, 1));
+  expect(history.undoDepth(state)).toBe(2);
 });
 
 test.each([

@@ -1,5 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
-import { defaultAction, keepFocus, usePhrase } from "@editor-components/react";
+import { keepFocus, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import { forwardRef } from "react";
 import { useCodeBlock } from "./use-code-block";
 

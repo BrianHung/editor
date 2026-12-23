@@ -16,19 +16,6 @@ export interface ExtensionContext {
   schema: Schema;
 }
 
-/**
- * What a computed input (`facet.compute`) is made with: the schema, the values of the facets it
- * depends on, and the states of the plugins it depends on.
- */
-export interface ComputeContext extends ExtensionContext {
-  facet<I, O>(facet: Facet<I, O>): O;
-  /** What the plugin of `key` holds, undefined in a state without it. */
-  plugin<T>(key: PluginKey<T>): T | undefined;
-}
-
-/** What a computed input depends on: facets, and plugins by their key. */
-export type Dependency = Facet<never, unknown> | PluginKey;
-
 /** A piece of an editor's configuration: facet inputs, or a union of extensions. Opaque, as CodeMirror's. */
 export interface Extension {
   readonly extension?: never;
@@ -53,8 +40,8 @@ export interface Field {
 
 /** How a computed input is made: `get`, from the values of the facets in `deps`. */
 export interface Computed {
-  readonly deps: readonly Dependency[];
-  readonly get: (ctx: ComputeContext) => unknown;
+  readonly deps: readonly Facet.Dependency[];
+  readonly get: (ctx: Facet.ComputeContext) => unknown;
 }
 
 /** An extension's contents, kept in a WeakMap so its type stays opaque. */
@@ -66,7 +53,7 @@ export interface ExtensionTree {
   readonly compartment?: Compartment | undefined;
 }
 
-const contents = new WeakMap<Extension, ExtensionTree>();
+const contents = new WeakMap<Extension, ExtensionTree | (() => Extension)>();
 
 /** An opaque extension holding `tree`. Core's own plumbing: no entry point exports it. */
 export function makeExtension(tree: ExtensionTree): Extension {
@@ -77,9 +64,15 @@ export function makeExtension(tree: ExtensionTree): Extension {
 
 /** The tree `extension` holds; throws for anything else. Core's own plumbing, like `makeExtension`. */
 export function treeOf(extension: Extension): ExtensionTree {
-  const tree = contents.get(extension);
+  let tree = contents.get(extension);
+  if (typeof tree === "function") contents.set(extension, (tree = treeOf(tree())));
   if (!tree) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of() or union().", { kind: TypeError });
   return tree;
+}
+
+/** Make `object` an extension that is what `make` gives, made the first time it is read. Core's own plumbing. */
+export function asExtension(object: Extension, make: () => Extension): void {
+  contents.set(object, make);
 }
 
 /** Several extensions as one. Their order is kept inside each precedence. */
@@ -109,11 +102,11 @@ export const Prec = {
   lowest: at(0),
 };
 
-/** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facetValue`. */
+/** An extension point, as CodeMirror's: inputs from extensions, combined into one value read with `facet.get(state)`. */
 export class Facet<I, O = readonly I[]> {
   /**
    * The type of the facet's value, never set: its declaration keeps `O` in the published types, so a
-   * type that extends a facet still gives `facetValue` its value's type.
+   * type that extends a facet still gives `get` its value's type.
    */
   declare readonly valueType?: O;
   private fallback: { value: O } | undefined;
@@ -152,6 +145,11 @@ export class Facet<I, O = readonly I[]> {
     return new Facet(spec.name, spec);
   }
 
+  /** The facet's value in `state`, as CodeMirror's `state.facet(facet)`. */
+  get(state: EditorState): O {
+    return facetValue(state, this);
+  }
+
   /** An extension that adds `value` to the facet. */
   of(value: I): Extension {
     return this.input({ facet: this, value });
@@ -164,7 +162,7 @@ export class Facet<I, O = readonly I[]> {
    * A plugin's key among `deps` (`ctx.plugin(key)`) makes it follow that plugin's state, as `from`
    * does: computed again in a state where what the plugin holds has changed.
    */
-  compute(deps: readonly Dependency[], get: (ctx: ComputeContext) => I): Extension {
+  compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension {
     if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't be computed.`);
     return this.input({ facet: this, value: get, computed: { deps, get } });
   }
@@ -214,6 +212,23 @@ export declare namespace Facet {
     /** Whether its inputs are all given as they are, never computed (`compute`): a facet the schema is made from. */
     static?: boolean | undefined;
   }
+  /**
+   * What a computed input (`facet.compute`) is made with: the schema, the values of the facets it
+   * depends on, and the states of the plugins it depends on.
+   */
+  interface ComputeContext extends ExtensionContext {
+    facet<I, O>(facet: Facet<I, O>): O;
+    /** What the plugin of `key` holds, undefined in a state without it. */
+    plugin<T>(key: PluginKey<T>): T | undefined;
+  }
+  /** What a computed input depends on: facets, and plugins by their key. */
+  type Dependency = Facet<never, unknown> | PluginKey;
+  /** Options with every one set, as a facet's `combine` gives them back. */
+  type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
+  /** What `Facet.combineConfig` gives back: each option set, or else its default. */
+  type CombinedConfig<Options, Defaults> = {
+    [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
+  };
 }
 
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
@@ -225,14 +240,6 @@ export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value 
 /** Whether a part is an input to `facet`. */
 export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
-/** Options with every one set, as a facet's `combine` gives them back. */
-export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
-
-/** What `Facet.combineConfig` gives back: each option set, or else its default. */
-export type CombinedConfig<Options, Defaults> = {
-  [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never);
-};
-
 /**
  * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
  * from the input that sets it, else from `defaults`. Two inputs setting one option differently is a
@@ -242,7 +249,7 @@ export function combineConfig<Options extends object, const Defaults extends { r
   inputs: readonly Options[],
   defaults: Defaults,
   combine: { [K in keyof Options]?: (first: Exclude<Options[K], undefined>, second: Exclude<Options[K], undefined>) => Exclude<Options[K], undefined> } = {},
-): CombinedConfig<Options, Defaults> {
+): Facet.CombinedConfig<Options, Defaults> {
   const combined: Record<string, unknown> = { ...defaults };
   // Each merge function takes its own option's values, which `combined[key]` holds.
   const merge = combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>;
@@ -259,7 +266,7 @@ export function combineConfig<Options extends object, const Defaults extends { r
         combined[key] = join(combined[key], value);
       }
     }
-  return combined as CombinedConfig<Options, Defaults>;
+  return combined as Facet.CombinedConfig<Options, Defaults>;
 }
 
 /** Two lists of the same items, in the same order. */
@@ -355,8 +362,8 @@ const noContents: ReadonlyMap<Compartment, Extension> = new Map();
 /** What each compartment of `state`'s configuration holds, swaps included. */
 export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
 
-/** A facet's value in `state`, as CodeMirror's `state.facet(f)`. */
-export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
+/** A facet's value in `state`: `facet.get(state)`. */
+function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const values = (swappedIn(state) ?? locate(state))?.values;
   if (!values?.has(facet)) return facet.default;
   const value = values.get(facet);
@@ -376,12 +383,23 @@ class Following {
   ) {}
 
   valueIn(state: EditorState): unknown {
-    const sources = this.inputs.flatMap((input) => ("sources" in input ? input.sources(state) : []));
-    if (this.last && sameItems(sources, this.last.sources)) return this.last.value;
+    if (this.last && this.sameSources(state, this.last.sources)) return this.last.value;
+    const sources: unknown[] = [];
+    for (const input of this.inputs) if ("sources" in input) sources.push(...input.sources(state));
     const combined = this.facet.combine(this.inputs.map((input) => ("sources" in input ? input.input(state) : input.value)));
     const value = this.last && this.facet.compare(this.last.value, combined) ? this.last.value : combined;
     this.last = { sources, value };
     return value;
+  }
+
+  /** Whether the plugins' states the inputs read in `state` are `sources`, read without making a list of them. */
+  private sameSources(state: EditorState, sources: readonly unknown[]): boolean {
+    let i = 0;
+    for (const input of this.inputs) {
+      if (!("sources" in input)) continue;
+      for (const source of input.sources(state)) if (source !== sources[i++]) return false;
+    }
+    return i === sources.length;
   }
 }
 
@@ -451,11 +469,11 @@ const followsPlugins = (part: Part) => !!part.computed?.deps.some((dep) => dep i
  * plugins. Reading a facet or plugin not among them throws.
  */
 export function computeContext(
-  deps: readonly Dependency[],
+  deps: readonly Facet.Dependency[],
   schema: Schema,
   valueIn: (facet: Facet<unknown, unknown>) => unknown,
   state?: EditorState,
-): ComputeContext {
+): Facet.ComputeContext {
   return {
     schema,
     facet: <I, O>(facet: Facet<I, O>): O => {

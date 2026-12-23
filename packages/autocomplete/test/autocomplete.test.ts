@@ -1,11 +1,11 @@
-import { Command, Compartment, Effect, mode, nodeSpecs, phrases, setMode, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, mode, nodeSpecs, phrases, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  autocompleteOf,
+  autocompletionOf,
   type Completion,
   type CompletionContext,
   CompletionContext as Context,
@@ -22,13 +22,13 @@ let current: ReturnType<typeof setup> | undefined;
 const editor = (...sources: CompletionSource[]) => (current = setup(union(basicSetup(), autocompletion({ sources }))));
 afterEach(() => current?.destroy());
 
-const labels = (state: EditorState) => autocompleteOf(state)?.options.map((o) => o.completion.label) ?? [];
+const labels = (state: EditorState) => autocompletionOf(state)?.options.map((o) => o.completion.label) ?? [];
 const highlighted = (state: EditorState) => {
-  const list = autocompleteOf(state);
+  const list = autocompletionOf(state);
   return list ? (list.options[list.highlighted]?.completion.label ?? list.highlighted) : null;
 };
 const status = (state: EditorState) => {
-  const list = autocompleteOf(state);
+  const list = autocompletionOf(state);
   return list ? (list.pending ? "pending" : "active") : null;
 };
 const text = (view: ReturnType<typeof setup>["view"]) => view.state.doc.textContent;
@@ -112,7 +112,7 @@ test("edits that keep the cursor in the query keep the list open", async () => {
   type("/h");
   await settle();
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
-  view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
   await settle();
@@ -208,14 +208,14 @@ test("a close option ends the list and lasts three characters", async () => {
   type("/h");
   await settle();
   press("ArrowUp");
-  expect(autocompleteOf(view.state)?.highlighted).toBe(2);
+  expect(autocompletionOf(view.state)?.highlighted).toBe(2);
   press("ArrowDown");
   expect(highlighted(view.state)).toBe("Heading 1");
   press("Home");
   expect(status(view.state)).toBe("active");
   type("zzz");
   expect(labels(view.state)).toEqual([]);
-  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
+  expect(autocompletionOf(view.state)?.highlighted).toBe(0);
   type("z");
   expect(status(view.state)).toBeNull();
   const end = view.state.selection.from;
@@ -481,15 +481,15 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu does noth
     doc(p()),
   ));
   type("/h1");
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   press("Enter");
   expect(text(view)).toBe("");
   // A list left open when the mode changed: picking from it changes nothing.
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
-  setMode(editorMode)(view.state, view.dispatch);
+  mode.set(editorMode)(view.state, view.dispatch);
   autocompletion.accept(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");
@@ -506,11 +506,11 @@ test("submenuKeys open and close an option's submenu", async () => {
   type("/");
   await settle();
   press("ArrowRight");
-  expect(autocompleteOf(view.state)?.parent).toBeNull();
+  expect(autocompletionOf(view.state)?.parent).toBeNull();
   press("ArrowDown");
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant", "High"]);
-  expect(autocompleteOf(view.state)?.path).toEqual([1]);
+  expect(autocompletionOf(view.state)?.path).toEqual([1]);
   press("ArrowLeft");
   expect(highlighted(view.state)).toBe("Model");
   press("Enter");
@@ -531,14 +531,14 @@ test("a submenu closes with its list when sources change", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const more = Compartment.define();
+  const more = Compartment.define("more");
   const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }), more.of(union()))));
   type("/");
   await settle();
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
-  view.dispatch(Effect.add(view.state.tr, more.reconfigure(completionSource.of(() => null))));
-  expect(autocompleteOf(view.state)).toBeNull();
+  view.dispatch(StateEffect.add(view.state.tr, more.reconfigure(completionSource.of(() => null))));
+  expect(autocompletionOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
@@ -549,30 +549,30 @@ test("sources are matched by identity", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const swapped = Compartment.define();
+  const swapped = Compartment.define("swapped");
   const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ submenuKeys: true }), swapped.of(completionSource.of(source)))));
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
-  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(source))));
+  view.dispatch(StateEffect.add(view.state.tr, swapped.reconfigure(completionSource.of(source))));
   expect(labels(view.state)).toEqual(["Model"]);
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
   // Another source in its place, the count the same.
-  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(() => null))));
-  expect(autocompleteOf(view.state)).toBeNull();
+  view.dispatch(StateEffect.add(view.state.tr, swapped.reconfigure(completionSource.of(() => null))));
+  expect(autocompletionOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
 test("a moved source's answer lands where it now is", async () => {
   const people = deferred();
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
   view.dispatch(
-    Effect.add(
+    StateEffect.add(
       view.state.tr,
       slot.reconfigure(
         union(
@@ -592,12 +592,12 @@ test("a source is asked from the state's own list", async () => {
   // a source is asked from the state's own list, even when the configuration changed before the state took it in
   const people = deferred();
   let other = 0;
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   // Reconfigured before the view asks for what was typed: only the source that was there is asked.
   view.dispatch(
-    Effect.add(
+    StateEffect.add(
       view.state.tr,
       slot.reconfigure(
         union(
@@ -644,7 +644,7 @@ test("autocompletion.openWith types the trigger and opens the list", async () =>
 
 test("the list's keys are named commands, rebindable", async () => {
   // the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), autocompletion.keys.pick.keys(["Mod-Enter"]), autocompletion.keys.next.keys([])));
+  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), autocompletion.accept.keys(["Mod-Enter"]), autocompletion.next.keys([])));
   const { view, type, press } = current;
   type("/h");
   await settle();
@@ -653,12 +653,12 @@ test("the list's keys are named commands, rebindable", async () => {
   expect(press("ArrowDown")).toBe(false);
   expect(highlighted(view.state)).toBe("Heading 1");
   // Enter and Tab no longer pick; Mod-Enter does, the key the list names for a hint.
-  expect(Command.keysOf(view.state, autocompletion.keys.pick)).toEqual(["Mod-Enter"]);
-  expect(Command.keysOf(view.state, autocompletion.keys.next)).toEqual([]);
+  expect(Command.keysOf(view.state, autocompletion.accept)).toEqual(["Mod-Enter"]);
+  expect(Command.keysOf(view.state, autocompletion.next)).toEqual([]);
   press("Tab");
   expect(text(view)).toBe("/h");
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
-  expect(autocompletion.keys.pick(view.state)).toBe(true);
+  expect(autocompletion.accept(view.state)).toBe(true);
 });
 
 test("Enter on a waiting empty list waits, then picks", async () => {
@@ -722,7 +722,7 @@ test("a transaction's effects apply in order", async () => {
   await settle();
   expect(run(Command.sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
   expect(labels(view.state)).toEqual(["Deepest"]);
-  expect(autocompleteOf(view.state)?.path).toEqual([0, 0]);
+  expect(autocompletionOf(view.state)?.path).toEqual([0, 0]);
   expect(run(Command.sequence(autocompletion.open, autocompletion.close))).toBe(true);
   expect(status(view.state)).toBeNull();
 });
@@ -758,7 +758,7 @@ test("a trigger after a hard break opens the list", async () => {
   type("/h");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
-  expect(autocompleteOf(view.state)?.from).toBe(4);
+  expect(autocompletionOf(view.state)?.from).toBe(4);
 });
 
 test("a trigger in an inline node's content opens nothing", async () => {
@@ -770,7 +770,7 @@ test("a trigger in an inline node's content opens nothing", async () => {
   expect(new Context(view.state, 6, false).textBefore()).toBe("￼".repeat(5));
   type("b");
   await settle();
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
 });
 
 test("trigger is null in inline code; an escaped $ is literal", () => {
@@ -802,7 +802,7 @@ test("a closing list restores the one it was mounted over", async () => {
   await settle();
   // The grid's again: the plugin leaves it the arrows.
   key("ArrowDown");
-  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
+  expect(autocompletionOf(view.state)?.highlighted).toBe(0);
   // A list under another goes without showing.
   run(autocompletion.setList("menu"));
   expect(run(autocompletion.setList(null, { ifCurrent: "grid" }))).toBe(true);

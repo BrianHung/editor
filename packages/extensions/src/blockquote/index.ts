@@ -45,10 +45,10 @@ export interface BlockquoteOptions {
   trigger?: ">" | '"' | undefined;
   /**
    * What Enter does in a quote: `"continue"` (the default), a new line in the quote until one is left
-   * empty, which leaves it, as Markdown quotes; or `"leave"`, the next block after the
-   * quote, for a quote written as one block whose lines Shift+Enter breaks (`blockquote.leave`).
+   * empty, which leaves it, as Markdown quotes; or `"exit"`, the next block after the
+   * quote, for a quote written as one block whose lines Shift+Enter breaks (`blockquote.exit`).
    */
-  enter?: "continue" | "leave" | undefined;
+  enter?: "continue" | "exit" | undefined;
 }
 
 // One object for every call, so adding the feature twice adds one spec.
@@ -66,9 +66,9 @@ const blockquoteSpecs = {
 const blockquoteParts = sameFor(
   (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension =>
     union(
-      onEnter === "leave" ? enter.handler.of(leaveQuote) : union(),
+      onEnter === "exit" ? enter.handler.of(leaveQuote) : union(),
       nodeSpecs.of(blockquoteSpecs),
-      toggleBlockquote.keymap,
+      toggleBlockquote.keyBinding,
       inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
       blockType.of({
         id: "quote",
@@ -99,7 +99,7 @@ blockquote.markdown = markdownRule.of({
 });
 
 /** Enter on an empty line of a quote: the line leaves the quote. */
-blockquote.leave = leaveQuote;
+blockquote.exit = leaveQuote;
 
 /** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `blockquote.toggle.keys(keys)`. */
 blockquote.toggle = toggleBlockquote;

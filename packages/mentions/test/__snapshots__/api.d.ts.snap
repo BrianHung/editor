@@ -25,23 +25,23 @@ interface MentionSpecOptions {
     selectable?: boolean | undefined;
 }
 declare function mentionSpec({ kinds, selectable }?: MentionSpecOptions): NodeSpec;
-type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
+type PageResolver = (title: string) => Omit<MentionAttrs, "kind"> | null;
 interface LinkMetadata {
     title: string;
     icon?: string | null | undefined;
 }
-type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
+type LinkResolver = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 interface MentionsOptions {
     kinds?: Record<string, MentionKind> | undefined;
-    resolvePage?: ResolvePage | undefined;
-    resolveLink?: ResolveLink | undefined;
+    resolvePage?: PageResolver | undefined;
+    resolveLink?: LinkResolver | undefined;
     backspace?: "delete" | "select" | "text" | undefined;
     selectable?: boolean | undefined;
 }
 declare function mentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): Extension;
 declare namespace mentions {
     var markdown: ({ kinds }?: Pick<MentionsOptions, "kinds">) => Extension;
-    var attrsOf: (node: prosemirror_model.Node) => _editor_components_core.Filled<MentionAttrs>;
+    var attrsOf: (node: prosemirror_model.Node) => _editor_components_core.Facet.Filled<MentionAttrs>;
     var spec: typeof mentionSpec;
     var defaultKinds: Record<string, MentionKind>;
     var insert: (attrs: MentionAttrs, range?: {
@@ -50,24 +50,17 @@ declare namespace mentions {
     }) => _editor_components_core.Command;
     var unmentionBackward: prosemirror_state.Command;
 }
-export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, mentions };
+export { type LinkMetadata, type LinkResolver, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type PageResolver, mentions };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
-import { Filled } from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
-declare function toISODate(date: Date): string;
-declare function fromISODate(iso: string): Date | null;
-interface DateOptions {
+interface DateFormatOptions {
     today?: string | undefined;
     locale?: Intl.LocalesArgument | undefined;
 }
-declare function formatLongDate(iso: string, { locale }?: Pick<DateOptions, "locale">): string;
-declare function dayAndTime(iso: string, timeZone?: string): {
-    day: string;
-    time: string | null;
-} | null;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
 interface DateValue {
     date: string;
@@ -75,22 +68,15 @@ interface DateValue {
     timeZone?: string | null | undefined;
     format?: DateFormat | null | undefined;
 }
-declare function formatDateRange(value: string | DateValue, { today, locale }?: DateOptions): {
-    start: string;
-    end: string | null;
-};
-declare function dateLabel(value: string | DateValue): string;
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-declare function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday;
 interface DateSuggestion {
     label: string;
     date: string;
 }
-declare function dateSuggestions(query: string, { today, locale }?: DateOptions): DateSuggestion[];
-interface DatePicker extends Filled<DateValue> {
+interface DatePicker extends Facet.Filled<DateValue> {
     pos: number;
 }
-declare function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null;
+declare function dateValueOf(node: Node | null | undefined): Facet.Filled<DateValue> | null;
 type DateChange = {
     days: {
         from: string;
@@ -136,14 +122,6 @@ declare namespace dateMentions {
     var attrsFor: (value: string | DateValue) => MentionAttrs | null;
     var formats: readonly DateFormat[];
     var isFormat: (value: unknown) => value is DateFormat;
-    var label: typeof dateLabel;
-    var dayAndTime: typeof dayAndTime;
-    var formatRange: typeof formatDateRange;
-    var formatLong: typeof formatLongDate;
-    var fromISO: typeof fromISODate;
-    var toISO: typeof toISODate;
-    var firstDayOfWeek: typeof firstDayOfWeek;
-    var suggestions: typeof dateSuggestions;
     var insertToday: prosemirror_state.Command;
     var insert: (date: string | DateValue, { range, open }?: InsertDateMentionOptions) => _editor_components_core.Command;
     var closePicker: prosemirror_state.Command;
@@ -153,14 +131,47 @@ declare namespace dateMentions {
     var dateOf: typeof dateValueOf;
     var localeOf: (state: prosemirror_state.EditorState) => Intl.LocalesArgument;
 }
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, dateMentions };
+export { type DateChange, type DateFormat, type DateFormatOptions, type DateMentionsOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, dateMentions };
+
+// ./dates/format
+declare function toISODate(date: Date): string;
+declare function fromISODate(iso: string): Date | null;
+interface DateFormatOptions {
+    today?: string | undefined;
+    locale?: Intl.LocalesArgument | undefined;
+}
+declare function formatLongDate(iso: string, { locale }?: Pick<DateFormatOptions, "locale">): string;
+declare function dayAndTime(iso: string, timeZone?: string): {
+    day: string;
+    time: string | null;
+} | null;
+type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
+interface DateValue {
+    date: string;
+    end?: string | null | undefined;
+    timeZone?: string | null | undefined;
+    format?: DateFormat | null | undefined;
+}
+declare function formatDateRange(value: string | DateValue, { today, locale }?: DateFormatOptions): {
+    start: string;
+    end: string | null;
+};
+declare function dateLabel(value: string | DateValue): string;
+type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+declare function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday;
+interface DateSuggestion {
+    label: string;
+    date: string;
+}
+declare function dateSuggestions(query: string, { today, locale }?: DateFormatOptions): DateSuggestion[];
+export { type DateFormatOptions, type DateSuggestion, type Weekday, dateLabel, dateSuggestions, dayAndTime, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, toISODate };
 
 // ./react
 import * as react from "react";
 import { ReactNode, FocusEvent } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
-import { Filled } from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import { MentionsOptions } from "@editor-components/mentions";
 type MentionViewProps = NodeViewComponentProps & {
     iconElement?: ReactNode | undefined;
@@ -205,7 +216,7 @@ declare namespace dateMentions {
 }
 interface UseDatePicker {
     open: boolean;
-    value: Filled<DateValue> | null;
+    value: Facet.Filled<DateValue> | null;
     locale: Intl.LocalesArgument;
     setDate: (date: string | DateValue) => void;
     change: (change: DateChange) => void;

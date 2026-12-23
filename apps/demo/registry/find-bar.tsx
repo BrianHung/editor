@@ -1,8 +1,8 @@
 "use client";
 
 import { Find, useFind } from "@editor-components/find/react";
-import { scrollerOf } from "@editor-components/extensions/scroller";
-import { useEditorView, useIsomorphicLayoutEffect, usePhrase } from "@editor-components/react";
+import { useEditorView, usePhrase } from "@editor-components/react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { bubbleMenu } from "@editor-components/toolbar";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,16 @@ import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/i
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+/** The nearest element above `el` that scrolls vertically, or null when only the page does. */
+function scrollerOf(el: Element): HTMLElement | null {
+  const win = el.ownerDocument.defaultView;
+  for (let at = el.parentElement; win && at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
+    const { overflowY } = win.getComputedStyle(at);
+    if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") return at;
+  }
+  return null;
+}
 
 /**
  * Marks for the matches in the text: put it on `Editor.Content`. Every match gets a tint of the
@@ -23,10 +33,10 @@ export const findHighlights = cn(
   "cn-find-bar-highlights-2 [&_.ProseMirror-active-search-match]:outline-1 [&_.ProseMirror-active-search-match]:outline-primary/60",
 );
 
-const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: EditorIcon }[] = [
+const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string; icon: EditorIcon }[] = [
   { option: "caseSensitive", label: "Match case", icon: EditorIcons.matchCase },
   { option: "wholeWord", label: "Match whole word", icon: EditorIcons.wholeWord },
-  { option: "regex", label: "Use regular expression", icon: EditorIcons.regex },
+  { option: "regexp", label: "Use regular expression", icon: EditorIcons.regex },
 ];
 
 /** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
@@ -182,7 +192,7 @@ function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
  * The options behind one quiet button in the field, as Notion's: match case, whole word, regular
  * expression, each a checkbox row. The button is filled (`data-active`) while any is on.
  */
-function FindOptions() {
+function FindQuery() {
   const find = useFind();
   const say = usePhrase();
   const on = OPTIONS.filter(({ option }) => find.options[option]);
@@ -221,7 +231,7 @@ function FindRow() {
     <div data-slot="find-bar-row" className="flex items-center gap-1">
       <InputGroup className={cn(field, "has-[[data-invalid]]:border-destructive")}>
         <Find.Input render={<InputGroupInput />} className={input} />
-        <FindOptions />
+        <FindQuery />
       </InputGroup>
       <Find.Count className="cn-find-bar-count min-w-16 flex-none text-center text-muted-foreground text-xs tabular-nums data-empty:text-destructive/80" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>

@@ -16,8 +16,9 @@ import { heading } from "../src/heading";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { placeholder } from "../src/placeholder";
-import { collapsibleHeading } from "../src/toggle-heading";
-import { collapsibleList, isFolded, toggleFoldAt } from "../src/toggle-list";
+import { collapsibleHeading } from "../src/collapsible-heading";
+import { collapsibleList } from "../src/collapsible-list";
+import { folding } from "../src/folding";
 import { EditorView } from "prosemirror-view";
 import { trailingNode } from "../src/trailing-node";
 import { typography } from "../src/typography";
@@ -326,7 +327,7 @@ describe("keys", () => {
 
   test("continueOrLeaveList exits every list from an empty item", () => {
     const { run, doc } = page(d(ul(li(p("a"), ul(li(p("b")), li(p("<a>")))))));
-    expect(run(list.continueOrLeave)).toBe(true);
+    expect(run(list.continueOrExit)).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 
@@ -534,7 +535,7 @@ describe("hardening", () => {
   });
 
   test("a keyed plugin given twice keeps the first options", () => {
-    const twice = union(basicSetup(), trailingNode(), trailingNode({ node: "heading" }));
+    const twice = union(basicSetup(), trailingNode(), trailingNode({ type: "heading" }));
     const { view, doc } = (current = setup(twice, ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
@@ -612,9 +613,9 @@ describe("placeholder", () => {
     expect(view.dom.hasAttribute("aria-placeholder")).toBe(false);
   });
 
-  test("decoration: false keeps only the aria-placeholder", () => {
-    // decoration: false leaves only the aria-placeholder, for an app that draws its own
-    const { view } = (current = setup(union(basicSetup(), placeholder({ text: "Write…", decoration: false }))));
+  test("markEmptyBlock: false keeps only the aria-placeholder", () => {
+    // markEmptyBlock: false leaves only the aria-placeholder, for an app that draws its own
+    const { view } = (current = setup(union(basicSetup(), placeholder({ text: "Write…", markEmptyBlock: false }))));
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
   });
@@ -662,13 +663,13 @@ test("far-apart edits in one replace keep a toggle folded", () => {
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
-  toggleFoldAt(8)(bo.state, (tr) => bo.edit(() => tr));
+  folding.toggleAt(8)(bo.state, (tr) => bo.edit(() => tr));
   // Before the toggle and after it, delivered to Bo as one replace.
   ada.edit((s) => s.tr.insertText("x", 1));
   ada.edit((s) => s.tr.insertText("y", s.doc.content.size - 1));
   sync();
   expect(bo.state.doc.textContent).toBe("xintrosummarybodyoutroy");
-  expect(isFolded(bo.state, 9)).toBe(true);
+  expect(folding.isFolded(bo.state, 9)).toBe(true);
 });
 
 test("whole-document replacement keeps toggles folded", () => {
@@ -681,12 +682,12 @@ test("whole-document replacement keeps toggles folded", () => {
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   const view = new EditorView(document.createElement("div"), { state: bo.state });
   // Bo folds the toggle; folding is his own, not the document's.
-  toggleFoldAt(8)(bo.state, (tr) => bo.edit(() => tr));
+  folding.toggleAt(8)(bo.state, (tr) => bo.edit(() => tr));
   ada.edit((s) => s.tr.insertText("x", 1));
   sync();
   view.updateState(bo.state);
   expect(bo.state.doc.firstChild?.textContent).toBe("xintro");
-  expect(isFolded(bo.state, 9)).toBe(true);
+  expect(folding.isFolded(bo.state, 9)).toBe(true);
   expect(view.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
   expect(view.dom.querySelectorAll("[data-slot=toggle-button]")).toHaveLength(1);
   view.destroy();
@@ -743,21 +744,21 @@ describe("keys at a block's start", () => {
   test("Enter at a folded toggle heading's start adds a line above", () => {
     // Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold
     const { view, run, press, doc } = page(b.doc(p("x"), node("toggle_heading")(node("heading")("<a>a"), p("body"))));
-    run(toggleFoldAt(3));
+    run(folding.toggleAt(3));
     press("Enter");
     expect(doc()).toBe('doc(paragraph("x"), paragraph, toggle_heading(heading("a"), paragraph("body")))');
-    expect(isFolded(view.state, 5)).toBe(true);
+    expect(folding.isFolded(view.state, 5)).toBe(true);
     expect(view.state.selection.from).toBe(7);
   });
 
   test("Enter at a folded summary's start adds a toggle above", () => {
     // Enter at the start of a folded toggle's summary puts an empty toggle above, and the fold stays on its own
     const { view, run, press, doc } = page(b.doc(node("toggle_list")(li(p("<a>a"), p("body")))));
-    run(toggleFoldAt(1));
+    run(folding.toggleAt(1));
     press("Enter");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph), list_item(paragraph("a"), paragraph("body"))))');
-    expect(isFolded(view.state, 1)).toBe(false);
-    expect(isFolded(view.state, 5)).toBe(true);
+    expect(folding.isFolded(view.state, 1)).toBe(false);
+    expect(folding.isFolded(view.state, 5)).toBe(true);
   });
 
   test("Enter on an empty middle body line adds a line", () => {

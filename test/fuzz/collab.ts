@@ -6,7 +6,7 @@ import { comments } from "@editor-components/comments";
 import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { loroSync } from "@editor-components/collaboration/loro";
-import { yjsPositions, yjsSync } from "@editor-components/collaboration/yjs";
+import { yjsSync } from "@editor-components/collaboration/yjs";
 import {
   type Command,
   createState,
@@ -22,7 +22,6 @@ import {
   parseContent,
   plugin,
   redo,
-  setMode,
   toggleMark,
   undo,
   union,
@@ -129,7 +128,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsPositions()), start);
+      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsSync.positions()), start);
       return {
         view,
         undo: undoCommand,
@@ -455,7 +454,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const from = $block.before(1);
             const to = $block.after(1);
             elsewhere[who]!.push(linesOf(doc.slice(from, to)).join("\n"));
-            view.dispatch(mode.directEdit(skipHistory(view.state.tr.delete(from, to))));
+            view.dispatch(mode.markDirect(skipHistory(view.state.tr.delete(from, to))));
             break;
           }
           case "image": {
@@ -472,7 +471,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             const target = images[Math.floor(b * images.length)];
             if (!target) break;
             addresses.add(`u${index}`);
-            view.dispatch(mode.bookkeeping(view.state.tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, src: `u${index}` })));
+            view.dispatch(mode.markBookkeeping(view.state.tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, src: `u${index}` })));
             break;
           }
           case "tag": {
@@ -480,7 +479,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             // move and undo: no undo takes it back, nor shows it twice.
             const { paragraph } = view.state.schema.nodes;
             written.add(`z${index}z`);
-            view.dispatch(mode.bookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
+            view.dispatch(mode.markBookkeeping(view.state.tr.insert(doc.content.size, paragraph!.create(null, view.state.schema.text(`z${index}z`)))));
             break;
           }
           case "outdent":
@@ -490,7 +489,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             (kind === "outdent" ? outdent : indent)(view.state, view.dispatch, view);
             break;
           case "mode":
-            setMode(modeOf(view.state) === "suggest" ? "edit" : "suggest")(view.state, view.dispatch);
+            mode.set(modeOf(view.state) === "suggest" ? "edit" : "suggest")(view.state, view.dispatch);
             break;
           case "settle":
             (c < 0.5 ? review.acceptAll : review.rejectAll)(view.state, view.dispatch, view);

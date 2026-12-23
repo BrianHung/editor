@@ -30,7 +30,7 @@ export function IssueComments({ mentionable }: { mentionable: Mentionable[] }) {
       {comments.map((comment) => (
         <article key={comment.id} className="flex flex-col gap-0.5 text-sm">
           <span className="font-medium text-foreground">{comment.author}</span>
-          <Message extension={view} markdown={comment.markdown} content={comment.content} />
+          <Message extension={view} markdownSource={comment.markdown} content={comment.content} />
         </article>
       ))}
       <Editor.Root extension={comment}>

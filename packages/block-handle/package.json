@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/block-handle",
   "version": "1.0.0-alpha.1",
-  "description": "A handle beside the block under the pointer: drag to move the block, or open its menu, also with ⌘/. Headless, with React hooks.",
+  "description": "A handle beside the block under the pointer: drag to move the block, or open its menu, also with ⌘/. With React hooks.",
   "keywords": [
     "prosemirror",
     "editor",

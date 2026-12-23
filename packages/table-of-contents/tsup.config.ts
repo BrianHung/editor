@@ -7,7 +7,7 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/toc"],
+    external: ["react", "@editor-components/react", "@editor-components/table-of-contents"],
     // The view and hooks are client components.
     banner: { js: '"use client";' },
   },

@@ -1,4 +1,4 @@
-import { type Command, Effect } from "@editor-components/core";
+import { type Command, StateEffect } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type Node, Slice } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
@@ -223,7 +223,7 @@ export const resizeTable =
     if (dispatch) {
       const tr = resizeTransaction(state, tablePos, by);
       // Made, it is no longer previewed.
-      if (previewKey.getState(state)) Effect.add(tr, setPreview.of(null));
+      if (previewKey.getState(state)) StateEffect.add(tr, setPreview.of(null));
       dispatch(history.isolate(tr));
     }
     return true;

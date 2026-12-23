@@ -92,7 +92,7 @@ function MarkButton({ mark }: { mark: string }) {
 }
 
 /** Clear formatting stays on with text selected even when there is nothing to clear, as Notion's does. */
-const clearable = (state: EditorState) => !state.selection.empty;
+const unclearable = (state: EditorState) => state.selection.empty;
 
 /** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
 function TextGlyph({ clear }: { clear?: boolean | undefined }) {
@@ -386,7 +386,7 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
           <MarkButton mark="em" />
           <MarkButton mark="underline" />
           <Hint label={say("Clear formatting")}>
-            <Toolbar.Button aria-label={say("Clear formatting")} className={cn(button, "w-7")} command={clearFormatting} enabled={clearable}>
+            <Toolbar.Button aria-label={say("Clear formatting")} className={cn(button, "w-7")} command={clearFormatting} disabled={unclearable}>
               <span className={glyph}>
                 <TextGlyph clear />
               </span>

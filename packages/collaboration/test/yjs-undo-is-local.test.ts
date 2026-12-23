@@ -1,5 +1,5 @@
 import { createState, parseContent, plugin, transactionListener, union } from "@editor-components/core";
-import { dispatchTransaction, isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { dispatchTransaction, isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
@@ -9,7 +9,7 @@ import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { prosemirrorToYXmlFragment, undo, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
 import * as Y from "yjs";
-import { yjsPositions, yjsSync } from "../src/yjs";
+import { yjsSync } from "../src/yjs";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -37,12 +37,12 @@ test("Yjs undo of own delete is local and reported", async () => {
         comments({ onChange: (c) => void reported.push(c) }),
         yjsSync(doc.getXmlFragment("pm")),
         plugin.of(yUndoPlugin()),
-        yjsPositions(),
+        yjsSync.positions(),
         transactionListener.of(({ transactions, state }) => {
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));
-              history.push(isUndoRedo(tr, state));
+              history.push(isHistoryTransaction(tr, state));
             }
         }),
       ),
@@ -72,7 +72,7 @@ test("Yjs undo of own delete is local and reported", async () => {
 test("what plugins append to Yjs's undo reaches the fragment", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
-  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugin.of(yUndoPlugin()), yjsPositions());
+  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugin.of(yUndoPlugin()), yjsSync.positions());
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

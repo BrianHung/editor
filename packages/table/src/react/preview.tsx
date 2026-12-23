@@ -48,7 +48,7 @@ const Part = forwardRef<HTMLTableRowElement & HTMLTableCellElement, WidgetViewCo
   );
 });
 
-/** A table's resize preview (`table.previewResize`) drawn by React, for an editor on `@editor-components/react`. */
+/** A table's resize preview (`table.previewResizeAt`) drawn by React, for an editor on `@editor-components/react`. */
 export const previewViews = tablePreviewWidget.of((pos, part, spec) => widget(pos, Part, { ...spec, part, ignoreSelection: true }));
 
 /** `table()` from the root entry, drawn with React (`table.views`). */
@@ -56,5 +56,5 @@ export function table(options: TableOptions = {}) {
   return union(baseTable(options), table.views);
 }
 
-/** A table's resize preview (`table.previewResize`) drawn by React. `useTableControls` adds it too. */
+/** A table's resize preview (`table.previewResizeAt`) drawn by React. `useTableControls` adds it too. */
 table.views = previewViews;

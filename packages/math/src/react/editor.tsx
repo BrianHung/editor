@@ -1,15 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type Command, deleteBackward, redo, undo } from "@editor-components/core";
-import {
-  defaultAction,
-  fieldKeyDown,
-  keepFocus,
-  useEditorState,
-  useEditorView,
-  useEffectListener,
-  useIsomorphicLayoutEffect,
-  usePhrase,
-} from "@editor-components/react";
+import { fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
+import { defaultAction, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 

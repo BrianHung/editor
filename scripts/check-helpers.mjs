@@ -18,8 +18,8 @@ const rules = [
   {
     form: /(get|set)Meta\(\s*["']composition["']/,
     use: "imeCompositionOf(tr) for an IME's text, from @editor-components/core (internal), or history.isolate for an undo step: the view owns the meta",
-    // The undo grouping's join, which prosemirror-history has no public way to ask for (see there).
-    unless: (file) => file === "packages/extensions/src/history/index.ts",
+    // A suggestion recording an IME's text carries on the view's meta, so the history keeps it in that composition's event.
+    unless: (file) => file === "packages/review/src/suggest.ts",
     registry: true,
   },
   {
@@ -49,7 +49,7 @@ const attrProbes = new Map([
   ["packages/media/src/schema.ts", "`textAttr` and the like: a source or an upload any media block may name"],
   ["packages/mermaid/src/index.ts", "`codePreviewOf`: the preview mermaid adds to code blocks, when it is there"],
   ["packages/code-highlights/src/draw.ts", "`languageOf`: any node of code, a code block's or an equation's"],
-  ["packages/toc/src/table-of-contents.ts", "`headingOf`: any heading type, with the id blockIds adds"],
+  ["packages/table-of-contents/src/table-of-contents.ts", "`headingOf`: any heading type, with the id blockIds adds"],
   ["packages/page/src/title.ts", "a heading's level, read without depending on the extensions package"],
   ["packages/code-block/src/code-block.ts", "the preview mermaid adds to code blocks, written back without depending on the mermaid package"],
   ["packages/review/src/diff.ts", "the id blockIds adds to any block type"],

@@ -85,8 +85,8 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   );
 }
 
-const insertBefore: TableLineCommand = (pos, line) => table.insertLine(pos, line, "before");
-const insertAfter: TableLineCommand = (pos, line) => table.insertLine(pos, line, "after");
+const insertBefore: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "before");
+const insertAfter: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "after");
 
 /** The menu of the row or column whose grip was clicked: its header switch, then what can be done to it. */
 function LineMenu({ controls }: { controls: UseTableControls }) {
@@ -96,9 +96,9 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
   const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
     { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
     { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
-    { command: table.duplicateLine, label: "Duplicate", icon: EditorIcons.copy },
-    { command: table.clearLine, label: "Clear contents", icon: EditorIcons.clearFormatting },
-    { command: table.deleteLine, label: "Delete", icon: EditorIcons.trash },
+    { command: table.duplicateLineAt, label: "Duplicate", icon: EditorIcons.copy },
+    { command: table.clearLineAt, label: "Clear contents", icon: EditorIcons.clearFormatting },
+    { command: table.removeLineAt, label: "Delete", icon: EditorIcons.trash },
   ];
   return (
     <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>

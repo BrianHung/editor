@@ -25,7 +25,7 @@ function FindBar() {
       <Find.Toggle option="wholeWord" className={button}>
         W
       </Find.Toggle>
-      <Find.Toggle option="regex" className={button}>
+      <Find.Toggle option="regexp" className={button}>
         .*
       </Find.Toggle>
       <Find.Count className="px-1 text-muted-foreground text-xs tabular-nums data-empty:text-red-600" />

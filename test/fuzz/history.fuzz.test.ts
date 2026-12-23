@@ -3,7 +3,7 @@ import { characterCountOf, characterCount } from "@editor-components/character-c
 import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo, union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
-import { history, type UndoGrouping } from "@editor-components/extensions/history";
+import { history, type HistoryOptions } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { suggestions, review } from "@editor-components/review";
 import { type Builders, setup } from "@editor-components/test-utils";
@@ -28,8 +28,8 @@ const START = ({ doc, p }: Builders) => doc(p("One two"), p("Three"));
 const LIMIT = 16;
 const DELAY = 500;
 
-/** The built-in groupings, and one of your own that undoes every edit with the one before. */
-const GROUPINGS: Record<string, UndoGrouping> = { ...history.grouping, always: () => "join" };
+/** ProseMirror's grouping alone, the built-in splits, and one of your own that starts an event with every edit. */
+const GROUPINGS: Record<string, HistoryOptions["split"]> = { nearby: undefined, ...history.split, always: () => true };
 
 const EDITS: Record<string, Command> = {
   type: (state, dispatch) => (dispatch?.(state.tr.insertText("a")), true),
@@ -60,7 +60,7 @@ async function execute(actions: Action[]) {
   const name = pick(Object.keys(GROUPINGS), g) ?? "nearby";
   const suggesting = f < 0.5;
   const feature: Extension = suggesting ? union(suggestions(), mode({ mode: "suggest" })) : characterCount({ maxCharacters: LIMIT });
-  const { view } = setup(union(doc(), paragraph(), bold(), history({ group: GROUPINGS[name], newGroupDelay: DELAY }), feature), START);
+  const { view } = setup(union(doc(), paragraph(), bold(), history({ split: GROUPINGS[name], newGroupDelay: DELAY }), feature), START);
   const start = view.state.doc;
   const rejected = () => settled(view.state.doc, false);
   const fail = (what: string, why: string) => {

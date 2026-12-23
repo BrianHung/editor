@@ -1,7 +1,8 @@
 import { useRender } from "@base-ui/react/use-render";
 import { mediaWidthCSS } from "#internal";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { defaultAction, keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
+import { keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";

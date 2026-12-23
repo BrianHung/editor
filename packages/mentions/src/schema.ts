@@ -1,15 +1,14 @@
 import {
   attrsReader,
-  type Filled,
   type Command,
   type Extension,
   mode,
-  plugin,
   transactionListener,
   union,
   ViewPlugin,
   isInCode,
   changedRanges,
+  type Facet,
 } from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
@@ -53,7 +52,7 @@ const mentionAttrs = {
   format: optional,
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
 
-export const mentionAttrsOf: (node: Node) => Filled<MentionAttrs> = attrsReader(mentionAttrs);
+export const mentionAttrsOf: (node: Node) => Facet.Filled<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -228,10 +227,10 @@ export const unmentionBackward: Command = (state, dispatch) => {
 };
 
 /** Find the page a typed title names, or `null` to leave the text as it is. */
-export type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
+export type PageResolver = (title: string) => Omit<MentionAttrs, "kind"> | null;
 
 /** `[[Title]]` becomes a mention of the page `resolve` finds for it, outside code. */
-export const pageLinkRule = (resolve: ResolvePage) =>
+export const pageLinkRule = (resolve: PageResolver) =>
   new InputRule(
     /\[\[([^[\]\n]+)\]\]$/,
     (state, match, start, end) => {
@@ -257,7 +256,7 @@ export interface LinkMetadata {
  * `<link rel="icon">`, or a service. Null, an empty title or a failure leaves the mention showing its
  * address. The editor never fetches anything itself.
  */
-export type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
+export type LinkResolver = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 
 /** Whether a node is a mention of a web page. */
 const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && mentionAttrsOf(node).kind === "link";
@@ -295,7 +294,7 @@ export function linkHost(url: string): string {
 }
 
 /** Every mention of a page in the ranges still without a title, once each. */
-function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
+function waiting(doc: Node, ranges: readonly { from: number; to: number }[]): string[] {
   const urls = new Set<string>();
   for (const { node } of changedNodes(doc, ranges, isLinkMention)) {
     const { label, url } = mentionAttrsOf(node);
@@ -320,7 +319,7 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
     }
   });
   // The page's title isn't the reader's edit, as a bookmark's card isn't.
-  if (tr.docChanged) view.dispatch(mode.bookkeeping(tr));
+  if (tr.docChanged) view.dispatch(mode.markBookkeeping(tr));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */
@@ -330,7 +329,7 @@ class Lookups implements PluginView {
 
   constructor(
     private readonly view: EditorView,
-    private readonly resolveLink: ResolveLink,
+    private readonly resolveLink: LinkResolver,
   ) {
     // A document saved before a title came: those it opens with.
     this.look(waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }]));
@@ -361,14 +360,14 @@ class Lookups implements PluginView {
  * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
-export function linkLookups(resolveLink: ResolveLink): Extension {
-  const lookups = ViewPlugin.define("linkLookups", (view) => new Lookups(view, resolveLink));
+export function linkLookups(resolveLink: LinkResolver): Extension {
+  const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink), { name: "linkLookups" });
   return union(
-    plugin.of(new Plugin({ view: lookups.view })),
-    // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
+    lookups,
+    // What this editor's own transactions wrote, never another peer's. Across an untracked update, whose changes
     // are unknown, every mention still without a title.
-    transactionListener.of(({ view, transactions, state, gap }) => {
-      const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
+    transactionListener.of(({ view, transactions, state, untracked }) => {
+      const ranges = untracked ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
       if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
     }),
   );

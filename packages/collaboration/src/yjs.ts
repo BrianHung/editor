@@ -1,4 +1,4 @@
-import { type Extension, facetValue, plugin, Prec, redo, skipHistory, undo, union } from "@editor-components/core";
+import { type Extension, plugin, Prec, redo, skipHistory, skipsHistory, undo, union } from "@editor-components/core";
 import { nodeMarksAsAttrs, keptPosition, positionFinder } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -90,10 +90,33 @@ const nodeSelectionGuard = new Plugin({
 });
 
 /**
+ * `sync`, y-prosemirror's plugin, reading what a plugin appended to a transaction kept out of the
+ * history, or to one the binding drew, as kept out too, as prosemirror-history reads it: y-prosemirror
+ * reads each transaction's `addToHistory` alone, and the last one's decides whether its undo manager
+ * records the write. Without it a block id given to a block an upload put in made the upload undoable.
+ */
+function followingRoots(sync: Plugin): Plugin {
+  const field = sync.spec.state;
+  if (!field) return sync;
+  return new Plugin({
+    ...sync.spec,
+    state: {
+      init: field.init,
+      apply(tr, value, old, next) {
+        const state = field.apply(tr, value, old, next);
+        const root: Transaction | undefined = tr.getMeta("appendedTransaction");
+        if (root && (skipsHistory(root) || root.getMeta(ySyncPluginKey)?.isChangeOrigin === true)) state.addToHistory = false;
+        return state;
+      },
+    },
+  });
+}
+
+/**
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
  * theirs (`isRemoteTransaction`). An undo or redo of this editor's own undo manager
  * (`yUndoPlugin`), which it applies as it applies a peer's change, is this editor's
- * (`isUndoRedo`); another editor's on the same `Y.Doc` is a peer's. What other plugins
+ * (`isHistoryTransaction`); another editor's on the same `Y.Doc` is a peer's. What other plugins
  * append to either goes to the fragment too (`writeAppended`). y-prosemirror writes a node's
  * attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`), and a node
  * selection another peer's change took the node from is kept as text (`nodeSelectionGuard`).
@@ -101,7 +124,7 @@ const nodeSelectionGuard = new Plugin({
 export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
     nodeMarksAsAttrs(),
-    plugin.of([nodeSelectionGuard, ySyncPlugin(fragment, options)]),
+    plugin.of([nodeSelectionGuard, followingRoots(ySyncPlugin(fragment, options))]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
     plugin.of(
       writeAppended(
@@ -136,7 +159,7 @@ const drawing = new WeakMap<object, number>();
  * manager goes once no view draws it, and each selection kept with a stack item is the binding's
  * of the moment, not the first one's.
  */
-export function yjsUndo(options?: YjsUndoOptions): Extension {
+function yjsUndo(options?: YjsUndoOptions): Extension {
   const made = yUndoPlugin(options);
   const managerOf = (state: EditorState) => yUndoPluginKey.getState(state)?.undoManager;
   const bindingIn = (state: EditorState): ProsemirrorBinding | undefined => ySyncPluginKey.getState(state)?.binding;
@@ -176,7 +199,7 @@ export function yjsUndo(options?: YjsUndoOptions): Extension {
   return union(plugin.of(undoPlugin), Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))));
 }
 
-/** Options for `yjsCursors`. */
+/** Options for `yjsSync.cursors`. */
 export interface YjsCursorsOptions {
   /** The awareness (y-protocols) people's cursors travel in. */
   awareness: Awareness;
@@ -218,7 +241,7 @@ function othersIn(awareness: Awareness): Awareness {
  * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
  * package's carets.
  */
-export function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
+function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
   // the presence below remembers (it draws once the view has made its binding).
@@ -311,7 +334,7 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
  * `yjsSync`.
  */
-export function yjsPositions(): Extension {
+function yjsPositions(): Extension {
   // By document: a change's plugins see the state being made, where the binding's own state isn't yet.
   const kept = new WeakMap<Node, Kept>();
   const last = new WeakMap<Binding, Kept>();
@@ -321,7 +344,7 @@ export function yjsPositions(): Extension {
     const had = last.get(binding);
     // The same document (the selection moved): only positions new since are made, none found again.
     if (had && kept.get(state.doc) === had) {
-      for (const list of facetValue(state, keptPosition))
+      for (const list of keptPosition.get(state))
         for (const { pos, assoc } of list) {
           const key = keyOf(pos, assoc);
           if (had.positions.has(key)) continue;
@@ -339,7 +362,7 @@ export function yjsPositions(): Extension {
       if (pos !== null && !before.has(at)) before.set(at, relative);
     }
     const positions = new Map<string, Y.RelativePosition>();
-    for (const list of facetValue(state, keptPosition))
+    for (const list of keptPosition.get(state))
       for (const { pos, assoc } of list) {
         const key = keyOf(pos, assoc);
         if (positions.has(key)) continue;
@@ -364,3 +387,12 @@ export function yjsPositions(): Extension {
     }),
   );
 }
+
+/** Undo and redo of this person's own changes, as y-prosemirror's undo manager keeps them. */
+yjsSync.undo = yjsUndo;
+
+/** Other people's cursors and selections, from the Yjs awareness, and this person's, published to it. */
+yjsSync.cursors = yjsCursors;
+
+/** Positions that survive concurrent edits, as Yjs relative positions, for a binding's own anchors. */
+yjsSync.positions = yjsPositions;

@@ -39,7 +39,7 @@ interface Turn {
 
 function Conversation({ turns }: { turns: Turn[] }) {
   return turns.map((turn) => (
-    <Message.Root key={turn.id} extension={view} content={turn.doc} markdown={turn.markdown} streaming={turn.streaming}>
+    <Message.Root key={turn.id} extension={view} content={turn.doc} markdownSource={turn.markdown} streaming={turn.streaming}>
       <Message.Content />
     </Message.Root>
   ));
@@ -47,8 +47,8 @@ function Conversation({ turns }: { turns: Turn[] }) {
 ```
 
 - `content` is a ProseMirror document, such as the one a composer's `onSend` passes, or its JSON. A document from another schema with the same nodes is converted to the message's schema.
-- `markdown` is Markdown, parsed by the extension's rules.
-- `streaming` means more of `markdown` is coming. Pass the whole text so far each time.
+- `markdownSource` is Markdown, parsed by the extension's rules.
+- `streaming` means more of `markdownSource` is coming. Pass the whole text so far each time.
   - Only the block being written is parsed again. React keeps the earlier blocks' elements, so finished text never flashes or remounts.
   - The block being written displays as it will when finished. An open `**`, `*`, `_`, `~~` or `` ` `` is closed, and a link's text shows before its URL arrives. A line that is only a marker so far (`-`, `1.`, `#`, `>`, a fence's first backticks) waits for its text. An open code fence shows its code as it arrives.
   - The root has `data-streaming`, and a caret, `[data-slot=message-caret]`, follows the last character.

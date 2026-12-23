@@ -1,7 +1,7 @@
 import {
   type Command,
   type Content,
-  Effect,
+  StateEffect,
   type Extension,
   parseContent,
   plugin,
@@ -14,7 +14,7 @@ import {
   skipsHistory,
   changedRanges,
 } from "@editor-components/core";
-import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { history } from "@editor-components/extensions/history";
 import { type Node, DOMSerializer } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -244,9 +244,9 @@ interface Accepted {
 type Move = { to: Node } | "undo" | "redo";
 
 /** Compare against this document, or stop the review (null). */
-const setBase = Effect.define<Node | null>({ name: "setBase" });
+const setBase = StateEffect.define<Node | null>({ name: "setBase" });
 /** Move the base, with where the document's history was then, read before the move (`placed`). */
-const moveBase = Effect.define<{ move: Move; doc: Node; undo: number; redo: number }>({ name: "moveBase" });
+const moveBase = StateEffect.define<{ move: Move; doc: Node; undo: number; redo: number }>({ name: "moveBase" });
 
 /** The effect moving the base in `state`: what it reads of the history is read here, so the plugins' order doesn't matter. */
 export const placed = (state: EditorState, move: Move) => moveBase.of({ move, doc: state.doc, undo: history.undoDepth(state), redo: history.redoDepth(state) });
@@ -254,7 +254,7 @@ export const placed = (state: EditorState, move: Move) => moveBase.of({ move, do
 /** Whether `state` is back where `accepted` was made or taken back, its history at `depth`. */
 const isAt = (accepted: Accepted | undefined, state: EditorState, depth: number) => !!accepted && accepted.at.depth === depth && accepted.at.doc.eq(state.doc);
 /** Make a change current, by id, or none (null). */
-const setCurrent = Effect.define<string | null>({ name: "setCurrent" });
+const setCurrent = StateEffect.define<string | null>({ name: "setCurrent" });
 
 const key = new PluginKey<Shown | null>("review");
 
@@ -292,7 +292,7 @@ function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review:
 /** `review` after `tr`'s edit, for ⌘Z and ⌘⇧Z: as `afterEdit` says, apart from the changes. */
 function keptAfter(review: Review, tr: Transaction, state: EditorState): Review {
   const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
-  const history = isUndoRedo(root, state);
+  const history = isHistoryTransaction(root, state);
   const recorded = !history && !skipsHistory(root) && !isRemoteTransaction(tr, state);
   const keys = history || recorded ? toDocument : review.keys;
   return { ...review, keys, undone: recorded && review.undone.length ? [] : review.undone };
@@ -348,7 +348,7 @@ function afterEffects(review: Review | null, tr: Transaction): { review: Review 
 function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): Pick<Review, "current" | "chosen"> {
   let current = chosen === undefined ? review.current : chosen;
   let wasChosen = chosen === undefined ? review.chosen : chosen !== null;
-  if (chosen === undefined && Effect.valuesOf(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
+  if (chosen === undefined && StateEffect.valuesOf(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
     current = review.changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
     wasChosen = false;
   }
@@ -360,8 +360,8 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
  * the review is new or its base moved.
  */
 function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const moving = Effect.valuesOf(tr, moveBase).length > 0;
-  const kept = prev && Effect.valuesOf(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
+  const moving = StateEffect.valuesOf(tr, moveBase).length > 0;
+  const kept = prev && StateEffect.valuesOf(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
   // An accept with an edit (`review.acceptAll` making suggestions) doesn't follow the accept before.
   const start = prev && moving && tr.docChanged ? keptAfter(prev, tr, state) : prev;
   const { review, chosen } = afterEffects(kept?.review ?? start, tr);
@@ -416,14 +416,14 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
  */
 const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
-  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "undo"))));
+  dispatch?.(history.isolate(StateEffect.add(state.tr, placed(state, "undo"))));
   return true;
 };
 
 /** Accept again what `review.undoAccept` took back, until an edit is made. */
 const redoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.undone.length) return false;
-  dispatch?.(history.isolate(Effect.add(state.tr, placed(state, "redo"))));
+  dispatch?.(history.isolate(StateEffect.add(state.tr, placed(state, "redo"))));
   return true;
 };
 
@@ -476,7 +476,7 @@ export function review(): Extension {
 function showReview(before: Content): Command {
   return (state, dispatch) => {
     if (!key.get(state)) return false;
-    dispatch?.(Effect.add(state.tr, setBase.of(parseContent(state.schema, before))));
+    dispatch?.(StateEffect.add(state.tr, setBase.of(parseContent(state.schema, before))));
     return true;
   };
 }
@@ -484,7 +484,7 @@ function showReview(before: Content): Command {
 /** Stop showing the review. The document stays as it is. */
 const hideReview: Command = (state, dispatch) => {
   if (!reviewOf(state)) return false;
-  dispatch?.(Effect.add(state.tr, setBase.of(null)));
+  dispatch?.(StateEffect.add(state.tr, setBase.of(null)));
   return true;
 };
 
@@ -492,7 +492,7 @@ const hideReview: Command = (state, dispatch) => {
 export const reviewBaseOf = (state: EditorState): Node | null => reviewOf(state)?.base ?? null;
 
 /** `tr`, making the review's change of `id` the current one. */
-export const withCurrent = (tr: Transaction, id: string): Transaction => Effect.add(tr, setCurrent.of(id));
+export const withCurrent = (tr: Transaction, id: string): Transaction => StateEffect.add(tr, setCurrent.of(id));
 
 /** Show the current document as changes from `before`: a node, its JSON or HTML, in the editor's schema. */
 review.show = showReview;
@@ -543,11 +543,11 @@ review.changesOf = changesOf;
  */
 review.currentChangeOf = currentChangeOf;
 
-/**
- * Select the next change (`1`) or the previous one (`-1`) from the current one, or from the
- * cursor, wrapping around, as `review.select` does.
- */
-review.goTo = goToChange;
+/** Select the next change from the current one, or from the cursor, wrapping around, as `review.select` does. */
+review.next = goToChange(1);
+
+/** Select the previous change from the current one, or from the cursor, wrapping around. */
+review.previous = goToChange(-1);
 
 /**
  * Make the change with `id` the current one and move to it, scrolled into view. A suggestion's

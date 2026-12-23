@@ -1,4 +1,4 @@
-import { Effect, type Filled, Facet, changedMapping, effectsIn } from "@editor-components/core";
+import { StateEffect, Facet, changedMapping, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
@@ -28,8 +28,8 @@ export interface Active {
   maps: readonly StepMap[];
 }
 
-/** The open list: what `autocompleteOf` returns. */
-export interface AutocompleteState {
+/** The open list: what `autocompletionOf` returns. */
+export interface CompletionState {
   options: readonly CompletionOption[];
   /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
   highlighted: number;
@@ -75,7 +75,7 @@ export interface PluginState {
   sources: readonly CompletionSource[];
   /** Where each of `sources` is. */
   active: readonly Active[];
-  open: AutocompleteState | null;
+  open: CompletionState | null;
   /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
   dismissed: number | null;
   /** Whether Enter or Tab was pressed while a source was still answering: it acts once the answers are in. */
@@ -87,7 +87,7 @@ export interface PluginState {
   /** The lists mounted before it, oldest first: the last comes back when it goes. */
   under: readonly List[];
   /** The lists the open submenus opened from, outermost first. */
-  outer: readonly AutocompleteState[];
+  outer: readonly CompletionState[];
 }
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
@@ -98,23 +98,23 @@ export interface Answer {
 }
 
 /** Ask every source, as ⌃Space does. */
-export const startEffect = Effect.define<null>({ name: "startEffect" });
+export const startEffect = StateEffect.define<null>({ name: "startEffect" });
 /** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
-export const closeEffect = Effect.define<boolean>({ name: "closeEffect" });
+export const closeEffect = StateEffect.define<boolean>({ name: "closeEffect" });
 /** Highlight the option at an index. */
-export const highlightEffect = Effect.define<number>({ name: "highlightEffect" });
+export const highlightEffect = StateEffect.define<number>({ name: "highlightEffect" });
 /** Show the submenu of the option at an index, or go back from one (null). */
-export const submenuEffect = Effect.define<number | null>({ name: "submenuEffect" });
+export const submenuEffect = StateEffect.define<number | null>({ name: "submenuEffect" });
 /** Name the list on screen. */
-export const listEffect = Effect.define<List>({ name: "listEffect" });
+export const listEffect = StateEffect.define<List>({ name: "listEffect" });
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
-export const listGoneEffect = Effect.define<string | null>({ name: "listGoneEffect" });
+export const listGoneEffect = StateEffect.define<string | null>({ name: "listGoneEffect" });
 /** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
-export const pickedEffect = Effect.define<true>({ name: "pickedEffect" });
+export const pickedEffect = StateEffect.define<true>({ name: "pickedEffect" });
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
-export const holdEffect = Effect.define<boolean>({ name: "holdEffect" });
+export const holdEffect = StateEffect.define<boolean>({ name: "holdEffect" });
 /** Sources' answers to their requests. */
-export const answerEffect = Effect.define<readonly Answer[]>({ name: "answerEffect" });
+export const answerEffect = StateEffect.define<readonly Answer[]>({ name: "answerEffect" });
 
 export const key = new PluginKey<PluginState>("autocomplete");
 
@@ -234,7 +234,7 @@ function takeAnswers(active: readonly Active[], answers: readonly Answer[], stat
 }
 
 /** The plugin state of a new editor: every source asked nothing, and no list. */
-export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Filled<AutocompleteOptions>): PluginState => ({
+export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Facet.Filled<AutocompletionOptions>): PluginState => ({
   sources: read(state).sources,
   active: read(state).sources.map(() => inactive),
   open: null,
@@ -256,7 +256,7 @@ interface Settings {
 }
 
 /** The sources, the dismissal, the held key and the list on screen after `tr`'s effects, in order. */
-function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteState | null, state: EditorState): Settings {
+function takeEffects(tr: Transaction, settings: Settings, open: CompletionState | null, state: EditorState): Settings {
   let { active, dismissed, held, list, under } = settings;
   for (const effect of effectsIn(tr)) {
     if (effect.is(startEffect)) {
@@ -283,7 +283,7 @@ function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteStat
 }
 
 /** The highlight and the open submenus after `tr`'s effects on the list. */
-function navigate(tr: Transaction, open: AutocompleteState | null, outer: readonly AutocompleteState[]) {
+function navigate(tr: Transaction, open: CompletionState | null, outer: readonly CompletionState[]) {
   for (const effect of effectsIn(tr)) {
     if (!open) break;
     if (effect.is(highlightEffect)) {
@@ -329,7 +329,7 @@ export function applyAutocomplete(
   value: PluginState,
   before: EditorState,
   state: EditorState,
-  read: (state: EditorState) => Filled<AutocompleteOptions>,
+  read: (state: EditorState) => Facet.Filled<AutocompletionOptions>,
 ): PluginState {
   const kind = value.picked && tr.docChanged ? "mapped" : changeKind(tr, before);
   const picked = effectsIn(tr).some((effect) => effect.is(pickedEffect));
@@ -368,12 +368,12 @@ export function applyAutocomplete(
 }
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
-export function autocompleteOf(state: EditorState): AutocompleteState | null {
+export function autocompletionOf(state: EditorState): CompletionState | null {
   return key.getState(state)?.open ?? null;
 }
 
 /** Options for `autocompletion`. */
-export interface AutocompleteOptions {
+export interface AutocompletionOptions {
   /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
   sources?: readonly CompletionSource[] | undefined;
   /** Ask the sources as you type. Otherwise only ⌃Space (or `autocompletion.open`) does. Default true. */
@@ -389,12 +389,12 @@ export interface AutocompleteOptions {
 }
 
 /** The options besides the sources, each set. */
-type Config = Filled<Omit<AutocompleteOptions, "sources">>;
+type Config = Facet.Filled<Omit<AutocompletionOptions, "sources">>;
 
 const first = <T>(higher: T): T => higher;
 
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
-export const autocompleteConfig = Facet.define<Omit<AutocompleteOptions, "sources">, Config>({
+export const autocompleteConfig = Facet.define<Omit<AutocompletionOptions, "sources">, Config>({
   name: "autocompleteConfig",
   // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
   combine: (inputs) =>

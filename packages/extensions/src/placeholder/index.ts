@@ -8,12 +8,12 @@ export interface PlaceholderOptions {
   /** The text, or a function of the empty block ("Heading 1" on an empty heading). */
   text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);
   /** Where it shows: only when the whole document is empty, or on whichever empty block has the cursor. */
-  strategy?: "doc" | "block" | undefined;
+  show?: "doc" | "block" | undefined;
   /**
    * Mark the empty block with `data-placeholder` for CSS to draw. On by default; off, the placeholder
    * is only the editor's `aria-placeholder`, for an app that draws its own.
    */
-  decoration?: boolean | undefined;
+  markEmptyBlock?: boolean | undefined;
 }
 
 /** The placeholder of the document's one empty block, or null when the document has text. */
@@ -26,9 +26,9 @@ function emptyDocLabel(state: EditorState, text: PlaceholderOptions["text"]): st
 /**
  * A placeholder on an empty block, as `data-placeholder` for your CSS to show
  * (`::before { content: attr(data-placeholder) }`). While the whole document is empty, the editor
- * has it as `aria-placeholder` too, for screen readers; with `decoration: false`, that is all it has.
+ * has it as `aria-placeholder` too, for screen readers; with `markEmptyBlock: false`, that is all it has.
  */
-export function placeholder({ text, strategy = "block", decoration = true }: PlaceholderOptions) {
+export function placeholder({ text, show = "block", markEmptyBlock = true }: PlaceholderOptions) {
   return plugin.of(
     new Plugin({
       props: {
@@ -37,10 +37,10 @@ export function placeholder({ text, strategy = "block", decoration = true }: Pla
           return label ? { "aria-placeholder": label } : {};
         },
         decorations(state) {
-          if (!decoration) return null;
+          if (!markEmptyBlock) return null;
           const { doc, selection } = state;
           let pos: number;
-          if (strategy === "doc") {
+          if (show === "doc") {
             if (doc.childCount !== 1 || !doc.firstChild?.isTextblock || doc.firstChild.content.size) return null;
             pos = 0;
           } else {

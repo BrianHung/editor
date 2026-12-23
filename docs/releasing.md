@@ -53,7 +53,7 @@ and over what the snapshot can't show:
   or renaming one is a major; adding one is a minor. A token's default value, the look itself, can
   change in a minor, with a changeset that says so.
 - **Behaviour the docs state**, such as which transactions are remote (`isRemoteTransaction`) or
-  history (`isUndoRedo`): changing a documented contract is a major.
+  history (`isHistoryTransaction`): changing a documented contract is a major.
 
 ## Rehearse locally
 

@@ -182,7 +182,7 @@ These rules apply to every provider:
 
 The frame always comes from the provider's current reading of the link, so a pasted iframe keeps no address of its own.
 
-For saved HTML, `embed.serializer(base, providers)` extends a `DOMSerializer` and frames each link: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Saved frames drop `allow-same-origin`, since the page showing them may share their origin. A link no provider accepts is saved as a link.
+For saved HTML, `embed.serializer(base, providers)` extends a `DOMSerializer` and frames each link: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), embedProvider.get(state)) })`. Saved frames drop `allow-same-origin`, since the page showing them may share their origin. A link no provider accepts is saved as a link.
 
 ### Bookmarks
 

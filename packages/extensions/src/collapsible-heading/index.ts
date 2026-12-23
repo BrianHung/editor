@@ -7,13 +7,11 @@ import { heading } from "../heading";
 import { blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { liftTarget } from "prosemirror-transform";
-import { folding } from "../toggle-list/fold";
+import { folding } from "../collapsible-list/fold";
 import { markdownRule, writeContainer } from "@editor-components/markdown/rules";
 import { toggles } from "../utils/markdown";
 
 const headingAttrsOf = heading.attrsOf;
-
-export { isFolded, toggleFold, toggleFoldAt } from "../toggle-list/fold";
 
 /** The toggle heading whose heading holds the cursor, if any. */
 function toggleHeadingAt(state: EditorState) {

@@ -1,11 +1,12 @@
 import { commentsOf, comments } from "@editor-components/comments";
-import { Compartment, mode, modeOf, parseContent, setMode, union, Effect, skipHistory } from "@editor-components/core";
+import { Compartment, mode, modeOf, parseContent, union, StateEffect, skipHistory } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { focusMode } from "@editor-components/extensions/focus-mode";
 import { invisibleCharacters } from "@editor-components/extensions/invisible-characters";
-import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
+
+import { folding } from "@editor-components/extensions/folding";
 import { markdownOf } from "@editor-components/markdown";
 import { suggestions } from "@editor-components/review";
 import { type TableAxis, table as tables } from "@editor-components/table";
@@ -128,7 +129,7 @@ const childrenOf = (fragment: Fragment) => {
 function foldedBodies(state: EditorState) {
   const bodies: { pos: number; end: number; body: Node[] }[] = [];
   for (const pos of positionsOf(state.doc, isToggle)) {
-    if (!isFolded(state, pos)) continue;
+    if (!folding.isFolded(state, pos)) continue;
     const node = state.doc.nodeAt(pos)!;
     bodies.push({ pos, end: pos + node.nodeSize, body: childrenOf(node.content).slice(1) });
   }
@@ -496,7 +497,7 @@ function act(editor: Editor, { kind, at }: Action) {
     }
     case "fold": {
       const pos = pick(positionsOf(state.doc, isToggle), a);
-      return pos !== undefined && toggleFoldAt(pos)(state, view.dispatch, view);
+      return pos !== undefined && folding.toggleAt(pos)(state, view.dispatch, view);
     }
     case "table":
       return tableEdit(editor, a, b, c, d);
@@ -524,9 +525,9 @@ function act(editor: Editor, { kind, at }: Action) {
       return;
     }
     case "mode":
-      return setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
+      return mode.set(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
     case "swap":
-      return view.dispatch(Effect.add(state.tr, extras.reconfigure(extras.get(state) === swapped ? union() : swapped)));
+      return view.dispatch(StateEffect.add(state.tr, extras.reconfigure(extras.get(state) === swapped ? union() : swapped)));
     case "comment":
       return comment(editor, a, b, c, d);
     case "around":
@@ -599,20 +600,20 @@ function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
   const axis: TableAxis = c < 0.5 ? "row" : "column";
   const size = axis === "row" ? map.height : map.width;
   const line = { axis, index: Math.floor(d * size) };
-  const run = (command: ReturnType<typeof tables.insertLine>) => command(view.state, view.dispatch, view);
+  const run = (command: ReturnType<typeof tables.insertLineAt>) => command(view.state, view.dispatch, view);
   switch (Math.floor(b * 8)) {
     case 0:
-      return run(tables.insertLine(tablePos, line, d < 0.5 ? "before" : "after"));
+      return run(tables.insertLineAt(tablePos, line, d < 0.5 ? "before" : "after"));
     case 1:
-      return run(tables.deleteLine(tablePos, line));
+      return run(tables.removeLineAt(tablePos, line));
     case 2:
-      return run(tables.moveLine(tablePos, line, Math.floor(c * size)));
+      return run(tables.moveLineAt(tablePos, line, Math.floor(c * size)));
     case 3:
-      return run(tables.duplicateLine(tablePos, line));
+      return run(tables.duplicateLineAt(tablePos, line));
     case 4:
-      return run(tables.clearLine(tablePos, line));
+      return run(tables.clearLineAt(tablePos, line));
     case 5:
-      return run(tables.toggleHeader(tablePos, axis));
+      return run(tables.toggleHeaderAt(tablePos, axis));
     case 6: {
       // Cells from one to another, merged.
       const cells = map.map.filter((pos, i) => map.map.indexOf(pos) === i);

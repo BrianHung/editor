@@ -1,4 +1,4 @@
-import { mode, setMode, union } from "@editor-components/core";
+import { mode, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { commentsOf, comments } from "@editor-components/comments";
 import { setup } from "@editor-components/test-utils";
@@ -19,7 +19,7 @@ function commented(html: Parameters<typeof setup>[1]) {
     if (from < 0 && node.text?.includes("world")) from = pos + node.text.indexOf("world");
   });
   comments.add("c", { from, to: from + 5 })(view.state, view.dispatch);
-  setMode("suggest")(view.state, view.dispatch);
+  mode.set("suggest")(view.state, view.dispatch);
   return view;
 }
 const commentedText = (view: ReturnType<typeof commented>) => {
@@ -36,7 +36,7 @@ test("a comment survives a rejected quote suggestion", () => {
   const view = commented(({ doc, p }) => doc(p("Hello world"), p("next")));
   const range = view.state.doc.resolve(3).blockRange()!;
   view.dispatch(view.state.tr.wrap(range, findWrapping(range, view.state.schema.nodes.blockquote!)!));
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   review.rejectAll(view.state, view.dispatch);
   expect(view.state.doc.toString()).toBe('doc(paragraph("Hello world"), paragraph("next"))');
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });

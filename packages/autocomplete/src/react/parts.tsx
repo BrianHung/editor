@@ -1,6 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
-import { defaultAction, keepFocus, useIsomorphicLayoutEffect } from "@editor-components/react";
+import { keepFocus } from "@editor-components/react";
+import { defaultAction, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";

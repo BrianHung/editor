@@ -76,11 +76,11 @@ const messages = messageView();
 
 <>
   <Message variant="bubble" extension={messages} content={doc} />
-  <Message extension={messages} markdown={content} streaming />
+  <Message extension={messages} markdownSource={content} streaming />
 </>;
 ```
 
-A message takes `content`, a ProseMirror document or its JSON, as the composer's `onSend` gives it. Or it takes `markdown`. The extension's node views draw it: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `messageView` the same options as the box's `message`.
+A message takes `content`, a ProseMirror document or its JSON, as the composer's `onSend` gives it. Or it takes `markdownSource`. The extension's node views draw it: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `messageView` the same options as the box's `message`.
 
 There is no editor view. `Editor.Static` draws the message, so each message costs only a React tree, and a server can render it to HTML.
 
@@ -94,7 +94,7 @@ import { messageView } from "@/components/message";
 
 const messages = messageView();
 
-<Message.Root extension={messages} markdown={content} streaming>
+<Message.Root extension={messages} markdownSource={content} streaming>
   <strong>Assistant</strong>
   <Message.Content />
   <CopyReply />
@@ -117,7 +117,7 @@ function CopyReply() {
 
 ### Streaming
 
-While `streaming`, pass the whole reply so far to `markdown` each time:
+While `streaming`, pass the whole reply so far to `markdownSource` each time:
 
 - Only the last block is parsed again. Finished blocks keep their elements, so nothing flashes.
 - The last block looks as it will when finished. An open `**`, `*`, `` ` `` or link is closed. A line of only `-`, `1.` or `#` waits for its text. An open code fence shows its code.
@@ -199,10 +199,10 @@ Import the parts and assemble them:
 import { basicSetup } from "@editor-components/basic";
 import { Message } from "@editor-components/message/react";
 
-// `markdown` is parsed with the Markdown rules each feature brings.
+// `markdownSource` is parsed with the Markdown rules each feature brings.
 const messages = basicSetup();
 
-<Message.Root extension={messages} markdown={content} streaming>
+<Message.Root extension={messages} markdownSource={content} streaming>
   <Message.Content />
 </Message.Root>;
 ```

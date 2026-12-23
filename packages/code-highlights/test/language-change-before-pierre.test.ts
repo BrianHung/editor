@@ -8,7 +8,7 @@ import { loadLanguage } from "../src/languages";
 
 function viewOf(content: string) {
   // Pierre is slow, or offline: it hasn't come.
-  const extension = union(basicSetup(), codeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
+  const extension = union(basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage }));
   const view: EditorView = new EditorView(document.createElement("div"), {
     state: createState(extension, { content }),
   });

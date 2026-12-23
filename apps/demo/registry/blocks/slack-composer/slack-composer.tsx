@@ -5,7 +5,6 @@ import { keymap, Prec, union } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { code } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
-import { history } from "@editor-components/extensions/history";
 import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { strike } from "@editor-components/extensions/strike";
 import { linkPopover } from "@editor-components/link-popover";
@@ -87,7 +86,7 @@ export const slackText = () =>
       inlineSyntax: "chat",
       mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
-      history: { group: history.grouping.burst, newGroupDelay: 1000 },
+      history: { newGroupDelay: 1000 },
     }),
     heading(),
     horizontalRule(),
@@ -170,13 +169,13 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
 
 /** "Shift + Return to add a new line", under the box's right edge, while it has focus and text. */
 function NewLineHint() {
-  const { isEmpty } = useComposer();
+  const { empty } = useComposer();
   return (
     <p
       aria-hidden
       className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-editor text-(--slack-hint-foreground) text-[10.5px] leading-4 group-focus-within/slack-input:visible"
     >
-      {!isEmpty && (
+      {!empty && (
         <>
           <b>Shift + Return</b> to add a new line
         </>
@@ -222,10 +221,10 @@ function Formatting() {
 
 /** Your drafts, a pencil: on once there is one. */
 function Drafts() {
-  const { isEmpty } = useComposer();
+  const { empty } = useComposer();
   return (
     <EditorTooltip label="Manage drafts">
-      <Button variant="ghost" aria-label="Manage drafts" disabled={isEmpty} className={`${toolbarButton} disabled:opacity-40`}>
+      <Button variant="ghost" aria-label="Manage drafts" disabled={empty} className={`${toolbarButton} disabled:opacity-40`}>
         <EditorIcons.edit className="size-[18px]" />
       </Button>
     </EditorTooltip>
@@ -236,8 +235,8 @@ const SCHEDULES = ["Tomorrow at 9:00 AM", "Monday at 9:00 AM"];
 
 /** Schedule for later, beside send while there is something to send: a menu of when. */
 function Schedule() {
-  const { isEmpty } = useComposer();
-  if (isEmpty) return null;
+  const { empty } = useComposer();
+  if (empty) return null;
   return (
     <EditorMenu>
       <EditorTooltip label="Schedule for later">

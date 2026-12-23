@@ -35,18 +35,18 @@ interface TableOptions {
 declare function table({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension;
 declare namespace table {
     var markdown: _editor_components_core.Extension;
-    var resize: (tablePos: number, resize: TableResize) => Command;
-    var toggleHeader: (tablePos: number, axis: TableAxis) => Command;
-    var previewResize: (tablePos: number, resize: TableResize | null) => Command;
+    var resizeAt: (tablePos: number, resize: TableResize) => Command;
+    var toggleHeaderAt: (tablePos: number, axis: TableAxis) => Command;
+    var previewResizeAt: (tablePos: number, resize: TableResize | null) => Command;
     var insert: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
     var exit: prosemirror_state.Command;
-    var appendLine: (tablePos: number, axis: TableAxis) => Command;
-    var clearLine: (tablePos: number, line: TableLine) => Command;
-    var deleteLine: (tablePos: number, line: TableLine) => Command;
-    var duplicateLine: (tablePos: number, line: TableLine) => Command;
-    var insertLine: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
-    var moveLine: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
-    var selectLine: (tablePos: number, line: TableLine) => Command;
+    var appendLineAt: (tablePos: number, axis: TableAxis) => Command;
+    var clearLineAt: (tablePos: number, line: TableLine) => Command;
+    var removeLineAt: (tablePos: number, line: TableLine) => Command;
+    var duplicateLineAt: (tablePos: number, line: TableLine) => Command;
+    var insertLineAt: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
+    var moveLineAt: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
+    var selectLineAt: (tablePos: number, line: TableLine) => Command;
 }
 export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, table };
 
@@ -90,7 +90,7 @@ interface TableMove {
     to: number;
     anchor: TableAnchor;
 }
-interface OpenTableMenu {
+interface TableMenu {
     line: TableLine;
     anchor: VirtualAnchor;
 }
@@ -106,7 +106,7 @@ interface UseTableControls {
         row: boolean;
         column: boolean;
     } | null;
-    menu: OpenTableMenu | null;
+    menu: TableMenu | null;
     menuOpen: boolean;
     setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
     can: (command: TableLineCommand) => boolean;
@@ -149,4 +149,4 @@ declare function table(options?: TableOptions): _editor_components_core.Extensio
 declare namespace table {
     var views: _editor_components_core.Extension;
 }
-export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };
+export { type HoveredTable, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableMenu, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };

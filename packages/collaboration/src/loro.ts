@@ -49,7 +49,9 @@ function historyAware<D extends LoroDoc>(doc: D) {
           committing = skipping ? SKIPPED_ORIGIN : undefined;
           skipping = true;
         } else if (tr.docChanged) {
-          skipping &&= skipsHistory(tr) || tr.getMeta(loroSyncPluginKey) !== undefined;
+          // What a plugin appended follows the transaction it was appended to, as prosemirror-history reads it.
+          const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
+          skipping &&= [tr, root].some((t) => skipsHistory(t) || t.getMeta(loroSyncPluginKey) !== undefined);
         }
         return null;
       },
@@ -73,7 +75,7 @@ function historyAware<D extends LoroDoc>(doc: D) {
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
- * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's. A change kept
+ * this editor's (`isHistoryTransaction`); another editor's on the same `LoroDoc` is a peer's. A change kept
  * out of the history (`skipHistory`) is kept out of that undo manager's too. loro-prosemirror
  * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */
@@ -92,7 +94,7 @@ export function loroSync(options: LoroSyncPluginProps): Extension {
   );
 }
 
-/** Options for `loroCursors`. */
+/** Options for `loroSync.cursors`. */
 export interface LoroCursorsOptions {
   /** The store (loro-prosemirror's `CursorEphemeralStore`) people's cursors travel in. */
   store: CursorEphemeralStore;
@@ -109,7 +111,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
+function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.
@@ -179,3 +181,6 @@ export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: Lor
     plugin.of([cursors, presence]),
   );
 }
+
+/** Other people's cursors and selections, from a Loro ephemeral store, and this person's, published to it. */
+loroSync.cursors = loroCursors;

@@ -3,12 +3,13 @@ import { filterDispatch, remoteTransaction } from "@editor-components/core/bindi
 
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection } from "@editor-components/block-selection";
-import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
+
+import { folding } from "@editor-components/extensions/folding";
 import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import { EditorView } from "prosemirror-view";
 import * as Y from "yjs";
 import { afterEach, expect, test } from "vitest";
-import { collaboratorsOf, collaborationCursors, setCollaborators } from "../src";
+import { collaborationCursors } from "../src";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -53,15 +54,15 @@ test("a peer keystroke keeps local folds and cursors in place", async () => {
   const { ada, bob } = await peers("<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>");
   expect(bob.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bob folds the toggle and sees Ada's cursor on "summary".
-  toggleFoldAt(8)(bob.state, bob.dispatch);
-  setCollaborators([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 10, head: 17 }])(bob.state, bob.dispatch);
+  folding.toggleAt(8)(bob.state, bob.dispatch);
+  collaborationCursors.set([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 10, head: 17 }])(bob.state, bob.dispatch);
   // Ada types before both; y-prosemirror writes it to Bob as one step over the whole document.
   ada.dispatch(ada.state.tr.insertText("x", 1));
   await settle();
   expect(bob.state.doc.firstChild?.textContent).toBe("xintro");
-  expect(isFolded(bob.state, 9)).toBe(true);
+  expect(folding.isFolded(bob.state, 9)).toBe(true);
   expect(bob.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
-  expect(collaboratorsOf(bob.state)).toEqual([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 11, head: 18 }]);
+  expect(collaborationCursors.collaboratorsOf(bob.state)).toEqual([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 11, head: 18 }]);
   expect(bob.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("summary");
 });
 

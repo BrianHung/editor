@@ -1,5 +1,5 @@
-import { autocompleteOf } from "@editor-components/autocomplete";
-import { union, Effect } from "@editor-components/core";
+import { autocompletionOf } from "@editor-components/autocomplete";
+import { union, StateEffect } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { emoji, emojiCompletions } from "../src";
@@ -90,7 +90,7 @@ test("search completions wait for a late search engine", async () => {
   const shortcodes = editor();
   shortcodes.type(":party");
   await settle();
-  expect(autocompleteOf(shortcodes.view.state)?.options[0]?.completion.label).toBe("partying_face");
+  expect(autocompletionOf(shortcodes.view.state)?.options[0]?.completion.label).toBe("partying_face");
   shortcodes.destroy();
 
   store = createEmojiStore({
@@ -108,7 +108,7 @@ test("search completions wait for a late search engine", async () => {
   type("rty");
   // Asked for `pa` first, it is asked again for the query typed since.
   for (let i = 0; i < 3; i++) await settle();
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
+  expect(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
   press("Enter");
   expect(view.state.doc.textContent).toBe("hi 🎉");
 });
@@ -132,34 +132,34 @@ test("a lazy editor loads data on the first : query", async () => {
   expect(store.status()).toBe("loading");
   await store.load();
   await settle();
-  expect(autocompleteOf(view.state)?.options[0]?.completion.label).toBe("smiley");
+  expect(autocompletionOf(view.state)?.options[0]?.completion.label).toBe("smiley");
 });
 
 test(": completes after two characters, emoticons never", async () => {
   const { type, view } = editor();
   type("hi :s");
   await settle();
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   type("mile");
   await settle();
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smile_cat", "smiley"]);
+  expect(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smile_cat", "smiley"]);
   type(" ok :)");
   await settle();
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
 });
 
 test("swapped options override the source's option by option", async () => {
   // options swapped in say how the : list offers emoji over the source's own, option by option
   const { type, view, press } = editor();
-  const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
+  const labels = () => autocompletionOf(view.state)?.options.map((o) => o.completion.label);
   const two = emojiCompletionConfig.of({ limit: 2 });
-  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(two)));
+  view.dispatch(StateEffect.add(view.state.tr, listOptions.reconfigure(two)));
   type("hi :smi");
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
   // Left out, an option is the source's own again: three, from `emojiCompletions({ limit: 3 })`.
-  view.dispatch(Effect.add(view.state.tr, listOptions.reconfigure(emojiCompletionConfig.of({ minQuery: 1 }))));
+  view.dispatch(StateEffect.add(view.state.tr, listOptions.reconfigure(emojiCompletionConfig.of({ minQuery: 1 }))));
   type(" :s");
   await settle();
   expect(labels()).toHaveLength(3);
@@ -171,14 +171,14 @@ test(":smile: converts on its colon; Backspace reverts it", async () => {
   const { type, doc, view, press } = editor();
   type("hi :smile");
   await settle();
-  expect(autocompleteOf(view.state)).not.toBeNull();
+  expect(autocompletionOf(view.state)).not.toBeNull();
   expect(store.frequents.score("1f604")).toBe(0);
   type(":");
   expect(doc()).toBe('doc(paragraph("hi 😄"))');
   // The rule's transaction says what went in; the listener counts it as a use.
   expect(store.frequents.score("1f604")).toBeGreaterThan(0);
   await settle();
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("hi :smile:"))');
 });

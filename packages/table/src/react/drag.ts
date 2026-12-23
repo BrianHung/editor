@@ -195,7 +195,7 @@ export function tableAnchor(
     if (!rightInView) return null;
     box = new DOMRect(rect.right, rect.top, 0, rect.height);
   }
-  return { getBoundingClientRect: () => box };
+  return { getBoundingClientRect: () => box, contextElement: undefined };
 }
 
 /* What a drag on a table's controls is: a "+" bar adding lines, or a grip moving one. */
@@ -297,7 +297,7 @@ export function moveTarget(
   const edge = at < lines.length ? lines[at]?.[axis === "row" ? "top" : "left"] : lines.at(-1)?.[end];
   const visible = visibleRect(table);
   const box = axis === "row" ? new DOMRect(visible.left, edge ?? line.top, visible.width, 0) : new DOMRect(edge ?? line.left, visible.top, 0, visible.height);
-  return { axis, from, to, anchor: { getBoundingClientRect: () => box } };
+  return { axis, from, to, anchor: { getBoundingClientRect: () => box, contextElement: table } };
 }
 
 /**

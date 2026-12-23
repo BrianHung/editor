@@ -108,7 +108,7 @@ export interface CodeHighlightsOptions {
    * the lines an edit changes. A function is called the first time a code block has a language,
    * or, with `loadLanguage`, after the first paint, so its Wasm stays off it.
    */
-  highlights: CodeHighlighter | (() => Promise<CodeHighlighter>);
+  highlighter: CodeHighlighter | (() => Promise<CodeHighlighter>);
   /**
    * One language's lexer, for highlighting code before `highlights` loads:
    * `(name) => import(\`@pierre/highlights/langs/${name}\`)`. Each block is highlighted once its

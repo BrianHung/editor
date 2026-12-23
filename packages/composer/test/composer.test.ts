@@ -1,5 +1,5 @@
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { Command, Compartment, Effect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
 import { addTransactionListener, recordTransactions } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -8,8 +8,8 @@ import { attachText } from "../src/view";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import type { MediaUpload } from "@editor-components/media";
-import { type ComposerConfig, composerConfig, type ComposerHandlers, composerOf, type ComposerOptions, composer, type SentMessage } from "../src";
+import type { MediaUploader } from "@editor-components/media";
+import { type ComposerSettings, type ComposerHandlers, composerOf, type ComposerOptions, composer, type SentMessage } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
@@ -41,17 +41,20 @@ beforeAll(() => {
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
-const settings = Compartment.define();
-let shown: ComposerConfig = {};
+const settings = Compartment.define("settings");
+let shown: ComposerSettings = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
-const configure = (config: ComposerConfig) => settings.reconfigure(composerConfig.of((shown = { ...shown, ...config })));
+const configure = (config: ComposerSettings) => settings.reconfigure(composer.settings.of((shown = { ...shown, ...config })));
 /** Dispatch `effect` in a transaction of its own. */
-const swap = (view: EditorView, effect: Effect<unknown>) => view.dispatch(Effect.add(view.state.tr, effect));
+const swap = (view: EditorView, effect: StateEffect<unknown>) => view.dispatch(StateEffect.add(view.state.tr, effect));
 
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
   shown = { editing };
-  current = setup(union(composer({ attachments }), settings.of(composerConfig.of(shown)), basicSetup(), ...more), editing ? "<p>first draft</p>" : undefined);
+  current = setup(
+    union(composer({ attachments }), settings.of(composer.settings.of(shown)), basicSetup(), ...more),
+    editing ? "<p>first draft</p>" : undefined,
+  );
   composer.connect(current.view, handlers);
   return current;
 }
@@ -116,7 +119,7 @@ test("a pending send blocks other sends until it lands", async () => {
   expect(composer.isSending(view.state)).toBe(true);
   // The box is free to type in, but the next message waits.
   type("second");
-  expect(composer.canSend(view.state)).toBe(false);
+  expect(composer.isSendable(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(onSend).toHaveBeenCalledTimes(1);
@@ -171,7 +174,7 @@ test("Escape is the editor's own outside an edit", () => {
 /** An upload the test drives: each call waits until `land` or `fail` settles it, and says its progress meanwhile. */
 function uploads() {
   const calls: { file: File; signal: AbortSignal; progress: (loaded: number) => void; land: (src: string) => void; fail: () => void }[] = [];
-  const upload = vi.fn<MediaUpload>(
+  const upload = vi.fn<MediaUploader>(
     (file, { onProgress, signal }) =>
       new Promise((resolve, reject) =>
         calls.push({
@@ -228,7 +231,7 @@ test("send waits for uploads, then carries and clears files", async () => {
   run(composer.addAttachments([file("notes.txt")]));
   await settle();
   // A file alone is a message, but not until it is in.
-  expect(composer.canSend(view.state)).toBe(false);
+  expect(composer.isSendable(view.state)).toBe(false);
   press("Enter");
   expect(onSend).not.toHaveBeenCalled();
   calls[0]?.land("https://files/notes");
@@ -275,7 +278,7 @@ test("removing a file stops its upload; retry restarts it", async () => {
   calls[1]?.fail();
   await settle();
   expect(statuses(view.state)).toEqual(["b.txt failed"]);
-  expect(composer.canSend(view.state)).toBe(false);
+  expect(composer.isSendable(view.state)).toBe(false);
   expect(run(composer.retryAttachment(b?.id ?? ""))).toBe(true);
   await settle();
   expect(calls.length).toBe(3);
@@ -519,12 +522,12 @@ test("the box reads its callbacks when it needs them", async () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("a swapped composerConfig updates mode and placeholder live", () => {
-  // composerConfig swapped in a compartment sets the edit mode and the placeholder, live, and neither is an edit
+test("swapped composer.settings change mode and placeholder live", () => {
+  // composer.settings swapped in a compartment sets the edit mode and the placeholder, live, and neither is an edit
   const { view } = box();
   const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
   expect(placeholder()).toBeNull();
-  const general = composerConfig.of({ placeholder: "Message #general" });
+  const general = composer.settings.of({ placeholder: "Message #general" });
   swap(view, settings.reconfigure(general));
   expect(placeholder()).toBe("Message #general");
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
@@ -544,9 +547,9 @@ test("composer's options set the box's initial state", () => {
   expect(composerOf(current.view.state)).toMatchObject({ editing: true, placeholder: "Reply", streaming: true });
 });
 
-test("placeholderDecoration: false keeps aria-placeholder only", () => {
-  // placeholderDecoration: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own
-  current = setup(union(composer({ placeholderDecoration: false, placeholder: "Message #general" }), basicSetup()));
+test("markEmptyBlock: false keeps aria-placeholder only", () => {
+  // markEmptyBlock: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own
+  current = setup(union(composer({ markEmptyBlock: false, placeholder: "Message #general" }), basicSetup()));
   const { view } = current;
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
@@ -581,7 +584,7 @@ test("sendRules hold back sends and report refusals once", async () => {
   // The first rule that gives a reason wins.
   expect(composer.refusalOf(view.state)).toBe("Too long");
   // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
-  expect(composer.canSend(view.state)).toBe(false);
+  expect(composer.isSendable(view.state)).toBe(false);
   expect(composer.send(view.state, undefined, view)).toBe(true);
   await settle();
   expect(onRefused).not.toHaveBeenCalled();
@@ -608,7 +611,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   swap(view, configure({ streaming: true }));
   expect(composerOf(view.state)?.streaming).toBe(true);
   type("next");
-  expect(composer.canSend(view.state)).toBe(false);
+  expect(composer.isSendable(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(onSend).not.toHaveBeenCalled();
@@ -621,7 +624,7 @@ test("while a reply streams nothing sends; stopReply calls onStop", async () => 
   await settle();
   expect(onStop).toHaveBeenCalledTimes(2);
   swap(view, configure({ streaming: false }));
-  expect(composer.canSend(view.state)).toBe(true);
+  expect(composer.isSendable(view.state)).toBe(true);
   expect(press("Escape")).toBe(false);
 });
 
@@ -662,7 +665,10 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   // composer.focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, composer.trayFocusRequested)).length));
+  addTransactionListener(
+    view,
+    ({ transactions }) => void (requested += transactions.flatMap((tr) => StateEffect.valuesOf(tr, composer.attachmentsFocusRequested)).length),
+  );
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);

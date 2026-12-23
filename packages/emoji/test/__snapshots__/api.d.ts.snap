@@ -43,22 +43,19 @@ export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords,
 import * as react from "react";
 import { MouseEvent, PointerEvent } from "react";
 import { EmojiCompletionsOptions } from "@editor-components/emoji";
+import { VirtualAnchor } from "@editor-components/react";
 import { EmojiPicker as EmojiPicker$1, EmojiPickerRootProps } from "emoji-components";
 import { EditorView } from "prosemirror-view";
 import { EmojiSelection, ShortcodeCompletion, KeyLike } from "@emoji-components/core";
-interface EmojiMenuAnchor {
-    getBoundingClientRect(): DOMRect;
-    readonly contextElement: Element | undefined;
-}
 interface UseEmojiMenuOptions {
     ownKeys?: boolean | undefined;
 }
-interface UseEmojiMenu {
+interface EmojiSuggestionsValue {
     open: boolean;
     query: string;
     suggestions: readonly ShortcodeCompletion[];
     highlightedIndex: number;
-    anchor: EmojiMenuAnchor;
+    anchor: VirtualAnchor;
     highlight(index: number): void;
     pick(index?: number): void;
     insert(selection: EmojiSelection): void;
@@ -86,7 +83,7 @@ interface UseEmojiMenu {
         onPointerMove: (event: PointerEvent) => void;
     };
 }
-declare function useEmojiMenu({ ownKeys }?: UseEmojiMenuOptions): UseEmojiMenu;
+declare function useEmojiMenu({ ownKeys }?: UseEmojiMenuOptions): EmojiSuggestionsValue;
 type UseEmojiCompletionsOptions = EmojiCompletionsOptions;
 declare function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }?: UseEmojiCompletionsOptions): void;
 declare const Root: react.ForwardRefExoticComponent<EmojiPicker.RootProps & react.RefAttributes<HTMLElement>>;
@@ -99,4 +96,4 @@ declare namespace EmojiPicker {
         onSelect?: ((selection: EmojiSelection, view: EditorView) => void) | undefined;
     }
 }
-export { type EmojiMenuAnchor, EmojiPicker, type UseEmojiCompletionsOptions, type UseEmojiMenu, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };
+export { EmojiPicker, type EmojiSuggestionsValue, type UseEmojiCompletionsOptions, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };

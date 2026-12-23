@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
-import type { LinkMetadata, ResolveLink } from "@editor-components/mentions";
+import type { LinkMetadata, LinkResolver } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
@@ -14,7 +14,7 @@ const pages: Record<string, LinkMetadata> = {
   "https://prosemirror.net/": { title: "ProseMirror", icon: "https://prosemirror.net/favicon.ico" },
   "https://www.youtube.com/watch?v=aqz-KE-bpKQ": { title: "Big Buck Bunny 60fps 4K", icon: "https://www.youtube.com/favicon.ico" },
 };
-const resolveLink: ResolveLink = (url, signal) =>
+const resolveLink: LinkResolver = (url, signal) =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(() => (pages[url] ? resolve(pages[url]) : reject(new Error(`No page at ${url}`))), 1000);
     signal.addEventListener("abort", () => clearTimeout(timer));

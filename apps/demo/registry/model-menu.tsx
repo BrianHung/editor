@@ -2,7 +2,8 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useMergedRef, usePhrase } from "@editor-components/react";
+import { usePhrase } from "@editor-components/react";
+import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EditorMenuRadioGroup, EditorMenuRadioItem } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";

@@ -1,16 +1,9 @@
 "use client";
 
-import { type CompletionOption, type CompletionSection, autocompleteOf } from "@editor-components/autocomplete";
+import { type CompletionOption, type CompletionSection, autocompletionOf } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import {
-  useIsomorphicLayoutEffect,
-  useMergedRef,
-  usePhrase,
-  useTextDirection,
-  type VirtualAnchor,
-  useEditorState,
-  useEditorView,
-} from "@editor-components/react";
+import { usePhrase, useTextDirection, type VirtualAnchor, useEditorState, useEditorView } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, type CSSProperties, useMemo, useRef, useState, useEffect } from "react";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuItem } from "@/components/ui/editor-menu";
@@ -223,7 +216,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
     if (!trigger) return true;
-    const from = autocompleteOf(state)?.from;
+    const from = autocompletionOf(state)?.from;
     if (from == null) return false;
     const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
     return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));

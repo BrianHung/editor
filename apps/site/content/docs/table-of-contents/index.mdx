@@ -54,9 +54,9 @@ Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`,
 
 <TabPanel label="Packages">
 
-<PackageManagers install="@editor-components/toc" />
+<PackageManagers install="@editor-components/table-of-contents" />
 
-The package has the block, the headings and the commands, without React. `@editor-components/toc/react` adds the `TableOfContentsView` block view and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/toc/styles.css` styles the view ([The package's own block](#the-packages-own-block)).
+The package has the block, the headings and the commands, without React. `@editor-components/table-of-contents/react` adds the `TableOfContentsView` block view and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/table-of-contents/styles.css` styles the view ([The package's own block](#the-packages-own-block)).
 
 </TabPanel>
 
@@ -69,7 +69,7 @@ import { Editor } from "@editor-components/react";
 import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import { PageOutline } from "@/components/ui/page-outline";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { useState } from "react";
@@ -120,13 +120,13 @@ import { PageOutline } from "@/components/ui/page-outline";
 
 ### The package's own block
 
-Without the registry's component, `tableOfContents()` from `@editor-components/toc/react` draws the block with `TableOfContentsView`. `@editor-components/toc/styles.css` (or `content.css`) styles it like the registry's: one link per line, truncated, shaded on hover, underlined and indented by depth. Set the tokens instead of copying CSS.
+Without the registry's component, `tableOfContents()` from `@editor-components/table-of-contents/react` draws the block with `TableOfContentsView`. `@editor-components/table-of-contents/styles.css` (or `content.css`) styles it like the registry's: one link per line, truncated, shaded on hover, underlined and indented by depth. Set the tokens instead of copying CSS.
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
-import { tableOfContents } from "@editor-components/toc/react";
+import { tableOfContents } from "@editor-components/table-of-contents/react";
 
 const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```
@@ -134,10 +134,10 @@ const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```css
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/base.css";
-@import "@editor-components/toc/styles.css";
+@import "@editor-components/table-of-contents/styles.css";
 ```
 
-Links use `--muted-foreground` unless the block has a color (`setTableOfContentsColor`), `--border` for the underline and `--accent` on hover. The view is `[data-node=table_of_contents]` with `data-empty`, holding `[data-slot=toc-link]` (with `data-level` and `--editor-toc-depth`), `[data-slot=toc-link-text]` and `[data-slot=toc-empty]`. The rules are in the `editor-components.toc` layer, so your CSS wins.
+Links use `--muted-foreground` unless the block has a color (`setTableOfContentsColor`), `--border` for the underline and `--accent` on hover. The view is `[data-node=table_of_contents]` with `data-empty`, holding `[data-slot=toc-link]` (with `data-level` and `--editor-toc-depth`), `[data-slot=toc-link-text]` and `[data-slot=toc-empty]`. The rules are in the `editor-components.table-of-contents` layer, so your CSS wins.
 
 ### Your own block
 
@@ -147,7 +147,7 @@ Links use `--muted-foreground` unless the block has a color (`setTableOfContents
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { tableOfContents, useTableOfContents } from "@editor-components/toc/react";
+import { tableOfContents, useTableOfContents } from "@editor-components/table-of-contents/react";
 import { forwardRef } from "react";
 
 const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _block, children: _, ...props }, ref) => {

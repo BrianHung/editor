@@ -7,8 +7,8 @@ import { prosemirrorToYXmlFragment, ySyncPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { collaboratorsOf } from "../src";
-import { yjsCursors } from "../src/yjs";
+import { collaborationCursors } from "../src";
+import { yjsSync } from "../src/yjs";
 
 const views: EditorView[] = [];
 beforeEach(() => vi.useFakeTimers());
@@ -38,7 +38,7 @@ async function peers(content: string) {
       union(
         basicSetup(),
         plugin.of(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
-        yjsCursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
+        yjsSync.cursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
       ),
     ),
     dispatchTransaction(this: EditorView, tr) {
@@ -63,10 +63,10 @@ async function peers(content: string) {
   return { view, bob, point, caret };
 }
 
-test("yjsCursors lists people, draws carets, hides resting names", async () => {
-  // yjsCursors lists who is here, draws their caret with their name where they point, and hides the name while they rest
+test("yjsSync.cursors lists people, draws carets, hides idle names", async () => {
+  // yjsSync.cursors lists who is here, draws their caret with their name where they point, and hides the name while they rest
   const { view, point, caret } = await peers("<p>hello</p>");
-  expect(collaboratorsOf(view.state)?.map((c) => c.name)).toEqual(["Bob"]);
+  expect(collaborationCursors.collaboratorsOf(view.state)?.map((c) => c.name)).toEqual(["Bob"]);
   expect(caret()).toBeNull();
   await point(2);
   expect(caret()?.textContent).toContain("Bob");
@@ -79,12 +79,12 @@ test("yjsCursors lists people, draws carets, hides resting names", async () => {
   expect(caret()?.hasAttribute("data-idle")).toBe(false);
 });
 
-test("yjsCursors: a leaving person takes their caret and entry", async () => {
+test("yjsSync.cursors: a person who leaves takes their caret along", async () => {
   const { view, bob, point, caret } = await peers("<p>hello</p>");
   await point(2);
   expect(caret()).not.toBeNull();
   bob.setLocalState(null);
   await vi.advanceTimersByTimeAsync(0);
   expect(caret()).toBeNull();
-  expect(collaboratorsOf(view.state)).toEqual([]);
+  expect(collaborationCursors.collaboratorsOf(view.state)).toEqual([]);
 });

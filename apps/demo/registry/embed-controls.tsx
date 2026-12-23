@@ -1,10 +1,11 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { facetValue } from "@editor-components/core";
+
 import { embedProvider, embed } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
-import { shallowEqual, useEditorState, usePhrase } from "@editor-components/react";
+import { useEditorState, usePhrase } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { EditorIcons } from "@/lib/editor-icons";
 import {
   MediaAlignMenu,
@@ -18,9 +19,8 @@ import {
   MediaViewOriginal,
 } from "@/components/ui/media-controls";
 
-/** "A, B and C", or with "or": the sites the editor embeds, as people list them. */
-const listed = (titles: readonly string[], and = "and") =>
-  titles.length < 2 ? (titles[0] ?? "") : `${titles.slice(0, -1).join(", ")} ${and} ${titles.at(-1)}`;
+/** "A, B and C", or "A, B or C": the sites the editor embeds, listed as the reader's language lists them. */
+const listed = (titles: readonly string[], type: "conjunction" | "disjunction" = "conjunction") => new Intl.ListFormat(undefined, { type }).format(titles);
 
 /**
  * The picker under an embed waiting for a link, or one being replaced: a field for the link and a
@@ -29,7 +29,7 @@ const listed = (titles: readonly string[], and = "and") =>
 export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useEmbedPicker();
   // The providers' names; the generic one, which takes any page, as "*".
-  const sites = useEditorState((state) => facetValue(state, embedProvider).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
+  const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
   const any = named.length < sites.length;
   const say = usePhrase();
@@ -49,9 +49,9 @@ export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof 
               initial={picker.src}
               placeholder={say("Paste in https://…")}
               submitLabel={say(picker.replacing ? "Replace link" : "Embed link")}
-              hint={any ? say("Works with most sites that allow it.") : named.length ? say("Works with $1.", listed(named, say("and"))) : undefined}
+              hint={any ? say("Works with most sites that allow it.") : named.length ? say("Works with $1.", listed(named)) : undefined}
               error={
-                named.length && !any ? say("This link can't be embedded. Try one from $1.", listed(named, say("or"))) : say("This link can't be embedded.")
+                named.length && !any ? say("This link can't be embedded. Try one from $1.", listed(named, "disjunction")) : say("This link can't be embedded.")
               }
               onSubmit={picker.submit}
             />
@@ -90,7 +90,7 @@ export function EmbedToolbar({
       {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} breakout={breakout} />}
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.url} label={original} />
-      {toolbar.canConvert && (
+      {toolbar.convertible && (
         <MediaToolbarButton label={say(toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed")} onClick={toolbar.convert}>
           {toolbar.kind === "embed" ? (
             <EditorIcons.convert className="size-(--editor-icon-size-sm)" />

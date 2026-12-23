@@ -6,10 +6,10 @@ import {
   announce,
   Compartment,
   correction,
-  Effect,
+  StateEffect,
   type Extension,
   nodeSpecs,
-  onEffect,
+  effectListener,
   plugin,
   transactionListener,
   type TransactionUpdate,
@@ -25,7 +25,7 @@ const nodes = nodeSpecs.of({
   text: {},
 });
 
-const ping = Effect.define<string>({ name: "ping" });
+const ping = StateEffect.define<string>({ name: "ping" });
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -41,15 +41,15 @@ async function collect() {
   (globalThis as { gc?: () => void }).gc?.();
 }
 
-const pinged = (state: EditorView["state"], value: string) => Effect.add(state.tr, ping.of(value));
+const pinged = (state: EditorView["state"], value: string) => StateEffect.add(state.tr, ping.of(value));
 
-test("onEffect hears each effect once, after drawing", () => {
-  // onEffect hears each effect once, after the view shows the transaction that carried it
+test("effectListener hears each effect once, after drawing", () => {
+  // effectListener hears each effect once, after the view shows the transaction that carried it
   const heard: { value: string; shown: boolean }[] = [];
-  const v = mount(onEffect(ping, (value, { view, state }) => heard.push({ value, shown: view.state === state })));
+  const v = mount(effectListener(ping, (value, { view, state }) => heard.push({ value, shown: view.state === state })));
   v.dispatch(pinged(v.state, "a"));
   v.dispatch(v.state.tr.insertText("!"));
-  v.dispatch(Effect.add(v.state.tr, ping.of("b"), ping.of("c")));
+  v.dispatch(StateEffect.add(v.state.tr, ping.of("b"), ping.of("c")));
   expect(heard).toEqual([
     { value: "a", shown: true },
     { value: "b", shown: true },
@@ -81,16 +81,16 @@ test("each dispatch is heard once, in order", () => {
   const second = applyLogged(v, first, pinged(first, "b"));
   v.updateState(second);
   v.updateState(second);
-  expect(updates.map(({ startState, state, gap }) => ({ startState, state, gap }))).toEqual([
-    { startState: start, state: first, gap: false },
-    { startState: first, state: second, gap: false },
+  expect(updates.map(({ startState, state, untracked }) => ({ startState, state, untracked }))).toEqual([
+    { startState: start, state: first, untracked: false },
+    { startState: first, state: second, untracked: false },
   ]);
 });
 
 test("a dry-run state is never heard", () => {
   // a state made from the shown one but never dispatched (a dry run) isn't heard of, before or after the one that is
   const heard: string[] = [];
-  const v = mount(onEffect(ping, (value) => heard.push(value)));
+  const v = mount(effectListener(ping, (value) => heard.push(value)));
   const start = v.state;
   start.apply(pinged(start, "dry run"));
   const shown = applyLogged(v, start, pinged(start, "a"));
@@ -99,7 +99,7 @@ test("a dry-run state is never heard", () => {
   expect(heard).toEqual(["a", "b"]);
 });
 
-test("an unrecorded state is heard as a gap", () => {
+test("an unrecorded state is heard as untracked", () => {
   // a state given the view without being recorded is heard of as a gap, between the two states
   const updates: TransactionUpdate[] = [];
   const v = mount(transactionListener.of((update) => updates.push(update)));
@@ -107,27 +107,27 @@ test("an unrecorded state is heard as a gap", () => {
   const skipped = start.apply(start.tr.insertText("!"));
   const next = applyLogged(v, skipped, pinged(skipped, "a"));
   v.updateState(next);
-  expect(updates.map(({ startState, state, gap, transactions }) => ({ startState, state, gap, count: transactions.length }))).toEqual([
-    { startState: start, state: skipped, gap: true, count: 0 },
-    { startState: skipped, state: next, gap: false, count: 1 },
+  expect(updates.map(({ startState, state, untracked, transactions }) => ({ startState, state, untracked, count: transactions.length }))).toEqual([
+    { startState: start, state: skipped, untracked: true, count: 0 },
+    { startState: skipped, state: next, untracked: false, count: 1 },
   ]);
 });
 
-test("dispatches beyond the log's size become a gap", () => {
-  // more dispatches before a draw than the log keeps: the oldest are a gap, never lost silently
+test("dispatches beyond the log's size become one untracked update", () => {
+  // more dispatches before a draw than the log keeps: the oldest are one untracked update, never lost silently
   const updates: TransactionUpdate[] = [];
   const heard: string[] = [];
   const v = mount(
     transactionListener.of((update) => updates.push(update)),
-    onEffect(ping, (value) => heard.push(value)),
+    effectListener(ping, (value) => heard.push(value)),
   );
   const start = v.state;
   let state = start;
   for (let i = 0; i < 150; i++) state = applyLogged(v, state, pinged(state, String(i)));
   v.updateState(state);
-  expect(updates[0]?.gap).toBe(true);
+  expect(updates[0]?.untracked).toBe(true);
   expect(updates[0]?.startState).toBe(start);
-  expect(updates.slice(1).every((update) => !update.gap)).toBe(true);
+  expect(updates.slice(1).every((update) => !update.untracked)).toBe(true);
   expect(updates).toHaveLength(101);
   expect(heard).toEqual(Array.from({ length: 100 }, (_, i) => String(i + 50)));
 });
@@ -150,11 +150,11 @@ test("an appended transaction is heard after its root", () => {
 test("a reconfigured view hears each transaction once", () => {
   // a reconfigured view keeps hearing each transaction once, those dispatched with the change included
   const heard = vi.fn();
-  const slot = Compartment.define();
-  const v = mount(onEffect(ping, heard), slot.of(union()));
+  const slot = Compartment.define("slot");
+  const v = mount(effectListener(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
-  v.updateState(settle(applyLogged(v, pingedState, Effect.add(pingedState.tr, slot.reconfigure(plugin.of(new Plugin({})))))));
+  v.updateState(settle(applyLogged(v, pingedState, StateEffect.add(pingedState.tr, slot.reconfigure(plugin.of(new Plugin({})))))));
   v.dispatch(pinged(v.state, "after"));
   expect(heard.mock.calls.map(([value]) => value)).toEqual(["before", "after"]);
 });
@@ -176,11 +176,11 @@ test("a peer transaction is heard once, without its effects", () => {
   const local = vi.fn();
   const all: Transaction[] = [];
   const v = mount(
-    onEffect(ping, local),
+    effectListener(ping, local),
     transactionListener.of(({ transactions }) => all.push(...transactions)),
   );
   // As a binding dispatches what another peer sent: the steps and `remoteEffect`, not that peer's effects.
-  v.dispatch(Effect.add(v.state.tr.insertText("!"), remoteEffect.of(true)));
+  v.dispatch(StateEffect.add(v.state.tr.insertText("!"), remoteEffect.of(true)));
   expect(all).toHaveLength(1);
   expect(local).not.toHaveBeenCalled();
 });
@@ -211,7 +211,7 @@ test("a controller listens to every view through its extension", () => {
   // a controller outside any view listens through its extension: every view made from it is heard, with no view to attach to
   // As an app's controller does: one set of its own listeners, fed by a facet input in the editor's extension.
   const heard: string[] = [];
-  const controller = { extension: transactionListener.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => Effect.valuesOf(tr, ping)))) };
+  const controller = { extension: transactionListener.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => StateEffect.valuesOf(tr, ping)))) };
   const first = mount(controller.extension);
   first.dispatch(pinged(first.state, "one"));
   first.destroy();
@@ -259,8 +259,8 @@ test("a correction joins its edit and skips a peer's", () => {
   );
   v.dispatch(v.state.tr.insertText("o", 6));
   expect(v.state.doc.textContent).toBe("helloo!");
-  v.dispatch(Effect.add(v.state.tr.insertText("x", 1), remoteEffect.of(true)));
-  v.dispatch(Effect.add(v.state.tr.delete(8, 9), remoteEffect.of(true)));
+  v.dispatch(StateEffect.add(v.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  v.dispatch(StateEffect.add(v.state.tr.delete(8, 9), remoteEffect.of(true)));
   expect(v.state.doc.textContent).toBe("xhelloo");
   expect(heard).toEqual([1, 1, 1]);
   // Applied without the view's dispatch, as a test or a server does: corrected all the same.
@@ -273,11 +273,11 @@ test("announce is said from the view's own live region", () => {
   const view = mount();
   const region = () => view.dom.ownerDocument.querySelector("[data-slot=editor-announcer]");
   expect(region()?.getAttribute("role")).toBe("status");
-  view.dispatch(Effect.add(view.state.tr, announce.of("Folded"), announce.of("3 lines")));
+  view.dispatch(StateEffect.add(view.state.tr, announce.of("Folded"), announce.of("3 lines")));
   expect([...(region()?.children ?? [])].map((line) => line.textContent)).toEqual(["Folded", "3 lines"]);
-  view.dispatch(Effect.add(view.state.tr, announce.of("Folded")));
+  view.dispatch(StateEffect.add(view.state.tr, announce.of("Folded")));
   expect(region()?.textContent).toBe("Folded");
-  view.dispatch(Effect.add(view.state.tr, announce.of("")));
+  view.dispatch(StateEffect.add(view.state.tr, announce.of("")));
   expect(region()?.textContent).toBe("");
   view.destroy();
   expect(region()).toBeNull();

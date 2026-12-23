@@ -1,4 +1,4 @@
-import { type Extension, onEffect, plugin, Prec, union } from "@editor-components/core";
+import { type Extension, effectListener, plugin, Prec, union } from "@editor-components/core";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
@@ -7,7 +7,7 @@ import {
   convertAttachmentToText,
   removeAttachment,
   retryAttachment,
-  canSend,
+  isSendable,
   handlersOf,
   connectComposer,
   composerListener,
@@ -35,7 +35,7 @@ import {
 } from "./view";
 import {
   cancelled,
-  composerConfig,
+  composerSettings,
   configOf,
   editingLast,
   refused,
@@ -51,12 +51,12 @@ import {
 } from "./state";
 
 export type { PasteAsAttachmentOptions } from "./view";
-export { composerConfig, composerOf } from "./state";
+export { composerOf } from "./state";
 export type {
   Attachment,
   AttachmentFile,
   AttachmentFiles,
-  ComposerConfig,
+  ComposerSettings,
   ComposerHandlers,
   ComposerOptions,
   ComposerState,
@@ -77,34 +77,28 @@ function takeFiles(files: File[], view: EditorView): boolean {
 /**
  * A message box's behaviour for any schema: its keys, a pending send, an edit mode, a placeholder
  * and a tray of uploading files, calling what `Composer.Root` or `composer.connect` connects.
- * `editing`, `placeholder` and `streaming` are where the box starts; see `composerConfig` to change
+ * `editing`, `placeholder` and `streaming` are where the box starts; see `composer.settings` to change
  * them while it runs.
  */
-export function composer({
-  attachments = false,
-  placeholderDecoration = true,
-  editing,
-  placeholder: placeholderText,
-  streaming,
-}: ComposerOptions = {}): Extension {
+export function composer({ attachments = false, markEmptyBlock = true, editing, placeholder: placeholderText, streaming }: ComposerOptions = {}): Extension {
   return union(
     // What `Composer.Root` swaps in from its props, ahead of the options here.
     rootSettings.of(union()),
-    composerConfig.of({ editing, placeholder: placeholderText, streaming }),
+    composerSettings.of({ editing, placeholder: placeholderText, streaming }),
     plugin.of(composerPlugin(attachments)),
     composerListener,
     // `composer.cancelEdit`, `composer.editLast`, a refused send and `composer.stopReply` are events: the handler connected to the view now hears each, once.
-    onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
-    onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
-    onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
-    onEffect(stopped, (_, { view }) => handlersOf(view).onStop?.()),
+    effectListener(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
+    effectListener(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
+    effectListener(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
+    effectListener(stopped, (_, { view }) => handlersOf(view).onStop?.()),
     // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
-    sendMessage.keymap,
-    newLine.keymap,
-    cancelEdit.keymap,
-    stopReply.keymap,
-    attachments ? union(focusAttachments.keymap, trayArrows) : union(),
-    placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
+    sendMessage.keyBinding,
+    newLine.keyBinding,
+    cancelEdit.keyBinding,
+    stopReply.keyBinding,
+    attachments ? union(focusAttachments.keyBinding, trayArrows) : union(),
+    placeholder({ text: (_, state) => configOf(state).placeholder, show: "doc", markEmptyBlock }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     Prec.high(
       union(
@@ -173,7 +167,14 @@ composer.retryAttachment = retryAttachment;
  * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
  * `disabled` reads; `composer.send` sends.
  */
-composer.canSend = canSend;
+composer.isSendable = isSendable;
+
+/**
+ * What the box is shown as, which can change while it runs: `editing`, `placeholder` and `streaming`.
+ * Each is the first (highest) input's that sets it. Hold it in a compartment of your own to change it
+ * (`settings.reconfigure(composer.settings.of({ streaming: true }))`); `Composer.Root` sets it from its props.
+ */
+composer.settings = composerSettings;
 
 /** The files of the tray of the box in `view`, with their previews: a store to subscribe to; null without a composer. */
 composer.attachmentFilesOf = attachmentFilesOf;
@@ -209,9 +210,9 @@ composer.sendRule = sendRule;
 /**
  * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
- * with `useEffectListener(composer.trayFocusRequested, …)`.
+ * with `useEffectListener(composer.attachmentsFocusRequested, …)`.
  */
-composer.trayFocusRequested = trayFocusRequested;
+composer.attachmentsFocusRequested = trayFocusRequested;
 
 /** The files in the tray: none without `composer`'s `attachments`. */
 composer.attachmentsOf = attachmentsOf;

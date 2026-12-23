@@ -25,41 +25,41 @@ const grid = (...rows: string[][]) => doc(tableNode(...rows.map((row) => tr(...r
 
 describe("insert, duplicate, clear and delete table lines", () => {
   test("inserts a row after", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLineAt(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
 
   test("inserts a column before", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.insertLineAt(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
 
   test("duplicates a row", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), table.duplicateLine(0, { axis: "row", index: 0 }), grid(["a", "b"], ["a", "b"], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.duplicateLineAt(0, { axis: "row", index: 0 }), grid(["a", "b"], ["a", "b"], ["c", "d"])));
 
-  test("clears a column", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.clearLine(0, { axis: "column", index: 0 }), grid(["", "b"], ["", "d"])));
+  test("clears a column", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.clearLineAt(0, { axis: "column", index: 0 }), grid(["", "b"], ["", "d"])));
 
-  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.deleteLine(0, { axis: "row", index: 1 }), grid(["a", "b"])));
+  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), table.removeLineAt(0, { axis: "row", index: 1 }), grid(["a", "b"])));
 
-  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), table.deleteLine(0, { axis: "column", index: 0 }), null));
+  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), table.removeLineAt(0, { axis: "column", index: 0 }), null));
 
   test("inserts nothing above a header row", () =>
-    apply(extension, doc(tableNode(tr(h("a")), tr(c("b"))), p()), table.insertLine(0, { axis: "row", index: 0 }, "before"), null));
+    apply(extension, doc(tableNode(tr(h("a")), tr(c("b"))), p()), table.insertLineAt(0, { axis: "row", index: 0 }, "before"), null));
 });
 
 describe("resizeTable", () => {
-  test("adds rows and columns at the end", () => apply(extension, grid(["a"]), table.resize(0, { row: 1, column: 1 }), grid(["a", ""], ["", ""])));
+  test("adds rows and columns at the end", () => apply(extension, grid(["a"]), table.resizeAt(0, { row: 1, column: 1 }), grid(["a", ""], ["", ""])));
 
-  test("removes only empty lines from the end", () => apply(extension, grid(["a", ""], ["", ""]), table.resize(0, { row: -5, column: -5 }), grid(["a"])));
+  test("removes only empty lines from the end", () => apply(extension, grid(["a", ""], ["", ""]), table.resizeAt(0, { row: -5, column: -5 }), grid(["a"])));
 
-  test("fails when there is nothing it may remove", () => apply(extension, grid(["a", "b"]), table.resize(0, { column: -1 }), null));
+  test("fails when there is nothing it may remove", () => apply(extension, grid(["a", "b"]), table.resizeAt(0, { column: -1 }), null));
 });
 
 describe("toggleTableHeader", () => {
   test("makes the first row header cells", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), table.toggleHeader(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
+    apply(extension, grid(["a", "b"], ["c", "d"]), table.toggleHeaderAt(0, "row"), doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
 
   test("turning the column off keeps a header row's corner", () =>
     apply(
       extension,
       doc(tableNode(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
-      table.toggleHeader(0, "column"),
+      table.toggleHeaderAt(0, "column"),
       doc(tableNode(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
     ));
 });
@@ -69,7 +69,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      table.clearLine(0, { axis: "column", index: 0 }),
+      table.clearLineAt(0, { axis: "column", index: 0 }),
       doc(tableNode(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
     ));
 
@@ -77,7 +77,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      table.deleteLine(0, { axis: "column", index: 0 }),
+      table.removeLineAt(0, { axis: "column", index: 0 }),
       doc(tableNode(tr(td("b")), tr(td("c"))), p()),
     ));
 
@@ -86,7 +86,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
-      table.clearLine(0, { axis: "row", index: 1 }),
+      table.clearLineAt(0, { axis: "row", index: 1 }),
       doc(tableNode(tr(td("a"), td({ rowspan: 2 })), tr(td())), p("z")),
     ));
 
@@ -94,7 +94,7 @@ describe("table line commands under merged cells", () => {
     apply(
       extension,
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
-      table.selectLine(0, { axis: "row", index: 1 }),
+      table.selectLineAt(0, { axis: "row", index: 1 }),
       doc(tableNode(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
     ));
 });

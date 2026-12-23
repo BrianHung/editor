@@ -23,7 +23,7 @@ function Probe() {
 
 /** A bubble menu with no popover: shown while open, its anchor the selection, with a menu in a portal of its own. */
 function Bubble() {
-  const { open, anchor, popupProps, partProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  const { open, anchor, popupProps, partProps } = useBubbleMenu({ show: (s) => !s.selection.empty });
   return open ? (
     <div {...popupProps} data-anchored={anchor ? "" : undefined}>
       bubble <button type="button">Bubble bold</button>
@@ -207,7 +207,7 @@ function Grab({ views }: { views: EditorView[] }) {
 
 /** A bubble menu that stays mounted while closed, its one button named `name`. */
 function Mounted({ name }: { name: string }) {
-  const { open, popupProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  const { open, popupProps } = useBubbleMenu({ show: (s) => !s.selection.empty });
   return (
     <div {...popupProps} hidden={!open}>
       <button type="button">{name}</button>

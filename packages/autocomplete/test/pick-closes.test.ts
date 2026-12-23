@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
+import { autocompletionOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -28,11 +28,11 @@ test("picking a string apply closes the list", async () => {
   const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(false)] })));
   type("he");
   await settle();
-  expect(autocompleteOf(view.state)).not.toBeNull();
+  expect(autocompletionOf(view.state)).not.toBeNull();
   press("Enter");
   await settle();
   expect(view.state.doc.textContent).toBe("hello");
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   destroy();
 });
 
@@ -41,11 +41,11 @@ test("picking a function apply closes the list", async () => {
   const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(true)] })));
   type("he");
   await settle();
-  expect(autocompleteOf(view.state)).not.toBeNull();
+  expect(autocompletionOf(view.state)).not.toBeNull();
   press("Enter");
   await settle();
   expect(view.state.doc.textContent).toBe("hello");
   // The apply's own insert reads as typing, so every source is asked again and the list reopens.
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   destroy();
 });

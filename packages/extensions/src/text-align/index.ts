@@ -1,4 +1,4 @@
-import { type Command, keymap, nodeAttr, union } from "@editor-components/core";
+import { Command, nodeAttr, Prec, union } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 
@@ -20,7 +20,7 @@ export interface TextAlignOptions {
  * Align the selected textblocks, or put them back to the start with null. Where they are aligned so
  * already it still applies, dispatching nothing, so its keys (⌘⇧R) never reach the browser.
  */
-const setTextAlign =
+const alignTo =
   (align: Alignment | null): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
@@ -43,6 +43,22 @@ const setTextAlign =
     return true;
   };
 
+const KEYS: Record<Alignment, string> = { left: "Mod-Shift-l", center: "Mod-Shift-e", right: "Mod-Shift-r", justify: "Mod-Shift-j" };
+
+/** One named command per alignment, made when first asked for, so `textAlign.set("right")` is always the same value. */
+const named = new Map<Alignment | null, Command.Named>();
+
+/** The named command that aligns the selected textblocks so (⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J), or with null puts them back, on no key. */
+function setTextAlign(align: Alignment | null): Command.Named {
+  let command = named.get(align);
+  if (!command) {
+    const name = align ? `align${align[0]?.toUpperCase()}${align.slice(1)}` : "clearTextAlign";
+    command = Command.define({ name, keys: align ? [KEYS[align]] : [], prec: Prec.default, fallback: alignTo(align) });
+    named.set(align, command);
+  }
+  return command;
+}
+
 /** The alignment of the textblock the selection starts in: null for the start, as text reads. */
 const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.selection.$from.parent);
 
@@ -59,16 +75,14 @@ export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions
       toDOM: (value) => (isAlignment(value) ? { style: `text-align: ${value}` } : null),
       parseDOM: (dom) => (isAlignment(dom.style.textAlign) ? dom.style.textAlign : null),
     }),
-    keymap.of({
-      "Mod-Shift-l": setTextAlign("left"),
-      "Mod-Shift-e": setTextAlign("center"),
-      "Mod-Shift-r": setTextAlign("right"),
-      "Mod-Shift-j": setTextAlign("justify"),
-    }),
+    ...ALIGNMENTS.map((align) => setTextAlign(align).keyBinding),
   );
 }
 
-/** Align the selected textblocks, or put them back to the start with null: `textAlign.set(align)`. */
+/**
+ * Align the selected textblocks, or put them back to the start with null: a named command for each,
+ * so `textAlign.set("center").keys(["Mod-Alt-e"])` moves its key.
+ */
 textAlign.set = setTextAlign;
 
 /** The alignment of the textblock the selection starts in: null for the start, as text reads. */

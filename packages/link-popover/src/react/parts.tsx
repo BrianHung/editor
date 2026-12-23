@@ -1,7 +1,8 @@
 import { useRender } from "@base-ui/react/use-render";
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
 import { link } from "@editor-components/extensions/link";
-import { defaultAction, fieldKeyDown, useCopy, usePhrase } from "@editor-components/react";
+import { fieldKeyDown, useCopy, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import type { UseLinkPopover } from "./use-link-popover";
 import { editorError } from "@editor-components/core";
 

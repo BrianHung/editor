@@ -1,4 +1,4 @@
-import { Facet, facetValue } from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /** A block from another editor's clipboard, as every source has it: an id, and the source's name for its kind. */
@@ -100,6 +100,6 @@ export const pasteSourceReader: PasteSourceReaderFacet = Facet.define({ name: "p
 
 /** The parsers `state` has for `source`, highest priority first. */
 export const parsersOf = <Source extends PasteSource>(state: EditorState, source: Source): PasteSourceParsers<Source> => ({
-  blocks: facetValue(state, pastedBlockParser).filter((parser: { source: PasteSource }): parser is BlockParsers[Source] => parser.source === source),
-  inlines: facetValue(state, pastedInlineParser).filter((parser: { source: PasteSource }): parser is InlineParsers[Source] => parser.source === source),
+  blocks: pastedBlockParser.get(state).filter((parser: { source: PasteSource }): parser is BlockParsers[Source] => parser.source === source),
+  inlines: pastedInlineParser.get(state).filter((parser: { source: PasteSource }): parser is InlineParsers[Source] => parser.source === source),
 });

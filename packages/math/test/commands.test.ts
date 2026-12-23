@@ -48,14 +48,14 @@ describe("open equations", () => {
 
   test("math.close and setMathSource fail with no equation open", () => {
     apply(extension, doc(p("a", mathInline("x"), "<a>")), math.close, null);
-    apply(extension, doc(p("a", mathInline("x"), "<a>")), math.setSource("y"), null);
+    apply(extension, doc(p("a", mathInline("x"), "<a>")), math.setLatex("y"), null);
   });
 
   test("setMathSource fails on the source the equation has", () => {
     let state = stateOf(extension, doc(p("a", mathInline("x"), "<a>")));
     math.openAt(2)(state, (tr) => (state = state.apply(tr)));
-    expect(math.setSource("x")(state, () => expect.unreachable())).toBe(false);
-    expect(math.setSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(math.setLatex("x")(state, () => expect.unreachable())).toBe(false);
+    expect(math.setLatex("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.child(0).child(1).textContent).toBe("y");
   });
 });

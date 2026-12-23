@@ -1,6 +1,6 @@
 import { resolveColor } from "@editor-components/extensions/color";
 import { type NodeViewComponentProps, usePhrase, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
-import { type Heading, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/toc";
+import { type HeadingEntry, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/table-of-contents";
 import { forwardRef, type CSSProperties, type MouseEvent, useCallback, useMemo, useEffect, useState } from "react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { addTransactionListener } from "@editor-components/core/binding";
@@ -11,7 +11,7 @@ import { isDOMElement } from "@editor-components/core";
 const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });
 
 /** The document's headings, redrawn only when one of them changes. */
-export function useHeadings(): readonly Heading[] {
+export function useHeadings(): readonly HeadingEntry[] {
   return useEditorState(tableOfContents.headingsOf);
 }
 
@@ -21,19 +21,19 @@ export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
    * Whether to list a heading: `(heading) => heading.level <= 3` lists the top three levels. Asked
    * again only when the headings change, so give it a stable function to keep the list the same.
    */
-  filter?: ((heading: Heading) => boolean) | undefined;
+  filter?: ((heading: HeadingEntry) => boolean) | undefined;
 }
 
 /** A table of contents block's state, from `useTableOfContents`. */
 export interface UseTableOfContents {
   /** The headings it lists, `filter`'s only, the same array until one of them changes. */
-  headings: readonly Heading[];
+  headings: readonly HeadingEntry[];
   /** The smallest level among them, which is drawn flush: a heading's depth is `level - minLevel`. */
   minLevel: number;
   /** The block's text color as stored (a palette's name or a CSS color), or null. */
   color: string | null;
   /** Props for a heading's link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. */
-  getLinkProps: (heading: Heading) => {
+  getLinkProps: (heading: HeadingEntry) => {
     href: string;
     "data-slot": "toc-link";
     "data-level": number;
@@ -57,7 +57,7 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
   useStopEvent((_view, event) => isDOMElement(event.target) && !!event.target.closest("[data-slot=toc-link]"));
   const minLevel = list.reduce((min, h) => Math.min(min, h.level), Number.POSITIVE_INFINITY);
   const getLinkProps = useCallback(
-    (heading: Heading) => ({
+    (heading: HeadingEntry) => ({
       href: heading.id ? `#${heading.id}` : "#",
       "data-slot": "toc-link" as const,
       "data-level": heading.level,
@@ -83,7 +83,7 @@ export interface TableOfContentsViewProps extends NodeViewComponentProps {
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
- * saying how to make one. `@editor-components/toc/styles.css` draws it in
+ * saying how to make one. `@editor-components/table-of-contents/styles.css` draws it in
  * shadcn's variables. `[data-node=table_of_contents]` has `data-empty` and the block's `data-color`, with the
  * color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level`
  * and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`.
@@ -121,7 +121,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewPr
 });
 
 /** `TableOfContentsView` listing only the headings `filter` keeps, its options bound once so they stay the same object. */
-export function filteredTableOfContentsView(filter: (heading: Heading) => boolean) {
+export function filteredTableOfContentsView(filter: (heading: HeadingEntry) => boolean) {
   const options = { filter };
   // biome-ignore lint/correctness/noComponentHookFactories: made once, with the extension, never in a render.
   return forwardRef<HTMLElement, NodeViewComponentProps>(function FilteredTableOfContentsView(props, ref) {
@@ -132,7 +132,7 @@ export function filteredTableOfContentsView(filter: (heading: Heading) => boolea
 /** Options for `useActiveHeading`. */
 export interface UseActiveHeadingOptions {
   /** The headings to watch, from `useHeadings()`. */
-  headings: readonly Heading[];
+  headings: readonly HeadingEntry[];
   /**
    * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become
    * the one being read. Default 1/3.
@@ -145,14 +145,14 @@ export interface UseActiveHeadingOptions {
  * the editor's scrolling box, or the first while none has. Watched with an IntersectionObserver, so
  * scrolling costs nothing until a heading crosses the line.
  */
-export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHeadingOptions): Heading | null {
+export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHeadingOptions): HeadingEntry | null {
   const view = useEditorView();
   const [index, setIndex] = useState(-1);
   useEffect(() => {
     const win = view?.dom.ownerDocument.defaultView;
     if (!view || !list.length || !win?.IntersectionObserver) return;
     // Where each heading is now: the list stays the same while typing moves them.
-    const elementOf = (h: Heading) => {
+    const elementOf = (h: HeadingEntry) => {
       const pos = tableOfContents.headingPosOf(view.state, h);
       const dom = pos === null ? null : view.nodeDOM(pos);
       return isDOMElement(dom) ? dom : null;

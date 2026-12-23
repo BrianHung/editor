@@ -1,8 +1,7 @@
 import {
-  Effect,
+  StateEffect,
   type Extension,
   Facet,
-  facetValue,
   mode,
   transactionListener,
   ViewPlugin,
@@ -50,7 +49,7 @@ function pastedURL(data: DataTransfer | null): string | null {
  */
 export function pasteMediaURL(view: EditorView, url: string): boolean {
   if (!onEmptyLine(view.state)) return false;
-  const specs = facetValue(view.state, mediaBlockFacet);
+  const specs = mediaBlockFacet.get(view.state);
   const file = specs.find((spec) => spec.fileURL?.(url));
   if (file && insertMedia(file.name, { [file.source ?? "src"]: url })(view.state, view.dispatch)) return true;
   return specs.some((spec) => spec.pasteLink?.(view, url));
@@ -62,7 +61,7 @@ const FINISHED_LIMIT = 200;
 const STOPPED_LIMIT = 20;
 
 /** Each media block in `ranges` of the state's document, once. */
-function blocksIn(state: EditorState, ranges: { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
+function blocksIn(state: EditorState, ranges: readonly { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
   for (const { node, pos } of changedNodes(state.doc, ranges, (node) => !!mediaSpec(state, node.type.name))) {
     const spec = mediaSpec(state, node.type.name);
     if (spec) visit(node, pos, spec);
@@ -212,7 +211,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
     if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(mode.bookkeeping(tr));
+  if (tr.docChanged) view.dispatch(mode.markBookkeeping(tr));
 }
 
 const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
@@ -244,7 +243,7 @@ class MediaView implements PluginView {
 
   constructor(private readonly view: EditorView) {
     this.uploads = new Uploads(view);
-    this.presence = facetValue(view.state, uploadPresence);
+    this.presence = uploadPresence.get(view.state);
     this.unsubscribe = this.presence?.subscribe(this.heard);
     this.heard();
     const initial = mediaKey.getState(view.state);
@@ -254,7 +253,7 @@ class MediaView implements PluginView {
 
   update(view: EditorView, prevState: EditorState) {
     // A compartment swapped in another presence (another room, a reconnect): listen there, and leave the old one.
-    const presence = facetValue(view.state, uploadPresence);
+    const presence = uploadPresence.get(view.state);
     if (presence !== this.presence) {
       const old = this.presence;
       this.unsubscribe?.();
@@ -320,17 +319,17 @@ class MediaView implements PluginView {
       this.queued = false;
       const { presence, view } = this;
       if (this.destroyed || view.isDestroyed || !presence) return;
-      const read = presence.read();
+      const read = presence.get();
       // Offline: keep what was last known, rather than take every peer as gone.
       if (!read) return;
       const next = new Map<string, UploadPresenceStatus>();
       for (const { id, status } of read) next.set(id, status);
-      if (!sameUploads(mediaKey.getState(view.state)?.peers, next)) view.dispatch(skipHistory(Effect.add(view.state.tr, peerUploads.of(next))));
+      if (!sameUploads(mediaKey.getState(view.state)?.peers, next)) view.dispatch(skipHistory(StateEffect.add(view.state.tr, peerUploads.of(next))));
     });
   };
 }
 
-const mediaViews = ViewPlugin.define("mediaViews", (view) => new MediaView(view));
+const mediaViews = ViewPlugin.define((view) => new MediaView(view), { name: "mediaViews" });
 
 /** The uploads `view` runs, or null in an editor without media blocks. */
 export const uploadsOf = (view: EditorView): Uploads | null => mediaViews.get(view)?.uploads ?? null;
@@ -373,7 +372,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const attrs = settledAttrs(media, optionalTextAttr(node, "upload"));
         if (attrs) setAttrs(tr, pos, attrs);
       });
-      return tr.docChanged ? mode.bookkeeping(tr) : null;
+      return tr.docChanged ? mode.markBookkeeping(tr) : null;
     },
     view: mediaViews.view,
     props: {
@@ -411,21 +410,21 @@ export interface Upload {
 }
 
 /** Uploads started. */
-export const addUploads = Effect.define<readonly Upload[]>({ name: "addUploads" });
+export const addUploads = StateEffect.define<readonly Upload[]>({ name: "addUploads" });
 /** How far an upload has got. A transaction carries one for each upload that moved. */
-export const uploadProgress = Effect.define<{ id: string; progress: number }>({ name: "uploadProgress" });
+export const uploadProgress = StateEffect.define<{ id: string; progress: number }>({ name: "uploadProgress" });
 /** An upload failed, by id. */
-export const uploadFailed = Effect.define<string>({ name: "uploadFailed" });
+export const uploadFailed = StateEffect.define<string>({ name: "uploadFailed" });
 /** A failed upload is tried again, by id. */
-export const uploadRetried = Effect.define<string>({ name: "uploadRetried" });
+export const uploadRetried = StateEffect.define<string>({ name: "uploadRetried" });
 /** An upload over, with what it gave its block (`settle`). */
-export const uploadDone = Effect.define<{ id: string; settle?: Record<string, unknown> | undefined }>({ name: "uploadDone" });
+export const uploadDone = StateEffect.define<{ id: string; settle?: Record<string, unknown> | undefined }>({ name: "uploadDone" });
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
-export const uploadSettled = Effect.define<{ id: string; attrs: Record<string, unknown> }>({ name: "uploadSettled" });
+export const uploadSettled = StateEffect.define<{ id: string; attrs: Record<string, unknown> }>({ name: "uploadSettled" });
 /** Open the picker of the block at a position, or close it (null). */
-export const pickerEffect = Effect.define<number | null>({ name: "pickerEffect", map: mapPosOrNull });
+export const pickerEffect = StateEffect.define<number | null>({ name: "pickerEffect", map: mapPosOrNull });
 /** What other peers' presence says they are uploading, by id. */
-export const peerUploads = Effect.define<ReadonlyMap<string, UploadPresenceStatus>>({ name: "peerUploads" });
+export const peerUploads = StateEffect.define<ReadonlyMap<string, UploadPresenceStatus>>({ name: "peerUploads" });
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */
@@ -473,7 +472,7 @@ export function blockOfUpload(doc: Node, id: string): number | null {
 export const mediaPickerOf = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
 
 /** Open the picker of the media block at `pos` in `tr`, or close it with `null`. */
-export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => Effect.add(tr, pickerEffect.of(pos));
+export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => StateEffect.add(tr, pickerEffect.of(pos));
 
 /** Where an upload under way is, as its uploader's presence says. */
 export type UploadPresenceStatus = "uploading" | "failed";
@@ -497,8 +496,8 @@ export interface UploadPresence {
    * Every other peer's uploads. `null` while this peer can't see the others (it is connecting, or
    * offline): the editor then keeps what it last knew rather than take everyone as gone.
    */
-  read(): Iterable<UploadPresenceEntry> | null;
-  /** Call `changed` whenever `read` may give something else. Returns what stops it. */
+  get(): Iterable<UploadPresenceEntry> | null;
+  /** Call `changed` whenever `get` may give something else. Returns what stops it. */
   subscribe(changed: () => void): () => void;
 }
 
@@ -531,10 +530,10 @@ export interface MediaUploadOptions {
  * The app's upload: send a file to its storage and give back the URL the block keeps. Call
  * `onProgress` as it goes, and stop when `signal` aborts. A rejected promise is a failed upload.
  */
-export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
+export type MediaUploader = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUploadFacet: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
+const mediaUploadFacet: Facet<MediaUploader, MediaUploader | undefined> = Facet.define<MediaUploader, MediaUploader | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -544,10 +543,10 @@ const mediaUploadFacet: Facet<MediaUpload, MediaUpload | undefined> = Facet.defi
  * its own: `mediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const mediaUpload = (upload: MediaUpload): Extension => mediaUploadFacet.of(upload);
+export const mediaUpload = (upload: MediaUploader): Extension => mediaUploadFacet.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
-const readAsDataURL: MediaUpload = (file, { signal }) =>
+const readAsDataURL: MediaUploader = (file, { signal }) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     const abort = () => reader.abort();
@@ -564,7 +563,7 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUploadFacet) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUploader | undefined): MediaUploader => own ?? mediaUploadFacet.get(state) ?? readAsDataURL;
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for
@@ -615,7 +614,7 @@ const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), faile
  */
 interface Batch {
   tr: Transaction;
-  effects: Effect<unknown>[];
+  effects: StateEffect<unknown>[];
   replaced: { pos: number; attrs: Record<string, unknown> }[];
 }
 
@@ -789,10 +788,10 @@ export class Uploads {
   /** The uploads' own transaction, outside the history; then the replaced sources, as a step of their own. */
   private dispatch({ tr, effects, replaced }: Batch) {
     const { view } = this;
-    if (effects.length) view.dispatch(Effect.add(tr.docChanged ? mode.bookkeeping(tr) : skipHistory(tr), ...effects));
+    if (effects.length) view.dispatch(StateEffect.add(tr.docChanged ? mode.markBookkeeping(tr) : skipHistory(tr), ...effects));
     if (!replaced.length) return;
     // The person's own step, in history, but no mode they switched to while it ran refuses it or records it.
-    const next = mode.directEdit(mode.allowDocChange(view.state.tr));
+    const next = mode.markDirect(mode.allowDocChange(view.state.tr));
     for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
     view.dispatch(next);
   }
@@ -804,7 +803,7 @@ export class Uploads {
    * over here.
    */
   publish(adding: readonly Upload[] = []) {
-    const presence = this.view.isDestroyed ? undefined : facetValue(this.view.state, uploadPresence);
+    const presence = this.view.isDestroyed ? undefined : uploadPresence.get(this.view.state);
     if (!presence) return;
     const current = new Map<string, UploadPresenceStatus>();
     for (const upload of [...(mediaKey.getState(this.view.state)?.uploads ?? []), ...adding]) current.set(upload.id, upload.failed ? "failed" : "uploading");
@@ -984,7 +983,7 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
   if (!node || id === null) return null;
   const name = optionalTextAttr(node, "uploadName");
   const peers = mediaKey.getState(state)?.peers;
-  const status = !facetValue(state, uploadPresence) ? "stale" : peers ? (peers.get(id) ?? "stale") : "uploading";
+  const status = !uploadPresence.get(state) ? "stale" : peers ? (peers.get(id) ?? "stale") : "uploading";
   return { status, local: false, name, preview: null, progress: null };
 }
 
@@ -1032,7 +1031,7 @@ export async function uploadMedia(
   for (const [id, file] of taken) uploads.files.set(id, file);
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);
-  view.dispatch(Effect.add(tr, addUploads.of(started)).scrollIntoView());
+  view.dispatch(StateEffect.add(tr, addUploads.of(started)).scrollIntoView());
   if (!startedIn(view.state, uploads, started)) return false;
   await Promise.all(outcomes);
   return true;
@@ -1086,8 +1085,8 @@ export function replaceMediaWith(view: EditorView, file: File, pos?: number, att
   const takeOver = { ...fileAttrs, ...marker(upload.id, file.name) };
   const tr = view.state.tr;
   for (const pos of running ? holdersOf(view.state.doc, running) : [block.pos]) setAttrs(tr, pos, takeOver);
-  if (running) Effect.add(tr, uploadDone.of({ id: running.id, settle: takeOver }));
-  view.dispatch(Effect.add(mode.bookkeeping(tr), addUploads.of([upload])));
+  if (running) StateEffect.add(tr, uploadDone.of({ id: running.id, settle: takeOver }));
+  view.dispatch(StateEffect.add(mode.markBookkeeping(tr), addUploads.of([upload])));
   return startedIn(view.state, uploads, [upload]) ? outcome : Promise.resolve(false);
 }
 
@@ -1100,8 +1099,8 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before
-    ? mode.bookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
+    ? mode.markBookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
     : view.state.tr;
-  view.dispatch(skipHistory(Effect.add(tr, uploadRetried.of(failed.id))));
+  view.dispatch(skipHistory(StateEffect.add(tr, uploadRetried.of(failed.id))));
   return outcome;
 }

@@ -1,4 +1,4 @@
-import { Command, deleteBackward, deleteForward, Effect, enter, plugin, Prec, union, changedMapping } from "@editor-components/core";
+import { Command, deleteBackward, deleteForward, StateEffect, enter, plugin, Prec, union, changedMapping } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
@@ -68,7 +68,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         state: {
           init: () => null,
           apply: (tr, before) => {
-            const set = Effect.valuesOf(tr, setBefore).at(-1);
+            const set = StateEffect.valuesOf(tr, setBefore).at(-1);
             return set !== undefined ? set : before && tr.docChanged ? before.map(changedMapping(tr)) : before;
           },
         },
@@ -125,11 +125,11 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
       }),
     ),
-    union(moveUp.keymap, moveDown.keymap, extendUp.keymap, extendDown.keymap),
+    union(moveUp.keyBinding, moveDown.keyBinding, extendUp.keyBinding, extendDown.keyBinding),
     Prec.high(union(enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection))),
-    selectAll.keymap,
+    selectAll.keyBinding,
     announce ? announceCount : union(),
-    toggle.keymap,
+    toggle.keyBinding,
   );
 }
 

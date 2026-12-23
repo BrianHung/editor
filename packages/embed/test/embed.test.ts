@@ -1,4 +1,4 @@
-import { createState, facetValue, mode, parseContent, setMode, union } from "@editor-components/core";
+import { createState, mode, parseContent, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { resolveExtension } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
@@ -47,8 +47,7 @@ function pasteHTML(view: EditorView, html: string) {
 }
 
 /** The state's HTML, its embeds framed by its providers, as saved HTML is. */
-const savedHTML = (state: EditorState) =>
-  htmlOf(state.doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) });
+const savedHTML = (state: EditorState) => htmlOf(state.doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), embedProvider.get(state)) });
 
 test("with no providers, links become bookmarks or links", () => {
   // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link
@@ -329,7 +328,7 @@ test("a lookup fills the card in every mode", async () => {
   const { view } = current;
   const url = "https://example.com/";
   embed.insertBookmark(url)(view.state, view.dispatch);
-  setMode("view")(view.state, view.dispatch);
+  mode.set("view")(view.state, view.dispatch);
   answer({ title: "Example" });
   await Promise.resolve();
   await Promise.resolve();

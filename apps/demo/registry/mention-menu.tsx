@@ -1,5 +1,6 @@
 "use client";
 
+import { dateSuggestions, formatLongDate } from "@editor-components/mentions/dates/format";
 import {
   type CompletionContext,
   type CompletionSection,
@@ -170,9 +171,9 @@ export function dateCompletions({
       queryFrom: at.queryFrom,
       // Asked again as the query changes: the days are worked out from it, not filtered.
       filter: false,
-      options: dateMentions.suggestions(at.query, { locale }).flatMap(({ label, date }) => {
+      options: dateSuggestions(at.query, { locale }).flatMap(({ label, date }) => {
         const attrs = dateMentions.attrsFor(date);
-        const long = dateMentions.formatLong(date, { locale });
+        const long = formatLongDate(date, { locale });
         return attrs
           ? [{ label, section, mention: { id: date, kind: "date", label, detail: label === long ? undefined : long }, apply: applyMention(attrs) }]
           : [];

@@ -59,7 +59,7 @@ import { history } from "prosemirror-history";
 import { schema } from "prosemirror-schema-basic";
 import { EditorState } from "prosemirror-state";
 
-const { plugins } = resolveExtension(codeHighlights({ highlights: () => import("@pierre/highlights") }), { schema });
+const { plugins } = resolveExtension(codeHighlights({ highlighter: () => import("@pierre/highlights") }), { schema });
 const state = EditorState.create({ schema, plugins: [...plugins, history()] });
 ```
 

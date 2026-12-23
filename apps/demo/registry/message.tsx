@@ -26,7 +26,7 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
 }
 
 /**
- * A message, finished or streaming: `<Message extension={view} markdown={reply} streaming />`. Its
+ * A message, finished or streaming: `<Message extension={view} markdownSource={reply} streaming />`. Its
  * text is `Message.Content` by default; give children to put a name, a time or actions around it.
  * The text takes the editor's type (--editor-font, --editor-font-size, --editor-block-gap), and a caret follows the last character
  * while it streams.

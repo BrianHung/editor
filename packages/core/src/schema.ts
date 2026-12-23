@@ -8,14 +8,14 @@ import {
   type Attrs,
   type AttributeSpec,
   Fragment,
-  type Mark,
+  Mark,
 } from "prosemirror-model";
 import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./config";
 import { isDOMElement } from "./dom";
 import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
-import { changedRanges, isRemoteTransaction, isUndoRedo } from "./transaction";
+import { allowDocChange, changedRanges, isRemoteTransaction, isHistoryTransaction, markDirect } from "./transaction";
 
 /** The inputs to a facet, in priority order. */
 const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>
@@ -259,7 +259,7 @@ function decoded(schema: Schema, node: Node): Mark[] {
 }
 
 /** Whether the attribute of `node` says what its marks are. */
-const agrees = (node: Node) => JSON.stringify(encoded(node.marks)) === JSON.stringify(node.attrs[ATTR] ?? null);
+const agrees = (node: Node) => Mark.sameSet(node.marks, decoded(node.type.schema, node));
 
 /**
  * For a collaboration binding whose replica keeps a node's attributes but not its marks
@@ -276,7 +276,7 @@ export function nodeMarksAsAttrs(): Extension {
       new Plugin({
         appendTransaction(transactions, _old, state) {
           if (!transactions.some((tr) => tr.docChanged)) return null;
-          const drawn = (tr: (typeof transactions)[number]) => isRemoteTransaction(tr, state) || isUndoRedo(tr, state);
+          const drawn = (tr: (typeof transactions)[number]) => isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state);
           const fromAttrs = changedRanges(transactions, drawn);
           const tr = state.tr;
           for (const { from, to } of changedRanges(transactions))
@@ -293,7 +293,8 @@ export function nodeMarksAsAttrs(): Extension {
               const made = tr.doc.nodeAt(pos);
               if (made && !agrees(made)) tr.setNodeAttribute(pos, ATTR, encoded(marks));
             });
-          return tr.docChanged ? tr : null;
+          // The marks' copy, not an edit: every mode lets it in as it is, in the undo event of the change it follows.
+          return tr.docChanged ? markDirect(allowDocChange(tr)) : null;
         },
       }),
     ),
