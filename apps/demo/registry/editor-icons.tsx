@@ -40,7 +40,6 @@ import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
 import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
 import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent";
 import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
-import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
@@ -152,7 +151,6 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFListBullet: [25.48, 18.19],
   SFListBulletIndent: [31.66, 18.19],
   SFListNumber: [25.48, 21.34],
-  SFListTriangle: [25.48, 18.99],
   SFMagnifyingglass: [24.77, 24.64],
   SFMicrophone: [17.96, 28.66],
   SFMinus: [20.92, 1.94],
@@ -271,6 +269,19 @@ function Text({ className, "aria-hidden": hidden = true }: EditorIconProps) {
     </svg>
   );
 }
+/**
+ * A toggle list: the toggles' triangle before a line, and the lines it holds indented under it, in
+ * the headings' strokes. SF Symbols' `list.triangle` reads as a bulleted list at menu size.
+ */
+function ToggleList({ className, "aria-hidden": hidden = true }: EditorIconProps) {
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+      <path d="M-10.5 -9.5 L-6 -6 L-10.5 -2.5 Z" fill="currentColor" stroke="none" />
+      <path d="M-2.5 -6 H9.5 M-2.5 0.5 H9.5 M-2.5 7 H5.5" strokeWidth={1.9} strokeLinecap="round" />
+    </svg>
+  );
+}
 const Heading1 = (props: EditorIconProps) => <Heading level={1} {...props} />;
 const Heading2 = (props: EditorIconProps) => <Heading level={2} {...props} />;
 const Heading3 = (props: EditorIconProps) => <Heading level={3} {...props} />;
@@ -306,7 +317,7 @@ export const EditorIcons = {
   bulletList: sf(SFListBullet),
   orderedList: sf(SFListNumber),
   todoList: sf(SFChecklist),
-  toggleList: sf(SFListTriangle),
+  toggleList: ToggleList,
   toggleHeading1: ToggleHeading1,
   toggleHeading2: ToggleHeading2,
   toggleHeading3: ToggleHeading3,

@@ -64,7 +64,6 @@ export const slashOrder = [
  */
 export const slashGroups: Readonly<Record<string, string>> = {
   text: "Basic blocks",
-  list: "Lists",
   block: "Blocks",
   math: "Math",
   advanced: "Advanced blocks",
@@ -73,8 +72,8 @@ export const slashGroups: Readonly<Record<string, string>> = {
   layout: "Layout",
 };
 
-/** The group of a block type the list shows apart from its own: toggle headings after the blocks and equations, as Notion's. */
-const slashGroupOf = (type: BlockType) => (type.id.startsWith("toggle-heading-") ? "advanced" : type.group);
+/** The group a block type is listed under, where it isn't its own: lists with text and headings, toggle headings after the blocks and equations. */
+const slashGroupOf = (type: BlockType) => (type.group === "list" ? "text" : type.id.startsWith("toggle-heading-") ? "advanced" : type.group);
 
 /**
  * What the list shows after `/` while nothing is typed.

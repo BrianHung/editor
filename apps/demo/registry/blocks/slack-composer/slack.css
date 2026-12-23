@@ -45,6 +45,7 @@
     --popover-foreground: light-dark(#1d1c1d, #d1d2d3);
     --editor-menu-item-height: 32px;
     --editor-menu-width: 32rem;
+    --editor-menu-scroll-fade: 0px;
     --editor-toolbar-button-size: 28px;
     --editor-composer-max-height: 329px;
   }

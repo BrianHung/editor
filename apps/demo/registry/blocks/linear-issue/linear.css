@@ -46,6 +46,7 @@
     --editor-menu-width: 240px;
     --editor-toolbar-button-size: 28px;
     --editor-menu-item-height: 34px;
+    --editor-menu-scroll-fade: 0px;
   }
 }
 /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
