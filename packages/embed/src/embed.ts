@@ -11,6 +11,7 @@ import {
   changedMapping,
   changedRanges,
   mapPos,
+  changedNodes,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
@@ -38,7 +39,6 @@ import type { Attrs, NodeType, Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, type Transaction, Plugin, PluginKey, type PluginView, TextSelection } from "prosemirror-state";
 import { markdownRule, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedNodes } from "@editor-components/extensions/changes";
 import type { EditorView } from "prosemirror-view";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */

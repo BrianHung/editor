@@ -1,5 +1,4 @@
-import { type Extension, effectListener, plugin, Prec, union } from "@editor-components/core";
-import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
+import { type Extension, effectListener, plugin, Prec, union, fileDropHandler, filePasteHandler } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import {

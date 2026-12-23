@@ -1,8 +1,8 @@
+import { formatFileSize } from "@editor-components/core";
 import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
-import { formatFileSize } from "@editor-components/extensions/files";
 import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
 import { defaultAction } from "@editor-components/react/utils";
 import { Selection } from "prosemirror-state";

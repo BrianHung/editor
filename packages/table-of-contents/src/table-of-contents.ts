@@ -9,9 +9,9 @@ import {
   changedMapping,
   changedRanges,
   isDOMElement,
+  scrollerOf,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
-import { scrollerOf } from "@editor-components/extensions/scroller";
 import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import { Plugin, PluginKey, type Transaction, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";

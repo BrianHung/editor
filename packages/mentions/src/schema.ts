@@ -1,9 +1,19 @@
-import { attrsReader, type Command, type Extension, mode, transactionListener, union, ViewPlugin, isInCode, changedRanges } from "@editor-components/core";
+import {
+  attrsReader,
+  type Command,
+  type Extension,
+  mode,
+  transactionListener,
+  union,
+  ViewPlugin,
+  isInCode,
+  changedRanges,
+  changedNodes,
+} from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { changedNodes } from "@editor-components/extensions/changes";
 import { link, type PasteLinkChoice } from "@editor-components/extensions/link";
 import type { EditorView } from "prosemirror-view";
 

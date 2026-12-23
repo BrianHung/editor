@@ -1,7 +1,6 @@
-import { Command, plugin, Prec, union, StateEffect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
+import { Command, plugin, Prec, union, StateEffect, mode, requestMeasure, transactionListener, skipHistory, scrollerOf } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { DecorationSet, EditorView } from "prosemirror-view";
 

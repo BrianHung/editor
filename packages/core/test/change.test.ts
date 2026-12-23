@@ -1,12 +1,19 @@
-import { pageSetup } from "./setup";
-import { stateOf, tagged } from "@editor-components/test-utils";
+import { createState, nodeSpecs, union } from "@editor-components/core";
 import { expect, test } from "vitest";
-import { changedNodes } from "../src/changes";
-import { changedRanges } from "@editor-components/core";
+import { changedNodes, changedRanges } from "../src/change";
 
-const extension = pageSetup();
-const { doc, p, hr } = tagged(extension);
-const state = stateOf(extension, doc(p("one"), hr(), p("two"), hr()));
+const schema = union(
+  nodeSpecs.of({
+    doc: { content: "block+" },
+    text: { group: "inline" },
+    paragraph: { content: "inline*", group: "block", toDOM: () => ["p", 0] },
+    horizontal_rule: { group: "block", toDOM: () => ["hr"] },
+  }),
+);
+const state = createState(schema, { content: { type: "doc", content: [p("one"), { type: "horizontal_rule" }, p("two"), { type: "horizontal_rule" }] } });
+function p(text: string) {
+  return { type: "paragraph", content: [{ type: "text", text }] };
+}
 const blocks = (found: ReturnType<typeof changedNodes>) => found.map(({ node, pos }) => `${node.type.name}@${pos}`);
 const notText = (node: { isText: boolean }) => !node.isText;
 

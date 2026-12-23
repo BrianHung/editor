@@ -287,11 +287,10 @@ const wiki = clipboard.sourceReader.of({
 
 ### Files pasted and dropped
 
-`filePasteHandler.of(handler)` and `fileDropHandler.of(handler)` receive files pasted into the editor or dropped on it from outside, before ProseMirror's own handling. Handlers run highest precedence first until one returns true, which prevents a drop's default. A drop handler also gets `pos`, the position under the pointer:
+Core's `filePasteHandler.of(handler)` and `fileDropHandler.of(handler)` receive files pasted into the editor or dropped on it from outside, before ProseMirror's own handling. Handlers run highest precedence first until one returns true, which prevents a drop's default. A drop handler also gets `pos`, the position under the pointer:
 
 ```ts
-import { union } from "@editor-components/core";
-import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
+import { fileDropHandler, filePasteHandler, union } from "@editor-components/core";
 
 const attachments = union(
   filePasteHandler.of(({ view, files }) => attach(view, files, view.state.selection.from)),

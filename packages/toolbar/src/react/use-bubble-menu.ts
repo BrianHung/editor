@@ -4,8 +4,7 @@ import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useMode, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { scrollerOf } from "@editor-components/extensions/scroller";
-import { editorError, isDOMNode, isDOMElement } from "@editor-components/core";
+import { editorError, isDOMNode, isDOMElement, scrollerOf } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {

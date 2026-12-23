@@ -1,8 +1,7 @@
-import { StateEffect, plugin, type Extension, skipHistory } from "@editor-components/core";
+import { StateEffect, plugin, type Extension, skipHistory, scrollerOf } from "@editor-components/core";
 
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { scrollerOf } from "../scroller";
 
 const key = new PluginKey<boolean>("inactive-selection");
 /** Whether the text has focus. */

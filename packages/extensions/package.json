@@ -67,11 +67,6 @@
       "types": "./dist/callout/index.d.ts",
       "default": "./dist/callout/index.js"
     },
-    "./changes": {
-      "@editor-components/source": "./src/changes/index.ts",
-      "types": "./dist/changes/index.d.ts",
-      "default": "./dist/changes/index.js"
-    },
     "./checklist": {
       "@editor-components/source": "./src/checklist/index.ts",
       "types": "./dist/checklist/index.d.ts",
@@ -121,11 +116,6 @@
       "@editor-components/source": "./src/drop-indicator/index.ts",
       "types": "./dist/drop-indicator/index.d.ts",
       "default": "./dist/drop-indicator/index.js"
-    },
-    "./files": {
-      "@editor-components/source": "./src/files/index.ts",
-      "types": "./dist/files/index.d.ts",
-      "default": "./dist/files/index.js"
     },
     "./flat-list": {
       "@editor-components/source": "./src/flat-list/index.ts",
@@ -211,11 +201,6 @@
       "@editor-components/source": "./src/placeholder/index.ts",
       "types": "./dist/placeholder/index.d.ts",
       "default": "./dist/placeholder/index.js"
-    },
-    "./scroller": {
-      "@editor-components/source": "./src/scroller/index.ts",
-      "types": "./dist/scroller/index.d.ts",
-      "default": "./dist/scroller/index.js"
     },
     "./selection-sync": {
       "@editor-components/source": "./src/selection-sync/index.ts",

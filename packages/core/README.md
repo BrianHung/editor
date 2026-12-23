@@ -39,10 +39,11 @@ A UI framework's package draws nodes and marks through the `nodeComponents` and 
 
 | API | Description |
 |---|---|
-| `Facet.define`, `facetValue` | Extension points, and their values in a state. |
+| `Facet.define`, `facet.get(state)` | Extension points, and their values in a state. |
 | `Compartment.define` | A part of the configuration that can change while the editor runs. |
 | `StateEffect.define`, `StateEffect.add`, `StateEffect.valuesOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListener`, `effectListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
+| `filePasteHandler`, `fileDropHandler` | Files pasted into the editor, or dropped on it from outside, come to each handler first, highest precedence first, until one returns true. A drop handler also gets `pos`, the position under the pointer. |
 | `announce` | An effect whose text screen readers say, from a polite live region the view owns: `StateEffect.add(tr, announce.of(phrase(state, "3 blocks selected")))`. For what a person sees happen but a screen reader wouldn't say. |
 | `mode`, `mode.set`, `modeOf`, `mode.isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `Prec` | Precedence: `Prec.high(extension)` puts it ahead of the default. |

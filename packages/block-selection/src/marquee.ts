@@ -1,5 +1,4 @@
-import { StateEffect, type MeasureRequest, requestMeasure, isDOMElement } from "@editor-components/core";
-import { scrollerOf } from "@editor-components/extensions/scroller";
+import { StateEffect, type MeasureRequest, requestMeasure, isDOMElement, scrollerOf } from "@editor-components/core";
 import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";

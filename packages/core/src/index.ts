@@ -25,6 +25,7 @@ export {
   plugin,
   type PluginSource,
 } from "./extension";
+export { type FileDropContext, type FileHandler, type FilePasteContext, fileDropHandler, filePasteHandler } from "./files";
 
 // Commands: named ones every editor has, which extensions add handlers to, commands over types, and
 // the input rules that run them as you type.
@@ -64,17 +65,28 @@ export type { DiagnosticCodes } from "./diagnostic-codes";
 // (`stripInternal`): not API, and it may change in any release. Each is `@internal` where it is
 // declared; the statements say so too, or the types' bundler keeps a re-export of a stripped name.
 /** @internal */
-export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./change";
+export { changedMapping, changedNodes, changedRanges, mapPos, mapPosOrNull } from "./change";
 /** @internal */
 export { effectsIn, imeCompositionOf, isDirectEdit, positionFinderOf, skipHistory, skipsHistory } from "./transaction";
 /** @internal */
-export { type ArrowDirection, arrowIsForward, directionOf, isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
+export {
+  type ArrowDirection,
+  arrowIsForward,
+  directionOf,
+  isComposing,
+  isComposingKey,
+  isDOMElement,
+  isDOMNode,
+  type ScrollerOptions,
+  scrollerOf,
+  watchCompositions,
+} from "./dom";
 /** @internal */
 export { addAttrs, sameFor } from "./schema";
 /** @internal */
 export { blockMark } from "./extension";
 /** @internal */
-export { isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
+export { formatFileSize, isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
 /** @internal */
 export { translate } from "./phrases";
 /** @internal */

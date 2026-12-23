@@ -1,5 +1,17 @@
-import { type Command, deleteBackward, enter, type Extension, keymap, plugin, Prec, union, pasteOneLine, insertParagraph } from "@editor-components/core";
-import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
+import {
+  type Command,
+  deleteBackward,
+  enter,
+  type Extension,
+  keymap,
+  plugin,
+  Prec,
+  union,
+  pasteOneLine,
+  insertParagraph,
+  fileDropHandler,
+  filePasteHandler,
+} from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, NodeSelection } from "prosemirror-state";
 import { isCopiedImage, pasteMediaURL, measureMedia, mediaPlugin, uploadMedia, replaceMedia, retryMediaUpload } from "./upload";

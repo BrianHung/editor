@@ -1,8 +1,7 @@
-import { StateEffect, mapPosOrNull, changedMapping, changedRanges, effectsIn } from "@editor-components/core";
+import { StateEffect, mapPosOrNull, changedMapping, changedRanges, effectsIn, changedNodes } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction, NodeSelection } from "prosemirror-state";
 import { optionalTextAttr, type MediaBlockSpec, mediaSpec, isMedia } from "./schema";
-import { changedNodes } from "@editor-components/extensions/changes";
 import type { UploadPresenceStatus } from "./upload";
 
 /*

@@ -6,9 +6,8 @@ import { shallowEqual } from "@editor-components/react/utils";
 import { NodeSelection, type EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatFileSize } from "@editor-components/extensions/files";
 import { type MediaStatus, useMediaBlock } from "./use-media-block";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, formatFileSize } from "@editor-components/core";
 
 /**
  * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or

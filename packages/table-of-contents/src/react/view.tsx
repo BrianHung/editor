@@ -4,8 +4,7 @@ import { type HeadingEntry, type ScrollToHeadingOptions, tableOfContents } from 
 import { forwardRef, type CSSProperties, type MouseEvent, useCallback, useMemo, useEffect, useState } from "react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { addTransactionListener } from "@editor-components/core/binding";
-import { scrollerOf } from "@editor-components/extensions/scroller";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, scrollerOf } from "@editor-components/core";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
 const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });

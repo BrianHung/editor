@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { type Content, createState, type Extension, nodeSpecs, Prec, union } from "@editor-components/core";
-import { fileDropHandler, filePasteHandler, formatFileSize } from "../src/files";
+import { fileDropHandler, filePasteHandler } from "../src/files";
+import { formatFileSize } from "../src/text";
 import { Slice } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
