@@ -47,6 +47,15 @@ const groups = [
     { name: "--editor-list-indent", value: "1.6em", doc: "How far in each level's text is." },
     { name: "--editor-min-height", doc: "The editor's least height. Without it, 1lh." },
   ]),
+  group("List markers, by level: a list's own level, then the next, then the third; deeper levels take them again", [
+    { name: "--editor-bullet-1", value: "disc", doc: "A bulleted list's marker: any `list-style-type`, such as `editor-small-square`." },
+    { name: "--editor-bullet-2", value: "circle", doc: "A bullet in a bulleted list." },
+    { name: "--editor-bullet-3", value: "square", doc: "A bullet two bulleted lists in." },
+    { name: "--editor-number-1", value: "decimal", doc: "A numbered list's counter style." },
+    { name: "--editor-number-2", value: "lower-alpha", doc: "A numbered list in a numbered list." },
+    { name: "--editor-number-3", value: "lower-roman", doc: "Two numbered lists in." },
+    { name: "--editor-list-marker-width", fallback: "--editor-list-indent", doc: "The box a flat list's marker is centered in." },
+  ]),
   group("Icons: one scale every part's icons take", [
     { name: "--editor-icon-size-xs", value: "0.625rem", doc: "A dropdown's chevron, quieter than the button's icon." },
     { name: "--editor-icon-size-sm", value: "0.875rem", doc: "Submenu chevrons, checks, and icons beside small text." },
@@ -63,6 +72,10 @@ const groups = [
   group("Menus and toolbars", [
     { name: "--editor-menu-width", value: "20rem", doc: "A menu's width." },
     { name: "--editor-menu-item-height", value: "1.75rem", doc: "A menu row's height." },
+    { name: "--editor-menu-item-padding", value: "0.5rem", doc: "A menu row's inline padding." },
+    { name: "--editor-menu-item-gap", value: "0.5rem", doc: "Between a menu row's icon, label and shortcut." },
+    { name: "--editor-menu-item-font-size", value: "0.875rem", doc: "A menu row's text size." },
+    { name: "--editor-menu-padding", value: "0.25rem", doc: "Between a menu's edge and its rows." },
     { name: "--editor-menu-trigger-gap", value: "4px", doc: "From a trigger's chip to its menu." },
     { name: "--editor-menu-trigger-shift", value: "0px", doc: "The menu's edge from the chip's; negative is further left." },
     { name: "--editor-menu-scroll-fade", value: "1rem", doc: "How far a long list's edges fade where there is more to scroll; `0px` for none." },

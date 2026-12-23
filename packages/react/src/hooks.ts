@@ -86,9 +86,12 @@ export function useEditorState(select: (state: EditorState) => unknown = same, e
   return useSyncExternalStore(store.subscribe, snapshot, snapshot);
 }
 
-/** ProseMirror's `EditorView`, or null before it mounts. Use it in effects and event handlers. */
+/**
+ * ProseMirror's `EditorView`, or null before it mounts and outside any editor, so a part that may sit
+ * outside one (a menu in a sidebar) can read it. Use it in effects and event handlers.
+ */
 export function useEditorView(): EditorView | null {
-  return useEditorContext("useEditorView").view;
+  return useContext(EditorContext)?.view ?? null;
 }
 
 const viewing = (): EditorMode => "view";

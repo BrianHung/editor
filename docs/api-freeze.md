@@ -985,6 +985,8 @@ together; `--check` lists what it would still change.
 | extensions/history | `history.isolate` started an event | ends one too | An isolated edit joins neither the edit before it nor the one after. |
 | math, review | `mathEditMode`, `suggestionId` kept the first input silently | `Facet.combineConfig` | Two different values conflict, and throw. |
 | collaboration | the binding filter marked transactions (`skipHistory`, an effect) | judges them and leaves them as they are | `history` maps its events over another peer's change and another history's undo without recording them. |
+| react | `useEditorView()` threw outside an editor | null outside an editor | A part that may sit outside one (a menu in a sidebar) reads it without a `try`. |
+| react (tokens) | (none) | `--editor-bullet-1`…`-3`, `--editor-number-1`…`-3`, `--editor-list-marker-width`; `--editor-menu-item-padding`, `--editor-menu-item-gap`, `--editor-menu-item-font-size`, `--editor-menu-padding` | A look sets each level's marker and a menu row's measures as tokens, not by restating the rules. |
 
 #### Not applied
 

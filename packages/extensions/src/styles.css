@@ -57,7 +57,7 @@
     inset-inline-start: 0;
     display: flex;
     justify-content: center;
-    width: var(--editor-list-indent);
+    width: var(--editor-list-marker-width, var(--editor-list-indent));
     user-select: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
@@ -93,29 +93,29 @@
     list-style-position: outside;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-    list-style-type: disc;
+    list-style-type: var(--editor-bullet-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
     > :where(.list-marker) {
-    list-style-type: circle;
+    list-style-type: var(--editor-bullet-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
     > :where(.list-marker) {
-    list-style-type: square;
+    list-style-type: var(--editor-bullet-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
     > :where(.list-marker) {
-    list-style-type: disc;
+    list-style-type: var(--editor-bullet-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
     )
     > :where(.list-marker) {
-    list-style-type: circle;
+    list-style-type: var(--editor-bullet-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
@@ -127,7 +127,7 @@
         .prosemirror-flat-list[data-list-kind="bullet"]
     )
     > :where(.list-marker) {
-    list-style-type: square;
+    list-style-type: var(--editor-bullet-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
     counter-increment: editor-list;
@@ -153,23 +153,23 @@
     contain: style;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
-    content: counter(editor-list, decimal) ". ";
+    content: counter(editor-list, var(--editor-number-1)) ". ";
     font-variant-numeric: normal;
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
     > :where(.list-marker)::marker {
-    content: counter(editor-list, lower-alpha) ". ";
+    content: counter(editor-list, var(--editor-number-2)) ". ";
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
     > :where(.list-marker)::marker {
-    content: counter(editor-list, lower-roman) ". ";
+    content: counter(editor-list, var(--editor-number-3)) ". ";
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
     > :where(.list-marker)::marker {
-    content: counter(editor-list, decimal) ". ";
+    content: counter(editor-list, var(--editor-number-1)) ". ";
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
@@ -180,7 +180,7 @@
         .prosemirror-flat-list[data-list-kind="ordered"]
     )
     > :where(.list-marker)::marker {
-    content: counter(editor-list, lower-alpha) ". ";
+    content: counter(editor-list, var(--editor-number-2)) ". ";
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
@@ -192,7 +192,7 @@
         .prosemirror-flat-list[data-list-kind="ordered"]
     )
     > :where(.list-marker)::marker {
-    content: counter(editor-list, lower-roman) ". ";
+    content: counter(editor-list, var(--editor-number-3)) ". ";
   }
   /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {

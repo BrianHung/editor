@@ -44,6 +44,23 @@
     --editor-list-indent: 1.6em;
     /* --editor-min-height (unset): The editor's least height. Without it, 1lh. */
 
+    /* # List markers, by level: a list's own level, then the next, then the third; deeper levels
+       take them again */
+    /* A bulleted list's marker: any `list-style-type`, such as `editor-small-square`. */
+    --editor-bullet-1: disc;
+    /* A bullet in a bulleted list. */
+    --editor-bullet-2: circle;
+    /* A bullet two bulleted lists in. */
+    --editor-bullet-3: square;
+    /* A numbered list's counter style. */
+    --editor-number-1: decimal;
+    /* A numbered list in a numbered list. */
+    --editor-number-2: lower-alpha;
+    /* Two numbered lists in. */
+    --editor-number-3: lower-roman;
+    /* --editor-list-marker-width (unset; falls back to --editor-list-indent): The box a flat list's
+       marker is centered in. */
+
     /* # Icons: one scale every part's icons take */
     /* A dropdown's chevron, quieter than the button's icon. */
     --editor-icon-size-xs: 0.625rem;
@@ -66,6 +83,14 @@
     --editor-menu-width: 20rem;
     /* A menu row's height. */
     --editor-menu-item-height: 1.75rem;
+    /* A menu row's inline padding. */
+    --editor-menu-item-padding: 0.5rem;
+    /* Between a menu row's icon, label and shortcut. */
+    --editor-menu-item-gap: 0.5rem;
+    /* A menu row's text size. */
+    --editor-menu-item-font-size: 0.875rem;
+    /* Between a menu's edge and its rows. */
+    --editor-menu-padding: 0.25rem;
     /* From a trigger's chip to its menu. */
     --editor-menu-trigger-gap: 4px;
     /* The menu's edge from the chip's; negative is further left. */

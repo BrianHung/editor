@@ -187,40 +187,40 @@
     padding-inline-start: var(--editor-list-indent);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-    list-style-type: disc;
+    list-style-type: var(--editor-bullet-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul) {
-    list-style-type: circle;
+    list-style-type: var(--editor-bullet-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
-    list-style-type: square;
+    list-style-type: var(--editor-bullet-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
-    list-style-type: disc;
+    list-style-type: var(--editor-bullet-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
-    list-style-type: circle;
+    list-style-type: var(--editor-bullet-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
-    list-style-type: square;
+    list-style-type: var(--editor-bullet-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-    list-style-type: decimal;
+    list-style-type: var(--editor-number-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
-    list-style-type: lower-alpha;
+    list-style-type: var(--editor-number-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
-    list-style-type: lower-roman;
+    list-style-type: var(--editor-number-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
-    list-style-type: decimal;
+    list-style-type: var(--editor-number-1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
-    list-style-type: lower-alpha;
+    list-style-type: var(--editor-number-2);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
-    list-style-type: lower-roman;
+    list-style-type: var(--editor-number-3);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
     font-variant-numeric: normal;

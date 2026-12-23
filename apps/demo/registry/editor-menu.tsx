@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
+  "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover p-(--editor-menu-padding) font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
  * How a menu opens from a click: a 75ms fade, no scale. Opened by the keys
@@ -39,7 +39,7 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-popup-open:bg-accent";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-md px-(--editor-menu-item-padding) py-1 text-(length:--editor-menu-item-font-size) leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-popup-open:bg-accent";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
@@ -505,19 +505,6 @@ function useMenuFilter() {
   };
 }
 
-/**
- * The editor's view, or null for a menu outside any editor (a sidebar's, a picker beside a composer).
- * `useEditorView` reads its context before it throws, so the hooks run in the same order either way.
- */
-function useViewIfInEditor() {
-  try {
-    // biome-ignore lint/correctness/useHookAtTopLevel: it reads its context before it throws, so every render calls the same hooks
-    return useEditorView();
-  } catch {
-    return null;
-  }
-}
-
 /** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
 const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type === "click" && event instanceof MouseEvent && event.detail === 0);
 
@@ -529,7 +516,7 @@ const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type
  * button (WAI-ARIA's menu button), unless `escapeTo` is `"text"`.
  */
 function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" | undefined } = {}) {
-  const view = useViewIfInEditor();
+  const view = useEditorView();
   const last = useRef({ byKeys: false, byHover: false, closed: "" });
   return useMemo(
     () => ({
