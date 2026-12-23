@@ -66,7 +66,7 @@ test("/ before text opens the menu without a hint", { tag: "@landing" }, async (
   await expect(line).toHaveText(`/${before}`);
 });
 
-test("the query chip: the hint starts after the /, and a one-line box doesn't scroll", async ({ page }) => {
+test("query chip: the hint follows the /, one line stays put", async ({ page }) => {
   await page.goto("/examples/page-editor/");
   const line = page.getByLabel("Page text").first().locator(":scope > p").last();
   await line.click();
