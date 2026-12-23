@@ -96,8 +96,124 @@
     --linear-code-delete-fill: light-dark(lch(89 0 282), lch(17.873 1.93 272));
     --linear-autocomplete-menu-preview-shadow-3: lch(0 0 0 / 0.125);
     --linear-tooltip-popup-shadow: lch(0 0 0 / 0.3);
+    --editor-h2-size: 19px;
+    --editor-h3-size: 17px;
+    --editor-code-block-radius: 6px;
+    --editor-divider-space: 0.75rem;
+    --editor-h1-space: 48px;
+    --editor-h2-space: 32px;
+    --editor-h3-space: 24px;
+    --editor-quote-border: none;
+    --editor-quote-padding: 0 0 0 16px;
+    --editor-code-line-height: 1.3;
+    --editor-code-block-line-height: 20px;
+    --editor-code-radius: 0.2em;
+    --editor-code-background: var(--linear-code-fill);
+    --editor-code-padding: 0.5px 0.25em;
+    --editor-code-font-size: 0.9375em;
+    --editor-code-block-border: 0.5px solid var(--linear-issue-activity-article-border);
+    --editor-code-block-background: var(--linear-issue-activity-article-fill);
+    --editor-code-block-font-size: 12px;
+    --editor-control-hover: var(--linear-menu-item-fill);
+    --editor-drop-color: var(--primary);
+    --editor-placeholder: var(--linear-toggle-placeholder-text);
+    --editor-todo-done-color: currentColor;
+    --editor-callout-radius: 6px;
+    --editor-todo-done-decoration: none;
+    --editor-todo-done-opacity: 0.65;
+    --editor-code-button-color: var(--linear-code-header-text);
+    --editor-code-button-active-color: var(--linear-code-header-text);
+    --editor-mention-radius: 0;
+    --editor-mention-padding: 0;
+    --editor-mention-background: transparent;
+    --editor-mention-color: var(--linear-mention-text);
+    --editor-error-background: var(--linear-math-block-fill);
+    --editor-toolbar-radius: 9999px;
+    --editor-popup-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    --editor-toolbar-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    --editor-menu-label-padding: 6px 10px 4px;
+    --editor-menu-separator-width: 0.5px;
+    --editor-menu-icon-size: 20px;
+    --editor-menu-icon-color: var(--linear-autocomplete-row-menu-text);
+    --editor-menu-item-padding: 10px;
+    --editor-menu-font-weight: 450;
+    --editor-menu-shortcut-font-size: 11px;
+    --editor-tooltip-radius: 8px;
+    --editor-tooltip-background: var(--popover);
+    --editor-tooltip-foreground: var(--linear-toolbar-buttons-text);
+    --editor-tooltip-padding-inline: 8px;
+    --editor-tooltip-padding-block: 5px;
+    --editor-tooltip-font-weight: 450;
+    --editor-tooltip-font-size: 11px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-shadow: var(--linear-autocomplete-menu-preview-shadow) 0 3px 6px -2px, var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
+    --editor-tooltip-duration: 0ms;
+    --editor-composer-border: var(--linear-issue-activity-article-border);
+    --editor-composer-background: var(--linear-issue-activity-article-fill);
+    --editor-composer-send-background: var(--linear-message-composer-buttons-fill);
+    --editor-composer-send-foreground: var(--linear-message-composer-buttons-text);
+    --editor-composer-padding: 0.75rem 1rem;
+    --editor-composer-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
+    --editor-composer-focus-border: var(--linear-message-composer-root-border);
+    --editor-composer-focus-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
+    --editor-composer-content-padding: 0;
+    --editor-composer-button-size: 24px;
+    --editor-composer-radius: 10px;
+    --editor-composer-border-width: 0.5px;
+    --editor-bullet-layout: box;
+    --editor-list-marker-width: 7.5px;
+    --editor-list-marker-inset: 3.75px;
+    --editor-list-padding: 0px;
+    --editor-checkbox-size: 14px;
+    --editor-checkbox-shift: calc(5px - (1lh - 14px) / 2);
+    --editor-checkbox-border-width: 1px;
+    --editor-checkbox-border: var(--muted-foreground);
+    --editor-checkbox-checked: var(--foreground);
+    --editor-checkbox-mark-color: var(--linear-checklist-box-fill);
+    --editor-checkbox-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E") 1px 2px / 10px 9px no-repeat;
+    --editor-checkbox-gap: 10px;
+    --editor-toolbar-separator: var(--linear-media-toolbar-bar-border);
+    --editor-toolbar-button-color: var(--linear-autocomplete-row-menu-text);
+    --editor-toolbar-button-duration: 0ms;
+    --editor-toolbar-button-active: var(--linear-toolbar-buttons-fill-2);
+    --editor-toolbar-button-active-foreground: var(--linear-find-bar-toggle-text);
+    --editor-popup-radius: 10px;
+    --editor-menu-label-color: var(--linear-autocomplete-row-menu-text);
+    --editor-menu-item-font-size: 13px;
+    --editor-toolbar-gap: 6px;
+    --editor-menu-item-line-height: initial;
+    --editor-button-hover: var(--linear-toolbar-buttons-fill);
+    --editor-menu-muted: var(--linear-autocomplete-row-menu-text);
+    --editor-menu-item-radius: 6px;
+    --editor-button-radius: 9999px;
+    --editor-menu-item-highlight: var(--linear-menu-item-fill);
+    --editor-toolbar-button-hover-foreground: var(--linear-toolbar-buttons-text);
+    --editor-menu-separator: var(--linear-media-controls-button-border);
+    --editor-popup-border: var(--linear-media-controls-button-border);
+    --editor-toolbar-border: var(--linear-media-toolbar-bar-border);
+  }
+  :where(.dark) .style-linear{
+    --editor-tooltip-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
+    --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+    --editor-popup-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
   }
   @scope (.style-linear) {
+    /* [data-menu="blocks"]: measured apart from the look's other menus. */
+    [data-menu="blocks"]{
+      --editor-popup-shadow: none;
+    }
+    /* [data-menu="people"]: measured apart from the look's other menus. */
+    [data-menu="people"]{
+      --editor-menu-label-padding: 9px 10px 4.6px;
+    }
+    /* [data-menu="toolbar"]: measured apart from the look's other menus. */
+    [data-menu="toolbar"]{
+      --editor-popup-radius: 8px;
+      --editor-menu-font-weight: 500;
+      --editor-menu-item-padding: 8px;
+      --editor-menu-label-padding: 6px 8px 4px;
+      --editor-menu-item-radius: 4px;
+    }
     /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
     :where([data-slot="editor-content"]:not([data-unstyled])) {
       font-weight: 450;
@@ -106,56 +222,28 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1:not([data-node="title"])) {
       font-size: 22px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-      font-size: 19px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      font-size: 17px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1:not([data-node="title"])),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
       font-weight: 600;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      -webkit-box-decoration-break: clone;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border-radius: 6px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
       color: var(--linear-a-text);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      color: inherit;
-    }
 
     /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)) {
-      margin-block-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ol),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where([data-node="checklist_item"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(.prosemirror-flat-list) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(.prosemirror-flat-list),
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
       margin-block-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
-      margin: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      margin-block: 0.75rem;
     }
 
     /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows, to-dos * 6px apart; 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before * them, and 16, 16 and 6px over what follows (16px over a box after a third-level heading). Lists of * different kinds side by side are separate blocks, 16px apart. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
-      margin-block-start: 48px;
       letter-spacing: -0.07px;
       color: var(--linear-mention-text);
     }
@@ -163,42 +251,19 @@
       line-height: 29.6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-      margin-block-start: 32px;
       line-height: 28px;
       letter-spacing: 0.05px;
       color: var(--linear-mention-text);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      margin-block-start: 24px;
       line-height: 24px;
       letter-spacing: 0.1px;
       color: var(--linear-mention-text);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
-      letter-spacing: inherit;
-      color: inherit;
-      font-size: 1.125em;
-      font-weight: 600;
-      margin-block-start: 1em;
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
       line-height: 1.25;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
-      letter-spacing: inherit;
-      color: inherit;
-      margin-block-start: 1em;
-      font-size: 1em;
-      font-weight: 600;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
-      margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: 6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr) + :where(:not(h1, h2, h3, h4, h5, h6)),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(*) + :where(pre),
@@ -213,36 +278,12 @@
     }
 
     /* Headings in the brightest text color: 22, 19 and 17px. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      line-height: 1.25;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-      color: inherit;
-      border-inline-start: none;
-      padding: 0 0 0 16px;
       position: relative;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      letter-spacing: inherit;
-      color: inherit;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
       margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      margin-block-start: 1em;
-      font-size: 0.875em;
-      font-weight: 600;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      line-height: 1.3;
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      line-height: 20px;
-      color: inherit;
     }
 
     /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a * hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined, * bold at 600. */
@@ -258,75 +299,11 @@
 
     /* Headings in the brightest text color: 22, 19 and 17px. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      border-radius: 0.2em;
       box-shadow: inset 0 0 0 0.5px var(--linear-code-shadow);
-      box-decoration-break: clone;
-      background: var(--linear-code-fill);
-      padding: 0.5px 0.25em;
-      font-size: 0.9375em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border: 0.5px solid var(--linear-issue-activity-article-border);
-      background: var(--linear-issue-activity-article-fill);
-      font-size: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
-      padding: 0;
-      color: inherit;
-      box-shadow: none;
-      background: none;
-      font-size: 1em;
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      border: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
-      width: fit-content;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"])):hover {
       text-decoration-line: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
-      position: relative;
-      padding-inline-start: calc(var(--editor-list-indent) - 0px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      font: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
-      display: block;
-      margin-block-start: 0px;
-      position: absolute;
-      inset-inline-start: 3.75px;
-      width: 7.5px;
-      text-align: center;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      margin-block-start: calc(0px + 0px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-      border-collapse: collapse;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.5rem;
-      font-size: inherit;
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      background: var(--muted, var(--muted));
-      font-weight: 600;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(*),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) + :where(*) {
@@ -334,39 +311,6 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(*) {
       margin-block-start: 6px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--editor-selected);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      position: absolute;
-      width: 2px;
-      background: var(--primary);
-    }
-
-    /* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-      width: var(--editor-table-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
-      width: var(--editor-table-column-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      position: relative;
-      text-align: start;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      position: absolute;
-      width: 2px;
     }
 
     /* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px * by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its * quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill * over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while * the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends * the row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past * the block's border). */
@@ -379,39 +323,11 @@
     .ProseMirror-hideselection ::selection {
       background: transparent;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      background: var(--editor-selected);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
-      border-top-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="bottom"])::after {
-      border-bottom-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="left"])::after {
-      border-left-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="right"])::after {
-      border-right-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      background: var(--primary);
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      padding-right: 16px;
       padding-bottom: 12px;
-      padding-left: 16px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not(:has(> [data-slot="code-header"]))) {
       padding-top: 12px;
-    }
-
-    /* Light; dark's is under .dark */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
-      background: var(--linear-menu-item-fill);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-      background: linear-gradient(var(--border, var(--border)), var(--border, var(--border))) bottom / 100% 1px repeat-x;
     }
 
     /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
@@ -426,77 +342,8 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
       margin-inline: 0px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
-      margin-inline-end: 0;
-      padding-inline-end: 0;
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
-      margin-inline-start: 0;
-      padding-inline-start: 0;
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-    }
-
-    /* Linear's measured drop indicator, text. */
-    :where([data-slot="editor-drop-indicator"]),
-    :where(.editor-drop-cursor) {
-      background: var(--primary);
-    }
-
-    /* Linear's measured toggle placeholder, text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      color: var(--linear-toggle-placeholder-text);
-    }
-
-    /* Linear's measured checklist box. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      background: var(--foreground);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      background: var(--linear-checklist-box-fill);
-      mask:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
-        1px 2px / 10px 9px no-repeat;
-    }
-
-    /* Linear's measured checklist. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      color: currentColor;
-    }
-
-    /* Linear's measured callout. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured callout icon. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      justify-content: center;
-      width: auto;
-      margin-block-start: 0px;
-      font-size: inherit;
-      height: auto;
-    }
-
-    /* Linear's measured callout body. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 0px;
-    }
 
     /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      width: 7.5px;
-      font: inherit;
-      margin-block-start: 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
       margin-block-start: 6px;
@@ -508,75 +355,14 @@
       margin-block-start: 16px;
     }
 
-    /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
-      font-variant-numeric: tabular-nums;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      list-style: none;
-    }
-
-    /* Linear's measured toggle heading. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-      margin-block-start: 24px;
-    }
-
-    /* Linear's measured toggle placeholder. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
-      content: "Empty toggle. Click or drop blocks inside.";
-    }
-
-    /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
-      content: "";
-    }
-
-    /* Linear's measured invisible character. */
-    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
-      content: "·";
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
-      content: "¬";
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
-      content: "¶";
-    }
-
-    /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-      content: attr(data-placeholder);
-    }
-
     /* Linear's measured checklist box. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      margin-block-start: calc((1lh - 14px) / 2 + calc(5px - (1lh - 14px) / 2));
-      width: 14px;
-      height: 14px;
-      border: 1px solid var(--muted-foreground);
-      border-radius: 3px;
       cursor: default;
-    }
-
-    /* Linear's measured toggle list. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(:first-child + *) {
-      margin-block-start: 0px;
     }
 
     /* Linear's measured toggle heading. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
       margin-block-start: 48px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-      margin-block-start: 32px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      margin-block-start: 1em;
     }
 
     /* Linear's measured table of contents. */
@@ -586,120 +372,9 @@
       margin-block-start: 0;
     }
 
-    /* Linear's measured checklist box, toggle button. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      content: "";
-    }
-
     /* To-dos: a 14px box with 3px corners 5px from the line's top, 10px before the text. A checked box, * measured in Linear: filled with the text's color, its check (Linear's own) in the page's, 1px from its * start and 2px from its top; the text at 65% opacity, not struck through. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
       padding-inline-start: calc(0px + 14px + 10px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
-      color: currentColor;
-      text-decoration: none;
-      opacity: 0.65;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(p):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h1):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h2):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h3):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h4):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h5):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h6):where(:not(:first-child)) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
-      color: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-      padding-inline: 0;
-      color: var(--linear-toggle-placeholder-text);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
-      opacity: 0.3;
-    }
-    :where([data-slot="editor-invisible-character"]) {
-      color: var(--linear-toggle-placeholder-text);
-    }
-    :where([data-slot="editor-markdown-mark"]) {
-      color: var(--muted-foreground);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 10px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: calc(0px + 0px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-      border-color: var(--foreground);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-      text-decoration: none;
-      opacity: 0.65;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      width: 7.5px;
-      justify-content: center;
-    }
-
-    /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      display: block;
-      text-align: center;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      inset-inline-start: calc(0px + 3.75px);
-      display: block;
-    }
-
-    /* Linear's measured callout. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      gap: 0.5rem;
-      border: none;
-      background: var(--muted);
-      padding: 1rem;
-    }
-
-    /* Linear's measured code figure. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
-      color: var(--muted-foreground);
-    }
-
-    /* Linear's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      color: var(--linear-code-header-text);
     }
 
     /* Linear's measured code header, as it answers the pointer. */
@@ -716,22 +391,9 @@
       color: var(--linear-code-gutter-text);
     }
 
-    /* Linear's measured code gutter, code preview. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]:empty) {
-      display: none;
-    }
-
     /* Linear's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
       padding-block-start: calc(12px + 0px);
-    }
-
-    /* Linear's measured code figure. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
-      padding: 0.375rem 0 0.375rem 0.125rem;
-      color: var(--muted-foreground);
     }
 
     /* Linear's measured code header. */
@@ -779,15 +441,6 @@
     }
 
     /* Linear's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-      color: var(--linear-code-header-text);
-    }
-    @media (hover: none) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]),
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-        opacity: 1;
-      }
-    }
 
     /* Linear's measured code header, as it answers the pointer. */
     @media (hover: hover) and (pointer: fine) {
@@ -838,39 +491,12 @@
       padding: 0 16px 12px;
     }
 
-    /* Linear's `/` menu ends each row with the Markdown that makes it, not its keys. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-      border-radius: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--linear-mention-text);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
-      border-radius: 9999px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
-      background: color-mix(in oklab, var(--primary, var(--linear-mention-fill)) 12%, transparent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-      color: var(--muted-foreground);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: var(--linear-mention-text);
-    }
-
     /* Linear's measured text. */
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
       --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
       --editor-font-size: 0.875rem;
-    }
-
-    /* Linear's measured table. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
-      box-shadow: 0 1px 0 var(--border);
     }
 
     /* Linear's measured math inline, math block, as it answers the pointer. */
@@ -881,129 +507,16 @@
       }
     }
 
-    /* Linear's measured math inline, math block. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):where([data-editing], .ProseMirror-selectednode),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-      background: var(--editor-selected);
-    }
-
-    /* Linear's measured math inline. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
-      background: var(--muted, var(--muted));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
-      background: currentColor;
-    }
-
-    /* Linear's measured math block. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-      background: var(--muted, var(--muted));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
-      background: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-      background: var(--linear-math-block-fill);
-    }
-
-    /* Linear's measured media status. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
-      color: var(--primary);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
-      background: var(--primary);
-    }
-
-    /* Linear's measured media upload name. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
-      color: var(--foreground);
-    }
-
-    /* Linear's measured media status. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
-      color: var(--destructive, var(--linear-media-status-text));
-    }
-
     /* Linear's measured media retry, media remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
-      background: none;
-      color: inherit;
-    }
-
-    /* Linear's measured media placeholder. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-      background: var(--muted, var(--muted));
-      color: var(--muted-foreground, var(--muted-foreground));
-    }
-
-    /* Linear's measured media placeholder, as it answers the pointer. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-      background: var(--accent, var(--linear-media-placeholder-fill));
-    }
-
-    /* Linear's measured media placeholder. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-      background: currentColor;
-    }
-
-    /* Linear's measured media frame, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
-        background: var(--accent, var(--linear-media-placeholder-fill));
-      }
-    }
-
-    /* Linear's measured file link. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
-      background: currentColor;
-    }
-
-    /* Linear's measured file size. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
-      color: var(--muted-foreground, var(--muted-foreground));
-    }
-
-    /* Linear's measured file progress. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
-      color: var(--primary);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
-      background: transparent;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
-      background: var(--primary);
-    }
-
-    /* Linear's measured file error. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
-      color: var(--destructive, var(--linear-media-status-text));
-    }
-
-    /* Linear's measured file retry, file remove. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
       background: none;
       color: inherit;
     }
 
-    /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
-      background: var(--primary);
-    }
-
-    /* Linear's measured message. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
-      font-weight: 450;
-      letter-spacing: -0.1px;
-    }
+    /* Linear's measured media frame, as it answers the pointer. */
 
     /* Linear's measured checklist item. */
     :where([data-slot="message"])
@@ -1013,46 +526,9 @@
       margin-block-start: 6px;
     }
 
-    /* Linear's measured message. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-      border-radius: 0.2em;
-      padding: 0.5px 0.25em;
-      background: var(--linear-code-fill);
-      font-size: 0.9375em;
-    }
-
-    /* Linear's measured message caret. */
-    :where([data-slot="message-caret"]) {
-      border-radius: 9999px;
-      background: currentColor;
-    }
-
     /* Linear's measured text. */
     .style-linear [data-menu="toolbar"] {
       --editor-menu-item-height: 28px;
-    }
-    .style-linear [data-menu="people"] {
-      --editor-menu-width: 350px;
-    }
-    /* Waits for --editor-bullet-font: Linear centres its bullets in a 7.5px box 3.75px in, set in the text's font, which a ::marker can't be placed in. Until then each list passes its level's tokens down, rotated one place per list of its kind, so the cycle the tokens name repeats at any depth. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      --linear-bullet-1: var(--linear-bullet-in-2, var(--editor-bullet-1));
-      --linear-bullet-2: var(--linear-bullet-in-3, var(--editor-bullet-2));
-      --linear-bullet-3: var(--linear-bullet-in-1, var(--editor-bullet-3));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-      --linear-bullet-1: var(--linear-bullet-in-2, var(--editor-bullet-1));
-      --linear-bullet-2: var(--linear-bullet-in-3, var(--editor-bullet-2));
-      --linear-bullet-3: var(--linear-bullet-in-1, var(--editor-bullet-3));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) {
-      --linear-bullet-in-1: var(--linear-bullet-1);
-      --linear-bullet-in-2: var(--linear-bullet-2);
-      --linear-bullet-in-3: var(--linear-bullet-3);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      content: counter(list-item, var(--linear-bullet-1));
     }
   }
 }
@@ -1068,7 +544,6 @@
 
     /* Linear's measured menu enter. */
     .cn-editor-menu-enter {
-      --tw-duration: 0ms;
       transition-duration: 0ms;
     }
 
@@ -1095,120 +570,9 @@
       background-color: var(--linear-toggle-placeholder-text);
     }
 
-    /* Linear's measured autocomplete menu. */
-    [data-slot="autocomplete-menu"] {
-      border-radius: 10px;
-    }
-
-    /* Linear's raised surfaces, measured in dark: a menu and the toolbar 16.43 L, their edges a step * further up (the menu's 29.39, the toolbar's 38.03); a quote's bar 20.03. */
-    [data-slot="autocomplete-menu"],
-    [data-slot="autocomplete-menu-footer"] {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
     /* Linear's measured autocomplete menu preview, code language menu. */
-    [data-slot="autocomplete-menu-preview"],
-    [data-slot="code-language-menu"] {
+    [data-slot="autocomplete-menu-preview"] {
       border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured comment threads. */
-    [data-slot="comment-threads"] {
-      border-radius: 10px;
-    }
-
-    /* Linear's measured date picker field. */
-    .cn-date-picker-field {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured date picker popup, date picker editor. */
-    .cn-date-picker-popup,
-    .cn-date-picker-editor-popover-content {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured date picker options, menu surface, emoji picker header. */
-    .cn-date-picker-options,
-    .cn-editor-menu-surface,
-    [data-slot="emoji-picker-header"] {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured menu surface. */
-    .cn-editor-menu-surface {
-      border-radius: 10px;
-    }
-
-    /* Linear's measured autocomplete menu separator, menu separator. */
-    [data-slot="autocomplete-menu-separator"],
-    [data-slot="editor-menu-separator"] {
-      background-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured emoji picker skin. */
-    [data-slot="emoji-picker-skin-tone-options"] {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured emoji picker categories. */
-    [data-slot="emoji-picker-categories"] {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured emoji picker popover. */
-    [data-slot="emoji-picker-popover"] {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured find bar field. */
-    .cn-find-bar-field {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured find bar. */
-    [data-slot="find-bar"] {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured formatting toolbar root. */
-    .cn-formatting-toolbar-root {
-      border-radius: 9999px;
-      border-color: var(--linear-media-toolbar-bar-border);
-    }
-
-    /* Linear's measured image controls checkbox. */
-    .cn-image-controls-checkbox {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured link dialog. */
-    [data-slot="link-dialog"] {
-      border-radius: 10px;
-    }
-
-    /* Linear's measured link popover editor, link preview popup, math editor. */
-    .cn-link-popover-editor-popover-content-menu-radius,
-    .cn-link-preview-popup-preview-radius,
-    [data-slot="math-editor"] {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      border-color: var(--linear-media-toolbar-bar-border);
-    }
-
-    /* Linear's measured media controls surface. */
-    .cn-media-controls-surface {
-      border-radius: 10px;
-      border-color: var(--linear-media-controls-button-border);
     }
 
     /* Linear's measured media controls field. */
@@ -1227,50 +591,20 @@
       border-color: var(--linear-media-controls-button-border);
     }
 
-    /* Linear's measured page header cover, page outline nav. */
-    [data-slot="page-header-cover-actions"],
-    [data-slot="page-outline-nav"] {
-      border-radius: 10px;
-    }
-
-    /* Linear's measured table controls grip. */
-    .cn-table-controls-grip {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured ai edit error, ai edit input, autocomplete menu group. */
-    [data-slot="ai-edit-error"],
-    [data-slot="ai-edit-input"]::placeholder,
-    .cn-autocomplete-menu-group {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured ai edit input. */
-    [data-slot="ai-edit-input"] {
-      border-radius: 6px;
-    }
-
     /* Linear's measured autocomplete menu. */
     [data-slot="autocomplete-menu"] {
       max-height: min(var(--available-height), 495px);
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
 
     /* Linear's measured autocomplete menu status. */
     .cn-autocomplete-menu-status {
       font-size: 13px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured autocomplete menu footer. */
-    [data-slot="autocomplete-menu-footer"] {
-      padding-block: 4px;
-      padding-inline: 4px;
     }
 
     /* Linear's measured autocomplete menu close, autocomplete row shortcut. */
-    .cn-autocomplete-menu-close-item-kbd,
-    [data-slot="autocomplete-row-shortcut"] {
+    [data-slot="autocomplete-row-shortcut"],
+    .cn-autocomplete-row-menu-row,
+    .cn-autocomplete-row-menu-row-menu-muted {
       color: var(--linear-autocomplete-row-menu-text);
     }
 
@@ -1282,37 +616,24 @@
         var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
     }
 
-    /* Linear's measured autocomplete row enter. */
-    [data-slot="autocomplete-row-enter-hint"] {
-      color: var(--muted-foreground);
-    }
-
     /* Linear's measured autocomplete row badge. */
     [data-slot="autocomplete-row-badge"] {
       background-color: var(--linear-menu-item-fill);
     }
 
     /* Linear's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-row,
-    .cn-autocomplete-row-menu-row-menu-muted {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
     .cn-autocomplete-row-menu-row-detail-size {
-      color: var(--linear-autocomplete-row-menu-text);
       display: none;
     }
 
     /* Linear's measured block menu search. */
     [data-slot="block-menu-search"] {
       border-radius: 6px;
-      background-color: color-mix(in srgb, var(--linear-block-menu-search-fill) 40%, transparent);
       overflow: hidden;
     }
 
     /* Linear's measured block menu search, block menu footer, block menu section. */
     [data-slot="block-menu-search"]::placeholder,
-    [data-slot="block-menu-footer"],
-    .cn-block-menu-section,
     [data-slot="chatgpt-composer-search-hint"],
     .cn-linear-issue-muted,
     .cn-linear-issue-menus-menu-muted,
@@ -1325,18 +646,6 @@
       stroke: var(--linear-autocomplete-row-menu-text);
     }
 
-    /* Linear's measured code language menu, comment threads, date picker popup. */
-    [data-slot="code-language-menu"],
-    [data-slot="comment-threads"],
-    .cn-date-picker-popup,
-    .cn-date-picker-editor-popover-content,
-    .cn-editor-menu-surface,
-    [data-slot="emoji-picker-skin-tone-options"],
-    [data-slot="emoji-picker-popover"],
-    [data-slot="find-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-
     /* Linear's measured code language menu. */
     [data-slot="code-language-menu-search"] {
       margin: 4px;
@@ -1346,212 +655,46 @@
     .cn-code-language-menu-empty {
       padding-inline: calc(4px + 10px);
       font-size: 13px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured code language menu, find bar root, menu surface. */
-    .cn-code-language-menu-list,
-    .cn-find-bar-root,
-    .cn-editor-menu-surface {
-      padding-block: 4px;
-      padding-inline: 4px;
     }
 
     /* Linear's measured code language menu, menu item. */
     [data-slot="code-language-menu-item"],
-    .cn-editor-menu-item {
-      border-radius: 6px;
-      font-size: 13px;
-    }
-
-    /* Linear's measured code language menu, as it answers the pointer. */
-    [data-slot="code-language-menu-item"][data-highlighted] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured comment threads active, date picker trigger, date picker fields, as it answers the pointer. */
-    .cn-comment-threads-active-thread,
-    .cn-date-picker-trigger,
-    .cn-date-picker-fields,
-    .cn-editor-calendar-button-previous,
-    .cn-editor-calendar-button-next,
-    .cn-editor-calendar-weekday,
-    .cn-editor-calendar-outside,
-    .cn-editor-calendar-disabled,
-    :is(:where(.group\/item):focus-visible :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-linear, .style-linear *).cn-editor-menu-highlighted-muted)),
-    [data-slot="editor-menu-label"],
-    [data-slot="editor-menu-shortcut"],
-    [data-slot="editor-menu-icon"],
-    .cn-editor-menu-row,
-    .cn-editor-menu-submenu-trigger-icon,
-    .cn-emoji-picker-search-icon,
-    [data-slot="emoji-picker-search-input"]::placeholder {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured menu separator. */
-    [data-slot="editor-menu-separator"] {
-      margin-inline: calc(4px * -1);
-    }
-
-    /* Linear's measured comment threads marker, date picker control, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="comment-threads-marker"]:hover,
-      .cn-date-picker-control:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured date picker item, as it answers the pointer. */
-    .cn-date-picker-item[data-highlighted] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured calendar cell, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-editor-calendar-cell:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured calendar range start, calendar range middle, calendar range end, as it answers the pointer. */
-    .cn-editor-calendar-range-start,
-    .cn-editor-calendar-range-middle,
-    .cn-editor-calendar-range-end,
-    .cn-editor-menu-item[data-highlighted],
-    .cn-editor-menu-item[data-highlighted]:focus-visible,
-    .cn-editor-menu-item[data-highlighted][data-focus-visible],
-    :where([data-keys]) .cn-editor-menu-item[data-highlighted],
-    .cn-editor-menu-item[data-popup-open] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured emoji picker icon. */
-    .cn-emoji-picker-icon {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured emoji picker icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-emoji-picker-icon:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-    .cn-emoji-picker-icon:focus-visible,
-    .cn-emoji-picker-icon[aria-pressed="true"] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured emoji picker search. */
-    [data-slot="emoji-picker-search-clear"] {
-      border-radius: 6px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured emoji picker search, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="emoji-picker-search-clear"]:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured emoji picker empty, emoji picker section, emoji picker category. */
-    [data-slot="emoji-picker-empty"],
-    [data-slot="emoji-picker-section-title"],
-    [data-slot="emoji-picker-category"],
-    .cn-find-bar-input::placeholder,
-    .cn-find-bar-toggle {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured emoji picker cell, find bar field, link dialog field. */
-    [data-slot="emoji-picker-cell"],
-    .cn-find-bar-field,
-    .cn-link-dialog-field,
-    .cn-link-dialog,
-    [data-slot="link-popover-suggestion"] {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured emoji picker cell, find bar toggle, as it answers the pointer. */
-    [data-slot="emoji-picker-cell"][data-highlighted],
-    .cn-find-bar-toggle[data-pressed] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured emoji picker, formatting toolbar default. */
     [data-slot="emoji-picker"],
     .cn-formatting-toolbar-default-buttons {
       font-size: 13px;
     }
 
-    /* Linear's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle:hover {
-        color: var(--linear-autocomplete-row-menu-text);
-      }
-    }
-
-    /* Linear's measured find bar count, image controls alt, link popover field. */
-    .cn-find-bar-count,
-    .cn-image-controls-alt-field,
-    .cn-link-popover-field::placeholder,
-    .cn-link-popover,
-    .cn-link-popover-popup-icon,
-    .cn-link-popover-popup-icon-menu-muted,
-    .cn-link-popover-suggestion-row,
-    .cn-link-popover-suggestion-row-menu-muted,
-    .cn-link-popover-edit-with-suggestions-label-color,
-    .cn-math-editor-input::placeholder,
-    .cn-media-controls,
-    .cn-media-controls[aria-expanded="true"],
-    .cn-media-controls-field::placeholder {
+    /* Linear's measured comment threads active, date picker trigger, date picker fields, as it answers the pointer. */
+    [data-slot="editor-menu-label"],
+    [data-slot="editor-menu-shortcut"],
+    [data-slot="editor-menu-icon"],
+    .cn-editor-menu-row {
       color: var(--linear-autocomplete-row-menu-text);
     }
 
-    /* Linear's measured formatting toolbar root. */
-    .cn-formatting-toolbar-root {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+
+
+
+    /* Linear's measured emoji picker search. */
+    [data-slot="media-link-form-hint"],
+    :is(:where(.group\/item)[data-highlighted] :where(.style-linear,.style-linear *).cn-mention-menu-row) {
+      color: var(--linear-autocomplete-row-menu-text);
     }
 
-    /* Linear's measured link dialog. */
-    [data-slot="link-dialog"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
 
-    /* Linear's measured link dialog close, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-link-dialog-close:hover,
-      .cn-link-dialog-close:where(.dark, .dark *):hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
 
     /* Linear's measured link popover editor. */
-    .cn-link-popover-editor-popover-content-menu-radius {
-      padding: 4px;
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-
-    /* Linear's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
-    [data-slot="link-popover-suggestion"][data-highlighted],
-    [data-slot="link-preview-pending"],
-    [data-slot="math-editor-source"] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured link popover edit, link popover editor. */
+    .cn-link-popover-editor-popover-content-menu-radius,
     .cn-link-popover-edit-with-suggestions,
     .cn-link-popover-editor-popover-content-menu-radius {
       padding: 4px;
     }
 
-    /* Linear's measured link preview popup, math editor. */
-    .cn-link-preview-popup-preview-radius,
-    [data-slot="math-editor"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    /* Linear's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
+    [data-slot="math-editor-source"],
+    .cn-media-controls-field,
+    .cn-media-controls-field:where(.dark, .dark *) {
+      background-color: var(--linear-menu-item-fill);
     }
 
     /* Linear's measured media toolbar bar. */
@@ -1559,106 +702,8 @@
       --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
 
-    /* Linear's measured media controls surface, page header cover, page outline nav. */
-    .cn-media-controls-surface,
-    [data-slot="page-header-cover-actions"],
-    [data-slot="page-outline-nav"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-
-    /* Linear's measured media controls field. */
-    .cn-media-controls-field {
-      border-radius: 6px;
-      background-color: var(--linear-menu-item-fill);
-    }
-    .cn-media-controls-field:where(.dark, .dark *) {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured media controls primary. */
-    .cn-media-controls-primary {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured media controls tab. */
-    .cn-media-controls-tab {
-      border-radius: 6px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured media controls tab, media controls button, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-media-controls-tab:hover,
-      .cn-media-controls-button-radius:hover,
-      .cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured media link form, mention menu row, mention identifier, as it answers the pointer. */
-    [data-slot="media-link-form-hint"],
-    .cn-mention-menu-row,
-    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row),
-    [data-slot="mention-identifier"],
-    [data-slot="model-menu-option-description"],
-    .cn-page-header-quiet {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured media controls button, page header remove, page header cover. */
-    .cn-media-controls-button-radius,
-    .cn-page-header-remove,
-    [data-slot="page-header-cover-option"],
-    .cn-page-header,
-    .cn-page-header-cover,
-    .cn-page-header-cover-menu-item,
-    [data-slot="page-header-icon-trigger"],
-    .cn-page-header-icon {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured mention menu. */
-    [data-slot="mention-menu"] {
-      max-height: min(var(--available-height), 495px);
-    }
-
-    /* Linear's measured page header quiet, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-page-header-quiet:hover {
-        background-color: var(--linear-menu-item-fill);
-        color: var(--linear-autocomplete-row-menu-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-page-header-quiet:where(.dark, .dark *):hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
     /* Linear's measured page header quiet. */
-    .cn-page-header-quiet[aria-expanded="true"] {
-      background-color: var(--linear-menu-item-fill);
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured page header, page header icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-page-header:hover,
-      .cn-page-header:where(.dark, .dark *):hover,
-      [data-slot="page-header-icon-trigger"]:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured page header icon, page header font, as it answers the pointer. */
-    [data-slot="page-header-icon-trigger"][data-popup-open],
-    [data-slot="page-header-font-item"][data-highlighted] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured page header font. */
-    [data-slot="page-header-font-item"] {
-      border-radius: 6px;
+    [data-slot="page-link-address"] {
       color: var(--linear-autocomplete-row-menu-text);
     }
 
@@ -1670,22 +715,6 @@
       }
     }
 
-    /* Linear's measured page header settings. */
-    [data-slot="page-header-settings-menu"][aria-expanded="true"] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured page link address. */
-    .cn-page-link-address,
-    [data-slot="page-link-address"] {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured page outline link. */
-    [data-slot="page-outline-link"] {
-      border-radius: 6px;
-    }
-
     /* Linear's measured slash menu block. */
     .cn-slash-menu-block-row {
       width: 20px;
@@ -1694,8 +723,6 @@
     }
 
     /* Linear's measured slash menu block, slash menu markdown, slash menu shortcut. */
-    .cn-slash-menu-block-row-menu-muted,
-    .cn-slash-menu-block-row-description-display,
     [data-slot="slash-menu-markdown"],
     [data-slot="slash-menu-shortcut"] {
       color: var(--linear-autocomplete-row-menu-text);
@@ -1703,40 +730,10 @@
 
     /* Linear's measured table controls grip. */
     .cn-table-controls-grip {
-      border-radius: 6px;
-      color: var(--linear-autocomplete-row-menu-text);
       --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
 
-    /* Linear's measured table controls add. */
-    .cn-table-controls-add {
-      border-radius: 6px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
 
-    /* Linear's measured table controls add, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-table-controls-add:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
-
-    /* Linear's measured table controls add. */
-    .cn-table-controls-add[data-dragging] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured table of contents. */
-    [data-slot="table-of-contents"] {
-      border-radius: 6px;
-    }
-
-    /* Linear's measured table of contents, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-table-of-contents-a:hover {
-        background-color: var(--linear-menu-item-fill);
-      }
-    }
 
     /* Linear's measured autocomplete row shortcut, menu shortcut. */
     [data-slot="autocomplete-row-shortcut"],
@@ -1756,45 +753,11 @@
       display: flex;
     }
 
-    /* The selection's toolbar: a pill of round 28px buttons, on the menus' surface. */
-    [data-slot="toolbar-buttons-separator"] {
-      background-color: var(--linear-media-toolbar-bar-border);
-    }
-
-    /* Linear's measured formatting toolbar root. */
-    .cn-formatting-toolbar-root {
-      border-width: 0.5px;
-      padding: 4px;
-    }
-
     /* Linear's measured media toolbar bar. */
     [data-slot="media-toolbar-bar"] {
-      border-color: var(--linear-media-toolbar-bar-border);
       --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
     }
 
-    /* Linear's measured message composer root. */
-    .cn-message-composer-root {
-      border-radius: 10px;
-      border-width: 0.5px;
-    }
-
-    /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
-    .cn-block-handle {
-      border-radius: 9999px;
-    }
-
-    /* Linear's measured block handle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-block-handle:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
-    }
-
-    /* Linear's measured block handle. */
-    .cn-block-handle[data-popup-open] {
-      background-color: var(--linear-toolbar-buttons-fill);
-    }
 
     /* Linear's measured issue activity article. */
     .cn-linear-issue-activity-article {
@@ -1807,75 +770,32 @@
       border-color: var(--linear-issue-activity-article-border);
     }
 
-    /* Linear's measured find bar icon, find bar row, link popover inline. */
-    .cn-find-bar-icon-icon-size,
-    .cn-find-bar-row-icon,
-    .cn-find-bar-row-icon-icon-size,
-    .cn-find-bar-row-icon-2,
-    .cn-link-popover-inline-link-field-icon,
-    .cn-link-popover-inline-link-field-icon-icon-size,
-    .cn-link-popover-popup-icon-icon-size,
-    .cn-link-popover-popup-icon-2,
-    .cn-link-popover-popup-icon-3,
-    .cn-link-popover-popup-icon-4,
-    .cn-toolbar-buttons-icon {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Linear's measured comment threads marker. */
-    [data-slot="comment-threads-marker"] {
-      border-radius: 9999px;
-    }
-
     /* Linear's measured find bar icon. */
     .cn-find-bar-icon {
-      border-radius: 9999px;
       color: var(--linear-autocomplete-row-menu-text);
     }
 
     /* Linear's measured find bar icon, as it answers the pointer. */
     @media (hover: hover) {
       .cn-find-bar-icon:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
         color: var(--linear-autocomplete-row-menu-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-find-bar-icon:where(.dark, .dark *):hover {
-        background-color: var(--linear-toolbar-buttons-fill);
       }
     }
 
     /* Linear's measured find bar. */
     .cn-find-bar-text {
-      border-radius: 9999px;
       color: var(--linear-autocomplete-row-menu-text);
     }
 
     /* Linear's measured find bar, as it answers the pointer. */
     @media (hover: hover) {
       .cn-find-bar-text:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
         color: var(--linear-autocomplete-row-menu-text);
       }
     }
 
-    /* Linear's measured find bar, find bar toggle, link popover, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:where(.dark, .dark *):hover,
-      .cn-find-bar-toggle:hover,
-      .cn-find-bar-toggle:where(.dark, .dark *):hover,
-      .cn-link-popover:hover,
-      .cn-link-popover:where(.dark, .dark *):hover,
-      .cn-media-controls:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
-    }
 
     /* Linear's measured find bar toggle, link dialog close, link popover field. */
-    .cn-find-bar-toggle,
-    .cn-link-dialog-close,
     .cn-link-popover-field {
       border-radius: 9999px;
     }
@@ -1894,7 +814,6 @@
 
     /* Linear's measured formatting toolbar, formatting toolbar root, formatting toolbar group. */
     [data-slot="formatting-toolbar"],
-    .cn-formatting-toolbar-root,
     .cn-formatting-toolbar-group,
     .cn-formatting-toolbar-group-toolbar-gap,
     .cn-formatting-toolbar-group-2 {
@@ -1903,104 +822,15 @@
 
     /* Linear's measured link popover. */
     .cn-link-popover {
-      border-radius: 9999px;
       --tw-duration: 0ms;
       transition-duration: 0ms;
-    }
-
-    /* Linear's measured link popover open, media controls. */
-    .cn-link-popover-open,
-    .cn-media-controls {
-      border-radius: 9999px;
-    }
-
-    /* Linear's measured media controls. */
-    .cn-media-controls[aria-expanded="true"],
-    .cn-media-controls[data-popup-open] {
-      background-color: var(--linear-toolbar-buttons-fill);
-    }
-
-    /* Linear's measured media controls, message composer buttons, message composer attach, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-media-controls:where(.dark, .dark *):hover,
-      .cn-message-composer-buttons-quiet:hover,
-      .cn-message-composer-buttons-quiet:where(.dark, .dark *):hover,
-      [data-slot="message-composer-attach"]:hover,
-      [data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
-    }
-
-    /* Linear's measured message composer root. */
-    .cn-message-composer-root {
-      border-color: var(--linear-issue-activity-article-border);
-      background-color: var(--linear-issue-activity-article-fill);
-    }
-
-    /* Linear's measured message composer expand, page link address, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="message-composer-expand"]:hover,
-      [data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
-      .cn-page-link-address:hover,
-      .cn-page-link-address:where(.dark, .dark *):hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
-    }
-
-    /* Linear's measured page header settings, page link address. */
-    [data-slot="page-header-settings-menu"],
-    .cn-page-link-address {
-      border-radius: 9999px;
-    }
-
-    /* Linear's measured toolbar buttons. */
-    .cn-toolbar-buttons {
-      border-radius: 9999px;
-      color: var(--linear-autocomplete-row-menu-text);
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-
-    /* Linear's measured toolbar buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-toolbar-buttons:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-        color: var(--linear-toolbar-buttons-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-toolbar-buttons:where(.dark, .dark *):hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
     }
 
     /* Linear's measured toolbar buttons. */
     .cn-toolbar-buttons[aria-expanded="true"] {
-      background-color: var(--linear-toolbar-buttons-fill);
       color: var(--linear-autocomplete-row-menu-text);
     }
-    .cn-toolbar-buttons[data-active] {
-      background-color: var(--linear-toolbar-buttons-fill-2);
-      color: var(--linear-find-bar-toggle-text);
-    }
 
-    /* Linear's measured toolbar buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-toolbar-buttons[data-active]:hover {
-        background-color: var(--linear-toolbar-buttons-fill);
-      }
-    }
-
-    /* Linear's measured toolbar buttons. */
-    .cn-toolbar-buttons[data-popup-open] {
-      background-color: var(--linear-toolbar-buttons-fill);
-    }
-
-    /* Linear's measured message composer buttons. */
-    .cn-message-composer-buttons-send {
-      background-color: var(--linear-message-composer-buttons-fill);
-      color: var(--linear-message-composer-buttons-text);
-    }
 
     /* Linear's measured message composer buttons, as it answers the pointer. */
     @media (hover: hover) {
@@ -2011,23 +841,8 @@
 
     /* Linear's measured message composer root. */
     .cn-message-composer-root {
-      padding: 0.75rem 1rem;
-      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-      --tw-duration: 150ms;
       transition-duration: 150ms;
-      --tw-ease: ease-in-out;
       transition-timing-function: ease-in-out;
-    }
-
-    /* Linear's measured message composer root, as it answers the pointer. */
-    .cn-message-composer-root:focus-within {
-      border-color: var(--linear-message-composer-root-border);
-      --tw-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-    }
-
-    /* Linear's measured message composer content. */
-    .cn-message-composer-content {
-      padding-inline: 0;
     }
 
     /* Linear's measured message composer footer. */
@@ -2038,45 +853,17 @@
     /* Empty, a faint disc under the arrow */
     [data-slot="ai-edit-reply"],
     [data-slot="ai-edit-error"],
-    [data-slot="ai-edit-input"] {
+    [data-slot="ai-edit-input"],
+    .cn-autocomplete-menu-status {
       padding-inline: 10px;
     }
 
     /* Linear's measured autocomplete menu group. */
     .cn-autocomplete-menu-group {
-      padding: 6px 10px 4px;
       display: none;
-    }
-    :where([data-slot="autocomplete-group"]:first-child) .cn-autocomplete-menu-group {
-      padding: 6px 10px 4px;
-    }
-
-    /* Linear's measured autocomplete menu, autocomplete menu preview, code language menu. */
-    [data-slot="autocomplete-menu"],
-    [data-slot="autocomplete-menu-preview"],
-    [data-slot="code-language-menu"],
-    .cn-link-popover-editor-popover-content-menu-radius,
-    .cn-link-preview-popup-preview-radius,
-    .cn-media-controls-surface {
-      border-width: 0.5px;
-    }
-
-    /* Linear's measured autocomplete menu separator. */
-    [data-slot="autocomplete-menu-separator"] {
-      height: 0.5px;
-    }
-
-    /* Linear's measured autocomplete menu status. */
-    .cn-autocomplete-menu-status {
-      padding-inline: 10px;
     }
 
     /* Linear's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-row {
-      width: 20px;
-      height: 20px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
     .cn-autocomplete-row-menu-skeleton {
       gap: 8px;
       padding-inline: 10px;
@@ -2085,64 +872,25 @@
       width: 20px;
     }
 
-    /* Linear's measured block menu footer. */
-    [data-slot="block-menu-footer"] {
-      padding: 0.25rem 0.5rem;
-    }
-
     /* Linear's measured block menu section. */
     .cn-block-menu-section {
       padding: 0.375rem 10px 0.25rem;
     }
 
-    /* Linear's measured menu item. */
-    .cn-editor-menu-item {
-      padding-inline: 10px;
-      gap: 8px;
+    /* A submenu's first row lines up with the row that opened it half a pixel short of the menu's padding and
+       border, measured in Linear. */
+    .cn-editor-menu-submenu-align[data-side][data-align="start"] {
+      margin-top: -4.5px;
+    }
+    .cn-editor-menu-submenu-align[data-side][data-align="end"] {
+      margin-bottom: -4.5px;
     }
 
-    /* Linear's measured menu submenu align. */
-    .cn-editor-menu-submenu-align[data-side="right"][data-align="start"],
-    .cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(4px + 0.5px) * -1);
-    }
-    .cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
-    .cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-      margin-bottom: calc(calc(4px + 0.5px) * -1);
-    }
-
-    /* Linear's measured menu label. */
-    [data-slot="editor-menu-label"] {
-      padding: 6px 10px 4px;
-    }
-
-    /* Linear's measured menu icon. */
-    [data-slot="editor-menu-icon"] {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* Linear's measured menu separator. */
-    [data-slot="editor-menu-separator"] {
-      height: 0.5px;
-    }
 
     /* Linear's measured emoji menu row. */
     .cn-emoji-menu-row {
       width: 15px;
       font-size: 15px;
-    }
-
-    /* Linear's measured mention menu row. */
-    .cn-mention-menu-row-icon-size {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* Linear's measured message composer buttons. */
-    .cn-message-composer-buttons-send {
-      height: 24px;
-      min-width: 24px;
     }
 
     /* Linear's measured message composer send. */
@@ -2160,55 +908,10 @@
       height: 14px;
     }
 
-    /* Linear's measured message composer stop. */
-    [data-slot="message-composer-stop"] {
-      width: 24px;
-    }
-
     /* Linear's measured message composer buttons. */
     .cn-message-composer-buttons-stop {
       width: calc(14px * 0.75);
       height: calc(14px * 0.75);
-    }
-
-    /* Linear's measured message composer cancel. */
-    [data-slot="message-composer-cancel"] {
-      height: 24px;
-    }
-
-    /* Linear's measured message composer attach. */
-    [data-slot="message-composer-attach"] {
-      width: 24px;
-      height: 24px;
-    }
-
-    /* Linear's measured slash menu icon, slash menu actions. */
-    .cn-slash-menu-icon,
-    .cn-slash-menu-actions-icon,
-    .cn-slash-menu-actions-icon-glyph-size {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Linear's measured autocomplete menu group. */
-    .cn-autocomplete-menu-group {
-      font-size: 12px;
-    }
-
-    /* The `:` list fits its rows, twelve of them */
-    [data-slot="autocomplete-menu"] {
-      font-weight: 450;
-    }
-
-    /* Linear's measured autocomplete menu list. */
-    .cn-autocomplete-menu-list {
-      padding-block: 4px;
-      padding-inline: 4px;
-    }
-
-    /* Linear's measured autocomplete menu separator. */
-    [data-slot="autocomplete-menu-separator"] {
-      margin-inline: calc(4px * -1);
     }
 
     /* Linear's measured autocomplete menu separator, menu separator. */
@@ -2221,12 +924,6 @@
     /* Linear's measured emoji menu popup. */
     .cn-emoji-menu-popup {
       max-height: min(var(--available-height), calc(12 * var(--editor-menu-item-height) + 2 * (4px + 0.5px)));
-    }
-
-    /* Linear's measured autocomplete menu status. */
-    .cn-autocomplete-menu-status {
-      margin-block: 4px;
-      margin-inline: 4px;
     }
 
     /* Linear's measured autocomplete menu close. */
@@ -2247,36 +944,14 @@
       font-size: 11px;
     }
 
-    /* Linear's measured code language menu. */
-    [data-slot="code-language-menu"] {
-      font-weight: 450;
-    }
-
-    /* Linear's measured menu surface. */
-    .cn-editor-menu-surface {
-      --tw-font-weight: 450;
-      font-weight: 450;
-    }
-
     /* Linear's measured code language menu, menu item. */
-    [data-slot="code-language-menu-item"],
-    .cn-editor-menu-item {
-      --tw-leading: unset;
+    [data-slot="code-language-menu-item"] {
       line-height: unset;
-    }
-
-    /* Linear's measured block menu section, menu label. */
-    .cn-block-menu-section,
-    [data-slot="editor-menu-label"] {
-      font-size: 12px;
     }
 
     /* Linear's measured menu shortcut. */
     [data-slot="editor-menu-shortcut"] {
-      --tw-font-weight: 500;
       font-weight: 500;
-      font-size: 11px;
-      --tw-tracking: normal;
       letter-spacing: normal;
     }
 
@@ -2294,7 +969,6 @@
 
     /* Linear's measured mention menu. */
     .cn-mention-menu {
-      --tw-font-weight: 450;
       font-weight: 450;
     }
 
@@ -2305,29 +979,15 @@
 
     /* Linear's measured slash menu shortcut. */
     [data-slot="slash-menu-shortcut"] {
-      --tw-font-weight: 500;
       font-weight: 500;
       font-size: 11px;
-      --tw-tracking: normal;
       letter-spacing: normal;
     }
 
     /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
     .cn-editor-tooltip-popup {
-      border-radius: 8px;
       border-width: 0.5px;
       border-color: var(--linear-media-controls-button-border);
-      background-color: var(--popover);
-      color: var(--linear-toolbar-buttons-text);
-      padding-inline: 8px;
-      padding-block: 5px;
-      font-weight: 450;
-      font-size: 11px;
-      --tw-leading: 1.4;
-      line-height: 1.4;
-      box-shadow:
-        var(--linear-autocomplete-menu-preview-shadow) 0 3px 6px -2px,
-        var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
     }
 
     /* Linear's measured tooltip popup tooltip. */
@@ -2370,12 +1030,6 @@
       border-radius: 3px;
     }
 
-    /* Linear's measured tooltip popup tooltip. */
-    .cn-editor-tooltip-popup-tooltip-duration {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-
     /* Linear's measured tooltip keys. */
     [data-slot="editor-tooltip-keys"] {
       gap: 3px;
@@ -2397,11 +1051,6 @@
       width: min(176.5px, var(--available-width));
     }
 
-    /* Linear's measured menu surface. */
-    .cn-editor-menu-surface {
-      border-width: 0.5px;
-    }
-
     /* Linear's measured code language menu. */
     .cn-code-language-menu-empty {
       min-height: 32px;
@@ -2418,7 +1067,6 @@
       margin: 0;
       width: 1px;
       height: 1px;
-      clip-path: inset(50%);
     }
 
     /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with * 28px rows and 8px corners, each key in a 20px box. */
@@ -2429,27 +1077,14 @@
 
     /* Linear's measured ai edit reply, ai edit error. */
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-reply"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-error"] {
-      padding-inline: 8px;
-    }
-
-    /* Linear's measured ai edit input. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-error"],
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-input"] {
-      border-radius: 4px;
       padding-inline: 8px;
     }
 
     /* Linear's measured autocomplete menu group. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group,
-    :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
+    :where([data-slot="autocomplete-group"]:first-child) :where(.style-linear [data-menu="toolbar"],.style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
       padding: 6px 8px 4px;
-    }
-
-    /* Linear's measured autocomplete menu. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu"] {
-      border-radius: 8px;
-      font-weight: 500;
     }
 
     /* Linear's measured autocomplete menu status, autocomplete row menu. */
@@ -2470,48 +1105,14 @@
     }
 
     /* Linear's measured block menu search. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"] {
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"],
+    :where(.style-linear [data-menu="toolbar"],.style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"] {
       border-radius: 4px;
     }
 
     /* Linear's measured block menu section. */
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-block-menu-section {
       padding: 0.375rem 8px 0.25rem;
-    }
-
-    /* Linear's measured code language menu. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu"] {
-      border-radius: 8px;
-      font-weight: 500;
-    }
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-item"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured comment threads, date picker popup, date picker editor. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="comment-threads"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-popup,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-date-picker-editor-popover-content {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured menu surface. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-surface {
-      border-radius: 8px;
-      --tw-font-weight: 500;
-      font-weight: 500;
-    }
-
-    /* Linear's measured menu item. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-item {
-      border-radius: 4px;
-      padding-inline: 8px;
-    }
-
-    /* Linear's measured menu label. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-label"] {
-      padding: 6px 8px 4px;
     }
 
     /* Linear's measured menu shortcut kbd. */
@@ -2522,117 +1123,8 @@
       border: 0.5px solid var(--linear-media-controls-button-border);
     }
 
-    /* Linear's measured emoji picker icon, emoji picker search. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-emoji-picker-icon,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-search-clear"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured emoji picker skin. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-skin-tone-options"] {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured emoji picker cell. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-cell"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured emoji picker popover. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="emoji-picker-popover"] {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured find bar field. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-find-bar-field {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured find bar. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="find-bar"] {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured link dialog field, link dialog. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog-field,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-dialog {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured link dialog, link popover editor. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-dialog"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-popover-editor-popover-content-menu-radius {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured link popover suggestion. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="link-popover-suggestion"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured link preview popup, math editor, media controls surface. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-link-preview-popup-preview-radius,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="math-editor"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-surface {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured media controls field, media controls primary, media controls tab. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-field,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-primary,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-tab,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-media-controls-button-radius,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-remove,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-option"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-cover-menu-item {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured page header cover. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-cover-actions"] {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured page header icon, page header font. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-icon-trigger"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-page-header-icon,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-header-font-item"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured page outline nav. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-nav"] {
-      border-radius: 8px;
-    }
-
-    /* Linear's measured page outline link, table controls grip, table controls add. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="page-outline-link"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-grip,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-table-controls-add,
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="table-of-contents"] {
-      border-radius: 4px;
-    }
-
     /* Linear draws its `/` menu without a shadow. */
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="code-language-menu"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="comment-threads"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-popup,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-date-picker-editor-popover-content,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-editor-menu-surface,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="emoji-picker-popover"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="find-bar"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="link-dialog"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-link-preview-popup-preview-radius,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="math-editor"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-media-controls-surface,
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-header-cover-actions"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="page-outline-nav"],
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-table-controls-grip {
+    :where(.style-linear [data-menu="blocks"],.style-linear [data-menu="blocks"] *).cn-table-controls-grip {
       --tw-shadow: none;
     }
 
@@ -2643,34 +1135,13 @@
 
     /* The `@` menu: wider, with its sections' headings. */
     :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group {
-      padding: 9px 10px 4.6px;
       display: block;
-    }
-
-    /* Linear's measured autocomplete menu group, block menu section. */
-    :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group,
-    :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-block-menu-section {
-      padding: 9px 10px 4.6px;
     }
 
     /* Linear's measured code language menu. */
     .cn-code-language-menu-header {
       width: 26px;
       height: 26px;
-    }
-
-    /* Linear's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="code-language-menu"],
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="comment-threads"],
-    :where(.dark .style-linear, .dark .style-linear *).cn-date-picker-popup,
-    :where(.dark .style-linear, .dark .style-linear *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-linear, .dark .style-linear *).cn-editor-menu-surface,
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="find-bar"] {
-      --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
 
     /* Linear's measured autocomplete menu preview. */
@@ -2681,32 +1152,9 @@
         0 1px 1px var(--linear-autocomplete-menu-preview-shadow-3);
     }
 
-    /* Linear's measured tooltip popup. */
-    :where(.dark .style-linear, .dark .style-linear *).cn-editor-tooltip-popup {
-      box-shadow: var(--linear-tooltip-popup-shadow) 0 0.5px 1px 1px;
-    }
-
-    /* Linear's measured formatting toolbar root. */
-    :where(.dark .style-linear, .dark .style-linear *).cn-formatting-toolbar-root {
-      --tw-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-    }
-
-    /* Linear's measured link dialog, link popover editor, link preview popup. */
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="link-dialog"],
-    :where(.dark .style-linear, .dark .style-linear *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-linear, .dark .style-linear *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="math-editor"] {
-      --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
-    }
-
     /* Linear's measured media toolbar bar. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="media-toolbar-bar"] {
       --tw-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-    }
-
-    /* Linear's measured media controls surface. */
-    :where(.dark .style-linear, .dark .style-linear *).cn-media-controls-surface {
-      --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
 
     /* Linear's measured message composer root, as it answers the pointer. */
@@ -2716,9 +1164,7 @@
     }
 
     /* Linear's measured page header cover, page outline nav, table controls grip. */
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="page-header-cover-actions"],
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="page-outline-nav"],
-    :where(.dark .style-linear, .dark .style-linear *).cn-table-controls-grip {
+    :where(.dark .style-linear,.dark .style-linear *).cn-table-controls-grip {
       --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     }
 

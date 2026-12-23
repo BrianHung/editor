@@ -71,38 +71,97 @@
     --slack-menu-item-fill-2: light-dark(#1264a3, #0a77a7);
     --slack-blockquote-fill: light-dark(#dddddd, #b9babd);
     --slack-hr-border: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
+    --editor-code-color: var(--slack-code-text);
+    --editor-code-block-radius: 4px;
+    --editor-quote-border: none;
+    --editor-quote-padding: 0 0 0 16px;
+    --editor-code-padding: 2px 3px 1px;
+    --editor-code-font-size: 12px;
+    --editor-code-block-border: 1px solid var(--slack-autocomplete-menu-preview-shadow);
+    --editor-code-block-font-size: 12px;
+    --editor-control-hover: var(--slack-menu-item-fill);
+    --editor-callout-radius: 3px;
+    --editor-mention-radius: 2px;
+    --editor-mention-padding: 1px 2px;
+    --editor-mention-background: var(--slack-mention-fill);
+    --editor-mention-color: var(--slack-mention-text);
+    --editor-mention-weight: 400;
+    --editor-mention-avatar-radius: 4px;
+    --editor-mention-selected: var(--slack-mention-fill-2);
+    --editor-error-background: var(--slack-math-block-fill);
+    --editor-tooltip-duration: 80ms;
+    --editor-menu-label-font-weight: 400;
+    --editor-menu-label-color: var(--slack-menu-highlighted-muted-text);
+    --editor-popup-radius: 6px;
+    --editor-popup-border-width: 0px;
+    --editor-popup-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
+    --editor-menu-separator-inset: calc(0px * -1);
+    --editor-menu-separator-width: 0px;
+    --editor-menu-icon-color: var(--muted-foreground);
+    --editor-menu-shortcut-color: var(--slack-menu-highlighted-muted-text);
+    --editor-toolbar-radius: 8px;
+    --editor-toolbar-background: var(--slack-formatting-toolbar-root-fill);
+    --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    --editor-menu-item-padding: 16px;
+    --editor-menu-item-font-size: 15px;
+    --editor-menu-item-highlight-foreground: inherit;
+    --editor-toolbar-gap: 4px;
+    --editor-tooltip-gap: 4px;
+    --editor-tooltip-radius: 8px;
+    --editor-tooltip-background: var(--slack-tooltip-popup-fill);
+    --editor-tooltip-padding-block: 8px;
+    --editor-tooltip-font-weight: 700;
+    --editor-tooltip-foreground: var(--slack-tooltip-popup-text);
+    --editor-tooltip-font-size: 13px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-shadow: 0 0 0 1px var(--slack-tooltip-popup-shadow);
+    --editor-composer-background: var(--slack-message-composer-root-fill);
+    --editor-composer-radius: 12px;
+    --editor-composer-button-radius: 8px;
+    --editor-composer-send-background: var(--slack-message-composer-buttons-fill);
+    --editor-composer-send-foreground: var(--slack-menu-item-text);
+    --editor-composer-gap: 0;
+    --editor-composer-border: var(--slack-message-composer-root-border);
+    --editor-composer-padding: 0;
+    --editor-composer-focus-border: var(--slack-message-composer-root-border-2);
+    --editor-composer-focus-shadow: 0 1px 2px rgb(0 0 0 / 0.047);
+    --editor-composer-content-padding: 12px;
+    --editor-checkbox-inset: calc(var(--editor-list-indent) - 1em - 8px);
+    --editor-toolbar-button-color: var(--slack-menu-highlighted-muted-text);
+    --editor-toolbar-button-duration: 80ms;
+    --editor-toolbar-button-hover-foreground: var(--slack-menu-highlighted-muted-text);
+    --editor-toolbar-button-active: transparent;
+    --editor-toolbar-button-active-foreground: var(--slack-find-bar-toggle-text);
+    --editor-toolbar-separator: var(--slack-formatting-toolbar-root-border);
+    --editor-menu-item-line-height: initial;
+    --editor-menu-label-padding: 6px 16px 4px;
+    --editor-composer-button-size: 28px;
+    --editor-menu-muted: var(--slack-menu-highlighted-muted-text);
+    --editor-menu-item-radius: 0;
+    --editor-button-radius: 4px;
+    --editor-button-hover: transparent;
+    --editor-menu-item-highlight: var(--slack-menu-item-fill);
+    --editor-menu-padding-block: 8px;
+    --editor-menu-padding-inline: 0px;
+    --editor-menu-separator: transparent;
+    --editor-popup-border: transparent;
   }
   @scope (.style-slack) {
+    /* .style-slack [data-slot="message-composer"]: measured apart from the look's text. */
+    .style-slack [data-slot="message-composer"]{
+      --editor-h2-size: 15px;
+      --editor-h3-size: 15px;
+      --editor-h2-space: 15px;
+      --editor-code-block-line-height: 18px;
+      --editor-table-header-weight: 600;
+    }
     /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a * tooltip fades in over 80ms and goes at once. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)) {
       margin-block-start: 0.125rem;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
       margin-block: 4px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      margin-block-end: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
-      margin-block-start: 1.4em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-      margin-block-start: 1.2em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      margin-block-start: 1em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
@@ -110,15 +169,6 @@
     }
 
     /* Lists, measured in Slack: each level 28px in; bullets •, ◦ and ▪ and numbers 1., a. and i., repeating. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      color: var(--slack-code-text);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      border-radius: 4px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      color: inherit;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
       color: var(--slack-mention-text);
     }
@@ -139,12 +189,10 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h2):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-size: 15px;
       font-weight: 900;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h3):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-size: 15px;
       font-weight: 700;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -154,16 +202,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       font-weight: 900;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-size: 12px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-size: 1em;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(td):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
@@ -186,27 +224,19 @@
       margin-block-end: 4px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h2):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h3):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1:not([data-node="title"])):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: var(--editor-line-height);
-    }
+      :where(h1:not([data-node="title"])):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h2):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       line-height: var(--editor-line-height);
-      margin-block-start: 15px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h3):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       font-weight: 700;
       line-height: var(--editor-line-height);
-      margin-block-start: 15px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
@@ -216,62 +246,9 @@
       :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       line-height: var(--editor-line-height);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])):where(
-        .style-slack [data-slot="message-composer"],
-        .style-slack [data-slot="message-composer"] *
-      ) {
-      margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(strong):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-weight: bolder;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: 18px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(hr):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block: 8px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(a):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-weight: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(td):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(th):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(th):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-weight: 600;
-    }
 
     /* A quote 16px in past a 4px rounded bar; a divider 8px from what's around it; code 12px in a 1px border, a block 4px apart on 18px lines padded 8px, code in a line 2px by 3px in. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
-      margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
-      margin: 0;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-      border-inline-start: none;
-      padding: 0 0 0 16px;
       position: relative;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote)::before {
@@ -284,91 +261,18 @@
       background: var(--slack-blockquote-fill);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      border-radius: 3px;
       border: 1px solid var(--slack-autocomplete-menu-preview-shadow);
-      padding: 2px 3px 1px;
-      font-size: 12px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-      line-height: 18px;
-      border: 1px solid var(--slack-autocomplete-menu-preview-shadow);
       padding-right: 8px;
       padding-bottom: 8px;
       padding-left: 8px;
-      font-size: 12px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not(:has(> [data-slot="code-header"]))) {
       padding-top: 8px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      background: none;
-      font-size: 1em;
-      line-height: inherit;
-      border: none;
-      padding: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
-      width: fit-content;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      margin-block: 8px;
-      border: 0;
-      border-block-start: 1px solid var(--slack-hr-border);
-    }
     .ProseMirror-hideselection ::selection {
       background: transparent;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-      width: var(--editor-table-width);
-      border-collapse: collapse;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
-      width: var(--editor-table-column-width);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      position: relative;
-      border: 1px solid var(--border, var(--border));
-      padding: 0.25rem 0.5rem;
-      font-size: inherit;
-      line-height: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      background: var(--muted, var(--muted));
-      color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--editor-selected);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
-      border-top-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="bottom"])::after {
-      border-bottom-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="left"])::after {
-      border-left-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="right"])::after {
-      border-right-width: 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-      position: absolute;
-      width: 2px;
-      background: var(--primary, var(--primary));
-    }
-
-    /* Slack's measured toc link, as it answers the pointer. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
-      background: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured toc link. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-      background: linear-gradient(var(--border, var(--border)), var(--border, var(--border))) bottom / 100% 1px repeat-x;
     }
 
     /* Slack's measured menu content, as it answers the pointer. */
@@ -412,55 +316,11 @@
       margin-block-start: 0.125rem;
     }
 
-    /* Slack's measured toggle list. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(:first-child + *) {
-      margin-block-start: 0px;
-    }
-
-    /* Slack's measured toggle heading. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-      margin-block-start: 1.4em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-      margin-block-start: 1.2em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-      margin-block-start: 1em;
-    }
-
     /* Slack's measured table of contents. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="toggle_heading"]:first-child)
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
       margin-block-start: 0;
-    }
-
-    /* Slack's measured checklist box. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-      margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
-    }
-
-    /* Slack's measured message composer, callout icon. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h1):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      margin-block-start: 0px;
-    }
-
-    /* Slack's measured callout. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      border-radius: 3px;
-    }
-
-    /* Slack's measured callout body. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 0px;
     }
 
     /* Slack's measured message composer. */
@@ -473,17 +333,6 @@
       margin-block-start: 15px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="toggle_heading"]:first-child)
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])):where(
         .style-slack [data-slot="message-composer"],
@@ -491,141 +340,17 @@
       ) {
       margin-block-start: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-slot="checklist-box"]):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-slot="callout-icon"]):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 0px;
-    }
 
     /* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
       padding-inline-start: calc(calc(var(--editor-list-indent) - 1em - 8px) + 1em + 8px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-      inset-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-      > :where(.list-marker) {
-      inset-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(p):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h1):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h2):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h3):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h4):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h5):where(:not(:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h6):where(:not(:first-child)) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-      padding-inline: 0;
-    }
-    :where([data-slot="editor-invisible-character"][data-kind="space"])::before,
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      inset: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 8px;
-      padding-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: calc(0px + calc(var(--editor-list-indent) - 1em - 8px));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-      gap: 0.5rem;
-      padding: 1rem;
-    }
-
-    /* Slack's measured code figure, code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      color: var(--muted-foreground);
-    }
-
-    /* Slack's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-      color: var(--foreground);
-    }
 
     /* Slack's measured code header, code actions, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover),
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-        color: var(--foreground);
-      }
-    }
 
     /* Slack's measured code header. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
       padding-block-start: calc(8px + 0.875rem);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
-      padding: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      padding: 0 0.375rem;
-    }
-
-    /* Slack's measured code actions. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
-      padding: 0;
-    }
-
-    /* Slack's measured mention. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: var(--slack-mention-text);
-    }
-
-    /* The search fields sit 4px in, though the rows run edge to edge. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-      border-radius: 2px;
-      padding: 1px 2px;
-      background: var(--slack-mention-fill);
-      color: var(--slack-mention-text);
-      font-weight: 400;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
-      border-radius: 4px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
-      background: var(--slack-mention-fill-2);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-      color: var(--muted-foreground);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-      color: var(--slack-mention-text);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: var(--slack-mention-text);
-      font-weight: 400;
     }
 
     /* Slack's measured text. */
@@ -643,128 +368,31 @@
         background: var(--muted);
       }
     }
-
-    /* Slack's measured math inline, math block. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):where([data-editing], .ProseMirror-selectednode),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-      background: var(--editor-selected);
-    }
-
-    /* Slack's measured math inline. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
-      background: var(--muted, var(--muted));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
-      background: currentColor;
-    }
-
-    /* Slack's measured math block. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-      background: var(--muted, var(--muted));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
-      background: currentColor;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-      background: var(--slack-math-block-fill);
-    }
-
-    /* Slack's measured message. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-      border-radius: 3px;
-      padding: 2px 3px 1px;
-      font-size: 12px;
-    }
-
-    /* Slack's measured message caret. */
-    :where([data-slot="message-caret"]) {
-      border-radius: 9999px;
-    }
-
-    /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */
-    .style-slack :where([data-slot="editor-menu-content"]) {
-      --editor-menu-item-height: 28px;
-    }
-    .style-slack [data-menu="people"] {
-      --editor-menu-width: 26.25rem;
-    }
   }
 }
 @layer utilities {
   @scope (.style-slack) {
     /* Slack's measured tooltip popup tooltip. */
     .cn-editor-tooltip-popup-tooltip-duration {
-      --tw-duration: 80ms;
-      transition-duration: 80ms;
       --tw-ease: linear;
       transition-timing-function: linear;
     }
 
     /* Slack's measured menu enter. */
     .cn-editor-menu-enter {
-      --tw-duration: 0ms;
       transition-duration: 0ms;
-    }
-
-    /* Slack's measured ai edit error, ai edit input. */
-    [data-slot="ai-edit-error"],
-    [data-slot="ai-edit-input"]::placeholder {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured autocomplete menu group. */
-    .cn-autocomplete-menu-group {
-      font-weight: 400;
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured autocomplete menu. */
-    [data-slot="autocomplete-menu"] {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured autocomplete menu list. */
-    .cn-autocomplete-menu-list {
-      padding-block: 8px;
-      padding-inline: 0px;
-    }
-
-    /* Slack's measured autocomplete menu separator. */
-    [data-slot="autocomplete-menu-separator"] {
-      margin-inline: calc(0px * -1);
-      height: 0px;
-      background-color: transparent;
     }
 
     /* Slack's measured autocomplete menu status. */
     .cn-autocomplete-menu-status {
       margin-block: 8px;
       margin-inline: 0px;
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured autocomplete menu footer. */
-    [data-slot="autocomplete-menu-footer"] {
-      border-color: transparent;
-      padding-block: 8px;
-      padding-inline: 0px;
-    }
-
-    /* Slack's measured autocomplete menu close. */
-    .cn-autocomplete-menu-close-item-kbd {
-      color: var(--slack-menu-highlighted-muted-text);
     }
 
     /* Slack's measured autocomplete menu preview. */
     [data-slot="autocomplete-menu-preview"] {
       border-radius: 6px;
       border-width: 0px;
-      border-color: transparent;
       box-shadow:
         0 0 0 1px var(--slack-autocomplete-menu-preview-shadow),
         0 4px 12px 0 var(--slack-autocomplete-menu-preview-shadow-2);
@@ -787,22 +415,9 @@
       background-color: var(--slack-menu-item-fill);
     }
 
-    /* Slack's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-row {
-      color: var(--muted-foreground);
-    }
-
     /* Slack's measured autocomplete row menu, block menu search, block menu footer. */
-    .cn-autocomplete-row-menu-row-menu-muted,
-    .cn-autocomplete-row-menu-row-detail-size,
-    [data-slot="block-menu-search"]::placeholder,
-    [data-slot="block-menu-footer"] {
+    [data-slot="block-menu-search"]::placeholder {
       color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured block menu search. */
-    [data-slot="block-menu-search"] {
-      background-color: color-mix(in srgb, var(--slack-block-menu-search-fill) 40%, transparent);
     }
 
     /* Slack's measured block menu sections. */
@@ -813,9 +428,7 @@
 
     /* Slack's measured block menu section. */
     .cn-block-menu-section {
-      --tw-font-weight: 400;
       font-weight: 400;
-      color: var(--slack-menu-highlighted-muted-text);
     }
 
     /* Slack's measured chatgpt composer search, composer row menu, composer row 2. */
@@ -833,320 +446,48 @@
     }
 
     /* Slack's measured code language menu. */
-    [data-slot="code-language-menu"] {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
     [data-slot="code-language-menu-search"] {
       margin: 0.25rem 0.25rem 0;
       background-color: color-mix(in srgb, var(--slack-block-menu-search-fill) 40%, transparent);
     }
     .cn-code-language-menu-empty {
       padding-inline: calc(0px + 0.5rem);
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-    .cn-code-language-menu-list {
-      padding-block: 8px;
-      padding-inline: 0px;
     }
 
     /* Slack's measured code language menu, menu item. */
-    [data-slot="code-language-menu-item"],
-    .cn-editor-menu-item {
-      --tw-leading: unset;
+    [data-slot="code-language-menu-item"] {
       line-height: unset;
     }
 
     /* Slack's measured code language menu, as it answers the pointer. */
     [data-slot="code-language-menu-item"][data-highlighted] {
-      background-color: var(--slack-menu-item-fill);
       color: inherit;
-    }
-
-    /* Slack's measured comment threads. */
-    [data-slot="comment-threads"] {
-      border-radius: 6px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured comment threads active. */
-    .cn-comment-threads-active-thread {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured comment threads marker, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="comment-threads-marker"]:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
-    /* Slack's measured date picker field. */
-    .cn-date-picker-field {
-      border-color: transparent;
     }
 
     /* Slack's measured date picker control, as it answers the pointer. */
     @media (hover: hover) {
       .cn-date-picker-control:hover {
-        background-color: var(--slack-menu-item-fill);
         color: inherit;
       }
     }
 
-    /* Slack's measured date picker trigger. */
-    .cn-date-picker-trigger {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured date picker popup, date picker editor. */
-    .cn-date-picker-popup,
-    .cn-date-picker-editor-popover-content {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
     /* Slack's measured date picker item, as it answers the pointer. */
     .cn-date-picker-item[data-highlighted] {
-      background-color: var(--slack-menu-item-fill);
       color: inherit;
-    }
-
-    /* Slack's measured date picker fields. */
-    .cn-date-picker-fields {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured date picker options. */
-    .cn-date-picker-options {
-      border-color: transparent;
     }
 
     /* Slack's measured calendar cell, as it answers the pointer. */
     @media (hover: hover) {
       .cn-editor-calendar-cell:hover {
-        background-color: var(--slack-menu-item-fill);
         color: inherit;
       }
     }
 
-    /* Slack's measured calendar button previous, calendar button next, calendar weekday. */
-    .cn-editor-calendar-button-previous,
-    .cn-editor-calendar-button-next,
-    .cn-editor-calendar-weekday,
-    .cn-editor-calendar-outside,
-    .cn-editor-calendar-disabled {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured calendar range start, calendar range middle, calendar range end. */
-    .cn-editor-calendar-range-start,
-    .cn-editor-calendar-range-middle,
-    .cn-editor-calendar-range-end {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured menu surface. */
-    .cn-editor-menu-surface {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      padding-block: 8px;
-      padding-inline: 0px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured menu item, as it answers the pointer. */
-    .cn-editor-menu-item[data-highlighted]:focus-visible,
-    .cn-editor-menu-item[data-highlighted][data-focus-visible],
-    :where([data-keys]) .cn-editor-menu-item[data-highlighted] {
-      background-color: var(--slack-menu-item-fill);
-      color: inherit;
-    }
-
-    /* Slack's measured menu item. */
-    .cn-editor-menu-item[data-popup-open] {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured menu highlighted muted, as it answers the pointer. */
-    :is(:where(.group\/item):focus-visible :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted),
-    :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted)) {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured menu submenu align. */
-    .cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
-    .cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
-      margin-top: calc(calc(8px + 0px) * -1);
-    }
-    .cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
-    .cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
-      margin-bottom: calc(calc(8px + 0px) * -1);
-    }
-
-    /* Slack's measured menu label. */
-    [data-slot="editor-menu-label"] {
-      --tw-font-weight: 400;
-      font-weight: 400;
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
     /* Slack's measured menu shortcut. */
     [data-slot="editor-menu-shortcut"] {
-      --tw-tracking: normal;
       letter-spacing: normal;
-      color: var(--slack-menu-highlighted-muted-text);
     }
 
-    /* Slack's measured menu icon. */
-    [data-slot="editor-menu-icon"] {
-      color: var(--muted-foreground);
-    }
-
-    /* Slack's measured menu row, menu submenu trigger, emoji picker search. */
-    .cn-editor-menu-row,
-    .cn-editor-menu-submenu-trigger-icon,
-    .cn-emoji-picker-search-icon,
-    [data-slot="emoji-picker-search-input"]::placeholder,
-    [data-slot="emoji-picker-search-clear"],
-    [data-slot="emoji-picker-empty"],
-    [data-slot="emoji-picker-section-title"],
-    [data-slot="emoji-picker-category"],
-    .cn-find-bar-input::placeholder,
-    .cn-find-bar-toggle {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured menu separator. */
-    [data-slot="editor-menu-separator"] {
-      margin-inline: calc(0px * -1);
-      height: 0px;
-      background-color: transparent;
-    }
-
-    /* Slack's measured emoji picker icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-emoji-picker-icon:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-    .cn-emoji-picker-icon:focus-visible,
-    .cn-emoji-picker-icon[aria-pressed="true"] {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured emoji picker header. */
-    [data-slot="emoji-picker-header"] {
-      border-color: transparent;
-    }
-
-    /* Slack's measured emoji picker search, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="emoji-picker-search-clear"]:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
-    /* Slack's measured emoji picker skin. */
-    [data-slot="emoji-picker-skin-tone-options"] {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured emoji picker cell, find bar toggle, as it answers the pointer. */
-    [data-slot="emoji-picker-cell"][data-highlighted],
-    .cn-find-bar-toggle[data-pressed] {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured emoji picker categories. */
-    [data-slot="emoji-picker-categories"] {
-      border-color: transparent;
-    }
-
-    /* Slack's measured emoji picker popover. */
-    [data-slot="emoji-picker-popover"] {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured find bar field. */
-    .cn-find-bar-field {
-      border-color: transparent;
-    }
-
-    /* Slack's measured find bar. */
-    [data-slot="find-bar"] {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured find bar root. */
-    .cn-find-bar-root {
-      padding-block: 8px;
-      padding-inline: 0px;
-    }
-
-    /* Slack's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle:hover {
-        color: var(--slack-menu-highlighted-muted-text);
-      }
-    }
-
-    /* Slack's measured find bar count, image controls alt, link popover field. */
-    .cn-find-bar-count,
-    .cn-image-controls-alt-field,
-    .cn-link-popover-field::placeholder,
-    .cn-link-popover,
-    .cn-link-popover-popup-icon,
-    .cn-link-popover-popup-icon-menu-muted {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured formatting toolbar root. */
-    .cn-formatting-toolbar-root {
-      border-radius: 8px;
-      border-color: var(--slack-formatting-toolbar-root-border);
-      background-color: var(--slack-formatting-toolbar-root-fill);
-      --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-    }
-
-    /* Slack's measured image controls checkbox. */
-    .cn-image-controls-checkbox {
-      border-color: transparent;
-    }
-
-    /* Slack's measured link dialog. */
-    [data-slot="link-dialog"] {
-      border-radius: 6px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured link dialog close, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-link-dialog-close:hover,
-      .cn-link-dialog-close:where(.dark, .dark *):hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
-    /* Slack's measured link popover editor, link preview popup. */
-    .cn-link-popover-editor-popover-content-menu-radius,
-    .cn-link-preview-popup-preview-radius {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
 
     /* Slack's measured link popover open. */
     .cn-link-popover-open {
@@ -1154,35 +495,14 @@
     }
 
     /* Slack's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
-    [data-slot="link-popover-suggestion"][data-highlighted],
-    [data-slot="link-preview-pending"],
     [data-slot="math-editor-source"] {
       background-color: var(--slack-menu-item-fill);
     }
 
     /* Slack's measured link popover suggestion, link popover edit, math editor input, as it answers the pointer. */
-    .cn-link-popover-suggestion-row,
-    .cn-link-popover-suggestion-row-menu-muted,
-    .cn-link-popover-edit-with-suggestions-label-color,
-    .cn-math-editor-input::placeholder,
-    .cn-media-controls,
-    .cn-media-controls[aria-expanded="true"],
-    .cn-media-controls-field::placeholder,
-    .cn-media-controls-tab,
     [data-slot="media-link-form-hint"],
-    .cn-mention-menu-row,
-    :is(:where(.group\/item)[data-highlighted] :where(.style-slack, .style-slack *).cn-mention-menu-row),
-    [data-slot="mention-identifier"],
-    [data-slot="model-menu-option-description"],
-    .cn-page-header-quiet {
+    :is(:where(.group\/item)[data-highlighted] :where(.style-slack,.style-slack *).cn-mention-menu-row) {
       color: var(--slack-menu-highlighted-muted-text);
-    }
-
-    /* Slack's measured math editor. */
-    [data-slot="math-editor"] {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
 
     /* Slack's measured media toolbar bar. */
@@ -1190,14 +510,6 @@
       border-color: var(--slack-formatting-toolbar-root-border);
       background-color: var(--slack-formatting-toolbar-root-fill);
       --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-    }
-
-    /* Slack's measured media controls surface. */
-    .cn-media-controls-surface {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
 
     /* Slack's measured media controls field. */
@@ -1209,14 +521,6 @@
       background-color: var(--slack-menu-item-fill);
     }
 
-    /* Slack's measured media controls tab, media controls button, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-media-controls-tab:hover,
-      .cn-media-controls-button-radius:hover,
-      .cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
 
     /* Slack's measured media picker tab. */
     [data-slot="media-picker-tab-list"] {
@@ -1229,57 +533,16 @@
       border-color: transparent;
     }
 
-    /* Slack's measured page header quiet, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-page-header-quiet:hover {
-        background-color: var(--slack-menu-item-fill);
-        color: var(--slack-menu-highlighted-muted-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-page-header-quiet:where(.dark, .dark *):hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
     /* Slack's measured page header quiet. */
-    .cn-page-header-quiet[aria-expanded="true"] {
-      background-color: var(--slack-menu-item-fill);
+    [data-slot="page-link-address"],
+    [data-slot="slash-menu-markdown"] {
       color: var(--slack-menu-highlighted-muted-text);
     }
 
-    /* Slack's measured page header, page header icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-page-header:hover,
-      .cn-page-header:where(.dark, .dark *):hover,
-      [data-slot="page-header-icon-trigger"]:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
-    /* Slack's measured page header cover, page outline nav. */
-    [data-slot="page-header-cover-actions"],
-    [data-slot="page-outline-nav"] {
-      border-radius: 6px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-
-    /* Slack's measured page header icon, page header font, as it answers the pointer. */
-    [data-slot="page-header-icon-trigger"][data-popup-open],
-    [data-slot="page-header-font-item"][data-highlighted] {
-      background-color: var(--slack-menu-item-fill);
-    }
 
     /* Slack's measured page header mono. */
     .cn-page-header-mono {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    }
-
-    /* Slack's measured page header font, page link address. */
-    [data-slot="page-header-font-item"],
-    .cn-page-link-address,
-    [data-slot="page-link-address"] {
-      color: var(--slack-menu-highlighted-muted-text);
     }
 
     /* Slack's measured page header settings, as it answers the pointer. */
@@ -1290,75 +553,27 @@
       }
     }
 
-    /* Slack's measured page header settings. */
-    [data-slot="page-header-settings-menu"][aria-expanded="true"] {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured slash menu block. */
-    .cn-slash-menu-block-row {
-      color: var(--muted-foreground);
-    }
-
-    /* Slack's measured slash menu block, slash menu markdown. */
-    .cn-slash-menu-block-row-menu-muted,
-    .cn-slash-menu-block-row-description-display,
-    [data-slot="slash-menu-markdown"] {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-
     /* Slack's measured slash menu shortcut. */
     [data-slot="slash-menu-shortcut"] {
       color: var(--slack-menu-highlighted-muted-text);
-      --tw-tracking: normal;
       letter-spacing: normal;
     }
 
     /* Slack's measured table controls grip. */
     .cn-table-controls-grip {
-      border-color: transparent;
-      color: var(--slack-menu-highlighted-muted-text);
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
 
-    /* Slack's measured table controls add. */
-    .cn-table-controls-add {
-      color: var(--slack-menu-highlighted-muted-text);
-    }
 
-    /* Slack's measured table controls add, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-table-controls-add:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
-
-    /* Slack's measured table controls add. */
-    .cn-table-controls-add[data-dragging] {
-      background-color: var(--slack-menu-item-fill);
-    }
-
-    /* Slack's measured table of contents, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-table-of-contents-a:hover {
-        background-color: var(--slack-menu-item-fill);
-      }
-    }
 
     /* Slack's measured ai edit reply, ai edit error. */
     [data-slot="ai-edit-reply"],
-    [data-slot="ai-edit-error"] {
-      padding-inline: 16px;
-    }
-
-    /* Slack's measured ai edit input. */
+    [data-slot="ai-edit-error"],
     [data-slot="ai-edit-input"] {
-      border-radius: 0;
       padding-inline: 16px;
     }
 
     /* Slack's measured autocomplete menu group. */
-    .cn-autocomplete-menu-group,
     :where([data-slot="autocomplete-group"]:first-child) .cn-autocomplete-menu-group {
       padding: 6px 16px 4px;
     }
@@ -1392,31 +607,10 @@
       padding-inline: 16px;
     }
 
-    /* Slack's measured block handle. */
-    .cn-block-handle {
-      border-radius: 4px;
-    }
-
-    /* Slack's measured block handle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-block-handle:hover {
-        background-color: transparent;
-      }
-    }
-
-    /* Slack's measured block handle. */
-    .cn-block-handle[data-popup-open] {
-      background-color: transparent;
-    }
 
     /* Slack's measured block menu search. */
     [data-slot="block-menu-search"] {
       border-radius: 6px;
-    }
-
-    /* Slack's measured block menu footer. */
-    [data-slot="block-menu-footer"] {
-      padding: 0.25rem 0.5rem;
     }
 
     /* Slack's measured block menu section. */
@@ -1432,8 +626,6 @@
 
     /* Slack's measured composer row. */
     .cn-slack-composer-row {
-      width: 20px;
-      height: 20px;
       border-radius: 4px;
       background-color: var(--slack-composer-row-fill);
       color: var(--slack-menu-item-text);
@@ -1444,36 +636,9 @@
       margin: 0.25rem 0.25rem 0;
       border-radius: 6px;
     }
-    .cn-code-language-menu-empty {
-      font-size: 15px;
-    }
+    .cn-code-language-menu-empty,
     [data-slot="code-language-menu-item"] {
-      border-radius: 0;
       font-size: 15px;
-    }
-
-    /* Slack's measured comment threads marker. */
-    [data-slot="comment-threads-marker"] {
-      border-radius: 4px;
-    }
-
-    /* Slack's measured menu item. */
-    .cn-editor-menu-item {
-      gap: 8px;
-      border-radius: 0;
-      padding-inline: 16px;
-      font-size: 15px;
-    }
-
-    /* Slack's measured menu item, as it answers the pointer. */
-    .cn-editor-menu-item[data-highlighted] {
-      background-color: var(--slack-menu-item-fill);
-      color: inherit;
-    }
-
-    /* Slack's measured menu label. */
-    [data-slot="editor-menu-label"] {
-      padding: 6px 16px 4px;
     }
 
     /* Slack's measured emoji menu popup. */
@@ -1490,13 +655,6 @@
       font-size: 22px;
     }
 
-    /* Slack's measured emoji picker icon, emoji picker search, emoji picker cell. */
-    .cn-emoji-picker-icon,
-    [data-slot="emoji-picker-search-clear"],
-    [data-slot="emoji-picker-cell"] {
-      border-radius: 0;
-    }
-
     /* Slack's measured emoji picker, formatting toolbar default. */
     [data-slot="emoji-picker"],
     .cn-formatting-toolbar-default-buttons {
@@ -1505,58 +663,30 @@
 
     /* Slack's measured find bar icon. */
     .cn-find-bar-icon {
-      border-radius: 4px;
       color: var(--slack-menu-highlighted-muted-text);
     }
 
     /* Slack's measured find bar icon, as it answers the pointer. */
     @media (hover: hover) {
       .cn-find-bar-icon:hover {
-        background-color: transparent;
         color: var(--slack-menu-highlighted-muted-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-find-bar-icon:where(.dark, .dark *):hover {
-        background-color: transparent;
       }
     }
 
     /* Slack's measured find bar. */
     .cn-find-bar-text {
-      border-radius: 4px;
       color: var(--slack-menu-highlighted-muted-text);
     }
 
     /* Slack's measured find bar, as it answers the pointer. */
     @media (hover: hover) {
       .cn-find-bar-text:hover {
-        background-color: transparent;
         color: var(--slack-menu-highlighted-muted-text);
       }
     }
 
-    /* Slack's measured find bar, find bar toggle, link popover, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:where(.dark, .dark *):hover,
-      .cn-find-bar-toggle:hover,
-      .cn-find-bar-toggle:where(.dark, .dark *):hover,
-      .cn-link-popover:hover,
-      .cn-link-popover:where(.dark, .dark *):hover,
-      .cn-media-controls:hover {
-        background-color: transparent;
-      }
-    }
-
-    /* Slack's measured find bar field. */
-    .cn-find-bar-field {
-      border-radius: 0;
-    }
 
     /* Slack's measured find bar toggle. */
-    .cn-find-bar-toggle {
-      border-radius: 4px;
-    }
     .cn-find-bar-toggle[data-pressed] {
       color: var(--slack-find-bar-toggle-text);
     }
@@ -1584,79 +714,29 @@
     }
 
     /* Slack's measured formatting toolbar. */
-    [data-slot="formatting-toolbar"] {
-      gap: 4px;
-    }
-
-    /* Slack's measured formatting toolbar root. */
-    .cn-formatting-toolbar-root {
-      gap: 4px;
-      border-color: var(--slack-formatting-toolbar-root-border);
-    }
-
-    /* Slack's measured formatting toolbar group. */
+    [data-slot="formatting-toolbar"],
     .cn-formatting-toolbar-group,
     .cn-formatting-toolbar-group-toolbar-gap,
-    .cn-formatting-toolbar-group-2 {
+    .cn-formatting-toolbar-group-2,
+    [data-slot="editor-tooltip-keys"] {
       gap: 4px;
-    }
-
-    /* Slack's measured link dialog field, link dialog. */
-    .cn-link-dialog-field,
-    .cn-link-dialog {
-      border-radius: 0;
     }
 
     /* Slack's measured link dialog close, link popover field. */
-    .cn-link-dialog-close,
     .cn-link-popover-field {
       border-radius: 4px;
     }
 
     /* Slack's measured link popover. */
     .cn-link-popover {
-      border-radius: 4px;
       --tw-duration: 80ms;
       transition-duration: 80ms;
     }
 
-    /* Slack's measured link popover open. */
-    .cn-link-popover-open {
-      border-radius: 4px;
-    }
-
-    /* Slack's measured link popover suggestion. */
-    [data-slot="link-popover-suggestion"] {
-      border-radius: 0;
-    }
-
-    /* Slack's measured media controls. */
-    .cn-media-controls {
-      border-radius: 4px;
-    }
-    .cn-media-controls[aria-expanded="true"],
-    .cn-media-controls[data-popup-open] {
-      background-color: transparent;
-    }
-
-    /* Slack's measured media controls, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-media-controls:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
 
     /* Slack's measured media toolbar bar. */
     [data-slot="media-toolbar-bar"] {
       border-color: var(--slack-formatting-toolbar-root-border);
-    }
-
-    /* Slack's measured media controls field, media controls primary, media controls tab. */
-    .cn-media-controls-field,
-    .cn-media-controls-primary,
-    .cn-media-controls-tab,
-    .cn-media-controls-button-radius {
-      border-radius: 0;
     }
 
     /* Slack's measured mention menu avatar. */
@@ -1679,96 +759,11 @@
       font-weight: 700;
     }
 
-    /* Slack's measured message composer buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-message-composer-buttons-quiet:hover,
-      .cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
-
-    /* Slack's measured message composer root. */
-    .cn-message-composer-root {
-      background-color: var(--slack-message-composer-root-fill);
-    }
-
-    /* Slack's measured message composer expand, page link address, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="message-composer-expand"]:hover,
-      [data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
-      .cn-page-link-address:hover,
-      .cn-page-link-address:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
-
-    /* Slack's measured page header remove, page header cover, page header. */
-    .cn-page-header-remove,
-    [data-slot="page-header-cover-option"],
-    .cn-page-header,
-    .cn-page-header-cover,
-    .cn-page-header-cover-menu-item,
-    [data-slot="page-header-icon-trigger"],
-    .cn-page-header-icon,
-    [data-slot="page-header-font-item"] {
-      border-radius: 0;
-    }
-
-    /* Slack's measured page header settings, page link address. */
-    [data-slot="page-header-settings-menu"],
-    .cn-page-link-address {
-      border-radius: 4px;
-    }
-
-    /* Slack's measured page outline link, table controls grip, table controls add. */
-    [data-slot="page-outline-link"],
-    .cn-table-controls-grip,
-    .cn-table-controls-add,
-    [data-slot="table-of-contents"] {
-      border-radius: 0;
-    }
-
-    /* Slack's measured toolbar buttons. */
-    .cn-toolbar-buttons {
-      border-radius: 4px;
-      color: var(--slack-menu-highlighted-muted-text);
-      --tw-duration: 80ms;
-      transition-duration: 80ms;
-    }
-
-    /* Slack's measured toolbar buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-toolbar-buttons:hover {
-        background-color: transparent;
-        color: var(--slack-menu-highlighted-muted-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-toolbar-buttons:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
-
-    /* Slack's measured toolbar buttons. */
-    .cn-toolbar-buttons[aria-expanded="true"] {
-      background-color: transparent;
-      color: var(--slack-menu-highlighted-muted-text);
-    }
-    .cn-toolbar-buttons[data-active] {
-      background-color: transparent;
-      color: var(--slack-find-bar-toggle-text);
-    }
-
     /* Slack's measured toolbar buttons, as it answers the pointer. */
     @media (hover: hover) {
       .cn-toolbar-buttons[data-active]:hover {
         background-color: var(--slack-toolbar-buttons-fill);
       }
-    }
-
-    /* Slack's measured toolbar buttons. */
-    .cn-toolbar-buttons[data-popup-open] {
-      background-color: transparent;
     }
 
     /* Slack's measured toolbar buttons icon. */
@@ -1777,34 +772,15 @@
       height: 18px;
     }
 
-    /* Slack's measured toolbar buttons separator. */
-    [data-slot="toolbar-buttons-separator"] {
-      background-color: var(--slack-formatting-toolbar-root-border);
-    }
-
     /* Slack's measured user avatar fallback. */
     .cn-user-avatar-fallback {
       background-color: var(--slack-composer-row-fill);
       color: var(--slack-menu-item-text);
     }
 
-    /* Today's box, measured in Slack: 12px corners; one row under the text; schedule and send apart, 28px squares with 8px corners. */
-    .cn-message-composer-root {
-      border-radius: 12px;
-    }
-
     /* Slack's measured composer editor menu. */
     .cn-slack-composer-editor-menu-trigger {
       border-radius: 8px;
-    }
-
-    /* Slack's measured message composer buttons. */
-    .cn-message-composer-buttons-send {
-      height: 28px;
-      min-width: 28px;
-      border-radius: 8px;
-      background-color: var(--slack-message-composer-buttons-fill);
-      color: var(--slack-menu-item-text);
     }
 
     /* Slack's measured message composer buttons, as it answers the pointer. */
@@ -1815,49 +791,14 @@
     }
 
     /* Slack's measured message composer send, message composer stop. */
-    [data-slot="message-composer-send"]:has(> svg:only-child),
-    [data-slot="message-composer-stop"] {
+    [data-slot="message-composer-send"]:has(>svg:only-child) {
       width: 28px;
     }
 
     /* Slack's measured message composer buttons. */
-    .cn-message-composer-buttons-send-icon {
-      width: 16px;
-      height: 16px;
-    }
     .cn-message-composer-buttons-stop {
       width: calc(16px * 0.75);
       height: calc(16px * 0.75);
-    }
-
-    /* Slack's measured message composer cancel. */
-    [data-slot="message-composer-cancel"] {
-      height: 28px;
-      border-radius: 8px;
-    }
-
-    /* Slack's measured message composer attach. */
-    [data-slot="message-composer-attach"] {
-      width: 28px;
-      height: 28px;
-    }
-
-    /* Slack's measured message composer root. */
-    .cn-message-composer-root {
-      gap: 0;
-      border-color: var(--slack-message-composer-root-border);
-      padding: 0;
-    }
-
-    /* Slack's measured message composer root, as it answers the pointer. */
-    .cn-message-composer-root:focus-within {
-      border-color: var(--slack-message-composer-root-border-2);
-      --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.047);
-    }
-
-    /* Slack's measured message composer content. */
-    .cn-message-composer-content {
-      padding-inline: 12px;
     }
 
     /* Attach: a plus in a faint circle. */
@@ -1874,7 +815,7 @@
     /* Slack's measured message composer attach, as it answers the pointer. */
     @media (hover: hover) {
       [data-slot="message-composer-attach"]:hover,
-      [data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
+    [data-slot="message-composer-attach"]:where(.dark,.dark *):hover {
         background-color: var(--slack-message-composer-attach-fill);
       }
     }
@@ -1919,16 +860,6 @@
     /* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
     .cn-editor-tooltip-popup {
       flex-direction: column;
-      gap: 4px;
-      border-radius: 8px;
-      background-color: var(--slack-tooltip-popup-fill);
-      padding-block: 8px;
-      font-weight: 700;
-      color: var(--slack-tooltip-popup-text);
-      font-size: 13px;
-      --tw-leading: 1.4;
-      line-height: 1.4;
-      box-shadow: 0 0 0 1px var(--slack-tooltip-popup-shadow);
     }
 
     /* Slack's measured tooltip popup tooltip. */
@@ -1951,11 +882,6 @@
     /* Slack's measured kbd. */
     :is(:where(.style-slack, .style-slack *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"] {
       border-radius: 4px;
-    }
-
-    /* Slack's measured tooltip keys. */
-    [data-slot="editor-tooltip-keys"] {
-      gap: 4px;
     }
 
     /* Slack's measured tooltip kbd. */
