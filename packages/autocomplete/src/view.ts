@@ -118,8 +118,9 @@ class Announcer {
 
 const ui = <T>(state: EditorState, effect: StateEffect<T>) => skipHistory(StateEffect.add(state.tr, effect));
 
+/** Open the list at the cursor (Ctrl-Space). Not in an editor that can't be edited: choosing an option would edit it. */
 export const openCompletion: Command = (state, dispatch) => {
-  if (!key.getState(state)) return false;
+  if (!key.getState(state) || !mode.isEditable(state)) return false;
   dispatch?.(ui(state, startEffect.of(null)));
   return true;
 };
