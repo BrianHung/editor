@@ -41,15 +41,15 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
 
 /** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
 const iconButton =
-  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,var(--radius-md))] border-0 p-0 text-current hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-current hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-[var(--editor-button-radius,var(--radius-md))] border-0 px-2 text-current text-sm hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-2 text-current text-sm hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
 const field =
-  "cn-find-bar-field h-(--editor-toolbar-button-size) w-auto min-w-0 flex-1 rounded-[var(--editor-menu-item-radius,var(--radius-md))] border-editor-popup-border dark:bg-transparent focus-within:border-primary";
+  "cn-find-bar-field h-(--editor-toolbar-button-size) w-auto min-w-0 flex-1 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-editor-popup-border dark:bg-transparent focus-within:border-primary";
 
 /** The text in a field, over your `InputGroupInput`. */
 const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-editor-menu-muted sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
@@ -206,7 +206,7 @@ function FindQuery() {
         title={say("Options")}
         aria-label={on.length ? `${say("Options")}: ${on.map(({ label }) => say(label)).join(", ")}` : say("Options")}
         data-active={on.length ? "" : undefined}
-        className="cn-find-bar-toggle rounded-[var(--editor-button-radius,var(--radius-md))] text-editor-menu-muted hover:bg-editor-button-hover hover:text-editor-menu-muted dark:hover:bg-editor-button-hover data-active:bg-editor-menu-highlight data-active:text-accent-foreground data-popup-open:bg-editor-button-hover"
+        className="cn-find-bar-toggle rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] text-editor-menu-muted hover:bg-editor-button-hover hover:text-editor-menu-muted dark:hover:bg-editor-button-hover data-active:bg-editor-menu-highlight data-active:text-accent-foreground data-popup-open:bg-editor-button-hover"
       >
         <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-(--editor-icon-size)" />
       </EditorMenuTrigger>

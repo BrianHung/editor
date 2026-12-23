@@ -76,7 +76,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
                 onClick={go(heading)}
                 className={cn(
                   at(linkIndent, heading.level - min),
-                  "block rounded-[var(--editor-menu-item-radius,var(--radius-md))] py-1 pe-1 text-muted-foreground text-sm leading-[1.3] no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary",
+                  "block rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] py-1 pe-1 text-muted-foreground text-sm leading-[1.3] no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary",
                 )}
               >
                 <span className="line-clamp-2">{heading.text}</span>

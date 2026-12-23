@@ -24,7 +24,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
       data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
-        "my-1 rounded-[var(--editor-menu-item-radius,var(--radius-md))] py-1 text-[length:0.875em] leading-[1.3]",
+        "my-1 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] py-1 text-[length:0.875em] leading-[1.3]",
         !toc.color && "cn-table-of-contents-nav text-muted-foreground",
         "[&.ProseMirror-selectednode]:bg-[color-mix(in_oklab,var(--primary)_12%,transparent)]",
         className,

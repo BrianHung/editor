@@ -21,7 +21,7 @@ const field =
 
 /** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =
-  "cn-link-popover group size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,var(--radius-md))] border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-editor-button-hover hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-editor-button-hover";
+  "cn-link-popover group size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-editor-button-hover hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-editor-button-hover";
 
 const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
@@ -174,7 +174,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
                 aria-hidden
                 className="cn-link-popover-popup-icon-menu-muted ms-1.5 size-(--editor-icon-size-sm) flex-none text-editor-menu-muted"
               />
-              <Parts.Open className="cn-link-popover-open min-w-0 flex-1 truncate rounded-[var(--editor-button-radius,var(--radius-md))] px-1 py-1 text-current underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
+              <Parts.Open className="cn-link-popover-open min-w-0 flex-1 truncate rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] px-1 py-1 text-current underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring" />
               <Parts.Copy render={<Button variant="ghost" />} className={button}>
                 <EditorIcons.copy aria-hidden className="cn-link-popover-popup-icon-icon-size size-(--editor-icon-size) group-data-copied:hidden" />
                 <EditorIcons.check aria-hidden className="cn-link-popover-popup-icon-2 hidden size-(--editor-icon-size) group-data-copied:block" />

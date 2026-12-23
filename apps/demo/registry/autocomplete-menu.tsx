@@ -255,12 +255,11 @@ const ItemIndex = createContext<number | null>(null);
 const Columns = createContext(1);
 
 /**
- * Opened by typing, so at once: it names what a fade would change and sets no duration.
- * `cn-editor-menu-enter` is the hook a style times its fade on, as on the other menus, and naming
- * what fades means a style's duration never slides the list as it is placed.
+ * Opened by typing, so at once unless a style sets `--editor-menu-typed-duration`. It names what a
+ * fade changes, so a duration never slides the list as it is placed.
  */
 const typedOpen =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] [transition-property:opacity,scale] data-starting-style:opacity-0 motion-reduce:transition-none";
+  "cn-editor-menu-enter [transition-property:opacity,scale] origin-[var(--editor-menu-origin,var(--transform-origin))] duration-(--editor-menu-typed-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-enter-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps

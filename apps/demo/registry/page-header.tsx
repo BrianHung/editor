@@ -52,7 +52,7 @@ const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.t
 /** A quiet ghost button over your shadcn `Button`: in `--muted-foreground`, filled `--accent` under the pointer. */
 const quietButton =
   "cn-page-header-quiet border-0 font-normal text-editor-menu-muted hover:bg-editor-menu-highlight hover:text-editor-menu-muted dark:hover:bg-editor-menu-highlight aria-expanded:bg-editor-menu-highlight aria-expanded:text-editor-menu-muted";
-const removeButton = cn(quietButton, "cn-page-header-remove h-7 rounded-[var(--editor-menu-item-radius,var(--radius-md))] px-2 text-sm");
+const removeButton = cn(quietButton, "cn-page-header-remove h-7 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] px-2 text-sm");
 
 /** Props for a header picker: its popup's, but its content. */
 type PickerProps = Omit<EditorPopoverContentProps, "children">;
@@ -128,7 +128,7 @@ export function CoverPicker({
                         type="button"
                         aria-label={say(cover.label)}
                         aria-pressed={page.cover === cover.url}
-                        className="h-16 overflow-hidden rounded-[var(--editor-menu-item-radius,var(--radius-md))] outline-none ring-primary hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
+                        className="h-16 overflow-hidden rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none ring-primary hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2"
                         onClick={() => {
                           page.set({ cover: cover.url, coverPosition: 50 });
                           close();
@@ -239,9 +239,9 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 /** Add icon and Add cover over your ghost `Button`: `--muted-foreground`, filled `--accent` under the pointer. */
 const headerButton =
-  "cn-page-header h-7 gap-1.5 rounded-[var(--editor-menu-item-radius,var(--radius-md))] border-0 px-2 font-editor font-normal text-muted-foreground transition-colors duration-100 hover:bg-editor-menu-highlight hover:text-muted-foreground dark:hover:bg-editor-menu-highlight";
+  "cn-page-header h-7 gap-1.5 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-0 px-2 font-editor font-normal text-muted-foreground transition-colors duration-100 hover:bg-editor-menu-highlight hover:text-muted-foreground dark:hover:bg-editor-menu-highlight";
 /** The cover's own buttons: Change, Reposition. */
-const coverButton = cn(quietButton, "cn-page-header-cover h-6 rounded-[var(--editor-menu-item-radius,var(--radius-md))] px-1.5 font-editor");
+const coverButton = cn(quietButton, "cn-page-header-cover h-6 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] px-1.5 font-editor");
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
@@ -254,7 +254,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         data-repositioning={page.repositioning ? "" : undefined}
       />
       {page.repositioning && (
-        <span className="cn-page-header-cover-menu-item -translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-[var(--editor-menu-item-radius,var(--radius-md))] bg-black/40 px-3 py-1 font-editor text-sm text-white">
+        <span className="cn-page-header-cover-menu-item -translate-1/2 pointer-events-none absolute top-1/2 left-1/2 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] bg-black/40 px-3 py-1 font-editor text-sm text-white">
           {say("Drag image to reposition")}
         </span>
       )}
@@ -338,7 +338,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
                 <PopoverTrigger
                   data-slot="page-header-icon-trigger"
                   aria-label={say("Change icon")}
-                  className="flex size-19.5 items-center justify-center rounded-[var(--editor-menu-item-radius,var(--radius-md))] outline-none transition-colors duration-100 hover:bg-editor-menu-highlight focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-highlight"
+                  className="flex size-19.5 items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none transition-colors duration-100 hover:bg-editor-menu-highlight focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-highlight"
                 >
                   <PageIconGlyph icon={icon} />
                 </PopoverTrigger>
@@ -383,7 +383,7 @@ function PageIconGlyph({ icon }: { icon: string }) {
       className={cn(
         "flex size-full items-center justify-center leading-none",
         isImageIcon(icon)
-          ? "cn-page-header-icon overflow-hidden rounded-[var(--editor-menu-item-radius,var(--radius-md))]"
+          ? "cn-page-header-icon overflow-hidden rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))]"
           : "cn-page-header-icon-icon-size text-[calc(78px*0.82)]",
       )}
     />
@@ -416,7 +416,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
               data-slot="page-header-font-item"
               value={font}
               closeOnClick={false}
-              className="flex h-16 cursor-default flex-col items-center justify-center rounded-[var(--editor-menu-item-radius,var(--radius-md))] text-editor-menu-muted outline-none data-checked:text-primary data-highlighted:bg-editor-menu-highlight"
+              className="flex h-16 cursor-default flex-col items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] text-editor-menu-muted outline-none data-checked:text-primary data-highlighted:bg-editor-menu-highlight"
             >
               <span aria-hidden className={cn("text-2xl leading-none", FONT_FAMILIES[font])}>
                 Ag
@@ -458,7 +458,7 @@ export function PageSettingsMenu({ className, ...props }: Omit<ComponentProps<ty
         render={<Button variant="ghost" size="icon-sm" />}
         aria-label={say("Page settings")}
         className={cn(
-          "rounded-[var(--editor-button-radius,var(--radius-md))] border-0 text-muted-foreground hover:bg-editor-menu-highlight hover:text-muted-foreground dark:hover:bg-editor-menu-highlight aria-expanded:bg-editor-menu-highlight aria-expanded:text-muted-foreground",
+          "rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 text-muted-foreground hover:bg-editor-menu-highlight hover:text-muted-foreground dark:hover:bg-editor-menu-highlight aria-expanded:bg-editor-menu-highlight aria-expanded:text-muted-foreground",
           className,
         )}
         {...props}

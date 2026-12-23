@@ -25,12 +25,12 @@ export const menuSurface =
   "cn-editor-menu-surface font-editor rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] font-(--editor-menu-font-weight) text-popover-foreground text-[length:inherit] shadow-editor-popup ring-0 outline-none";
 
 /**
- * How a menu opens from a click: a 75ms fade, no scale. Opened by the keys
+ * How a menu opens from a click: a fade over --editor-menu-duration, from --editor-menu-enter-scale. Opened by the keys
  * (`data-instant`, Base UI's) or with reduced motion it is there at once. It closes at once, as
  * nothing changes as it ends. `cn-editor-menu-enter` is the hook a style times its fade on.
  */
 export const menuEnter =
-  "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
+  "cn-editor-menu-enter transition-[opacity,scale] origin-[var(--editor-menu-origin,var(--transform-origin))] duration-(--editor-menu-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-enter-scale) data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up: the one row style every

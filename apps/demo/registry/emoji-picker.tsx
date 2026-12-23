@@ -13,7 +13,7 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
-  "cn-emoji-picker-icon flex size-7 flex-none items-center justify-center rounded-[var(--editor-menu-item-radius,var(--radius-md))] outline-none hover:bg-editor-menu-highlight focus-visible:bg-editor-menu-highlight aria-pressed:bg-editor-menu-highlight";
+  "cn-emoji-picker-icon flex size-7 flex-none items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none hover:bg-editor-menu-highlight focus-visible:bg-editor-menu-highlight aria-pressed:bg-editor-menu-highlight";
 
 /** The search field, with the skin tone menu at its end. */
 function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
@@ -32,7 +32,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
         />
         <EmojiPicker.SearchClear
           data-slot="emoji-picker-search-clear"
-          className="absolute right-0 flex size-6 items-center justify-center rounded-[var(--editor-menu-item-radius,var(--radius-md))] text-editor-menu-muted hover:bg-editor-menu-highlight"
+          className="absolute right-0 flex size-6 items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] text-editor-menu-muted hover:bg-editor-menu-highlight"
         >
           <EditorIcons.close aria-hidden className="size-(--editor-icon-size-sm)" />
         </EmojiPicker.SearchClear>
@@ -89,7 +89,7 @@ function EmojiGrid() {
               {() => (
                 <EmojiPicker.ListCell
                   data-slot="emoji-picker-cell"
-                  className="flex cursor-default items-center justify-center rounded-[var(--editor-menu-item-radius,var(--radius-md))] outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary data-highlighted:bg-editor-menu-highlight"
+                  className="flex cursor-default items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary data-highlighted:bg-editor-menu-highlight"
                 />
               )}
             </EmojiPicker.ListItems>
