@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.comments {
   /* Commented text, from @editor-components/comments, and the comment that is open. */

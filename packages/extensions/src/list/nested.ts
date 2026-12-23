@@ -4,7 +4,7 @@ import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType, ty
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, outdentListItem, toggleList, indentListItem, isItemOf, joinAfterList, listTypes } from "./shared";
+import { forListItem, outdentListItem, outdentNestedItem, toggleList, indentListItem, isItemOf, joinAfterList, listTypes } from "./shared";
 import { holdsItems } from "../utils/structure";
 import { blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
@@ -191,10 +191,10 @@ export function list(): Extension {
     deleteBackward.handler.of(liftItemBody),
     deleteBackward.handler.of(joinAfterList(holdsItems)),
     indent.handler.of(indentListItem),
-    outdent.handler.of(outdentListItem),
+    outdent.handler.of(outdentNestedItem),
     toggleBulletList.keyBinding,
     toggleOrderedList.keyBinding,
-    inputRule.of(({ schema }) => [
+    inputRule.compute([], ({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),

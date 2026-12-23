@@ -105,6 +105,9 @@ export const submenuEffect = StateEffect.define<number | null>({ name: "submenuE
 export const listEffect = StateEffect.define<List>({ name: "listEffect" });
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
 export const listGoneEffect = StateEffect.define<string | null>({ name: "listGoneEffect" });
+/** An option whose `apply` is a string was picked: the transaction that puts it in carries this. */
+export const appliedEffect = StateEffect.define<true>({ name: "completionApplied" });
+
 /** An option whose `apply` is a function was picked: the transaction it makes carries this. */
 export const pickedEffect = StateEffect.define<true>({ name: "pickedEffect" });
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
@@ -113,6 +116,10 @@ export const holdEffect = StateEffect.define<boolean>({ name: "holdEffect" });
 export const answerEffect = StateEffect.define<readonly Answer[]>({ name: "answerEffect" });
 
 export const key = new PluginKey<PluginState>("autocomplete");
+
+/** Whether `tr`, applied to `state`, puts a picked option in: an undo event of its own (`ownUndoEvent`). */
+export const isPick = (tr: Transaction, state: EditorState): boolean =>
+  tr.docChanged && (StateEffect.valuesOf(tr, appliedEffect).length > 0 || !!key.getState(state)?.picked);
 
 /** A source asked nothing. */
 const inactive: Active = { state: INACTIVE, explicit: false, result: null, request: null, maps: [] };

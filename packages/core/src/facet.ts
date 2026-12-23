@@ -172,7 +172,8 @@ export class Facet<I, O = readonly I[]> {
    * An extension that adds an input read from a plugin's state:
    * `get` of what `key` holds (undefined in a state without the plugin), so the facet's value follows
    * it from state to state, the same value while the plugin's state is. A computed input
-   * (`compute`) can't read such a facet, and the facets an editor is built from can't take one.
+   * (`compute`) that reads such a facet follows it too; the facets an editor is built from (plugins,
+   * keys, rules) can't take one.
    */
   from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension {
     if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't follow a plugin's state.`);
@@ -425,17 +426,25 @@ export function facetValues(
     if (values.has(facet)) return values.get(facet);
     if (computing.has(facet)) throw editorError("core/facet-cycle", `${facet.name} is computed from itself.`);
     computing.add(facet);
-    if (list.some((part) => part.field || followsPlugins(part))) {
+    // A computed input follows states when what it reads does: a plugin's state, or a facet that follows one.
+    const follows = (part: Part) =>
+      !!part.computed?.deps.some((dep) => dep instanceof PluginKey || (dep instanceof Facet && valueIn(dep) instanceof Following));
+    if (list.some((part) => part.field || follows(part))) {
       if (made.has(facet)) throw editorError("core/static-facet", `${facet.name} makes the editor: its inputs can't follow a plugin's state.`);
       const following = new Following(
         facet,
         list.map((part) => {
           if (!part.computed) return part.field ?? { value: part.value };
           const { deps, get } = part.computed;
-          if (!followsPlugins(part)) return { value: computeInput(part.computed, schema, valueIn) };
-          const keys = deps.filter((dep) => dep instanceof PluginKey);
+          if (!follows(part)) return { value: computeInput(part.computed, schema, valueIn) };
+          // What it follows, in a state: each plugin's state, and each following facet's value there.
+          const read = (state: EditorState) => (dep: Facet.Dependency) => {
+            if (dep instanceof PluginKey) return dep.getState(state);
+            const value = valueIn(dep);
+            return value instanceof Following ? value.valueIn(state) : value;
+          };
           return {
-            sources: (state: EditorState) => keys.map((key) => key.getState(state)),
+            sources: (state: EditorState) => deps.map(read(state)),
             input: (state: EditorState) => get(computeContext(deps, schema, valueIn, state)),
           };
         }),
@@ -460,9 +469,6 @@ export function facetValues(
 export const computeInput = ({ deps, get }: Computed, schema: Schema, valueIn: (facet: Facet<unknown, unknown>) => unknown): unknown =>
   get(computeContext(deps, schema, valueIn));
 
-/** Whether a computed input depends on a plugin's state. */
-const followsPlugins = (part: Part) => !!part.computed?.deps.some((dep) => dep instanceof PluginKey);
-
 /**
  * What a computed input with dependencies `deps` is made with, in `state` when it depends on
  * plugins. Reading a facet or plugin not among them throws.
@@ -480,8 +486,10 @@ export function computeContext(
       if (!deps.some((dep) => dep === facet))
         throw editorError("core/undeclared-facet", `A computed input read ${f.name}, which isn't among its dependencies.`);
       const value = valueIn(f);
-      if (value instanceof Following) throw editorError("core/static-facet", `${f.name} follows a plugin's state, which a computed input can't read.`);
-      return outputOf(facet, value);
+      if (!(value instanceof Following)) return outputOf(facet, value);
+      // Only an input computed in a state reads a facet that follows one; `facetValues` makes it so.
+      if (!state) throw editorError("core/static-facet", `${f.name} follows a plugin's state, which a facet the editor is made from can't read.`);
+      return outputOf(facet, value.valueIn(state));
     },
     plugin: <T>(key: PluginKey<T>): T | undefined => {
       if (!state || !deps.includes(key))
@@ -491,5 +499,8 @@ export function computeContext(
   };
 }
 
-/** Keymaps, highest precedence first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
-export const keymap = Facet.define<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });
+/**
+ * Keymaps, highest precedence first: `keymap.of({ "Mod-b": toggleMark("bold") })`. Keys made from the
+ * schema are computed: `keymap.compute([], ({ schema }) => ({ "Mod-b": toggleMark(schema.marks.strong) }))`.
+ */
+export const keymap = Facet.define<KeyBindings>({ name: "keymap" });

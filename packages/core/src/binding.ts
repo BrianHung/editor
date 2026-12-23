@@ -8,7 +8,8 @@
  * to `remoteTransaction`) and which are its own undo manager's (`historyTransaction`); features read
  * them with `isRemoteTransaction` and `isHistoryTransaction`. A binding that can follow positions through a
  * peer's change gives `positionFinder` and keeps what `keptPosition` lists, and one whose replica
- * drops marks on blocks says so with `keepsBlockMarks`.
+ * drops marks on blocks says so with `keepsBlockMarks`. An undo history reads `isOwnUndoEvent` for
+ * the edits that are an undo event of their own, which features give with `ownUndoEvent`.
  */
 
 export { addTransactionListener, recordTransactions } from "./view";
@@ -17,6 +18,8 @@ export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension,
 export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
 export {
   historyTransaction,
+  ownUndoEvent,
+  isOwnUndoEvent,
   isHistoryTransaction,
   isRemoteTransaction,
   type KeptPosition,
@@ -24,7 +27,7 @@ export {
   positionFinder,
   remoteEffect,
   remoteTransaction,
-} from "./transaction";
+} from "./origin";
 export { readMutations } from "./dom";
 export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export type { Components } from "./config";

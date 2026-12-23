@@ -4,9 +4,9 @@ import type { Node, NodeType, ResolvedPos } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
 import { isMedia, mediaBlockFacet, mediaSourceOf, mediaSpec, type MediaAlign, type MediaAttrs } from "./schema";
-import type { FileAttrs } from "./file-schema";
-import type { ImageAttrs } from "./image-schema";
-import type { VideoAttrs } from "./video-schema";
+import type { FileAttrs } from "./file";
+import type { ImageAttrs } from "./image";
+import type { VideoAttrs } from "./video";
 import { mediaPickerOf, setMediaPicker } from "./upload-state";
 import type { EditorView } from "prosemirror-view";
 

@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.code-block {
   /* Code reads left to right in right-to-left text too, its punctuation where it was typed. */

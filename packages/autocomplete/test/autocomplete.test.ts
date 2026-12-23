@@ -833,3 +833,17 @@ test("a spaced query stops at a line break", () => {
   expect(new Context(same.view.state, same.view.state.selection.from, false).trigger("@", { spaced: true })?.query).toBe("Ada Love");
   same.destroy();
 });
+
+test("a picked option is an undo event of its own", async () => {
+  // undo after picking an option and typing on takes back the typing, then the pick, then the query
+  const { view, type, press } = editor(slash);
+  type("/h1");
+  await settle();
+  press("Enter");
+  type("Plan");
+  expect(text(view)).toBe("# Plan");
+  press("Mod-z");
+  expect(text(view)).toBe("# ");
+  press("Mod-z");
+  expect(text(view)).toBe("/h1");
+});

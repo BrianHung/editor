@@ -1,4 +1,4 @@
-import { plugin, Prec, type Extension, skipHistory } from "@editor-components/core";
+import { plugin, Prec, type Extension, skipHistory, posAtDOMOrNull } from "@editor-components/core";
 
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,15 +14,10 @@ function syncSelection(view: EditorView): void {
   const root: { activeElement: Element | null; getSelection?(): Selection | null } = view.root;
   const dom = root.getSelection?.();
   if (!dom?.anchorNode || !dom.focusNode || !view.dom.contains(dom.anchorNode) || !view.dom.contains(dom.focusNode)) return;
-  let anchor: number;
-  let head: number;
-  try {
-    anchor = view.posAtDOM(dom.anchorNode, dom.anchorOffset);
-    head = view.posAtDOM(dom.focusNode, dom.focusOffset);
-  } catch {
-    // posAtDOM throws on a node the view is drawing but hasn't mapped yet (a node view's own DOM): leave the selection.
-    return;
-  }
+  const anchor = posAtDOMOrNull(view, dom.anchorNode, dom.anchorOffset);
+  const head = posAtDOMOrNull(view, dom.focusNode, dom.focusOffset);
+  // A node the view is drawing but hasn't mapped yet (a node view's own DOM): leave the selection.
+  if (anchor === null || head === null) return;
   const { doc, selection } = view.state;
   if (anchor === selection.anchor && head === selection.head) return;
   const $anchor = doc.resolve(anchor);
@@ -31,8 +26,18 @@ function syncSelection(view: EditorView): void {
   view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.between($anchor, $head))));
 }
 
-// Made once, so the feature added twice adds the same parts, which the configuration takes once.
-let made: Extension | undefined;
+/** One extension for every call, so the feature added twice adds the same parts, which the configuration takes once. */
+const synced: Extension = Prec.highest(
+  plugin.of(
+    new Plugin({
+      props: {
+        handleDOMEvents: {
+          beforeinput: (view) => (syncSelection(view), false),
+        },
+      },
+    }),
+  ),
+);
 
 /**
  * Input the moment after a click acts where you clicked. A key needs nothing: prosemirror-view's
@@ -40,15 +45,4 @@ let made: Extension | undefined;
  * Its `beforeinput` doesn't, and Android's keyboard types through `beforeinput` with no telling
  * keydown, so this reads the selection there, before every other handler.
  */
-export const selectionSync = (): Extension =>
-  (made ??= Prec.highest(
-    plugin.of(
-      new Plugin({
-        props: {
-          handleDOMEvents: {
-            beforeinput: (view) => (syncSelection(view), false),
-          },
-        },
-      }),
-    ),
-  ));
+export const selectionSync = (): Extension => synced;

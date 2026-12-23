@@ -106,6 +106,36 @@ export function citedProducts(text: string): { line: number; name: string }[] {
   return found;
 }
 
+/**
+ * Each facet `combine` that keeps its first input (`(xs) => xs[0] ?? …`) without a comment in the
+ * three lines above it saying the highest input "wins": two inputs that disagree are dropped silently.
+ */
+export function firstWins(text: string): { line: number; code: string }[] {
+  const lines = text.split("\n");
+  const found: { line: number; code: string }[] = [];
+  lines.forEach((line, i) => {
+    if (!/combine:\s*\((\w+)\)\s*=>\s*\1\[0\]/.test(line)) return;
+    if (!lines.slice(Math.max(0, i - 3), i + 1).some((above) => /\bwins\b/.test(above))) found.push({ line: i + 1, code: line.trim() });
+  });
+  return found;
+}
+
+/**
+ * Each `catch {` that drops its error without a comment first saying why that is right, and each
+ * `try` around a view lookup that throws (`posAtDOM`, `coordsAtPos`), which core's `posAtDOMOrNull`
+ * and `coordsAtPosOrNull` answer with null instead.
+ */
+export function silentCatches(file: string, text: string): { line: number; code: string }[] {
+  const found: { line: number; code: string }[] = [];
+  const lineAt = (index: number) => text.slice(0, index).split("\n").length;
+  for (const match of text.matchAll(/catch\s*\{[ \t]*\n([ \t]*)(\S[^\n]*)/g))
+    if (!match[2]?.startsWith("//")) found.push({ line: lineAt(match.index ?? 0), code: `catch { ${match[2]}` });
+  if (!file.endsWith("core/src/dom.ts"))
+    for (const match of text.matchAll(/try\s*\{[^}]*?\b(posAtDOM|coordsAtPos)\(/g))
+      found.push({ line: lineAt(match.index ?? 0), code: `try around ${match[1]}: use ${match[1]}OrNull` });
+  return found;
+}
+
 export interface Found {
   readonly line: number;
   readonly code: string;

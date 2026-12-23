@@ -190,7 +190,9 @@ export function checklist(): Extension {
     enter.handler.of(continueTodo),
     toggleChecked.keyBinding,
     todoShortcuts,
-    inputRule.of(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),
+    inputRule.compute([], ({ schema }) =>
+      textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" })),
+    ),
     plugin.of(pressToTick()),
     namedBoxes("checklist_item"),
     blockType.of({

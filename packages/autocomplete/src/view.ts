@@ -31,6 +31,7 @@ import {
   type PluginState,
   highlightEffect,
   pickedEffect,
+  appliedEffect,
   listEffect,
   listGoneEffect,
   startEffect,
@@ -203,7 +204,7 @@ function pick(index: number | null): Command {
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
     const tr = StateEffect.add(state.tr, closeEffect.of(false));
-    if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
+    if (typeof apply === "string") dispatch(StateEffect.add(tr, appliedEffect.of(true)).insertText(apply, from, to).scrollIntoView());
     else if (view) {
       dispatch(skipHistory(StateEffect.add(tr, pickedEffect.of(true))));
       apply(view, completion, from, to);

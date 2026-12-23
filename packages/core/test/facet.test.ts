@@ -20,7 +20,7 @@ describe("facets", () => {
 
   test("enables adds its extension once", () => {
     let made = 0;
-    const counting = plugin.of(() => {
+    const counting = plugin.compute([], () => {
       made++;
       return new Plugin({});
     });
@@ -239,16 +239,29 @@ test("an input from a plugin's state follows that state", () => {
   expect(counts.get(state)).toBe(before);
   state = state.apply(state.tr.insertText("a", 1));
   expect(counts.get(state)).toEqual([10, 1]);
-  const doubled = Facet.define<number>({ name: "doubled" });
+  // A computed input that reads it follows the plugin's state too; plugins can't be made from it.
+  const total = Facet.define<number, number>({ name: "total", combine: (inputs) => inputs[0] ?? 0 });
+  let summed = createState(
+    union(
+      base,
+      plugin.of(count),
+      counts.from(counter, (n) => n ?? 0),
+      total.compute([counts], (ctx) => ctx.facet(counts).reduce((a, b) => a + b, 0)),
+    ),
+  );
+  expect(total.get(summed)).toBe(0);
+  summed = summed.apply(summed.tr.insertText("a", 1));
+  expect(total.get(summed)).toBe(1);
   expect(() =>
     createState(
       union(
         base,
+        plugin.of(count),
         counts.from(counter, (n) => n ?? 0),
-        doubled.compute([counts], (ctx) => ctx.facet(counts).length),
+        plugin.compute([counts], () => []),
       ),
     ),
-  ).toThrow(/follows a plugin's state/);
+  ).toThrow(/can't follow a plugin's state/);
 });
 
 test("one object given twice is one input; a number stays two", () => {

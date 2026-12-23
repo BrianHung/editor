@@ -2,8 +2,11 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command as PMCommand, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union, type ExtensionContext } from "./facet";
-import { sequence } from "./transaction";
+import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union } from "./facet";
+import { copyMeta, effectsIn, mapEffects, setEffects, skipHistory, skipsHistory, type StateEffect } from "./transaction";
+import { allowDocChange, isAllowedDocChange } from "./mode";
+import { StepMap } from "prosemirror-transform";
+import type { Transaction } from "prosemirror-state";
 import { mac } from "./dom";
 import { type InputRule, undoInputRule } from "prosemirror-inputrules";
 
@@ -253,7 +256,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Spec): C
     for (const handler of handlers.get(state)) if (handler(state, dispatch, view)) return true;
     return fallback ? fallback(state, dispatch, view) : false;
   };
-  // Which keys: the highest `keys`', else the defaults.
+  // Which keys: the highest `keys`' wins, so `.keys()` at a higher precedence rebinds; else the defaults.
   const bound = Facet.define<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
   const keyed = Facet.define<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
@@ -287,6 +290,64 @@ function keysOf(state: EditorState, command: Command.Named): readonly string[] {
   return boundKeys.get(command)?.(state) ?? [];
 }
 
+// Several commands as one.
+
+/**
+ * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll and
+ * effects, and its meta when it is a command's own, but `addToHistory`, which is the whole
+ * sequence's (`sequence`).
+ */
+function extendWith(tr: Transaction, next: Transaction, effects: readonly StateEffect<unknown>[], own: boolean): Transaction {
+  const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
+  for (const step of next.steps) tr.step(step);
+  if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
+  if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
+  if (next.scrolledIntoView) tr.scrollIntoView();
+  // An appended transaction's meta is about it alone: a normalizer's `addToHistory: false` isn't the command's.
+  if (own) copyMeta(next, tr, ["addToHistory"]);
+  return setEffects(tr, carried);
+}
+
+/**
+ * A command that runs `commands` in turn, each on the state the ones before it left, and dispatches
+ * one transaction. It applies only when every command does.
+ *
+ * Asked without `dispatch`, it asks each command of `state` itself, not of the state the ones before
+ * it would leave, since that state exists only once they run. So it answers whether every command
+ * applies now: where one applies only after another, or no longer does, the answer and the run
+ * differ. A step that may have nothing left to do is a command that returns true either way.
+ *
+ * The transaction stays out of the history only when the commands' own do: those that edit, or
+ * every one when none edits. A selection step's `addToHistory: false` isn't the edit's after it.
+ */
+export function sequence(...commands: Command[]): Command {
+  return (state, dispatch, view) => {
+    if (!dispatch) return commands.every((command) => command(state, undefined, view));
+    const tr = state.tr;
+    const own: Transaction[] = [];
+    let current = state;
+    for (const command of commands) {
+      const made: Transaction[] = [];
+      if (!command(current, (t) => made.push(t), view)) return false;
+      for (const t of made) {
+        // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
+        // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
+        const effects = effectsIn(t);
+        const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
+        // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
+        if (!applied.transactions.length) return false;
+        for (const each of applied.transactions) extendWith(tr, each, each === t ? effects : effectsIn(each), each === t);
+        own.push(t);
+        current = applied.state;
+      }
+    }
+    const edits = own.filter((t) => t.docChanged);
+    if ((edits.length ? edits : own).every(skipsHistory)) skipHistory(tr);
+    dispatch(tr);
+    return true;
+  };
+}
+
 /** Commands: `Command.define` makes a named one, `Command.sequence` runs several as one. */
 export const Command = {
   /** Define a named command: `Command.define({ name: "toggleFold", keys: ["Mod-."] })`. */
@@ -312,7 +373,7 @@ export const indent = define({ name: "indent", keys: ["Tab"] });
 export const outdent = define({ name: "outdent", keys: ["Shift-Tab"] });
 
 /** Input rules, gathered into the editor's one input-rules plugin. Backspace right after a rule undoes it. */
-export const inputRule = Facet.define<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
+export const inputRule = Facet.define<InputRule | readonly InputRule[]>({
   name: "inputRule",
   enables: Prec.high(deleteBackward.handler.of(undoInputRule)),
 });

@@ -22,7 +22,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.tokens {
   :where(:root) {

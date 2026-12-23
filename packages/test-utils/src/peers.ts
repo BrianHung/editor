@@ -67,7 +67,7 @@ export function collabPeers(
           : extension
         : union(
             extension,
-            plugin.of(() => collab({ clientID: name })),
+            plugin.compute([], () => collab({ clientID: name })),
           ),
       { content: typeof content === "function" ? docOf(extension, content) : content },
     );

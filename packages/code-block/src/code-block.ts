@@ -705,10 +705,14 @@ export function codeBlock({
     exitCodeBlock.handler.of(exitCode),
     languageMenu,
     fenceOn === "backticks"
-      ? inputRule.of(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
+      ? inputRule.compute(
+          [],
+          () => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)),
+        )
       : enter.handler.of(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
-      ? inputRule.of(
+      ? inputRule.compute(
+          [],
           () =>
             new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) =>
               fenceToCode(state, start, end, { language: language(match[1] ?? "") }, lineAfterFence),

@@ -1,5 +1,6 @@
 import { type Extension, Facet, plugin, Prec, union } from "@editor-components/core";
-import { type AutocompletionOptions, autocompleteConfig } from "./state";
+import { ownUndoEvent } from "@editor-components/core/binding";
+import { type AutocompletionOptions, autocompleteConfig, isPick } from "./state";
 import {
   completionKeys,
   completionKeyHandlers,
@@ -26,9 +27,11 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
 const completing: Extension = Prec.highest(
   union(
-    plugin.of(() => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
+    plugin.compute([], () => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
     ...Object.values(completionKeys).map((command) => command.keyBinding),
     completionKeyHandlers,
+    // A picked option undoes on its own: the words typed after a mention undo without it.
+    ownUndoEvent.of(isPick),
   ),
 );
 

@@ -1,4 +1,17 @@
-import { Command, StateEffect, Facet, plugin, Prec, union, attrsReader, changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core";
+import {
+  Command,
+  StateEffect,
+  Facet,
+  plugin,
+  Prec,
+  union,
+  attrsReader,
+  changedMapping,
+  effectsIn,
+  skipHistory,
+  skipsHistory,
+  posAtDOMOrNull,
+} from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey, type Transaction, NodeSelection } from "prosemirror-state";
@@ -41,12 +54,8 @@ function targetAt(state: EditorState, pos: number): LinkPreviewTarget | null {
 function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null {
   const found = element.closest("a[href], [data-node=mention]");
   if (!found || !view.dom.contains(found) || found === view.dom) return null;
-  let pos: number;
-  try {
-    pos = view.posAtDOM(found, 0);
-  } catch {
-    return null;
-  }
+  const pos = posAtDOMOrNull(view, found, 0);
+  if (pos === null) return null;
   if (found.getAttribute("data-node") !== "mention") return targetAt(view.state, pos);
   // The view reads an inline atom's element as the position before it or after it; the mention is
   // the node there whose element holds `found`.

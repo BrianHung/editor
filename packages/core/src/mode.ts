@@ -1,8 +1,47 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { Compartment, plugin } from "./extension";
 import { Facet, type Extension } from "./facet";
-import { isHistoryTransaction, isRemoteTransaction } from "./transaction";
-import { allowDocChange, isAllowedDocChange, markBookkeeping, markDirect, StateEffect, skipHistory } from "./transaction";
+import { isHistoryTransaction, isRemoteTransaction } from "./origin";
+import { addEffects, effectValues, StateEffect, skipHistory } from "./transaction";
+
+// What a transaction says to the mode's guard: let through, and not as a suggestion.
+
+/** Lets a local change through in any mode. */
+const allowed = StateEffect.define<true>({ name: "allowed" });
+
+/**
+ * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
+ * person's edit: the suggest mode records it as a suggestion unless it is also marked `markDirect`.
+ * Returns `tr`.
+ */
+export function allowDocChange(tr: Transaction): Transaction {
+  return addEffects(tr, allowed.of(true));
+}
+
+/** Whether `tr` is marked with `allowDocChange`. */
+export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
+
+/** Marks a change that goes in as it is, never as a suggestion. */
+const direct = StateEffect.define<true>({ name: "direct" });
+
+/**
+ * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as
+ * it is (a move to another page, whose rejected deletion would leave the blocks in both places).
+ * It passes the mode's guard only with `allowDocChange` too. Returns `tr`.
+ */
+export function markDirect(tr: Transaction): Transaction {
+  return addEffects(tr, direct.of(true));
+}
+
+/** @internal Whether `tr` is marked with `markDirect`. */
+export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
+
+/**
+ * Mark `tr` as the app's own bookkeeping (an upload's source going in, a link's title): every mode
+ * lets it through (`allowDocChange`), none records it as a suggestion (`markDirect`), and no undo
+ * takes it back (`skipHistory`). Returns `tr`.
+ */
+export const markBookkeeping = (tr: Transaction): Transaction => skipHistory(markDirect(allowDocChange(tr)));
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on

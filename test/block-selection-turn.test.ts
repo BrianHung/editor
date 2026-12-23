@@ -3,6 +3,16 @@ import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } 
 import { createState, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { table } from "@editor-components/table";
+import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
+import { flatList } from "@editor-components/extensions/flat-list";
+import { doc } from "@editor-components/extensions/doc";
+import { paragraph } from "@editor-components/extensions/paragraph";
+import { heading } from "@editor-components/extensions/heading";
+import { blockquote } from "@editor-components/extensions/blockquote";
+import { callout } from "@editor-components/extensions/callout";
+import { pageTitle } from "@editor-components/page";
+import { NodeSelection, type Selection, TextSelection } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
 import { expect, test } from "vitest";
 
 const extension = union(basicSetup(), table(), blockSelection({ marquee: false, announce: false }));
@@ -47,4 +57,40 @@ test("selected blocks stay selected through any Turn into", () => {
     }
   }
   expect(turned).toBeGreaterThan(1000);
+});
+
+test("every Turn into target turns a block however it is selected", () => {
+  // a paragraph selected by a cursor, by its handle or as a block becomes every type Turn into offers, under a page's title too
+  const setups = {
+    basic: union(basicSetup(), collapsibleHeading(), blockSelection({ marquee: false, announce: false })),
+    titled: union(basicSetup(), collapsibleHeading(), pageTitle({ placeholder: "Title" }), blockSelection({ marquee: false, announce: false })),
+    flat: union(
+      doc(),
+      paragraph(),
+      heading(),
+      flatList(),
+      collapsibleHeading(),
+      blockquote(),
+      callout(),
+      pageTitle({ placeholder: "Title" }),
+      blockSelection({ marquee: false, announce: false }),
+    ),
+  };
+  const selections: Record<string, (doc: Node, pos: number) => Selection> = {
+    text: (doc, pos) => TextSelection.create(doc, pos + 2),
+    node: (doc, pos) => NodeSelection.create(doc, pos),
+    block: (doc, pos) => BlockSelection.create(doc, pos, pos),
+  };
+  for (const [setup, extension] of Object.entries(setups)) {
+    const base = createState(extension, { content: "<p>one</p><p>plain words</p>" });
+    let pos = 0;
+    base.doc.forEach((node, at) => void (node.textContent === "plain words" && (pos = at)));
+    for (const [kind, select] of Object.entries(selections)) {
+      const state = base.apply(base.tr.setSelection(select(base.doc, pos)));
+      const refused = blockTypesOf(state)
+        .filter((type) => type.turnInto && type.id !== "text" && !keepBlockSelection(type.turnInto)(state, () => {}))
+        .map((type) => type.id);
+      expect(refused, `${setup}, ${kind} selection`).toEqual([]);
+    }
+  }
 });

@@ -320,6 +320,7 @@ function parseBlockJSON(json: string): { all: Map<string, JSONBlock>; top: strin
   try {
     data = JSON.parse(json);
   } catch {
+    // Not JSON: another app's text in the same format slot.
     return null;
   }
   const entries = isObject(data) && Array.isArray(data.blocks) ? data.blocks.filter(isObject) : [];

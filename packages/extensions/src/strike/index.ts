@@ -32,7 +32,7 @@ export function strike(): Extension {
   return (made ??= union(
     markSpecs.of(strikeSpecs),
     toggleStrike.keyBinding,
-    inputRule.of(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
+    inputRule.compute([], ({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
     strike.markdown,
   ));
 }

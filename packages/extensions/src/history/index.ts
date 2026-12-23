@@ -1,5 +1,5 @@
 import { Facet, mode, plugin, redo, StateEffect, undo, union, type Extension, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core";
-import { historyTransaction, isRemoteTransaction } from "@editor-components/core/binding";
+import { historyTransaction, isOwnUndoEvent, isRemoteTransaction, ownUndoEvent } from "@editor-components/core/binding";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history as pmHistory, isHistoryTransaction, redo as pmRedo, redoDepth, undo as pmUndo, undoDepth } from "prosemirror-history";
@@ -26,6 +26,9 @@ const isolated = StateEffect.define<true>({ name: "historyIsolate" });
 
 const lastEdit = new PluginKey<Transaction | null>("lastEdit");
 
+/** Whether the last edit the history recorded was an undo event of its own, which the next one doesn't join. */
+const closedAfter = new PluginKey<boolean>("historyClosedAfter");
+
 /** Whether `split` is asked about `tr`: an edit of the person's own that prosemirror-history records. */
 const asked = (tr: Transaction, state: EditorState) =>
   tr.docChanged &&
@@ -44,7 +47,7 @@ function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
   const field = base.spec.state;
   if (!field) return [base];
   const starts = (tr: Transaction, state: EditorState) =>
-    StateEffect.valuesOf(tr, isolated).length > 0 || (!!split && asked(tr, state) && split(tr, state, lastEdit.getState(state) ?? null));
+    isOwnUndoEvent(tr, state) || (asked(tr, state) && (!!closedAfter.getState(state) || (!!split && split(tr, state, lastEdit.getState(state) ?? null))));
   const recorded = new Plugin({
     ...base.spec,
     state: {
@@ -52,8 +55,16 @@ function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
       apply: (tr, value, old, next) => field.apply(tr, starts(tr, old) ? field.apply(closeHistory(old.tr), value, old, old) : value, old, next),
     },
   });
-  if (!split) return [recorded];
-  return [recorded, new Plugin<Transaction | null>({ key: lastEdit, state: { init: () => null, apply: (tr, last, state) => (asked(tr, state) ? tr : last) } })];
+  const closing = new Plugin<boolean>({
+    key: closedAfter,
+    state: { init: () => false, apply: (tr, closed, state) => (asked(tr, state) ? isOwnUndoEvent(tr, state) : closed) },
+  });
+  if (!split) return [recorded, closing];
+  return [
+    recorded,
+    closing,
+    new Plugin<Transaction | null>({ key: lastEdit, state: { init: () => null, apply: (tr, last, state) => (asked(tr, state) ? tr : last) } }),
+  ];
 }
 
 const historyFacet = Facet.define<HistoryOptions, Config>({
@@ -63,6 +74,7 @@ const historyFacet = Facet.define<HistoryOptions, Config>({
     union(
       plugin.compute([self], ({ facet }) => historyPlugins(facet(self))),
       historyTransaction.of(isHistoryTransaction),
+      ownUndoEvent.of((tr) => StateEffect.valuesOf(tr, isolated).length > 0),
       undo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmUndo(state, dispatch, view)),
       redo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmRedo(state, dispatch, view)),
     ),
@@ -76,7 +88,10 @@ export function history(options: HistoryOptions = {}): Extension {
   return historyFacet.of(options);
 }
 
-/** Start an undo event with `tr`: prosemirror-history's `closeHistory`. Returns `tr`. */
+/**
+ * Make `tr` an undo event of its own (`ownUndoEvent`): it joins neither the edit before it nor the
+ * one after it. Returns `tr`.
+ */
 history.isolate = (tr: Transaction): Transaction => closeHistory(StateEffect.add(tr, isolated.of(true)));
 
 /** Keep `tr` out of the undo history, as every history reads it (`addToHistory: false`). Returns `tr`. */

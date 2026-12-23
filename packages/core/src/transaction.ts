@@ -1,6 +1,5 @@
-import { type Command, type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
-import { type Mappable, Mapping, StepMap } from "prosemirror-transform";
-import { Facet } from "./facet";
+import { type EditorState, PluginKey, type Selection, type Transaction } from "prosemirror-state";
+import { type Mappable, Mapping } from "prosemirror-transform";
 import { changedMapping } from "./change";
 
 /** A type of state effect, made with `StateEffect.define`: `StateEffect.Type`. */
@@ -137,22 +136,6 @@ export function carryOver(from: Transaction, to: Transaction, selection: Selecti
 }
 
 /**
- * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll and
- * effects, and its meta when it is a command's own, but `addToHistory`, which is the whole
- * sequence's (`sequence`).
- */
-function extendWith(tr: Transaction, next: Transaction, effects: readonly StateEffect<unknown>[], own: boolean): Transaction {
-  const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
-  for (const step of next.steps) tr.step(step);
-  if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
-  if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
-  if (next.scrolledIntoView) tr.scrollIntoView();
-  // An appended transaction's meta is about it alone: a normalizer's `addToHistory: false` isn't the command's.
-  if (own) copyMeta(next, tr, ["addToHistory"]);
-  return setEffects(tr, carried);
-}
-
-/**
  * `tr`, made from an older document, as a transaction on `state`, `applied` being the transactions
  * between. Null when `applied` doesn't reach `tr`'s document or `tr` carries a plugin's meta.
  */
@@ -180,110 +163,7 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
   return setEffects(next, mapEffects(effectsIn(tr), mapping));
 }
 
-/**
- * A command that runs `commands` in turn, each on the state the ones before it left, and dispatches
- * one transaction. It applies only when every command does.
- *
- * Asked without `dispatch`, it asks each command of `state` itself, not of the state the ones before
- * it would leave, since that state exists only once they run. So it answers whether every command
- * applies now: where one applies only after another, or no longer does, the answer and the run
- * differ. A step that may have nothing left to do is a command that returns true either way.
- *
- * The transaction stays out of the history only when the commands' own do: those that edit, or
- * every one when none edits. A selection step's `addToHistory: false` isn't the edit's after it.
- */
-export function sequence(...commands: Command[]): Command {
-  return (state, dispatch, view) => {
-    if (!dispatch) return commands.every((command) => command(state, undefined, view));
-    const tr = state.tr;
-    const own: Transaction[] = [];
-    let current = state;
-    for (const command of commands) {
-      const made: Transaction[] = [];
-      if (!command(current, (t) => made.push(t), view)) return false;
-      for (const t of made) {
-        // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
-        // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
-        const effects = effectsIn(t);
-        const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
-        // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
-        if (!applied.transactions.length) return false;
-        for (const each of applied.transactions) extendWith(tr, each, each === t ? effects : effectsIn(each), each === t);
-        own.push(t);
-        current = applied.state;
-      }
-    }
-    const edits = own.filter((t) => t.docChanged);
-    if ((edits.length ? edits : own).every(skipsHistory)) skipHistory(tr);
-    dispatch(tr);
-    return true;
-  };
-}
-
-// Another peer's edits, told apart from this editor's own.
-
-/** The effect that marks a transaction as another peer's edit. */
-export const remoteEffect = StateEffect.define<true>({ name: "remoteEffect" });
-
-/** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
-export const remoteTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransaction" });
-
-/** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
-export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
-  if (effectValues(tr, remoteEffect).length) return true;
-  for (const recognise of remoteTransaction.get(state)) if (recognise(tr)) return true;
-  return false;
-}
-
-/** A position to find again after another peer's change: `assoc` -1 to stay after what is before it, 1 before what is after it. */
-export interface KeptPosition {
-  pos: number;
-  assoc: -1 | 1;
-}
-
-/**
- * The positions a plugin needs found exactly after another peer's change: a comment's ends, say,
- * which follow the plugin's state (`keptPosition.from(key, …)`). A binding that can follow them
- * (`positionFinder`) keeps them before the change comes.
- */
-export const keptPosition = Facet.define<readonly KeptPosition[]>({ name: "keptPosition" });
-
-/**
- * A binding's way to find positions again after another peer's change, where diffing a
- * change written as one step over the whole document can only guess: beside a
- * repeated character it can't tell which one was typed. Given the change, it answers where a kept
- * position went, or null for one it doesn't know.
- */
-export const positionFinder = Facet.define<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
-  name: "positionFinder",
-});
-
-/** @internal How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
-export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
-  for (const find of positionFinder.get(state)) {
-    const found = find(tr, state);
-    if (found) return found;
-  }
-  return null;
-}
-
 // What an undo history reads from a transaction: whether to record it, and the view's IME composition.
-
-/**
- * Tests that tell undo and redo apart from other edits: the history's (`history` adds
- * it) and a collaboration binding's own undo manager's (`yjsSync`, `loroSync`).
- */
-export const historyTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "historyTransaction" });
-
-/**
- * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
- * (`historyTransaction`). Such a transaction is this editor's own, never another peer's, even
- * when a binding applies it as it applies a peer's change. `state` is any state of the editor.
- */
-export function isHistoryTransaction(tr: Transaction, state: EditorState): boolean {
-  for (const recognise of historyTransaction.get(state)) if (recognise(tr)) return true;
-  return false;
-}
 
 /**
  * @internal Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
@@ -303,40 +183,3 @@ export function imeCompositionOf(tr: Transaction): number | null {
   const id: unknown = tr.getMeta("composition");
   return typeof id === "number" && id > 0 ? id : null;
 }
-
-/** Lets a local change through in any mode. */
-const allowed = StateEffect.define<true>({ name: "allowed" });
-
-/**
- * Let `tr` through the mode's guard in every mode, `"comment"` and `"view"` too. It is still the
- * person's edit: the suggest mode records it as a suggestion unless it is also marked `markDirect`.
- * Returns `tr`.
- */
-export function allowDocChange(tr: Transaction): Transaction {
-  return addEffects(tr, allowed.of(true));
-}
-
-/** Whether `tr` is marked with `allowDocChange`. */
-export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
-
-/** Marks a change that goes in as it is, never as a suggestion. */
-const direct = StateEffect.define<true>({ name: "direct" });
-
-/**
- * Mark `tr` as an edit that can't be a suggestion: the suggest mode and `proposeEdit` let it in as
- * it is (a move to another page, whose rejected deletion would leave the blocks in both places).
- * It passes the mode's guard only with `allowDocChange` too. Returns `tr`.
- */
-export function markDirect(tr: Transaction): Transaction {
-  return addEffects(tr, direct.of(true));
-}
-
-/** @internal Whether `tr` is marked with `markDirect`. */
-export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
-
-/**
- * Mark `tr` as the app's own bookkeeping (an upload's source going in, a link's title): every mode
- * lets it through (`allowDocChange`), none records it as a suggestion (`markDirect`), and no undo
- * takes it back (`skipHistory`). Returns `tr`.
- */
-export const markBookkeeping = (tr: Transaction): Transaction => skipHistory(markDirect(allowDocChange(tr)));

@@ -2,7 +2,7 @@ import { attrsReader, Facet, editorError } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { MediaUploader } from "./upload";
+import type { MediaUploader } from "./uploader";
 
 /**
  * Where a media block narrower than its column sits in it: against the side a line starts from,

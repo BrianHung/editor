@@ -3,7 +3,7 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import { type Extension, plugin, editorError, isInCode, union } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
-import { Fragment, type Node, type Schema, Slice, type Mark } from "prosemirror-model";
+import { Fragment, type Mark, type MarkType, type Node, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRule, type NodeSerializer } from "./rules";
 import { type Marker, markersOf, type StateClass, startsLine } from "./syntax";
@@ -53,6 +53,7 @@ function readFrontMatter(yaml: string): Record<string, unknown> {
     try {
       data[key] = JSON.parse(value);
     } catch {
+      // Not a JSON value: a bare YAML string, quoted or not.
       data[key] = value.replace(/^'(.*)'$/, "$1");
     }
   }
@@ -159,57 +160,62 @@ const taskItems: MarkdownItPlugin = (md) => {
   });
 };
 
-/** A parse state's open node, whose marks the next text gets. */
-interface ParseFrame {
-  marks: readonly Mark[];
-}
-/** What a `MarkdownParser` calls for each token (`@internal` in prosemirror-markdown's types). */
-type TokenHandler = (state: { top(): ParseFrame }, token: Token, tokens: Token[], index: number) => void;
-
-/** `parser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`). */
-const handlersOf = (parser: MarkdownParser) => (parser as unknown as { tokenHandlers: Record<string, TokenHandler> }).tokenHandlers;
-
 /**
- * Has `parser` put back, where a mark's token closes, the marks it excluded where it opened.
- * prosemirror-markdown opens a mark with `addToSet`, which drops the marks it excludes, and closes it
- * with `removeFromSet`, which doesn't restore them: inline code (`excludes: "_"`) in bold read the
- * rest of the bold as plain text (`**Run `npm i` first**`).
+ * A markdown-it plugin that closes the marks a mark excludes before it opens, and opens them again
+ * after it closes. prosemirror-markdown opens a mark with `addToSet`, which drops the marks it
+ * excludes, and closes it with `removeFromSet`, which doesn't put them back: inline code
+ * (`excludes: "_"`) in bold read the rest of the bold as plain text (`**Run `npm i` first**`). Split
+ * around it in the tokens, the bold goes on after the code.
  */
-function restoreExcludedMarks(parser: MarkdownParser, tokens: Readonly<Record<string, ParseSpec>>): void {
-  const { schema } = parser;
-  const handlers = handlersOf(parser);
-  // The marks each open token dropped, innermost last, per parse.
-  const dropped = new WeakMap<object, (readonly Mark[])[]>();
-  const open =
-    (handle: TokenHandler): TokenHandler =>
-    (state, ...rest) => {
-      const before = state.top().marks;
-      handle(state, ...rest);
-      const after = state.top().marks;
-      const stack = dropped.get(state) ?? [];
-      dropped.set(state, stack);
-      stack.push(before.filter((mark) => !mark.isInSet(after)));
-    };
-  const close =
-    (handle: TokenHandler): TokenHandler =>
-    (state, ...rest) => {
-      handle(state, ...rest);
-      const top = state.top();
-      for (const mark of dropped.get(state)?.pop() ?? []) top.marks = mark.addToSet(top.marks);
-    };
-  const wrap = (type: string, around: (handle: TokenHandler) => TokenHandler) => {
-    const handle = handlers[type];
-    if (handle) handlers[type] = around(handle);
+function excludedMarks(schema: Schema, tokens: Readonly<Record<string, ParseSpec>>): MarkdownItPlugin {
+  const markOf = (token: Token) => {
+    const spec = tokens[token.type] ?? tokens[token.type.replace(/_(open|close)$/, "")];
+    return spec?.mark ? schema.marks[spec.mark] : undefined;
   };
-  for (const [type, spec] of Object.entries(tokens)) {
-    const markType = spec.mark ? schema.marks[spec.mark] : undefined;
-    if (!markType || !Object.values(schema.marks).some((other) => other !== markType && markType.excludes(other))) continue;
-    if (spec.noCloseToken || type === "code_inline") wrap(type, (handle) => close(open(handle)));
-    else {
-      wrap(`${type}_open`, open);
-      wrap(`${type}_close`, close);
-    }
-  }
+  const excludes = (type: MarkType) => Object.values(schema.marks).some((other) => other !== type && type.excludes(other));
+  if (!Object.values(tokens).some((spec) => spec.mark && schema.marks[spec.mark] && excludes(schema.marks[spec.mark] as MarkType))) return () => {};
+  return (md) => {
+    md.core.ruler.push("excluded_marks", (state) => {
+      const closing = (open: Token) => {
+        const token = new state.Token(open.type.replace(/_open$/, "_close"), open.tag, -1);
+        token.markup = open.markup;
+        return token;
+      };
+      for (const block of state.tokens) {
+        if (block.type !== "inline" || !block.children) continue;
+        const out: Token[] = [];
+        const open: Token[] = [];
+        // What each open excluding mark closed, innermost last, to open again where it closes.
+        const dropped: Token[][] = [];
+        for (const token of block.children) {
+          const type = markOf(token);
+          if (!type) {
+            out.push(token);
+            continue;
+          }
+          if (token.nesting === -1) {
+            const at = open.map(markOf).lastIndexOf(type);
+            if (at >= 0) open.splice(at, 1);
+            out.push(token);
+            if (excludes(type)) for (const again of dropped.pop() ?? []) out.push(again), open.push(again);
+            continue;
+          }
+          const closed = open.filter((o) => {
+            const other = markOf(o);
+            return other !== undefined && other !== type && type.excludes(other);
+          });
+          for (const o of [...closed].reverse()) out.push(closing(o));
+          for (const o of closed) open.splice(open.indexOf(o), 1);
+          out.push(token);
+          if (token.nesting === 1) {
+            open.push(token);
+            if (excludes(type)) dropped.push(closed);
+          } else for (const again of closed) out.push(again), open.push(again);
+        }
+        block.children = out;
+      }
+    });
+  };
 }
 
 /** A pattern for `word` in either case, a letter at a time: `[hH][tT][tT][pP]`. */
@@ -414,7 +420,7 @@ export class Markdown {
     // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
     const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(taskItems).use(alert);
     for (const plugin of plugins) md.use(plugin);
-    md.use(unknownTokens(schema, tokens));
+    md.use(unknownTokens(schema, tokens)).use(excludedMarks(schema, tokens));
     const isContainer = (node: Node) => {
       const is = containers[node.type.name];
       return is === true || is?.(node) === true;
@@ -424,7 +430,6 @@ export class Markdown {
     const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
-    restoreExcludedMarks(this.parser, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
     this.expel = whitespaceExpeller(this.serializer);
   }

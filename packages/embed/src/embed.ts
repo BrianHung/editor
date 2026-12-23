@@ -373,7 +373,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       : []),
     // Last of all: any link the others don't take.
     ...(generic ? [Prec.lowest(embedProvider.of(genericProvider))] : []),
-    Prec.high(plugin.of(() => embedPlugins({ fetchBookmark }))),
+    Prec.high(plugin.compute([], () => embedPlugins({ fetchBookmark }))),
     blockType.of({
       id: "embed",
       title: "Embed",

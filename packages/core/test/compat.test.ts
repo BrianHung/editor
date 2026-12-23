@@ -12,7 +12,7 @@ import { describe, expect, test } from "vitest";
 import { Command, createState, StateEffect, isActive, keymap, markSpecs, mode, nodeSpecs, effectListener, plugin, setContent, toggleMark, union } from "../src";
 import { htmlOf, textOf } from "../src/serialize";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
-import { isAllowedDocChange } from "../src/transaction";
+import { isAllowedDocChange } from "../src/mode";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("stock schemas, tables and plugins work", () => {

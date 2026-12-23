@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.columns {
   /* Columns, from @editor-components/columns: shares of the row in --editor-column-width (or, while a

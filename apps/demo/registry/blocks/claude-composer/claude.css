@@ -27,7 +27,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 /* Georgia with Noto Serif's metrics (@capsizecss/core's createFontStack), so a reply doesn't move as the serif loads. */
 @layer editor-components.styles {
   @scope (.style-claude) {

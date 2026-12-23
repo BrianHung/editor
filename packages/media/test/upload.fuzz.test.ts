@@ -8,7 +8,8 @@ import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
 import { file, image, uploadPresence, type MediaUploader, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
-import { mediaUploadAt, uploadsOf } from "../src/upload";
+import { mediaUploadAt } from "../src/upload";
+import { uploadsOf } from "../src/media-view";
 import { remoteEffect } from "@editor-components/core/binding";
 
 // Uploads into media blocks, whatever happens meanwhile. New uploads, replacements, copies pasted

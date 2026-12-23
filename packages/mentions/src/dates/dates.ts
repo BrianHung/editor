@@ -90,6 +90,7 @@ export function isTimeZone(timeZone: string): boolean {
     new Intl.DateTimeFormat("en-US", { timeZone });
     return true;
   } catch {
+    // `Intl` throws a RangeError for a zone it doesn't know, its only way to say so.
     return false;
   }
 }

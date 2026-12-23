@@ -4,8 +4,9 @@ import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { asExtension, Facet, type Extension } from "./facet";
 import { correction as correctionFacet, plugin } from "./extension";
-import { allowDocChange, StateEffect, effectsIn, effectValues } from "./transaction";
-import { isRemoteTransaction, isHistoryTransaction } from "./transaction";
+import { StateEffect, effectsIn, effectValues } from "./transaction";
+import { allowDocChange } from "./mode";
+import { isRemoteTransaction, isHistoryTransaction } from "./origin";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {

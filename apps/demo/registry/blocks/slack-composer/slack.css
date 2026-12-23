@@ -27,7 +27,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 @layer editor-components.styles {
   /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
   .style-slack {

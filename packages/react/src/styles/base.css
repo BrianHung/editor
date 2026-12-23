@@ -25,7 +25,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.base {
   /* A bullet a style can name in `list-style-type`: a small square, smaller than `square`. */

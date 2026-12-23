@@ -58,7 +58,7 @@ function loro(r: Replica, seed?: string) {
   let undoPlugin: Plugin | undefined;
   return union(
     basicSetup(),
-    plugin.of(({ schema }) => {
+    plugin.compute([], ({ schema }) => {
       if (seed && r.doc.getMap("doc").size === 0) {
         updateLoroToPmState(r.doc, new Map(), EditorState.create({ doc: parseContent(schema, seed) }));
         r.doc.commit();
@@ -67,7 +67,7 @@ function loro(r: Replica, seed?: string) {
     }),
     // Another peer's edits, and the shared document's first load, are known as theirs.
     loroSync({ doc: r.doc }),
-    plugin.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
+    plugin.compute([], () => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
     loroSync.cursors({ store: r.cursors, user: r.person }),
     // ⌘Z and the undo command are Loro's, the only history: ahead of the one `basicSetup` brings, and
     // with nothing left to undo they stop rather than reach it.

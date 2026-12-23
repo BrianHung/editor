@@ -25,7 +25,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.message {
   /* A message box's list items keep a little air, though its blocks have none between them. */

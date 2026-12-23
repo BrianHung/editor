@@ -24,7 +24,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.media {
   /* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */

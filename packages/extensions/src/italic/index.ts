@@ -29,7 +29,7 @@ const italicParts = sameFor(
     union(
       markSpecs.of(italicSpecs),
       toggleItalic.keyBinding,
-      inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
+      inputRule.compute([], ({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
       italic.markdown,
     ),
 );

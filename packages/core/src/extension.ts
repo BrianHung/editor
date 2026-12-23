@@ -2,16 +2,16 @@ import type { AttributeSpec, MarkSpec, Node, NodeSpec, NodeType } from "prosemir
 import type { EditorState, Plugin, Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { editorError } from "./diagnostic";
-import { contentsOf, type Extension, type ExtensionContext, Facet, locate, makeExtension, treeOf } from "./facet";
+import { contentsOf, type Extension, Facet, locate, makeExtension, treeOf } from "./facet";
 import { StateEffect } from "./transaction";
 
 // The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
 
-/** Plugins, or a function making each editor's own from its schema. */
-export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
-
-/** ProseMirror plugins, highest precedence first. */
-export const plugin = Facet.define<PluginSource>({ name: "plugin" });
+/**
+ * ProseMirror plugins, highest precedence first: `plugin.of(myPlugin)`. Each editor's own, made from
+ * its schema or from other facets, is computed: `plugin.compute([], ({ schema }) => new Plugin(…))`.
+ */
+export const plugin = Facet.define<Plugin | readonly Plugin[]>({ name: "plugin" });
 
 /** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
 export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews", static: true });

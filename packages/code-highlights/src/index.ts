@@ -17,5 +17,5 @@ export { type CodeToken, cssVariablesTheme } from "./themes";
  */
 export function codeHighlights(options: CodeHighlightsOptions): Extension {
   const loader = new Loader(options);
-  return plugin.of(() => codeHighlightsPlugin(loader));
+  return plugin.compute([], () => codeHighlightsPlugin(loader));
 }

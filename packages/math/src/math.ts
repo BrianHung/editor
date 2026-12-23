@@ -206,7 +206,7 @@ export interface MathOptions {
 export function math({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
     nodeSpecs.of({ math_block: mathBlockSpec }),
-    inputRule.of(() => [blockMathRule()]),
+    inputRule.compute([], () => [blockMathRule()]),
     Prec.highest(deleteBackward.handler.of(undoMathRule)),
     // Below the history's Backspace, which takes a conversion back first.
     deleteBackward.handler.of(mathDelete(false)),
@@ -272,7 +272,7 @@ const inlineMathAsTex = new Plugin({
 const defineInlineMath = () =>
   union(
     nodeSpecs.of({ math_inline: mathInlineSpec }),
-    inputRule.of(({ schema }) => inlineMathRules(schema)),
+    inputRule.compute([], ({ schema }) => inlineMathRules(schema)),
     insertMathInline.keyBinding,
     blockType.of({
       id: "math-inline",

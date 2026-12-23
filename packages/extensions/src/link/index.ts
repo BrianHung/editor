@@ -361,7 +361,8 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
 }
 
 /** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
-const linkPastedText = plugin.of(
+const linkPastedText = plugin.compute(
+  [],
   ({ schema }) =>
     new Plugin({
       props: {
@@ -407,7 +408,7 @@ const linkParts = sameFor(
       plugin.of(openOnClick),
       autolink
         ? union(
-            inputRule.of(({ schema }) => autolinkRule(markType(schema, "link"))),
+            inputRule.compute([], ({ schema }) => autolinkRule(markType(schema, "link"))),
             linkPastedText,
           )
         : union(),

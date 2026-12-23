@@ -112,7 +112,7 @@ function yjs(r: Replica, seed?: string) {
     uploadPresence.of(awarenessUploads(r)),
     // Another peer's edits are known as theirs.
     yjsSync(r.fragment),
-    plugin.of(({ schema }) => {
+    plugin.compute([], ({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       return [];
     }),

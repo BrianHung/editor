@@ -50,7 +50,7 @@ const suggesting = (clientID: string): Extension =>
     basicSetup(),
     suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     mode({ mode: "suggest" }),
-    plugin.of(() => collab({ clientID })),
+    plugin.compute([], () => collab({ clientID })),
   );
 
 /** `doc` with every suggestion accepted, or rejected. */
@@ -93,7 +93,7 @@ async function execute(actions: Action[]) {
     union(
       basicSetup(),
       suggestions(),
-      plugin.of(() => collab({ clientID: "b" })),
+      plugin.compute([], () => collab({ clientID: "b" })),
     ),
     { content },
   );

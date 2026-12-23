@@ -2,7 +2,7 @@ import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { settle } from "./config";
 import { correction as correctionFacet, dispatchFilter } from "./extension";
-import { isHistoryTransaction, isRemoteTransaction } from "./transaction";
+import { isHistoryTransaction, isRemoteTransaction } from "./origin";
 import { correctedKey, recordTransactions } from "./view";
 
 // What a view's dispatch does with a transaction, above both the view and the configuration: it

@@ -27,7 +27,8 @@ function isBelowLastBlock(view: EditorView, y: number) {
 export function clickBelow({ type: name = "paragraph" }: ClickBelowOptions = {}) {
   // Before the gap cursor's own click, which would put a gap cursor after a last table or code block.
   return Prec.high(
-    plugin.of(
+    plugin.compute(
+      [],
       ({ schema }) =>
         new Plugin({
           key,

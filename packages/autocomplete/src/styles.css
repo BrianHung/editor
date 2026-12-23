@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.autocomplete {
   /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,

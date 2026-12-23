@@ -95,6 +95,14 @@ describe("indentListItem and outdentListItem", () => {
     ));
 });
 
+test.each(["nested", "flat"] as const)("Shift+Tab on a top-level bullet leaves it a bullet, in %s lists", (lists) => {
+  const ed = setup(pageSetup({ lists }), "<ul><li><p>a</p></li></ul>");
+  ed.select(3);
+  ed.press("Shift-Tab");
+  expect(ed.view.state.doc.firstChild?.type.name).toBe(lists === "flat" ? "list" : "bullet_list");
+  ed.destroy();
+});
+
 describe("folding.toggleAt", () => {
   test("folding moves a cursor in the body to the summary's end", () =>
     apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), folding.toggleAt(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
@@ -224,6 +232,16 @@ describe("flat lists", () => {
       expect(outline(view.state.doc)).toBe('bullet("a") "b"');
       press("Backspace");
       expect(outline(view.state.doc)).toBe('bullet("ab")');
+    });
+
+    test("Backspace at a nested item's start with items under it lifts before it joins", () => {
+      // Backspace twice at a nested item's start, with an item under it, leaves its line text with the item under it, never joined above
+      const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li></ul>");
+      select(6); // the start of "b"
+      press("Backspace");
+      expect(outline(view.state.doc)).toBe('bullet("a" "b" bullet("c"))');
+      press("Backspace");
+      expect(outline(view.state.doc)).toBe('bullet("a") plain("b" bullet("c"))');
     });
 
     test("Shift+Tab on a top item in a quote stays put", () => {

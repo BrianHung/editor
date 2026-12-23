@@ -288,11 +288,7 @@ export const linkMentionChoice: PasteLinkChoice = {
 
 /** The host a link mention shows until its title comes: `prosemirror.net`. */
 export function linkHost(url: string): string {
-  try {
-    return new URL(url).host || url;
-  } catch {
-    return url;
-  }
+  return URL.canParse(url) ? new URL(url).host || url : url;
 }
 
 /** Every mention of a page in the ranges still without a title, once each. */

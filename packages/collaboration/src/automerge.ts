@@ -329,7 +329,7 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
   let made: { schema: Schema; adapter: SchemaAdapter; plugin: ReturnType<typeof syncPlugin> } | null = null;
   return union(
     keepsBlockMarks.of(false),
-    plugin.of(({ schema }) => {
+    plugin.compute([], ({ schema }) => {
       if (made?.schema !== schema) {
         const mapped = withSchema(adapter, schema);
         made = { schema, adapter: mapped, plugin: syncPlugin({ adapter: mapped, handle: noting, path }) };

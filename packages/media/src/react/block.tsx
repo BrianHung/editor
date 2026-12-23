@@ -225,11 +225,8 @@ export const LoadError = forwardRef<HTMLDivElement, useRender.ComponentProps<"di
 /** The host a source is on, or null for one on no host (a `data:` or `blob:` URL). */
 function hostOf(src: string | null | undefined): string | null {
   if (!src) return null;
-  try {
-    return new URL(src, globalThis.location?.href).host || null;
-  } catch {
-    return null;
-  }
+  const base = globalThis.location?.href;
+  return URL.canParse(src, base) ? new URL(src, base).host || null : null;
 }
 
 /** Props for `MediaBlock.Caption`. */

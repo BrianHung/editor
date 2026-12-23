@@ -35,7 +35,7 @@ const collapsibleListParts = sameFor(
     union(
       nodeSpecs.of(toggleListSpecs),
       folding,
-      trigger ? inputRule.of(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
+      trigger ? inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
       blockType.of({
         ...listTypes.toggle,
         group: "list",

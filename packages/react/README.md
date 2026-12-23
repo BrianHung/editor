@@ -149,6 +149,7 @@ Every rule is in a cascade layer under `editor-components`, so your unlayered CS
 | `editor-components.base` | `base.css` |
 | `editor-components.<package>` | That package's `styles.css`: `editor-components.table`, `editor-components.media`, … |
 | `editor-components.styles` | The styles below |
+| `editor-components.state` | What a block's state says, whatever it looks like: folded away, selected as a block. Last, so no block's or style's own `display` undoes it; restyle a state through its tokens, such as `--editor-selected` |
 
 To restyle a part, write a rule for its `data-node` or `data-slot`, with no `!important` or extra selectors:
 

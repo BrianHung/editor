@@ -1,5 +1,5 @@
 import type { Node, Attrs } from "prosemirror-model";
-import { TextSelection, type Transaction, AllSelection, type EditorState, NodeSelection } from "prosemirror-state";
+import { TextSelection, type Transaction, AllSelection, type EditorState } from "prosemirror-state";
 import { liftTarget, Mapping } from "prosemirror-transform";
 import { Command } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
@@ -132,12 +132,13 @@ export const turnInto =
       if (blocks.ranges.some((range) => liftTarget(range) === null)) return false;
       if (!dispatch) return true;
     }
-    // A selection of whole blocks (a block selection, say) maps through the blocks leaving by its
-    // ends, which can land past the title the command must turn: their text is selected instead,
-    // the titles and not their children, as a cursor in them would turn them.
+    // A selection of whole blocks (a block, or a block selection) maps through the blocks leaving by
+    // its ends, which can land past the title the command must turn: their text is selected instead,
+    // the titles and not their children, as a cursor in them would turn them. So every command
+    // turns the blocks from a text selection, however they were selected.
     const spans = [...blocks.runs, ...blocks.held];
     const text =
-      !(state.selection instanceof TextSelection || state.selection instanceof NodeSelection || state.selection instanceof AllSelection) && spans.length
+      !(state.selection instanceof TextSelection || state.selection instanceof AllSelection) && spans.length
         ? TextSelection.create(state.doc, Math.min(...spans.map((span) => span.from)), Math.max(...spans.map((span) => span.to)))
         : null;
     const tr = turned(state, view, command, options, blocks, text);

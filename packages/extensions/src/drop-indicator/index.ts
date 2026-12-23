@@ -1,5 +1,5 @@
 import { plugin, ViewPlugin, type Extension } from "@editor-components/core";
-import type { Slice } from "prosemirror-model";
+import { type Node, Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -13,10 +13,21 @@ function wholeBlocks(slice: Slice): boolean {
   return !!node?.isBlock;
 }
 
+/**
+ * Whether whole blocks, `slice`, can be dropped right at `pos` in `doc`: as they are, into a parent
+ * like theirs (an item between items), or with the wrapper they were dragged out of, closed, where
+ * that fits (a numbered item above a bulleted list stays numbered, as its own list).
+ */
+export function dropsAt(doc: Node, pos: number, slice: Slice): boolean {
+  if (!wholeBlocks(slice)) return false;
+  if (dropPoint(doc, pos, slice) === pos) return true;
+  return slice.openStart > 0 && dropPoint(doc, pos, new Slice(slice.content, 0, 0)) === pos;
+}
+
 /** Whether the blocks dragged in `view` can be dropped right at `pos`. */
 function canDrop(view: EditorView, pos: number): boolean {
   const slice = view.dragging?.slice;
-  return !!slice && wholeBlocks(slice) && dropPoint(view.state.doc, pos, slice) === pos;
+  return !!slice && dropsAt(view.state.doc, pos, slice);
 }
 
 /** Put `line` (in window coordinates) where `element` draws it, inside `parent`. */

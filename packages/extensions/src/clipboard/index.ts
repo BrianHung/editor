@@ -454,13 +454,17 @@ export interface ClipboardOptions {
 const textOut = sameFor(
   (plainText: PlainText): Extension =>
     Prec.lowest(
-      plugin.of(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
+      plugin.compute(
+        [],
+        () => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } }),
+      ),
     ),
 );
 /** Pasted HTML read as blocks, and copied blocks written as HTML. */
 const htmlIn = sameFor(
   (colors: ClipboardOptions["colors"], tableText: TableText): Extension =>
-    plugin.of(
+    plugin.compute(
+      [],
       ({ schema }) =>
         new Plugin({
           props: {

@@ -1,4 +1,4 @@
-import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
+import { type NodeSpec, type DOMOutputSpec, type Node, type ResolvedPos, type TagParseRule, Schema } from "prosemirror-model";
 import { Command, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
@@ -130,6 +130,20 @@ function splitOut(state: EditorState): Transaction | null {
   if (last >= item.childCount - 1 || isFolded(state, $from.before(depth)) || holdsRest(item, last)) return null;
   return state.tr.split($from.posAtIndex(index, depth), 1, [{ type: item.type, attrs: { kind: "plain" } }]);
 }
+
+/**
+ * Backspace at the start of a block in an item's body with blocks after it: the block leaves the
+ * item as Shift+Tab has it leave (`splitOut`), a line of its own with the blocks after it under it,
+ * rather than joining the item's line. Backspace first lifts, then joins.
+ */
+const liftBodyBlock: Command = (state, dispatch) => {
+  const { $cursor } = state.selection as { $cursor?: ResolvedPos | null };
+  if (!$cursor || $cursor.parentOffset > 0) return false;
+  const split = splitOut(state);
+  if (!split) return false;
+  dispatch?.(unwrapBare(split).scrollIntoView());
+  return true;
+};
 
 /** Strict nesting, over the items `selectedTo` reaches. */
 function strictTo(state: EditorState): { strict: true; to?: number } {
@@ -502,6 +516,7 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     namedBoxes("list"),
     enter.handler.of(splitPlainLine),
     enter.handler.of(keepingPlainItems(createSplitListCommand({ strict: true }))),
+    deleteBackward.handler.of(liftBodyBlock),
     deleteBackward.handler.of(keepingPlainItems(joinListUp)),
     deleteBackward.handler.of(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler.of(indentList),
@@ -510,7 +525,7 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     toggleFlatList({ kind: "ordered" }).keyBinding,
     toggleChecked.keyBinding,
     todoShortcuts,
-    inputRule.of(() => [
+    inputRule.compute([], () => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
         const order = Number(match[1]);

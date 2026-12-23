@@ -220,3 +220,29 @@ export function scrollerOf(el: Element, { overflowing = false }: ScrollerOptions
   }
   return null;
 }
+
+/**
+ * @internal `view.posAtDOM`, or null where it throws: for a node the view draws but hasn't mapped yet
+ * (a node view's own DOM, or one being drawn), or no longer draws (between a change and its redraw).
+ */
+export function posAtDOMOrNull(view: EditorView, node: Node, offset: number): number | null {
+  try {
+    return view.posAtDOM(node, offset);
+  } catch {
+    // Its only way to say the node isn't mapped.
+    return null;
+  }
+}
+
+/**
+ * @internal `view.coordsAtPos`, or null where it throws: for a position the document no longer has
+ * (a range read before a remote edit), or in a view with no layout.
+ */
+export function coordsAtPosOrNull(view: EditorView, pos: number, side?: number): { left: number; right: number; top: number; bottom: number } | null {
+  try {
+    return view.coordsAtPos(pos, side);
+  } catch {
+    // Its only way to say the position isn't drawn.
+    return null;
+  }
+}

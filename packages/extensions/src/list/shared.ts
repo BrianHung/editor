@@ -55,6 +55,19 @@ export const outdentListItem: Command = (state, dispatch, view) => {
   return true;
 };
 
+/**
+ * Un-nest the list item at the selection one level (Shift+Tab). An item at the top of its list
+ * declines, leaving the key to what is bound after it: it leaves its list by Backspace, or by Enter
+ * when empty, as a flat list's does.
+ */
+export const outdentNestedItem: Command = (state, dispatch, view) => {
+  const item = state.schema.nodes.list_item;
+  const { $from, $to } = state.selection;
+  const range = item && $from.blockRange($to, (node) => node.firstChild?.type === item);
+  if (!range || range.depth < 2 || $from.node(range.depth - 1).type !== item) return false;
+  return outdentListItem(state, dispatch, view);
+};
+
 /** `tr` with the items it lifted, where its selection is, split out of their new list into one like `own`. */
 function keepListKind(tr: Transaction, own: Node): Transaction {
   const { $from, $to } = tr.selection;

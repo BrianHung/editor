@@ -51,7 +51,7 @@ export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {})
       default: null,
       toDOM: "data-block-id",
     }),
-    plugin.of(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
+    plugin.compute([], ({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
   );
 }
 

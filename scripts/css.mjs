@@ -133,7 +133,8 @@ export function lintStylesheet(text, { layer }) {
   const first = top[0];
   const opens = first?.type === "statement" && first.prelude.replace(/\s+/g, " ") === ORDER.replace(/\s+/g, " ").slice(0, -1);
   if (!opens) problems.push("doesn't open with the layers' order (scripts/css.mjs's ORDER)");
-  const allowed = layer ? [layerName(layer)] : LAYERS.map(layerName);
+  // Every package may put what a block's state says (folded, selected) in the last layer, `state`.
+  const allowed = layer ? [layerName(layer), layerName("state")] : LAYERS.map(layerName);
   for (const node of opens ? top.slice(1) : top) {
     const name = node.type === "block" && /^@layer\s+(\S+)$/.exec(node.prelude)?.[1];
     if (!name) problems.push(`has \`${(node.prelude ?? node.property).slice(0, 60)}\` outside a layer`);

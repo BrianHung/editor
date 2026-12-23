@@ -375,7 +375,7 @@ function yjsPositions(): Extension {
   };
   return union(
     // After the binding's own view, which has written the document to Yjs by then.
-    plugin.of(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
+    plugin.compute([], () => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
     positionFinder.of((tr) => {
       const record = kept.get(tr.before);
       if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;

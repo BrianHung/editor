@@ -267,7 +267,7 @@ test("rebaseTransaction moves steps and effects, keeps meta", () => {
   // rebaseTransaction: steps and effects over what was applied since; ProseMirror's meta kept, an unknown key not, a plugin's own refused
   const extension = union(
     basics(),
-    plugin.of(() => history()),
+    plugin.compute([], () => history()),
   );
   const state = stateOf(extension, ({ doc, p }) => doc(p("hello world")));
   const at = StateEffect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
@@ -310,7 +310,8 @@ describe("input rules", () => {
     const view = mount(
       union(
         basics(),
-        inputRule.of(
+        inputRule.compute(
+          [],
           ({ schema }) => new InputRule(/^#\s$/, (state, _m, start, end) => state.tr.delete(start, end).setBlockType(start, start, schema.nodes.heading!)),
         ),
         inputRule.of(new InputRule(/->$/, "→")),
@@ -366,7 +367,7 @@ describe("resolving again", () => {
   test("returns a state's plugins and adopts other editors", () => {
     // hands back a state's plugins, the input rules' and node views' included, and makes another editor its own
     const each: Plugin[] = [];
-    const made = plugin.of(() => each[each.push(new Plugin({})) - 1] ?? []);
+    const made = plugin.compute([], () => each[each.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) }));
     const state = createState(ext);
     const again = resolveExtension(ext, { schema: state.schema, state }).plugins;

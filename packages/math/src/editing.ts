@@ -76,10 +76,17 @@ const key = new PluginKey<PluginState>("math-editing");
 
 /**
  * Where equations are edited, as `math({ edit })` says: configuration, so a facet, never plugin
- * state, which a reconfigure keeps by its key and would outlive the `math` that set it. The
- * first `math` wins, as its keyed plugin does.
+ * state, which a reconfigure keeps by its key and would outlive the `math` that set it. Two `math`
+ * that say different places conflict, which throws (`core/config-conflict`).
  */
-export const mathEditMode = Facet.define<MathEditMode, MathEditMode>({ name: "mathEditMode", combine: (modes) => modes[0] ?? "popover" });
+export const mathEditMode = Facet.define<MathEditMode, MathEditMode>({
+  name: "mathEditMode",
+  combine: (modes) =>
+    Facet.combineConfig(
+      modes.map((edit) => ({ edit })),
+      { edit: "popover" },
+    ).edit,
+});
 
 /**
  * An equation opened in a popover, at its position: an event, heard with `effectListener` or

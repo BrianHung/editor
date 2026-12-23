@@ -90,7 +90,7 @@ Positions in an effect refer to the document its transaction produces. A kind th
 
 ## Per-editor state
 
-A plugin given as an object is shared by every editor made from the extension. A plugin from a factory, `plugin.of(() => …)`, belongs to one editor. `resolveExtension(extension, { schema, state })` in `@editor-components/core/binding` returns an editor's plugins when it is reconfigured.
+A plugin given as an object is shared by every editor made from the extension. A computed plugin, `plugin.compute([], ({ schema }) => …)`, belongs to one editor. `resolveExtension(extension, { schema, state })` in `@editor-components/core/binding` returns an editor's plugins when it is reconfigured.
 
 No package keeps per-editor data in module variables:
 

@@ -8,12 +8,14 @@
 // API names a product (Notion, Slack…): behaviour and formats are named, never the app that has
 // them (the same section). And when a facet's `name` isn't its binding, or is plural though one input
 // isn't a record keyed by name (docs/naming.md, R12). And when a doc comment in a package's source
-// cites another editor or an app (CodeMirror, Notion…): it says what the code does instead.
+// cites another editor or an app (CodeMirror, Notion…): it says what the code does instead. And when
+// a facet's `combine` keeps its first input without saying the highest wins on purpose. And when a
+// `catch` drops its error without saying why, or a `try` wraps a view lookup that has an `OrNull`.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { booleanBundles, camelCaseValues, citedProducts, facetNameProblems, productNames } from "./rules.ts";
+import { booleanBundles, camelCaseValues, citedProducts, facetNameProblems, firstWins, productNames, silentCatches } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -29,6 +31,8 @@ const camel = [];
 const products = [];
 const facets = [];
 const cited = [];
+const silent = [];
+const catches = [];
 for (const dir of readdirSync(root)) {
   const file = join(root, dir, "package.json");
   if (!existsSync(file) || JSON.parse(readFileSync(file, "utf8")).private) continue;
@@ -53,6 +57,8 @@ for (const file of sources) {
   const text = readFileSync(join(root, file), "utf8");
   for (const { line, code } of facetNameProblems(file, text)) facets.push(`packages/${file}:${line}: ${code}`);
   if (!file.startsWith("test-utils/")) for (const { line, name } of citedProducts(text)) cited.push(`packages/${file}:${line}: ${name}`);
+  for (const { line, code } of firstWins(text)) silent.push(`packages/${file}:${line}: ${code}`);
+  for (const { line, code } of silentCatches(file, text)) catches.push(`packages/${file}:${line}: ${code}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
@@ -70,7 +76,14 @@ if (products.length)
 if (facets.length) console.error(`Facets named for something other than one input (docs/naming.md, R12):\n  ${facets.join("\n  ")}`);
 if (cited.length)
   console.error(`Doc comments citing another editor or app; say what the code does (comparisons go in docs/naming.md):\n  ${cited.join("\n  ")}`);
-if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length || cited.length) process.exit(1);
+if (silent.length)
+  console.error(
+    `Facets that take their first input and drop the rest silently; use Facet.combineConfig, which throws on a conflict, or say in a comment above that the highest "wins":\n  ${silent.join("\n  ")}`,
+  );
+if (catches.length)
+  console.error(`Errors dropped without a reason; say in a comment why the fallback is right, or use a lookup that answers null:\n  ${catches.join("\n  ")}`);
+if (missing.length || wide.length || bundles.length || camel.length || products.length || facets.length || cited.length || silent.length || catches.length)
+  process.exit(1);
 console.log(
   "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, writes its string values in kebab-case, names no product, names each facet for one input, and cites no other editor in a doc comment.",
 );

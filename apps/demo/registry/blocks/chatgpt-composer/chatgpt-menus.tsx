@@ -192,7 +192,8 @@ export function chatGPTMenus({
  * kind `"link"` with no label, so it reads as the address when sent. Pasted into code, it stays text.
  */
 export const pasteLinkAsChip = () =>
-  plugin.of(
+  plugin.compute(
+    [],
     ({ schema }) =>
       new Plugin({
         props: {

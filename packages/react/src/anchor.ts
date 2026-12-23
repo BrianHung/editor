@@ -1,5 +1,5 @@
 import type { EditorView } from "prosemirror-view";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, coordsAtPosOrNull } from "@editor-components/core";
 
 /**
  * What a popover is positioned against: the shape Base UI's `anchor` and Floating UI's virtual
@@ -37,16 +37,12 @@ export interface DocRange {
 export function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null {
   // A popover may measure its anchor after the editor has gone.
   if (view.isDestroyed) return null;
-  try {
-    const a = view.coordsAtPos(from);
-    const b = to === from ? a : view.coordsAtPos(to, -1);
-    const left = Math.min(a.left, b.left);
-    const top = Math.min(a.top, b.top);
-    return new DOMRect(left, top, Math.max(a.right, b.right) - left, Math.max(a.bottom, b.bottom) - top);
-  } catch {
-    // coordsAtPos throws for a position the document no longer has, as a range read before a remote edit: no anchor.
-    return null;
-  }
+  const a = coordsAtPosOrNull(view, from);
+  const b = to === from ? a : coordsAtPosOrNull(view, to, -1);
+  if (!a || !b) return null;
+  const left = Math.min(a.left, b.left);
+  const top = Math.min(a.top, b.top);
+  return new DOMRect(left, top, Math.max(a.right, b.right) - left, Math.max(a.bottom, b.bottom) - top);
 }
 
 /** A range of the document as an anchor, measured each time it is asked. */

@@ -394,8 +394,15 @@ function refusal(tr: Transaction, state: EditorState): Transaction | null {
 
 // Recording an edit as suggestions.
 
-/** How the editor's suggestions get their ids: the first `suggestions`'s. */
-export const suggestionId = Facet.define<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionId" });
+/** How the editor's suggestions get their ids: `suggestions({ generateId })`. Two different ones conflict, which throws. */
+export const suggestionId = Facet.define<() => string, () => string>({
+  combine: (ids) =>
+    Facet.combineConfig(
+      ids.map((generate) => ({ generate })),
+      { generate: randomId },
+    ).generate,
+  name: "suggestionId",
+});
 
 /** What the library's exact record of an edit would have broken, each with its words for a log. */
 export const blocksReplacedReasons = {

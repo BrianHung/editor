@@ -23,7 +23,7 @@ export { type CommentsOptions, type CommentsState, commentsOf } from "./comments
  */
 export function comments(options?: CommentsOptions) {
   return union(
-    plugin.of(() => commentsPlugin()),
+    plugin.compute([], () => commentsPlugin()),
     commentsListener(options),
     keptEnds,
   );

@@ -14,7 +14,10 @@ import {
 } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, NodeSelection } from "prosemirror-state";
-import { isCopiedImage, pasteMediaURL, measureMedia, mediaPlugin, uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
+import { isCopiedImage, pasteMediaURL } from "./paste";
+import { measureMedia } from "./measure";
+import { mediaPlugin } from "./media-view";
+import { uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
 import {
   isMedia,
   type MediaBlockSpec,
@@ -110,7 +113,7 @@ const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   Prec.high(
     union(
-      plugin.of(() => mediaPlugin()),
+      plugin.compute([], () => mediaPlugin()),
       measureMedia,
       keymap.compute([mediaBlockFacet], (ctx) => {
         const names = new Set(ctx.facet(mediaBlockFacet).map((spec) => spec.name));

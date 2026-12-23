@@ -23,7 +23,6 @@ export {
   nodeSpecs,
   nodeViews,
   plugin,
-  type PluginSource,
 } from "./extension";
 export { type FileDropContext, type FileHandler, type FilePasteContext, fileDropHandler, filePasteHandler } from "./files";
 
@@ -67,7 +66,11 @@ export type { DiagnosticCodes } from "./diagnostic-codes";
 /** @internal */
 export { changedMapping, changedNodes, changedRanges, mapPos, mapPosOrNull } from "./change";
 /** @internal */
-export { effectsIn, imeCompositionOf, isDirectEdit, positionFinderOf, skipHistory, skipsHistory } from "./transaction";
+export { effectsIn, imeCompositionOf, skipHistory, skipsHistory } from "./transaction";
+/** @internal */
+export { isDirectEdit } from "./mode";
+/** @internal */
+export { positionFinderOf } from "./origin";
 /** @internal */
 export {
   type ArrowDirection,
@@ -77,6 +80,8 @@ export {
   isComposingKey,
   isDOMElement,
   isDOMNode,
+  coordsAtPosOrNull,
+  posAtDOMOrNull,
   type ScrollerOptions,
   scrollerOf,
   watchCompositions,

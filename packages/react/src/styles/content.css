@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.base {
   /* A bullet a style can name in `list-style-type`: a small square, smaller than `square`. */
@@ -472,19 +473,25 @@
 }
 
 @layer editor-components.block-selection {
-  /* Blocks selected as blocks (`blockSelection`): a tint over each, under its text, whatever its own background. */
+  /* Blocks selected as blocks (`blockSelection`): the tint's corners, which a block's own give way to. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
     border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    box-shadow:
-      inset 0 0 0 0px transparent,
-      inset 0 0 0 100vmax var(--editor-selected),
-      0 0 0 0px var(--editor-selected);
-    clip-path: none;
   }
 
   /* The box a drag across the margin draws: a fainter tint of the same color. */
   [data-slot="block-selection-band"] {
     background: color-mix(in oklab, var(--primary, #2563eb) 8%, transparent);
+  }
+}
+
+@layer editor-components.state {
+  /* A tint over each block selected as a block, under its text, whatever its own background or clip. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
+    box-shadow:
+      inset 0 0 0 0px transparent,
+      inset 0 0 0 100vmax var(--editor-selected),
+      0 0 0 0px var(--editor-selected);
+    clip-path: none;
   }
 }
 
@@ -699,9 +706,6 @@
     > :where(:first-child) {
     position: relative;
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)) {
-    display: none;
-  }
   /* A list item's lines, and a flat item's marker, pad above and below. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
@@ -818,9 +822,6 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
     rotate: 0deg;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
-    display: none;
   }
   /* A widget may come wrapped in an inline span; the line is a block of its own. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(span:has(> [data-slot="toggle-placeholder"])) {
@@ -1034,6 +1035,14 @@
     flex: 1;
     min-width: 0;
     padding: 0px;
+  }
+}
+
+@layer editor-components.state {
+  /* A folded toggle shows its first line only: every block under it is hidden, whatever its own `display`. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)),
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
+    display: none;
   }
 }
 

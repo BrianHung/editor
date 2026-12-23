@@ -3,7 +3,7 @@ import { columnWidthsOf, MIN_COLUMN_WIDTH } from "#internal";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, posAtDOMOrNull } from "@editor-components/core";
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
 export interface ColumnGap {
@@ -23,13 +23,9 @@ function columnsOf(view: EditorView, pos: number): Element[] {
 /** The position of the row drawn as `row`, or -1 when it is gone. */
 function rowPos(view: EditorView, row: Element): number {
   if (!row.isConnected) return -1;
-  try {
-    const pos = view.posAtDOM(row, 0) - 1;
-    return view.state.doc.nodeAt(pos)?.type.name === "column_list" ? pos : -1;
-  } catch {
-    // posAtDOM throws for a node the view no longer draws, between a change and its redraw.
-    return -1;
-  }
+  const at = posAtDOMOrNull(view, row, 0);
+  if (at === null) return -1;
+  return view.state.doc.nodeAt(at - 1)?.type.name === "column_list" ? at - 1 : -1;
 }
 
 /** The gap under a point, if the point is between two columns. */

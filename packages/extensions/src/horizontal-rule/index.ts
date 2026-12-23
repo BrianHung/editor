@@ -17,7 +17,8 @@ let made: Extension | undefined;
 export function horizontalRule(): Extension {
   return (made ??= union(
     nodeSpecs.of(horizontalRuleSpecs),
-    inputRule.of(
+    inputRule.compute(
+      [],
       ({ schema }) =>
         new InputRule(/^---$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);

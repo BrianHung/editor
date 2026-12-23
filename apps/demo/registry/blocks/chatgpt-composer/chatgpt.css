@@ -27,7 +27,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 @layer editor-components.styles {
   /* A long menu's edges fade over 16px, trading off as it scrolls from top to bottom. */
   /* Code's colors in light, measured in ChatGPT: keywords and operators one plum, names, types and

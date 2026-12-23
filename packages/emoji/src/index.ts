@@ -35,7 +35,7 @@ export function emoji({ store, lazy }: EmojiOptions = {}) {
     emojiConfig.of({ store, lazy }),
     swapped,
     plugin.of(emojiPlugin),
-    inputRule.of(() => emojiShortcodeRule(emojiStoreOf)),
+    inputRule.compute([], () => emojiShortcodeRule(emojiStoreOf)),
     recordTypedEmoji,
   );
 }

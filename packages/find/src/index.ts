@@ -282,7 +282,7 @@ const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g
  */
 export function find() {
   return union(
-    plugin.of(() => [findPlugin(), search()]),
+    plugin.compute([], () => [findPlugin(), search()]),
     revealSelectedMatch,
     openFind.keyBinding,
     findNextMatch.keyBinding,

@@ -27,7 +27,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 @layer editor-components.styles {
   /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
  * shortcuts and headings, a ring and two shadows for a border. */

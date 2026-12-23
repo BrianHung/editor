@@ -1,6 +1,6 @@
 import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
-import { type EditorState, NodeSelection, type Transaction, TextSelection } from "prosemirror-state";
+import { type EditorState, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
 import { heading } from "../heading";
 
@@ -83,10 +83,7 @@ const setToggleHeading =
       dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
       return true;
     }
-    // A textblock selected whole (by its handle) is turned as a cursor in it would be.
-    const whole = state.selection instanceof NodeSelection && state.selection.node.isTextblock;
-    const $from = whole ? state.doc.resolve(state.selection.from + 1) : state.selection.$from;
-    const until = whole ? state.selection.to - 1 : state.selection.to;
+    const { $from, to: until } = state.selection;
     if (!$from.parent.isTextblock || isInCode($from) || $from.depth < 1) return false;
     if (!toggleHeadingRange(state.doc, $from.pos, level, until)) return false;
     if (dispatch) {
@@ -143,7 +140,8 @@ export function collapsibleHeading(): Extension {
     nodeSpecs.of(toggleHeadingSpecs),
     folding,
     deleteBackward.handler.of(backspaceToHeading),
-    inputRule.of(
+    inputRule.compute(
+      [],
       () =>
         new InputRule(/^>\s$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);

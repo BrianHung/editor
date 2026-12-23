@@ -7,7 +7,7 @@ import { NodeSelection, type EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type MediaStatus, useMediaBlock } from "./use-media-block";
-import { isDOMElement, formatFileSize } from "@editor-components/core";
+import { isDOMElement, formatFileSize, posAtDOMOrNull } from "@editor-components/core";
 
 /**
  * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or
@@ -15,13 +15,8 @@ import { isDOMElement, formatFileSize } from "@editor-components/core";
  * node that draws `el` just before, at or two before it.
  */
 function posOf(view: EditorView, el: Element): number | null {
-  let at: number;
-  try {
-    at = view.posAtDOM(el, 0);
-  } catch {
-    // posAtDOM throws for an element the view hasn't mapped (one being drawn or already removed): no block.
-    return null;
-  }
+  const at = posAtDOMOrNull(view, el, 0);
+  if (at === null) return null;
   for (const pos of [at - 1, at, at - 2]) if (pos >= 0 && view.nodeDOM(pos) === el) return pos;
   return null;
 }

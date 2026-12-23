@@ -23,7 +23,8 @@
   editor-components.comments,
   editor-components.review,
   editor-components.message,
-  editor-components.styles;
+  editor-components.styles,
+  editor-components.state;
 
 @layer editor-components.mermaid {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {

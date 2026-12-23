@@ -24,8 +24,7 @@ import {
   reconfigured,
 } from "./extension";
 import {
-  computeContext,
-  type ExtensionContext,
+  computeInput,
   type Extension,
   facetValues,
   type Part,
@@ -229,18 +228,15 @@ export function resolveExtension(
   const unbound = new Set<string>();
   for (const part of parts) {
     if (isInput(part, plugin)) {
-      const source = part.value;
-      pluginList.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? make(part, source) : source].flat()));
+      pluginList.push(...once(old?.plugins.get(part), made.plugins, part, () => [make(part)].flat()));
     } else if (isInput(part, keymap)) {
-      const source = part.value;
-      const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? make(part, source) : source]);
+      const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [make(part)]);
       const resolved = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
       keymaps.set(part, resolved);
       pluginList.push(resolved.plugin);
     } else if (isInput(part, inputRule)) {
       if (rulesAt < 0) rulesAt = pluginList.length;
-      const source = part.value;
-      rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? make(part, source) : source].flat()));
+      rules.push(...once(old?.rules.get(part), made.rules, part, () => [make(part)].flat()));
     } else if (isInput(part, nodeViews)) {
       // A node has one view: the highest of its views and components.
       for (const [name, view] of Object.entries(part.value)) if (!(name in nodeComponentList)) views[name] ??= view;
@@ -279,10 +275,9 @@ export function resolveExtension(
  */
 function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>, previous?: ReadonlyMap<Facet<unknown, unknown>, unknown>) {
   const values = facetValues(schema, groups, madeFacets, previous);
-  const ctx: ExtensionContext = { schema };
   const valueIn = (facet: Facet<unknown, unknown>) => (values.has(facet) ? values.get(facet) : facet.default);
-  /** What a part given as a function makes: computed from its dependencies, or made for this editor from the schema. */
-  const make = <T>(part: Part, source: (ctx: ExtensionContext) => T): T => source(part.computed ? computeContext(part.computed.deps, schema, valueIn) : ctx);
+  /** What a part of a facet the configuration makes holds: its value, or, computed (`facet.compute`), made for this editor from its dependencies. */
+  const make = <T>(part: Part & { value: T }): T => (part.computed ? (computeInput(part.computed, schema, valueIn) as T) : part.value);
   /** What `part` makes: what it made last time while the facets it is computed from are unchanged, recorded in `into`. */
   const once = <T>(had: PartOutput<T> | undefined, into: Map<Part, PartOutput<T>>, part: Part, make: () => T[]): readonly T[] => {
     if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) had = { out: make(), read: readOf(part, groups) };

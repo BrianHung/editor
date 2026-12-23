@@ -2,7 +2,7 @@ import { StateEffect, mapPosOrNull, changedMapping, changedRanges, effectsIn, ch
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction, NodeSelection } from "prosemirror-state";
 import { optionalTextAttr, type MediaBlockSpec, mediaSpec, isMedia } from "./schema";
-import type { UploadPresenceStatus } from "./upload";
+import type { UploadPresenceStatus } from "./uploader";
 
 /*
  * What the editor's state holds of the uploads this peer runs: each upload, where its block is, and

@@ -4,7 +4,7 @@ import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useMode, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { editorError, isDOMNode, isDOMElement, scrollerOf } from "@editor-components/core";
+import { editorError, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -48,12 +48,8 @@ export interface UseBubbleMenu {
 const endOf = (view: EditorView, to: number): VirtualAnchor => ({
   getBoundingClientRect: () => {
     if (view.isDestroyed) return new DOMRect();
-    try {
-      const end = view.coordsAtPos(to, -1);
-      return new DOMRect(end.right, end.top, 0, end.bottom - end.top);
-    } catch {
-      return new DOMRect();
-    }
+    const end = coordsAtPosOrNull(view, to, -1);
+    return end ? new DOMRect(end.right, end.top, 0, end.bottom - end.top) : new DOMRect();
   },
   contextElement: view.dom,
 });

@@ -17,7 +17,8 @@ const key = new PluginKey("trailing-node");
  * block something else.
  */
 export function trailingNode({ type: name = "paragraph" }: TrailingNodeOptions = {}) {
-  return plugin.of(
+  return plugin.compute(
+    [],
     ({ schema }) =>
       new Plugin({
         key,

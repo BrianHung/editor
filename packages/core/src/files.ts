@@ -38,7 +38,8 @@ function isPictureOfText(view: EditorView, data: DataTransfer | null): boolean {
 }
 
 /** One plugin for both facets: it asks the handlers in priority order, first one to take the files wins. */
-const filesPlugin: Extension = plugin.of(
+const filesPlugin: Extension = plugin.compute(
+  [],
   () =>
     new Plugin({
       props: {

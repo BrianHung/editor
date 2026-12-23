@@ -16,8 +16,8 @@ import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
 import { changedRanges } from "./change";
-import { allowDocChange, markDirect } from "./transaction";
-import { isRemoteTransaction, isHistoryTransaction } from "./transaction";
+import { allowDocChange, markDirect } from "./mode";
+import { isRemoteTransaction, isHistoryTransaction } from "./origin";
 
 /** The inputs to a facet, in priority order. */
 const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>

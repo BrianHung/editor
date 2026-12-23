@@ -38,7 +38,7 @@ const boldParts = sameFor(
     union(
       markSpecs.of(boldSpecs),
       toggleBold.keyBinding,
-      inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
+      inputRule.compute([], ({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
       bold.markdown,
     ),
 );
