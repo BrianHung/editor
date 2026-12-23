@@ -8,6 +8,7 @@ import {
   closeMath,
   type MathEditMode,
   mathEditingPlugin,
+  mathEditMode,
   openMathAt,
   removeClosedEmpty,
   setMathSource,
@@ -218,6 +219,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
     Prec.high(
       union(
         plugin.of(mathEditingPlugin(edit)),
+        mathEditMode.of(edit),
         removeClosedEmpty(edit),
         keymap.of({
           "Shift-Enter": mathNewline,

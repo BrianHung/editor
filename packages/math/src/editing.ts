@@ -1,4 +1,16 @@
-import { Command, correction, StateEffect, Prec, changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core";
+import {
+  Command,
+  correction,
+  Facet,
+  StateEffect,
+  Prec,
+  changedMapping,
+  editorError,
+  isDOMNode,
+  mapPos,
+  isInCode,
+  arrowIsForward,
+} from "@editor-components/core";
 import type { Node as PMNode, Fragment, Slice, NodeType, Schema } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -63,10 +75,11 @@ export const setOpen = StateEffect.define<Open | null>({
 const key = new PluginKey<PluginState>("math-editing");
 
 /**
- * Each plugin's edit mode. A construction option is never plugin state: a reconfigure keeps a
- * plugin's state by its key, so a mode kept there would outlive the `math({ edit })` that set it.
+ * Where equations are edited, as `math({ edit })` says: configuration, so a facet, never plugin
+ * state, which a reconfigure keeps by its key and would outlive the `math` that set it. The
+ * first `math` wins, as its keyed plugin does.
  */
-const modes = new WeakMap<Plugin, MathEditMode>();
+export const mathEditMode = Facet.define<MathEditMode, MathEditMode>({ name: "mathEditMode", combine: (modes) => modes[0] ?? "popover" });
 
 /**
  * An equation opened in a popover, at its position: an event, heard with `effectListener` or
@@ -106,10 +119,7 @@ export const mathEditingOf = (state: EditorState): MathEditing | null => {
 };
 
 /** Where this editor edits equations: `math({ edit })`. */
-export const mathEditModeOf = (state: EditorState): MathEditMode => {
-  const plugin = key.get(state);
-  return (plugin && modes.get(plugin)) ?? "popover";
-};
+export const mathEditModeOf = (state: EditorState): MathEditMode => mathEditMode.get(state);
 
 /**
  * Open the equation at `pos` in `tr`'s document. In a popover it is selected and its field opens;
@@ -287,7 +297,6 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
     },
     view: () => ({ update: (view, prev) => placeCursorBeside(edit, view, prev) }),
   });
-  modes.set(plugin, edit);
   return plugin;
 };
 
