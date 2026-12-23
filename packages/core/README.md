@@ -156,7 +156,7 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is a named slot that any package can define and extensions add inputs to. `facet.get(state)` reads the combined inputs, highest precedence first:
 
 ```ts fragment
-import { Facet, plugin, facetValue, union } from "@editor-components/core";
+import { Facet, plugin, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
 export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugin.of(toolbarPlugin) });
