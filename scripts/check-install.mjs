@@ -31,10 +31,14 @@
 // under the system's temporary folder (`TMPDIR`), and each goes once it has built.
 // `--quick`, the landing gate's, checks the Components app alone: npm, the page editor's items,
 // type-checked, in an app kept between runs. Package managers cache where scripts/caches.mjs says.
+//
+// The apps are independent, so `--jobs <n>` makes that many at once (3 on CI, 1 elsewhere, where a
+// laptop's disk and cores are shared), and every command is bounded by `--step-minutes` (5): one that
+// hangs (a stalled download, a prompt) fails, naming itself, instead of running out the CI job.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { unresolvable } from "./check-registry-versions.mjs";
 import { startRegistry } from "./local-registry.mjs";
@@ -50,6 +54,35 @@ const only = quick ? "components" : option("--only");
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const shadcnBin = join(root, "node_modules/.bin/shadcn");
+const jobs = Number(option("--jobs") ?? (process.env.CI ? 3 : 1));
+const stepMinutes = Number(option("--step-minutes") ?? 5);
+/** Runs at most `n` of the tasks it is given at once, each as a slot frees. */
+const limit = (n) => {
+  let running = 0;
+  const waiting = [];
+  const next = () => {
+    if (running >= n || !waiting.length) return;
+    running++;
+    const { task, resolve, reject } = waiting.shift();
+    task()
+      .then(resolve, reject)
+      .finally(() => {
+        running--;
+        next();
+      });
+  };
+  return (task) =>
+    new Promise((resolve, reject) => {
+      waiting.push({ task, resolve, reject });
+      next();
+    });
+};
+const app = limit(jobs);
+/** Waits for every task, then fails with the first that failed: none is left running as the apps go. */
+const settled = async (tasks) => {
+  const failed = (await Promise.allSettled(tasks)).find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
+};
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const write = (file, text) => {
   mkdirSync(dirname(file), { recursive: true });
@@ -221,12 +254,16 @@ try {
   });
   /** Runs `cmd`, echoing it; fails if it fails, or if the tree didn't resolve (the CLI may carry on). */
   async function run(cmd, args, cwd, pm = "npm") {
-    console.log(`\n$ ${[cmd.split("/").at(-1), ...args].join(" ")}`);
-    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: env(pm), maxBuffer: 1 << 26 }).catch((error) => {
-      console.error(error.stdout, error.stderr);
+    const line = [cmd.split("/").at(-1), ...args].join(" ");
+    // Apps run side by side: each command's output comes whole, under the app it is for.
+    const where = cwd === work ? "" : `[${basename(cwd)}] `;
+    const timeout = stepMinutes * 60_000;
+    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: env(pm), maxBuffer: 1 << 26, timeout }).catch((error) => {
+      console.error(`\n${where}$ ${line}\n`, error.stdout, error.stderr);
+      if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
     });
-    process.stdout.write(stdout + stderr);
+    process.stdout.write(`\n${where}$ ${line}\n${stdout}${stderr}`);
     if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
   }
@@ -466,46 +503,50 @@ try {
       const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
       const app = (clientOnly) =>
         `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
-      for (const pm of PACKAGE_MANAGERS)
-        for (const template of (option("--template") ?? "vite,next").split(",")) {
-          const name = `${template}-${pm}`;
-          const dir = await initApp(name, template, pm);
-          const shadcn = async (items) => {
-            await run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
-            await oneView(dir, pm);
-          };
-          for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
-          await shadcn(addArgs("recipes"));
-          write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), app(template === "next"));
-          const built = async () => {
-            await runScript(dir, pm, "build");
-            // Next.js's build type-checks only what its routes import.
-            if (template === "next") await run("npx", ["tsc", "--noEmit"], dir);
-            layered(dir);
-          };
-          await built();
-          if (template === "vite" && pm === "npm") {
-            await shadcn(all);
+      const apps = PACKAGE_MANAGERS.flatMap((pm) => (option("--template") ?? "vite,next").split(",").map((template) => ({ pm, template })));
+      await settled(
+        apps.map(({ pm, template }) =>
+          app(async () => {
+            const name = `${template}-${pm}`;
+            const dir = await initApp(name, template, pm);
+            const shadcn = async (items) => {
+              await run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
+              await oneView(dir, pm);
+            };
+            for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
+            await shadcn(addArgs("recipes"));
+            write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), app(template === "next"));
+            const built = async () => {
+              await runScript(dir, pm, "build");
+              // Next.js's build type-checks only what its routes import.
+              if (template === "next") await run("npx", ["tsc", "--noEmit"], dir);
+              layered(dir);
+            };
             await built();
-          }
-          const saved = json(join(dir, "package.json")).dependencies;
-          // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
-          for (const [dep, version] of [
-            ["prosemirror-view", view],
-            [reactPm.name, reactPm.version],
-          ])
-            if (saved[dep] !== (pm === "npm" ? `^${version}` : version)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${version}`);
-          if (template === "vite") {
-            // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
-            console.log(`\n${name}: installing afresh, without the lockfile`);
-            for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
-            await install(dir, pm);
-            await runScript(dir, pm, "build");
-            layered(dir);
-          }
-          // Six apps' node_modules at once would fill the disk; each goes once it has built.
-          tidy(dir);
-        }
+            if (template === "vite" && pm === "npm") {
+              await shadcn(all);
+              await built();
+            }
+            const saved = json(join(dir, "package.json")).dependencies;
+            // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
+            for (const [dep, version] of [
+              ["prosemirror-view", view],
+              [reactPm.name, reactPm.version],
+            ])
+              if (saved[dep] !== (pm === "npm" ? `^${version}` : version)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${version}`);
+            if (template === "vite") {
+              // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
+              console.log(`\n${name}: installing afresh, without the lockfile`);
+              for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
+              await install(dir, pm);
+              await runScript(dir, pm, "build");
+              layered(dir);
+            }
+            // Six apps' node_modules at once would fill the disk; each goes once it has built.
+            tidy(dir);
+          }),
+        ),
+      );
     },
 
     // Recipes: each app recreation alone, in an app of its own
@@ -515,18 +556,28 @@ try {
         .map((item) => item.name);
       const unlisted = blocks.filter((block) => !(block in RECIPES)).concat(Object.keys(RECIPES).filter((block) => !blocks.includes(block)));
       if (unlisted.length) throw new Error(`recipes: RECIPES and the registry's blocks differ on ${unlisted.join(", ")}`);
-      for (const [block, recipePage] of Object.entries(RECIPES)) {
-        const dir = shadcnApp(`recipe-${block}`, recipePage);
-        await install(dir);
-        await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
-        await build(dir);
-        layered(dir);
-        tidy(dir);
-      }
+      await settled(
+        Object.entries(RECIPES).map(([block, recipePage]) =>
+          app(async () => {
+            const dir = shadcnApp(`recipe-${block}`, recipePage);
+            await install(dir);
+            await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
+            await build(dir);
+            layered(dir);
+            tidy(dir);
+          }),
+        ),
+      );
     },
   };
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
-  for (const [name, check] of Object.entries(checks)) if (!only || only === name) await check();
+  // The registry's and the recipes' apps each take a slot of their own; the other checks are an app each.
+  const ownSlots = new Set(["registry", "recipes"]);
+  await settled(
+    Object.entries(checks)
+      .filter(([name]) => !only || only === name)
+      .map(([name, check]) => (ownSlots.has(name) ? check() : app(check))),
+  );
   if (quick) console.log(`\nThe Components app installs ${version} with npm and type-checks.`);
   else console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
 } finally {
