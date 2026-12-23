@@ -165,6 +165,7 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-menu-item-height": string;
     "--editor-menu-trigger-gap": string;
     "--editor-menu-trigger-shift": string;
+    "--editor-menu-scroll-fade": string;
     "--editor-page-content-width": string;
     "--editor-page-gutter": string;
     "--editor-page-block-gap": string;

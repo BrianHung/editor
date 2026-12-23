@@ -24,7 +24,6 @@ import {
   EditorSubmenuTrigger,
   useCloseSubmenu,
   useMenuFilter,
-  useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
@@ -81,7 +80,7 @@ const selectedWhole = ({ selection }: EditorState, block: BlockRange) =>
 
 /**
  * A command for the selection, run on the whole block. A block selected whole stays so, as blocks,
- * whatever the command does to it (Turn into, Color, Move, Duplicate), as Notion's do. On a cursor or
+ * whatever the command does to it (Turn into, Color, Move, Duplicate). On a cursor or
  * text, one that acts on the text (`text`) runs on all of the block's text; on one block, one that
  * acts on the block runs with the cursor in it, so the cursor someone had there stays.
  */
@@ -119,17 +118,16 @@ export function useBlockMenu(): BlockMenuState {
 }
 
 /**
- * A block's menu's state, for a menu of `EditorMenu`: spread `filter.provider` on `Menu.FilterProvider`,
- * `filter.root` on `EditorMenu`, call `focus.onOpenChange` from its `onOpenChange`, and give
- * `provider` to `BlockMenuContext` around the menu's content (`BlockMenuContent`).
+ * A block's menu's state, for a menu of `EditorMenu`: spread `filter.provider` on `Menu.FilterProvider`
+ * and `filter.root` on `EditorMenu`, and give `state` to `BlockMenuProvider` around the menu's
+ * content (`BlockMenuContent`).
  */
 export function useBlockMenuState({ block, open, submenuProps }: { block: BlockRange | null; open: boolean; submenuProps?: object | undefined }) {
-  const focus = useMenuFocus();
   const filter = useMenuFilter();
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
   const { query } = filter;
   const state = useMemo((): BlockMenuState => ({ block, open, query, submenuProps, focusAfter }), [block, open, query, submenuProps]);
-  return { focus, filter, state };
+  return { filter, state };
 }
 
 /** Gives a block's menu content what it is for: `useBlockMenuState`'s `state`. */
@@ -459,7 +457,7 @@ function LanguageSubmenu({
               }}
             >
               {codeBlock.languages.map((l) => (
-                <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
+                <EditorMenuRadioItem key={l.id} value={l.id}>
                   {l.label}
                 </EditorMenuRadioItem>
               ))}
@@ -516,7 +514,7 @@ export function useMoveTo(moveTo: MoveToOptions | undefined) {
 type RowProps = Omit<ComponentProps<typeof EditorSubmenuTrigger>, "children">;
 
 /**
- * Move to ▸: the host's destinations, filtered as you type, as Notion's page picker is; or while
+ * Move to ▸: the host's destinations, filtered as you type; or while
  * searching the menu, rows of their own. Left out where the blocks can't move, as while suggesting.
  */
 export function MoveToSubmenu({ block, destinations, className, ...props }: RowProps & ForBlock & Pick<MoveToOptions, "destinations">) {
@@ -605,7 +603,7 @@ export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: 
   );
 }
 
-/** Color ▸, or while searching the colors as rows of their own, "Brown text" and "Brown background", as Notion's are. */
+/** Color ▸, or while searching the colors as rows of their own, "Brown text" and "Brown background". */
 export function ColorSubmenu({
   block,
   current,
@@ -765,7 +763,6 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
-      closeOnClick
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className={rowIcon} />}
     >
@@ -775,7 +772,7 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
 }
 
 /**
- * A code block's own ⋯ menu, short as Notion's: Caption, Copy link to block (for a block with an id),
+ * A code block's own ⋯ menu, short: Caption, Copy link to block (for a block with an id),
  * Duplicate and Delete, with no search. Its language, Copy and Wrap are the header's own buttons, and
  * the block's whole menu stays on its handle. For `BlockActionsButton` in a code block's header.
  */

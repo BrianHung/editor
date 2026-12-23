@@ -9,9 +9,12 @@
 // of separate popups) is listed below with why. A component's classes use Tailwind's scale, as
 // shadcn/ui's own files do: a utility with a pixel value (`gap-[6px]`) fails outside the blocks,
 // which carry a product's measured look. Breakpoints and container queries (`max-[479px]:`) may.
+// Outside the blocks, a doc comment (`/** … */`, what an editor shows for an export and a reader
+// installs) says what a part does, never which product it copies: no "as Notion's".
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { PRODUCTS } from "./rules.ts";
 
 /** `file:Component` → why it takes no props of an element. */
 const NO_ELEMENT = {
@@ -101,6 +104,18 @@ for (const file of files) {
     if (/^(@|max-\[|min-\[)/.test(m[0])) continue;
     const line = text.slice(0, m.index).split("\n").length;
     problems.push(`${file}:${line}: \`${m[0]}\` is a pixel value; use Tailwind's scale (6px is \`1.5\`) or an --editor-* token`);
+  }
+}
+// Products a part's doc never names, with the editors it might be compared to.
+const named = new RegExp(`\\b(${[...PRODUCTS, "codemirror", "google docs", "wordgard", "tiptap", "lexical"].join("|")})\\b`, "i");
+for (const file of execFileSync("git", ["ls-files", "apps/demo/registry/*.ts", "apps/demo/registry/*.tsx"], { encoding: "utf8" }).split("\n").filter(Boolean)) {
+  if (file.includes("/blocks/")) continue;
+  const text = readFileSync(file, "utf8");
+  for (const doc of text.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
+    const found = named.exec(doc[0]);
+    if (!found) continue;
+    const line = text.slice(0, doc.index + found.index).split("\n").length;
+    problems.push(`${file}:${line}: a doc comment names ${found[1]}; say what the part does`);
   }
 }
 for (const key of Object.keys(NO_ELEMENT))

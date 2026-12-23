@@ -117,7 +117,7 @@ type Anchor = ReturnType<typeof useFind>["anchor"];
 
 /**
  * Where the bar goes: the top right corner of the frame that scrolls the text (a panel's, under its
- * header, its scrollbar included), as Notion places its bar, whatever the length or width of the page
+ * header, its scrollbar included), whatever the length or width of the page
  * in it; with only the window scrolling, the editor's, kept in view while the top of a long page is
  * scrolled away. The bar's own margins keep it in from that corner and inside the frame.
  */
@@ -147,7 +147,7 @@ function useFrameCorner(anchor: Anchor) {
 
 /**
  * Find selects its match, as ⌘G steps, and leaves it selected as it closes; that's not a selection of
- * the person's, so a toolbar over the selection stays away until they make one, as Notion shows none
+ * the person's, so a toolbar over the selection stays away until they make one, and shows none
  * over its matches.
  */
 function useQuietToolbar(find: ReturnType<typeof useFind>) {
@@ -189,7 +189,7 @@ function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
 }
 
 /**
- * The options behind one quiet button in the field, as Notion's: match case, whole word, regular
+ * The options behind one quiet button in the field: match case, whole word, regular
  * expression, each a checkbox row. The button is filled (`data-active`) while any is on.
  */
 function FindQuery() {

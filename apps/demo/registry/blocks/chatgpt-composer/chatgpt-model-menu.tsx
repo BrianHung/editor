@@ -1,4 +1,5 @@
 import { Slider } from "@base-ui/react/slider";
+import { useEditorView } from "@editor-components/react";
 import { type ComponentProps, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { efforts } from "./chatgpt-menus";
@@ -24,15 +25,14 @@ export function ModelPicker({
   effort,
   onEffortChange,
   side,
-  finalFocus,
   className,
   ...props
 }: Omit<ComponentProps<typeof PopoverTrigger>, "children"> & {
   effort: number;
   onEffortChange: (effort: number) => void;
   side: "top" | "bottom";
-  finalFocus: () => HTMLElement | boolean;
 }) {
+  const view = useEditorView();
   const [open, onOpenChange] = useState(false);
   const [model, setModel] = useState("gpt-6.2");
   const [list, setList] = useState(false);
@@ -60,7 +60,8 @@ export function ModelPicker({
         align="end"
         sideOffset={8}
         collisionPadding={8}
-        finalFocus={finalFocus}
+        // The text keeps the caret when it closes, as in the app: not the button that opened it.
+        finalFocus={() => view?.dom ?? true}
         aria-label="Thinking effort"
         className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-foreground text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
       >

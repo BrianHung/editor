@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useMode, usePhrase, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useMode, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
@@ -12,6 +12,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/lib/editor-icons";
 import {
@@ -187,59 +188,56 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useMode() === "comment";
   const open = shown && (!commenting || !!actions || !!onComment);
-  const container = usePortalContainer();
   const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
   const popupRef = useMergedRef(popupProps.ref, ref);
   const say = usePhrase();
   return (
     <Popover.Root open={open}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
-          {...position}
-          collisionPadding={8}
-          // Shifted along the line to stay on screen, a row after the selection near the edge of a
-          // phone keeps the screen's width, rather than the sliver left after the selection.
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className={cn("z-50", hidesWithAnchor && "data-anchor-hidden:invisible")}
+      <EditorPositioner
+        parts={Popover}
+        {...position}
+        // Shifted along the line to stay on screen, a row after the selection near the edge of a
+        // phone keeps the screen's width, rather than the sliver left after the selection.
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        className={cn(hidesWithAnchor && "data-anchor-hidden:invisible")}
+      >
+        <Popover.Popup
+          {...popupProps}
+          ref={popupRef}
+          initialFocus={false}
+          finalFocus={false}
+          role="presentation"
+          // Appears at once, as a style can fade it in; goes at once.
+          className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none [transition-property:opacity,scale] ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
         >
-          <Popover.Popup
-            {...popupProps}
-            ref={popupRef}
-            initialFocus={false}
-            finalFocus={false}
-            role="presentation"
-            // Appears at once, as a style can fade it in; goes at once.
-            className="cn-formatting-toolbar-popup origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] duration-0 ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
+          {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
+          <Toolbar.Root
+            aria-label={say("Formatting")}
+            {...props}
+            className={cn(
+              "cn-formatting-toolbar-root editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+              className,
+            )}
           >
-            {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
-            <Toolbar.Root
-              aria-label={say("Formatting")}
-              {...props}
-              className={cn(
-                "cn-formatting-toolbar-root editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
-                className,
+            <BubblePartProvider value={partProps}>
+              {commenting ? (
+                <>
+                  {onComment && <CommentButton onComment={onComment} />}
+                  {actions}
+                </>
+              ) : (
+                (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
               )}
-            >
-              <BubblePartProvider value={partProps}>
-                {commenting ? (
-                  <>
-                    {onComment && <CommentButton onComment={onComment} />}
-                    {actions}
-                  </>
-                ) : (
-                  (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
-                )}
-              </BubblePartProvider>
-            </Toolbar.Root>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
+            </BubblePartProvider>
+          </Toolbar.Root>
+        </Popover.Popup>
+      </EditorPositioner>
     </Popover.Root>
   );
 }
 
 /**
- * The default row, with what Notion's toolbar offers: "Turn into", the marks, a link, an equation,
+ * The default row: "Turn into", the marks, a link, an equation,
  * color and Clear formatting, then quote, code block and lists, then Comment and your actions.
  */
 function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "onComment" | "actions" | "palette">) {

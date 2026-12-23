@@ -103,11 +103,13 @@ const replyFooter = (m: ChatTurn, last: boolean) => (
 /** The claude-composer block in Claude's window: a new chat, or a conversation with a stand-in model. */
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
   const { messages, send, stop, streaming } = useSimulatedChat(view === "chat" ? CONVERSATION : [], REPLY);
+  const chatting = messages.length > 0;
   return (
     <SceneFrame label="Claude" styleId="claude" className={`flex-row ${TEXT}`} style={{ background: ld("#fff", "#191919"), borderColor: BORDER }}>
       <Sidebar />
-      {messages.length ? (
-        <div className="flex min-w-0 flex-1 flex-col">
+      {/* One composer in both views, so it keeps its text and focus when the first message docks it. */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {chatting ? (
           <div className="flex h-12 shrink-0 items-center gap-1.5 px-4 text-[14px]" aria-hidden>
             <span className={`truncate ${TEXT}`}>Launch checklist</span>
             <SFChevronDown size={9} className={MUTED} />
@@ -116,22 +118,24 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
               Share
             </span>
           </div>
-          <ChatThread messages={messages} extension={VIEW} files={FILES} replyFooter={replyFooter} />
-          <div className="mx-auto w-full max-w-[800px] shrink-0 px-4 pb-4">
-            <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
-          </div>
-        </div>
-      ) : (
-        <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 pb-16">
-          <div className="flex w-full max-w-[656px] flex-col items-center gap-6">
+        ) : null}
+        {chatting ? <ChatThread messages={messages} extension={VIEW} files={FILES} replyFooter={replyFooter} /> : null}
+        <div
+          className={
+            chatting
+              ? "mx-auto flex w-full max-w-[800px] shrink-0 flex-col px-4 pb-4"
+              : "mx-auto flex w-full max-w-[688px] flex-1 flex-col items-center justify-center gap-6 px-4 pb-16"
+          }
+        >
+          {chatting ? null : (
             <h2 className={`flex items-center gap-2.5 text-[32px] leading-[1.2] tracking-[-0.013em] ${TEXT}`} style={{ fontFamily: SERIF, fontWeight: 360 }}>
               <Spark size={30} />
               What can I help you with?
             </h2>
-            <ClaudeComposer placeholder="How can I help you today?" onSend={send} streaming={streaming} onStop={stop} />
-          </div>
+          )}
+          <ClaudeComposer docked={chatting} placeholder={chatting ? "Reply" : "How can I help you today?"} onSend={send} streaming={streaming} onStop={stop} />
         </div>
-      )}
+      </div>
     </SceneFrame>
   );
 }

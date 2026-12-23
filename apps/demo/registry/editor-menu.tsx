@@ -3,12 +3,12 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
-import { useEditorView, usePortalContainer, useTextDirection } from "@editor-components/react";
+import { useEditorView, useTextDirection } from "@editor-components/react";
 import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/lib/editor-icons";
-import type { EditorPlacementProps } from "@/components/ui/editor-popover";
+import { type EditorPlacementProps, EditorPositioner } from "@/components/ui/editor-popover";
 import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
@@ -25,21 +25,21 @@ export const menuSurface =
   "cn-editor-menu-surface font-editor rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
- * How a menu opens from a click: a 75ms fade, no scale, as Notion's. Opened by the keys
- * (`data-instant`, Base UI's) or with reduced motion it is there at once.
+ * How a menu opens from a click: a 75ms fade, no scale. Opened by the keys
+ * (`data-instant`, Base UI's) or with reduced motion it is there at once. It closes at once, as
+ * nothing changes as it ends. `cn-editor-menu-enter` is the hook a style times its fade on.
  */
 export const menuEnter =
   "cn-editor-menu-enter origin-[var(--transform-origin)] transition-[opacity,scale] duration-75 ease-out data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
-/** How a menu opens and closes: `menuEnter`, and gone at once. */
-export const menuMotion = `${menuEnter} data-ending-style:opacity-0 data-ending-style:duration-0 cn-editor-menu-motion`;
-
 /**
- * A row, shared with the suggestion menus so `/`, `@` and `+` line up. The pointer and the keys
- * highlight it in `--accent`; a style can ring it once an arrow moved it (`:focus-visible` here, `data-keys`/`data-arrowed` on a filtered menu or a list).
+ * A row, shared with the suggestion menus so `/`, `@` and `+` line up: the one row style every
+ * menu, list and picker composes. The pointer and the keys highlight it in `--accent`, as does its
+ * open submenu. A style can mark a row the keys moved to apart: it is `:focus-visible` in a menu,
+ * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:shadow-none data-highlighted:focus-visible:bg-accent data-highlighted:focus-visible:text-accent-foreground data-highlighted:data-focus-visible:bg-accent data-highlighted:data-focus-visible:text-accent-foreground in-data-keys:data-highlighted:bg-accent in-data-keys:data-highlighted:text-accent-foreground data-popup-open:bg-accent";
+  "cn-editor-menu-item group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-popup-open:bg-accent";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
@@ -66,18 +66,43 @@ const InSubmenu = createContext<{ current: HTMLDivElement | null } | null>(null)
  */
 const submenuFinalFocus = (row: { current: HTMLDivElement | null }) => () => row.current?.closest("[role=menu]")?.hasAttribute("data-open") === true;
 
+/** Where an `EditorMenu`'s focus goes as it opens and closes, for its `EditorMenuContent`. */
+const MenuFocus = createContext<ReturnType<typeof useMenuFocus> | null>(null);
+
+/** The enclosing `EditorMenu`'s `finalFocus`, for a popup that picks its own target first. */
+function useMenuFinalFocus(): () => HTMLElement | boolean {
+  return useContext(MenuFocus)?.finalFocus ?? (() => true);
+}
+
+type EditorMenuProps = ComponentProps<typeof DropdownMenu> & {
+  /** Where Escape sends focus in a menu the keys opened: its button (the default) or the text. */
+  escapeTo?: "button" | "text" | undefined;
+};
+
 /**
  * The root: your `DropdownMenu`, not modal by default, so the page stays live and the editor keeps
- * its selection painted while the menu is open. Its keys follow the editor's text direction, which
- * Base UI reads from its `DirectionProvider` and not from the page: in right-to-left text ← opens a
- * submenu and → closes it, as its chevrons point.
+ * its selection painted while the menu is open. In an editor, focus goes back to the text as it
+ * closes (`useMenuFocus`), so no menu has to put it back itself. Its keys follow the editor's text
+ * direction, which Base UI reads from its `DirectionProvider` and not from the page: in right-to-left
+ * text ← opens a submenu and → closes it, as its chevrons point.
  */
-function EditorMenu({ modal = false, ...props }: ComponentProps<typeof DropdownMenu>) {
+function EditorMenu({ modal = false, escapeTo, onOpenChange, ...props }: EditorMenuProps) {
   const submenu = useRef<MenuPrimitive.Root.Actions | null>(null);
+  const focus = useMenuFocus({ escapeTo });
   return (
     <DirectionProvider direction={useTextDirection()}>
       <OpenSubmenu.Provider value={submenu}>
-        <DropdownMenu data-slot="editor-menu" modal={modal} {...props} />
+        <MenuFocus.Provider value={focus}>
+          <DropdownMenu
+            data-slot="editor-menu"
+            modal={modal}
+            onOpenChange={(open: boolean, details: MenuPrimitive.Root.ChangeEventDetails) => {
+              focus.onOpenChange(open, details);
+              onOpenChange?.(open, details);
+            }}
+            {...props}
+          />
+        </MenuFocus.Provider>
       </OpenSubmenu.Provider>
     </DirectionProvider>
   );
@@ -126,65 +151,45 @@ const besideFallback = { side: "flip", align: "shift", fallbackAxisSide: "end" }
 const submenuAlign =
   "cn-editor-menu-submenu-align data-[side=left]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=right]:data-[align=start]:-mt-[calc(0.25rem+1px)] data-[side=left]:data-[align=end]:-mb-[calc(0.25rem+1px)] data-[side=right]:data-[align=end]:-mb-[calc(0.25rem+1px)]";
 
-/** The popup, in the editor's portal container, against its trigger or `anchor`, kept on screen. */
-function EditorMenuContent({
-  anchor,
-  side = "bottom",
-  sideOffset = 4,
-  align = "start",
-  alignOffset = 0,
-  collisionAvoidance,
-  collisionBoundary,
-  collisionPadding = 8,
-  sticky,
-  positionMethod,
-  disableAnchorTracking,
-  container,
-  className,
-  ref,
-  ...props
-}: EditorMenuContentProps) {
+/**
+ * The popup, in `EditorPositioner`: against its trigger or `anchor`, kept on screen. Focus comes and
+ * goes as its `EditorMenu` says, unless `initialFocus` or `finalFocus` says otherwise.
+ */
+function EditorMenuContent({ side = "bottom", align = "start", collisionAvoidance, container, className, ref, ...props }: EditorMenuContentProps) {
   const submenu = useContext(InSubmenu);
-  const finalFocus = useMemo(() => submenu && submenuFinalFocus(submenu), [submenu]);
-  const editorContainer = usePortalContainer();
+  const menu = useContext(MenuFocus);
+  const focus = useMemo(
+    () => (submenu ? { finalFocus: submenuFinalFocus(submenu) } : menu ? { initialFocus: menu.initialFocus, finalFocus: menu.finalFocus } : {}),
+    [submenu, menu],
+  );
   // The editor's direction, so `align="start"` and the menu's text follow it out of the editor.
   const dir = useTextDirection();
+  const { anchor, sideOffset, alignOffset, collisionBoundary, collisionPadding, sticky, positionMethod, disableAnchorTracking, ...popup } = props;
   return (
-    <MenuPrimitive.Portal container={container ?? editorContainer}>
-      <MenuPrimitive.Positioner
-        anchor={anchor}
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        // Beside its trigger, it drops below or above where neither side has room (a phone), as a
-        // submenu does; Base UI keeps a menu that opens below or above on that axis, scrolled to fit.
-        collisionAvoidance={collisionAvoidance ?? (side === "top" || side === "bottom" ? undefined : besideFallback)}
-        collisionBoundary={collisionBoundary}
-        collisionPadding={collisionPadding}
-        sticky={sticky}
-        positionMethod={positionMethod}
-        disableAnchorTracking={disableAnchorTracking}
+    <EditorPositioner
+      parts={MenuPrimitive}
+      {...{ anchor, side, sideOffset, align, alignOffset, collisionBoundary, collisionPadding, sticky, positionMethod, disableAnchorTracking, container, dir }}
+      // Beside its trigger, it drops below or above where neither side has room (a phone), as a
+      // submenu does; Base UI keeps a menu that opens below or above on that axis, scrolled to fit.
+      collisionAvoidance={collisionAvoidance ?? (side === "top" || side === "bottom" ? undefined : besideFallback)}
+      className="outline-none"
+    >
+      <MenuPrimitive.Popup
+        data-slot="editor-menu-content"
         dir={dir}
-        className="isolate z-50 outline-none"
-      >
-        <MenuPrimitive.Popup
-          data-slot="editor-menu-content"
-          dir={dir}
-          ref={ref}
-          data-submenu={submenu ? true : undefined}
-          {...(finalFocus && { finalFocus })}
-          className={cn(
-            menuSurface,
-            "editor-menu-scroll-fade max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]",
-            // A submenu opens at once, as Notion's do: one that grows in reads as a ghost over its parent.
-            submenu ? submenuAlign : menuMotion,
-            className,
-          )}
-          {...props}
-        />
-      </MenuPrimitive.Positioner>
-    </MenuPrimitive.Portal>
+        ref={ref}
+        data-submenu={submenu ? true : undefined}
+        {...focus}
+        className={cn(
+          menuSurface,
+          "editor-menu-scroll-fade max-h-(--available-height) w-auto min-w-44 overflow-y-auto [scrollbar-width:thin]",
+          // A submenu opens at once, as a menu's own submenus do: one that grows in reads as a ghost over its parent.
+          submenu ? submenuAlign : menuEnter,
+          className,
+        )}
+        {...popup}
+      />
+    </EditorPositioner>
   );
 }
 
@@ -320,8 +325,12 @@ function Item({
 
 const check = <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" />;
 
-/** One of a set, checked while it is the current one (`menuitemradio`). */
+/**
+ * One of a set, checked while it is the current one (`menuitemradio`). Picking one closes the menu,
+ * as a choice does; `closeOnClick={false}` keeps it open.
+ */
 function EditorMenuRadioItem({
+  closeOnClick = true,
   className,
   icon,
   description,
@@ -336,6 +345,7 @@ function EditorMenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       data-slot="editor-menu-radio-item"
+      closeOnClick={closeOnClick}
       aria-keyshortcuts={shortcut && shortcutAria(shortcut)}
       className={cn(menuItem, className)}
       {...props}
@@ -495,22 +505,35 @@ function useMenuFilter() {
   };
 }
 
+/**
+ * The editor's view, or null for a menu outside any editor (a sidebar's, a picker beside a composer).
+ * `useEditorView` reads its context before it throws, so the hooks run in the same order either way.
+ */
+function useViewIfInEditor() {
+  try {
+    // biome-ignore lint/correctness/useHookAtTopLevel: it reads its context before it throws, so every render calls the same hooks
+    return useEditorView();
+  } catch {
+    return null;
+  }
+}
+
 /** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
 const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type === "click" && event instanceof MouseEvent && event.detail === 0);
 
 /**
- * Where focus goes as an editor's menu opens and closes: spread `onOpenChange` on `EditorMenu`, and
- * `initialFocus`, `finalFocus` on `EditorMenuContent`. A menu opened by resting on its button leaves
+ * Where focus goes as an editor's menu or popover opens and closes; `EditorMenu` uses it itself. For a
+ * popover, call `onOpenChange` from the root's, and give `finalFocus` to its popup. A menu opened by resting on its button leaves
  * focus in the text until the pointer moves in. After a pick, a press of its button, or Escape in a
  * menu the pointer opened, focus goes back to the text; Escape in one the keys opened goes back to its
  * button (WAI-ARIA's menu button), unless `escapeTo` is `"text"`.
  */
 function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" | undefined } = {}) {
-  const view = useEditorView();
+  const view = useViewIfInEditor();
   const last = useRef({ byKeys: false, byHover: false, closed: "" });
   return useMemo(
     () => ({
-      onOpenChange(open: boolean, { reason, event }: MenuPrimitive.Root.ChangeEventDetails) {
+      onOpenChange(open: boolean, { reason, event }: { reason: string; event: Event }) {
         if (open) last.current = { byKeys: fromKeys(event), byHover: reason === "trigger-hover", closed: "" };
         else last.current.closed = reason;
       },
@@ -537,6 +560,7 @@ export {
   EditorMenuCheckboxItem,
   EditorMenuContent,
   type EditorMenuContentProps,
+  type EditorMenuProps,
   EditorMenuGroup,
   EditorMenuItem,
   type EditorMenuItemProps,
@@ -550,5 +574,6 @@ export {
   EditorSubmenuTrigger,
   useCloseSubmenu,
   useMenuFilter,
+  useMenuFinalFocus,
   useMenuFocus,
 };

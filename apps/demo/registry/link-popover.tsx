@@ -12,6 +12,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
+import { menuItem } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
 /** The address field over your `Input`. */
@@ -106,7 +107,7 @@ function InlineLinkField({ placeholder, backLabel, className, ...props }: Omit<T
 export interface LinkPopoverProps extends Omit<EditorPopoverContentProps, "children"> {
   /**
    * Whether it shows the link a cursor rests in. Default true; false opens it only to edit (⌘K, or
-   * Edit on the card), leaving a link's card to `LinkPreview`, as Notion's page does: a cursor in a
+   * Edit on the card), leaving a link's card to `LinkPreview`: a cursor in a
    * link opens nothing, and the keyboard reaches the link through ⌘K.
    */
   atCursor?: boolean | undefined;
@@ -223,7 +224,7 @@ function SuggestionRow({
       onMouseMove={onHighlight}
       onClick={onPick}
       data-slot="link-popover-suggestion"
-      className="flex min-h-7 cursor-default items-center gap-2.25 rounded-md py-1 pr-2 pl-2.25 data-highlighted:bg-accent"
+      className={cn(menuItem, "min-h-7 gap-2.25 pr-2 pl-2.25")}
     >
       <span aria-hidden className="cn-link-popover-suggestion-row flex size-4.5 flex-none items-center justify-center text-muted-foreground">
         {"web" in s ? <EditorIcons.open className="size-(--editor-icon-size)" /> : (s.icon ?? <EditorIcons.page className="size-(--editor-icon-size)" />)}

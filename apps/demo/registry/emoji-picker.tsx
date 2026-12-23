@@ -7,6 +7,7 @@ import { emojiPickerInitialFocus } from "emoji-components";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
+import { useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorPopoverContent } from "@/components/ui/editor-popover";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -153,13 +154,13 @@ export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "chi
 export function EmojiPickerButton({ children, className, "aria-label": label, side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
   const say = usePhrase();
   const [open, setOpen] = useState(false);
-  const escaped = useRef(false);
+  const focus = useMenuFocus();
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Popover
       open={open}
-      onOpenChange={(next, { reason }) => {
-        escaped.current = reason === "escape-key";
+      onOpenChange={(next, details) => {
+        focus.onOpenChange(next, details);
         setOpen(next);
       }}
     >
@@ -175,8 +176,8 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         collisionPadding={8}
         aria-label={say("Emoji picker")}
         initialFocus={() => emojiPickerInitialFocus(popup.current)}
-        // The picker gives focus back to the text after a pick; Escape gives it back to the button.
-        finalFocus={() => escaped.current}
+        // Back to the text, as from a menu: Escape in one the keys opened goes back to the button.
+        finalFocus={focus.finalFocus}
         className={cn(
           "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
           "rounded-lg border border-border bg-popover shadow-md ring-0",

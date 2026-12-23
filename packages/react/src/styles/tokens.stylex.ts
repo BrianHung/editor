@@ -18,6 +18,7 @@ export const tokens = stylex.defineVars({
   "--editor-menu-item-height": "1.75rem",
   "--editor-menu-trigger-gap": "4px",
   "--editor-menu-trigger-shift": "0px",
+  "--editor-menu-scroll-fade": "1rem",
   "--editor-page-content-width": "100%",
   "--editor-page-gutter": "0px",
   "--editor-page-block-gap": "0.375rem",

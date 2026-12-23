@@ -5,15 +5,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockChoices, useRunnable } from "@/components/ui/block-types";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuItem,
-  EditorMenuRadioGroup,
-  EditorMenuRadioItem,
-  EditorMenuTrigger,
-  useMenuFocus,
-} from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/components/ui/editor-tooltip";
 import { toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/components/ui/toolbar-buttons";
@@ -51,7 +43,7 @@ export interface BlockMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
   /**
    * Open while the pointer rests on the button, after Base UI's submenu delay, as a submenu does;
    * pressing still opens it, for touch and the keys. Default true for a row whose menu opens beside it
-   * (`side="right"`), as Notion's Turn into does, and false for a button whose menu drops below.
+   * (`side="right"`), as Turn into does, and false for a button whose menu drops below.
    */
   openOnHover?: boolean | undefined;
   /** After the trigger's content; `null` for none. */
@@ -65,9 +57,9 @@ export interface BlockMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
 /**
  * A toolbar button that opens a Base UI menu of the editor's block types (`useBlockChoices`): every
  * one "Turn into" can make, or those of `ids` (the lists). Picking one runs its `turnInto` and puts
- * focus back in the text, and so does Escape, as in Notion: the next Escape then
+ * focus back in the text, and so does Escape: the next Escape then
  * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
- * menu the keys opened goes back to its button instead (`useMenuFocus`), as in a toolbar that stays.
+ * menu the keys opened goes back to its button instead (`EditorMenu`'s), as in a toolbar that stays.
  */
 export function BlockMenu({
   label,
@@ -90,7 +82,6 @@ export function BlockMenu({
   const items = useBlockChoices({ ids, looks });
   // A block that wraps text (a list, a quote) says more than the paragraph inside it.
   const current = useEditorState((state) => currentChoice(state, items));
-  const focus = useMenuFocus({ escapeTo });
   if (!items.length) return null;
   const button = (
     <Toolbar.Button
@@ -105,7 +96,7 @@ export function BlockMenu({
     </Toolbar.Button>
   );
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu escapeTo={escapeTo}>
       {tooltip ? <EditorTooltip label={label}>{button}</EditorTooltip> : button}
       <EditorMenuContent
         {...partProps}
@@ -114,8 +105,6 @@ export function BlockMenu({
         side={side}
         sideOffset={sideOffset}
         className={cn(toolbarMenu, contentClassName)}
-        initialFocus={focus.initialFocus}
-        finalFocus={focus.finalFocus}
       >
         <EditorMenuRadioGroup
           value={current?.type.id ?? null}
@@ -140,7 +129,6 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
-      closeOnClick
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
       shortcut={choice.shortcut ?? (shortcuts && choice.type.shortcut ? keyLabels(choice.type.shortcut, names) : undefined)}
@@ -168,11 +156,10 @@ export function ToolbarMenu({
   trigger?: ReactNode | undefined;
 }) {
   const partProps = useContext(BubblePart);
-  const focus = useMenuFocus({ escapeTo: "text" });
   const say = usePhrase();
   const name = label ?? say("More");
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu escapeTo="text">
       <EditorTooltip label={name}>
         <Toolbar.Button
           data-slot="toolbar-menus-menu"
@@ -184,15 +171,7 @@ export function ToolbarMenu({
           {trigger ?? <EditorIcons.more className={toolbarIcon} />}
         </Toolbar.Button>
       </EditorTooltip>
-      <EditorMenuContent
-        {...partProps}
-        data-menu="toolbar"
-        aria-label={name}
-        className={toolbarMenu}
-        sideOffset={6}
-        initialFocus={focus.initialFocus}
-        finalFocus={focus.finalFocus}
-      >
+      <EditorMenuContent {...partProps} data-menu="toolbar" aria-label={name} className={toolbarMenu} sideOffset={6}>
         {children}
       </EditorMenuContent>
     </EditorMenu>

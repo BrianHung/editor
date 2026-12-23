@@ -120,33 +120,25 @@ import {
 
 <AttrTable head={["Part", "What it is"]} rows={api.editorMenuParts} />
 
-`useMenuFocus()` returns focus to the text after a pick, or to the button after Escape in a menu opened from the keyboard. Pass its `onOpenChange` to `EditorMenu` and `finalFocus` to `EditorMenuContent`.
+Inside `Editor.Root`, an `EditorMenu` gives focus back to the text when it closes: after a pick, a click outside, or Escape. Escape in a menu opened from the keyboard goes back to its button instead; `escapeTo="text"` sends it to the text too. Outside an editor, focus goes back to the button. A popover of your own does the same with `useMenuFocus()`: call its `onOpenChange` from the root's, and pass its `finalFocus` to `EditorPopoverContent`.
 
-A radio item keeps the menu open after a pick. For a single-choice menu, such as a model picker, add `closeOnClick` to its items:
+Picking a radio item closes the menu, as in a model picker. `closeOnClick={false}` keeps it open:
 
 ```tsx
 import { useState } from "react";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuRadioGroup,
-  EditorMenuRadioItem,
-  EditorMenuTrigger,
-  useMenuFocus,
-} from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 
 const MODELS = ["Fast", "Balanced", "Thorough"];
 
 function ModelMenu() {
   const [model, setModel] = useState(MODELS[0]);
-  const focus = useMenuFocus();
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu>
       <EditorMenuTrigger>{model}</EditorMenuTrigger>
-      <EditorMenuContent finalFocus={focus.finalFocus}>
+      <EditorMenuContent>
         <EditorMenuRadioGroup value={model} onValueChange={(next) => setModel(next as string)}>
           {MODELS.map((m) => (
-            <EditorMenuRadioItem key={m} value={m} closeOnClick>
+            <EditorMenuRadioItem key={m} value={m}>
               {m}
             </EditorMenuRadioItem>
           ))}

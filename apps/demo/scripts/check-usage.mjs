@@ -14,7 +14,12 @@
 // - a page's frontmatter reads differently from what its line says: an unquoted value with ` #` in it
 //   is cut there, as YAML takes the rest for a comment;
 // - a link to a docs page, written in a page or the site's source or made for a registry item
-//   (`registryDoc`), goes to a page or a section that doesn't exist.
+//   (`registryDoc`), goes to a page or a section that doesn't exist;
+// - a demo page (an `index.html` the demo builds) has no `<title>`, so its tab and its search result read
+//   as its address;
+// - the home page's description doesn't open with the site's tagline (`TAGLINE`);
+// - the prose counts the toggle headings ("Toggle heading 1, 2 and 3") other than the slash menu
+//   has them (`slashOrder`).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +27,7 @@ import ts from "typescript";
 import { installs, registryItems } from "./installs.mjs";
 import { PLUMBING } from "../../site/src/docs/items.ts";
 import { registryDoc } from "../../site/src/docs/registry.ts";
+import { TAGLINE } from "../../site/src/lib/tagline.ts";
 
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
@@ -242,10 +248,33 @@ for (const d of ts.getPreEmitDiagnostics(program)) {
       `${relative(root, d.file.fileName)}:${line + 1}  ${message} (the docs show this demo as code to copy; it must compile in an app with the registry installed)`,
     );
 }
+for (const page of [
+  "index.html",
+  ...readdirSync(demo)
+    .filter((dir) => statSync(join(demo, dir)).isDirectory() && dir !== "node_modules")
+    .map((dir) => join(dir, "index.html")),
+]) {
+  let html;
+  try {
+    html = readFileSync(join(demo, page), "utf8");
+  } catch {
+    continue;
+  }
+  if (!/<title>[^<\s][^<]*<\/title>/.test(html)) problems.push(`apps/demo/${page} has no <title>`);
+}
+const home = readFileSync(join(content, "index.mdx"), "utf8").match(/^description: (.*)$/m)?.[1] ?? "";
+if (!home.startsWith(TAGLINE)) problems.push(`apps/site/content/index.mdx: its description should open with the tagline, "${TAGLINE}"`);
+// The toggle headings, as the docs count them ("Toggle heading 1, 2 and 3", "`toggle-heading-1` to
+// `toggle-heading-4`"): as many as the slash menu has (`slashOrder`).
+const slashOrder = [...readFileSync(join(demo, "registry/slash-menu.tsx"), "utf8").matchAll(/^ {2}"([\w-]+)",$/gm)].map((m) => m[1]);
+const toggleHeadings = slashOrder.filter((id) => /^toggle-heading-\d$/.test(id)).length;
+for (const { file, text } of pages)
+  for (const [phrase, last] of text.matchAll(/\b[Tt]oggle[ -]heading[ -]1`?(?:, \d)*,? (?:and|to) `?(?:toggle-heading-)?(\d)\b/g))
+    if (Number(last) !== toggleHeadings) problems.push(`${relative(root, file)}: "${phrase}", but the slash menu has ${toggleHeadings} toggle headings`);
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
 console.log(
-  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every API name in backticks exists, every installable item has a page or a section, every docs link goes to a page and section that exist, and each page's frontmatter reads as written`,
+  `usage: the ${shown.length} demos the docs show compile as an installed app would, the ${named.size} exports the prose names exist, every API name in backticks exists, every installable item has a page or a section, every docs link goes to a page and section that exist, each page's frontmatter reads as written, every demo page has a title, and the docs count the toggle headings as the slash menu has them`,
 );

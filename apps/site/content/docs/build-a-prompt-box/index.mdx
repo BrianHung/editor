@@ -58,5 +58,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 ## Notes
 
 - **A component adds a source that uses React state.** `CommandMenu` adds the `/` source with `useExtension` while mounted, so a command can call `setTool`. The rest of the extension is created once, outside the component. See [Autocomplete Menu](/docs/autocomplete-menu/).
+- **Menus inside the editor's root keep the text's focus.** The model menu sits under the box but inside `Editor.Root`, so a pick or Escape puts focus back in the text where the caret was. An `EditorMenu` outside any editor gives focus back to its button.
 - **Keys the app keeps.** Every key runs a named command, and `.keys([])` unbinds it: `bold.toggle.keys([])` leaves ⌘B alone, and `linkPopover.edit.keys([])` leaves `⌘K` to the app. See [Keymap](/docs/keymap/).
 - **Connect a model.** `useConversation` stands in for your stream. [AI chat](/docs/ai-chat/) connects the box to the AI SDK.

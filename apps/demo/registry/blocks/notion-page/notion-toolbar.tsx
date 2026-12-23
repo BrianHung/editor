@@ -18,15 +18,7 @@ import { type ComponentProps, type CSSProperties, createContext, type ReactEleme
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/lib/editor-icons";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuGroup,
-  EditorMenuItem,
-  EditorMenuRadioGroup,
-  EditorMenuTrigger,
-  useMenuFocus,
-} from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip, useShortcut } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, commentOnSelection, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
@@ -119,13 +111,12 @@ function usePanelPlacement() {
 function MoreButton() {
   const view = useEditorView();
   const partProps = useBubblePart();
-  const focus = useMenuFocus();
   const placement = usePanelPlacement();
   const schema = useEditorState((state) => state.schema);
   const marks = MORE.filter((m) => schema.marks[m.mark]);
   if (!marks.length) return null;
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu>
       <Hint label="More">
         <Toolbar.Button render={<EditorMenuTrigger />} aria-label="More formatting" className={button}>
           <span className={glyph}>
@@ -133,7 +124,7 @@ function MoreButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent {...partProps} {...placement} aria-label="More formatting" initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} {...placement} aria-label="More formatting">
         {marks.map((m) => (
           <EditorMenuItem key={m.mark} command={m.command} onClick={() => view && m.command(view.state, view.dispatch, view)}>
             {m.name}
@@ -224,7 +215,6 @@ function ColorButton() {
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const recent = useEditorState(color.recentOf);
-  const focus = useMenuFocus();
   const placement = usePanelPlacement();
   if (!has) return null;
   const run = (command: Command) => {
@@ -236,7 +226,7 @@ function ColorButton() {
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu>
       <Hint label="Text color">
         <Toolbar.Button render={<EditorMenuTrigger />} aria-label={current ? `Color: ${current}` : "Color"} className={button}>
           <span
@@ -248,14 +238,7 @@ function ColorButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent
-        {...partProps}
-        {...placement}
-        aria-label="Color"
-        className="cn-notion-color-menu w-[190px] min-w-0 p-0"
-        initialFocus={focus.initialFocus}
-        finalFocus={focus.finalFocus}
-      >
+      <EditorMenuContent {...partProps} {...placement} aria-label="Color" className="cn-notion-color-menu w-[190px] min-w-0 p-0">
         <RecentSwatches recent={recent} onPick={pick} />
         <SwatchGroup label="Text color">
           <EditorMenuRadioGroup

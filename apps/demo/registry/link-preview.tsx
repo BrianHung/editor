@@ -3,9 +3,10 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
-import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import type { VirtualAnchor } from "@editor-components/react";
 import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { EditorPositioner } from "@/components/ui/editor-popover";
 import { cn } from "@/lib/utils";
 
 export type { LinkPreviewTarget };
@@ -48,7 +49,6 @@ type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
  */
 export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay, ...props }: LinkPreviewProps) {
   const preview = useLinkPreview({ delay, closeDelay });
-  const container = usePortalContainer();
   const [, settled] = useReducer((n: number) => n + 1, 0);
   const entries = useRef(new Map<string, Entry>());
   const childrenRef = useLatest(children);
@@ -106,23 +106,21 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
 
   return (
     <PreviewCard.Root open={!!shown} onOpenChange={(next) => !next && preview.close()}>
-      <PreviewCard.Portal container={container}>
-        <PreviewCard.Positioner anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
-          <PreviewCard.Popup
-            {...props}
-            {...preview.popupProps}
-            className={cn(
-              "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
-              "cn-link-preview-popup-preview-radius rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md",
-              "cn-link-preview-popup-font-size text-sm leading-5",
-              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
-              className,
-            )}
-          >
-            {drawn?.content}
-          </PreviewCard.Popup>
-        </PreviewCard.Positioner>
-      </PreviewCard.Portal>
+      <EditorPositioner parts={PreviewCard} anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6}>
+        <PreviewCard.Popup
+          {...props}
+          {...preview.popupProps}
+          className={cn(
+            "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
+            "cn-link-preview-popup-preview-radius rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md",
+            "cn-link-preview-popup-font-size text-sm leading-5",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
+            className,
+          )}
+        >
+          {drawn?.content}
+        </PreviewCard.Popup>
+      </EditorPositioner>
     </PreviewCard.Root>
   );
 }

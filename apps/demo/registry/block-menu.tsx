@@ -33,7 +33,7 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
   type useMenuFilter,
-  type useMenuFocus,
+  useMenuFinalFocus,
 } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
@@ -49,20 +49,18 @@ const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | nul
  * A block's menu's popup, `aria-label="Block"` and `data-menu="block"`, as wide as
  * its rows, filtered by its search field. Focus goes back to the text after an
  * action, or where the action asked. Inside `BlockHandle.Menu` or `BlockActionsButton`; give it
- * `filter.popup` and the menu's `focus` from `useBlockMenuState`.
+ * the menu's `filter` from `useBlockMenuState`.
  */
 export function BlockMenuContent({
-  focus,
   filter,
   className,
   ...props
 }: EditorMenuContentProps & {
-  /** Where focus goes as the menu closes: the menu's `useMenuFocus`. */
-  focus: ReturnType<typeof useMenuFocus>;
   /** The menu's search: its `useMenuFilter`. */
   filter: ReturnType<typeof useMenuFilter>;
 }) {
   const { focusAfter } = useBlockMenu();
+  const finalFocus = useMenuFinalFocus();
   const say = usePhrase();
   return (
     <EditorMenuContent
@@ -72,7 +70,7 @@ export function BlockMenuContent({
       {...props}
       {...filter.popup}
       className={cn(blockMenuSurface, className)}
-      finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
+      finalFocus={focusAfterClose(focusAfter, finalFocus)}
     />
   );
 }
@@ -171,18 +169,11 @@ export function BlockActionsButton({
     (state) => (open ? nodeRangeAt(state, pos) : null),
     (a, b) => a?.from === b?.from && a?.to === b?.to,
   );
-  const { focus, filter, state } = useBlockMenuState({ block, open });
+  const { filter, state } = useBlockMenuState({ block, open });
   const say = usePhrase();
   return (
     <Menu.FilterProvider {...filter.provider}>
-      <EditorMenu
-        {...filter.root}
-        open={open}
-        onOpenChange={(next: boolean, details: Menu.Root.ChangeEventDetails) => {
-          focus.onOpenChange(next, details);
-          setOpen(next);
-        }}
-      >
+      <EditorMenu {...filter.root} open={open} onOpenChange={setOpen}>
         <EditorMenuTrigger
           data-slot="block-menu-actions-button"
           aria-label={say("Block actions")}
@@ -193,7 +184,7 @@ export function BlockActionsButton({
           <EditorIcons.more aria-hidden className="size-(--editor-icon-size)" />
         </EditorMenuTrigger>
         <BlockMenuProvider value={state}>
-          <BlockMenuContent focus={focus} filter={filter} align="end">
+          <BlockMenuContent filter={filter} align="end">
             {children}
           </BlockMenuContent>
         </BlockMenuProvider>

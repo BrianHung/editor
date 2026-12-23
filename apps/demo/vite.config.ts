@@ -45,7 +45,14 @@ const examplePages: Plugin = {
   generateBundle(_options, bundle) {
     const page = bundle["examples/index.html"];
     if (page?.type !== "asset") return;
-    for (const id of examples) this.emitFile({ type: "asset", fileName: `examples/${id}/index.html`, source: page.source });
+    // Each copy titled for its example, as the page titles itself once it runs (examples/main.tsx).
+    const html = String(page.source);
+    for (const id of examples)
+      this.emitFile({
+        type: "asset",
+        fileName: `examples/${id}/index.html`,
+        source: html.replace(/<title>[^<]*<\/title>/, `<title>${id} - Editor Components</title>`),
+      });
   },
 };
 

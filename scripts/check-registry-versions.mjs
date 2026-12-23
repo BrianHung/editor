@@ -1,9 +1,11 @@
 // Fails if an item of the shadcn registry (apps/demo/public/r) depends on a version an npm registry
 // can't give, so `shadcn add` would fail to install it:
 //
-//   node scripts/check-registry-versions.mjs [--registry <url>]
+//   node scripts/check-registry-versions.mjs [--registry <url>] [--strict]
 //
-// npm's own registry by default: run it before the site deploys a registry that pins a new release.
+// npm's own registry by default. `npm run check:registry` runs it: in CI (or `--strict`, as the
+// site's deploy runs it) an unpublished version fails, since `shadcn add` would fail for everyone;
+// on a machine between releases, when the pin is ahead of npm on purpose, it only warns.
 // check-install.mjs runs it against its local registry of this release's tarballs.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -42,10 +44,21 @@ export async function unresolvable(registry = "https://registry.npmjs.org") {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf("--registry");
   const registry = at > 0 ? process.argv[at + 1] : undefined;
-  const missing = await unresolvable(registry);
+  const strict = process.argv.includes("--strict") || Boolean(process.env.CI);
+  const missing = await unresolvable(registry).catch((error) => {
+    // Offline, a machine can't tell; CI always can.
+    if (strict) throw error;
+    console.warn(`Couldn't reach ${registry ?? "npm"} to check the registry's versions: ${error.message}`);
+    process.exit(0);
+  });
   if (missing.length) {
-    console.error(`The registry's items depend on versions ${registry ?? "npm"} doesn't have:\n  ${missing.join("\n  ")}`);
-    process.exit(1);
+    const message = `The registry's items depend on versions ${registry ?? "npm"} doesn't have, so \`shadcn add\` fails:\n  ${missing.join("\n  ")}`;
+    if (strict) {
+      console.error(message);
+      process.exit(1);
+    }
+    console.warn(`warning: ${message}\nPublish them, or pin what is published, before the site deploys (CI fails on this).`);
+    process.exit(0);
   }
   console.log(`Every version the registry's items depend on is on ${registry ?? "npm"}.`);
 }

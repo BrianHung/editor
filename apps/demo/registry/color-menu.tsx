@@ -18,7 +18,6 @@ import {
   EditorMenuRadioItem,
   EditorMenuSeparator,
   EditorMenuTrigger,
-  useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -32,7 +31,7 @@ const labelOf = (palette: Palette, value: string) => (value in palette ? color.p
  * A letter in a text color over a background: what a color looks like, beside its name. Each is a
  * palette's name or a CSS color. It has a 1px inner ring in --border; `data-tint` names the
  * background's color (or else the text's), for a style that tints the ring by it. A background alone
- * is a plain tile, as Notion draws one: `letter` shows the A anyway.
+ * is a plain tile: `letter` shows the A anyway.
  */
 export function ColorSwatch({
   color: text,
@@ -127,11 +126,11 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
       <EditorMenuGroup>
         <EditorMenuLabel>{say("Text color")}</EditorMenuLabel>
         <EditorMenuRadioGroup value={text ?? DEFAULT} onValueChange={(value: string) => onText(value === DEFAULT ? null : value)}>
-          <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
+          <EditorMenuRadioItem value={DEFAULT} icon={<ColorSwatch />}>
             {colorName({ kind: "color", color: null }, palette, say)}
           </EditorMenuRadioItem>
           {names.map((color) => (
-            <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch color={color} />}>
+            <EditorMenuRadioItem key={color} value={color} icon={<ColorSwatch color={color} />}>
               {colorName({ kind: "color", color }, palette, say)}
             </EditorMenuRadioItem>
           ))}
@@ -141,11 +140,11 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
       <EditorMenuGroup>
         <EditorMenuLabel>{say("Background color")}</EditorMenuLabel>
         <EditorMenuRadioGroup value={background ?? DEFAULT} onValueChange={(value: string) => onBackground(value === DEFAULT ? null : value)}>
-          <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch background={null} />}>
+          <EditorMenuRadioItem value={DEFAULT} icon={<ColorSwatch background={null} />}>
             {colorName({ kind: "background", color: null }, palette, say)}
           </EditorMenuRadioItem>
           {names.map((color) => (
-            <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch background={color} />}>
+            <EditorMenuRadioItem key={color} value={color} icon={<ColorSwatch background={color} />}>
               {colorName({ kind: "background", color }, palette, say)}
             </EditorMenuRadioItem>
           ))}
@@ -232,7 +231,7 @@ export interface ColorMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
  * A toolbar button that opens the palette's text colors and backgrounds for the selection as a grid
  * of swatches (`ColorGrid`), the colors picked last first. Picking one colors the selection, is
  * remembered (`color.remember`) and gives the text its focus back; Escape gives it back to the button
- * when the keys opened the menu (`useMenuFocus`).
+ * when the keys opened the menu (`EditorMenu`'s).
  * Needs `color`.
  */
 export function ColorMenu({ palette = defaultPalette, className, partProps, ...props }: ColorMenuProps) {
@@ -240,7 +239,6 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const recent = useEditorState(color.recentOf);
-  const focus = useMenuFocus();
   const say = usePhrase();
   if (!has) return null;
   const run = (command: Command) => {
@@ -250,7 +248,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
     .filter(Boolean)
     .join(", ");
   return (
-    <EditorMenu onOpenChange={focus.onOpenChange}>
+    <EditorMenu>
       <Toolbar.Button
         render={<EditorMenuTrigger render={<Button variant="ghost" />} />}
         aria-label={current ? say("Color: $1", current) : say("Color")}
@@ -269,7 +267,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         />
         <EditorIcons.dropdown aria-hidden />
       </Toolbar.Button>
-      <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} aria-label={say("Color")} sideOffset={6}>
         <ColorGrid
           palette={palette}
           text={text}

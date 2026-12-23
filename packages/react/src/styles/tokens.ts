@@ -65,7 +65,7 @@ const groups = [
     { name: "--editor-menu-item-height", value: "1.75rem", doc: "A menu row's height." },
     { name: "--editor-menu-trigger-gap", value: "4px", doc: "From a trigger's chip to its menu." },
     { name: "--editor-menu-trigger-shift", value: "0px", doc: "The menu's edge from the chip's; negative is further left." },
-    { name: "--editor-menu-scroll-fade", doc: "How far a long list's edges fade where there is more to scroll. Without it, none." },
+    { name: "--editor-menu-scroll-fade", value: "1rem", doc: "How far a long list's edges fade where there is more to scroll; `0px` for none." },
     {
       name: "--editor-menu-scroll-fade-mode",
       doc: "`edge`: each fade grows over the first stretch of scroll; `progress`: the two trade off along the whole scroll.",

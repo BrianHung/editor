@@ -87,7 +87,7 @@
       "title": "Editor Tooltip",
       "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: your shadcn Tooltip and Kbd, its delay, side and look from the --editor-tooltip-* tokens.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip"],
+      "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/editor-tooltip.tsx",
@@ -194,7 +194,7 @@
       "title": "Emoji Picker",
       "description": "An emoji picker in your Popover, opened from a toolbar or composer button; it inserts at the selection.",
       "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "@editor/editor-popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "popover", "@editor/editor-popover", "@editor/editor-menu"],
       "files": [
         {
           "path": "registry/emoji-picker.tsx",
@@ -251,7 +251,8 @@
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "@editor/block-menu-sections"
+        "@editor/block-menu-sections",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -376,7 +377,8 @@
         "@editor/editor-icons",
         "@editor/toolbar-buttons",
         "@editor/toolbar-menus",
-        "button"
+        "button",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -422,7 +424,15 @@
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs mentions, and dateMentions from @editor-components/mentions/dates and /react.",
       "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
-      "registryDependencies": ["@editor/init", "utils", "popover", "@editor/editor-calendar", "@editor/editor-icons", "@editor/editor-popover"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "popover",
+        "@editor/editor-calendar",
+        "@editor/editor-icons",
+        "@editor/editor-popover",
+        "@editor/editor-menu"
+      ],
       "files": [
         {
           "path": "registry/date-picker.tsx",
@@ -710,7 +720,7 @@
       "title": "Code Language Menu",
       "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs codeBlock from @editor-components/code-block/react.",
       "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react"],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons", "@editor/editor-tooltip"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons", "@editor/editor-tooltip", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/code-language-menu.tsx",
@@ -746,7 +756,7 @@
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
       "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["@editor/init", "utils"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-popover"],
       "files": [
         {
           "path": "registry/link-preview.tsx",
@@ -781,7 +791,7 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover", "@editor/editor-popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "button", "input", "popover", "@editor/editor-popover", "@editor/editor-menu"],
       "files": [
         {
           "path": "registry/link-popover.tsx",

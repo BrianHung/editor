@@ -1,6 +1,8 @@
 import type { SiteConfig } from "@brianhung/docs-ui";
 import { READING_ORDER, SIDEBAR } from "./source";
 
+export { TAGLINE } from "./tagline";
+
 export const SITE = "https://editor-components.brianhung.me";
 export const NAME = "Editor Components";
 export const PACKAGE = "@editor-components/react";

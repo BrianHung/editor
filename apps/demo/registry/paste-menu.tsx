@@ -11,7 +11,7 @@ import type { MenuCompletion } from "@/components/ui/autocomplete-row";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
-/** How each choice reads, in Notion's order: what extensions offer and keeping the link. */
+/** How each choice reads, in the menu's order: what extensions offer, then keeping the link. */
 const CHOICES: Record<string, { label: string; icon: ReactNode }> = {
   mention: { label: "Mention", icon: <EditorIcons.at className="size-(--editor-icon-size-sm)" /> },
   link: { label: "URL", icon: <EditorIcons.link className="size-(--editor-icon-size-sm)" /> },
@@ -45,7 +45,7 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
 };
 
 /**
- * The menu under a web address just pasted over no selection, as Notion's: Mention (with
+ * The menu under a web address just pasted over no selection: Mention (with
  * `mentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line,
  * Bookmark and Embed (with `embed()`, Embed when a provider takes it). The arrows move, Enter
  * picks, and Escape or typing on keeps the link. On Autocomplete Menu, a listbox the text keeps

@@ -70,8 +70,8 @@
     --editor-menu-trigger-gap: 4px;
     /* The menu's edge from the chip's; negative is further left. */
     --editor-menu-trigger-shift: 0px;
-    /* --editor-menu-scroll-fade (unset): How far a long list's edges fade where there is more to
-       scroll. Without it, none. */
+    /* How far a long list's edges fade where there is more to scroll; `0px` for none. */
+    --editor-menu-scroll-fade: 1rem;
     /* --editor-menu-scroll-fade-mode (unset): `edge`: each fade grows over the first stretch of
        scroll; `progress`: the two trade off along the whole scroll. */
     /* --editor-menu-scroll-fade-curve (unset): `linear` or `ease`. */

@@ -188,7 +188,7 @@ export function pageSetup({
   );
 }
 
-/** `text` in an empty paragraph, in the editor's words; the title shows its own, a table's cells, as in Notion, none. */
+/** `text` in an empty paragraph, in the editor's words; the title shows its own, a table's cells none. */
 const pagePlaceholder = (text: string) =>
   placeholder({
     text: (block, state) => {
@@ -208,7 +208,7 @@ const ITEM_PLACEHOLDERS: Record<string, string> = {
   toggle_list: "Toggle",
 };
 
-/** An empty item's own line says what it is, as Notion's: "List", "To-do", "Toggle". Null for any other line. */
+/** An empty item's own line says what it is: "List", "To-do", "Toggle". Null for any other line. */
 function itemPlaceholder(type: string, state: EditorState): string | null {
   if (type === "checklist_item") return "To-do";
   const { $from } = state.selection;

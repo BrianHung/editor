@@ -11,7 +11,7 @@ import { openLink } from "@/components/ui/link-popover";
 import type { LinkPreviewTarget } from "@/components/ui/link-preview";
 import { cn } from "@/lib/utils";
 
-/** A link's card: its address, as Notion's shows under a link the pointer rests on. */
+/** A link's card: its address, shown under a link the pointer rests on. */
 export const linkAddress = (target: LinkPreviewTarget) => target.kind === "link" && <LinkAddress href={target.href} from={target.from} />;
 
 /** Where the link to `href` nearest `pos` starts: the card is kept per address, and the text may have moved since it was made. */

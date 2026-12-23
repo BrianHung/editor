@@ -30,12 +30,11 @@
   editor-components.styles,
   editor-components.state;
 @layer editor-components.styles {
-  /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
   .style-slack {
+    --editor-line-height: 1.5;
     --editor-font: Lato, ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
     --foreground: light-dark(#1d1c1d, #d1d2d3);
     --editor-font-size: 15px;
-    --editor-line-height: 1.5;
     --editor-block-gap: 0;
     --editor-page-block-gap: 0px;
     --editor-list-indent: 28px;
@@ -46,9 +45,11 @@
     --popover-foreground: light-dark(#1d1c1d, #d1d2d3);
     --editor-menu-item-height: 32px;
     --editor-menu-width: 32rem;
+    --editor-menu-scroll-fade: 0px;
     --editor-toolbar-button-size: 28px;
     --editor-composer-max-height: 329px;
   }
+  /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
 }
 /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a
  * tooltip fades in over 80ms and goes at once. */
@@ -57,15 +58,20 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
       margin-block-start: 0.125rem;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(aside) {
       margin-block: calc(var(--editor-block-gap) + 0px) 0px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
-      margin-block: 4px;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
       margin-block: 4px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
+      margin-block-end: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
       margin-block-start: 1.4em;
@@ -73,37 +79,15 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
       margin-block-start: 1.2em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
-      margin-block-start: 1em;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
       margin-block-start: 1em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
-      margin-block-start: 0;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
       margin-block-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
-      margin: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      margin-block: 8px;
     }
     img.ProseMirror-separator {
       margin: 0;
@@ -113,9 +97,7 @@
 @layer editor-components.extensions {
   @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
-      margin-block-start: 0.125rem;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
@@ -133,15 +115,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
       margin-block-start: 1.2em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-      margin-block-start: 1em;
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
       margin-block-start: 1em;
     }
@@ -151,26 +127,25 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-node="toggle_heading"])
+      > :where(h1):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       margin-block-start: 0px;
     }
   }
 }
 @layer utilities {
   @scope (.style-slack) {
-    *.cn-editor-menu-enter {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-    *.cn-editor-menu-motion[data-ending-style] {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
     *.cn-editor-tooltip-popup-tooltip-duration {
       --tw-duration: 80ms;
       transition-duration: 80ms;
       --tw-ease: linear;
       transition-timing-function: linear;
+    }
+    *.cn-editor-menu-enter {
+      --tw-duration: 0ms;
+      transition-duration: 0ms;
     }
   }
 }
@@ -184,24 +159,13 @@
       border-radius: 4px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
       color: inherit;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-      border: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
       color: light-dark(#1264a3, #2ba5ce);
     }
     img.ProseMirror-separator {
       border: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(td),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-      color: inherit;
     }
   }
 }
@@ -217,11 +181,7 @@
       color: light-dark(#1d1c1d, #d1d2d3);
     }
     @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-        color: light-dark(#1d1c1d, #d1d2d3);
-      }
-    }
-    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover),
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
         color: light-dark(#1d1c1d, #d1d2d3);
       }
@@ -232,6 +192,9 @@
   @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
       border-radius: 3px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
+      padding: 0px;
     }
   }
 }
@@ -274,9 +237,7 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
       color: light-dark(#5e5d60, #9a9b9e);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-      color: light-dark(#1264a3, #2ba5ce);
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
       color: light-dark(#1264a3, #2ba5ce);
     }
@@ -304,9 +265,7 @@
 }
 @layer utilities {
   @scope (.style-slack) {
-    *[data-slot="ai-edit-error"] {
-      color: light-dark(#454447, #b9babd);
-    }
+    *[data-slot="ai-edit-error"],
     *[data-slot="ai-edit-input"]::placeholder {
       color: light-dark(#454447, #b9babd);
     }
@@ -364,20 +323,14 @@
     *.cn-autocomplete-row-menu-row {
       color: light-dark(#737373, #a3a3a3);
     }
-    *.cn-autocomplete-row-menu-row-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-autocomplete-row-menu-row-detail-size {
+    *.cn-autocomplete-row-menu-row-menu-muted,
+    *.cn-autocomplete-row-menu-row-detail-size,
+    *[data-slot="block-menu-search"]::placeholder,
+    *[data-slot="block-menu-footer"] {
       color: light-dark(#454447, #b9babd);
     }
     *[data-slot="block-menu-search"] {
       background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-    }
-    *[data-slot="block-menu-search"]::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="block-menu-footer"] {
-      color: light-dark(#454447, #b9babd);
     }
     *.cn-block-menu-sections-footer {
       --tw-font-weight: 400;
@@ -391,32 +344,23 @@
     *.cn-chatgpt-composer-row {
       color: light-dark(#737373, #a3a3a3);
     }
-    *.cn-chatgpt-composer-row-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-chatgpt-composer-row-icon {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="chatgpt-composer-search-hint"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-claude-composer-pill {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-claude-composer-model-menu {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-claude-composer-model-menu-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-linear-issue-muted {
+    *.cn-chatgpt-composer-row-menu-muted,
+    *.cn-chatgpt-composer-row-icon,
+    *[data-slot="chatgpt-composer-search-hint"],
+    *.cn-claude-composer-pill,
+    *.cn-claude-composer-model-menu,
+    *.cn-claude-composer-model-menu-menu-muted,
+    *.cn-linear-issue-muted,
+    *.cn-linear-issue-menus-menu-muted,
+    *.cn-notion-page-group,
+    *.cn-slack-composer-row-menu-muted,
+    *.cn-slack-composer-row-2,
+    *.cn-slack-composer-row-3,
+    *[data-slot="code-language-menu-search"]::placeholder {
       color: light-dark(#454447, #b9babd);
     }
     *.cn-linear-issue-properties-circle {
       stroke: light-dark(#454447, #b9babd);
-    }
-    *.cn-linear-issue-menus-menu-muted {
-      color: light-dark(#454447, #b9babd);
     }
     *.cn-notion-page-rule {
       background-color: light-dark(#5e5d6021, #797c814d);
@@ -424,20 +368,8 @@
     *.cn-notion-page-cell[data-highlighted] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
-    *.cn-notion-page-group {
-      color: light-dark(#454447, #b9babd);
-    }
     *.cn-slack-composer {
       background-color: light-dark(#5e5d6021, #797c814d);
-    }
-    *.cn-slack-composer-row-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-slack-composer-row-2 {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-slack-composer-row-3 {
-      color: light-dark(#454447, #b9babd);
     }
     *[data-slot="code-language-menu"] {
       border-radius: 6px;
@@ -449,9 +381,6 @@
       margin: 0.25rem 0.25rem 0;
       background-color: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
     }
-    *[data-slot="code-language-menu-search"]::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
     *.cn-code-language-menu-empty {
       padding-inline: calc(0px + 0.5rem);
       color: light-dark(#454447, #b9babd);
@@ -460,7 +389,8 @@
       padding-block: 8px;
       padding-inline: 0px;
     }
-    *[data-slot="code-language-menu-item"] {
+    *[data-slot="code-language-menu-item"],
+    *.cn-editor-menu-item {
       --tw-leading: unset;
       line-height: unset;
     }
@@ -492,7 +422,8 @@
     *.cn-date-picker-trigger {
       color: light-dark(#454447, #b9babd);
     }
-    *.cn-date-picker-popup {
+    *.cn-date-picker-popup,
+    *.cn-date-picker-editor-popover-content {
       border-radius: 6px;
       border-color: transparent;
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
@@ -500,11 +431,6 @@
     *.cn-date-picker-item[data-highlighted] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       color: inherit;
-    }
-    *.cn-date-picker-editor-popover-content {
-      border-radius: 6px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
     *.cn-date-picker-fields {
       color: light-dark(#454447, #b9babd);
@@ -518,29 +444,17 @@
         color: inherit;
       }
     }
-    *.cn-editor-calendar-button-previous {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-editor-calendar-button-next {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-editor-calendar-weekday {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-editor-calendar-range-start {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-editor-calendar-range-middle {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-editor-calendar-range-end {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-editor-calendar-outside {
-      color: light-dark(#454447, #b9babd);
-    }
+    *.cn-editor-calendar-button-previous,
+    *.cn-editor-calendar-button-next,
+    *.cn-editor-calendar-weekday,
+    *.cn-editor-calendar-outside,
     *.cn-editor-calendar-disabled {
       color: light-dark(#454447, #b9babd);
+    }
+    *.cn-editor-calendar-range-start,
+    *.cn-editor-calendar-range-middle,
+    *.cn-editor-calendar-range-end {
+      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
     *.cn-editor-menu-surface {
       border-radius: 6px;
@@ -550,22 +464,8 @@
       padding-inline: 0px;
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
-    *.cn-editor-menu-item {
-      --tw-leading: unset;
-      line-height: unset;
-    }
-    *.cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      color: inherit;
-    }
-    *.cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      color: inherit;
-    }
-    *.cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      color: inherit;
-    }
+    *.cn-editor-menu-item[data-highlighted]:focus-visible,
+    *.cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-keys]) *.cn-editor-menu-item[data-highlighted] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       color: inherit;
@@ -573,24 +473,16 @@
     *.cn-editor-menu-item[data-popup-open] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
-    :is(:where(.group\/item):focus-visible :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#454447, #b9babd);
-    }
-    :is(:where(.group\/item)[data-focus-visible] :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted) {
-      color: light-dark(#454447, #b9babd);
-    }
+    :is(:where(.group\/item):focus-visible :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted),
+    :is(:where(.group\/item)[data-focus-visible] :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted),
     :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-slack, .style-slack *).cn-editor-menu-highlighted-muted)) {
       color: light-dark(#454447, #b9babd);
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="start"] {
       margin-top: calc(calc(8px + 0px) * -1);
     }
-    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(8px + 0px) * -1);
-    }
+    *.cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     *.cn-editor-menu-submenu-align[data-side="right"][data-align="end"] {
       margin-bottom: calc(calc(8px + 0px) * -1);
     }
@@ -607,7 +499,16 @@
     *[data-slot="editor-menu-icon"] {
       color: light-dark(#737373, #a3a3a3);
     }
-    *.cn-editor-menu-row {
+    *.cn-editor-menu-row,
+    *.cn-editor-menu-submenu-trigger-icon,
+    *.cn-emoji-picker-search-icon,
+    *[data-slot="emoji-picker-search-input"]::placeholder,
+    *[data-slot="emoji-picker-search-clear"],
+    *[data-slot="emoji-picker-empty"],
+    *[data-slot="emoji-picker-section-title"],
+    *[data-slot="emoji-picker-category"],
+    *.cn-find-bar-input::placeholder,
+    *.cn-find-bar-toggle {
       color: light-dark(#454447, #b9babd);
     }
     *[data-slot="editor-menu-separator"] {
@@ -615,31 +516,17 @@
       height: 0px;
       background-color: transparent;
     }
-    *.cn-editor-menu-submenu-trigger-icon {
-      color: light-dark(#454447, #b9babd);
-    }
     @media (hover: hover) {
       *.cn-emoji-picker-icon:hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
     }
-    *.cn-emoji-picker-icon:focus-visible {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
+    *.cn-emoji-picker-icon:focus-visible,
     *.cn-emoji-picker-icon[aria-pressed="true"] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
     *[data-slot="emoji-picker-header"] {
       border-color: transparent;
-    }
-    *.cn-emoji-picker-search-icon {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="emoji-picker-search-input"]::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="emoji-picker-search-clear"] {
-      color: light-dark(#454447, #b9babd);
     }
     @media (hover: hover) {
       *[data-slot="emoji-picker-search-clear"]:hover {
@@ -651,20 +538,12 @@
       border-color: transparent;
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
-    *[data-slot="emoji-picker-empty"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="emoji-picker-section-title"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="emoji-picker-cell"][data-highlighted] {
+    *[data-slot="emoji-picker-cell"][data-highlighted],
+    *.cn-find-bar-toggle[data-pressed] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
     *[data-slot="emoji-picker-categories"] {
       border-color: transparent;
-    }
-    *[data-slot="emoji-picker-category"] {
-      color: light-dark(#454447, #b9babd);
     }
     *[data-slot="emoji-picker-popover"] {
       border-radius: 6px;
@@ -673,9 +552,6 @@
     }
     *.cn-find-bar-field {
       border-color: transparent;
-    }
-    *.cn-find-bar-input::placeholder {
-      color: light-dark(#454447, #b9babd);
     }
     *[data-slot="find-bar"] {
       border-radius: 6px;
@@ -686,18 +562,17 @@
       padding-block: 8px;
       padding-inline: 0px;
     }
-    *.cn-find-bar-toggle {
-      color: light-dark(#454447, #b9babd);
-    }
     @media (hover: hover) {
       *.cn-find-bar-toggle:hover {
         color: light-dark(#454447, #b9babd);
       }
     }
-    *.cn-find-bar-toggle[data-pressed] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-find-bar-count {
+    *.cn-find-bar-count,
+    *.cn-image-controls-alt-field,
+    *.cn-link-popover-field::placeholder,
+    *.cn-link-popover,
+    *.cn-link-popover-popup-icon,
+    *.cn-link-popover-popup-icon-menu-muted {
       color: light-dark(#454447, #b9babd);
     }
     *.cn-formatting-toolbar-root {
@@ -705,9 +580,6 @@
       border-color: light-dark(#5e5d6021, #797c814d);
       background-color: light-dark(#ffffff, #171717);
       --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-    }
-    *.cn-image-controls-alt-field {
-      color: light-dark(#454447, #b9babd);
     }
     *.cn-image-controls-checkbox {
       border-color: transparent;
@@ -717,73 +589,46 @@
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
     @media (hover: hover) {
-      *.cn-link-dialog-close:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
-    @media (hover: hover) {
+      *.cn-link-dialog-close:hover,
       *.cn-link-dialog-close:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
     }
-    *.cn-link-popover-field::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover-editor-popover-content-menu-radius {
-      border-radius: 6px;
-      border-width: 0px;
-      border-color: transparent;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-    *.cn-link-popover-popup-icon {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover-popup-icon-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover-open {
-      color: light-dark(#1264a3, #2ba5ce);
-    }
-    *[data-slot="link-popover-suggestion"][data-highlighted] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-link-popover-suggestion-row {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover-suggestion-row-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-link-popover-edit-with-suggestions-label-color {
-      color: light-dark(#454447, #b9babd);
-    }
+    *.cn-link-popover-editor-popover-content-menu-radius,
     *.cn-link-preview-popup-preview-radius {
       border-radius: 6px;
       border-width: 0px;
       border-color: transparent;
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     }
-    *[data-slot="link-preview-pending"] {
+    *.cn-link-popover-open {
+      color: light-dark(#1264a3, #2ba5ce);
+    }
+    *[data-slot="link-popover-suggestion"][data-highlighted],
+    *[data-slot="link-preview-pending"],
+    *[data-slot="math-editor-source"] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
+    }
+    *.cn-link-popover-suggestion-row,
+    *.cn-link-popover-suggestion-row-menu-muted,
+    *.cn-link-popover-edit-with-suggestions-label-color,
+    *.cn-math-editor-input::placeholder,
+    *.cn-media-controls,
+    *.cn-media-controls[aria-expanded="true"],
+    *.cn-media-controls-field::placeholder,
+    *.cn-media-controls-tab,
+    *[data-slot="media-link-form-hint"],
+    *.cn-mention-menu-row,
+    :is(:where(.group\/item)[data-highlighted] :where(.style-slack, .style-slack *).cn-mention-menu-row),
+    *[data-slot="mention-identifier"],
+    *[data-slot="model-menu-option-description"],
+    *.cn-page-header-quiet {
+      color: light-dark(#454447, #b9babd);
     }
     *[data-slot="math-editor"] {
       border-radius: 6px;
       border-color: transparent;
       --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-    *[data-slot="math-editor-source"] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
-    *.cn-math-editor-input::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-media-controls {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-media-controls[aria-expanded="true"] {
-      color: light-dark(#454447, #b9babd);
     }
     *[data-slot="media-toolbar-bar"] {
       border-color: light-dark(#5e5d6021, #797c814d);
@@ -800,64 +645,28 @@
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       --tw-shadow: 0 0 0 1px transparent;
     }
-    *.cn-media-controls-field::placeholder {
-      color: light-dark(#454447, #b9babd);
-    }
     *.cn-media-controls-field:where(.dark, .dark *) {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
-    *.cn-media-controls-tab {
-      color: light-dark(#454447, #b9babd);
-    }
     @media (hover: hover) {
-      *.cn-media-controls-tab:hover {
+      *.cn-media-controls-tab:hover,
+      *.cn-media-controls-button-radius:hover,
+      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
     }
     *[data-slot="media-picker-tab-list"] {
       --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, transparent);
     }
-    *[data-slot="media-link-form-hint"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-media-controls-button-radius {
-      border-color: transparent;
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
+    *.cn-media-controls-button-radius,
     *.cn-media-controls-button-radius:where(.dark, .dark *) {
       border-color: transparent;
-    }
-    @media (hover: hover) {
-      *.cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
-    *.cn-mention-menu-row {
-      color: light-dark(#454447, #b9babd);
-    }
-    :is(:where(.group\/item)[data-highlighted] :where(.style-slack, .style-slack *).cn-mention-menu-row) {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="mention-identifier"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="model-menu-option-description"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-page-header-quiet {
-      color: light-dark(#454447, #b9babd);
     }
     @media (hover: hover) {
       *.cn-page-header-quiet:hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
         color: light-dark(#454447, #b9babd);
       }
-    }
-    @media (hover: hover) {
       *.cn-page-header-quiet:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
@@ -867,42 +676,31 @@
       color: light-dark(#454447, #b9babd);
     }
     @media (hover: hover) {
-      *.cn-page-header:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
-    @media (hover: hover) {
-      *.cn-page-header:where(.dark, .dark *):hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
-    *[data-slot="page-header-cover-actions"] {
-      border-radius: 6px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
-    @media (hover: hover) {
+      *.cn-page-header:hover,
+      *.cn-page-header:where(.dark, .dark *):hover,
       *[data-slot="page-header-icon-trigger"]:hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
     }
-    *[data-slot="page-header-icon-trigger"][data-popup-open] {
+    *[data-slot="page-header-cover-actions"],
+    *[data-slot="page-outline-nav"] {
+      border-radius: 6px;
+      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
+    }
+    *[data-slot="page-header-icon-trigger"][data-popup-open],
+    *[data-slot="page-header-font-item"][data-highlighted] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
     *.cn-page-header-mono {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     }
-    *[data-slot="page-header-font-item"] {
+    *[data-slot="page-header-font-item"],
+    *.cn-page-link-address,
+    *[data-slot="page-link-address"] {
       color: light-dark(#454447, #b9babd);
     }
-    *[data-slot="page-header-font-item"][data-highlighted] {
-      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-    }
     @media (hover: hover) {
-      *[data-slot="page-header-settings-menu"]:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="page-header-settings-menu"]:hover,
       *[data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
       }
@@ -910,25 +708,11 @@
     *[data-slot="page-header-settings-menu"][aria-expanded="true"] {
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
-    *.cn-page-link-address {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="page-link-address"] {
-      color: light-dark(#454447, #b9babd);
-    }
-    *[data-slot="page-outline-nav"] {
-      border-radius: 6px;
-      --tw-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
-    }
     *.cn-slash-menu-block-row {
       color: light-dark(#737373, #a3a3a3);
     }
-    *.cn-slash-menu-block-row-menu-muted {
-      color: light-dark(#454447, #b9babd);
-    }
-    *.cn-slash-menu-block-row-description-display {
-      color: light-dark(#454447, #b9babd);
-    }
+    *.cn-slash-menu-block-row-menu-muted,
+    *.cn-slash-menu-block-row-description-display,
     *[data-slot="slash-menu-markdown"] {
       color: light-dark(#454447, #b9babd);
     }
@@ -996,9 +780,7 @@
 }
 @layer utilities {
   @scope (.style-slack) {
-    *[data-slot="ai-edit-reply"] {
-      padding-inline: 16px;
-    }
+    *[data-slot="ai-edit-reply"],
     *[data-slot="ai-edit-error"] {
       padding-inline: 16px;
     }
@@ -1006,9 +788,7 @@
       border-radius: 0;
       padding-inline: 16px;
     }
-    *.cn-autocomplete-menu-group {
-      padding: 6px 16px 4px;
-    }
+    *.cn-autocomplete-menu-group,
     :where([data-slot="autocomplete-group"]:first-child) *.cn-autocomplete-menu-group {
       padding: 6px 16px 4px;
     }
@@ -1016,17 +796,13 @@
       padding-inline: 16px;
       font-size: 15px;
     }
-    :where(.style-slack, .style-slack *)[data-slot="autocomplete-label"] mark {
-      background-color: light-dark(#ffc6002e, #a073002e);
-      color: light-dark(currentColor, #dea700);
-    }
+    :where(.style-slack, .style-slack *)[data-slot="autocomplete-label"] mark,
     *[data-slot="autocomplete-row-match"] {
       background-color: light-dark(#ffc6002e, #a073002e);
       color: light-dark(currentColor, #dea700);
     }
     *[data-slot="autocomplete-row-enter-hint"] {
       background-color: light-dark(#f8f8f8, #212428);
-      color: light-dark(#1d1c1d, #f8f8f8);
     }
     :is(:where(.group\/item)[data-highlighted] :where(.style-slack, .style-slack *)[data-slot="autocomplete-row-enter-hint"]) {
       display: inline-block;
@@ -1059,17 +835,13 @@
       background-color: light-dark(#fff, #212428);
     }
     @media (hover: hover) {
-      *.cn-notion-page-icon:hover {
+      *.cn-notion-page-icon:hover,
+      *.cn-notion-page:hover {
         background-color: transparent;
       }
     }
     *.cn-notion-page {
       color: light-dark(#454447, #b9babd);
-    }
-    @media (hover: hover) {
-      *.cn-notion-page:hover {
-        background-color: transparent;
-      }
     }
     *.cn-notion-page[data-active] {
       color: light-dark(#1d1c1d, #f8f8f8);
@@ -1087,9 +859,6 @@
     }
     *.cn-notion-page-row[data-popup-open] {
       background-color: transparent;
-    }
-    *.cn-slack-composer {
-      background-color: light-dark(#5e5d6021, #797c814d);
     }
     *.cn-slack-composer-formatting-icon {
       width: 18px;
@@ -1122,6 +891,10 @@
       padding-inline: 16px;
       font-size: 15px;
     }
+    *.cn-editor-menu-item[data-highlighted] {
+      background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
+      color: inherit;
+    }
     *[data-slot="editor-menu-label"] {
       padding: 6px 16px 4px;
     }
@@ -1135,16 +908,13 @@
       width: 22px;
       font-size: 22px;
     }
-    *.cn-emoji-picker-icon {
-      border-radius: 0;
-    }
-    *[data-slot="emoji-picker-search-clear"] {
-      border-radius: 0;
-    }
+    *.cn-emoji-picker-icon,
+    *[data-slot="emoji-picker-search-clear"],
     *[data-slot="emoji-picker-cell"] {
       border-radius: 0;
     }
-    *[data-slot="emoji-picker"] {
+    *[data-slot="emoji-picker"],
+    *.cn-formatting-toolbar-default-buttons {
       font-size: 15px;
     }
     *.cn-find-bar-icon {
@@ -1156,8 +926,6 @@
         background-color: transparent;
         color: light-dark(#454447, #b9babd);
       }
-    }
-    @media (hover: hover) {
       *.cn-find-bar-icon:where(.dark, .dark *):hover {
         background-color: transparent;
       }
@@ -1171,9 +939,12 @@
         background-color: transparent;
         color: light-dark(#454447, #b9babd);
       }
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-text:where(.dark, .dark *):hover {
+      *.cn-find-bar-text:where(.dark, .dark *):hover,
+      *.cn-find-bar-toggle:hover,
+      *.cn-find-bar-toggle:where(.dark, .dark *):hover,
+      *.cn-link-popover:hover,
+      *.cn-link-popover:where(.dark, .dark *):hover,
+      *.cn-media-controls:hover {
         background-color: transparent;
       }
     }
@@ -1183,16 +954,6 @@
     *.cn-find-bar-toggle {
       border-radius: 4px;
     }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle:hover {
-        background-color: transparent;
-      }
-    }
-    @media (hover: hover) {
-      *.cn-find-bar-toggle:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
     *.cn-find-bar-toggle[data-pressed] {
       color: light-dark(#1d1c1d, #f8f8f8);
     }
@@ -1201,19 +962,16 @@
         color: light-dark(#1d1c1d, #f8f8f8);
       }
     }
-    *.cn-find-bar-icon-icon-size {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-find-bar-row-icon {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-find-bar-row-icon-icon-size {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-find-bar-row-icon-2 {
+    *.cn-find-bar-icon-icon-size,
+    *.cn-find-bar-row-icon,
+    *.cn-find-bar-row-icon-icon-size,
+    *.cn-find-bar-row-icon-2,
+    *.cn-link-popover-inline-link-field-icon,
+    *.cn-link-popover-inline-link-field-icon-icon-size,
+    *.cn-link-popover-popup-icon-icon-size,
+    *.cn-link-popover-popup-icon-2,
+    *.cn-link-popover-popup-icon-3,
+    *.cn-link-popover-popup-icon-4 {
       width: 18px;
       height: 18px;
     }
@@ -1224,27 +982,16 @@
       gap: 4px;
       border-color: light-dark(#5e5d6021, #797c814d);
     }
-    *.cn-formatting-toolbar-default-buttons {
-      font-size: 15px;
-    }
-    *.cn-formatting-toolbar-group {
-      gap: 4px;
-    }
-    *.cn-formatting-toolbar-group-toolbar-gap {
-      gap: 4px;
-    }
+    *.cn-formatting-toolbar-group,
+    *.cn-formatting-toolbar-group-toolbar-gap,
     *.cn-formatting-toolbar-group-2 {
       gap: 4px;
     }
-    *.cn-link-dialog-field {
-      border-radius: 0;
-    }
+    *.cn-link-dialog-field,
     *.cn-link-dialog {
       border-radius: 0;
     }
-    *.cn-link-dialog-close {
-      border-radius: 4px;
-    }
+    *.cn-link-dialog-close,
     *.cn-link-popover-field {
       border-radius: 4px;
     }
@@ -1253,42 +1000,8 @@
       --tw-duration: 80ms;
       transition-duration: 80ms;
     }
-    @media (hover: hover) {
-      *.cn-link-popover:hover {
-        background-color: transparent;
-      }
-    }
-    @media (hover: hover) {
-      *.cn-link-popover:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
-    *.cn-link-popover-inline-link-field-icon {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-link-popover-inline-link-field-icon-icon-size {
-      width: 18px;
-      height: 18px;
-    }
     *.cn-link-popover-open {
       border-radius: 4px;
-    }
-    *.cn-link-popover-popup-icon-icon-size {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-link-popover-popup-icon-2 {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-link-popover-popup-icon-3 {
-      width: 18px;
-      height: 18px;
-    }
-    *.cn-link-popover-popup-icon-4 {
-      width: 18px;
-      height: 18px;
     }
     *[data-slot="link-popover-suggestion"] {
       border-radius: 0;
@@ -1296,14 +1009,7 @@
     *.cn-media-controls {
       border-radius: 4px;
     }
-    @media (hover: hover) {
-      *.cn-media-controls:hover {
-        background-color: transparent;
-      }
-    }
-    *.cn-media-controls[aria-expanded="true"] {
-      background-color: transparent;
-    }
+    *.cn-media-controls[aria-expanded="true"],
     *.cn-media-controls[data-popup-open] {
       background-color: transparent;
     }
@@ -1315,15 +1021,9 @@
     *[data-slot="media-toolbar-bar"] {
       border-color: light-dark(#5e5d6021, #797c814d);
     }
-    *.cn-media-controls-field {
-      border-radius: 0;
-    }
-    *.cn-media-controls-primary {
-      border-radius: 0;
-    }
-    *.cn-media-controls-tab {
-      border-radius: 0;
-    }
+    *.cn-media-controls-field,
+    *.cn-media-controls-primary,
+    *.cn-media-controls-tab,
     *.cn-media-controls-button-radius {
       border-radius: 0;
     }
@@ -1344,21 +1044,11 @@
       font-weight: 700;
     }
     @media (hover: hover) {
-      *.cn-message-composer-buttons-quiet:hover {
-        background-color: transparent;
-      }
-    }
-    @media (hover: hover) {
+      *.cn-message-composer-buttons-quiet:hover,
       *.cn-message-composer-buttons-quiet:where(.dark, .dark *):hover {
         background-color: transparent;
       }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-attach"]:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.22), rgb(248 248 248 / 0.14));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="message-composer-attach"]:hover,
       *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.22), rgb(248 248 248 / 0.14));
       }
@@ -1367,64 +1057,30 @@
       background-color: light-dark(#fff, #212428);
     }
     @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:hover {
-        background-color: transparent;
-      }
-    }
-    @media (hover: hover) {
-      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover {
-        background-color: transparent;
-      }
-    }
-    *.cn-page-header-remove {
-      border-radius: 0;
-    }
-    *[data-slot="page-header-cover-option"] {
-      border-radius: 0;
-    }
-    *.cn-page-header {
-      border-radius: 0;
-    }
-    *.cn-page-header-cover {
-      border-radius: 0;
-    }
-    *.cn-page-header-cover-menu-item {
-      border-radius: 0;
-    }
-    *[data-slot="page-header-icon-trigger"] {
-      border-radius: 0;
-    }
-    *.cn-page-header-icon {
-      border-radius: 0;
-    }
-    *[data-slot="page-header-font-item"] {
-      border-radius: 0;
-    }
-    *[data-slot="page-header-settings-menu"] {
-      border-radius: 4px;
-    }
-    *.cn-page-link-address {
-      border-radius: 4px;
-    }
-    @media (hover: hover) {
-      *.cn-page-link-address:hover {
-        background-color: transparent;
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="message-composer-expand"]:hover,
+      *[data-slot="message-composer-expand"]:where(.dark, .dark *):hover,
+      *.cn-page-link-address:hover,
       *.cn-page-link-address:where(.dark, .dark *):hover {
         background-color: transparent;
       }
     }
-    *[data-slot="page-outline-link"] {
+    *.cn-page-header-remove,
+    *[data-slot="page-header-cover-option"],
+    *.cn-page-header,
+    *.cn-page-header-cover,
+    *.cn-page-header-cover-menu-item,
+    *[data-slot="page-header-icon-trigger"],
+    *.cn-page-header-icon,
+    *[data-slot="page-header-font-item"] {
       border-radius: 0;
     }
-    *.cn-table-controls-grip {
-      border-radius: 0;
+    *[data-slot="page-header-settings-menu"],
+    *.cn-page-link-address {
+      border-radius: 4px;
     }
-    *.cn-table-controls-add {
-      border-radius: 0;
-    }
+    *[data-slot="page-outline-link"],
+    *.cn-table-controls-grip,
+    *.cn-table-controls-add,
     *[data-slot="table-of-contents"] {
       border-radius: 0;
     }
@@ -1439,8 +1095,6 @@
         background-color: transparent;
         color: light-dark(#454447, #b9babd);
       }
-    }
-    @media (hover: hover) {
       *.cn-toolbar-buttons:where(.dark, .dark *):hover {
         background-color: transparent;
       }
@@ -1472,19 +1126,11 @@
       background-color: #e8912d;
       color: #fff;
     }
-  }
-}
-/* Today's box, measured in Slack: 12px corners; one row under the text; schedule and send apart, 28px squares with 8px corners. */
-@layer utilities {
-  @scope (.style-slack) {
+    /* Today's box, measured in Slack: 12px corners; one row under the text; schedule and send apart, 28px squares with 8px corners. */
     *.cn-message-composer-root {
       border-radius: 12px;
     }
-  }
-}
-/* Light, from Slack's own variables: --dt_color-otl-ter at rest, --dt_color-otl-sec focused. */
-@layer utilities {
-  @scope (.style-slack) {
+    /* Light, from Slack's own variables: --dt_color-otl-ter at rest, --dt_color-otl-sec focused. */
     *.cn-chatgpt-composer-send {
       width: 28px;
       height: 28px;
@@ -1498,15 +1144,11 @@
         background-color: #007a5a;
         color: #fff;
       }
-    }
-    @media (hover: hover) {
       *.cn-chatgpt-composer:where(.dark, .dark *):hover {
         background-color: #007a5a;
       }
     }
-    *.cn-linear-issue-activity-article {
-      border-color: light-dark(rgb(94 93 96 / 0.13), #565856);
-    }
+    *.cn-linear-issue-activity-article,
     *.cn-linear-issue-properties {
       border-color: light-dark(rgb(94 93 96 / 0.13), #565856);
     }
@@ -1525,15 +1167,13 @@
         background-color: #007a5a;
       }
     }
-    *[data-slot="message-composer-send"]:has(> svg:only-child) {
+    *[data-slot="message-composer-send"]:has(> svg:only-child),
+    *[data-slot="message-composer-stop"] {
       width: 28px;
     }
     *.cn-message-composer-buttons-send-icon {
       width: 16px;
       height: 16px;
-    }
-    *[data-slot="message-composer-stop"] {
-      width: 28px;
     }
     *.cn-message-composer-buttons-stop {
       width: calc(16px * 0.75);
@@ -1559,11 +1199,7 @@
     *.cn-message-composer-content {
       padding-inline: 12px;
     }
-  }
-}
-/* Attach: a plus in a faint circle. */
-@layer utilities {
-  @scope (.style-slack) {
+    /* Attach: a plus in a faint circle. */
     *[data-slot="message-composer-send"]:disabled {
       background-color: transparent;
       color: light-dark(rgb(29 28 29 / 0.3), rgb(248 248 248 / 0.3));
@@ -1572,37 +1208,28 @@
       background-color: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
     }
     @media (hover: hover) {
-      *[data-slot="message-composer-attach"]:hover {
-        background-color: light-dark(rgb(29 28 29 / 0.22), rgb(248 248 248 / 0.14));
-      }
-    }
-    @media (hover: hover) {
+      *[data-slot="message-composer-attach"]:hover,
       *[data-slot="message-composer-attach"]:where(.dark, .dark *):hover {
         background-color: light-dark(rgb(29 28 29 / 0.22), rgb(248 248 248 / 0.14));
       }
     }
-  }
-}
-/* The autocomplete's sections (people, then @channel and the like) carry no heading or rule. */
-@layer utilities {
-  @scope (.style-slack) {
+    /* The autocomplete's sections (people, then @channel and the like) carry no heading or rule. */
     *.cn-autocomplete-menu-group {
       display: none;
     }
-    *[data-slot="autocomplete-menu-separator"] {
-      margin-top: 0;
-      margin-bottom: 0;
-    }
+    *[data-slot="autocomplete-menu-separator"],
     *[data-slot="editor-menu-separator"] {
       margin-top: 0;
       margin-bottom: 0;
     }
-  }
-}
-/* Slack's menus (¶, schedule): 28px rows, highlighted in its blue. */
-@layer utilities {
-  @scope (.style-slack) {
-    *.cn-block-handle:focus-visible {
+    /* Slack's menus (¶, schedule): 28px rows, highlighted in its blue. */
+    *.cn-block-handle:focus-visible,
+    *.cn-link-popover-open:focus-visible,
+    *.cn-media-controls-tab:focus-visible,
+    *.cn-message-composer-attachments-attachment:focus-visible,
+    *.cn-message-composer-attachments-attachment-remove:focus-visible,
+    *[data-slot="page-header-icon-trigger"]:focus-visible,
+    *.cn-table-controls-grip:focus-visible {
       --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
     }
     *.cn-link-dialog-field:focus {
@@ -1615,29 +1242,7 @@
     *.cn-link-dialog-close:focus-visible {
       --tw-shadow: 0 0 0 2px var(--tw-shadow-color, light-dark(#1264a3, #1d9bd1));
     }
-    *.cn-link-popover-open:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-    *.cn-media-controls-tab:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-    *.cn-message-composer-attachments-attachment:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-    *.cn-message-composer-attachments-attachment-remove:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-    *[data-slot="page-header-icon-trigger"]:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-    *.cn-table-controls-grip:focus-visible {
-      --tw-ring-shadow: light-dark(#1264a3, #1d9bd1);
-    }
-  }
-}
-/* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
-@layer utilities {
-  @scope (.style-slack) {
+    /* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
     *.cn-editor-tooltip-popup {
       flex-direction: column;
       gap: 4px;
@@ -1649,6 +1254,7 @@
       font-size: 13px;
       --tw-leading: 1.4;
       line-height: 1.4;
+      box-shadow: 0 0 0 1px light-dark(transparent, #797c81);
     }
     *.cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
       margin-bottom: 15px;
@@ -1686,14 +1292,7 @@
       fill: light-dark(#1d1c1d, #212428);
       display: none;
     }
-  }
-}
-/* A 1px glow that sets it off a surface of its own color. */
-@layer utilities {
-  @scope (.style-slack) {
-    *.cn-editor-tooltip-popup {
-      box-shadow: 0 0 0 1px light-dark(transparent, #797c81);
-    }
+    /* A 1px glow that sets it off a surface of its own color. */
   }
 }
 /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */
@@ -1701,6 +1300,9 @@
   @scope (.style-slack) {
     .style-slack :where([data-slot="editor-menu-content"]) {
       --editor-menu-item-height: 28px;
+    }
+    .style-slack [data-menu="people"] {
+      --editor-menu-width: 26.25rem;
     }
   }
 }
@@ -1726,23 +1328,28 @@
 }
 @layer utilities {
   @scope (.style-slack) {
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="ai-edit-reply"] {
-      padding-inline: 24px;
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="ai-edit-error"] {
-      padding-inline: 24px;
-    }
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="ai-edit-reply"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="ai-edit-error"],
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="ai-edit-input"] {
       padding-inline: 24px;
     }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-autocomplete-menu-group {
-      padding: 6px 24px 4px;
-    }
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-autocomplete-menu-group,
     :where([data-slot="autocomplete-group"]:first-child)
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-autocomplete-menu-group {
       padding: 6px 24px 4px;
     }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="autocomplete-menu"] {
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="autocomplete-menu"],
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    )[data-slot="autocomplete-menu-preview"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="code-language-menu"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="comment-threads"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-date-picker-popup,
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    ).cn-date-picker-editor-popover-content {
       border-radius: 4px;
     }
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-autocomplete-menu-list {
@@ -1768,13 +1375,11 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="autocomplete-menu-preview"] {
-      border-radius: 4px;
-    }
+    )[data-slot="autocomplete-row-badge"],
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="autocomplete-row-badge"] {
+    ).cn-notion-page-cell[data-highlighted] {
       background-color: light-dark(#1264a3, #0a77a7);
     }
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-autocomplete-row-menu-skeleton {
@@ -1782,15 +1387,6 @@
     }
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-block-menu-section {
       padding: 0.375rem 24px 0.25rem;
-    }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-notion-page-cell[data-highlighted] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="code-language-menu"] {
-      border-radius: 4px;
     }
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-code-language-menu-list {
       padding-block: 12px;
@@ -1802,9 +1398,6 @@
       background-color: light-dark(#1264a3, #0a77a7);
       color: #fff;
     }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="comment-threads"] {
-      border-radius: 4px;
-    }
     @media (hover: hover) {
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
@@ -1812,15 +1405,10 @@
       )[data-slot="comment-threads-marker"]:hover {
         background-color: light-dark(#1264a3, #0a77a7);
       }
-    }
-    @media (hover: hover) {
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-date-picker-control:hover {
         background-color: light-dark(#1264a3, #0a77a7);
         color: #fff;
       }
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-date-picker-popup {
-      border-radius: 4px;
     }
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
@@ -1829,24 +1417,14 @@
       background-color: light-dark(#1264a3, #0a77a7);
       color: #fff;
     }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-date-picker-editor-popover-content {
-      border-radius: 4px;
-    }
     @media (hover: hover) {
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-cell:hover {
         background-color: light-dark(#1264a3, #0a77a7);
         color: #fff;
       }
     }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-range-start {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-range-middle {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-range-start,
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-range-middle,
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-editor-calendar-range-end {
       background-color: light-dark(#1264a3, #0a77a7);
     }
@@ -1860,24 +1438,15 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-item[data-highlighted] {
-      background-color: light-dark(#1264a3, #0a77a7);
-      color: #fff;
-    }
+    ).cn-editor-menu-item[data-highlighted],
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-item[data-highlighted]:focus-visible {
-      background-color: light-dark(#1264a3, #0a77a7);
-      color: #fff;
-    }
+    ).cn-editor-menu-item[data-highlighted]:focus-visible,
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-item[data-highlighted][data-focus-visible] {
-      background-color: light-dark(#1264a3, #0a77a7);
-      color: #fff;
-    }
+    ).cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-keys])
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
@@ -1889,15 +1458,17 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-item[data-popup-open] {
+    ).cn-editor-menu-item[data-popup-open],
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    ).cn-emoji-picker-icon:focus-visible {
       background-color: light-dark(#1264a3, #0a77a7);
     }
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-submenu-align[data-side="left"][data-align="start"] {
-      margin-top: calc(calc(12px + 0px) * -1);
-    }
+    ).cn-editor-menu-submenu-align[data-side="left"][data-align="start"],
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
@@ -1907,9 +1478,7 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-editor-menu-submenu-align[data-side="left"][data-align="end"] {
-      margin-bottom: calc(calc(12px + 0px) * -1);
-    }
+    ).cn-editor-menu-submenu-align[data-side="left"][data-align="end"],
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
@@ -1931,12 +1500,7 @@
         background-color: light-dark(#1264a3, #0a77a7);
       }
     }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-emoji-picker-icon:focus-visible {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-emoji-picker-icon:focus-visible,
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
@@ -1954,36 +1518,39 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="emoji-picker-skin-tone-options"] {
+    )[data-slot="emoji-picker-skin-tone-options"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="emoji-picker-popover"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="find-bar"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="link-dialog"],
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    ).cn-link-popover-editor-popover-content-menu-radius,
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    ).cn-link-preview-popup-preview-radius,
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="math-editor"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-surface,
+    :where(
+      .style-slack :where([data-slot="editor-menu-content"]),
+      .style-slack :where([data-slot="editor-menu-content"]) *
+    )[data-slot="page-header-cover-actions"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="page-outline-nav"] {
       border-radius: 4px;
     }
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="emoji-picker-cell"][data-highlighted] {
+    )[data-slot="emoji-picker-cell"][data-highlighted],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-find-bar-toggle[data-pressed] {
       background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="emoji-picker-popover"] {
-      border-radius: 4px;
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="find-bar"] {
-      border-radius: 4px;
     }
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-find-bar-root {
       padding-block: 12px;
     }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-find-bar-toggle[data-pressed] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="link-dialog"] {
-      border-radius: 4px;
-    }
     @media (hover: hover) {
-      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-link-dialog-close:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-link-dialog-close:hover,
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-link-dialog-close:where(
         .dark,
         .dark *
@@ -1994,36 +1561,10 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-link-popover-editor-popover-content-menu-radius {
-      border-radius: 4px;
-    }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="link-popover-suggestion"][data-highlighted] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    ).cn-link-preview-popup-preview-radius {
-      border-radius: 4px;
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="link-preview-pending"] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="math-editor"] {
-      border-radius: 4px;
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="math-editor-source"] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-surface {
-      border-radius: 4px;
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-field {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
+    )[data-slot="link-popover-suggestion"][data-highlighted],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="link-preview-pending"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="math-editor-source"],
+    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-field,
     :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-field:where(
       .dark,
       .dark *
@@ -2031,32 +1572,16 @@
       background-color: light-dark(#1264a3, #0a77a7);
     }
     @media (hover: hover) {
-      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-tab:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-media-controls-tab:hover,
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
         .style-slack :where([data-slot="editor-menu-content"]) *
-      ).cn-media-controls-button-radius:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      ).cn-media-controls-button-radius:hover,
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
         .style-slack :where([data-slot="editor-menu-content"]) *
-      ).cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
-      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header-quiet:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      ).cn-media-controls-button-radius:where(.dark, .dark *):hover,
+      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header-quiet:hover,
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header-quiet:where(
         .dark,
         .dark *
@@ -2071,25 +1596,11 @@
       background-color: light-dark(#1264a3, #0a77a7);
     }
     @media (hover: hover) {
-      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header:hover,
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-page-header:where(
         .dark,
         .dark *
-      ):hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    :where(
-      .style-slack :where([data-slot="editor-menu-content"]),
-      .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="page-header-cover-actions"] {
-      border-radius: 4px;
-    }
-    @media (hover: hover) {
+      ):hover,
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
         .style-slack :where([data-slot="editor-menu-content"]) *
@@ -2100,9 +1611,7 @@
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
-    )[data-slot="page-header-icon-trigger"][data-popup-open] {
-      background-color: light-dark(#1264a3, #0a77a7);
-    }
+    )[data-slot="page-header-icon-trigger"][data-popup-open],
     :where(
       .style-slack :where([data-slot="editor-menu-content"]),
       .style-slack :where([data-slot="editor-menu-content"]) *
@@ -2113,11 +1622,7 @@
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
         .style-slack :where([data-slot="editor-menu-content"]) *
-      )[data-slot="page-header-settings-menu"]:hover {
-        background-color: light-dark(#1264a3, #0a77a7);
-      }
-    }
-    @media (hover: hover) {
+      )[data-slot="page-header-settings-menu"]:hover,
       :where(
         .style-slack :where([data-slot="editor-menu-content"]),
         .style-slack :where([data-slot="editor-menu-content"]) *
@@ -2130,9 +1635,6 @@
       .style-slack :where([data-slot="editor-menu-content"]) *
     )[data-slot="page-header-settings-menu"][aria-expanded="true"] {
       background-color: light-dark(#1264a3, #0a77a7);
-    }
-    :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *)[data-slot="page-outline-nav"] {
-      border-radius: 4px;
     }
     @media (hover: hover) {
       :where(.style-slack :where([data-slot="editor-menu-content"]), .style-slack :where([data-slot="editor-menu-content"]) *).cn-table-controls-add:hover {
@@ -2150,23 +1652,9 @@
         background-color: light-dark(#1264a3, #0a77a7);
       }
     }
-  }
-}
-/* The `@` and `#` menus: at least 420px. */
-@layer editor-components.styles {
-  @scope (.style-slack) {
-    .style-slack [data-menu="people"] {
-      --editor-menu-width: 26.25rem;
-    }
-  }
-}
-/* The people menu doesn't mark what matched; the emoji menu does. */
-@layer utilities {
-  @scope (.style-slack) {
-    :where(.style-slack [data-menu="people"], .style-slack [data-menu="people"] *)[data-slot="autocomplete-label"] mark {
-      background-color: none;
-      color: currentColor;
-    }
+    /* The `@` and `#` menus: at least 420px. */
+    /* The people menu doesn't mark what matched; the emoji menu does. */
+    :where(.style-slack [data-menu="people"], .style-slack [data-menu="people"] *)[data-slot="autocomplete-label"] mark,
     :where(.style-slack [data-menu="people"], .style-slack [data-menu="people"] *)[data-slot="autocomplete-row-match"] {
       background-color: none;
       color: currentColor;
@@ -2206,13 +1694,9 @@
       font-weight: 700;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-weight: 900;
-    }
+      :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-weight: 900;
-    }
+      :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       font-weight: 900;
@@ -2222,9 +1706,7 @@
       font-weight: bolder;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      font-size: 12px;
-    }
+      :where(code):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       font-size: 12px;
@@ -2247,10 +1729,6 @@
       :where(th):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       font-weight: 600;
     }
-  }
-}
-@layer editor-components.base {
-  @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h1):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -2283,21 +1761,15 @@
       margin-block-start: 15px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: var(--editor-line-height);
-    }
+      :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      line-height: var(--editor-line-height);
-    }
+      :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       line-height: var(--editor-line-height);
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 0;
-    }
+      > :where(:first-child):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre:first-child):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
       margin-block-start: 0;
@@ -2310,9 +1782,7 @@
       + :where(ol):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: var(--editor-block-gap);
-    }
+      + :where([data-node="checklist_item"]):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
@@ -2365,14 +1835,7 @@
   @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h1):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h2):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 15px;
-    }
+      > :where(h2):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
       > :where(h3):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
@@ -2380,14 +1843,10 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      > :where(h4):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
-      > :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
-      margin-block-start: 1em;
-    }
+      > :where(h5):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_heading"])
       > :where(h6):where(.style-slack [data-slot="message-composer"], .style-slack [data-slot="message-composer"] *) {
@@ -2412,49 +1871,12 @@
      border, a block 4px apart on 18px lines padded 8px, code in a line 2px by 3px in. */
 @layer editor-components.base {
   @scope (.style-slack) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
-      margin-block: 4px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
-      margin-block: 4px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      margin-block-end: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
-      margin-block-start: 1.4em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-      margin-block-start: 1.2em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
-      margin-block-start: 0;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
       margin-block-start: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
       margin-block-start: var(--editor-block-gap);
     }
@@ -2476,30 +1898,30 @@
       background: light-dark(#dddddd, #b9babd);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-      border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
       border-radius: 3px;
+      border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
       padding: 2px 3px 1px;
       font-size: 12px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+      line-height: 18px;
       border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
-      border-radius: 4px;
       padding: 8px 8px;
       font-size: 12px;
-      line-height: 18px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-      border: none;
       background: none;
-      padding: 0;
       font-size: 1em;
       line-height: inherit;
+      border: none;
+      padding: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
       width: fit-content;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
       margin-block: 8px;
+      border: 0;
       border-block-start: 1px solid light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
     }
     .ProseMirror-hideselection *::selection {
@@ -2526,6 +1948,7 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
       background: var(--muted, light-dark(#f5f5f5, #262626));
+      color: inherit;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       content: "";
@@ -2626,7 +2049,10 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-inline: 0;
     }
-    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+    :where([data-slot="editor-invisible-character"][data-kind="space"])::before,
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
       inset: 0;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
@@ -2636,17 +2062,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
       padding-inline-start: calc(0px + calc(var(--editor-list-indent) - 1em - 8px));
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-box"])::after,
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-      inset: 0;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
       gap: 0.5rem;
       padding: 1rem;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-      padding: 0px;
     }
   }
 }

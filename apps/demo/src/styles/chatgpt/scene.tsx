@@ -76,7 +76,7 @@ const ACTIONS = [SFDocumentOnDocument, SFHandThumbsup, SFHandThumbsdown, SFSpeak
 /** The chatgpt-composer block in ChatGPT's window: a new chat, or a conversation with a stand-in model. */
 export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
   const { messages, send, stop, streaming } = useSimulatedChat(view === "chat" ? CONVERSATION : [], REPLY);
-  const composer = <ChatGPTComposer menuSide={messages.length ? "top" : "bottom"} onSend={send} streaming={streaming} onStop={stop} />;
+  const chatting = messages.length > 0;
   return (
     <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
       <Sidebar active={view === "chat" ? 2 : -1} />
@@ -85,50 +85,53 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undef
           <span className={`flex h-9 items-center gap-1 rounded-lg px-2.5 text-[18px] ${HOVER}`}>
             ChatGPT <SFChevronDown size={10} style={{ color: SECONDARY }} />
           </span>
-          {messages.length ? (
+          {chatting ? (
             <span className={`ml-auto flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] ${HOVER}`} aria-hidden>
               <SFSquareAndArrowUp size={14} /> Share
             </span>
           ) : null}
           <span
-            className={`flex size-8 items-center justify-center rounded-full bg-[#6e56cf] font-medium text-[12px] text-white ${messages.length ? "" : "ml-auto"}`}
+            className={`flex size-8 items-center justify-center rounded-full bg-[#6e56cf] font-medium text-[12px] text-white ${chatting ? "" : "ml-auto"}`}
             aria-hidden
           >
             AL
           </span>
         </div>
-        {messages.length ? (
-          <>
-            <ChatThread
-              messages={messages}
-              extension={VIEW}
-              files={FILES}
-              replyFooter={(m) =>
-                !m.streaming && (
-                  <div className="-ml-2 mt-2 flex items-center" style={{ color: SECONDARY }} aria-hidden>
-                    {ACTIONS.map((Icon, i) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
-                      <span key={i} className="flex size-8 items-center justify-center rounded-lg">
-                        <Icon size={18} />
-                      </span>
-                    ))}
-                  </div>
-                )
-              }
-            />
-            <div className="mx-auto w-full max-w-[800px] shrink-0 px-4 pb-2">
-              {composer}
-              <p className="py-2 text-center text-[12px]" style={{ color: SECONDARY }}>
-                ChatGPT can make mistakes. Check important info.
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-7 px-4 pb-20">
-            <h2 className="text-center text-[24px] leading-[28.8px]">What should we work on?</h2>
-            <div className="w-full max-w-[768px]">{composer}</div>
-          </div>
-        )}
+        {chatting ? (
+          <ChatThread
+            messages={messages}
+            extension={VIEW}
+            files={FILES}
+            replyFooter={(m) =>
+              !m.streaming && (
+                <div className="-ml-2 mt-2 flex items-center" style={{ color: SECONDARY }} aria-hidden>
+                  {ACTIONS.map((Icon, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
+                    <span key={i} className="flex size-8 items-center justify-center rounded-lg">
+                      <Icon size={18} />
+                    </span>
+                  ))}
+                </div>
+              )
+            }
+          />
+        ) : null}
+        {/* One composer in both views, so it keeps its text and focus when the first message docks it. */}
+        <div
+          className={
+            chatting
+              ? "mx-auto flex w-full max-w-[800px] shrink-0 flex-col px-4 pb-2"
+              : "mx-auto flex w-full max-w-[800px] flex-1 flex-col justify-center gap-7 px-4 pb-20"
+          }
+        >
+          {chatting ? null : <h2 className="text-center text-[24px] leading-[28.8px]">What should we work on?</h2>}
+          <ChatGPTComposer menuSide={chatting ? "top" : "bottom"} onSend={send} streaming={streaming} onStop={stop} />
+          {chatting ? (
+            <p className="py-2 text-center text-[12px]" style={{ color: SECONDARY }}>
+              ChatGPT can make mistakes. Check important info.
+            </p>
+          ) : null}
+        </div>
       </div>
     </SceneFrame>
   );
