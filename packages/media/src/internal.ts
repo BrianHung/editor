@@ -3,7 +3,7 @@ export { acceptsMediaLink, type SelectedMedia, selectedMediaOf } from "./command
 export { fileAttrsOf } from "./file-schema";
 export { imageAttrsOf, inlineImageAttrsOf } from "./image-schema";
 export { isMedia, mediaSourceOf } from "./schema";
-export { mediaPickerOf } from "./upload";
+export { mediaPickerOf } from "./upload-state";
 export { videoAttrsOf } from "./video-schema";
 export { type MediaUploadState, mediaUploadAt } from "./upload";
 export { mediaWidthCSS, optionalNumberAttr, spansWidth } from "./schema";

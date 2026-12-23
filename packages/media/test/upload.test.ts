@@ -9,7 +9,7 @@ import { type EditorState, NodeSelection, type Transaction } from "prosemirror-s
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { mediaUploadAt } from "../src/upload";
-import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload";
+import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload-state";
 import {
   file,
   image,
@@ -24,11 +24,18 @@ import {
 import { remoteEffect } from "@editor-components/core/binding";
 
 let current: { destroy(): void } | undefined;
+/** What failed uploads told the page, through `window.onerror`. */
+let failures: unknown[] = [];
 // Time is the test's: a frame, a grace period or ten minutes pass when it says.
-beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] }));
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] });
+  failures = [];
+  window.onerror = (_message, _source, _line, _column, error) => (failures.push(error), true);
+});
 afterEach(() => {
   current?.destroy();
   current = undefined;
+  window.onerror = null;
   vi.useRealTimers();
 });
 beforeAll(() => {
@@ -180,6 +187,9 @@ test("a failed upload keeps its block and can retry", async () => {
   expect(view.state.doc).toBe(doc);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "", name: "report.pdf", uploadName: "report.pdf" });
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "failed", local: true, preview: "blob:preview" });
+  // Why it failed is kept, and told to the page rather than swallowed.
+  expect(mediaUploadAt(view.state, 0)?.error).toEqual(new Error("offline"));
+  expect(failures).toEqual([new Error("offline")]);
 
   const retry = mediaBlock.retryUpload(view, 0);
   await settled();
@@ -553,9 +563,9 @@ test("upload effects in one transaction apply in order", async () => {
   calls[0]!.fail();
   await first;
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(StateEffect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadFailed.of({ id, error: null }), uploadRetried.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(StateEffect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of({ id, error: null })));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
 });
 

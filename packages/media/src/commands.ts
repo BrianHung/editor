@@ -7,7 +7,7 @@ import { isMedia, mediaBlockFacet, mediaSourceOf, mediaSpec, type MediaAlign, ty
 import type { FileAttrs } from "./file-schema";
 import type { ImageAttrs } from "./image-schema";
 import type { VideoAttrs } from "./video-schema";
-import { mediaPickerOf, setMediaPicker } from "./upload";
+import { mediaPickerOf, setMediaPicker } from "./upload-state";
 import type { EditorView } from "prosemirror-view";
 
 /*
