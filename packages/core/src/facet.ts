@@ -238,13 +238,13 @@ export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part &
 
 /**
  * Options from several inputs as one, for a facet's `combine`, as `Config`, the type the facet
- * gives (inferred from it, or given): each option from the input that sets it, else from `defaults`,
- * which has every option. Two inputs setting one option differently is a conflict, which throws,
+ * gives (inferred from it, or given): each option from the input that sets it, else from `defaults`.
+ * Two inputs setting one option differently is a conflict, which throws,
  * unless `combine` says how to merge that option's values.
  */
 export function combineConfig<Config extends object>(
   inputs: readonly NoInfer<{ readonly [K in keyof Config]?: Config[K] | undefined }>[],
-  defaults: NoInfer<{ readonly [K in keyof Config]-?: Config[K] }>,
+  defaults: NoInfer<{ readonly [K in keyof Config]?: Config[K] }>,
   combine: NoInfer<{ readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K] }> = {},
 ): Config {
   const combined: Record<string, unknown> = { ...defaults };

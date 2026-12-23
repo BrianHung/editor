@@ -46,7 +46,7 @@ declare namespace Facet {
 declare function combineConfig<Config extends object>(inputs: readonly NoInfer<{
     readonly [K in keyof Config]?: Config[K] | undefined;
 }>[], defaults: NoInfer<{
-    readonly [K in keyof Config]-?: Config[K];
+    readonly [K in keyof Config]?: Config[K];
 }>, combine?: NoInfer<{
     readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K];
 }>): Config;
@@ -387,7 +387,7 @@ declare namespace Facet {
 declare function combineConfig<Config extends object>(inputs: readonly NoInfer<{
     readonly [K in keyof Config]?: Config[K] | undefined;
 }>[], defaults: NoInfer<{
-    readonly [K in keyof Config]-?: Config[K];
+    readonly [K in keyof Config]?: Config[K];
 }>, combine?: NoInfer<{
     readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K];
 }>): Config;
