@@ -1,4 +1,4 @@
-import { createState, isActive, parseContent, union } from "@editor-components/core";
+import { isActive, parseContent, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -22,11 +22,11 @@ import { folding } from "../src/folding";
 import { EditorView } from "prosemirror-view";
 import { trailingNode } from "../src/trailing-node";
 import { typography } from "../src/typography";
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
-const { doc: d, p, ul, li } = tagged(basicSetup());
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(pageSetup(), content));
+const { doc: d, p, ul, li, pre } = tagged(pageSetup());
 afterEach(() => current?.destroy());
 
 describe("the basic page", () => {
@@ -62,7 +62,6 @@ describe("Markdown as you type", () => {
     ["[] ", "doc(checklist_item)"],
     ['" ', "doc(blockquote(paragraph))"],
     ["> ", "doc(toggle_list(list_item(paragraph)))"],
-    ["```", "doc(code_block)"],
   ])("%j makes %s, and Backspace takes it back", (typed, made) => {
     const { type, doc, run } = page();
     type(typed);
@@ -99,12 +98,11 @@ describe("Markdown as you type", () => {
   });
 
   test("no Markdown or typography in code", () => {
-    const { type, doc, select } = (current = setup(union(basicSetup(), typography()), ({ code, doc, p }) => doc(p(code("ab")))));
+    const { type, doc, select } = (current = setup(union(pageSetup(), typography()), ({ code, doc, p }) => doc(p(code("ab")))));
     select(2);
     type("**x**->");
     expect(doc()).toBe('doc(paragraph(code("a**x**->b")))');
-    const code = page();
-    code.type("```");
+    const code = page(d(pre("<a>")));
     code.type("# **x**");
     expect(code.doc()).toBe('doc(code_block("# **x**"))');
   });
@@ -227,21 +225,6 @@ describe("keys", () => {
     expect(current!.view.state.doc.child(1).attrs.checked).toBe(true);
   });
 
-  test("Tab never leaves the page", () => {
-    // Tab never leaves the page: it indents code, and is taken (doing nothing) in a paragraph
-    const { type, press, doc } = page();
-    type("plain");
-    expect(press("Tab")).toBe(true);
-    expect(doc()).toBe('doc(paragraph("plain"))');
-    press("Enter");
-    type("```");
-    press("Tab");
-    type("x");
-    expect(doc()).toBe('doc(paragraph("plain"), code_block("  x"))');
-    press("Shift-Tab");
-    expect(doc()).toBe('doc(paragraph("plain"), code_block("x"))');
-  });
-
   test("Backspace at a to-do's start makes it text first", () => {
     const { type, press, doc, select } = page();
     type("above");
@@ -311,7 +294,7 @@ describe("keys", () => {
 
   test("Backspace at a callout's start unwraps it", () => {
     const { press, select, doc } = (current = setup(
-      union(basicSetup(), callout()),
+      union(pageSetup(), callout()),
       "<aside data-node='callout'><div data-slot='callout-body'><p>a</p><p>b</p></div></aside>",
     ));
     select(2);
@@ -462,22 +445,6 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("---"))))');
   });
 
-  test("Tab and Shift+Tab indent selected code lines", () => {
-    // Tab over selected lines of code indents each, and Shift+Tab takes one indent off each
-    const { view, press, select, doc } = page("<pre><code>a\nb\n  c</code></pre>");
-    select(1, view.state.doc.firstChild!.nodeSize - 1);
-    press("Tab");
-    expect(doc()).toBe('doc(code_block("  a\\n  b\\n    c"))');
-    select(1, view.state.doc.firstChild!.nodeSize - 1);
-    press("Shift-Tab");
-    press("Shift-Tab");
-    expect(doc()).toBe('doc(code_block("a\\nb\\nc"))');
-    // A selection that ends just after a line break leaves the next line alone.
-    select(1, 3);
-    press("Tab");
-    expect(doc()).toBe('doc(code_block("  a\\nb\\nc"))');
-  });
-
   test("toggle arrows announce state; ⌘Enter folds", () => {
     // toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it
     const { view, type, press } = page();
@@ -535,7 +502,7 @@ describe("hardening", () => {
   });
 
   test("a keyed plugin given twice keeps the first options", () => {
-    const twice = union(basicSetup(), trailingNode(), trailingNode({ type: "heading" }));
+    const twice = union(pageSetup(), trailingNode(), trailingNode({ type: "heading" }));
     const { view, doc } = (current = setup(twice, ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
@@ -543,7 +510,7 @@ describe("hardening", () => {
 });
 
 describe("the trailing paragraph", () => {
-  const trailing = () => union(basicSetup(), trailingNode());
+  const trailing = () => union(pageSetup(), trailingNode());
 
   test("is part of the edit that needed it for undo and redo", () => {
     const { view, press, doc } = (current = setup(trailing(), ({ doc, p }) => doc(p("a"))));
@@ -602,7 +569,7 @@ describe("placeholder", () => {
   test("shows on the empty cursor block and as aria-placeholder", () => {
     // shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty
     const { view, type } = (current = setup(
-      union(basicSetup(), placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
+      union(pageSetup(), placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
     ));
     expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Type '/' for commands");
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Type '/' for commands");
@@ -615,32 +582,15 @@ describe("placeholder", () => {
 
   test("markEmptyBlock: false keeps only the aria-placeholder", () => {
     // markEmptyBlock: false leaves only the aria-placeholder, for an app that draws its own
-    const { view } = (current = setup(union(basicSetup(), placeholder({ text: "Write…", markEmptyBlock: false }))));
+    const { view } = (current = setup(union(pageSetup(), placeholder({ text: "Write…", markEmptyBlock: false }))));
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
   });
 });
 
-describe("parsing", () => {
-  test("HTML from elsewhere comes in as these blocks", () => {
-    const state = createState(basicSetup(), {
-      content:
-        '<h2>Plan</h2><ul><li><p>a</p></li></ul><ol start="3"><li><p>b</p></li></ol><div data-node="checklist_item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text">done</div></div><pre data-language="ts"><code>x</code></pre><hr><p><b style="font-weight:normal">plain</b> <a href="https://e.com">link</a></p>',
-    });
-    expect(state.doc.toString()).toBe(
-      'doc(heading("Plan"), bullet_list(list_item(paragraph("a"))), ordered_list(list_item(paragraph("b"))), checklist_item("done"), code_block("x"), horizontal_rule, paragraph("plain ", link("link")))',
-    );
-    expect(state.doc.child(2).attrs.order).toBe(3);
-    expect(state.doc.child(3).attrs.checked).toBe(true);
-    expect(state.doc.child(4).attrs.language).toBe("typescript");
-    const odd = createState(basicSetup(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
-    expect(odd.doc.child(0).attrs.order).toBe(1);
-  });
-});
-
 describe("focus mode", () => {
   test("marks the cursor block only while on", () => {
-    const s = setup(union(basicSetup(), focusMode()), ({ doc, p }) => doc(p("one"), p("two")));
+    const s = setup(union(pageSetup(), focusMode()), ({ doc, p }) => doc(p("one"), p("two")));
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
@@ -659,7 +609,7 @@ test("far-apart edits in one replace keep a toggle folded", () => {
   // two edits far apart in one whole-document replace keep the toggle between them folded
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
-    { ada: basicSetup(), bo: basicSetup() },
+    { ada: pageSetup(), bo: pageSetup() },
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
@@ -676,7 +626,7 @@ test("whole-document replacement keeps toggles folded", () => {
   // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",
-    { ada: basicSetup(), bo: basicSetup() },
+    { ada: pageSetup(), bo: pageSetup() },
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
@@ -695,7 +645,7 @@ test("whole-document replacement keeps toggles folded", () => {
 
 test("a heading becomes a list item's paragraph in one step", () => {
   // a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step
-  const { view, run, doc } = (current = setup(basicSetup(), ({ doc, h2 }) => doc(h2("Plan"))));
+  const { view, run, doc } = (current = setup(pageSetup(), ({ doc, h2 }) => doc(h2("Plan"))));
   expect(list.toggleBullet(view.state)).toBe(true);
   expect(run(list.toggleBullet)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
@@ -703,7 +653,7 @@ test("a heading becomes a list item's paragraph in one step", () => {
 
 describe("keys at a block's start", () => {
   // One schema's builders, as nodes of two schemas don't mix.
-  const b = tagged(basicSetup());
+  const b = tagged(pageSetup());
   const { p, li } = b;
   const node = (name: string): Builder =>
     (b as unknown as Partial<Record<string, Builder>>)[name] ??

@@ -1,4 +1,4 @@
-import { link } from "@editor-components/extensions/link";
+import { link } from "../src/link";
 import { expect, test } from "vitest";
 
 test("isSafeURL reads schemes like a browser and filters them", () => {

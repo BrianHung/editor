@@ -1,4 +1,4 @@
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 import { createState, union } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { setup } from "@editor-components/test-utils";
@@ -8,7 +8,7 @@ import { blockquote } from "../src/blockquote";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 
-const extension = basicSetup();
+const extension = pageSetup();
 
 function state(html: string, from: number, to = from): EditorState {
   const made = createState(extension, { content: html });

@@ -6,16 +6,16 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { insertHardBreak } from "../src/hard-break";
 import { invisibleCharacters, type InvisibleCharactersOptions } from "../src/invisible-characters";
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
   current?.destroy();
   vi.useRealTimers();
 });
-const { doc: d, p, h1, pre, ul, li } = tagged(union(basicSetup(), invisibleCharacters()));
+const { doc: d, p, h1, pre, ul, li } = tagged(union(pageSetup(), invisibleCharacters()));
 const page = (content: Parameters<typeof setup>[1], options?: InvisibleCharactersOptions) =>
-  (current = setup(union(basicSetup(), invisibleCharacters(options)), content));
+  (current = setup(union(pageSetup(), invisibleCharacters(options)), content));
 
 /** The indexes of the paragraphs whose ¶ is drawn. */
 const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
@@ -61,7 +61,7 @@ describe("invisible characters", () => {
     type("z ");
     select(1, view.state.doc.content.size - 1);
     type("q r");
-    const fresh = setup(union(basicSetup(), invisibleCharacters()), htmlOf(view.state.doc));
+    const fresh = setup(union(pageSetup(), invisibleCharacters()), htmlOf(view.state.doc));
     expect(kinds(view)).toEqual(kinds(fresh.view));
     fresh.destroy();
   });
@@ -147,7 +147,7 @@ describe("invisible characters", () => {
   });
 
   test("the commands don't apply without the extension", () => {
-    const { view } = (current = setup(basicSetup(), d(p("a"))));
+    const { view } = (current = setup(pageSetup(), d(p("a"))));
     expect(invisibleCharacters.toggle(view.state)).toBe(false);
     expect(invisibleCharacters.isVisible(view.state)).toBe(false);
   });

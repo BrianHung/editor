@@ -4,7 +4,7 @@ import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
 import { createState, nodeSpecs, nodeViews, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
-import { blockWidth } from "@editor-components/extensions/block-width";
+import { blockWidth } from "../src/block-width";
 
 const nodes = nodeSpecs.of({
   doc: { content: "block+" },

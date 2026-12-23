@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { scrollerOf } from "@editor-components/extensions/scroller";
+import { scrollerOf } from "../src/scroller";
 
 afterEach(() => void document.body.replaceChildren());
 

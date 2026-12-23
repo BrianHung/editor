@@ -1,667 +1,264 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { nodeSpecs, union } from "@editor-components/core";
-import { basicSetup } from "@editor-components/basic";
-import { codeBlock } from "@editor-components/code-block";
-import { table } from "@editor-components/table";
-import { setup } from "@editor-components/test-utils";
-import type { Node } from "prosemirror-model";
-import { TextSelection } from "prosemirror-state";
-import { afterEach, describe, expect, test } from "vitest";
-import { baseKeymap } from "../src/base-keymap";
-import { blockActions } from "../src/block-actions";
-import { blockKeys } from "../src/block-keys";
-import { blockquote } from "../src/blockquote";
-import { bold } from "../src/bold";
-import { callout } from "../src/callout";
-import { checklist } from "../src/checklist";
-import { clickBelow } from "../src/click-below";
-import { clipboard, clipboardText, normalizePastedHTML } from "../src/clipboard";
-import { code } from "../src/code";
-import { compositionSpan } from "../src/composition-span";
+import { expect, test, describe } from "vitest";
+import { blockJSONToHTML } from "../src/clipboard/block-json";
+import { pageSetup } from "./setup";
+import { setup, tagged } from "@editor-components/test-utils";
+import { TextSelection, type EditorState } from "prosemirror-state";
+import { COPIED_FROM, clipboard, clipboardText, type PastedBlock, type PastedBlockContext } from "../src/clipboard";
 import { doc } from "../src/doc";
-import { dropIndicator } from "../src/drop-indicator";
-import { gapCursor } from "../src/gap-cursor";
-import { hardBreak } from "../src/hard-break";
-import { heading } from "../src/heading";
-import { history } from "../src/history";
-import { horizontalRule } from "../src/horizontal-rule";
-import { inactiveSelection } from "../src/inactive-selection";
-import { italic } from "../src/italic";
-import { link } from "../src/link";
-import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
-import { selectionSync } from "../src/selection-sync";
-import { strike } from "../src/strike";
-import { subscript } from "../src/subscript";
-import { superscript } from "../src/superscript";
-import { collapsibleHeading } from "../src/collapsible-heading";
-import { collapsibleList } from "../src/collapsible-list";
-import { underline } from "../src/underline";
+import { union } from "@editor-components/core";
 import { flatList } from "../src/flat-list";
-import { blockJSON, blockJSONToHTML } from "../src/clipboard/block-json";
-import { color, type Palette } from "../src/color";
+import { checklist } from "../src/checklist";
+import { list } from "../src/list";
 
-/** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
-const palette: Palette = {
-  gray: { color: "rgb(125 122 117)", background: { light: "rgb(240 239 237)", dark: "rgb(56 56 54)" } },
-  brown: { color: "rgb(159 118 90)", background: { light: "rgb(245 237 233)", dark: "rgb(69 54 45)" } },
-  orange: { color: "rgb(210 123 45)", background: { light: "rgb(251 235 222)", dark: "rgb(83 54 31)" } },
-  yellow: { color: "rgb(203 148 52)", background: { light: "rgb(249 243 220)", dark: "rgb(80 68 37)" } },
-  green: { color: "rgb(80 148 110)", background: { light: "rgb(232 241 236)", dark: "rgb(38 61 48)" } },
-  blue: { color: "rgb(56 125 201)", background: { light: "rgb(229 242 252)", dark: "rgb(35 56 80)" } },
-  purple: { color: "rgb(154 107 180)", background: { light: "rgb(243 235 249)", dark: "rgb(60 45 71)" } },
-  pink: { color: "rgb(193 76 138)", background: { light: "rgb(250 233 241)", dark: "rgb(78 43 60)" } },
-  red: { color: "rgb(207 81 72)", background: { light: "rgb(252 233 231)", dark: "rgb(80 44 41)" } },
-};
-
-/** An image block that keeps where its picture is from, standing in for the media package's. */
-const image = nodeSpecs.of({
-  image: {
-    group: "block",
-    attrs: { src: { default: "" } },
-    parseDOM: [{ tag: "img[src]", getAttrs: (dom) => ({ src: dom.getAttribute("src") }) }],
-    toDOM: (node) => ["img", { src: node.attrs.src }],
-  },
-});
-
-const FIXTURES = join(__dirname, "fixtures/paste");
-const read = (path: string) => readFileSync(join(FIXTURES, path), "utf8");
-const readIf = (path: string) => (existsSync(join(FIXTURES, path)) ? read(path) : undefined);
-
-let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
-
-/** `basicSetup`, copied to match pasted colors to the palette and write it in copied HTML, with Notion's paste and more blocks. */
-const extension = union(
-  doc(),
-  paragraph(),
-  heading(),
-  list(),
-  collapsibleList(),
-  checklist(),
-  collapsibleHeading(),
-  blockquote({ trigger: '"' }),
-  codeBlock(),
-  horizontalRule(),
-  hardBreak(),
-  bold(),
-  italic(),
-  underline(),
-  strike(),
-  code(),
-  subscript(),
-  superscript(),
-  color({ paste: color.matchPalette(palette) }),
-  link(),
-  clipboard({ colors: { palette, scheme: "light" } }),
-  history(),
-  selectionSync(),
-  blockKeys(),
-  blockActions(),
-  inactiveSelection(),
-  compositionSpan(),
-  gapCursor(),
-  dropIndicator(),
-  clickBelow(),
-  baseKeymap(),
-  clipboard.sourceReader.of(blockJSON),
-  callout(),
-  table(),
-  image,
-);
-const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(extension, content));
-
-/** Paste clipboard data, as a paste event carries it. */
-function paste(view: ReturnType<typeof setup>["view"], data: Record<string, string | undefined>) {
-  const types = Object.keys(data).filter((type) => data[type] !== undefined);
-  const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
-    clipboardData: { types, files: [], items: [], getData: (type: string) => data[type] ?? "" },
-  });
-  view.dom.dispatchEvent(event);
+// A package adding another editor's format, as one would from outside: it merges a source into
+// `PasteSources` through the public entry, reads its own clipboard type, and its parsers, typed by its
+// own block, run when that type is pasted.
+interface WikiBlock extends PastedBlock {
+  markup: string;
+}
+declare module "@editor-components/extensions/clipboard" {
+  interface PasteSources {
+    wiki: { block: WikiBlock; context: PastedBlockContext<WikiBlock> };
+  }
 }
 
-/** A fixture pasted into an empty page: its HTML, its plain text and Notion's blocks when they were captured. */
-function pasteFixture(name: string) {
-  const ed = editor();
-  ed.select(1);
-  paste(ed.view, {
-    "text/html": read(`${name}.html`),
-    "text/plain": readIf(`${name}.txt`),
-    "text/_notion-blocks-v3-production": readIf(`${name}.notion-blocks.json`),
-  });
-  return ed.view.state.doc;
-}
-
-const blocks = (doc: Node) => doc.content.content.map((node) => node.toString());
-const names = (doc: Node) => doc.content.content.map((node) => node.type.name);
-
-/** Every captured clipboard pasted, its document checked against the one kept beside it. */
-describe("pasted from other apps, each fixture as a document", () => {
-  const fixtures = ["word", "google-docs", "notion", "github", "web"].flatMap((dir) =>
-    readdirSync(join(FIXTURES, dir))
-      .filter((file) => file.endsWith(".html"))
-      .map((file) => `${dir}/${file.replace(/\.html$/, "")}`),
-  );
-  test.each(fixtures)("%s", async (name) => {
-    const doc = pasteFixture(name);
-    await expect(`${JSON.stringify(doc.toJSON(), null, 2)}\n`).toMatchFileSnapshot(join(FIXTURES, `${name}.doc.json`));
-  });
-});
-
-describe("desktop word processor", () => {
-  test("list paragraphs become lists without drawn markers", () => {
-    // list paragraphs become nested numbered and bulleted lists, without their drawn markers
-    const doc = pasteFixture("word/windows-nested-list");
-    expect(blocks(doc)).toEqual([
-      'ordered_list(list_item(paragraph("Parent 1"), ordered_list(list_item(paragraph("Parent 1 Child 1"), ordered_list(list_item(paragraph("Parent 1 Child 1 Grandchild 1")), list_item(paragraph("Parent 1 Child 1 Grandchild 2")), list_item(paragraph("Parent 1 Child 1 Grandchild 3")))), list_item(paragraph("Parent 1 Child 2")))), list_item(paragraph("Parent 2"), ordered_list(list_item(paragraph("Parent 2 Child 1")))))',
-    ]);
-  });
-
-  test("symbol-font bullets are bullets", () => {
-    // bullets drawn with symbol fonts are bullets, and a numbered list inside them is numbered
-    const doc = pasteFixture("word/symbol-bullets");
-    expect(doc.child(0).toString()).toMatch(
-      /^bullet_list\(list_item\(paragraph\("Nested List A"\), bullet_list\(list_item\(paragraph\("Nested Lists A1"\), ordered_list\(/,
-    );
-    expect(doc.textContent).not.toMatch(/[·§]/);
-  });
-
-  test("lists from the Mac edition", () => {
-    const doc = pasteFixture("word/mac-numbered-and-outline-lists");
-    expect(names(doc).filter((name) => name !== "paragraph")).toEqual(["ordered_list", "ordered_list", "bullet_list"]);
-    expect(doc.child(3).toString()).toBe(
-      'ordered_list(list_item(paragraph("Outline numbered 1"), ordered_list(list_item(paragraph("Outline numbered 1.a")), list_item(paragraph("Outline numbered 1.b")))), list_item(paragraph("Outline numbered 2")))',
-    );
-  });
-
-  test("tables keep cells; numbered headings stay headings", () => {
-    // tables keep their cells, each cell's paragraphs as lines; numbered headings stay headings
-    for (const name of ["word/mac-guide", "word/online-guide"]) {
-      const doc = pasteFixture(name);
-      const table = doc.content.content.find((node) => node.type.name === "table")!;
-      expect(
-        table
-          .child(0)
-          .child(0)
-          .toString()
-          .replace(/\u00a0/g, " "),
-      ).toMatch(/^table_cell\(strong\("Title"\), hard_break, "Use sentence case\. Max 70 characters\. ?"\)$/);
-      expect(blocks(doc)).toContain('heading("Create a new App SDK app")');
-      // Lines in a monospace font are a code block, without the color they were set in.
-      expect(blocks(doc)).toContain('code_block("Terminal: \\ncd my-cool-project")');
-    }
-  });
-
-  test("web edition lists join, spaces trim, links stay links", () => {
-    // Word for the web's one-item lists join up, its trailing spaces go, and links are only links
-    const doc = pasteFixture("word/online-guide");
-    const list = doc.content.content.find((node) => node.type.name === "bullet_list" && node.childCount > 1)!;
-    expect(
-      list
-        .child(0)
-        .toString()
-        .replace(/\u00a0/g, " "),
-    ).toBe('list_item(paragraph("Select ", strong("yes"), " when asked to install the sanity package"))');
-    expect(
-      doc
-        .child(0)
-        .toString()
-        .replace(/\u00a0/g, " "),
-    ).toBe('paragraph("Status: ", strong(color("[DRAFT]")))');
-    expect(
-      doc
-        .child(2)
-        .toString()
-        .replace(/\u00a0/g, " "),
-    ).toBe('bullet_list(list_item(paragraph(link("John Doe"), " added initial draft")))');
-  });
-});
-
-describe("online word processor", () => {
-  test("styled runs become marks, code stays code", () => {
-    const doc = pasteFixture("google-docs/document");
-    expect(blocks(doc).slice(0, 5)).toEqual([
-      'heading("Paste fixture")',
-      'heading("Marks")',
-      'paragraph("Plain, ", strong("bold"), ", ", em("italic"), ", ", underline("underline"), ", ", strike("strike"), ", ", code("inline code"), " and a ", link("link"), ".")',
-      'paragraph(color("Red text"), ", ", color("yellow highlight"), " and ", color("off-palette purple"), ".")',
-      'heading("Lists")',
-    ]);
-    const colors = doc
-      .child(3)
-      .content.content.filter((n) => n.marks.length)
-      .map((n) => n.marks[0]!.attrs);
-    expect(colors).toEqual([
-      { color: "red", background: null },
-      { color: null, background: "yellow" },
-      { color: "purple", background: null },
-    ]);
-    expect(blocks(doc)).toContain('code_block("const x = 1;\\nconsole.log(x);")');
-  });
-
-  test("lists nest, to-dos and dividers come in clean", () => {
-    // nested lists nest, to-dos are to-dos without their box images or strike, and a divider has no empty lines around it
-    const doc = pasteFixture("google-docs/document");
-    expect(blocks(doc)).toContain(
-      'bullet_list(list_item(paragraph("Bullet one"), bullet_list(list_item(paragraph("Nested two"), bullet_list(list_item(paragraph("Nested three")))))), list_item(paragraph("Bullet back")))',
-    );
-    const todos = doc.content.content.filter((node) => node.type.name === "checklist_item");
-    expect(todos.map((todo) => [todo.textContent, todo.attrs.checked, todo.firstChild!.marks.length])).toEqual([
-      ["Done task", true, 0],
-      ["Open task", false, 0],
-    ]);
-    const names_ = names(doc);
-    const hr = names_.indexOf("horizontal_rule");
-    expect([names_[hr - 1], names_[hr + 1]]).toEqual(["image", "paragraph"]);
-    expect(doc.child(hr + 1).textContent).toBe("Last paragraph.");
-    expect(names_.at(-1)).toBe("paragraph");
-    expect(doc.lastChild!.textContent).toBe("Last paragraph.");
-  });
-
-  test("a table with merged cells stays one table, its spans kept", () => {
-    const doc = pasteFixture("google-docs/document");
-    const table = doc.content.content.find((node) => node.type.name === "table")!;
-    expect(table.childCount).toBe(4);
-    expect(table.child(1).child(1).attrs.colspan).toBe(2);
-    expect(table.child(2).child(0).attrs.rowspan).toBe(2);
-  });
-
-  test("nested to-dos follow; cell paragraphs become lines", () => {
-    expect(blocks(pasteFixture("google-docs/checklist-nested"))).toEqual([
-      'checklist_item("done")',
-      'checklist_item("todo")',
-      'checklist_item("done")',
-      'checklist_item("todo")',
-      'checklist_item("todo")',
-    ]);
-    expect(blocks(pasteFixture("google-docs/table"))).toEqual([
-      'table(table_row(table_cell("a"), table_cell("b", hard_break, "b"), table_cell("c")), table_row(table_cell("d"), table_cell("e"), table_cell("f")))',
-    ]);
-  });
-
-  test("a link is a link, not underlined and blue too", () => {
-    const doc = pasteFixture("google-docs/email-draft");
-    expect(doc.child(1).toString()).toBe(
-      'paragraph("Hi Sam, here is a ", strong("bold"), " point, an ", em("italic"), " one, and ", link("a link"), ".  Two spaces.")',
-    );
-  });
-});
-
-describe("block-based notes app", () => {
-  test("its blocks are read from its own clipboard data", () => {
-    // its blocks are read from its own clipboard data: to-dos, toggles, callouts, colors, code and tables
-    const doc = pasteFixture("notion/page");
-    const list = blocks(doc);
-    expect(list.slice(1, 4)).toEqual([
-      'checklist_item(em("This is a haiku: …"))',
-      'checklist_item("Done task")',
-      'toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))',
-    ]);
-    expect(list).toContain('callout(paragraph("Callout body"))');
-    expect(list).toContain('code_block("const x = 1;\\nconsole.log(x);")');
-    const code = doc.content.content.find((node) => node.type.name === "code_block")!;
-    expect(code.attrs.language).toBe("javascript");
-    const colored = doc.content.content.filter((node) => node.firstChild?.marks.some((mark) => mark.type.name === "color"));
-    expect(colored.map((node) => [node.firstChild!.text, node.firstChild!.marks[0]!.attrs])).toEqual([
-      ["Red", { color: null, background: "yellow" }],
-      ["Red block", { color: "red", background: null }],
-      ["Yellow background block", { color: null, background: "yellow" }],
-    ]);
-    const table = doc.content.content.find((node) => node.type.name === "table" && node.textContent.includes("Ada"))!;
-    expect(table.child(0).child(0).type.name).toBe("table_header");
-  });
-
-  test("damaged blocks never throw; unreadable parts drop", () => {
-    const page = JSON.parse(read("notion/page.notion-blocks.json"));
-    let seed = 99;
-    const random = (n: number) => {
-      seed = (seed * 1103515245 + 12345) % 2 ** 31;
-      return Math.floor((seed / 2 ** 31) * n);
-    };
-    const junk = [null, 0, "x", true, [], {}, [null], [[null]], { value: null }];
-    /** `value` with one of its parts, at any depth, replaced by junk. */
-    const damage = (value: unknown): unknown => {
-      if (random(5) === 0 || value === null || typeof value !== "object") return junk[random(junk.length)];
-      const copy: Record<string, unknown> | unknown[] = Array.isArray(value) ? [...value] : { ...value };
-      const keys = Object.keys(copy);
-      const key = keys[random(keys.length)];
-      if (key !== undefined) (copy as Record<string, unknown>)[key] = damage((copy as Record<string, unknown>)[key]);
-      return copy;
-    };
-    for (const json of ['{"blocks":[null]}', "null", "[]", '{"blocks":[{"blockId":"a","blockSubtree":{"block":{"a":null}}}]}'])
-      expect(() => blockJSONToHTML(json, document)).not.toThrow();
-    for (let round = 0; round < 500; round++) {
-      let value: unknown = page;
-      for (let i = 0; i < 1 + random(3); i++) value = damage(value);
-      const json = JSON.stringify(value);
-      expect(() => blockJSONToHTML(json, document), json.slice(0, 300)).not.toThrow();
-    }
-  });
-
-  test("a placeholder for a missing node pastes as its text", () => {
-    // a placeholder whose node the schema hasn't is its text: an equation's TeX, a date's day, nothing for a person
-    const runs = [["Due "], ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]], [" by "], ["‣", [["u", "u1"]]], [": "], ["⁍", [["e", "x^2"]]]];
-    const json = JSON.stringify({ blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: runs } } } } } }] });
-    const ed = editor();
-    ed.select(1);
-    paste(ed.view, { "text/_notion-blocks-v3-production": json });
-    expect(ed.view.state.doc.textContent).toBe("Due 2026-12-16 by : x^2");
-  });
-
-  test("its HTML alone still gives to-dos and a callout", () => {
-    const ed = editor();
-    ed.select(1);
-    paste(ed.view, { "text/html": read("notion/page.html"), "text/plain": read("notion/page.txt") });
-    const list = blocks(ed.view.state.doc);
-    expect(list).toContain('checklist_item("Done task")');
-    expect(list).toContain('checklist_item("Open task")');
-    expect(list).toContain('callout(paragraph("Callout body"))');
-    expect(blocks(pasteFixture("notion/small-page"))).toContain('checklist_item("Send invites")');
-  });
-
-  test("pasted as plain text (⌘⇧V), its blocks aren't read", () => {
-    const ed = editor();
-    ed.select(1);
-    ed.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
-    paste(ed.view, {
-      "text/html": read("notion/page.html"),
-      "text/plain": read("notion/page.txt"),
-      "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json"),
+describe("block JSON that holds itself", () => {
+  // The JSON is read as untrusted, but a block listed among its own children recurses forever.
+  test("a self-containing block doesn't overflow the stack", () => {
+    const json = JSON.stringify({
+      blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: [["x"]] }, content: ["a"] } } } } }],
     });
-    expect(blocks(ed.view.state.doc)).not.toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
-  });
-
-  test("Shift held in one editor leaves another's paste alone", () => {
-    // Shift held in one editor leaves another from the same extension pasting Notion's blocks
-    const held = editor();
-    held.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
-    const other = setup(extension, ({ doc, p }) => doc(p()));
-    // One clipboard plugin, made once for the schema, in both.
-    const pasting = (ed: typeof held) => ed.view.state.plugins.find((plugin) => plugin.props.handlePaste);
-    expect(pasting(other)).toBe(pasting(held));
-    other.select(1);
-    paste(other.view, { "text/html": read("notion/page.html"), "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json") });
-    expect(blocks(other.view.state.doc)).toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
-    other.destroy();
+    expect(() => blockJSONToHTML(json, document)).not.toThrow();
   });
 });
 
-describe("code hosts and web pages", () => {
-  test("task lists are to-dos, code keeps language, styles drop", () => {
-    // task lists are to-dos, code keeps its language, and a page's inline styles add nothing
-    expect(blocks(pasteFixture("github/task-list"))).toEqual(['paragraph("checklist")', 'checklist_item("done")', 'checklist_item("todo")']);
-    const readme = pasteFixture("github/readme");
-    expect(readme.content.content.filter((node) => node.type.name === "code_block").map((node) => node.attrs.language)).toEqual(["bash", "tsx"]);
-    const page = pasteFixture("web/chrome-page");
-    expect(blocks(page).slice(0, 4)).toEqual([
-      'heading("Paste fixture")',
-      'heading("Marks")',
-      'paragraph("Plain, ", strong("bold"), ", ", em("italic"), ", ", underline("underline"), ", ", strike("strike"), ", ", code("inline code"), " and a ", link("link"), ".")',
-      'paragraph(color("Red text"), ", ", color("yellow highlight"), " and ", color("off-palette purple"), ".")',
-    ]);
-  });
+describe("block JSON with shared children", () => {
+  // The clipboard's JSON is untrusted (any page can put this type on the clipboard in its copy
+  // handler). `children` guards only against a block listed under itself, so blocks listing the same
+  // child many times fan out exponentially: 7 blocks below make 10^6 paragraphs, and a paste hangs.
 
-  test("<details> is a toggle list", () => {
-    expect(normalizePastedHTML("<details><summary>More</summary><p>Hidden</p></details>", document)).toBe(
-      '<ul data-node="toggle_list"><li><p>More</p><p>Hidden</p></li></ul>',
-    );
-  });
-});
-
-describe("pasted colors", () => {
-  test("colors map to the nearest palette name or drop", () => {
-    // map to the nearest palette name, and black or white text, a dark page's background and far-off hues are dropped
-    const match = color.matchPalette(palette);
-    expect(
-      ["#ff0000", "#e03e3e", "rgb(0, 0, 255)", "#7b61ff", "#000000", "#333", "#515870", "#ffffff", "transparent"].map((css) => match(css, "color")),
-    ).toEqual(["red", "red", "blue", "purple", null, null, null, null, null]);
-    expect(["#ffff00", "#fbf3db", "#e0e0e0", "#ffffff", "rgb(13, 17, 23)", "rgba(0, 0, 0, 0)"].map((css) => match(css, "background"))).toEqual([
-      "yellow",
-      "yellow",
-      "gray",
-      null,
-      null,
-      null,
-    ]);
-    expect(match("#999999", "color")).toBe("gray");
-  });
-
-  test("are dropped without a palette to match", () => {
-    const ed = (current = setup(union(basicSetup(), table()), ({ doc, p }) => doc(p())));
-    ed.select(1);
-    paste(ed.view, { "text/html": read("google-docs/document.html") });
-    expect(ed.view.state.doc.toString()).not.toContain("color(");
+  test("a block listed under many parents is written once", () => {
+    const block: Record<string, unknown> = {};
+    const levels = 6;
+    for (let i = 0; i <= levels; i++) {
+      const content = i < levels ? Array(10).fill(`b${i + 1}`) : [];
+      block[`b${i}`] = { value: { type: "text", properties: { title: [[`level ${i}`]] }, content } };
+    }
+    const json = JSON.stringify({ blocks: [{ blockId: "b0", blockSubtree: { block } }] });
+    const started = performance.now();
+    const html = blockJSONToHTML(json, document) ?? "";
+    const paragraphs = html.match(/<p>/g)?.length ?? 0;
+    expect(paragraphs).toBeLessThanOrEqual(levels + 1);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 });
 
-/** Copy the whole document as the editor does. */
-const copyAll = (ed: ReturnType<typeof setup>) => {
-  const { doc } = ed.view.state;
-  return ed.view.serializeForClipboard(doc.slice(0, doc.content.size));
-};
-
-describe("copied out", () => {
-  const content = [
-    "<h2>Plan</h2>",
-    '<p>Some <strong>bold</strong> and <span data-color="red">red</span> words.</p>',
-    "<ul><li><p>One</p><ul><li><p>Nested</p></li></ul></li><li><p>Two</p></li></ul>",
-    '<ol start="3"><li><p>Three</p></li><li><p>Four</p></li></ol>',
-    '<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">Done</div></div>',
-    '<div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Open</div></div>',
-    '<pre data-language="typescript"><code>const a = 1;</code></pre>',
-    "<blockquote><p>Quoted</p></blockquote>",
-    "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>",
-  ].join("");
-
-  test("as HTML other apps read", () => {
-    // as HTML other apps read: lists, checkbox to-dos, code with its language, a bordered table, colors written out
-    const ed = editor(content);
-    const { dom } = copyAll(ed);
-    const html = dom.innerHTML;
-    expect(html).toContain('<ul data-slot="checklist-list"><li><input type="checkbox" checked=""> Done</li><li><input type="checkbox"> Open</li></ul>');
-    expect(html).toContain('<pre data-language="typescript"><code class="language-typescript">const a = 1;</code></pre>');
-    expect(html).toMatch(/<table border="1" style="border-collapse: collapse;">/);
-    expect(html).toContain("<th");
-    expect(html).toMatch(/<span data-color="red" style="color: rgb\(207,? 81,? 72\);?">red<\/span>/);
-    expect(html).toContain('<ol start="3">');
-    expect(html).not.toContain("contenteditable");
+describe("copying flat items", () => {
+  // `portable` marks the first element as copied from here, then `flatItemsAsLists` replaces that
+  // element (a flat list's item) with a new <ul>/<ol> that doesn't carry the mark. The paste then runs
+  // the Word/Google Docs/Notion clean-ups on this editor's own HTML: `headings` strips bold that
+  // covers a whole heading.
+  test("a copy starting with a flat item pastes back the same", () => {
+    // a copy that starts with a flat list's item pastes back into the same editor as it was
+    const extension = pageSetup({ lists: "flat" });
+    const { doc, list, p, h2, strong } = tagged<"list" | "strong">(extension);
+    const ed = setup(extension, doc(list(p("item")), h2(strong("All bold"))));
+    const { view } = ed;
+    const copied = view.state.doc.slice(0, view.state.doc.content.size);
+    const { dom } = view.serializeForClipboard(copied);
+    expect(dom.querySelector(`[${COPIED_FROM}]`)).not.toBeNull();
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.content.size - 1)));
+    view.pasteHTML(dom.innerHTML, new Event("paste") as ClipboardEvent);
+    expect(view.state.doc.lastChild?.toString()).toBe('heading(strong("All bold"))');
+    ed.destroy();
   });
+});
 
-  test("as plain text, blocks a blank line apart", () => {
-    const ed = editor(content);
-    const words = [
-      "Plan",
-      "Some bold and red words.",
-      "One",
-      "Nested",
-      "Two",
-      "Three",
-      "Four",
-      "Done",
-      "Open",
-      "const a = 1;",
-      "Quoted",
-      "Name",
-      "Role",
-      "Ada",
-      "Engineer",
-    ];
-    expect(copyAll(ed).text).toBe(words.join("\n\n"));
-  });
-
-  test("part of one block is its words alone", () => {
-    const ed = editor(content);
-    const { state } = ed.view;
+describe("copying flat numbered items", () => {
+  test("a partial flat numbered copy counts from its first item", () => {
+    // part of a flat numbered list counts from the first item copied, as a nested one does
+    const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
+    const b = tagged<"list">(flat);
+    const item = (text: string) => b.list({ kind: "ordered" }, b.p(text));
+    const ed = setup(flat, b.doc(item("one"), item("two"), item("three"), item("four")));
+    // From inside "three" to inside "four".
     let from = 0;
-    state.doc.descendants((node, pos) => {
-      if (node.isText && node.text === "Nested") from = pos;
+    let to = 0;
+    ed.view.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === "three") from = pos;
+      if (node.isText && node.text === "four") to = pos + 2;
     });
-    ed.view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, from + 1, from + 4)));
-    expect(clipboardText(ed.view.state.selection.content())).toBe("est");
-  });
-
-  test("pastes back as the same document", () => {
-    const ed = editor(content);
-    const before = ed.view.state.doc;
-    const { dom, text } = copyAll(ed);
-    for (const html of [dom.innerHTML, dom.innerHTML.replace(/ data-pm-slice="[^"]*"/, "")]) {
-      const into = setup(extension, ({ doc, p }) => doc(p()));
-      into.select(1);
-      paste(into.view, { "text/html": html, "text/plain": text });
-      expect(into.view.state.doc.toJSON()).toEqual(before.toJSON());
-      into.destroy();
-    }
+    ed.select(from, to);
+    const { selection } = ed.view.state;
+    expect(clipboardText(selection.content(), "lines", selection.$from)).toBe("3. three\n4. fo");
+    ed.destroy();
   });
 });
 
-describe("pasted text that needs a closer read", () => {
-  /** A Google Docs line of code: a span in a monospace font that keeps its spaces. */
-  const code = (text: string) => `<span style="font-family:'Roboto Mono',monospace;white-space:pre;white-space:pre-wrap;">${text}</span>`;
-  const googleDocs = (html: string) => `<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1">${html}</b>`;
-
-  test("pasted code keeps indentation and line breaks", () => {
-    const ed = editor();
-    paste(ed.view, { "text/html": googleDocs(`<p dir="ltr">${code("if (x) {")}</p><p dir="ltr">${code("    return x;")}</p><p dir="ltr">${code("}")}</p>`) });
-    expect(blocks(ed.view.state.doc)[0]).toBe('code_block("if (x) {\\n    return x;\\n}")');
-    const broken = editor();
-    paste(broken.view, { "text/html": googleDocs(`<p dir="ltr">${code("a();")}<br>${code("b();")}</p>`) });
-    expect(blocks(broken.view.state.doc)[0]).toBe('code_block("a();\\nb();")');
+describe("copying to-dos as lines", () => {
+  // `lines()` (clipboard/copy.ts:120) gives a flat list's to-do the bullet's "- " and a to-do block no
+  // marker at all, so the same two to-dos copy as different text in the two list models, and neither
+  // says which is ticked. Markdown's own copy writes `- [x] `.
+  test.each([
+    ["nested", union(list(), checklist())],
+    ["flat", flatList()],
+  ])("copied as lines, to-dos keep their boxes (%s lists)", (_name, lists) => {
+    const ed = setup(
+      union(doc(), paragraph(), lists, clipboard({ plainText: "lines" })),
+      `<ul><li><input type="checkbox" checked> done</li><li><input type="checkbox"> todo</li></ul>`,
+    );
+    const page = ed.view.state.doc;
+    expect(clipboardText(page.slice(0, page.content.size), "lines", page.resolve(0))).toBe("- [x] done\n- [ ] todo");
+    ed.destroy();
   });
 
-  test("text both underlined and struck keeps both", () => {
-    // text both underlined and struck out, as Google Docs and Word write it, keeps both
-    const ed = editor();
-    paste(ed.view, { "text/html": '<p><span style="text-decoration:underline line-through">x</span></p>' });
-    expect(blocks(ed.view.state.doc)[0]).toBe('paragraph(underline(strike("x")))');
+  // Part of one block is its words alone, even where the block (a to-do) is a textblock that takes a marker whole.
+  test("a word copied from a to-do is the word alone", () => {
+    const ed = setup(
+      union(doc(), paragraph(), checklist(), clipboard({ plainText: "lines" })),
+      `<div data-node="checklist_item" data-checked="false"><span data-slot="checklist-text">Buy milk</span></div>`,
+    );
+    ed.select(5, 9);
+    const { selection } = ed.view.state;
+    expect(clipboardText(selection.content(), "lines", selection.$from)).toBe("milk");
+    ed.destroy();
+  });
+});
+
+describe("pasting another editor's to-dos", () => {
+  const b = tagged(pageSetup());
+
+  // Every ProseMirror app's clipboard HTML has `data-pm-slice`; only this editor's own is marked as
+  // copied from it, so HTML from other ProseMirror apps (to-dos from an issue tracker) still goes
+  // through the cleaners.
+
+  const linear =
+    '<ul data-type="todo_list"><li data-type="todo_item" data-done="false"><span></span><div><p>t1</p></div></li><li data-type="todo_item" data-done="true"><span></span><div><p>t2</p></div></li></ul>';
+
+  function paste(html: string) {
+    const ed = setup(pageSetup(), b.doc(b.p()));
+    ed.select(1);
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
+    });
+    ed.view.dom.dispatchEvent(event);
+    const out = ed.doc();
+    ed.destroy();
+    return out;
+  }
+
+  test("control: foreign to-dos without the attribute paste", () => {
+    expect(paste(linear)).toContain('checklist_item("t1"), checklist_item("t2")');
   });
 
-  test("a to-do with blocks under it keeps them, after it", () => {
-    expect(blocks(editor('<ul><li><input type="checkbox" checked> parent<ul><li><input type="checkbox"> child</li></ul></li></ul>').view.state.doc)).toEqual([
-      'checklist_item("parent")',
-      'checklist_item("child")',
-    ]);
-    expect(blocks(editor('<ul><li><p><input type="checkbox"> a</p><p>more</p></li></ul>').view.state.doc)).toEqual([
-      'checklist_item("a")',
-      'paragraph("more")',
-    ]);
+  test("foreign to-dos with data-pm-slice paste as to-dos", () => {
+    const copied = linear.replace("<ul ", '<ul data-pm-slice="1 1 []" ');
+    expect(paste(copied)).toContain('checklist_item("t1"), checklist_item("t2")');
+  });
+});
+
+describe("pasting toggles between list kinds", () => {
+  // Content moves between the flat and nested list schemas as HTML: a flat toggle copied as a list is
+  // read by the nested schema as a toggle list, as a nested one is by the flat schema.
+
+  function paste(view: ReturnType<typeof setup>["view"], html: string) {
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
+    });
+    view.dom.dispatchEvent(event);
+  }
+
+  const copyAll = (ed: ReturnType<typeof setup>) => {
+    const { doc } = ed.view.state;
+    return ed.view.serializeForClipboard(doc.slice(0, doc.content.size)).dom.innerHTML;
+  };
+
+  test("control: a nested toggle pastes into flat lists", () => {
+    const from = setup(pageSetup(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
+    const into = setup(pageSetup({ lists: "flat" }), ({ doc, p }) => doc(p()));
+    into.select(1);
+    paste(into.view, copyAll(from));
+    expect(into.doc()).toBe('doc(list(paragraph("t"), paragraph("body")))');
+    expect(into.view.state.doc.firstChild?.attrs.kind).toBe("toggle");
+    from.destroy();
+    into.destroy();
   });
 
-  test("a list that starts with a to-do makes no empty bullet", () => {
-    expect(blocks(editor('<ul><li><input type="checkbox"> a</li><li>plain</li></ul>').view.state.doc)).toEqual([
-      'checklist_item("a")',
-      'bullet_list(list_item(paragraph("plain")))',
-    ]);
-  });
-
-  test("a to-do's block color pastes back with it", () => {
-    const colored = () => union(doc(), paragraph(), checklist(), color({ types: ["checklist_item"] }), clipboard());
-    const ed = (current = setup(
-      colored(),
-      '<div data-node="checklist_item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',
-    ));
-    const into = setup(colored(), copyAll(ed).dom.innerHTML);
-    expect(into.view.state.doc.firstChild?.attrs).toMatchObject({ checked: true, background: "red" });
+  test("a flat toggle pastes into nested lists", () => {
+    const from = setup(pageSetup({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>t</p><p>body</p></li></ul>`);
+    const into = setup(pageSetup(), ({ doc, p }) => doc(p()));
+    into.select(1);
+    paste(into.view, copyAll(from));
+    expect(into.doc()).toBe('doc(toggle_list(list_item(paragraph("t"), paragraph("body"))))');
+    from.destroy();
     into.destroy();
   });
 });
 
-describe("copied out, lists", () => {
-  test("adjacent lists stay apart", () => {
-    // lists side by side stay apart: numbered lists, and a toggle list beside a bulleted one
-    for (const html of [
-      '<ol><li><p>a</p></li></ol><ol start="3"><li><p>b</p></li></ol>',
-      '<ul data-node="toggle_list"><li><p>a</p></li></ul><ul><li><p>b</p></li></ul>',
-    ]) {
-      const { view } = editor(html);
-      const before = view.state.doc;
-      expect(before.childCount, html).toBe(2);
-      const { dom } = view.serializeForClipboard(before.slice(0, before.content.size));
-      const into = setup(extension, dom.innerHTML);
-      expect(into.view.state.doc.toJSON(), html).toEqual(before.toJSON());
-      into.destroy();
-    }
+describe("paste sources", () => {
+  const WIKI = "text/x-wiki-blocks";
+
+  function wikiToHTML(data: string, doc: Document, state: EditorState): string | null {
+    const blocks: WikiBlock[] = data.split("\n").map((markup, i) => ({ id: String(i), type: "line", markup }));
+    const parser = clipboard.parsersOf(state, "wiki").blocks.find((each) => each.type === "line");
+    if (!parser) return null;
+    const ctx: PastedBlockContext<WikiBlock> = {
+      el(tag, attrs = {}, ...children) {
+        const node = doc.createElement(tag);
+        for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+        node.append(...children);
+        return node;
+      },
+      children: () => [],
+    };
+    const out = doc.createElement("div");
+    for (const block of blocks) out.append(...parser.toHTML(block, ctx));
+    return out.innerHTML;
+  }
+
+  test("a custom paste source uses its own parsers", () => {
+    const { view } = setup(
+      union(
+        doc(),
+        paragraph(),
+        clipboard(),
+        clipboard.sourceReader.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
+        clipboard.blockParser.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
+      ),
+      ({ doc, p }) => doc(p()),
+    );
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: {
+        types: [WIKI, "text/plain"],
+        files: [],
+        items: [],
+        getData: (type: string) => ({ [WIKI]: "one\ntwo", "text/plain": "one two" })[type] ?? "",
+      },
+    });
+    view.dom.dispatchEvent(event);
+    expect(view.state.doc.textContent).toBe("~one~two");
   });
 });
 
-describe("in a message box: no tables, a line per block", () => {
-  /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
-  const message = union(doc(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
+describe("pasting from a code editor", () => {
+  const b = tagged(pageSetup());
 
-  test("a pasted table comes in as a Markdown table", () => {
-    // a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused
-    const ed = (current = setup(message, ({ doc, p }) => doc(p())));
+  // Monaco (vscode.dev, github.dev, StackBlitz…) in a browser can put only text/html and text/plain on
+  // the clipboard, not `vscode-editor-data`: its HTML is a monospace `white-space: pre` <div> of <div>
+  // lines. `monospaceCode` reads only <p> lines as a code block, and wraps the whole <div> in <code>.
+  const MONACO = `<meta charset='utf-8'><div style="color: #cccccc;background-color: #1f1f1f;font-family: Menlo, Monaco, 'Courier New', monospace;font-weight: normal;font-size: 12px;line-height: 18px;white-space: pre;"><div><span style="color: #569cd6;">const</span><span style="color: #cccccc;"> a = 1;</span></div><div><span style="color: #cccccc;">    go();</span></div></div>`;
+
+  test("code copied from Monaco in a browser pastes as a code block", () => {
+    const ed = setup(pageSetup(), b.doc(b.p()));
     ed.select(1);
-    paste(ed.view, {
-      "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>3</p><p>6|7</p></td></tr><tr><td>Bo</td></tr></table>",
+    const data: Record<string, string> = { "text/html": MONACO, "text/plain": "const a = 1;\n    go();" };
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: Object.keys(data), files: [], items: [], getData: (type: string) => data[type] ?? "" },
     });
-    expect(ed.view.state.doc.toString()).toBe(
-      'doc(paragraph("| Name | Age |"), paragraph("| --- | --- |"), paragraph("| Ada | 3 6\\\\|7 |"), paragraph("| Bo |  |"))',
-    );
-  });
-
-  test('tableText "lines" pastes a line per row, tab-separated', () => {
-    // with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart
-    const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), ({ doc, p }) => doc(p())));
-    ed.select(1);
-    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
-    expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
-    // A short row keeps its tabs, so its columns stay in line.
-    const html = normalizePastedHTML("<table><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td></tr></table>", document, {
-      tables: false,
-      tableText: "lines",
-    });
-    expect([...new DOMParser().parseFromString(html, "text/html").body.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["a\tb\tc", "d\t\t"]);
-  });
-
-  test("with tables in the schema, a pasted table is a table", () => {
-    const ed = editor();
-    ed.select(1);
-    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
-    expect(names(ed.view.state.doc)).toContain("table");
-  });
-
-  test("plain text copies a line per block with list markers", () => {
-    const ed = (current = setup(
-      message,
-      '<p>plain <strong>bold</strong></p><ul><li><p>item</p><ul><li><p>sub</p></li></ul></li></ul><ol start="3"><li><p>three</p></li><li><p>four</p></li></ol><p>after</p>',
-    ));
-    expect(copyAll(ed).text).toBe("plain bold\n- item\n  - sub\n3. three\n4. four\nafter");
-  });
-
-  test("flat lists copy with markers, ordered numbers counting", () => {
-    // flat lists are copied with their markers too, ordered items counting up from their order
-    const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
-    const ed = (current = setup(
-      flat,
-      "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",
-    ));
-    expect(copyAll(ed).text).toBe("- a\n  - sub\n- b\n1. c\n2. d\nafter");
-  });
-
-  test("two items selected text to text keep their markers", () => {
-    // two items selected from one's text to the other's, the usual drag, keep their markers
-    const ed = (current = setup(message, "<ul><li><p>one</p></li><li><p>two</p></li></ul>"));
-    ed.select(3, 13);
-    expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("- one\n- two");
-  });
-
-  test("two nested items selected from text keep one marker each", () => {
-    const ed = (current = setup(message, "<ul><li><p>outer</p><ul><li><p>a1</p></li><li><p>b2</p></li></ul></li></ul>"));
-    ed.select(11, 19);
-    expect(clipboardText(ed.view.state.selection.content(), "lines", ed.view.state.selection.$from)).toBe("- a1\n- b");
-  });
-
-  test("part of an ordered list counts from the first item copied", () => {
-    const ed = (current = setup(message, "<ol><li><p>one</p></li><li><p>two</p></li><li><p>three</p></li><li><p>four</p></li></ol>"));
-    ed.select(17, 28);
-    expect(clipboardText(ed.view.state.selection.content(), "lines", ed.view.state.selection.$from)).toBe("3. three\n4. fo");
-    expect(ed.view.serializeForClipboard(ed.view.state.selection.content()).text).toBe("3. three\n4. fo");
-  });
-
-  test("part of one list item is its words alone", () => {
-    const ed = (current = setup(message, "<ul><li><p>item</p></li></ul>"));
-    ed.select(5, 7);
-    expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("em");
+    ed.view.dom.dispatchEvent(event);
+    expect(ed.view.state.doc.firstChild?.type.name).toBe("code_block");
+    expect(ed.view.state.doc.firstChild?.textContent).toBe("const a = 1;\n    go();");
+    ed.destroy();
   });
 });

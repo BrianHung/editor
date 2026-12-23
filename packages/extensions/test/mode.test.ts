@@ -6,9 +6,9 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { checklist } from "../src/checklist";
 
 import { folding } from "../src/folding";
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 
-const b = tagged(basicSetup());
+const b = tagged(pageSetup());
 
 /** `state` in `mode`, as the `mode.set` command leaves it. */
 function inMode(state: EditorState, to: EditorMode): EditorState {
@@ -24,7 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), mode({ mode: editorMode })), content));
+const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (current = setup(union(pageSetup(), mode({ mode: editorMode })), content));
 
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
@@ -95,8 +95,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
   test("peer edits still arrive and stay in step", () => {
     const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Hello")), {
-      ada: union(basicSetup(), mode({ mode: "edit" })),
-      bo: union(basicSetup(), mode({ mode: editorMode })),
+      ada: union(pageSetup(), mode({ mode: "edit" })),
+      bo: union(pageSetup(), mode({ mode: editorMode })),
     });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     ada.edit((s) => s.tr.insertText(" there", 6));
@@ -116,7 +116,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
 describe("the mode", () => {
   test("defaults to edit; mode.set keeps plugin state", () => {
-    const state = stateOf(union(basicSetup(), mode()), ({ doc, p }) => doc(p("Hi")));
+    const state = stateOf(union(pageSetup(), mode()), ({ doc, p }) => doc(p("Hi")));
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
     const viewing = inMode(typed, "view");

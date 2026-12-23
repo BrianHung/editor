@@ -1,12 +1,11 @@
 import { type Content, createState, type Extension, nodeSpecs, union } from "@editor-components/core";
-import { activeBlockTypeOf, blockType, blockTypesOf } from "@editor-components/extensions/block-types";
-import { flatList } from "@editor-components/extensions/flat-list";
-import { heading as headingFeature } from "@editor-components/extensions/heading";
+import { activeBlockTypeOf, blockType, blockTypesOf } from "../src/block-types";
+import { flatList } from "../src/flat-list";
+import { heading as headingFeature } from "../src/heading";
 import { EditorView } from "prosemirror-view";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { basicSetup } from "@editor-components/basic";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
+import { pageSetup } from "./setup";
 
 const doc = () => nodeSpecs.of({ doc: { content: "block+" } });
 const text = () => nodeSpecs.of({ text: { group: "inline" } });
@@ -30,7 +29,7 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 /** A basic page with `html`, the cursor in the text `at`. */
-function page(html: Parameters<typeof setup>[1], at = "x", extension = basicSetup()) {
+function page(html: Parameters<typeof setup>[1], at = "x", extension = pageSetup()) {
   current = setup(extension, html);
   const { view, select } = current;
   let found = -1;
@@ -51,7 +50,7 @@ describe("blockTypes", () => {
   });
 
   test("a flat list's kinds have the same ids as nested lists'", () => {
-    const { view } = page(({ doc, p }) => doc(p("x")), "x", flatListSetup());
+    const { view } = page(({ doc, p }) => doc(p("x")), "x", pageSetup({ lists: "flat" }));
     const lists = blockTypesOf(view.state).filter((type) => type.group === "list");
     expect(lists.map((type) => [type.id, type.node, type.attrs])).toEqual([
       ["bulleted-list", "list", { kind: "bullet" }],
@@ -92,7 +91,7 @@ describe("activeBlockTypeOf", () => {
     expect(kind("<ul><li><p>x</p></li></ul>")).toBe("bulleted-list");
     expect(kind("<ol><li><p>a</p><ul><li><p>x</p></li></ul></li></ol>")).toBe("bulleted-list");
     expect(kind('<div data-node="toggle_heading"><h1>x</h1><p>b</p></div>')).toBe("toggle-heading-1");
-    expect(kind("<p>x</p>", flatListSetup())).toBe("text");
+    expect(kind("<p>x</p>", pageSetup({ lists: "flat" }))).toBe("text");
   });
 
   test("a quoted paragraph is a quote; a quoted heading a heading", () => {
@@ -124,7 +123,7 @@ describe("blockTypesOf", () => {
   });
 
   test("a block's keys move with its command, in the menus too", () => {
-    const moved = union(headingFeature.toggle({ level: 4 }).keys([]), flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]), flatListSetup());
+    const moved = union(headingFeature.toggle({ level: 4 }).keys([]), flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]), pageSetup({ lists: "flat" }));
     const { view, press } = page("<p>x</p>", "x", moved);
     const keys = Object.fromEntries(blockTypesOf(view.state).map((type) => [type.id, type.shortcut]));
     expect([keys["heading-1"], keys["heading-4"], keys["to-do-list"], keys["bulleted-list"]]).toEqual(["Mod-Alt-1", undefined, "Mod-Alt-4", "Mod-Shift-8"]);

@@ -1,4 +1,4 @@
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 import { deleteBackward } from "@editor-components/core";
 import { setup, tagged } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 // comment, another peer's cursor or a saved range inside it maps through.
 
 test("Backspace at a toggle heading's start keeps body positions", () => {
-  const extension = basicSetup();
+  const extension = pageSetup();
   const { doc, h1, p, toggle_heading } = tagged<"toggle_heading">(extension);
   // toggle_heading 0 > heading 1, "AB" 2..4; paragraph 5, "body" 6..10.
   const ed = setup(extension, doc(toggle_heading(h1("<a>AB"), p("body"))));

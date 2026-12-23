@@ -7,7 +7,7 @@ import { collabPeers } from "@editor-components/test-utils";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { callout } from "../src/callout";
+import { callout } from "@editor-components/extensions/callout";
 import { table } from "@editor-components/table";
 
 /** A seeded random number in [0, 1) (mulberry32). */

@@ -1,9 +1,9 @@
 import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 
 let current: ReturnType<typeof setup> | undefined;
-const extension = basicSetup();
+const extension = pageSetup();
 const { doc: page, p } = tagged(extension);
 // jsdom's ranges have no rects; scrolling the cursor into view after a key asks for them.
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();

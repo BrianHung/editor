@@ -1,4 +1,3 @@
-import { codeBlock } from "@editor-components/code-block";
 import { type Command, createState, deleteBackward, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -12,6 +11,7 @@ import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { textAlign } from "../src/text-align";
 import { collapsibleHeading } from "../src/collapsible-heading";
+import { codeLines } from "./setup";
 
 const extension = union(
   doc(),
@@ -19,7 +19,7 @@ const extension = union(
   heading(),
   list(),
   collapsibleHeading(),
-  codeBlock(),
+  codeLines(),
   code(),
   color({ types: ["paragraph", "heading"] }),
   textAlign(),

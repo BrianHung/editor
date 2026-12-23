@@ -5,9 +5,9 @@ import { doc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
 import { paragraph } from "../src/paragraph";
 import { type TypographyOptions, type TypographyRule, typography } from "../src/typography";
-import { basicSetup } from "@editor-components/basic";
+import { pageSetup } from "./setup";
 
-const b = tagged<"code">(basicSetup());
+const b = tagged<"code">(pageSetup());
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -19,7 +19,7 @@ const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...typ
 /** The default groups but `less`. */
 const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: typography.defaultRules.filter((rule) => !less.includes(rule)) });
 
-const page = (options?: TypographyOptions, content: Tagged = b.doc(b.p())) => (current = setup(union(basicSetup(), typography(options)), content));
+const page = (options?: TypographyOptions, content: Tagged = b.doc(b.p())) => (current = setup(union(pageSetup(), typography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
   type(text);
@@ -179,7 +179,7 @@ describe("typography", () => {
 
   test("Backspace takes back a Markdown shortcut too", () => {
     // Backspace takes back a Markdown shortcut too, as it does with or without typography
-    for (const extension of [basicSetup(), union(basicSetup(), typography())]) {
+    for (const extension of [pageSetup(), union(pageSetup(), typography())]) {
       const { type, press, doc } = (current = setup(extension, b.doc(b.p())));
       type("## ");
       expect(doc()).toBe("doc(heading)");
@@ -199,8 +199,7 @@ describe("typography", () => {
     extras.select(2);
     extras.type("<<2x3^2");
     expect(extras.doc()).toBe(`doc(paragraph(code("a<<2x3^2b")))`);
-    const code = page();
-    code.type("```");
+    const code = page(undefined, b.doc(b.pre("<a>")));
     code.type(`it's "x"...`);
     expect(code.doc()).toBe(`doc(code_block("it's \\"x\\"..."))`);
   });

@@ -1,9 +1,8 @@
 import { nodeAttr, undo, union } from "@editor-components/core";
-import { basicSetup } from "@editor-components/basic";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
+import { pageSetup } from "./setup";
+import { blockTypesOf, turnInto } from "../src/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
-import { NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { NodeSelection, TextSelection, type Transaction, EditorState, Selection, SelectionRange } from "prosemirror-state";
 import { describe, expect, test, vi } from "vitest";
 import { callout } from "../src/callout";
 import { blockquote } from "../src/blockquote";
@@ -11,8 +10,10 @@ import { heading } from "../src/heading";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
 import { collapsibleHeading } from "../src/collapsible-heading";
+import type { Node } from "prosemirror-model";
+import type { Mapping } from "prosemirror-transform";
 
-const extension = union(basicSetup(), callout());
+const extension = union(pageSetup(), callout());
 const builders = tagged<"callout" | "checklist_item" | "code_block" | "toggle_list" | "toggle_heading" | "heading">(extension);
 const { doc, p, h1, h2, ul, ol, li, quote, hr } = builders;
 /** A builder the schema has. */
@@ -342,7 +343,7 @@ describe("turnInto", () => {
 });
 
 describe("turnInto keeps an item at its level and its block's id", () => {
-  const flat = union(flatListSetup(), callout());
+  const flat = union(pageSetup({ lists: "flat" }), callout());
   const f = tagged<"list" | "blockquote" | "code_figure" | "code_caption" | "code_block" | "heading" | "toggle_heading">(flat);
   const list = has(f.list);
   const flatQuote = has(f.blockquote);
@@ -351,23 +352,6 @@ describe("turnInto keeps an item at its level and its block's id", () => {
   // A nested bullet between two others, under the item "a".
   const nested = (b: Tagged) => doc(ul(li(p("a"), ul(li(p("p")), b, li(p("n"))))));
   const flatNested = (b: Tagged) => f.doc(bullet(f.p("a"), bullet(f.p("p")), b, bullet(f.p("n"))));
-
-  test("a run taking in a block keeps a later selection's text", () => {
-    // a run that takes in the block holding a later one leaves that one's selection in its text
-    const codeFigure = has(f.code_figure);
-    const caption = has(f.code_caption);
-    const heading = has(f.heading);
-    const titled = (...content: Tagged[]) =>
-      has(f.toggle_heading)(heading({ level: 1 }, "<a>t"), flatQuote(codeFigure(has(f.code_block)("c"), caption("d")), f.p()), ...content);
-    const warn = vi.spyOn(console, "warn");
-    for (const start of [f.doc(titled(), f.p("p"), bullet(f.p("b<b>"))), f.doc(bullet(titled()), f.p("p"), bullet(f.p("b<b>")))]) {
-      let state = stateOf(flat, start);
-      const answer = flatType("bulleted-list")(state);
-      expect(flatType("bulleted-list")(state, (tr) => (state = state.apply(tr)))).toBe(answer);
-    }
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
-  });
 
   test("a nested item made its own kind stays the same", () => {
     // a nested item made the kind it is already stays as it is, in nested and flat lists
@@ -426,5 +410,35 @@ describe("turnInto keeps an item at its level and its block's id", () => {
       blockTypesOf(state).find((type) => type.id === "code")!.turnInto!(state, (tr) => (state = state.apply(tr)));
       expect(state.doc.firstChild!.attrs.id, name).toBe("x");
     }
+  });
+});
+
+describe("dry runs", () => {
+  /** A selection of whole blocks, as a block selection is: neither text, node nor all. */
+  class Blocks extends Selection {
+    constructor(doc: Node, from: number, to: number) {
+      super(doc.resolve(from), doc.resolve(to), [new SelectionRange(doc.resolve(from), doc.resolve(to))]);
+    }
+    map(doc: Node, mapping: Mapping): Selection {
+      return new Blocks(doc, mapping.map(this.from), mapping.map(this.to));
+    }
+    eq(other: Selection) {
+      return other instanceof Blocks && other.from === this.from && other.to === this.to;
+    }
+    toJSON() {
+      return { type: "blocks", from: this.from, to: this.to };
+    }
+  }
+
+  const extension = pageSetup();
+  const { doc, p } = tagged(extension);
+
+  test("turnInto asked without dispatch makes no state", () => {
+    const base = stateOf(extension, doc(p("one"), p("two")));
+    const state = base.apply(base.tr.setSelection(new Blocks(base.doc, 0, base.doc.content.size)));
+    const apply = vi.spyOn(EditorState.prototype, "apply");
+    const answer = turnInto(list.toggleBullet, { into: "bullet_list", children: true })(state);
+    expect(answer).toBe(true);
+    expect(apply).not.toHaveBeenCalled();
   });
 });

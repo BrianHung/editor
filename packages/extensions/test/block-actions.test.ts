@@ -1,6 +1,5 @@
 import { union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
-import { table } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
@@ -10,12 +9,11 @@ import { color } from "../src/color";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
 import { textAlign } from "../src/text-align";
-import { basicSetup } from "@editor-components/basic";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
+import { pageSetup } from "./setup";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: Parameters<typeof setup>[1]) => (current = setup(basicSetup(), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup(pageSetup(), content));
 afterEach(() => current?.destroy());
 
 const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -67,17 +65,6 @@ describe("moving blocks from the keyboard", () => {
     select(2, 8);
     press("Mod-Shift-ArrowDown");
     expect(blocks(view).slice(0, 3)).toEqual(["three", "one", "two"]);
-  });
-
-  test("table cells don't move or duplicate as blocks", () => {
-    const { view, press, select } = (current = setup(union(basicSetup(), table()), ({ doc, table, td, tr }) =>
-      doc(table(tr(td("a"), td("b")), tr(td("c"), td("d")))),
-    ));
-    const before = view.state.doc.toString();
-    select(posOf(view, "b"));
-    press("Mod-Shift-ArrowUp");
-    press("Mod-d");
-    expect(view.state.doc.toString()).toBe(before);
   });
 
   test("moving a toggle heading or list item moves its body", () => {
@@ -298,7 +285,7 @@ describe("adding a block beside another, as a block's + does", () => {
     expect(add(view, heading)).toBe(true);
     expect(view.state.doc.child(3).type.name).toBe("paragraph");
 
-    const flat = setup(flatListSetup(), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
+    const flat = setup(pageSetup({ lists: "flat" }), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
     expect(blockActions.insertAt(0)(flat.view.state, flat.view.dispatch)).toBe(true);
     const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
     expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);

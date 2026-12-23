@@ -1,15 +1,15 @@
-import { createState, redo, undo, union } from "@editor-components/core";
+import { createState, redo, undo, union, StateEffect } from "@editor-components/core";
 import type { Transaction } from "prosemirror-state";
-import { basicSetup } from "@editor-components/basic";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { setup } from "@editor-components/test-utils";
-import { afterEach, expect, test } from "vitest";
+import { pageSetup } from "./setup";
+import { setup, tagged } from "@editor-components/test-utils";
+import { afterEach, expect, test, describe } from "vitest";
 import { baseKeymap } from "../src/base-keymap";
 import { doc } from "../src/doc";
 import { flatList } from "../src/flat-list";
 import { history } from "../src/history";
 import { link } from "../src/link";
 import { paragraph } from "../src/paragraph";
+import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -88,7 +88,7 @@ test.each([
   ["nested", "> Details"],
 ] as const)("a Markdown shortcut is its own undo step (%s, %s)", (lists, typed) => {
   // a Markdown shortcut is an undo step of its own (%s lists, %s): undo takes back what was typed after it, then the shortcut, as Notion's
-  const { type, run, view } = (current = setup(union(lists === "flat" ? flatListSetup() : basicSetup(), history())));
+  const { type, run, view } = (current = setup(union(lists === "flat" ? pageSetup({ lists: "flat" }) : pageSetup(), history())));
   type(typed);
   const shortcut = view.state.doc.toString().replace('("Details")', "");
   expect(view.state.doc.textContent).toBe("Details");
@@ -96,4 +96,20 @@ test.each([
   expect(view.state.doc.toString()).toBe(shortcut);
   run(undo);
   expect(view.state.doc.firstChild?.type.name).toBe("paragraph");
+});
+
+describe("another peer's typing", () => {
+  test("another peer's space doesn't split my undo step", () => {
+    const extension = union(doc(), paragraph(), history({ split: history.split.word }));
+    const b = tagged(extension);
+    const ed = setup(extension, b.doc(b.p("x"), b.p("<a>")));
+    ed.type("ab");
+    // Another peer types a space after their word, in the first paragraph.
+    ed.view.dispatch(StateEffect.add(ed.view.state.tr.insertText(" ", 2), remoteEffect.of(true)).setMeta("addToHistory", false));
+    ed.type("c");
+    expect(ed.view.state.doc.child(1).textContent).toBe("abc");
+    undo(ed.view.state, ed.view.dispatch);
+    expect(ed.view.state.doc.child(1).textContent).toBe("");
+    ed.destroy();
+  });
 });
