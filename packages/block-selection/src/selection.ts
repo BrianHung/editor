@@ -1,7 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
-import { announce, dispatchFilter, Effect, phrase, editorError } from "@editor-components/core";
+import { announce, dispatchFilter, StateEffect, phrase, editorError } from "@editor-components/core";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
@@ -148,7 +148,7 @@ export const isBlockSelection = (selection: Selection): selection is BlockSelect
 export const key = new PluginKey<SelectionBookmark | null>("block-selection");
 
 /** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
-export const setBefore = Effect.define<SelectionBookmark | null>({ name: "setBefore", map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
+export const setBefore = StateEffect.define<SelectionBookmark | null>({ name: "setBefore", map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
 
 const said = (state: EditorState, count: number) => (count === 1 ? phrase(state, "1 block selected") : phrase(state, "$1 blocks selected", count));
 
@@ -160,5 +160,5 @@ const blocksIn = (selection: Selection) => (isBlockSelection(selection) ? select
  */
 export const announceCount = dispatchFilter.of((tr, state) => {
   const count = blocksIn(tr.selection);
-  return count !== blocksIn(state.selection) ? Effect.add(tr, announce.of(count ? said(state, count) : "")) : tr;
+  return count !== blocksIn(state.selection) ? StateEffect.add(tr, announce.of(count ? said(state, count) : "")) : tr;
 });

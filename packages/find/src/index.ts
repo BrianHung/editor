@@ -1,4 +1,4 @@
-import { Command, plugin, Prec, union, Effect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
+import { Command, plugin, Prec, union, StateEffect, mode, requestMeasure, transactionListener, skipHistory } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -48,7 +48,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = Effect.define<PluginState>({ name: "setFind" });
+const setFind = StateEffect.define<PluginState>({ name: "setFind" });
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 
@@ -78,7 +78,7 @@ function update(
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };
   if (next.open && options.regex && next.query) next.error = regexError(next.query);
-  const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
+  const tr = skipHistory(StateEffect.add(state.tr, setFind.of(next)));
   if (!next.open) return setSearchState(tr, nothing);
   const query = searchQuery(next);
   const { from } = state.selection;
@@ -145,7 +145,7 @@ const reveal = (view: EditorView) =>
 function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => Effect.valuesOf(tr, setFind).at(-1) ?? prev },
+    state: { init: () => initial, apply: (tr, prev) => StateEffect.valuesOf(tr, setFind).at(-1) ?? prev },
     props: {
       handleScrollToSelection(view) {
         if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
@@ -243,7 +243,7 @@ const setFindReplacement =
     if (!find) return false;
     if (dispatch) {
       const next = { ...find, replacement };
-      const tr = skipHistory(Effect.add(state.tr, setFind.of(next)));
+      const tr = skipHistory(StateEffect.add(state.tr, setFind.of(next)));
       const search = getSearchState(state);
       dispatch(find.open && search ? setSearchState(tr, searchQuery(next), search.range) : tr);
     }
@@ -285,10 +285,10 @@ export function find() {
   return union(
     plugin.of(() => [findPlugin(), search()]),
     revealSelectedMatch,
-    openFind.keymap,
-    findNextMatch.keymap,
-    findPrevMatch.keymap,
-    closeFind.keymap,
+    openFind.keyBinding,
+    findNextMatch.keyBinding,
+    findPrevMatch.keyBinding,
+    closeFind.keyBinding,
   );
 }
 

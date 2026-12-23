@@ -2,7 +2,7 @@ import {
   type Command,
   type Compartment,
   type EditorMode,
-  Effect,
+  StateEffect,
   type Extension,
   mode,
   type KeyBindings,
@@ -10,7 +10,6 @@ import {
   modeOf,
   type TransactionUpdate,
   Prec,
-  facetValue,
   type Phrases,
   phrases,
   translate,
@@ -197,14 +196,14 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
  * with the latest render's closure.
  */
-export function useEffectListener<T>(type: Effect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+export function useEffectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
   const latest = useLatest(listener);
   useIsomorphicLayoutEffect(
     () =>
       view
         ? addTransactionListener(view, (update) => {
-            for (const tr of update.transactions) for (const value of Effect.valuesOf(tr, type)) latest.current(value, update);
+            for (const tr of update.transactions) for (const value of StateEffect.valuesOf(tr, type)) latest.current(value, update);
           })
         : undefined,
     [view, type],
@@ -270,7 +269,7 @@ const noStore: EditorStore | null = null;
  */
 export function usePhrase(): Say {
   const store = useContext(EditorContext)?.store ?? noStore;
-  const read = () => (store ? facetValue(store.get(), phrases) : none);
+  const read = () => (store ? phrases.get(store.get()) : none);
   const records = useSyncExternalStore(store ? store.subscribe : unchanging, read, read);
   return useCallback<Say>((english, ...insert) => translate(records, english, insert), [records]);
 }

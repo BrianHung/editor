@@ -39,7 +39,7 @@ nodeViews.of({ horizontal_rule: () => ({ dom: document.createElement("hr") }) })
 nodeComponents.of({ image: ImageView });
 ```
 
-An extension that draws itself in React has the same name in its `/react` entry: `math` from `@editor-components/math/react` is `math()` plus its views. `Facet.define()`, `Effect.define()`, `Compartment.define()` and `Command.define()` create the building blocks.
+An extension that draws itself in React has the same name in its `/react` entry: `math` from `@editor-components/math/react` is `math()` plus its views. `Facet.define()`, `StateEffect.define()`, `Compartment.define(name)` and `Command.define()` create the building blocks.
 
 ## Commands
 
@@ -84,9 +84,9 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through [effects](/docs/concepts/#effects-and-events), never `tr.setMeta`. A transaction can carry several effects of one kind, so a plugin reads them all, in order, with `Effect.valuesOf(tr, add)`.
+A plugin's state changes through [effects](/docs/concepts/#effects-and-events), never `tr.setMeta`. A transaction can carry several effects of one kind, so a plugin reads them all, in order, with `StateEffect.valuesOf(tr, add)`.
 
-Positions in an effect refer to the document its transaction produces. A kind that holds a position declares a `map`, `Effect.define({ name, map })`, so the position follows its text when other changes come first. Only a kind whose effects each set the whole value omits `map`, and only it can be read last-wins: `Effect.valuesOf(tr, kind).at(-1)`.
+Positions in an effect refer to the document its transaction produces. A kind that holds a position declares a `map`, `StateEffect.define({ name, map })`, so the position follows its text when other changes come first. Only a kind whose effects each set the whole value omits `map`, and only it can be read last-wins: `StateEffect.valuesOf(tr, kind).at(-1)`.
 
 ## Per-editor state
 
@@ -105,15 +105,15 @@ DOM is created in the view's own document (`view.dom.ownerDocument`). Nodes are 
 An event is something a transaction causes, such as focus moving to a toolbar. It is an effect that no state keeps, received by a listener, never a counter in plugin state.
 
 ```ts
-import { Effect, onEffect } from "@editor-components/core";
+import { StateEffect, effectListener } from "@editor-components/core";
 import { useEffectListener } from "@editor-components/react";
 import { bubbleMenu } from "@editor-components/toolbar";
 
 // The command dispatches the effect; nothing stores it.
-dispatch(Effect.add(state.tr, bubbleMenu.focusRequested.of(null)));
+dispatch(StateEffect.add(state.tr, bubbleMenu.focusRequested.of(null)));
 
 // Heard in an extension…
-onEffect(bubbleMenu.focusRequested, (_, { view }) => console.log("toolbar asked for", view.dom));
+effectListener(bubbleMenu.focusRequested, (_, { view }) => console.log("toolbar asked for", view.dom));
 // …or in a component, with the latest render's closure.
 function useToolbarFocus(toolbar: { current: HTMLElement | null }) {
   useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
@@ -122,9 +122,9 @@ function useToolbarFocus(toolbar: { current: HTMLElement | null }) {
 
 `transactionListener` is core's listener facet. Each listener receives every dispatch a view applies, with its `transactions`, `startState` and `state`. It receives each once, in order, after the view draws it, and never a command that was only checked.
 
-The view records transactions where it dispatches them. `Editor.Root` does this, a plain view takes `dispatchTransaction` from `@editor-components/core/binding`, and a view whose state you manage calls `recordTransactions`. A state set any other way arrives as one update with `gap: true`.
+The view records transactions where it dispatches them. `Editor.Root` does this, a plain view takes `dispatchTransaction` from `@editor-components/core/binding`, and a view whose state you manage calls `recordTransactions`. A state set any other way arrives as one update with `untracked: true`.
 
-`onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` does the same in a component. An effect stays on the peer that dispatched it.
+`effectListener(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` does the same in a component. An effect stays on the peer that dispatched it.
 
 Code outside the view listens through the extension it gives the editor, so the listener survives a remount. `addTransactionListener(view, fn)` is for a listener that comes and goes while one view runs.
 

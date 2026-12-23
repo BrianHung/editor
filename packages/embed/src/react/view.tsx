@@ -1,4 +1,4 @@
-import { facetValue } from "@editor-components/core";
+
 import { embedProvider, embed } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed, resolveIn } from "#internal";
 import { MediaBlock, useMediaBlock, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
@@ -64,7 +64,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const say = usePhrase();
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
-  const providers = useEditorState((state) => facetValue(state, embedProvider));
+  const providers = useEditorState((state) => embedProvider.get(state));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
   // The origin of the editor's own window, which isn't the global one in a frame; unknown (null) on
   // a server and while hydrating, so a frame drawn there is drawn as for the page's own origin.

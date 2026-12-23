@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { createState, markSpecs, mode, nodeSpecs, setMode, toggleBlockType, union } from "@editor-components/core";
+import { createState, markSpecs, mode, nodeSpecs, toggleBlockType, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { suggestions, review } from "@editor-components/review";
 import { TextSelection } from "prosemirror-state";
@@ -31,7 +31,7 @@ test.each([yjsPage, loroPage] as Binding[])("a block suggested under $name reach
   exchange();
   await settle();
   const [{ view: ada }, { view: bob }] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  setMode("suggest")(ada.state, ada.dispatch);
+  mode.set("suggest")(ada.state, ada.dispatch);
   ada.dispatch(ada.state.tr.setSelection(TextSelection.create(ada.state.doc, 3)));
   toggleBlockType(ada.state.schema.nodes.heading!, { level: 1 })(ada.state, ada.dispatch, ada);
   await settle();

@@ -1,6 +1,5 @@
 import {
   attrsReader,
-  type Filled,
   type Command,
   type Extension,
   mode,
@@ -9,8 +8,7 @@ import {
   union,
   ViewPlugin,
   isInCode,
-  changedRanges,
-} from "@editor-components/core";
+  changedRanges, type Facet } from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, TextSelection, Plugin, type PluginView } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
@@ -53,7 +51,7 @@ const mentionAttrs = {
   format: optional,
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
 
-export const mentionAttrsOf: (node: Node) => Filled<MentionAttrs> = attrsReader(mentionAttrs);
+export const mentionAttrsOf: (node: Node) => Facet.Filled<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -320,7 +318,7 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
     }
   });
   // The page's title isn't the reader's edit, as a bookmark's card isn't.
-  if (tr.docChanged) view.dispatch(mode.bookkeeping(tr));
+  if (tr.docChanged) view.dispatch(mode.markBookkeeping(tr));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */
@@ -362,9 +360,9 @@ class Lookups implements PluginView {
  * counted or dropped however many mentions a paste brings.
  */
 export function linkLookups(resolveLink: ResolveLink): Extension {
-  const lookups = ViewPlugin.define("linkLookups", (view) => new Lookups(view, resolveLink));
+  const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink), { name: "linkLookups" });
   return union(
-    plugin.of(new Plugin({ view: lookups.view })),
+    lookups,
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
     transactionListener.of(({ view, transactions, state, gap }) => {

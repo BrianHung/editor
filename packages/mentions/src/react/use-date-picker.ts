@@ -1,16 +1,16 @@
-import type { Filled } from "@editor-components/core";
+import type { Facet } from "@editor-components/core";
 import { dateMentions, type DateChange, type DatePicker, type DateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { editorError, isDOMElement } from "@editor-components/core";
+import { editorError, isDOMElement , type Facet } from "@editor-components/core";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
 export interface UseDatePicker {
   /** A date mention's picker is open. */
   open: boolean;
   /** What it holds (its `date`, `end`, `timeZone` and `format`), or null while none is open. */
-  value: Filled<DateValue> | null;
+  value: Facet.Filled<DateValue> | null;
   /** The locale to write days in, from `dateMentions({ locale })`; undefined for the runtime's. */
   locale: Intl.LocalesArgument;
   /** Point it at another date (`dateMentions.setDate`) and close the picker, focus back in the text. */

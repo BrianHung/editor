@@ -508,9 +508,9 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     deleteBackward.handler.of(keepingPlainItems(joinAfterList(isListNode))),
     indent.handler.of(indentList),
     outdent.handler.of(outdentList),
-    toggleFlatList({ kind: "bullet" }).keymap,
-    toggleFlatList({ kind: "ordered" }).keymap,
-    toggleChecked.keymap,
+    toggleFlatList({ kind: "bullet" }).keyBinding,
+    toggleFlatList({ kind: "ordered" }).keyBinding,
+    toggleChecked.keyBinding,
     todoShortcuts,
     inputRule.of(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),

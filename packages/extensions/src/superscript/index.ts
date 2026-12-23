@@ -14,7 +14,7 @@ let made: Extension | undefined;
 
 /** Superscript, `<sup>`: ⌘. and `superscript.toggle`. It and subscript exclude each other (their marks share the group `script`). */
 export function superscript(): Extension {
-  return (made ??= union(markSpecs.of(superscriptSpecs), toggleSuperscript.keymap, superscript.markdown));
+  return (made ??= union(markSpecs.of(superscriptSpecs), toggleSuperscript.keyBinding, superscript.markdown));
 }
 
 const element = htmlElement("html_sup", (tag) => /^(sup)$/.test(tag));

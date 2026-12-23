@@ -129,7 +129,7 @@ A name fades when its person is idle (`idleAfter`, 3000 ms by default) and retur
 
 ## Plugins that write
 
-A plugin that writes in `appendTransaction`, such as one that adds ids, runs on every peer. It should skip other peers' edits, which `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` identifies. The sync extensions mark them. Your own binding adds `remoteEffect` (`Effect.add(tr, remoteEffect.of(true))`), or registers its plugin key with the `remoteTransaction` facet.
+A plugin that writes in `appendTransaction`, such as one that adds ids, runs on every peer. It should skip other peers' edits, which `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` identifies. The sync extensions mark them. Your own binding adds `remoteEffect` (`StateEffect.add(tr, remoteEffect.of(true))`), or registers its plugin key with the `remoteTransaction` facet.
 
 ## Turning it on and off
 
@@ -143,7 +143,7 @@ import { useCompartment } from "@editor-components/react";
 declare const binding: Extension;
 declare const connection: Extension;
 
-const network = Compartment.define();
+const network = Compartment.define("network");
 const extension = union(binding, network.of(union()));
 
 // In the editor while the switch is on.

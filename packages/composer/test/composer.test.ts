@@ -1,5 +1,5 @@
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { Command, Compartment, Effect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
 import { addTransactionListener, recordTransactions } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -41,12 +41,12 @@ beforeAll(() => {
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
-const settings = Compartment.define();
+const settings = Compartment.define("settings");
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
 const configure = (config: ComposerConfig) => settings.reconfigure(composerConfig.of((shown = { ...shown, ...config })));
 /** Dispatch `effect` in a transaction of its own. */
-const swap = (view: EditorView, effect: Effect<unknown>) => view.dispatch(Effect.add(view.state.tr, effect));
+const swap = (view: EditorView, effect: StateEffect<unknown>) => view.dispatch(StateEffect.add(view.state.tr, effect));
 
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
@@ -662,7 +662,7 @@ test("focusAttachments moves focus from text start to the tray", async () => {
   // composer.focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => Effect.valuesOf(tr, composer.trayFocusRequested)).length));
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => StateEffect.valuesOf(tr, composer.trayFocusRequested)).length));
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);

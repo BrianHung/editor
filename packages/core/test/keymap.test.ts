@@ -64,7 +64,7 @@ describe("keymaps", () => {
     const send = Command.define({ name: "send", keys: ["Enter"], fallback: named("send") });
     const newLine = Command.define({ name: "newLine", keys: ["Enter"], fallback: named("newLine") });
     // Enter sends; bound at a higher priority than the new line, it wins.
-    expect(keys(union(Prec.default(send.keymap), newLine.keymap))("Enter")).toBe("send");
+    expect(keys(union(Prec.default(send.keyBinding), newLine.keyBinding))("Enter")).toBe("send");
     view?.destroy();
     // Rebound to ⌘Enter, Enter is the new line's again.
     const linear = keys(union(send.keys(["Mod-Enter"]), newLine.keys(["Enter", "Shift-Enter"])));
@@ -83,20 +83,20 @@ describe("keymaps", () => {
     const find = Command.define({ name: "find", keys: ["Mod-f", "F3"], fallback: named("find") });
     const state = (extension: Extension) => createState(union(base, extension));
     expect(Command.keysOf(state(union()), find)).toEqual([]);
-    expect(Command.keysOf(state(find.keymap), find)).toEqual(["Mod-f", "F3"]);
+    expect(Command.keysOf(state(find.keyBinding), find)).toEqual(["Mod-f", "F3"]);
     // A handler binds the defaults too.
     expect(Command.keysOf(state(find.handler.of(named("other"))), find)).toEqual(["Mod-f", "F3"]);
-    expect(Command.keysOf(state(union(find.keymap, find.keys(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
-    expect(Command.keysOf(state(union(find.keymap, find.keys([]))), find)).toEqual([]);
+    expect(Command.keysOf(state(union(find.keyBinding, find.keys(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
+    expect(Command.keysOf(state(union(find.keyBinding, find.keys([]))), find)).toEqual([]);
   });
 
   test("a high-bound key beats the default keymap", () => {
     // a command's key priority: one bound high beats a default keymap, one bound low doesn't
     const high = Command.define({ name: "send", keys: ["Enter"], prec: Prec.high, fallback: named("send") });
-    expect(keys(union(keymap.of({ Enter: named("split") }), high.keymap))("Enter")).toBe("send");
+    expect(keys(union(keymap.of({ Enter: named("split") }), high.keyBinding))("Enter")).toBe("send");
     view?.destroy();
     const low = Command.define({ name: "send", keys: ["Enter"], fallback: named("send") });
-    expect(keys(union(keymap.of({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
+    expect(keys(union(keymap.of({ Enter: named("split") }), low.keyBinding))("Enter")).toBe("split");
   });
 
   test("a key handler runs only for the command's keys", () => {

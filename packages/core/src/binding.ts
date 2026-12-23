@@ -6,7 +6,7 @@
  *
  * A collaboration binding says which transactions are another peer's (`remoteEffect`, or a test given
  * to `remoteTransaction`) and which are its own undo manager's (`historyTransaction`); features read
- * them with `isRemoteTransaction` and `isUndoRedo`. A binding that can follow positions through a
+ * them with `isRemoteTransaction` and `isHistoryTransaction`. A binding that can follow positions through a
  * peer's change gives `positionFinder` and keeps what `keptPosition` lists, and one whose replica
  * drops marks on blocks says so with `keepsBlockMarks`.
  */
@@ -14,7 +14,7 @@
 export { addTransactionListener, dispatchTransaction, filterDispatch, recordTransactions } from "./view";
 export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
 export { carryOver, copyMeta, isRemoteTransaction, rebaseTransaction } from "./transaction";
-export { historyTransaction, isUndoRedo, type KeptPosition, keptPosition, positionFinder, remoteEffect, remoteTransaction } from "./transaction";
+export { historyTransaction, isHistoryTransaction, type KeptPosition, keptPosition, positionFinder, remoteEffect, remoteTransaction } from "./transaction";
 export { readMutations } from "./dom";
 export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export { type ComponentTypes, type Components, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./config";

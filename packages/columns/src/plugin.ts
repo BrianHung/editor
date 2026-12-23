@@ -1,5 +1,5 @@
-import { type Command, correction, Effect, changedRanges, skipHistory } from "@editor-components/core";
-import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { type Command, correction, StateEffect, changedRanges, skipHistory } from "@editor-components/core";
+import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt, type ColumnDrop, findColumnDrop, columnListDepth, columnWidthOf } from "./commands";
@@ -111,10 +111,10 @@ export interface ColumnWidthsPreview {
   widths: readonly number[];
 }
 
-const setDrop = Effect.define<ColumnDrop | null>({ name: "setDrop" });
-const setPreview = Effect.define<ColumnWidthsPreview | null>({ name: "setPreview" });
+const setDrop = StateEffect.define<ColumnDrop | null>({ name: "setDrop" });
+const setPreview = StateEffect.define<ColumnWidthsPreview | null>({ name: "setPreview" });
 /** On the transaction that repaired every row. */
-const repaired = Effect.define<null>({ name: "repaired" });
+const repaired = StateEffect.define<null>({ name: "repaired" });
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 
@@ -135,7 +135,7 @@ export const previewColumnWidths =
     const row = rowAt(state, pos);
     if (!row || (widths && widths.length !== row.node.childCount)) return false;
     const next = widths && { pos: row.pos, widths };
-    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(skipHistory(Effect.add(state.tr, setPreview.of(next))));
+    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(skipHistory(StateEffect.add(state.tr, setPreview.of(next))));
     return true;
   };
 
@@ -166,7 +166,7 @@ class DropBeside implements PluginView {
 
   private set(drop: ColumnDrop | null) {
     const current = columnDrop(this.view.state);
-    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(skipHistory(Effect.add(this.view.state.tr, setDrop.of(drop))));
+    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(skipHistory(StateEffect.add(this.view.state.tr, setDrop.of(drop))));
   }
 
   private over = (event: DragEvent) => {
@@ -214,7 +214,7 @@ export const columnsCorrection = correction.of((tr, state) => {
   if (!tr.docChanged) return;
   const stale = columnsKey.getState(state)?.stale;
   repairRows(tr, stale ? null : changedRanges([tr]));
-  if (stale) Effect.add(tr, repaired.of(null));
+  if (stale) StateEffect.add(tr, repaired.of(null));
 });
 
 /**
@@ -233,14 +233,14 @@ export function columnsPlugin() {
           preview = null;
           // A peer corrects only its own edits, but two edits that meet can leave a row to repair, and
           // an undo maps through them: the next edit made here repairs every row.
-          if ((isRemoteTransaction(tr, state) || isUndoRedo(tr, state)) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to)))
+          if ((isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to)))
             stale = true;
         }
-        const dropped = Effect.valuesOf(tr, setDrop).at(-1);
+        const dropped = StateEffect.valuesOf(tr, setDrop).at(-1);
         if (dropped !== undefined) drop = dropped;
-        const previewed = Effect.valuesOf(tr, setPreview).at(-1);
+        const previewed = StateEffect.valuesOf(tr, setPreview).at(-1);
         if (previewed !== undefined) preview = previewed;
-        if (Effect.valuesOf(tr, repaired).length > 0) stale = false;
+        if (StateEffect.valuesOf(tr, repaired).length > 0) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },

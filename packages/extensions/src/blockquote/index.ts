@@ -68,7 +68,7 @@ const blockquoteParts = sameFor(
     union(
       onEnter === "leave" ? enter.handler.of(leaveQuote) : union(),
       nodeSpecs.of(blockquoteSpecs),
-      toggleBlockquote.keymap,
+      toggleBlockquote.keyBinding,
       inputRule.of(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
       blockType.of({
         id: "quote",

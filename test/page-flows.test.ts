@@ -1,4 +1,4 @@
-import { parseContent, setMode } from "@editor-components/core";
+import { parseContent, mode } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { markdownOf } from "@editor-components/markdown";
 import { setup } from "@editor-components/test-utils";
@@ -28,7 +28,7 @@ test("a reviewer's suggestions survive Markdown and HTML", () => {
   // a reviewer suggests edits to a page, and its Markdown and HTML keep what they made
   const editor = setup(pageExtension, '<h1>Plan</h1><p>Ship it</p><ul><li><p>One</p></li></ul><div data-list-kind="toggle"><p>Two</p></div>');
   const { view } = editor;
-  editor.run(setMode("suggest"));
+  editor.run(mode.set("suggest"));
   const end = at(view.state.doc, "Ship it") + "Ship it".length;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end)));
   press(view, "Enter");
@@ -39,7 +39,7 @@ test("a reviewer's suggestions survive Markdown and HTML", () => {
   expect(blocks.every((id) => typeof id === "string")).toBe(true);
   expect(new Set(blocks).size).toBe(blocks.length);
 
-  editor.run(setMode("edit"));
+  editor.run(mode.set("edit"));
   const one = at(view.state.doc, "One") + "One".length;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, one)));
   press(view, "Enter");

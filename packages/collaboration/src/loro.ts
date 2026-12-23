@@ -49,7 +49,9 @@ function historyAware<D extends LoroDoc>(doc: D) {
           committing = skipping ? SKIPPED_ORIGIN : undefined;
           skipping = true;
         } else if (tr.docChanged) {
-          skipping &&= skipsHistory(tr) || tr.getMeta(loroSyncPluginKey) !== undefined;
+          // What a plugin appended follows the transaction it was appended to, as prosemirror-history reads it.
+          const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
+          skipping &&= [tr, root].some((t) => skipsHistory(t) || t.getMeta(loroSyncPluginKey) !== undefined);
         }
         return null;
       },
@@ -73,7 +75,7 @@ function historyAware<D extends LoroDoc>(doc: D) {
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
- * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's. A change kept
+ * this editor's (`isHistoryTransaction`); another editor's on the same `LoroDoc` is a peer's. A change kept
  * out of the history (`skipHistory`) is kept out of that undo manager's too. loro-prosemirror
  * writes a node's attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`).
  */

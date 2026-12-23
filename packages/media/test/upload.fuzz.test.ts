@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, type EditorMode, Effect, mode, plugin, setMode, undo, union } from "@editor-components/core";
+import { Compartment, type EditorMode, StateEffect, mode, plugin, undo, union } from "@editor-components/core";
 
 import { setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
@@ -138,7 +138,7 @@ async function execute(actions: Action[]) {
         }
       } else if (kind === "mode") {
         editorMode = pick(MODES, a)!;
-        setMode(editorMode)(view.state, view.dispatch);
+        mode.set(editorMode)(view.state, view.dispatch);
       } else if (kind === "retry" && block) void mediaBlock.retryUpload(view, block.pos);
       else if (kind === "link" && block?.node.type.name === "image") {
         linked++;
@@ -228,13 +228,13 @@ test("a swapped uploadPresence is the one used", async () => {
   // The first room says another peer is uploading u1; the room swapped in says nobody is.
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), ({ doc, p }) => doc(p()));
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
-  view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(Effect.add(view.state.tr, slot.reconfigure(uploadPresence.of(second.presence))));
+  view.dispatch(StateEffect.add(view.state.tr, slot.reconfigure(uploadPresence.of(second.presence))));
   await flush();
   for (const listener of second.listeners) listener();
   await flush();

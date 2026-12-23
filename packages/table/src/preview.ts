@@ -1,4 +1,4 @@
-import { type Command, Effect, Facet, facetValue, changedMapping, mapPos, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, Facet, changedMapping, mapPos, skipHistory } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap, addColumn, addRow, removeColumn, removeRow, type TableRect } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -102,7 +102,7 @@ export interface TablePreviewSpec {
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
-export const setPreview = Effect.define<TableResizePreview | null>({
+export const setPreview = StateEffect.define<TableResizePreview | null>({
   name: "setPreview",
   map: (preview, mapping) => {
     if (!preview) return null;
@@ -128,7 +128,7 @@ export const previewTableResize =
     }
     const current = previewKey.getState(state) ?? null;
     if (same(current, next)) return true;
-    dispatch?.(skipHistory(Effect.add(state.tr, setPreview.of(next))));
+    dispatch?.(skipHistory(StateEffect.add(state.tr, setPreview.of(next))));
     return true;
   };
 
@@ -193,7 +193,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
   const columns = map.width + Math.min(preview.column, 0);
   const spec: TablePreviewSpec = { tablePreview: { column: preview.column } };
   const decorations: Decoration[] = [Decoration.node(preview.pos, preview.pos + table.nodeSize, {}, spec)];
-  const widget = facetValue(state, tablePreviewWidget);
+  const widget = tablePreviewWidget.get(state);
   const tag = (pos: number | undefined) => (pos !== undefined && table.nodeAt(pos)?.type.spec.tableRole === "header_cell" ? "th" : "td");
   const lastColumnHeader = columnIsHeader(map, table, map.width - 1);
 
@@ -240,7 +240,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
   state: {
     init: () => null,
     apply(tr, value) {
-      if (Effect.valuesOf(tr, setPreview).length > 0) return Effect.valuesOf(tr, setPreview).at(-1) ?? null;
+      if (StateEffect.valuesOf(tr, setPreview).length > 0) return StateEffect.valuesOf(tr, setPreview).at(-1) ?? null;
       if (!value || !tr.docChanged) return value;
       const pos = changedMapping(tr).mapResult(value.pos, 1);
       if (pos.deleted) return null;

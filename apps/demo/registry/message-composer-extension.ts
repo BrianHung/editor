@@ -43,7 +43,7 @@ export interface MessageOptions {
    * `codeBlock.leaveOnArrowDown()`. Default the first and the last, as most editors.
    */
   leaveCode?: Extension | undefined;
-  /** Options for `history`: what one undo takes back, a word (`history.grouping.word`) or a burst of edits (`history.grouping.burst`). */
+  /** Options for `history`: where an undo event starts, at each word (`history.split.word`). */
   history?: HistoryOptions | undefined;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
   tableText?: TableText | undefined;

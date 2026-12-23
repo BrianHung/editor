@@ -1,4 +1,4 @@
-import { createState, Effect, requestMeasure, union } from "@editor-components/core";
+import { createState, StateEffect, requestMeasure, union } from "@editor-components/core";
 
 import { color } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -175,12 +175,12 @@ test("a text action is its own transaction, meta kept", () => {
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  const noted = Effect.define<string>({ name: "noted" });
+  const noted = StateEffect.define<string>({ name: "noted" });
   const seen: string[] = [];
   const turn = heading.set({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {
     seen.push(state.doc.textBetween(state.selection.from, state.selection.to, "|"));
-    return turn(state, dispatch && ((tr) => dispatch(Effect.add(tr.setMeta("noted", true), noted.of("turned")))));
+    return turn(state, dispatch && ((tr) => dispatch(StateEffect.add(tr.setMeta("noted", true), noted.of("turned")))));
   });
   const apply = vi.spyOn(EditorState.prototype, "apply");
   const applyTransaction = vi.spyOn(EditorState.prototype, "applyTransaction");
@@ -195,7 +195,7 @@ test("a text action is its own transaction, meta kept", () => {
   applyTransaction.mockRestore();
   expect(seen).toEqual(["one|two", "one|two"]);
   expect(sent?.getMeta("noted")).toBe(true);
-  expect(sent && Effect.valuesOf(sent, noted)).toEqual(["turned"]);
+  expect(sent && StateEffect.valuesOf(sent, noted)).toEqual(["turned"]);
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });
@@ -217,7 +217,7 @@ test("a margin drag survives a peer shortening the document", () => {
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
   view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
-  view.dispatch(Effect.add(view.state.tr.delete(5, view.state.doc.content.size), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.delete(5, view.state.doc.content.size), remoteEffect.of(true)));
   expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
   expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
 });

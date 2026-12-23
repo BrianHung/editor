@@ -9,7 +9,7 @@ import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@edito
 import type { EmojiSelection, KeyLike, ShortcodeCompletion, EmojiStore } from "@emoji-components/core";
 import type { EditorState } from "prosemirror-state";
 import { emojiStoreOf, emojiConfig, suppliedStore, emojiCompletionConfig, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
-import { facetValue } from "@editor-components/core";
+
 
 /**
  * The emoji data this editor uses: the store `emoji({ store })` was given, else
@@ -261,7 +261,7 @@ const added = emojiCompletionSource();
 const addedCompletions = completionSource.of(added);
 
 /** The editor's owner put `emojiCompletions()` in its state: the hook adds none of its own. */
-const ownedByEditor = (state: EditorState) => facetValue(state, emojiCompletionsEnabled);
+const ownedByEditor = (state: EditorState) => emojiCompletionsEnabled.get(state);
 
 /**
  * Offer the `:` completions while the component is mounted, supplying emoji-components' store to

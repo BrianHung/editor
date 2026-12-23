@@ -1,4 +1,4 @@
-import { type Command, Effect, plugin, requestMeasure, changedMapping, changedRanges, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, plugin, requestMeasure, changedMapping, changedRanges, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -25,8 +25,8 @@ interface InvisibleCharactersState {
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
-const setVisible = Effect.define<boolean>({ name: "setVisible" });
-const setRange = Effect.define<Range | null>({
+const setVisible = StateEffect.define<boolean>({ name: "setVisible" });
+const setRange = StateEffect.define<Range | null>({
   name: "setRange",
   map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) },
 });
@@ -48,7 +48,7 @@ const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(skipHistory(Effect.add(state.tr, setVisible.of(visible))));
+    dispatch?.(skipHistory(StateEffect.add(state.tr, setVisible.of(visible))));
     return true;
   };
 
@@ -172,7 +172,7 @@ function followScreen(view: EditorView) {
         return { from: Math.max(0, seen.from - margin), to: Math.min(size, seen.to + margin) };
       },
       write: (range, view) => {
-        if (range !== undefined) view.dispatch(skipHistory(Effect.add(view.state.tr, setRange.of(range))));
+        if (range !== undefined) view.dispatch(skipHistory(StateEffect.add(view.state.tr, setRange.of(range))));
       },
     });
   win?.addEventListener("scroll", schedule, { capture: true, passive: true });
@@ -203,8 +203,8 @@ export function invisibleCharacters({ visible = true }: InvisibleCharactersOptio
           return { visible, range, decorations: visible ? DecorationSet.create(doc, decorateIn(doc, range)) : DecorationSet.empty };
         },
         apply(tr, value) {
-          const visible = Effect.valuesOf(tr, setVisible).at(-1) ?? value.visible;
-          const moved = Effect.valuesOf(tr, setRange).at(-1);
+          const visible = StateEffect.valuesOf(tr, setVisible).at(-1) ?? value.visible;
+          const moved = StateEffect.valuesOf(tr, setRange).at(-1);
           const range = moved === undefined ? mapRange(value.range, tr) : moved;
           if (!visible) return value.visible || range !== value.range ? { visible, range, decorations: DecorationSet.empty } : value;
           // Shown, or another part on screen: draw it afresh.

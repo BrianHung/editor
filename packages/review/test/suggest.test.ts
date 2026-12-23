@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, type EditorMode, mode, setMode, undo, union } from "@editor-components/core";
+import { type Command, deleteBackward, type EditorMode, mode, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -11,10 +11,10 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { type Change, suggestions, review } from "../src";
 
-/** `state` in `mode`, as the `setMode` command leaves it. */
-function inMode(state: EditorState, mode: EditorMode): EditorState {
+/** `state` in `mode`, as the `mode.set` command leaves it. */
+function inMode(state: EditorState, to: EditorMode): EditorState {
   let next = state;
-  setMode(mode)(state, (tr) => (next = state.apply(tr)));
+  mode.set(to)(state, (tr) => (next = state.apply(tr)));
   return next;
 }
 
@@ -108,7 +108,7 @@ test("accepting and rejecting give the made or unmade document", () => {
   type(" there");
   view.dispatch(view.state.tr.delete(17, 18));
   // Accepting and rejecting is for someone editing.
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   const [insertion, deletion] = review.changesOf(view.state);
   expect(run(review.accept(insertion!.id))).toBe(true);
   expect(run(review.reject(deletion!.id))).toBe(true);
@@ -120,13 +120,13 @@ test("accept all and reject all", () => {
   const { view, type, select, run } = suggesting(({ doc, p }) => doc(p("Hello")));
   select(6);
   type("!");
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   run(review.rejectAll);
   expect(view.state.doc.textContent).toBe("Hello");
-  setMode("suggest")(view.state, view.dispatch);
+  mode.set("suggest")(view.state, view.dispatch);
   select(6);
   type("?");
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   run(review.acceptAll);
   expect(view.state.doc.textContent).toBe("Hello?");
   expect(review.changesOf(view.state)).toEqual([]);
@@ -139,7 +139,7 @@ test("settling one suggestion leaves the others", () => {
   view.dispatch(view.state.tr.setBlockType(6, 9, heading!, { level: 1 }));
   view.dispatch(view.state.tr.insertText("X", 2));
   view.dispatch(view.state.tr.setBlockType(12, 17, heading!, { level: 2 }));
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   const suggested = view.state;
   const [typed, turned, leveled] = review.changesOf(suggested);
   expect(review.changesOf(suggested).map((c) => c.kind)).toEqual(["insert", "format", "format"]);
@@ -297,7 +297,7 @@ test("suggestions and peer edits reach each other as made", () => {
 
 test("the app's bookkeeping goes in as it is, not as a suggestion", () => {
   const { view } = suggesting(({ doc, p }) => doc(p("Hello world")));
-  view.dispatch(mode.bookkeeping(view.state.tr.insertText("!", 12)));
+  view.dispatch(mode.markBookkeeping(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
   expect(review.changesOf(view.state)).toEqual([]);
 });
@@ -406,7 +406,7 @@ test("random cross-block suggestions record and settle", () => {
         `round ${round}: accepted ${kind} ${a}-${b} on ${before}`,
       ).toBe(true);
     }
-    setMode("edit")(view.state, view.dispatch);
+    mode.set("edit")(view.state, view.dispatch);
     const suggested = view.state;
     const where = `round ${round}: ${html}`;
     run(review.rejectAll);
@@ -484,7 +484,7 @@ test("whole-block edits are suggested as replaced blocks", () => {
     edit(editor);
     expect(view.state.doc.eq(before), `${name} changed nothing`).toBe(false);
     expect(review.changesOf(view.state).length, name).toBeGreaterThan(0);
-    setMode("edit")(view.state, view.dispatch);
+    mode.set("edit")(view.state, view.dispatch);
     const suggested = view.state;
     expect(run(review.rejectAll), name).toBe(true);
     expect(view.state.doc.toString(), `${name}, rejected`).toBe(before.toString());
@@ -529,7 +529,7 @@ test("Turn into any type suggests, rejects and accepts", () => {
     expect(run(turnInto!), id).toBe(!same);
     if (same) continue;
     expect(view.state.doc.eq(before), `${id} changed nothing`).toBe(false);
-    setMode("edit")(view.state, view.dispatch);
+    mode.set("edit")(view.state, view.dispatch);
     const suggested = view.state;
     run(review.rejectAll);
     expect(view.state.doc.toString(), `${id}, rejected`).toBe(before.toString());
@@ -559,7 +559,7 @@ test("an edit inside a struck block is refused", () => {
   view.dispatch(view.state.tr.addMark(2, view.state.doc.content.size - 2, view.state.schema.marks.strong!.create()));
   expect(view.state.doc.eq(suggested)).toBe(false);
   expect(view.state.doc.firstChild!.eq(struck)).toBe(true);
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   run(review.acceptAll);
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
@@ -573,7 +573,7 @@ test("a mark over pasted blocks is recorded once in each", () => {
   press("Mod-b");
   // In place, as a format, not the blocks struck and inserted again.
   expect(view.state.doc.firstChild!.marks).toEqual([]);
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   const suggested = view.state;
   run(review.acceptAll);
   view.state.doc.forEach((block) => {
@@ -593,7 +593,7 @@ test("a paragraph after a struck one can't become a heading", () => {
     schema.nodes.paragraph!.create(null, schema.text("gone"), [deleted]),
     schema.nodes.paragraph!.create(null, schema.text("new"), [inserted]),
   ]);
-  view.dispatch(mode.bookkeeping(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
+  view.dispatch(mode.markBookkeeping(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
   const suggested = view.state.doc;
   select(10);
   view.dispatch(view.state.tr.setBlockType(10, 10, schema.nodes.heading!, { level: 1 }));
@@ -612,10 +612,10 @@ test("a paste over a split line takes both halves", () => {
     schema.nodes.paragraph!.create(null, schema.text("mid"), inserted("mid")),
     paragraph(schema.text("\u200B", inserted("break")), schema.text("quote")),
   ]);
-  view.dispatch(mode.bookkeeping(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
+  view.dispatch(mode.markBookkeeping(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
   select(start(view, "quote") + 1, start(view, "quote") + 6);
   paste(view, "<p>x</p><p>y</p>");
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   const suggested = view.state;
   run(review.acceptAll);
   expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A "), paragraph("mid"), paragraph("x"), paragraph("y")), paragraph("end"))');
@@ -645,7 +645,7 @@ test("an edit reaching into a struck block is refused", () => {
     edit(editor);
     expect(view.state.doc.eq(suggested), name).toBe(true);
     expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck, name).toBe(true);
-    setMode("edit")(view.state, view.dispatch);
+    mode.set("edit")(view.state, view.dispatch);
     run(review.acceptAll);
     expect(view.state.doc.textContent, name).toBe("onetXYwothree");
   }
@@ -680,7 +680,7 @@ test("a range edit over a struck block keeps the block", () => {
     const [strike] = review.changesOf(struck);
     edit(editor, 2, view.state.doc.content.size - 2);
     expect(view.state.doc.eq(struck.doc), `${name} changed nothing`).toBe(false);
-    setMode("edit")(view.state, view.dispatch);
+    mode.set("edit")(view.state, view.dispatch);
     const suggested = view.state;
     const recorded = review.changesOf(suggested).filter((c) => c.id !== strike!.id);
     expect(recorded.length, name).toBeGreaterThan(0);
@@ -720,7 +720,7 @@ test("joins into code leave struck text out", () => {
     made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));
     edit(editor);
     edit(made);
-    setMode("edit")(editor.view.state, editor.view.dispatch);
+    mode.set("edit")(editor.view.state, editor.view.dispatch);
     editor.run(review.acceptAll);
     expect(editor.view.state.doc.textContent, name).toBe(made.view.state.doc.textContent);
     made.destroy();
@@ -739,7 +739,7 @@ test("an edit inside a list with a suggested type settles", () => {
   type("1. ");
   select(32);
   expect(() => press("Delete") || view.dispatch(view.state.tr.delete(32, 33))).not.toThrow();
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   const suggested = view.state;
   run(review.rejectAll);
   expect(view.state.doc.toString()).toBe(before.toString());

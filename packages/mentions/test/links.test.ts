@@ -1,4 +1,4 @@
-import { createState, Effect, union } from "@editor-components/core";
+import { createState, StateEffect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
 
 import { basicSetup } from "@editor-components/basic";
@@ -157,7 +157,7 @@ test("a peer's mention is looked up by that peer", () => {
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
   if (!mention) throw new Error("No mention node.");
-  view.dispatch(Effect.add(view.state.tr.insert(4, mention.create(linkMention(URL))), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insert(4, mention.create(linkMention(URL))), remoteEffect.of(true)));
   expect(asked).toEqual([]);
   // The same mention typed here is looked up.
   view.dispatch(view.state.tr.insert(1, mention.create(linkMention(URL))));

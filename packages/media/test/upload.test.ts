@@ -1,4 +1,4 @@
-import { type EditorMode, Effect, type Extension, mode, setMode, union } from "@editor-components/core";
+import { type EditorMode, StateEffect, type Extension, mode, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
@@ -337,7 +337,7 @@ test("a binding's undo returns the block to its uploader", async () => {
   await settled();
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png");
 
-  const fromBinding = (tr: Transaction) => view.dispatch(Effect.add(tr, remoteEffect.of(true)));
+  const fromBinding = (tr: Transaction) => view.dispatch(StateEffect.add(tr, remoteEffect.of(true)));
   fromBinding(view.state.tr.delete(0, view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize));
   expect(calls[0]!.signal.aborted).toBe(true);
   fromBinding(view.state.tr.insert(0, wentIn));
@@ -361,7 +361,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
     const done = mediaBlock.upload(view, [png()]);
     await settled();
     expect(calls).toHaveLength(1);
-    setMode(editorMode)(view.state, view.dispatch);
+    mode.set(editorMode)(view.state, view.dispatch);
     calls[0]!.finish("https://cdn.example/chart.png");
     expect(await done).toBe(true);
     expect(view.state.doc.firstChild!.attrs, editorMode).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });
@@ -553,9 +553,9 @@ test("upload effects in one transaction apply in order", async () => {
   calls[0]!.fail();
   await first;
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(Effect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  view.dispatch(Effect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
+  view.dispatch(StateEffect.add(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
 });
 
@@ -586,7 +586,7 @@ test("the later of two progress effects holds", async () => {
   await settled();
   expect(calls.length).toBe(1);
   const id = view.state.doc.firstChild!.attrs.upload as string;
-  view.dispatch(Effect.add(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
+  view.dispatch(StateEffect.add(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
 });
 

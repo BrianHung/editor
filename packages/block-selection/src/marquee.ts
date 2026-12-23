@@ -1,4 +1,4 @@
-import { Effect, type MeasureRequest, requestMeasure, isDOMElement } from "@editor-components/core";
+import { StateEffect, type MeasureRequest, requestMeasure, isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
@@ -91,13 +91,13 @@ function drawBand(view: EditorView): HTMLElement {
   // Its tint is styles.css's, where a style can change it; where it is, is the drag's.
   band.style.cssText = "position:fixed;pointer-events:none;z-index:40";
   (view.dom.parentElement ?? doc.body).append(band);
-  view.dispatch(Effect.add(view.state.tr, setBefore.of(view.state.selection.getBookmark())));
+  view.dispatch(StateEffect.add(view.state.tr, setBefore.of(view.state.selection.getBookmark())));
   return band;
 }
 
 /** Take the box away; `forget` the selection from before it, unless the editor is going. */
 function removeBand(view: EditorView, band: HTMLElement, forget: boolean) {
-  if (forget && !view.isDestroyed) view.dispatch(Effect.add(view.state.tr, setBefore.of(null)));
+  if (forget && !view.isDestroyed) view.dispatch(StateEffect.add(view.state.tr, setBefore.of(null)));
   band.remove();
 }
 

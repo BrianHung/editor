@@ -1,4 +1,4 @@
-import { type Command, Effect, type Filled, changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory , type Facet } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
@@ -8,12 +8,12 @@ import { type MentionAttrs, mentions } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
-export interface DatePicker extends Filled<DateValue> {
+export interface DatePicker extends Facet.Filled<DateValue> {
   pos: number;
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = Effect.define<number | null>({ name: "setOpen", map: mapPosOrNull });
+const setOpen = StateEffect.define<number | null>({ name: "setOpen", map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
@@ -21,7 +21,7 @@ const key = new PluginKey<number | null>("date-picker");
 export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && mentions.attrsOf(node).kind === "date" && mentions.attrsOf(node).date !== null;
 
-export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
+export function dateValueOf(node: Node | null | undefined): Facet.Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
   const { date, end, timeZone, format } = mentions.attrsOf(node);
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
@@ -47,14 +47,14 @@ export const openDatePickerAt =
   (pos: number): Command =>
   (state, dispatch) => {
     if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
-    dispatch?.(skipHistory(Effect.add(state.tr, setOpen.of(pos))));
+    dispatch?.(skipHistory(StateEffect.add(state.tr, setOpen.of(pos))));
     return true;
   };
 
 /** Close the date picker. */
 export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
-  dispatch?.(skipHistory(Effect.add(state.tr, setOpen.of(null))));
+  dispatch?.(skipHistory(StateEffect.add(state.tr, setOpen.of(null))));
   return true;
 };
 
@@ -76,7 +76,7 @@ export type DateChange =
 const HOUR = 3_600_000;
 
 /** `value` with `change` made, in its time zone or where the code runs; null when the change makes no date. */
-function changed(value: Filled<DateValue>, change: DateChange): DateValue | null {
+function changed(value: Facet.Filled<DateValue>, change: DateChange): DateValue | null {
   const zone = value.timeZone ?? undefined;
   const start = dayAndTime(value.date, zone);
   const end = value.end === null ? null : dayAndTime(value.end, zone);
@@ -154,7 +154,7 @@ export const insertDateMention =
     const attrs = dateMentionAttrs(date);
     if (!attrs) return false;
     const from = range?.from ?? state.selection.from;
-    return mentions.insert(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? Effect.add(tr, setOpen.of(from)) : tr)));
+    return mentions.insert(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? StateEffect.add(tr, setOpen.of(from)) : tr)));
   };
 
 /** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */
@@ -163,7 +163,7 @@ export const insertToday: Command = (state, dispatch) => insertDateMention(toISO
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {
   if (!direct || !view.editable || !isDateMention(node)) return false;
-  view.dispatch(skipHistory(Effect.add(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
+  view.dispatch(skipHistory(StateEffect.add(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
   return true;
 }
 
@@ -201,7 +201,7 @@ export const datePickerPlugin = () =>
     state: {
       init: () => null,
       apply(tr, pos, _old, state) {
-        const set = Effect.valuesOf(tr, setOpen).at(-1);
+        const set = StateEffect.valuesOf(tr, setOpen).at(-1);
         if (set !== undefined) return set;
         if (pos == null || (!tr.docChanged && !tr.selectionSet)) return pos;
         const at = tr.docChanged ? follow(pos, tr) : pos;

@@ -60,7 +60,7 @@ const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
     nodeSpecs.of(headingSpecs),
-    ...range.map((level) => toggleHeading({ level }).keymap),
+    ...range.map((level) => toggleHeading({ level }).keyBinding),
     inputRule.of(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
     ...range.map((level) =>
       blockType.of({

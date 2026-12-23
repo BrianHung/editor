@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
   dispatchFilter,
-  Effect,
+  StateEffect,
   type Extension,
   plugin,
   Prec,
@@ -213,8 +213,7 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
     },
   );
 
-  const publishers = ViewPlugin.define("publishers", (view) => new CursorPublisher(view, text, presence));
-  const publish = new Plugin({ view: publishers.view });
+  const publishers = ViewPlugin.define((view) => new CursorPublisher(view, text, presence), { name: "publishers" });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
   const published = transactionListener.of(({ view, transactions, startState, state }) => {
@@ -224,7 +223,8 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
 
   return union(
     cursorsWith(() => activity),
-    plugin.of([listen, publish]),
+    plugin.of(listen),
+    publishers,
     published,
   );
 }
@@ -341,7 +341,7 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
         if (!applying || !made) return tr;
         const { doc } = applying;
         applying = null;
-        return Effect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
+        return StateEffect.add(showing(tr, pmDocFromSpans(made.adapter, A.spans(doc, path))), remoteEffect.of(true));
       }),
     ),
   );

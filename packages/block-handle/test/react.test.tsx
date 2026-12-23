@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
@@ -95,7 +95,7 @@ test("the handle follows its block and hides when you type", async () => {
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Someone else adds a block above it.
   await act(async () => {
-    view.dispatch(Effect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
+    view.dispatch(StateEffect.add(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
   });
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Off the text and onto the handle keeps it, as does a press leaving the handle; off the handle to elsewhere hides it.

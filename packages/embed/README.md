@@ -92,7 +92,7 @@ A provider you chose builds each frame from the link when it is drawn, so a docu
 - `referrerpolicy="strict-origin-when-cross-origin"` sends a provider your origin, never the page's path.
 - `loading="lazy"` loads a frame only when it nears the screen.
 
-The schema's `toDOM` writes an embed's link and box without a frame, since a node alone doesn't know the editor's providers. For saved HTML with frames, use `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProvider)) })`. Its frames drop `allow-same-origin` and keep the same `referrerpolicy` and `loading`. A link no provider takes is saved as a link. Parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it.
+The schema's `toDOM` writes an embed's link and box without a frame, since a node alone doesn't know the editor's providers. For saved HTML with frames, use `embed.serializer(base, providers)`, which extends a `DOMSerializer`: `htmlOf(doc, { serializer: embed.serializer(DOMSerializer.fromSchema(state.schema), embedProvider.get(state)) })`. Its frames drop `allow-same-origin` and keep the same `referrerpolicy` and `loading`. A link no provider takes is saved as a link. Parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it.
 
 ## Bookmarks
 

@@ -1,4 +1,4 @@
-import { type Command, type EditorMode, mode, Prec, redo, setMode, undo, union } from "@editor-components/core";
+import { type Command, type EditorMode, mode, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup, tagged } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
@@ -132,11 +132,11 @@ test("accepting changes no document", () => {
 
 test("accept and undo work in comment and view modes", () => {
   // in the comment and view modes, accepting and its undo work; rejecting a reviewed block answers false
-  for (const mode of ["comment", "view"] satisfies EditorMode[]) {
+  for (const editorMode of ["comment", "view"] satisfies EditorMode[]) {
     current = setup(extension, docs.doc(docs.p("Hello brave world")));
     const { run, view, doc } = current;
     run(review.show("<p>Hello world</p>"));
-    setMode(mode)(view.state, view.dispatch);
+    mode.set(editorMode)(view.state, view.dispatch);
     expect(run(review.reject("changed:0:0"))).toBe(false);
     expect(review.reject("changed:0:0")(view.state)).toBe(false);
     expect(run(review.rejectAll)).toBe(false);

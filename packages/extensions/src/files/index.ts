@@ -1,6 +1,6 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type Extension, Facet, facetValue, plugin } from "@editor-components/core";
+import { type Extension, Facet, plugin } from "@editor-components/core";
 
 /** What a `filePasteHandler` is given: the files pasted, and the paste. */
 export interface FilePasteOptions {
@@ -44,7 +44,7 @@ const filesPlugin: Extension = plugin.of(
         handlePaste(view, event) {
           const files = Array.from(event.clipboardData?.files ?? []);
           if (!files.length || isPictureOfText(view, event.clipboardData)) return false;
-          return facetValue(view.state, filePasteHandler).some((handle) => handle({ view, event, files }));
+          return filePasteHandler.get(view.state).some((handle) => handle({ view, event, files }));
         },
         handleDrop(view, event, _slice, moved) {
           const files = Array.from(event.dataTransfer?.files ?? []);
@@ -52,7 +52,7 @@ const filesPlugin: Extension = plugin.of(
           // that has a position, and prevents its default when a handler takes it.
           const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
           if (moved || !files.length || !at) return false;
-          return facetValue(view.state, fileDropHandler).some((handle) => handle({ view, event, files, pos: at.pos }));
+          return fileDropHandler.get(view.state).some((handle) => handle({ view, event, files, pos: at.pos }));
         },
       },
     }),

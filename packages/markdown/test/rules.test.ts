@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { createState, facetValue, nodeSpecs, union } from "@editor-components/core";
+import { createState, nodeSpecs, union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { codeBlock } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
@@ -11,7 +11,7 @@ import { Markdown, markdownOf } from "../src";
 import { container, markdownRule, tokenAttrs, writeContainer } from "../src/rules";
 import { builders, markdownFor } from "./setup";
 
-const rulesOf = (state: EditorState) => facetValue(state, markdownRule);
+const rulesOf = (state: EditorState) => markdownRule.get(state);
 
 describe("rules through the facet", () => {
   test("a custom node's Markdown container round-trips", () => {

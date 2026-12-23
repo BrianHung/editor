@@ -99,7 +99,7 @@ export interface PageOptions {
   math?: MathOptions | undefined;
   /** Options for the page's keys (`blockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
   blockKeys?: BlockKeysOptions | undefined;
-  /** Options for undo (`history`): `group: history.grouping.typing` for every edit but typing to undo on its own. */
+  /** Options for undo (`history`): `split: history.split.typing` for every edit but typing to undo on its own. */
   history?: HistoryOptions | undefined;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
   palette?: Palette | undefined;

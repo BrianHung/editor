@@ -1,4 +1,4 @@
-import { type Filled, Facet, facetValue } from "@editor-components/core";
+import { Facet} from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /**
@@ -181,7 +181,7 @@ const sortKey = (iso: string) => (fromISODate(iso) ? utc(iso) : Date.parse(iso))
  * kind (the two swapped when the end comes first), a time zone `Intl` knows, a format of
  * `dateFormats`; `"relative"` and the defaults as null.
  */
-export function normalizeDate(value: string | DateValue): Filled<DateValue> | null {
+export function normalizeDate(value: string | DateValue): Facet.Filled<DateValue> | null {
   const { date, end = null, timeZone = null, format = null } = typeof value === "string" ? { date: value } : value;
   if (!dayAndTime(date) || (end !== null && (!dayAndTime(end) || !sameKind(date, end)))) return null;
   if ((timeZone !== null && !isTimeZone(timeZone)) || (format !== null && !isDateFormat(format))) return null;
@@ -390,4 +390,4 @@ export const mentionLocale: Facet<Intl.LocalesArgument, Intl.LocalesArgument> = 
   combine: (inputs) => inputs[inputs.length - 1],
 });
 
-export const mentionLocaleOf = (state: EditorState): Intl.LocalesArgument => facetValue(state, mentionLocale);
+export const mentionLocaleOf = (state: EditorState): Intl.LocalesArgument => mentionLocale.get(state);

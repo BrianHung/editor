@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { Command, Facet, facetValue, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
+import { Command, Facet, keymap, phrase, type Phrases, phrases, isActive } from "@editor-components/core";
 import { hasTitle, setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
 export { hasTitle, setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
@@ -91,7 +91,7 @@ function translated(state: EditorState, type: BlockType): BlockType {
  * list for the same configuration, so a selector that reads it re-renders only when it changes.
  */
 export function blockTypesOf(state: EditorState): readonly BlockType[] {
-  const types = facetValue(state, blockType);
+  const types = blockType.get(state);
   let list = types;
   if (state.schema.nodes.paragraph && !types.some((type) => type.node === "paragraph")) {
     list = withText.get(types) ?? [textBlockType, ...types];
@@ -99,14 +99,14 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
   }
   if (list.some((type) => type.command)) {
     // The keymaps are one array per configuration: whatever rebinds a key changes them.
-    const keymaps = facetValue(state, keymap);
+    const keymaps = keymap.get(state);
     let byKeys = withKeys.get(list);
     if (!byKeys) withKeys.set(list, (byKeys = new WeakMap()));
     let keyed = byKeys.get(keymaps);
     if (!keyed) byKeys.set(keymaps, (keyed = list.map((type) => bound(state, type))));
     list = keyed;
   }
-  const records = facetValue(state, phrases);
+  const records = phrases.get(state);
   if (!records.length) return list;
   let byWords = inWords.get(list);
   if (!byWords) inWords.set(list, (byWords = new WeakMap()));

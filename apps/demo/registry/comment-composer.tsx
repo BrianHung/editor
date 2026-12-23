@@ -2,7 +2,7 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, facetValue, phrases, union } from "@editor-components/core";
+import { type Extension, phrases, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useMemo } from "react";
@@ -23,7 +23,7 @@ export const commentComposer = (): Extension => union(composer(), composer.sendO
  * so the box speaks the page's language: its own editor reads only its own extension.
  */
 export function useEditorPhrases(): Extension {
-  const records = useEditorState((state) => facetValue(state, phrases));
+  const records = useEditorState((state) => phrases.get(state));
   return useMemo(() => union(...records.map((record) => phrases.of(record))), [records]);
 }
 

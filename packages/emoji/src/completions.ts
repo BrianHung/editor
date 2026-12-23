@@ -1,5 +1,5 @@
 import { type Completion, type CompletionContext, type CompletionResult, type CompletionSource, completionSource } from "@editor-components/autocomplete";
-import { Facet, union, type Command, Compartment, Effect, facetValue, onEffect } from "@editor-components/core";
+import { Facet, union, type Command, Compartment, StateEffect, effectListener } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { type EmojiKeywords, type EmojiMatch, type EmojiRank, findEmoji } from "./search";
 import { TextSelection, type EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -53,13 +53,13 @@ export const suppliedStore = Compartment.define("emoji-store");
 export const listOptions = Compartment.define("emoji-list-options");
 
 /** An emoji, by its unified code in the skin tone it went in with, put in by the `:shortcode:` rule. */
-const typedEmoji = Effect.define<string>({ name: "typedEmoji" });
+const typedEmoji = StateEffect.define<string>({ name: "typedEmoji" });
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `emoji` was given, else one supplied since. */
-export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store;
+export const emojiStoreOf = (state: EditorState): EmojiStore | null => emojiConfig.get(state).store;
 
 /** How the `:` list offers emoji, as `useEmojiCompletions` last said. */
-const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOptions => facetValue(state, emojiCompletionConfig);
+const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOptions => emojiCompletionConfig.get(state);
 
 /** Unless `lazy`, starts loading the data once the editor is on the page, and a store supplied since as it comes. */
 export const emojiPlugin = new Plugin({
@@ -67,7 +67,7 @@ export const emojiPlugin = new Plugin({
   key: new PluginKey("emoji"),
   view(view) {
     const load = (state: EditorState) => {
-      const { store, lazy } = facetValue(state, emojiConfig);
+      const { store, lazy } = emojiConfig.get(state);
       if (!lazy) store?.load().catch(() => {});
     };
     load(view.state);
@@ -80,7 +80,7 @@ export const emojiPlugin = new Plugin({
 });
 
 /** Each emoji the `:shortcode:` rule puts in counts as a use, as one picked from a list does. */
-export const recordTypedEmoji = onEffect(typedEmoji, (unified, { state }) => {
+export const recordTypedEmoji = effectListener(typedEmoji, (unified, { state }) => {
   emojiStoreOf(state)?.select(unified);
 });
 
@@ -187,7 +187,7 @@ export const emojiShortcodeRule = (store: (state: EditorState) => EmojiStore | n
       if (!emojis || !record || record.imageUrl) return null;
       const unified = emojis.withSkinTone(record.unified);
       // The rule fires on the closing colon, which isn't in the document yet; `end` is where it would go.
-      return Effect.add(state.tr.insertText(unifiedToNative(unified), start, end), typedEmoji.of(unified));
+      return StateEffect.add(state.tr.insertText(unifiedToNative(unified), start, end), typedEmoji.of(unified));
     },
     { inCodeMark: false },
   );

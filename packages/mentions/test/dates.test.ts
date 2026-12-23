@@ -1,4 +1,4 @@
-import { type Command, Effect, union } from "@editor-components/core";
+import { type Command, StateEffect, union } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
 
 import { basicSetup } from "@editor-components/basic";
@@ -331,7 +331,7 @@ describe("date mentions", () => {
     const { schema } = view.state;
     const [first, second] = [view.state.doc.child(0), view.state.doc.child(1)];
     const replaceAll = (content: Fragment) =>
-      view.dispatch(Effect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remoteEffect.of(true)));
+      view.dispatch(StateEffect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remoteEffect.of(true)));
     // "Now " before it.
     replaceAll(Fragment.from([first.copy(Fragment.from(schema.text("Now ")).append(first.content)), second]));
     expect(dateMentions.pickerOf(view.state)).toMatchObject({ pos: 8, date: "2026-12-09" });

@@ -1,4 +1,4 @@
-import { type Extension, onEffect, plugin, Prec, union } from "@editor-components/core";
+import { type Extension, effectListener, plugin, Prec, union } from "@editor-components/core";
 import { fileDropHandler, filePasteHandler } from "@editor-components/extensions/files";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
@@ -94,16 +94,16 @@ export function composer({
     plugin.of(composerPlugin(attachments)),
     composerListener,
     // `composer.cancelEdit`, `composer.editLast`, a refused send and `composer.stopReply` are events: the handler connected to the view now hears each, once.
-    onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
-    onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
-    onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
-    onEffect(stopped, (_, { view }) => handlersOf(view).onStop?.()),
+    effectListener(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
+    effectListener(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
+    effectListener(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
+    effectListener(stopped, (_, { view }) => handlersOf(view).onStop?.()),
     // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
-    sendMessage.keymap,
-    newLine.keymap,
-    cancelEdit.keymap,
-    stopReply.keymap,
-    attachments ? union(focusAttachments.keymap, trayArrows) : union(),
+    sendMessage.keyBinding,
+    newLine.keyBinding,
+    cancelEdit.keyBinding,
+    stopReply.keyBinding,
+    attachments ? union(focusAttachments.keyBinding, trayArrows) : union(),
     placeholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     Prec.high(

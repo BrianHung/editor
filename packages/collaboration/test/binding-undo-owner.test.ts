@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, type EditorMode, type Extension, mode, parseContent, plugin, setMode, union } from "@editor-components/core";
+import { createState, type EditorMode, type Extension, mode, parseContent, plugin, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { LoroDoc } from "loro-crdt";
 import { type LoroDocType, LoroUndoPlugin, undo as loroUndo } from "loro-prosemirror";
@@ -85,7 +85,7 @@ test.each([
   await settle();
   view.dispatch(view.state.tr.insertText("Hi", 1));
   await settle();
-  setMode("comment")(view.state, view.dispatch);
+  mode.set("comment")(view.state, view.dispatch);
   undo(view);
   await settle();
   // Loro's loads on a later tick.

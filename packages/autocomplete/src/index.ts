@@ -1,4 +1,4 @@
-import { type Extension, Facet, facetValue, plugin, Prec, union } from "@editor-components/core";
+import { type Extension, Facet, plugin, Prec, union } from "@editor-components/core";
 import { type AutocompleteOptions, autocompleteConfig } from "./state";
 import {
   completionKeys,
@@ -28,8 +28,8 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
 const completing: Extension = Prec.highest(
   union(
-    plugin.of(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSource), ...facetValue(state, autocompleteConfig) }))),
-    ...Object.values(completionKeys).map((command) => command.keymap),
+    plugin.of(() => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
+    ...Object.values(completionKeys).map((command) => command.keyBinding),
   ),
 );
 

@@ -1,6 +1,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
-import { announce, type Command, Effect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
+import { announce, type Command, StateEffect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindOptions, find as search } from "@editor-components/find";
 import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";
@@ -106,7 +106,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     if (!view || count === said.current) return;
     const timer = setTimeout(() => {
       said.current = count;
-      if (!view.isDestroyed) view.dispatch(skipHistory(Effect.add(view.state.tr, announce.of(count))));
+      if (!view.isDestroyed) view.dispatch(skipHistory(StateEffect.add(view.state.tr, announce.of(count))));
     }, 300);
     return () => clearTimeout(timer);
   }, [count, view]);

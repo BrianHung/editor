@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
@@ -44,7 +44,7 @@ test("MediaBlock.Status renders on failure or staleness", async () => {
   // Another peer's upload, with no presence at all: stale.
   act(() => {
     const image = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "photo.png" });
-    view.dispatch(Effect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, image), remoteEffect.of(true)));
+    view.dispatch(StateEffect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, image), remoteEffect.of(true)));
   });
   const status = container.querySelector("[data-slot=media-status]")!;
   expect(status.getAttribute("data-state")).toBe("stale");

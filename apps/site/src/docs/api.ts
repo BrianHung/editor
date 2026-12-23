@@ -88,13 +88,13 @@ export const extensionPoints: [string, string][] = [
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   [
     "transactionListener",
-    "A listener told of each dispatch a view applies, once, after it is drawn: `transactionListener.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`.",
+    "A listener told of each dispatch a view applies, once, after it is drawn: `transactionListener.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `untracked: true`.",
   ],
   [
     "ViewPlugin, plugin.get(view)",
     "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
   ],
-  ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
+  ["effectListener(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
     "dispatchFilter",
     "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)`, from `@editor-components/core/binding`, runs them.",
@@ -104,7 +104,7 @@ export const extensionPoints: [string, string][] = [
     "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
-    "Effect.define<T>({ name, map })",
+    "StateEffect.define<T>({ name, map })",
     "A kind of effect; `name` is for debugging, and `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`.",
   ],
 ];
@@ -983,11 +983,11 @@ export const modes: string[][] = [
 
 export const modeApi: string[][] = [
   ["`mode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
-  ["`setMode(mode)`", "The command that switches to another mode."],
+  ["`mode.set(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `mode.isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
-  ["`mode.directEdit(tr)`", "An edit that can't be a suggestion: the suggest mode and `suggestions.propose` let it in as it is."],
-  ["`mode.bookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
+  ["`mode.markDirect(tr)`", "An edit that can't be a suggestion: the suggest mode and `suggestions.propose` let it in as it is."],
+  ["`mode.markBookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `dispatchFilter`; from `@editor-components/core/binding`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],

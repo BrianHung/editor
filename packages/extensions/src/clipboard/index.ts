@@ -1,4 +1,4 @@
-import { type Extension, facetValue, plugin, Prec, union, isInCode, sameFor, leafText } from "@editor-components/core";
+import { type Extension, plugin, Prec, union, isInCode, sameFor, leafText } from "@editor-components/core";
 import { Fragment, type Schema, Slice, DOMSerializer, type Node, type ResolvedPos } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -506,7 +506,7 @@ export function clipboard({ colors, plainText = "blocks", tableText = "markdown"
 
 /** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */
 function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): string | null {
-  for (const reader of facetValue(state, pasteSourceReader)) {
+  for (const reader of pasteSourceReader.get(state)) {
     const text = data.getData(reader.type);
     const html = text ? reader.toHTML(text, doc, state) : null;
     if (html) return html;

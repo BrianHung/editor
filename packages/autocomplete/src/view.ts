@@ -1,18 +1,15 @@
 import {
   announce,
-  Effect,
+  StateEffect,
   phrase,
-  type Filled,
   ViewPlugin,
   Command,
-  facetValue,
   Prec,
   mode,
   editorError,
   skipHistory,
   arrowIsForward,
-  isComposing,
-} from "@editor-components/core";
+  isComposing, type Facet } from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
 import { CompletionContext, type CompletionOption } from "./completion";
@@ -115,7 +112,7 @@ class Announcer {
   }
 }
 
-const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(Effect.add(state.tr, effect));
+const ui = <T>(state: EditorState, effect: StateEffect<T>) => skipHistory(StateEffect.add(state.tr, effect));
 
 export const openCompletion: Command = (state, dispatch) => {
   if (!key.getState(state)) return false;
@@ -132,7 +129,7 @@ export const openCompletionWith =
       const { $from } = state.selection;
       const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset, undefined, "\ufffc");
       const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
-      dispatch(Effect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
+      dispatch(StateEffect.add(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
     }
     return true;
   };
@@ -201,10 +198,10 @@ function pick(index: number | null): Command {
     if (!dispatch) return true;
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    const tr = Effect.add(state.tr, closeEffect.of(false));
+    const tr = StateEffect.add(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else if (view) {
-      dispatch(skipHistory(Effect.add(tr, pickedEffect.of(true))));
+      dispatch(skipHistory(StateEffect.add(tr, pickedEffect.of(true))));
       apply(view, completion, from, to);
       // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
       if (key.getState(view.state)?.picked) view.dispatch(skipHistory(view.state.tr));
@@ -319,7 +316,7 @@ export class CompletionView implements PluginView {
     clearTimeout(this.blurTimer);
     this.blurTimer = setTimeout(() => {
       const { view } = this;
-      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(skipHistory(Effect.add(view.state.tr, closeEffect.of(false))));
+      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))));
     }, 10);
   }
 
@@ -384,14 +381,14 @@ export class CompletionView implements PluginView {
       if (view.isDestroyed || query.context.aborted || !this.queries.has(query)) return;
       this.queries.delete(query);
     }
-    view.dispatch(skipHistory(Effect.add(view.state.tr, answerEffect.of(answers))));
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, answerEffect.of(answers))));
     this.release();
   }
 
   /** Keep Enter or Tab, the key `event` pressed, until the sources have answered. */
   hold(event: KeyboardEvent): true {
     this.held = event;
-    this.view.dispatch(skipHistory(Effect.add(this.view.state.tr, holdEffect.of(true))));
+    this.view.dispatch(skipHistory(StateEffect.add(this.view.state.tr, holdEffect.of(true))));
     return true;
   }
 
@@ -406,7 +403,7 @@ export class CompletionView implements PluginView {
     if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
     const event = this.held;
     this.held = null;
-    view.dispatch(skipHistory(Effect.add(view.state.tr, holdEffect.of(false))));
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, holdEffect.of(false))));
     if (acceptCompletion(view.state, view.dispatch, view)) return;
     if (key.getState(view.state)?.open || !event) closeCompletion(view.state, view.dispatch, view);
     else view.someProp("handleKeyDown", (f) => f(view, event));
@@ -442,7 +439,7 @@ const inGrid =
 const withSubmenuKeys =
   (command: Command): Command =>
   (state, dispatch, view) =>
-    !!openList(state) && !ownsKeys(state) && facetValue(state, autocompleteConfig).submenuKeys && command(state, dispatch, view);
+    !!openList(state) && !ownsKeys(state) && autocompleteConfig.get(state).submenuKeys && command(state, dispatch, view);
 
 /**
  * ← or → over an open list: in a grid, the option on that side; with submenu keys, into the
@@ -481,7 +478,7 @@ export const completionKeys = {
     "closeCompletion",
     ["Escape"],
     (state, dispatch, view) =>
-      (facetValue(state, autocompleteConfig).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
+      (autocompleteConfig.get(state).submenuKeys && closeCompletionSubmenu(state, dispatch, view)) || closeCompletion(state, dispatch, view),
   ),
   keepCaret: command("keepCompletionCaret", ["Home", "End"], (state) => !!openList(state)?.closeOption),
 } satisfies Record<string, Command.Named>;
@@ -506,8 +503,8 @@ function endsBlock(state: EditorState, pos: number): boolean {
 }
 
 /** The plugin, reading its sources and options from each state (from facets). */
-export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
-  const completions = ViewPlugin.define("completions", (view) => new CompletionView(view));
+export function autocompletePlugin(read: (state: EditorState) => Facet.Filled<AutocompleteOptions>): Plugin<PluginState> {
+  const completions = ViewPlugin.define((view) => new CompletionView(view), { name: "completions" });
   return new Plugin<PluginState>({
     key,
     state: {

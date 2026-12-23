@@ -72,7 +72,7 @@ Every captioned media block has:
 
 `mediaUpload(upload)` sets where media files go, whether pasted, dropped or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it runs, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, takes precedence. Without either, files become `data:` URLs.
 
-A block is added when its upload starts. Its `upload` attributes hold the upload's id and file name until it finishes, so every peer sees "Uploading… photo.png". The uploading peer also shows the file and its progress, which is never written to the document. The finished address is written outside undo history, so one undo removes the block. These writes are bookkeeping (`mode.bookkeeping`): every mode allows them, and suggest mode doesn't turn them into suggestions.
+A block is added when its upload starts. Its `upload` attributes hold the upload's id and file name until it finishes, so every peer sees "Uploading… photo.png". The uploading peer also shows the file and its progress, which is never written to the document. The finished address is written outside undo history, so one undo removes the block. These writes are bookkeeping (`mode.markBookkeeping`): every mode allows them, and suggest mode doesn't turn them into suggestions.
 
 ### Presence: who is still uploading
 

@@ -250,16 +250,16 @@ and are named for what they return:
 | `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIds.at`, `comments.at`, `linkPopover.previewTargetAt` |
 
-A plugin's state changes through effects: `Effect.define<T>({ name })` makes one, a command adds it with
-`Effect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
+A plugin's state changes through effects: `StateEffect.define<T>({ name })` makes one, a command adds it with
+`StateEffect.add(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
 A transaction can carry several effects of one kind (`Command.sequence(comments.add(a), comments.add(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
-`for (const value of Effect.valuesOf(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `Effect.define<T>({ name })`, may be read last-wins with
-`Effect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+`for (const value of StateEffect.valuesOf(tr, addEffect)) …`. Only a kind
+declared to set one whole value, `StateEffect.define<T>({ name })`, may be read last-wins with
+`StateEffect.valuesOf(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
@@ -273,8 +273,8 @@ class Press implements PluginView {
   at: { x: number; y: number } | null = null;
   // …listens on view.dom, and stops in destroy()
 }
-const presses = ViewPlugin.define("presses", (view) => new Press(view));
-const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } });
+const presses = ViewPlugin.define((view) => new Press(view), { name: "presses" });
+const pressing = union(presses, plugin.of(new Plugin({ props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } })));
 ```
 
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
@@ -291,19 +291,19 @@ plugin state for a view or a hook to compare with the last one it saw.
 
 ```ts fragment
 // The package: the command dispatches the effect, and nothing stores it.
-export const bubbleMenu.focusRequested = Effect.define<null>({ name: "bubbleMenu.focusRequested" });
-dispatch(Effect.add(state.tr, bubbleMenu.focusRequested.of(null)).setMeta("addToHistory", false));
+export const bubbleMenu.focusRequested = StateEffect.define<null>({ name: "bubbleMenu.focusRequested" });
+dispatch(StateEffect.add(state.tr, bubbleMenu.focusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
-onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
+effectListener(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
 // …or in a component, with the latest render's closure.
 useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
 ```
 
 - **One mechanism, after CodeMirror's.** `transactionListener` is core's one listener facet, as
   `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
-  (`{ view, transactions, startState, state, gap }`) for every dispatch the view applies, its
-  appended transactions included, once each, in order, after the view has drawn it. `onEffect(type,
+  (`{ view, transactions, startState, state, untracked }`) for every dispatch the view applies, its
+  appended transactions included, once each, in order, after the view has drawn it. `effectListener(type,
   fn)` is a listener for one kind of effect, and `useEffectListener(type, fn)` in
   `@editor-components/react` is the same for a component. `addTransactionListener(view, fn)` adds
   one to a running view, which is how the hook works without reconfiguring the editor (so it works
@@ -319,10 +319,10 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   `Editor.Root`), never in a plugin's `apply`, and when it draws it tells its listeners of each
   dispatch since the state it last told of, then lets go of them. A state holds no state before it,
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
-  dispatches before one draw) is one update with `gap: true` and the two states, never silence.
+  dispatches before one draw) is one update with `untracked: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
-  makes. An effect kind that holds one has a `map` (`Effect.define({ name, map })`, CodeMirror's
-  `Effect.define({ map })`), so the effect follows its text when the transaction is applied
+  makes. An effect kind that holds one has a `map` (`StateEffect.define({ name, map })`, CodeMirror's
+  `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
@@ -349,7 +349,7 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   `Editor.Root`'s own `mode` prop is the one exception: the root owns the store, which it sets
   synchronously, so it sets the mode from a layout effect and the new mode is drawn in the same paint.
 - A controlled prop is a client of the command that sets the same value, never a second way to write
-  it: `Editor.Root`'s `mode` runs `setMode`, so a part that ran `setMode` and the prop never hold the
+  it: `Editor.Root`'s `mode` runs `mode.set`, so a part that ran `mode.set` and the prop never hold the
   mode apart.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
   link popover lives while the popover's hook does. State and keys that work without it are the
@@ -635,7 +635,7 @@ the packages safe under any collaboration binding:
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
 8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with an effect
-   (`Effect.define` from core), no document change, and `addToHistory: false`. So does an event
+   (`StateEffect.define` from core), no document change, and `addToHistory: false`. So does an event
    (asking a toolbar for focus), which only listeners hear.
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through

@@ -11,7 +11,7 @@ const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content
 test("keysOf leaves out a key a higher keymap unbound with null", () => {
   let ran = 0;
   const toggle = Command.define({ name: "toggle", keys: ["Mod-Enter"], fallback: () => (ran++, true) });
-  const state = createState(union(base, toggle.keymap, Prec.highest(keymap.of({ "Mod-Enter": null }))));
+  const state = createState(union(base, toggle.keyBinding, Prec.highest(keymap.of({ "Mod-Enter": null }))));
   const view = new EditorView(document.createElement("div"), { state });
   view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, metaKey: true })));
   view.destroy();

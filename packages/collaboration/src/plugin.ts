@@ -1,12 +1,11 @@
 import {
   type Command,
-  Effect,
+  StateEffect,
   type Extension,
-  onEffect,
+  effectListener,
   plugin,
   union,
   ViewPlugin,
-  dispatchFilter,
   Prec,
   changedMapping,
   skipHistory,
@@ -191,7 +190,7 @@ const NONE: readonly Collaborator[] = [];
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 
 /** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
-const replaceCollaborators = Effect.define<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
+const replaceCollaborators = StateEffect.define<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
   name: "replaceCollaborators",
   map: ({ collaborators, moved }, mapping) => ({
     collaborators: collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c)),
@@ -277,7 +276,7 @@ export function collaborationCursors({ collaborators, idleAfter }: Collaboration
  * activity, shared by every editor on its awareness, which also marks the carets it draws itself.
  */
 export function cursorsWith(activity: () => Activity, initial: readonly Collaborator[] = NONE): Extension {
-  const cursors = ViewPlugin.define("cursors", (view) => new Cursors(view, activity()));
+  const cursors = ViewPlugin.define((view) => new Cursors(view, activity()), { name: "cursors" });
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
     cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
   const cursorsPlugin = new Plugin<PluginState>({
@@ -288,7 +287,7 @@ export function cursorsWith(activity: () => Activity, initial: readonly Collabor
         return { collaborators, decorations: decorate(doc, collaborators, caret) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
-        const next = Effect.valuesOf(tr, replaceCollaborators).at(-1);
+        const next = StateEffect.valuesOf(tr, replaceCollaborators).at(-1);
         if (next) return { collaborators: next.collaborators, decorations: decorate(tr.doc, next.collaborators, caret) };
         if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
@@ -305,7 +304,7 @@ export function cursorsWith(activity: () => Activity, initial: readonly Collabor
   });
   return union(
     plugin.of(cursorsPlugin),
-    onEffect(replaceCollaborators, ({ moved }, { view }) => {
+    effectListener(replaceCollaborators, ({ moved }, { view }) => {
       const activity = cursors.get(view)?.activity;
       for (const id of moved) activity?.touch(id);
     }),
@@ -329,7 +328,7 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
       const placed = collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
       if (same(placed, before.collaborators)) return true;
       const moved = movedBetween(before.collaborators, placed);
-      dispatch(skipHistory(Effect.add(state.tr, replaceCollaborators.of({ collaborators: placed, moved }))));
+      dispatch(skipHistory(StateEffect.add(state.tr, replaceCollaborators.of({ collaborators: placed, moved }))));
     }
     return true;
   };
@@ -378,49 +377,37 @@ export function presencePlugin(
 }
 
 /** Marks a binding's drawing of this editor's own undo or redo. */
-const undone = Effect.define<true>({ name: "undone" });
+const undone = StateEffect.define<true>({ name: "undone" });
 
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo
- * manager's undo alike (`applied`), so one is this editor's undo or redo (`isUndoRedo`)
+ * manager's undo alike (`applied`), so one is this editor's undo or redo (`isHistoryTransaction`)
  * only while this editor's own undo manager runs it (`undoing`), and another peer's change
  * (`isRemoteTransaction`) otherwise: another editor's undo on the same document is that editor's.
- * Asked as the transaction is dispatched, the moment the undo manager says it is undoing.
+ * Asked as the transaction applies, while the undo manager says it is undoing.
  *
  * A transaction the binding drew is another peer's change, the document's first load, or its undo
  * manager's own undo: none is an edit this editor's history (prosemirror-history) may take back, so
  * each is kept out of it, as y-prosemirror and @automerge/prosemirror mark theirs and
  * loro-prosemirror does not. Otherwise ⌘Z under that history would take back the shared document.
  *
- * What a plugin appends to a transaction kept out of the history, or to one the binding drew, is
- * kept out too, as prosemirror-history reads it. The binding's undo manager reads each transaction
- * alone (y-prosemirror takes the last one's word for the whole write), so a block id given to a block
- * an upload put in made the upload's write undoable. Marked as it is applied, before the binding's
- * plugin reads it.
+ * Marked before it applies, by a filter (`filterTransaction`), so a state made with `state.apply`
+ * keeps it out as a view's does. What a plugin appends to such a transaction is kept out by every
+ * reader that follows the transaction it was appended to: prosemirror-history reads that one's
+ * `addToHistory` itself, and a binding's adapter reads it for its undo manager (`yjsSync`, `loroSync`).
  */
 export function bindingTransactions(applied: (tr: Transaction) => boolean, undoing: (state: EditorState) => boolean): Extension {
-  const isUndone = (tr: Transaction) => Effect.valuesOf(tr, undone).at(-1) === true;
-  const followsRoot = new Plugin({
-    state: {
-      init: () => null,
-      apply(tr) {
-        const root: Transaction | undefined = tr.getMeta("appendedTransaction");
-        if (root && (skipsHistory(root) || applied(root))) skipHistory(tr);
-        return null;
-      },
+  const isUndone = (tr: Transaction) => StateEffect.valuesOf(tr, undone).at(-1) === true;
+  const marks = new Plugin({
+    filterTransaction(tr, state) {
+      if (!applied(tr)) return true;
+      skipHistory(tr);
+      if (undoing(state) && !isUndone(tr)) StateEffect.add(tr, undone.of(true));
+      return true;
     },
   });
   return union(
-    Prec.highest(
-      union(
-        dispatchFilter.of((tr, state) => {
-          if (!applied(tr)) return tr;
-          skipHistory(tr);
-          return undoing(state) ? Effect.add(tr, undone.of(true)) : tr;
-        }),
-        plugin.of(followsRoot),
-      ),
-    ),
+    Prec.highest(plugin.of(marks)),
     remoteTransaction.of((tr) => applied(tr) && !isUndone(tr)),
     historyTransaction.of(isUndone),
   );

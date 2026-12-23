@@ -1,4 +1,4 @@
-import { type Command, facetValue, arrowIsForward } from "@editor-components/core";
+import { type Command, arrowIsForward } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import type { Node, NodeType, ResolvedPos } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -329,7 +329,7 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
   if (!node || !own) return null;
   const attrs = own.link?.(url, state);
   if (attrs) return { type: node.type, attrs };
-  for (const spec of facetValue(state, mediaBlockFacet)) {
+  for (const spec of mediaBlockFacet.get(state)) {
     const type = state.schema.nodes[spec.name];
     const claimed = spec.claimLinks && spec.name !== own.name && type && spec.link?.(url, state);
     if (claimed) return { type, attrs: claimed };

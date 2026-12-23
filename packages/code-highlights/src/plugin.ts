@@ -1,4 +1,4 @@
-import { Effect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
+import { StateEffect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -45,9 +45,9 @@ interface HighlightState {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = Effect.define<CodeHighlighter>({ name: "loadedEffect" });
+const loadedEffect = StateEffect.define<CodeHighlighter>({ name: "loadedEffect" });
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
-const paintEffect = Effect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>({ name: "paintEffect" });
+const paintEffect = StateEffect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>({ name: "paintEffect" });
 
 function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
   const { highlights, theme, guessLanguage: guess } = config;
@@ -283,8 +283,8 @@ class HighlightsView implements PluginView {
   }
 
   /** Bring what loaded into the state, unless Pierre beat it there. */
-  private dispatch(effect: Effect<unknown>) {
-    if (!this.destroyed && !this.current?.pierre) this.view.dispatch(Effect.add(this.view.state.tr, effect));
+  private dispatch(effect: StateEffect<unknown>) {
+    if (!this.destroyed && !this.current?.pierre) this.view.dispatch(StateEffect.add(this.view.state.tr, effect));
   }
 }
 

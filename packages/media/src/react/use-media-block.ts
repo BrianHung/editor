@@ -1,4 +1,4 @@
-import type { Filled } from "@editor-components/core";
+import type { Facet } from "@editor-components/core";
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
@@ -18,7 +18,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { editorError, isDOMNode } from "@editor-components/core";
+import { editorError, isDOMNode , type Facet } from "@editor-components/core";
 
 /** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
 class Dragging {
@@ -273,7 +273,7 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
   return { select, setPickerOpen, retry, remove };
 }
 
-interface ResizeOptions extends Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
+interface ResizeOptions extends Facet.Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
   view: EditorView | null;
   editable: boolean;
   /** The element the content is drawn in, measured as a drag starts. */

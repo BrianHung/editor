@@ -21,11 +21,12 @@ class Counter {
   }
 }
 
-const counter = ViewPlugin.define("counter", () => new Counter());
+const counter = ViewPlugin.define(() => new Counter(), { name: "counter" });
+// The view plugin in a plugin of one's own, given to a view directly.
 const counted = new Plugin({ view: counter.view });
 
 function view() {
-  return new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of(counted))) });
+  return new EditorView(document.createElement("div"), { state: createState(union(nodes, counter)) });
 }
 
 test("each editor has its own instance, reached from its view", () => {
@@ -73,7 +74,7 @@ test("asked before its view exists, the instance is there", () => {
       return {};
     },
   });
-  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of([asks, counted]))) });
+  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of(asks), counter)) });
   expect(early).toBeInstanceOf(Counter);
   expect(counter.get(v)).toBe(early);
   v.dispatch(v.state.tr.insertText("a"));

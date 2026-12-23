@@ -1,6 +1,6 @@
 import {
   type Command,
-  Effect,
+  StateEffect,
   transactionListener,
   type TransactionUpdate,
   changedMapping,
@@ -10,7 +10,7 @@ import {
   skipsHistory,
   positionFinderOf,
 } from "@editor-components/core";
-import { isRemoteTransaction, isUndoRedo, keptPosition } from "@editor-components/core/binding";
+import { isRemoteTransaction, isHistoryTransaction, keptPosition } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -177,7 +177,7 @@ function record(journal: Journal, tr: Transaction, state: EditorState, before: r
   // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
   if (!tr.docChanged || (!before.length && !after.length)) return tr.docChanged ? emptyJournal : journal;
   const follows = journal.docs.length > 0 && journal.head === tr.before;
-  if (!isUndoRedo(tr, state) && (skipsHistory(tr) || isRemoteTransaction(tr, state))) {
+  if (!isHistoryTransaction(tr, state) && (skipsHistory(tr) || isRemoteTransaction(tr, state))) {
     if (!follows) return emptyJournal;
     const others = new Mapping();
     if (journal.others) others.appendMapping(journal.others);
@@ -188,7 +188,7 @@ function record(journal: Journal, tr: Transaction, state: EditorState, before: r
   const current: Journal = follows
     ? rebase(journal, before)
     : { docs: [{ doc: tr.before, anchors: anchorsOf(before) }], edits: [], at: 0, others: null, head: tr.before };
-  return isUndoRedo(tr, state) ? stepBefore(current, tr, after) : stepAfter(current, tr, after);
+  return isHistoryTransaction(tr, state) ? stepBefore(current, tr, after) : stepAfter(current, tr, after);
 }
 
 /** `current` cut after its current entry, then `tr`'s document as the next. */
@@ -306,13 +306,13 @@ interface PluginState extends CommentsState {
 }
 
 /** Replace every anchor with these. */
-const setEffect = Effect.define<readonly CommentAnchor[]>({ name: "setEffect", map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
+const setEffect = StateEffect.define<readonly CommentAnchor[]>({ name: "setEffect", map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
 /** Anchor a comment, or move one with the same id. */
-const addEffect = Effect.define<CommentAnchor>({ name: "addEffect", map: mapAnchor });
+const addEffect = StateEffect.define<CommentAnchor>({ name: "addEffect", map: mapAnchor });
 /** Remove a comment's anchor, by id. */
-const removeEffect = Effect.define<string>({ name: "removeEffect" });
+const removeEffect = StateEffect.define<string>({ name: "removeEffect" });
 /** Make a comment active, or none (null). */
-const activeEffect = Effect.define<string | null>({ name: "activeEffect" });
+const activeEffect = StateEffect.define<string | null>({ name: "activeEffect" });
 
 const key = new PluginKey<PluginState>("comments");
 const empty: CommentsState = { comments: [], active: null };
@@ -429,7 +429,7 @@ export function commentsPlugin(): Plugin<PluginState> {
     state: {
       init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, journal: emptyJournal }),
       apply(tr, prev, _old, state) {
-        const history = isUndoRedo(tr, state);
+        const history = isHistoryTransaction(tr, state);
         let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
         let restored = false;
         // A binding's change, another peer's or its own undo: it found the ends again where it can.
@@ -489,8 +489,8 @@ export function commentsPlugin(): Plugin<PluginState> {
  * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
 function changedHere({ transactions, startState, state }: TransactionUpdate): boolean {
-  if (transactions.some((tr) => Effect.valuesOf(tr, setEffect).length > 0)) return false;
-  if (transactions.some((tr) => Effect.valuesOf(tr, addEffect).length > 0 || Effect.valuesOf(tr, removeEffect).length > 0)) return true;
+  if (transactions.some((tr) => StateEffect.valuesOf(tr, setEffect).length > 0)) return false;
+  if (transactions.some((tr) => StateEffect.valuesOf(tr, addEffect).length > 0 || StateEffect.valuesOf(tr, removeEffect).length > 0)) return true;
   const [root] = transactions;
   return key.getState(state)?.comments !== key.getState(startState)?.comments && !(root && isRemoteTransaction(root, state));
 }
@@ -501,9 +501,9 @@ export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
     if (onChange && changedHere(update)) onChange(commentsOf(update.state).comments);
   });
 
-const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {
+const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: StateEffect<T>) => {
   if (!key.getState(state)) return false;
-  dispatch?.(skipHistory(Effect.add(state.tr, effect)));
+  dispatch?.(skipHistory(StateEffect.add(state.tr, effect)));
   return true;
 };
 

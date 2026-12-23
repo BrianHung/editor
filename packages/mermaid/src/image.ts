@@ -82,10 +82,8 @@ class Downloads implements PluginView {
   }
 }
 
-const downloads = ViewPlugin.define("diagramDownloads", () => new Downloads());
-
-/** The plugin `mermaid()` adds, which owns each editor's downloaded file. */
-export const downloadsPlugin = new Plugin({ view: downloads.view });
+/** The view plugin `mermaid()` adds, which owns each editor's downloaded file. */
+export const downloads = ViewPlugin.define(() => new Downloads(), { name: "diagramDownloads" });
 
 export async function downloadDiagram(
   view: EditorView,

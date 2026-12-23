@@ -39,7 +39,7 @@ const TEXT: MessageOptions = {
   // A closing ``` or ↓ at the end leaves it.
   leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
   // One ⌘Z takes back a word.
-  history: { group: history.grouping.word },
+  history: { split: history.split.word },
   // A skill in the text is a mention, written `/name`.
   mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } },
 };

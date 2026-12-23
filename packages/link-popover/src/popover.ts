@@ -1,8 +1,7 @@
 import {
   Command,
-  Effect,
+  StateEffect,
   Facet,
-  facetValue,
   plugin,
   Prec,
   union,
@@ -105,12 +104,12 @@ type PluginState = { editing: boolean; dismissed: Range | null; atCursor: boolea
 
 const key = new PluginKey<PluginState>("link-popover");
 /** Open or close the link editor. */
-const setEditing = Effect.define<boolean>({ name: "setEditing" });
+const setEditing = StateEffect.define<boolean>({ name: "setEditing" });
 /** The link the popover was closed for, or null. */
-const setDismissed = Effect.define<Range | null>({ name: "setDismissed" });
+const setDismissed = StateEffect.define<Range | null>({ name: "setDismissed" });
 
 /** A transaction of the popover's alone, outside the history. */
-const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(Effect.add(state.tr, ...effects));
+const ui = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(StateEffect.add(state.tr, ...effects));
 
 /** The link popover's state, or null in an editor without `linkPopover`. */
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
@@ -139,7 +138,7 @@ export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = Facet.defin
 
 export function linkEditorOf(state: EditorState): LinkEditorHost | null {
   if (!isLinkEditorOpen(state)) return null;
-  return state.selection.empty ? "popover" : facetValue(state, linkEditorHost);
+  return state.selection.empty ? "popover" : linkEditorHost.get(state);
 }
 
 export const openLinkEditor: Command = (state, dispatch) => {
@@ -203,7 +202,7 @@ export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec
  * the card the pointer opens never shows over the popover's own link.
  */
 export function linkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
-  return union(plugin.of(linkPopoverPlugin(atCursor)), editLink.keymap);
+  return union(plugin.of(linkPopoverPlugin(atCursor)), editLink.keyBinding);
 }
 
 /** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */

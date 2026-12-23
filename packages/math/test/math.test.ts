@@ -1,4 +1,4 @@
-import { onEffect, union } from "@editor-components/core";
+import { effectListener, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
@@ -270,7 +270,7 @@ test("each popover opening is an event, never kept", () => {
     union(
       basicSetup(),
       math(),
-      onEffect(math.opened, (pos) => opened.push(pos)),
+      effectListener(math.opened, (pos) => opened.push(pos)),
     ),
     '<p>a <span data-node="math_inline">x</span> b</p>',
   );

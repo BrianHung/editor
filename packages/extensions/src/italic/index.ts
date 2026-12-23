@@ -28,7 +28,7 @@ const italicParts = sameFor(
   (delimiters: Exclude<ItalicOptions["delimiters"], undefined>): Extension =>
     union(
       markSpecs.of(italicSpecs),
-      toggleItalic.keymap,
+      toggleItalic.keyBinding,
       inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
       italic.markdown,
     ),

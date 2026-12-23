@@ -12,7 +12,7 @@ import {
   Prec,
   union,
   keymap,
-  Effect,
+  StateEffect,
   attrsReader,
   isInCode,
   pasteOneLine,
@@ -477,7 +477,7 @@ const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBe
 const menuKey = new PluginKey<number | null>("code-language-menu");
 
 /** Open the language menu of the code block at a position, or close it (null). */
-const setMenu = Effect.define<number | null>({ name: "setMenu", map: mapPosOrNull });
+const setMenu = StateEffect.define<number | null>({ name: "setMenu", map: mapPosOrNull });
 
 /** The position of the code block whose language menu is open, if any. */
 export const codeLanguageMenuOf = (state: EditorState): number | null => menuKey.getState(state) ?? null;
@@ -489,7 +489,7 @@ const languageMenuPlugin = () =>
     state: {
       init: () => null,
       apply(tr, open, _old, state) {
-        const set = Effect.valuesOf(tr, setMenu).at(-1);
+        const set = StateEffect.valuesOf(tr, setMenu).at(-1);
         if (set !== undefined) return set;
         if (open === null) return null;
         const mapped = changedMapping(tr).mapResult(open);
@@ -508,7 +508,7 @@ function openMenu(pos?: number): Command {
   return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (menuKey.getState(state) === undefined || !block) return false;
-    dispatch?.(skipHistory(Effect.add(state.tr, setMenu.of(block.pos))));
+    dispatch?.(skipHistory(StateEffect.add(state.tr, setMenu.of(block.pos))));
     return true;
   };
 }
@@ -516,7 +516,7 @@ function openMenu(pos?: number): Command {
 /** Close the language menu. */
 const closeCodeLanguageMenu: Command = (state, dispatch) => {
   if (codeLanguageMenuOf(state) === null) return false;
-  dispatch?.(skipHistory(Effect.add(state.tr, setMenu.of(null))));
+  dispatch?.(skipHistory(StateEffect.add(state.tr, setMenu.of(null))));
   return true;
 };
 

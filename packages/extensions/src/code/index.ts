@@ -21,7 +21,7 @@ let made: Extension | undefined;
 export function code(): Extension {
   return (made ??= union(
     markSpecs.of(codeSpecs),
-    toggleCode.keymap,
+    toggleCode.keyBinding,
     inputRule.of(({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
     code.markdown,
   ));

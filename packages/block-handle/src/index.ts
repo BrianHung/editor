@@ -1,6 +1,6 @@
 import {
   Command,
-  Effect,
+  StateEffect,
   plugin,
   Prec,
   requestMeasure,
@@ -34,8 +34,8 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `blockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const setMenu = Effect.define<BlockHandleState["menu"]>({ name: "setMenu" });
-const setDragging = Effect.define<boolean>({ name: "setDragging" });
+const setMenu = StateEffect.define<BlockHandleState["menu"]>({ name: "setMenu" });
+const setDragging = StateEffect.define<boolean>({ name: "setDragging" });
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;
@@ -47,7 +47,7 @@ function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
 }
 
 /** A transaction of the handle's alone, outside the history. */
-const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(Effect.add(state.tr, ...effects));
+const handleTr = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(StateEffect.add(state.tr, ...effects));
 
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
@@ -336,7 +336,7 @@ class HandleView implements PluginView {
 }
 
 // The view's window, or the page's for a document with none, as CodeMirror's `view.win`.
-const handles = ViewPlugin.define("blockHandles", (view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window));
+const handles = ViewPlugin.define((view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window), { name: "blockHandles" });
 
 const handlePlugin = new Plugin<BlockHandleState>({
   key,
@@ -356,7 +356,7 @@ const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.fol
  * `blockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function blockHandle() {
-  return union(plugin.of(handlePlugin), transactionListener.of(followEdits), openBlockMenu.keymap);
+  return union(plugin.of(handlePlugin), transactionListener.of(followEdits), openBlockMenu.keyBinding);
 }
 
 /** Close the block's menu. */

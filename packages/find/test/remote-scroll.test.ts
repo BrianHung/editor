@@ -1,4 +1,4 @@
-import { Effect, requestMeasure, union } from "@editor-components/core";
+import { StateEffect, requestMeasure, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -28,7 +28,7 @@ test("peer typing doesn't scroll back to the current match", () => {
   const scroll = vi.fn();
   Element.prototype.scrollIntoView = scroll;
   // A peer types in the first paragraph, which maps the selection (the match) along.
-  view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   requestMeasure.flush(view);
   expect(scroll).not.toHaveBeenCalled();
 });

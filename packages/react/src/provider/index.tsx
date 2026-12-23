@@ -1,4 +1,4 @@
-import { type Compartment, Effect, type Extension, editorError } from "@editor-components/core";
+import { type Compartment, StateEffect, type Extension, editorError } from "@editor-components/core";
 
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -45,7 +45,7 @@ function swapper(view: EditorView | null) {
   const flush = () => {
     for (const [compartment, extension] of pending) {
       pending.delete(compartment);
-      if (view && live() && compartment.get(view.state) !== extension) view.dispatch(Effect.add(view.state.tr, compartment.reconfigure(extension)));
+      if (view && live() && compartment.get(view.state) !== extension) view.dispatch(StateEffect.add(view.state.tr, compartment.reconfigure(extension)));
     }
   };
   const show = (compartment: Compartment) => {

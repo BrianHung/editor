@@ -33,7 +33,7 @@ export default function Page() {
 
 `usePhrase()` returns `say(english, ...args)`, which translates a phrase through the editor's `phrases` facet (see core's [Phrases](../core/README.md#phrases)). Every part uses it. Outside an editor it returns the English. `useTextDirection()` returns the editor's text direction, for a part beside the text or a popup in a portal (`dir={useTextDirection()}`).
 
-`<Editor.Provider view={view} state={state}>` connects the hooks and parts to a view you create. Render it with `view.state` after every `updateState`. `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`mode`, `setMode`).
+`<Editor.Provider view={view} state={state}>` connects the hooks and parts to a view you create. Render it with `view.state` after every `updateState`. `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`mode`, `mode.set`).
 
 `extension`, `schema` and `defaultContent` are read on mount. `schema` replaces the schema made from the extension, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
@@ -69,7 +69,7 @@ export default function Page() {
 
 `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (such as suggestions) applies. A filter that returns `null` drops the transaction. The state lives in a store outside React, read with `useSyncExternalStore`, so one render sees one state.
 
-A transaction made from a state React hasn't drawn yet is rebased with core's `rebaseTransaction`. Steps whose text is gone are dropped; an effect with a position needs `Effect.define({ map })`. A transaction that can't be rebased, such as one carrying a plugin's own meta or one older than the view's state, is dropped with a warning in development.
+A transaction made from a state React hasn't drawn yet is rebased with core's `rebaseTransaction`. Steps whose text is gone are dropped; an effect with a position needs `StateEffect.define({ map })`. A transaction that can't be rebased, such as one carrying a plugin's own meta or one older than the view's state, is dropped with a warning in development.
 
 `Editor.Root`'s `onStateChange(state, transactions)` runs after each dispatch it applies. `transactions` lists the dispatched one first, then those plugins appended. Check `transactions.some((tr) => tr.docChanged)`, not only the first.
 

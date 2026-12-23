@@ -3,7 +3,7 @@ import {
   type Command,
   createState,
   deleteBackward,
-  Effect,
+  StateEffect,
   enter,
   type Extension,
   mode,
@@ -110,7 +110,7 @@ async function execute(actions: Action[]) {
       steps.map(({ step }) => Step.fromJSON(state.schema, step.toJSON())),
       steps.map(({ client }) => client),
     );
-    return Effect.add(tr, remoteEffect.of(true));
+    return StateEffect.add(tr, remoteEffect.of(true));
   };
   // The peer hears what this author sent. Rejecting every suggestion leaves no more of its letters
   // than it typed: a step of its own sent back as this author's would bring one in again.

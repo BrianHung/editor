@@ -37,7 +37,7 @@ const boldParts = sameFor(
   (delimiters: Exclude<BoldOptions["delimiters"], undefined>): Extension =>
     union(
       markSpecs.of(boldSpecs),
-      toggleBold.keymap,
+      toggleBold.keyBinding,
       inputRule.of(({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
       bold.markdown,
     ),

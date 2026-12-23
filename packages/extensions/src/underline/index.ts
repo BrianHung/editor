@@ -17,7 +17,7 @@ let made: Extension | undefined;
 
 /** Underline: ⌘U and `underline.toggle`. */
 export function underline(): Extension {
-  return (made ??= union(markSpecs.of(underlineSpecs), toggleUnderline.keymap, underline.markdown));
+  return (made ??= union(markSpecs.of(underlineSpecs), toggleUnderline.keyBinding, underline.markdown));
 }
 
 const element = htmlElement("html_u", (tag) => /^(u|ins)$/.test(tag));

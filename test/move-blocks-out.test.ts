@@ -1,4 +1,4 @@
-import { type Command, createState, dispatchFilter, onEffect, setMode, undo, union } from "@editor-components/core";
+import { type Command, createState, dispatchFilter, effectListener, undo, union, mode } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { suggestions, review } from "@editor-components/review";
@@ -25,7 +25,7 @@ const host = { moved: [] as Fragment[], refusing: false };
 const startState = createState(
   union(
     pageExtension,
-    onEffect(blockActions.movedOut, ({ content }) => host.moved.push(content.content)),
+    effectListener(blockActions.movedOut, ({ content }) => host.moved.push(content.content)),
     dispatchFilter.of((tr) => (host.refusing ? null : tr)),
   ),
   { content: START },
@@ -71,8 +71,8 @@ startState.doc.descendants((node, pos) => {
 /** Ways to move a selected block out, and what may come after. */
 const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
   ["edit, then undo", (run) => run(blockActions.moveOut("elsewhere")) && run(undo)],
-  ["suggest, then accept", (run) => (run(setMode("suggest")), run(blockActions.moveOut("elsewhere")), run(setMode("edit")), run(review.acceptAll))],
-  ["suggest, then reject", (run) => (run(setMode("suggest")), run(blockActions.moveOut("elsewhere")), run(setMode("edit")), run(review.rejectAll))],
+  ["suggest, then accept", (run) => (run(mode.set("suggest")), run(blockActions.moveOut("elsewhere")), run(mode.set("edit")), run(review.acceptAll))],
+  ["suggest, then reject", (run) => (run(mode.set("suggest")), run(blockActions.moveOut("elsewhere")), run(mode.set("edit")), run(review.rejectAll))],
   ["proposed, then accept", (run) => (run(suggestions.propose(blockActions.moveOut("elsewhere"))), run(review.acceptAll))],
   ["proposed, then reject", (run) => (run(suggestions.propose(blockActions.moveOut("elsewhere"))), run(review.rejectAll))],
 ];

@@ -1,7 +1,7 @@
 import { codeBlock } from "@editor-components/code-block";
 import { type Command, nodeAttr, plugin, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { diagramSize, downloadDiagram, downloadsPlugin } from "./image";
+import { diagramSize, downloadDiagram, downloads } from "./image";
 
 export type { DiagramImageOptions } from "./image";
 
@@ -51,7 +51,7 @@ const preview = nodeAttr.of({
  * `codeBlock({ preview })` from `@editor-components/code-block/react`.
  */
 export function mermaid() {
-  return union(preview, plugin.of(downloadsPlugin));
+  return union(preview, downloads);
 }
 
 /** What `renderMermaid` gives: the diagram's SVG, or why it couldn't be drawn. */

@@ -97,15 +97,15 @@ const withSave = union(basicSetup(), mine);
 
 ### Facets
 
-A **facet** is a named slot that extensions add values to. `Facet.define()` creates one, and nodes and marks are facets too (`nodeSpecs`, `markSpecs`). `facetValue(state, facet)` reads the values, highest precedence first:
+A **facet** is a named slot that extensions add values to. `Facet.define()` creates one, and nodes and marks are facets too (`nodeSpecs`, `markSpecs`). `facet.get(state)` reads the values, highest precedence first:
 
 ```ts
-import { Facet, facetValue, union } from "@editor-components/core";
+import { Facet, union } from "@editor-components/core";
 
 const toolbarButtons = Facet.define<string>({ name: "toolbarButtons" });
 const withButtons = union(toolbarButtons.of("bold"), toolbarButtons.of("link"));
 
-facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from withButtons
+toolbarButtons.get(state); // ["bold", "link"] in an editor made from withButtons
 ```
 
 ### Compartments
@@ -113,7 +113,7 @@ facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from wi
 A **compartment** is a part of the configuration that can change while the editor runs, such as turning an extension on or off. It holds plugins, keys, rules and facet values, but not nodes or marks, because the schema is fixed.
 
 ```ts
-import { createState, Compartment, Effect, union } from "@editor-components/core";
+import { createState, Compartment, StateEffect, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { typography } from "@editor-components/extensions/typography";
 
@@ -121,7 +121,7 @@ const typographySlot = Compartment.define("typography");
 const start = createState(union(basicSetup(), typographySlot.of(typography())));
 
 // An effect, in a transaction of its own here; it can ride in any.
-view.dispatch(Effect.add(view.state.tr, typographySlot.reconfigure(union())));
+view.dispatch(StateEffect.add(view.state.tr, typographySlot.reconfigure(union())));
 ```
 
 `compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a view whose state you manage calls `settle` from there. In React, `useCompartment(compartment, extension)` applies an extension while a component is mounted.
@@ -131,17 +131,17 @@ view.dispatch(Effect.add(view.state.tr, typographySlot.reconfigure(union())));
 An **effect** is a typed value a transaction carries to a plugin, in place of `setMeta`. An effect no plugin keeps is an **event**, which listeners receive after the view applies it:
 
 ```ts
-import { Effect, onEffect, transactionListener, union } from "@editor-components/core";
+import { StateEffect, effectListener, transactionListener, union } from "@editor-components/core";
 
-const cancelled = Effect.define<null>({ name: "cancelled" });
+const cancelled = StateEffect.define<null>({ name: "cancelled" });
 const listening = union(
-  onEffect(cancelled, () => console.log("cancelled")),
+  effectListener(cancelled, () => console.log("cancelled")),
   transactionListener.of(({ startState, state }) => {
     if (state.doc !== startState.doc) save(state.doc.toJSON());
   }),
 );
 
-view.dispatch(Effect.add(view.state.tr, cancelled.of(null)));
+view.dispatch(StateEffect.add(view.state.tr, cancelled.of(null)));
 ```
 
 ## Modes
@@ -149,14 +149,14 @@ view.dispatch(Effect.add(view.state.tr, cancelled.of(null)));
 A **mode** says what people may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In `"suggest"`, edits become suggestions, with `@editor-components/review`. The mode lives in a compartment, so it can change at any time:
 
 ```ts
-import { createState, mode, setMode, union } from "@editor-components/core";
+import { createState, mode, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
 const view = new EditorView(place, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
-setMode("comment")(view.state, view.dispatch);
+mode.set("comment")(view.state, view.dispatch);
 ```
 
 `Editor.Root` takes it as its `mode` prop and sets `data-mode` on the text. [Modes](/docs/modes/) has the details.

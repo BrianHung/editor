@@ -271,7 +271,7 @@ const defineInlineMath = () =>
   union(
     nodeSpecs.of({ math_inline: mathInlineSpec }),
     inputRule.of(({ schema }) => inlineMathRules(schema)),
-    insertMathInline.keymap,
+    insertMathInline.keyBinding,
     blockType.of({
       id: "math-inline",
       title: "Inline equation",
@@ -313,7 +313,7 @@ math.setSource = setMathSource;
 math.editingOf = mathEditingOf;
 
 /**
- * An equation opened in a popover, at its position: an event, heard with `onEffect` or
+ * An equation opened in a popover, at its position: an event, heard with `effectListener` or
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */

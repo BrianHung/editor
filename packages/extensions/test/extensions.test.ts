@@ -534,7 +534,7 @@ describe("hardening", () => {
   });
 
   test("a keyed plugin given twice keeps the first options", () => {
-    const twice = union(basicSetup(), trailingNode(), trailingNode({ node: "heading" }));
+    const twice = union(basicSetup(), trailingNode(), trailingNode({ type: "heading" }));
     const { view, doc } = (current = setup(twice, ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');

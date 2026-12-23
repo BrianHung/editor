@@ -1,4 +1,4 @@
-import { Command, Effect, plugin, Prec, union, ariaKeyShortcuts, changedMapping, skipHistory } from "@editor-components/core";
+import { Command, StateEffect, plugin, Prec, union, ariaKeyShortcuts, changedMapping, skipHistory } from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
@@ -12,9 +12,9 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = Effect.define<BubbleMenuState>({ name: "setState" });
+const setState = StateEffect.define<BubbleMenuState>({ name: "setState" });
 
-const toolbarFocusRequested = Effect.define<null>({ name: "toolbarFocusRequested" });
+const toolbarFocusRequested = StateEffect.define<null>({ name: "toolbarFocusRequested" });
 
 /** The bubble menu's state, or null in an editor without `bubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
@@ -25,14 +25,14 @@ export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.
  */
 const focusBubbleMenu: Command = (state, dispatch) => {
   if (!key.getState(state) || state.selection.empty) return false;
-  dispatch?.(skipHistory(Effect.add(state.tr, toolbarFocusRequested.of(null))));
+  dispatch?.(skipHistory(StateEffect.add(state.tr, toolbarFocusRequested.of(null))));
   return true;
 };
 
 const closeBubbleMenu: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
-  dispatch?.(skipHistory(Effect.add(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() }))));
+  dispatch?.(skipHistory(StateEffect.add(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() }))));
   return true;
 };
 
@@ -57,7 +57,7 @@ export function bubbleMenu() {
         state: {
           init: () => ({ dismissed: null }),
           apply: (tr, value) => {
-            const set = Effect.valuesOf(tr, setState).at(-1);
+            const set = StateEffect.valuesOf(tr, setState).at(-1);
             if (set) return set;
             if (!value.dismissed) return value;
             const dismissed = tr.docChanged ? value.dismissed.map(changedMapping(tr)) : value.dismissed;
@@ -71,7 +71,7 @@ export function bubbleMenu() {
         props: { attributes: shortcuts },
       }),
     ),
-    focusToolbar.keymap,
+    focusToolbar.keyBinding,
   );
 }
 

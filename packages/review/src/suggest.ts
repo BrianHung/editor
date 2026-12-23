@@ -5,7 +5,7 @@ import {
   markSpecs,
   mode,
   modeOf,
-  onEffect,
+  effectListener,
   plugin,
   union,
   blockMark,
@@ -13,7 +13,7 @@ import {
   imeCompositionOf,
   skipHistory,
 } from "@editor-components/core";
-import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, type Transaction, Plugin, PluginKey, Selection } from "prosemirror-state";
 import { storedId, suggestionsIn, suggestionsPlugin, first, KINDS, modificationSpec } from "./suggest/marks";
@@ -41,9 +41,10 @@ interface Made {
   composed: boolean;
 }
 
-/** A composition the suggest mode let through: the steps since it began. */
+/** A composition the suggest mode let through: the steps since it began, and the view's number for it. */
 interface Composing {
   steps: readonly Made[];
+  composition: number;
 }
 
 const composingKey = new PluginKey<Composing | null>("suggestedComposition");
@@ -56,7 +57,7 @@ const composingKey = new PluginKey<Composing | null>("suggestedComposition");
  * A composed step whose text a peer deleted meanwhile has nothing to take back and stays deleted. Null
  * when one taken back can't go in again, which leaves the text as typed rather than lose it.
  */
-function recordComposition(state: EditorState, { steps }: Composing): Transaction | null {
+function recordComposition(state: EditorState, { steps, composition }: Composing): Transaction | null {
   const n = steps.length;
   // From each step's document to the one now, then through what is taken back and what goes in again.
   const mapping = new Mapping(steps.map(({ step }) => step.getMap()));
@@ -91,10 +92,10 @@ function recordComposition(state: EditorState, { steps }: Composing): Transactio
   const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);
   tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
-  // In the composition's undo step: prosemirror-history joins it there, as it starts where the
-  // composition ended, through a peer's edit since. Refused, the record takes back what was
-  // composed, and undo has nothing of either to take back.
-  if (proposal.docChanged) history.ungrouped(tr);
+  // In the composition's undo event: it is the IME's text, so it carries the view's `composition`
+  // meta, which prosemirror-history joins to that composition's event, through a peer's edit since.
+  // Refused, the record takes back what was composed, and undo has nothing of either to take back.
+  if (proposal.docChanged) tr.setMeta("composition", composition);
   else skipHistory(tr);
   return mode.allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
 }
@@ -130,9 +131,10 @@ const compositionPlugin = () =>
       init: () => null,
       apply(tr, value, old) {
         if (tr.getMeta(composingKey) === null) return null;
-        if (!value) return isComposed(tr) && tr.docChanged && modeOf(old) === "suggest" ? { steps: following([], tr) } : null;
+        const composition = imeCompositionOf(tr);
+        if (!value) return composition !== null && tr.docChanged && modeOf(old) === "suggest" ? { steps: following([], tr), composition } : null;
         if (!tr.docChanged) return value;
-        return { steps: following(value.steps, tr) };
+        return { steps: following(value.steps, tr), composition: composition ?? value.composition };
       },
     },
     view: (view) => ({
@@ -163,7 +165,7 @@ export interface SuggestionsOptions {
    * Told when an edit recorded as the blocks it changed replaced, rather than as
    * prosemirror-suggest-changes' exact record, is applied: why, and the error the library threw, if
    * it did. For a log: rejecting gives back the document before the edit either way. The same as
-   * `onEffect(suggestions.blocksReplaced, …)`.
+   * `effectListener(suggestions.blocksReplaced, …)`.
    */
   onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
@@ -180,7 +182,7 @@ const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isDirectEdit(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
   if (isComposed(tr)) return composedAsTyped(tr, state);
-  return isUndoRedo(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
+  return isHistoryTransaction(tr, state) ? mode.allowDocChange(tr) : asProposal(tr, state);
 };
 
 // One object for every call, so adding the feature twice adds one spec.
@@ -200,7 +202,7 @@ export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions
     plugin.of(compositionPlugin()),
     dispatchFilter.of(suggest),
     generateId ? suggestionId.of(generateId) : union(),
-    onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
+    onBlocksReplaced ? effectListener(blocksReplaced, onBlocksReplaced) : union(),
   );
 }
 
@@ -260,7 +262,7 @@ suggestions.propose = proposeEdit;
 
 /**
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
- * `onEffect(suggestions.blocksReplaced, (why) => log(why.reason))`.
+ * `effectListener(suggestions.blocksReplaced, (why) => log(why.reason))`.
  */
 suggestions.blocksReplaced = blocksReplaced;
 

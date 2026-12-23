@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { facetValue } from "@editor-components/core";
+
 import { embedProvider, embed } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
 import { shallowEqual, useEditorState, usePhrase } from "@editor-components/react";
@@ -29,7 +29,7 @@ const listed = (titles: readonly string[], and = "and") =>
 export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
   const picker = useEmbedPicker();
   // The providers' names; the generic one, which takes any page, as "*".
-  const sites = useEditorState((state) => facetValue(state, embedProvider).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
+  const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
   const any = named.length < sites.length;
   const say = usePhrase();

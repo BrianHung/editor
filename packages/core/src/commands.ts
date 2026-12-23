@@ -2,7 +2,7 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command as PMCommand, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { keymap as keymapFacet, type Extension, Facet, facetValue, locate, Prec, union, type ExtensionContext } from "./facet";
+import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union, type ExtensionContext } from "./facet";
 import { sequence } from "./transaction";
 import { mac } from "./dom";
 import { type InputRule, undoInputRule } from "prosemirror-inputrules";
@@ -227,13 +227,13 @@ export declare namespace Command {
     /** The handlers asked only when one of the command's keys is pressed, highest precedence first. */
     readonly keyHandler: Facet<PMCommand>;
     /** The extension binding the command's keys at its precedence. A handler adds it when the command has default keys. */
-    readonly keymap: Extension;
+    readonly keyBinding: Extension;
     /** An extension binding the command to `keys` in place of its defaults. The highest `keys` wins. */
     keys(keys: readonly string[]): Extension;
   }
 
-  /** Options for `Command.define`. */
-  export interface Options {
+  /** What `Command.define` makes a named command from. */
+  export interface Spec {
     /** Its name, for debugging. */
     name: string;
     /** Keys bound to the command, once any extension adds a handler or rebinds it: `["Enter"]`. */
@@ -248,9 +248,9 @@ export declare namespace Command {
 /** Each named command's keys in a state, for `Command.keysOf`. */
 const boundKeys = new WeakMap<PMCommand, (state: EditorState) => readonly string[]>();
 
-function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options): Command.Named {
+function define({ name, keys = [], prec = Prec.low, fallback }: Command.Spec): Command.Named {
   const command: PMCommand = (state, dispatch, view) => {
-    for (const handler of facetValue(state, handlers)) if (handler(state, dispatch, view)) return true;
+    for (const handler of handlers.get(state)) if (handler(state, dispatch, view)) return true;
     return fallback ? fallback(state, dispatch, view) : false;
   };
   // Which keys: the highest `keys`', else the defaults.
@@ -259,14 +259,14 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options)
   const keyed = Facet.define<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
   // A key runs the key handlers, then the command itself; both read their handlers from the state at the key press.
   const pressed: PMCommand = (state, dispatch, view) => {
-    for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;
+    for (const handler of keyHandlers.get(state)) if (handler(state, dispatch, view)) return true;
     return command(state, dispatch, view);
   };
   const keymap = union(prec(keymapFacet.compute([bound], (ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed])))), keyed.of(true));
   boundKeys.set(command, (state) => {
-    if (!facetValue(state, keyed)) return [];
+    if (!keyed.get(state)) return [];
     const kept = locate(state)?.made.commandKeys.get(pressed);
-    return facetValue(state, bound).filter((key) => kept?.has(key));
+    return bound.get(state).filter((key) => kept?.has(key));
   });
   const handlers = Facet.define<PMCommand>({ name: `${name} handler`, enables: keys.length ? keymap : undefined });
   const keyHandlers = Facet.define<PMCommand>({ name: `${name} keyHandler`, enables: keys.length ? keymap : undefined });
@@ -274,7 +274,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Options)
   return Object.assign(command, {
     handler: handlers,
     keyHandler: keyHandlers,
-    keymap,
+    keyBinding: keymap,
     keys: (to: readonly string[]) => union(bound.of(to), keymap),
   });
 }

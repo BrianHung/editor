@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, Effect, plugin, union, effectsIn } from "@editor-components/core";
+import { createState, StateEffect, plugin, union, effectsIn } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
@@ -157,13 +157,13 @@ test("two languages painted in one transaction both show", async () => {
   // each of a transaction's effects is read, in order: two languages painted in one transaction both show
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
   const extension = union(basicSetup(), codeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
-  const effects: Effect<unknown>[] = [];
+  const effects: StateEffect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));
   await next();
   await next();
   expect(effects.length).toBe(2);
-  view.updateState(view.state.apply(Effect.add(view.state.tr, ...effects)));
+  view.updateState(view.state.apply(StateEffect.add(view.state.tr, ...effects)));
   const painted = [...view.dom.querySelectorAll("pre")].map((pre) => pre.querySelectorAll("span[data-code-token]").length > 0);
   expect(painted).toEqual([true, true]);
   view.destroy();

@@ -1,5 +1,5 @@
-import { type Extension, Facet, facetValue, plugin, imeCompositionOf, leafText } from "@editor-components/core";
-import { isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { type Extension, Facet, plugin, imeCompositionOf, leafText } from "@editor-components/core";
+import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -110,7 +110,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state) || imeCompositionOf(tr) !== null || isUndoRedo(tr, state)) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || imeCompositionOf(tr) !== null || isHistoryTransaction(tr, state)) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         // Each count on its own: one already over its limit may not grow, the other may grow to its own.
@@ -149,7 +149,7 @@ export interface CharacterCountState extends CharacterCount {
 /** The count of an editor's document and selection, and its limits. */
 export function characterCountOf(state: EditorState): CharacterCountState {
   const { characters, words } = countText(state.doc);
-  const { maxCharacters, maxWords } = facetValue(state, characterCountFacet);
+  const { maxCharacters, maxWords } = characterCountFacet.get(state);
   return { characters, words, selection: state.selection.empty ? null : selectionCountOf(state), maxCharacters, maxWords };
 }
 

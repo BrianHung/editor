@@ -407,7 +407,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composerConfig.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(Effect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`. This is not an edit.
+Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composerConfig.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`. This is not an edit.
 
 ### Layouts from state
 

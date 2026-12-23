@@ -1,4 +1,4 @@
-import { Command, Compartment, Effect, mode, nodeSpecs, phrases, setMode, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, mode, nodeSpecs, phrases, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -112,7 +112,7 @@ test("edits that keep the cursor in the query keep the list open", async () => {
   type("/h");
   await settle();
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
-  view.dispatch(Effect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
   await settle();
@@ -485,11 +485,11 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu does noth
   press("Enter");
   expect(text(view)).toBe("");
   // A list left open when the mode changed: picking from it changes nothing.
-  setMode("edit")(view.state, view.dispatch);
+  mode.set("edit")(view.state, view.dispatch);
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
-  setMode(editorMode)(view.state, view.dispatch);
+  mode.set(editorMode)(view.state, view.dispatch);
   autocompletion.accept(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");
@@ -531,13 +531,13 @@ test("a submenu closes with its list when sources change", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const more = Compartment.define();
+  const more = Compartment.define("more");
   const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }), more.of(union()))));
   type("/");
   await settle();
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
-  view.dispatch(Effect.add(view.state.tr, more.reconfigure(completionSource.of(() => null))));
+  view.dispatch(StateEffect.add(view.state.tr, more.reconfigure(completionSource.of(() => null))));
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
@@ -549,30 +549,30 @@ test("sources are matched by identity", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const swapped = Compartment.define();
+  const swapped = Compartment.define("swapped");
   const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ submenuKeys: true }), swapped.of(completionSource.of(source)))));
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
-  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(source))));
+  view.dispatch(StateEffect.add(view.state.tr, swapped.reconfigure(completionSource.of(source))));
   expect(labels(view.state)).toEqual(["Model"]);
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
   // Another source in its place, the count the same.
-  view.dispatch(Effect.add(view.state.tr, swapped.reconfigure(completionSource.of(() => null))));
+  view.dispatch(StateEffect.add(view.state.tr, swapped.reconfigure(completionSource.of(() => null))));
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
 test("a moved source's answer lands where it now is", async () => {
   const people = deferred();
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
   view.dispatch(
-    Effect.add(
+    StateEffect.add(
       view.state.tr,
       slot.reconfigure(
         union(
@@ -592,12 +592,12 @@ test("a source is asked from the state's own list", async () => {
   // a source is asked from the state's own list, even when the configuration changed before the state took it in
   const people = deferred();
   let other = 0;
-  const slot = Compartment.define();
+  const slot = Compartment.define("slot");
   const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
   type("@");
   // Reconfigured before the view asks for what was typed: only the source that was there is asked.
   view.dispatch(
-    Effect.add(
+    StateEffect.add(
       view.state.tr,
       slot.reconfigure(
         union(

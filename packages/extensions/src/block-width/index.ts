@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { type Command, type Extension, Facet, facetValue, nodeAttr, plugin, union, changedMapping, changedRanges, editorError } from "@editor-components/core";
+import { type Command, type Extension, Facet, nodeAttr, plugin, union, changedMapping, changedRanges, editorError } from "@editor-components/core";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -105,7 +105,7 @@ export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Ext
 
 /** Whether `node` can take `width`: null always, and a width its type's `blockWidth` lists. */
 const takesWidth = (state: EditorState, node: Node, width: BlockWidth | null) =>
-  width === null || facetValue(state, blockWidthFacet).some((input) => input.type === node.type.name && input.widths.includes(width));
+  width === null || blockWidthFacet.get(state).some((input) => input.type === node.type.name && input.widths.includes(width));
 
 /** The top-level block the selection is in, or that it selects. */
 function selectedBlock({ selection }: EditorState): number | null {

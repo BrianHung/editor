@@ -104,7 +104,7 @@ function AskAI() {
 
 Move to lists your places from `moveTo.destinations`, such as pages or channels, filtered as people type. Picking one deletes the block with `blockActions.moveOut`. Once that applies, `onMove` receives the block as a slice to put there. A refused move never calls `onMove`. Move to is hidden while suggesting, since a rejected deletion would leave the block in both places. ⌘Z doesn't undo a move.
 
-`MoveToSubmenu` is the same row for your own menu. To hear moves, call `useMoveTo(moveTo)` or add `onEffect(blockActions.movedOut, …)`.
+`MoveToSubmenu` is the same row for your own menu. To hear moves, call `useMoveTo(moveTo)` or add `effectListener(blockActions.movedOut, …)`.
 
 Suggest edits switches between editing and suggesting, in an editor with `mode` and `suggestions`. Read the mode with `useEditorState(modeOf)`.
 

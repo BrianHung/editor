@@ -72,7 +72,7 @@ const claudeMessage = () =>
       leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
-      history: { group: history.grouping.word },
+      history: { split: history.split.word },
     }),
     markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   );

@@ -1,4 +1,4 @@
-import { Effect, union } from "@editor-components/core";
+import { StateEffect, union } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -77,7 +77,7 @@ test("whole-document replacement moves cursors only where changed", () => {
   );
   // Another peer typed "Oh, " at the start; the binding writes the whole document it now has.
   const after = view.state.apply(view.state.tr.insertText("Oh, ", 1)).doc;
-  view.dispatch(Effect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, after.content), remoteEffect.of(true)));
+  view.dispatch(StateEffect.add(view.state.tr.replaceWith(0, view.state.doc.content.size, after.content), remoteEffect.of(true)));
   expect(collaboratorsOf(view.state)).toEqual([
     { ...ada, anchor: 11, head: 16 },
     { ...grace, anchor: 20, head: 20 },

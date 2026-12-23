@@ -1,4 +1,4 @@
-import { Command, correction, Effect, Prec, changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core";
+import { Command, correction, StateEffect, Prec, changedMapping, editorError, isDOMNode, mapPos, isInCode, arrowIsForward } from "@editor-components/core";
 import type { Node as PMNode, Fragment, Slice, NodeType, Schema } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -51,7 +51,7 @@ interface PluginState {
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-export const setOpen = Effect.define<Open | null>({
+export const setOpen = StateEffect.define<Open | null>({
   name: "setOpen",
   map: (open, mapping) => {
     if (!open) return null;
@@ -69,11 +69,11 @@ const key = new PluginKey<PluginState>("math-editing");
 const modes = new WeakMap<Plugin, MathEditMode>();
 
 /**
- * An equation opened in a popover, at its position: an event, heard with `onEffect` or
+ * An equation opened in a popover, at its position: an event, heard with `effectListener` or
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = Effect.define<number>({ name: "mathOpened", map: mapPos });
+export const mathOpened = StateEffect.define<number>({ name: "mathOpened", map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
@@ -118,7 +118,7 @@ export const mathEditModeOf = (state: EditorState): MathEditMode => {
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMath(node)) throw editorError("math/no-equation", `No equation at ${pos}.`, { kind: RangeError });
-  if (edit === "popover") return Effect.add(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
+  if (edit === "popover") return StateEffect.add(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
@@ -152,7 +152,7 @@ export const closeMathTo =
     const node = open && state.doc.nodeAt(open.pos);
     if (!open || !isMath(node)) return false;
     if (!dispatch) return true;
-    const tr = Effect.add(state.tr, setOpen.of(null));
+    const tr = StateEffect.add(state.tr, setOpen.of(null));
     const { pos } = open;
     let selection: Selection;
     if (exit === "select") selection = NodeSelection.create(tr.doc, pos);
@@ -188,7 +188,7 @@ export const setMathSource =
 /** The open equation after `tr`: as set, or mapped, and closed once it isn't the selected node. */
 function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: Pick<EditorState, "doc" | "selection">): PluginState {
   if (edit === "in-place") return value;
-  const set = Effect.valuesOf(tr, setOpen).at(-1);
+  const set = StateEffect.valuesOf(tr, setOpen).at(-1);
   if (set === null) return value.open ? { ...value, open: null } : value;
   if (set) return { ...value, open: set };
   if (!value.open) return value;
@@ -371,7 +371,7 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
   const node = state.doc.nodeAt(pos);
   if (!isMath(node)) return false;
   if (!dispatch) return true;
-  const tr = Effect.add(state.tr, setOpen.of(null));
+  const tr = StateEffect.add(state.tr, setOpen.of(null));
   const paragraph = state.schema.nodes.paragraph;
   const $pos = state.doc.resolve(pos);
   if (node.isBlock && paragraph && $pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, paragraph)) {

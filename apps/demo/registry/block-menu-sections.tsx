@@ -2,7 +2,7 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { codeBlock } from "@editor-components/code-block";
-import { Command, Effect, modeOf, keymap, setMode } from "@editor-components/core";
+import { Command, StateEffect, modeOf, keymap, mode } from "@editor-components/core";
 import { addTransactionListener } from "@editor-components/core/binding";
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type Palette, color } from "@editor-components/extensions/color";
@@ -151,7 +151,7 @@ export interface BlockMenuKeysOptions {
 export const canSuggest = (state: EditorState) => !!state.schema.marks.insertion && (modeOf(state) === "edit" || modeOf(state) === "suggest");
 
 /** Switches the editor from editing to suggesting, or back. */
-export const toggleSuggesting: Command = (state, dispatch) => canSuggest(state) && setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, dispatch);
+export const toggleSuggesting: Command = (state, dispatch) => canSuggest(state) && mode.set(modeOf(state) === "suggest" ? "edit" : "suggest")(state, dispatch);
 
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
 
@@ -488,7 +488,7 @@ export function useMoveTo(moveTo: MoveToOptions | undefined) {
       view
         ? addTransactionListener(view, ({ transactions }) => {
             for (const tr of transactions)
-              for (const { to, content } of Effect.valuesOf(tr, blockActions.movedOut)) {
+              for (const { to, content } of StateEffect.valuesOf(tr, blockActions.movedOut)) {
                 const destination = latest.current?.destinations.find((d) => d.id === to);
                 if (destination) latest.current?.onMove(destination, content);
               }

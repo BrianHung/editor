@@ -1,5 +1,5 @@
 import { createState, parseContent, plugin, transactionListener, union } from "@editor-components/core";
-import { dispatchTransaction, isRemoteTransaction, isUndoRedo } from "@editor-components/core/binding";
+import { dispatchTransaction, isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
@@ -42,7 +42,7 @@ test("Yjs undo of own delete is local and reported", async () => {
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));
-              history.push(isUndoRedo(tr, state));
+              history.push(isHistoryTransaction(tr, state));
             }
         }),
       ),

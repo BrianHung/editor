@@ -190,8 +190,8 @@ export function list(): Extension {
     deleteBackward.handler.of(joinAfterList(holdsItems)),
     indent.handler.of(indentListItem),
     outdent.handler.of(outdentListItem),
-    toggleBulletList.keymap,
-    toggleOrderedList.keymap,
+    toggleBulletList.keyBinding,
+    toggleOrderedList.keyBinding,
     inputRule.of(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
