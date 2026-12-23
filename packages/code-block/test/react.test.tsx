@@ -88,6 +88,8 @@ test("a read-only editor disables the language button", async () => {
   await mount(undefined, false);
   const language = screen.getByRole("button", { name: "Language: TypeScript" });
   expect(language.getAttribute("aria-disabled")).toBe("true");
+  // jsdom has no layout: a read-only editor asks ProseMirror for the element at a click.
+  document.elementFromPoint ??= () => null;
   fireEvent.click(language);
   expect(menu.open).toBe(false);
   expect(screen.getByRole("button", { name: "Copy code" }).getAttribute("aria-disabled")).toBe(null);
