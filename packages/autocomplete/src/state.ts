@@ -3,15 +3,14 @@ import { type EditorState, PluginKey, type Transaction } from "prosemirror-state
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
 import { buildOpen, reopen, submenuOf } from "./list";
+import { cursor, INACTIVE, PENDING, RESULT } from "./status";
+
+export { cursor, PENDING } from "./status";
 
 /*
  * Where each source is, and the open list: what the plugin's state (`./state`) and the list it
  * builds (`./list`) both read.
  */
-
-const INACTIVE = 0;
-export const PENDING = 1;
-const RESULT = 2;
 
 /** One request for completions from one source: a new one each time the source is to be asked again. */
 export type Request = { readonly explicit: boolean };
@@ -48,9 +47,6 @@ export interface CompletionState {
   /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
   path: readonly number[];
 }
-
-/** The cursor, or null for a selection that isn't empty: completions are asked at a cursor only. */
-export const cursor = (state: EditorState) => (state.selection.empty ? state.selection.head : null);
 
 /*
  * The plugin's state: where each source is, the list built from their answers, and how a

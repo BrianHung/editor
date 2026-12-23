@@ -2,7 +2,6 @@ import { Fragment, type Node, type NodeSpec, Slice } from "prosemirror-model";
 import { type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Command, Prec } from "@editor-components/core";
-import { targetCodeBlock } from "./code-block";
 import { blockWidth } from "@editor-components/extensions/block-width";
 
 /*
@@ -53,11 +52,19 @@ const inCode = (doc: Node, figure: number) => {
   return TextSelection.create(doc, figure + 1 + (code ? code.nodeSize - 1 : 1));
 };
 
-export const setCodeCaption =
-  (caption: string | null, pos?: number): Command =>
+/** A code block, and where it is. */
+export interface CodeBlockAt {
+  pos: number;
+  node: Node;
+}
+
+/**
+ * Give `block` the caption `caption`, or take its caption away (null): the code block finds which
+ * block, and this gives it its figure.
+ */
+export const setCaptionOn =
+  (block: CodeBlockAt, caption: string | null): Command =>
   (state, dispatch) => {
-    const block = targetCodeBlock(state, pos);
-    if (!block) return false;
     const { code_figure: figureType, code_caption: captionType } = state.schema.nodes;
     if (!figureType || !captionType) return false;
     const figure = figureAround(state.doc, block.pos);
@@ -109,20 +116,13 @@ export const setCodeCaption =
  */
 export const toggleCodeCaption = Command.define({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], prec: Prec.high });
 
-/** What `codeBlock.toggleCaption` runs, for the selection's block. */
-export const toggleSelectedCodeCaption: Command = toggleCaption();
-
-/** `codeBlock.toggleCaption` for the code block at `pos`. */
-export const toggleCodeCaptionAt = (pos: number): Command => toggleCaption(pos);
-
-function toggleCaption(pos?: number): Command {
+/** What `codeBlock.toggleCaption` does to `block`. */
+export function toggleCaptionOn(block: CodeBlockAt): Command {
   return (state, dispatch) => {
-    const block = targetCodeBlock(state, pos);
-    if (!block) return false;
     const figure = figureAround(state.doc, block.pos);
-    if (!figure) return setCodeCaption("", block.pos)(state, dispatch);
+    if (!figure) return setCaptionOn(block, "")(state, dispatch);
     const caption = figure.node.lastChild;
-    if (!caption?.content.size) return setCodeCaption(null, block.pos)(state, dispatch);
+    if (!caption?.content.size) return setCaptionOn(block, null)(state, dispatch);
     const there = state.selection.$from.parent === caption ? inCode(state.doc, figure.pos) : inCaption(state.doc, figure.pos);
     dispatch?.(state.tr.setSelection(there).scrollIntoView());
     return true;
@@ -158,7 +158,8 @@ export const leaveCodeCaption: Command = (state, dispatch) => {
 export const deleteCodeCaptionBackward: Command = (state, dispatch) => {
   const at = captionAtCursor(state);
   if (!at || at.$cursor.parentOffset > 0) return false;
-  if (!at.$cursor.parent.content.size) return setCodeCaption(null, at.figure + 1)(state, dispatch);
+  const code = state.doc.nodeAt(at.figure + 1);
+  if (!at.$cursor.parent.content.size) return !!code && setCaptionOn({ pos: at.figure + 1, node: code }, null)(state, dispatch);
   dispatch?.(state.tr.setSelection(inCode(state.doc, at.figure)).scrollIntoView());
   return true;
 };

@@ -1,6 +1,7 @@
 import type { EditorState } from "prosemirror-state";
 import { lineText, type Completion, type CompletionSection, type CompletionOption } from "./completion";
-import { type Active, type CompletionState, cursor, PENDING } from "./state";
+import type { Active, CompletionState } from "./state";
+import { cursor, PENDING } from "./status";
 
 /** Where a query matched a label: `[from, to)` ranges in the label, for highlighting. */
 export type LabelMatchRanges = readonly (readonly [number, number])[];
