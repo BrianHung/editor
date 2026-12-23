@@ -3393,24 +3393,11 @@
       list-style-type: editor-small-square;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      list-style-type: decimal;
       padding-inline-start: 0;
-      list-style: none;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
-      list-style-type: lower-alpha;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
-      list-style-type: lower-roman;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
-      list-style-type: decimal;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
-      list-style-type: lower-alpha;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
-      list-style-type: lower-roman;
+    /* The number is the item's ::before, so no level of list draws a marker of its own too. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
+      list-style-type: none;
     }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
