@@ -258,16 +258,21 @@ internals marked `@internal` or not exported.**
 - 706 runtime exports across packages, 96 from core (`scripts/count-exports.mjs`), including
   `randomId`, `logWarning`, `changedMapping`, `sequence`, `dispatchTransaction`
   (`packages/core/src/index.ts`).
-- A 400-line file budget (`scripts/check-length.mjs:10-11`) splits concepts across files: the median
-  source file is 67 lines, and commit `5311615f` split the composer "each file under 400 lines".
+- One concept spread over many small files, or two in one large file: "blocks" in seven folders,
+  lists across nine files, a 1,100-line `upload.ts` holding six concepts. A length lint is a smell
+  check, not a budget: `scripts/check-length.mjs` flags a function over 80 lines and a file over
+  1,200, the size a kernel file like `editorview.ts` reaches, and nothing shorter.
+- Modules that import each other at runtime, or a helper (`src/utils/`) that imports a feature.
 - 15 uses of `@internal` in all packages.
 
 **Measure.** `node scripts/count-exports.mjs` (target: core ≤ 45, total ≤ 350; names marked
 `@internal` aren't counted, as the published types leave them out). Median and p90 file length,
 from `node scripts/check-length.mjs --stats`, which leaves out a file that exists only as one
 extension's entry (`/bold`, `/gap-cursor`: an export whose folder holds nothing else), as the
-deliberate differences below say. For a sampled feature, count files a reader must open to follow one behaviour end to end
-(target: 1–2). `git grep -c "@internal"`.
+deliberate differences below say. Grade the source by concept, not by entry: an entry file may re-export from a shared module, so
+the entry rule doesn't dictate the layout. For a sampled feature, count files a reader must open to
+follow one behaviour end to end (target: 1–2). `node scripts/check-imports.mjs` (target: no cycle
+among a package's modules, no helper importing a feature). `git grep -c "@internal"`.
 
 ## C8. Doc comments (weight 5)
 
@@ -448,7 +453,7 @@ These are choices, not lapses. Grade the internals under them; never deduct for 
 | **Diagnostic codes** (`editorError("core/not-in-schema", …, { kind: RangeError })`) | A test or an error boundary switches on a code, not on words. | Not a deduction: it is `RangeError` plus a `code`. Grade C13 on the kind and the message as Marijn would. |
 | **`Options`, not `Config`**, and `/** */`, not `///` | One word across the codebase; TypeScript shows only `/** */` on hover without a build step. | Never a deduction. |
 | **One import path per extension** (`@editor-components/extensions/bold`, `/gap-cursor`, `/doc`) where CodeMirror groups a concept in one module (`@codemirror/commands`) | Each path tree-shakes to its feature, and it is the import people expect from Tiptap (`@tiptap/extension-bold`). | Not a deduction. C7's median and p90 file length leave out a file that exists only as one extension's entry (`check-length.mjs --stats`). Deduct under C7 if a feature spreads over several files a reader must open, or if two entries export one name. |
-| **More lints than Marijn** (`check-*` scripts) | They keep rules from drifting across 30 packages. | Never a deduction, but a lint that forces a worse shape (the 400-line file budget) is graded by the shape it forces (C7). |
+| **More lints than Marijn** (`check-*` scripts) | They keep rules from drifting across 30 packages. | Never a deduction, but a lint that forces a worse shape (a file budget that splits a concept) is graded by the shape it forces (C7). |
 
 ---
 
