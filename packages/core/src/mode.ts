@@ -1,8 +1,8 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { Compartment, plugin } from "./config";
+import { Compartment, plugin } from "./extension";
 import { Facet, type Extension } from "./facet";
-import { StateEffect, isHistoryTransaction, skipHistory } from "./transaction";
-import { allowDocChange, isAllowedDocChange, isRemoteTransaction, markBookkeeping, markDirect } from "./transaction";
+import { isHistoryTransaction, isRemoteTransaction } from "./transaction";
+import { allowDocChange, isAllowedDocChange, markBookkeeping, markDirect, StateEffect, skipHistory } from "./transaction";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on

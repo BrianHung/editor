@@ -10,12 +10,14 @@ import {
   Fragment,
   Mark,
 } from "prosemirror-model";
-import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./config";
+import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./extension";
 import { isDOMElement } from "./dom";
 import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
-import { allowDocChange, changedRanges, isRemoteTransaction, isHistoryTransaction, markDirect } from "./transaction";
+import { changedRanges } from "./change";
+import { allowDocChange, markDirect } from "./transaction";
+import { isRemoteTransaction, isHistoryTransaction } from "./transaction";
 
 /** The inputs to a facet, in priority order. */
 const valuesOf = <I>(groups: Map<Facet<unknown, unknown>, Part[]>, facet: Facet<I, unknown>): I[] =>

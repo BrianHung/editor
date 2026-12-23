@@ -3,8 +3,9 @@ import { Mapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { asExtension, Facet, type Extension } from "./facet";
-import { correction as correctionFacet, dispatchFilter, plugin, settle } from "./config";
-import { allowDocChange, StateEffect, effectsIn, effectValues, isRemoteTransaction, isHistoryTransaction } from "./transaction";
+import { correction as correctionFacet, plugin } from "./extension";
+import { allowDocChange, StateEffect, effectsIn, effectValues } from "./transaction";
+import { isRemoteTransaction, isHistoryTransaction } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
 interface Live<V> {
@@ -400,26 +401,7 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
 }
 
 /** Marks a transaction whose corrections ran as it was built, so `correctionsAfter` leaves it alone. */
-const correctedKey = new PluginKey<true>("corrected");
-
-/** Run `state`'s corrections on `tr`, when it is an edit of the editor's own, and mark it corrected. */
-function correct(tr: Transaction, state: EditorState): Transaction {
-  if (!isRemoteTransaction(tr, state) && !isHistoryTransaction(tr, state)) for (const correction of correctionFacet.get(state)) correction(tr, state);
-  return tr.setMeta(correctedKey, true);
-}
-
-/**
- * `tr` through each dispatch filter, highest priority first, then each correction when it is an
- * edit of the editor's own; null when a filter drops it.
- */
-export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
-  let next: Transaction | null = tr;
-  for (const filter of dispatchFilter.get(state)) {
-    next = filter(next, state);
-    if (!next) return null;
-  }
-  return correct(next, state);
-}
+export const correctedKey = new PluginKey<true>("corrected");
 
 /**
  * The corrections of a transaction applied without a view's dispatch (`state.apply` in a test, a
@@ -448,13 +430,3 @@ export const correctionsAfter = new Plugin({
     return out;
   },
 });
-
-/** A view's `dispatchTransaction`: filter the transaction, apply it, record it for the listeners, show it. */
-export function dispatchTransaction(this: EditorView, tr: Transaction): void {
-  const state = this.state;
-  const filtered = filterDispatch(state, tr);
-  if (!filtered) return;
-  const applied = state.applyTransaction(filtered);
-  recordTransactions(this, state, applied);
-  this.updateState(settle(applied.state));
-}

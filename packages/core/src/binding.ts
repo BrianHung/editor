@@ -11,11 +11,22 @@
  * drops marks on blocks says so with `keepsBlockMarks`.
  */
 
-export { addTransactionListener, dispatchTransaction, filterDispatch, recordTransactions } from "./view";
+export { addTransactionListener, recordTransactions } from "./view";
+export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
-export { carryOver, copyMeta, isRemoteTransaction, rebaseTransaction } from "./transaction";
-export { historyTransaction, isHistoryTransaction, type KeptPosition, keptPosition, positionFinder, remoteEffect, remoteTransaction } from "./transaction";
+export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
+export {
+  historyTransaction,
+  isHistoryTransaction,
+  isRemoteTransaction,
+  type KeptPosition,
+  keptPosition,
+  positionFinder,
+  remoteEffect,
+  remoteTransaction,
+} from "./transaction";
 export { readMutations } from "./dom";
 export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
-export { type ComponentTypes, type Components, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./config";
+export type { Components } from "./config";
+export { type ComponentTypes, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./extension";
 export { type Direction, textDirection } from "./dom";

@@ -2,7 +2,7 @@
 // without a DOM too, through a stand-in document whose fragments print themselves, so a server can
 // render a page.
 import { DOMSerializer, type Node } from "prosemirror-model";
-import { leafText } from "./config";
+import { leafText } from "./text";
 
 /** Options for `htmlOf`. */
 export interface HTMLOptions {

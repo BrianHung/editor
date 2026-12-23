@@ -1,12 +1,18 @@
 // The primitives, as CodeMirror's: extensions made of facet inputs, ordered by precedence, some in
 // compartments that change while the editor runs.
-export { Compartment } from "./config";
+export { Compartment } from "./extension";
 export { type Extension, type ExtensionContext, Facet, Prec, union } from "./facet";
 export { StateEffect } from "./transaction";
-export { Command } from "./commands";
-export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
 
-// The built-in facets: what the schema, the plugins, the keys and the views are made from.
+// A state and its content.
+export type { Content } from "./extension";
+export { type CreateStateOptions, createState, parseContent, setContent } from "./state";
+
+// Words: translations every part reads.
+export { phrase, type Phrases, phrases } from "./phrases";
+
+// The built-in facets: what the schema, the plugins, the keys and the views are made from. Input
+// rules and listeners are with commands and views, below.
 export { type KeyBindings, keymap } from "./facet";
 export {
   correction,
@@ -18,18 +24,11 @@ export {
   nodeViews,
   plugin,
   type PluginSource,
-} from "./config";
-export { inputRule } from "./commands";
-export { effectListener, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
+} from "./extension";
 
-// What a screen reader says of what it can't see.
-export { announce } from "./view";
-
-// A state, its content and its mode.
-export { type Content, type CreateStateOptions, createState, parseContent, setContent } from "./config";
-export { type EditorMode, mode, type ModeOptions, modeOf } from "./mode";
-
-// Commands every editor has: named ones that extensions add handlers to, and commands over types.
+// Commands: named ones every editor has, which extensions add handlers to, commands over types, and
+// the input rules that run them as you type.
+export { Command, inputRule } from "./commands";
 export {
   clearFormatting,
   deleteBackward,
@@ -47,8 +46,15 @@ export {
   undo,
 } from "./commands";
 
-// Words: translations every part reads.
-export { phrase, type Phrases, phrases } from "./config";
+// Views: plugins that live as long as a view, its measuring, and what listens to its transactions.
+export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
+export { effectListener, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
+
+// What a screen reader says of what it can't see.
+export { announce } from "./view";
+
+// What a person may do: edit, suggest, comment or view.
+export { type EditorMode, mode, type ModeOptions, modeOf } from "./mode";
 
 export { type AttrsOf, attrsReader } from "./schema";
 export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
@@ -58,24 +64,19 @@ export type { DiagnosticCodes } from "./diagnostic-codes";
 // (`stripInternal`): not API, and it may change in any release. Each is `@internal` where it is
 // declared; the statements say so too, or the types' bundler keeps a re-export of a stripped name.
 /** @internal */
-export {
-  changedMapping,
-  changedRanges,
-  effectsIn,
-  imeCompositionOf,
-  isDirectEdit,
-  mapPos,
-  mapPosOrNull,
-  positionFinderOf,
-  skipHistory,
-  skipsHistory,
-} from "./transaction";
+export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./change";
+/** @internal */
+export { effectsIn, imeCompositionOf, isDirectEdit, positionFinderOf, skipHistory, skipsHistory } from "./transaction";
 /** @internal */
 export { type ArrowDirection, arrowIsForward, directionOf, isComposing, isComposingKey, isDOMElement, isDOMNode, watchCompositions } from "./dom";
 /** @internal */
 export { addAttrs, sameFor } from "./schema";
 /** @internal */
-export { blockMark, isInCode, leafText, pasteOneLine, randomId, textSlice, translate } from "./config";
+export { blockMark } from "./extension";
+/** @internal */
+export { isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
+/** @internal */
+export { translate } from "./phrases";
 /** @internal */
 export { type EditorErrorOptions, editorError, logWarning } from "./diagnostic";
 /** @internal */

@@ -1,7 +1,8 @@
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
 import { editorError } from "./diagnostic";
-import type { Compartment, ConfigurationOutput } from "./config";
+import type { ConfigurationOutput } from "./config";
+import type { Compartment } from "./extension";
 
 // The configuration system, as CodeMirror's: extensions are trees of facet inputs, resolved into one
 // value per facet, with compartments that can be swapped while the editor runs.
