@@ -823,7 +823,7 @@ export const styleLayers: string[][] = [
 ];
 
 export const toggleHeadingKeys: string[][] = [
-  ["`#`, `##` or `###`, space, then `>` and space", "Makes the line a toggle heading"],
+  ["`#` to `####`, space, then `>` and space", "Makes the line a toggle heading"],
   ["Return at the end of the heading", "Starts the first block inside an open toggle heading, or a paragraph after a folded one"],
   ["⌘Return", "Folds or unfolds the toggle heading at the cursor"],
   ["Backspace at the start", "Makes it a plain heading, followed by the blocks that were inside"],

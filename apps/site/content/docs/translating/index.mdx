@@ -47,7 +47,7 @@ To change the language while the editor runs, put the record in a [compartment](
   <LanguageSwitchDemo />
 </ComponentPreview>
 
-Outside React, add the compartment's effect to any transaction:
+Keep each language's extension in a constant, outside the component, so the compartment changes only when the language does. Outside React, add the compartment's effect to any transaction:
 
 ```ts
 import { Compartment, phrases, StateEffect } from "@editor-components/core";

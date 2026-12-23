@@ -987,7 +987,7 @@ The public API at the freeze. A name below changes only with a major version. Ev
   `combineConfig`), `Prec`, `Compartment`, `StateEffect`, `Command` (`define`, `sequence`, `keysOf`,
   `Named`), `ViewPlugin`, `requestMeasure`, `union`; the built-in facets `nodeSpecs`,
   `markSpecs`, `nodeAttr`, `nodeViews`, `plugin`, `keymap`, `inputRule`, `correction`,
-  `dispatchFilter`, `transactionListener`, `onEffect`, `phrases` with `phrase`, `announce`;
+  `dispatchFilter`, `transactionListener`, `effectListener`, `phrases` with `phrase`, `announce`;
   `createState`, `parseContent`, `setContent`, `mode` (`set`, `markDirect`, `markBookkeeping`,
   `allowDocChange`, `isEditable`), `modeOf`; the named commands
   `enter`, `deleteBackward`, `deleteForward`, `undo`, `redo`, `indent`, `outdent`; the commands over
