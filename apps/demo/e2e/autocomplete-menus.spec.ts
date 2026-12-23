@@ -66,6 +66,25 @@ test("/ before text opens the menu without a hint", { tag: "@landing" }, async (
   await expect(line).toHaveText(`/${before}`);
 });
 
+test("query chip: the hint follows the /, one line stays put", async ({ page }) => {
+  await page.goto("/examples/page-editor/");
+  const line = page.getByLabel("Page text").first().locator(":scope > p").last();
+  await line.click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  const query = (await page.locator("[data-autocomplete-query]").boundingBox())!;
+  const hint = (await page.locator(".autocomplete-placeholder").boundingBox())!;
+  expect(hint.x).toBeCloseTo(query.x + query.width, 0);
+
+  await page.goto("/examples/message-composer/");
+  const text = page.getByRole("textbox", { name: "Type / or @" });
+  await text.click();
+  await page.keyboard.type("Hi @");
+  await expect(text.locator("[data-autocomplete-query]")).toBeVisible();
+  expect(await text.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+});
+
 test("page / menu: Suggested, then Basic blocks with Markdown", async ({ page }) => {
   // Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown
   await atEnd(page, "Notion");
