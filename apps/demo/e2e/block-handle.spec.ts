@@ -106,41 +106,54 @@ test("a dragged block shows its drop line until the drop", async ({ page }) => {
   await expect.poll(async () => blocks.nth(3).textContent()).toBe(moved);
 });
 
-test("a numbered item dropped above bullets stays its own list", async ({ page }) => {
-  // dragged by its grip to the line above a bulleted list, a numbered item lands there as its own numbered list, not a bullet
-  await page.goto("/examples/page-editor/");
-  const editor = page.getByLabel("Page text").first();
-  const handle = page.getByRole("button", { name: "Block options" });
-  const line = page.locator('[data-slot="editor-drop-indicator"]');
-  await editor.locator(":scope > p").last().click();
-  await page.keyboard.press("End");
-  for (const key of ["Enter", "- bullet a", "Enter", "bullet b", "Enter", "Enter", "1. num one", "Enter", "num two"])
-    await (key === "Enter" ? page.keyboard.press(key) : page.keyboard.type(key));
-  const bullets = editor.locator(":scope > ul", { hasText: "bullet a" });
-  const item = editor.locator("li", { hasText: "num two" }).locator("p");
-  // In the middle of the window, so the drag above the list stays inside it.
-  await bullets.evaluate((list) => list.scrollIntoView({ block: "center" }));
+// Lists as lists of items (`ul > li`) and as items that are blocks of their own (`[data-list-kind]`).
+for (const { lists, url, region } of [
+  { lists: "nested", url: "/examples/page-editor/", region: null },
+  { lists: "flat", url: "/", region: "Notion" },
+]) {
+  test(`a numbered item dropped above bullets stays one, ${lists}`, async ({ page }) => {
+    // dragged by its grip to the line above a bulleted list, a numbered item lands there, still numbered, not as a bullet
+    await page.goto(url);
+    const editor = (region ? page.getByRole("region", { name: region }) : page).getByLabel("Page text").first();
+    const handle = page.getByRole("button", { name: "Block options" });
+    const line = page.locator('[data-slot="editor-drop-indicator"]');
+    await editor.locator(":scope > p").last().click();
+    await page.keyboard.press("End");
+    for (const key of ["Enter", "- bullet a", "Enter", "bullet b", "Enter", "Enter", "1. num one", "Enter", "num two"])
+      await (key === "Enter" ? page.keyboard.press(key) : page.keyboard.type(key));
+    // The top-level block the bullets start with: their list, or the first bullet.
+    const bullets = editor.locator(":scope > *", { hasText: "bullet a" });
+    const item = editor.getByText("num two", { exact: true });
+    // In the middle of the window, so the drag above the list stays inside it; at once, so what is
+    // measured next stays where it is.
+    await bullets.evaluate((list) => list.scrollIntoView({ block: "center", behavior: "instant" }));
 
-  const box = (await item.boundingBox())!;
-  await page.mouse.move(box.x + 30, box.y + box.height / 2);
-  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
-  const from = (await handle.boundingBox())!;
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  const list = (await bullets.boundingBox())!;
-  // At the list's left edge, nearer its own top than its first item's, which is set in.
-  await page.mouse.move(list.x + 4, list.y - 2, { steps: 10 });
-  // The browser sends dragover again while the pointer rests; a last small move stands in for it.
-  await page.mouse.move(list.x + 5, list.y - 2);
-  // The line is along the top of the list, as wide as it: above it, not inside it before its first item.
-  await expect(line).toHaveCount(1);
-  const drawn = (await line.boundingBox())!;
-  expect(Math.abs(drawn.y + drawn.height / 2 - list.y)).toBeLessThan(8);
-  expect(Math.abs(drawn.width - list.width)).toBeLessThan(2);
+    const box = (await item.boundingBox())!;
+    await page.mouse.move(box.x + 30, box.y + box.height / 2);
+    await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+    const from = (await handle.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    const target = (await bullets.boundingBox())!;
+    // At the bullets' left edge, nearer their own top than a first item's, which is set in.
+    await page.mouse.move(target.x + 4, target.y - 2, { steps: 10 });
+    // The browser sends dragover again while the pointer rests; a last small move stands in for it.
+    await page.mouse.move(target.x + 5, target.y - 2);
+    // The line is along the top of the bullets, as wide as they are: above them, not inside before the first.
+    await expect(line).toHaveCount(1);
+    const drawn = (await line.boundingBox())!;
+    expect(Math.abs(drawn.y + drawn.height / 2 - target.y)).toBeLessThan(8);
+    expect(Math.abs(drawn.width - target.width)).toBeLessThan(2);
 
-  await page.mouse.up();
-  await expect(line).toHaveCount(0);
-  await expect
-    .poll(() => item.evaluate((p) => [p.closest("li")!.parentElement!.tagName, p.closest("li")!.parentElement!.nextElementSibling?.textContent]))
-    .toEqual(["OL", "bullet abullet b"]);
-});
+    await page.mouse.up();
+    await expect(line).toHaveCount(0);
+    // The top-level block holding it is numbered, and the bullets come right after it.
+    const landed = () =>
+      editor.evaluate((el) => {
+        const block = [...el.children].find((child) => child.textContent === "num two");
+        const numbered = block?.tagName === "OL" || block?.getAttribute("data-list-kind") === "ordered";
+        return [numbered, block?.nextElementSibling?.textContent?.startsWith("bullet a")];
+      });
+    await expect.poll(landed).toEqual([true, true]);
+  });
+}
