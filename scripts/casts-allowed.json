@@ -88,5 +88,10 @@
     "file": "packages/core/src/facet.ts",
     "code": "combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>",
     "why": "`combineConfig`: each merge function takes its own option's values, which the options gathered by name hold."
+  },
+  {
+    "file": "packages/core/src/config.ts",
+    "code": "input as T",
+    "why": "`madeAs`: a computed part's input has its facet's input type, which a list of every facet's parts can't type."
   }
 ]

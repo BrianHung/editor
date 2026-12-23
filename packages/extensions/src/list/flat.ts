@@ -1,4 +1,4 @@
-import { type NodeSpec, type DOMOutputSpec, type Node, type ResolvedPos, type TagParseRule, Schema } from "prosemirror-model";
+import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
 import { Command, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
@@ -21,7 +21,7 @@ import {
 } from "prosemirror-flat-list";
 import { flatListAttrs, flatListAttrsOf, joinAfterList, listTypes } from "./shared";
 import { InputRule } from "prosemirror-inputrules";
-import type { EditorState, Transaction } from "prosemirror-state";
+import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { folding, isFolded } from "./fold";
 import { checkboxAttrs, checkboxImageRule, checkboxName, isTaskChecked, isTaskItem, namedBoxes, todoShortcuts, toggleChecked } from "./task";
 import { blockOfFirstLine } from "../utils/structure";
@@ -137,7 +137,7 @@ function splitOut(state: EditorState): Transaction | null {
  * rather than joining the item's line. Backspace first lifts, then joins.
  */
 const liftBodyBlock: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as { $cursor?: ResolvedPos | null };
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0) return false;
   const split = splitOut(state);
   if (!split) return false;

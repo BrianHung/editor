@@ -273,11 +273,14 @@ export function resolveExtension(
  * inputs to read), `make`, which makes a plugin, keymap or rule part, and `once`, which makes a part
  * again only when the inputs of a facet it was computed from changed (a compartment's `reconfigure`).
  */
+/** A computed part's input, of the type its facet's other inputs have: the parts of every facet are one list, which can't type each. */
+const madeAs = <T>(input: unknown): T => input as T;
+
 function partMaker(schema: Schema, groups: ReadonlyMap<Facet<unknown, unknown>, readonly Part[]>, previous?: ReadonlyMap<Facet<unknown, unknown>, unknown>) {
   const values = facetValues(schema, groups, madeFacets, previous);
   const valueIn = (facet: Facet<unknown, unknown>) => (values.has(facet) ? values.get(facet) : facet.default);
   /** What a part of a facet the configuration makes holds: its value, or, computed (`facet.compute`), made for this editor from its dependencies. */
-  const make = <T>(part: Part & { value: T }): T => (part.computed ? (computeInput(part.computed, schema, valueIn) as T) : part.value);
+  const make = <T>(part: Part & { value: T }): T => (part.computed ? madeAs<T>(computeInput(part.computed, schema, valueIn)) : part.value);
   /** What `part` makes: what it made last time while the facets it is computed from are unchanged, recorded in `into`. */
   const once = <T>(had: PartOutput<T> | undefined, into: Map<Part, PartOutput<T>>, part: Part, make: () => T[]): readonly T[] => {
     if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) had = { out: make(), read: readOf(part, groups) };

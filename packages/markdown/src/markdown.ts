@@ -173,7 +173,13 @@ function excludedMarks(schema: Schema, tokens: Readonly<Record<string, ParseSpec
     return spec?.mark ? schema.marks[spec.mark] : undefined;
   };
   const excludes = (type: MarkType) => Object.values(schema.marks).some((other) => other !== type && type.excludes(other));
-  if (!Object.values(tokens).some((spec) => spec.mark && schema.marks[spec.mark] && excludes(schema.marks[spec.mark] as MarkType))) return () => {};
+  if (
+    !Object.values(tokens).some((spec) => {
+      const type = spec.mark ? schema.marks[spec.mark] : undefined;
+      return !!type && excludes(type);
+    })
+  )
+    return () => {};
   return (md) => {
     md.core.ruler.push("excluded_marks", (state) => {
       const closing = (open: Token) => {
