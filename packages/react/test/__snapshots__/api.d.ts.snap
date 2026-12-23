@@ -139,7 +139,7 @@ interface TokenGroup<Name extends TokenName = TokenName> {
     readonly heading: string;
     readonly tokens: readonly TokenSpec<Name>[];
 }
-declare const groups: (TokenGroup<"--editor-font" | "--editor-font-mono" | "--editor-font-size" | "--editor-line-height"> | TokenGroup<"--editor-block-gap" | "--editor-list-indent" | "--editor-min-height"> | TokenGroup<"--editor-icon-size-xs" | "--editor-icon-size-sm" | "--editor-icon-size" | "--editor-icon-size-lg"> | TokenGroup<"--editor-selected"> | TokenGroup<"--editor-menu-width" | "--editor-menu-item-height" | "--editor-menu-trigger-gap" | "--editor-menu-trigger-shift" | "--editor-menu-scroll-fade" | "--editor-menu-scroll-fade-mode" | "--editor-menu-scroll-fade-curve"> | TokenGroup<"--editor-page-content-width" | "--editor-page-wide-width" | "--editor-page-gutter" | "--editor-page-block-gap" | "--editor-page-cover-height" | "--editor-page-header-padding" | "--editor-page-icon-padding" | "--editor-page-inset"> | TokenGroup<"--editor-toolbar-button-size"> | TokenGroup<"--editor-table-width" | "--editor-table-column-width"> | TokenGroup<"--editor-table-sticky-top" | "--editor-table-header-offset"> | TokenGroup<"--editor-diagram-inset"> | TokenGroup<"--editor-toc-depth"> | TokenGroup<"--editor-collab-color"> | TokenGroup<"--editor-composer-max-height"> | TokenGroup<"--editor-code-text" | "--editor-code-comment" | "--editor-code-comment-font-style" | "--editor-code-keyword" | "--editor-code-operator" | "--editor-code-punctuation" | "--editor-code-string" | "--editor-code-regex" | "--editor-code-number" | "--editor-code-constant" | "--editor-code-function" | "--editor-code-type" | "--editor-code-class" | "--editor-code-variable" | "--editor-code-property" | "--editor-code-attribute" | "--editor-code-tag"> | TokenGroup<"--editor-code-theme-background" | "--editor-code-theme-foreground" | "--editor-media-width" | "--editor-media-height" | "--editor-media-aspect" | "--editor-column-width" | "--editor-column-preview-width" | "--editor-fade" | "--editor-fade-start" | "--editor-fade-end">)[];
+declare const groups: (TokenGroup<"--editor-font" | "--editor-font-mono" | "--editor-font-size" | "--editor-line-height"> | TokenGroup<"--editor-block-gap" | "--editor-list-indent" | "--editor-min-height"> | TokenGroup<"--editor-bullet-1" | "--editor-bullet-2" | "--editor-bullet-3" | "--editor-number-1" | "--editor-number-2" | "--editor-number-3" | "--editor-list-marker-width"> | TokenGroup<"--editor-icon-size-xs" | "--editor-icon-size-sm" | "--editor-icon-size" | "--editor-icon-size-lg"> | TokenGroup<"--editor-selected"> | TokenGroup<"--editor-menu-width" | "--editor-menu-item-height" | "--editor-menu-item-padding" | "--editor-menu-item-gap" | "--editor-menu-item-font-size" | "--editor-menu-padding" | "--editor-menu-trigger-gap" | "--editor-menu-trigger-shift" | "--editor-menu-scroll-fade" | "--editor-menu-scroll-fade-mode" | "--editor-menu-scroll-fade-curve"> | TokenGroup<"--editor-page-content-width" | "--editor-page-wide-width" | "--editor-page-gutter" | "--editor-page-block-gap" | "--editor-page-cover-height" | "--editor-page-header-padding" | "--editor-page-icon-padding" | "--editor-page-inset"> | TokenGroup<"--editor-toolbar-button-size"> | TokenGroup<"--editor-table-width" | "--editor-table-column-width"> | TokenGroup<"--editor-table-sticky-top" | "--editor-table-header-offset"> | TokenGroup<"--editor-diagram-inset"> | TokenGroup<"--editor-toc-depth"> | TokenGroup<"--editor-collab-color"> | TokenGroup<"--editor-composer-max-height"> | TokenGroup<"--editor-code-text" | "--editor-code-comment" | "--editor-code-comment-font-style" | "--editor-code-keyword" | "--editor-code-operator" | "--editor-code-punctuation" | "--editor-code-string" | "--editor-code-regex" | "--editor-code-number" | "--editor-code-constant" | "--editor-code-function" | "--editor-code-type" | "--editor-code-class" | "--editor-code-variable" | "--editor-code-property" | "--editor-code-attribute" | "--editor-code-tag"> | TokenGroup<"--editor-code-theme-background" | "--editor-code-theme-foreground" | "--editor-media-width" | "--editor-media-height" | "--editor-media-aspect" | "--editor-column-width" | "--editor-column-preview-width" | "--editor-fade" | "--editor-fade-start" | "--editor-fade-end">)[];
 declare const tokenGroups: readonly TokenGroup[];
 type Declared = (typeof groups)[number] extends TokenGroup<infer Name> ? Name : never;
 type EditorToken = Declared;
@@ -156,6 +156,12 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-line-height": string;
     "--editor-block-gap": string;
     "--editor-list-indent": string;
+    "--editor-bullet-1": string;
+    "--editor-bullet-2": string;
+    "--editor-bullet-3": string;
+    "--editor-number-1": string;
+    "--editor-number-2": string;
+    "--editor-number-3": string;
     "--editor-icon-size-xs": string;
     "--editor-icon-size-sm": string;
     "--editor-icon-size": string;
@@ -163,6 +169,10 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-selected": string;
     "--editor-menu-width": string;
     "--editor-menu-item-height": string;
+    "--editor-menu-item-padding": string;
+    "--editor-menu-item-gap": string;
+    "--editor-menu-item-font-size": string;
+    "--editor-menu-padding": string;
     "--editor-menu-trigger-gap": string;
     "--editor-menu-trigger-shift": string;
     "--editor-menu-scroll-fade": string;
