@@ -24,6 +24,7 @@ import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
+import { useNodePos } from "@handlewithcare/react-prosemirror";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -708,8 +709,9 @@ test("unstyled Content opts out of the stylesheets", async () => {
 });
 
 /** A rule drawn by React that reads its own node from the editor's state by its position. */
-function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
-  const name = useEditorState((state) => state.doc.nodeAt(nodeProps.getPos())?.type.name);
+function Rule({ nodeProps: _, ...props }: NodeViewComponentProps) {
+  const pos = useNodePos();
+  const name = useEditorState((state) => state.doc.nodeAt(pos)?.type.name);
   return <hr {...props} data-name={name} />;
 }
 
