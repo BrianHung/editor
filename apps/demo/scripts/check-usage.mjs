@@ -17,6 +17,7 @@
 //   (`registryDoc`), goes to a page or a section that doesn't exist;
 // - a demo page (an `index.html` the demo builds) has no `<title>`, so its tab and its search result read
 //   as its address;
+// - the home page's description doesn't open with the site's tagline (`TAGLINE`);
 // - the prose counts the toggle headings ("Toggle heading 1, 2 and 3") other than the slash menu
 //   has them (`slashOrder`).
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -26,6 +27,7 @@ import ts from "typescript";
 import { installs, registryItems } from "./installs.mjs";
 import { PLUMBING } from "../../site/src/docs/items.ts";
 import { registryDoc } from "../../site/src/docs/registry.ts";
+import { TAGLINE } from "../../site/src/lib/tagline.ts";
 
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
@@ -255,6 +257,8 @@ for (const page of ["index.html", ...readdirSync(demo).filter((dir) => statSync(
   }
   if (!/<title>[^<\s][^<]*<\/title>/.test(html)) problems.push(`apps/demo/${page} has no <title>`);
 }
+const home = readFileSync(join(content, "index.mdx"), "utf8").match(/^description: (.*)$/m)?.[1] ?? "";
+if (!home.startsWith(TAGLINE)) problems.push(`apps/site/content/index.mdx: its description should open with the tagline, "${TAGLINE}"`);
 // The toggle headings, as the docs count them ("Toggle heading 1, 2 and 3", "`toggle-heading-1` to
 // `toggle-heading-4`"): as many as the slash menu has (`slashOrder`).
 const slashOrder = [...readFileSync(join(demo, "registry/slash-menu.tsx"), "utf8").matchAll(/^ {2}"([\w-]+)",$/gm)].map((m) => m[1]);

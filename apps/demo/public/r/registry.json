@@ -127,7 +127,8 @@
         "@editor/init",
         "utils",
         "kbd",
-        "tooltip"
+        "tooltip",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -279,7 +280,8 @@
         "@editor/editor-icons",
         "button",
         "popover",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {
@@ -353,7 +355,8 @@
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "@editor/block-menu-sections"
+        "@editor/block-menu-sections",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -500,7 +503,8 @@
         "@editor/editor-icons",
         "@editor/toolbar-buttons",
         "@editor/toolbar-menus",
-        "button"
+        "button",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -575,7 +579,8 @@
         "popover",
         "@editor/editor-calendar",
         "@editor/editor-icons",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {
@@ -951,7 +956,8 @@
         "utils",
         "@editor/editor-menu",
         "@editor/editor-icons",
-        "@editor/editor-tooltip"
+        "@editor/editor-tooltip",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -999,7 +1005,8 @@
       ],
       "registryDependencies": [
         "@editor/init",
-        "utils"
+        "utils",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1049,7 +1056,8 @@
         "button",
         "input",
         "popover",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {
