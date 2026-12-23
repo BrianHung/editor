@@ -45,7 +45,7 @@ function resolver() {
 function paste(view: EditorView, text: string) {
   const event = Object.assign(new Event("paste"), { clipboardData: { getData: (type: string) => (type === "text/plain" ? text : "") } });
   // jsdom has no ClipboardEvent: the event has the one property handlers read.
-  if (!view.someProp("handlePaste", (f) => f(view, event as unknown as ClipboardEvent, Slice.empty))) view.dispatch(view.state.tr.insertText(text));
+  if (!view.someProp("handlePaste", (f) => f(view, event as unknown as ClipboardEvent, Slice.empty, false))) view.dispatch(view.state.tr.insertText(text));
 }
 
 const URL = "https://prosemirror.net/docs/";

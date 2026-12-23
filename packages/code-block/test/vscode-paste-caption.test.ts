@@ -16,7 +16,7 @@ test("code pasted in a caption doesn't split the figure", () => {
   const event = Object.assign(new Event("paste"), {
     clipboardData: { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "a = 1" })[t] ?? "" },
   }) as unknown as ClipboardEvent;
-  view.someProp("handlePaste", (f) => f(view, event, Slice.empty));
+  view.someProp("handlePaste", (f) => f(view, event, Slice.empty, false));
   const figures = view.state.doc.content.content.filter((n) => n.type.name === "code_figure");
   // One figure, its code untouched; no empty code block split off below it.
   expect(figures).toHaveLength(1);

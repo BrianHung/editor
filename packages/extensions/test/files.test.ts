@@ -26,7 +26,7 @@ const mount = (extension: Extension, content?: Content) => new EditorView(docume
 describe("file handlers", () => {
   const pdf = new File(["%PDF"], "a.pdf", { type: "application/pdf" });
   const paste = (view: EditorView, files: File[]) =>
-    view.someProp("handlePaste", (f) => f(view, { clipboardData: { files, getData: () => "" } } as unknown as ClipboardEvent, Slice.empty));
+    view.someProp("handlePaste", (f) => f(view, { clipboardData: { files, getData: () => "" } } as unknown as ClipboardEvent, Slice.empty, false));
 
   test("pasted files go to handlers by priority", () => {
     const seen: string[] = [];

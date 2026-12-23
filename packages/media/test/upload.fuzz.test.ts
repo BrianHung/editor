@@ -153,7 +153,7 @@ async function execute(actions: Action[]) {
         // Lines from anywhere, or code from VS Code, which says its language beside them.
         const data: Record<string, string> = b < 0.5 ? { "text/plain": "a = 1\nb = 2" } : { "vscode-editor-data": '{"mode":"python"}', "text/plain": "a = 1" };
         const event = Object.assign(new Event("paste"), { clipboardData: { getData: (type: string) => data[type] ?? "" } }) as unknown as ClipboardEvent;
-        if (!view.someProp("handlePaste", (f) => f(view, event, Slice.empty))) view.pasteText(data["text/plain"]!, event);
+        if (!view.someProp("handlePaste", (f) => f(view, event, Slice.empty, false))) view.pasteText(data["text/plain"]!, event);
         if (blocksOf(view.state.doc).length !== count.blocks || view.state.doc.childCount !== count.top) fail("lines pasted in a caption split its block");
       }
       await tick();
@@ -253,7 +253,7 @@ test("office-app text with a picture pastes as text", () => {
     types: ["text/html", "text/plain", "Files"],
     getData: (t: string) => (t === "text/html" ? html : t === "text/plain" ? "Quarterly numbers" : ""),
   };
-  const taken = ed.view.someProp("handlePaste", (f) => f(ed.view, { clipboardData } as unknown as ClipboardEvent, Slice.empty));
+  const taken = ed.view.someProp("handlePaste", (f) => f(ed.view, { clipboardData } as unknown as ClipboardEvent, Slice.empty, false));
   expect(taken).toBeFalsy();
   ed.destroy();
 });

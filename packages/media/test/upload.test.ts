@@ -127,7 +127,7 @@ test("pasted files go in at once in order with progress", async () => {
   const { view, doc, select } = page(upload, ({ doc, p }) => doc(p("Above"), p()));
   select(8);
   const clipboardData = { files: [png(), pdf(), new File(["mp4"], "clip.mp4", { type: "video/mp4" })], getData: () => "" };
-  expect(view.someProp("handlePaste", (f) => f(view, { clipboardData } as unknown as ClipboardEvent, Slice.empty))).toBe(true);
+  expect(view.someProp("handlePaste", (f) => f(view, { clipboardData } as unknown as ClipboardEvent, Slice.empty, false))).toBe(true);
   // In place of the empty line, which stays below for the next words.
   expect(doc()).toBe('doc(paragraph("Above"), image, file, video, paragraph)');
   expect(view.state.doc.child(2).attrs).toMatchObject({ name: "report.pdf", size: 4, src: "", uploadName: "report.pdf" });

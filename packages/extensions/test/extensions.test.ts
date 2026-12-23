@@ -422,7 +422,7 @@ describe("links", () => {
     const paste = () => {
       const event = new Event("paste") as ClipboardEvent;
       Object.defineProperty(event, "clipboardData", { value: { getData: () => "https://example.com" } });
-      return !!view.someProp("handlePaste", (f) => f(view, event, Slice.empty));
+      return !!view.someProp("handlePaste", (f) => f(view, event, Slice.empty, false));
     };
     select(1, 4);
     expect(paste()).toBe(true);

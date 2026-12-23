@@ -65,7 +65,7 @@ test("an image address on an empty line becomes the image", () => {
   const { view, doc, select } = page(docs.doc(docs.p(), docs.pre()));
   const paste = (text: string) =>
     view.someProp("handlePaste", (f) =>
-      f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
+      f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty, false),
     );
   select(3);
   expect(paste("https://example.com/photo.jpg")).toBeFalsy();

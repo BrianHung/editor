@@ -36,7 +36,7 @@ afterEach(() => current?.destroy());
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
 function pasteText(view: EditorView, text: string) {
   const event = Object.assign(new Event("paste"), { clipboardData: { getData: (t: string) => (t === "text/plain" ? text : "") } });
-  if (!view.someProp("handlePaste", (f) => f(view, event as unknown as ClipboardEvent, Slice.empty))) view.dispatch(view.state.tr.insertText(text));
+  if (!view.someProp("handlePaste", (f) => f(view, event as unknown as ClipboardEvent, Slice.empty, false))) view.dispatch(view.state.tr.insertText(text));
 }
 
 /** Paste HTML in at the selection, as one transaction. */

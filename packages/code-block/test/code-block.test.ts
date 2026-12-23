@@ -221,7 +221,7 @@ test("code pasted from editors and highlighters keeps its language", () => {
   current!.select(view.state.doc.content.size - 1);
   const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"typescriptreact"}', "text/plain": "a;\r\nb;" })[t] ?? "" };
   const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
-  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
+  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty, false))).toBe(true);
   expect(doc()).toContain('code_block("a;\\nb;")');
   expect(view.state.doc.lastChild!.attrs.language).toBe("tsx");
 });
@@ -233,7 +233,7 @@ test('pasteFromEditor "lines" pastes a paragraph per line', () => {
   const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\n\r\nc" })[t] ?? "" };
   const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
   const dispatch = vi.spyOn(view, "dispatch");
-  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
+  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty, false))).toBe(true);
   expect(doc()).toBe('doc(paragraph("x if a:"), paragraph("    b"), paragraph, paragraph("c"))');
   // A paste, as ProseMirror's own marks one, for what listens for pastes.
   expect(dispatch.mock.calls[0]?.[0].getMeta("paste")).toBe(true);

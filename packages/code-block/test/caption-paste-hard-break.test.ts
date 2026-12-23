@@ -19,7 +19,7 @@ test("a hard break pasted in a caption keeps words apart", () => {
   expect(slice.content.firstChild!.type.name).toBe("paragraph");
   const captionStart = 1 + figure.firstChild!.nodeSize + 1;
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, captionStart)));
-  view.someProp("handlePaste", (f) => f(view, new Event("paste") as ClipboardEvent, slice));
+  view.someProp("handlePaste", (f) => f(view, new Event("paste") as ClipboardEvent, slice, false));
   expect(view.state.doc.firstChild!.lastChild!.textContent).toBe("one two");
   destroy();
 });
