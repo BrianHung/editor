@@ -1,6 +1,6 @@
 <div align="center">
   <h1>Editor Components</h1>
-  <p>Unstyled, composable components for ProseMirror editors in React.</p>
+  <p>Composable rich-text editor for React, on ProseMirror.</p>
   <p><a href="https://editor-components.brianhung.me">Documentation</a></p>
 </div>
 

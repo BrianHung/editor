@@ -34,7 +34,7 @@ const extension = union(basicSetup(), german);
 </Editor.Root>;
 ```
 
-`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words. To switch languages while the editor runs, put the record in a [compartment](/docs/concepts/#compartments).
+`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words.
 
 Phrases apply in the document, in screen reader announcements, and in React parts, which read them with `usePhrase()`:
 
@@ -47,7 +47,53 @@ function Publish() {
 }
 ```
 
-Props such as `SlashMenu`'s `empty` still override the phrase.
+Props such as `SlashMenu`'s `empty` still override the phrase. A placeholder and an `aria-label` that your app passes, such as `Editor.Content`'s `aria-label` above, are props, not phrases: translate them where you pass them.
+
+## Switching languages
+
+To change the language while the editor runs, put the record in a [compartment](/docs/concepts/#compartments) and reconfigure it. In React, `useCompartment` puts a record in the compartment while the component is mounted, and again whenever the record changes:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Compartment, phrases, union } from "@editor-components/core";
+import { Editor, useCompartment } from "@editor-components/react";
+
+const language = Compartment.define("language");
+const extension = union(basicSetup(), language.of(phrases.of({})));
+
+const german = phrases.of({ "Block options": "Blockoptionen", "Turn into": "Umwandeln in" });
+const english = phrases.of({});
+
+function Language({ locale }: { locale: "de" | "en" }) {
+  useCompartment(language, locale === "de" ? german : english);
+  return null;
+}
+
+function Page({ locale }: { locale: "de" | "en" }) {
+  return (
+    <Editor.Root extension={extension}>
+      <Language locale={locale} />
+      <Editor.Content aria-label={locale === "de" ? "Seitentext" : "Page text"} />
+    </Editor.Root>
+  );
+}
+```
+
+Keep each record in a constant, outside the component, so the compartment changes only when the language does. Without React, add the compartment's effect to a transaction:
+
+```ts
+import { basicSetup } from "@editor-components/basic";
+import { Compartment, StateEffect, createState, phrases, union } from "@editor-components/core";
+
+const language = Compartment.define("language");
+const start = createState(union(basicSetup(), language.of(phrases.of({}))));
+
+// In a view of `start`:
+const german = phrases.of({ "Block options": "Blockoptionen" });
+view.dispatch(StateEffect.add(view.state.tr, language.reconfigure(german)));
+```
+
+The new phrases apply as the transaction does, in the document and in the parts that read them with `usePhrase()`.
 
 ## Right to left
 

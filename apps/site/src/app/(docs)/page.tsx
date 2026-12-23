@@ -11,7 +11,7 @@ const page = homePage();
 const meta = {
   path: "/",
   heading: site.name,
-  title: `${site.name} · Unstyled, composable rich-text editor for React`,
+  title: `${site.name} · Composable rich-text editor for React`,
   description: page.data.description ?? "",
 };
 
