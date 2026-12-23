@@ -38,13 +38,15 @@ The [reference](#reference) lists every token and its default. With Tailwind CSS
 
 A part that a look draws apart from the page has tokens for its surface. Each is unset, and reads the shadcn/ui variable it stands for, so your theme still reaches it:
 
-- **Popups** (menus, popovers, the find bar, dialogs): `--editor-popup-radius`, `--editor-popup-background`, `--editor-popup-border`, `--editor-popup-border-width` and `--editor-popup-shadow`, which read `--radius-lg`, `--popover` and `--border`.
+- **Popups** (menus, popovers, the find bar, dialogs): `--editor-popup-radius`, `--editor-popup-background`, `--editor-popup-border`, `--editor-popup-border-width` and `--editor-popup-shadow`, which read `--radius`, `--popover` and `--border`.
 - **The formatting toolbar**: `--editor-toolbar-radius`, `--editor-toolbar-background`, `--editor-toolbar-border` and `--editor-toolbar-shadow`, which read the popup's, and its buttons' `--editor-toolbar-button-active`.
-- **Menus**: `--editor-menu-padding-block` and `--editor-menu-padding-inline`, which read `--editor-menu-padding`; `--editor-menu-item-highlight` for the highlighted row and the controls inside a popup, which reads `--accent`; `--editor-menu-muted` for their secondary text, which reads `--muted-foreground`; and the label, separator, icon and shortcut tokens beside them. A row's shortcut keys and its Markdown take `--editor-menu-shortcut-color` and `--editor-menu-shortcut-font-size`; the keys also take `--editor-menu-shortcut-weight` and `--editor-menu-shortcut-tracking`.
-- **Quiet buttons** (a toolbar's, the find bar's, a block's handle): `--editor-button-hover` and `--editor-button-radius`, which read `--accent` and `--radius-md`.
+- **Menus**: `--editor-menu-padding-block` and `--editor-menu-padding-inline`, which read `--editor-menu-padding`; `--editor-menu-item-highlight` for the highlighted row and the controls inside a popup, which reads `--accent`; `--editor-menu-muted` for their secondary text, which reads `--muted-foreground`; and the label, separator, icon and shortcut tokens beside them. A row's shortcut keys and its Markdown take `--editor-menu-shortcut-color` and `--editor-menu-shortcut-font-size`; the keys also take `--editor-menu-shortcut-weight` and `--editor-menu-shortcut-tracking`. A menu fades in over `--editor-menu-duration`, on `--editor-menu-easing`, growing from `--editor-menu-enter-scale` at `--editor-menu-origin`; a menu opened by typing takes `--editor-menu-typed-duration` instead, and opens at once by default.
+- **Quiet buttons** (a toolbar's, the find bar's, a block's handle): `--editor-button-hover` and `--editor-button-radius`, which read `--accent` and `--radius` less 2px.
 - **Tooltips**: `--editor-tooltip-background` and `--editor-tooltip-foreground`, which read `--foreground` and `--background`, and their size and spacing.
 - **Images, videos, files and embeds**: `--editor-media-fill`, the `--editor-media-placeholder-*` tokens for an empty block, `--editor-media-caption-color`, `--editor-media-error-color` and `--editor-progress-track`, which read `--muted`, `--muted-foreground`, `--accent` and `--destructive`.
 - **The message box**: `--editor-composer-radius`, `--editor-composer-background`, `--editor-composer-border`, the focus tokens, `--editor-composer-button-size` and `--editor-composer-button-radius` for its buttons, and `--editor-composer-send-radius` when Send's corners differ from the others'.
+- **Switches** in a menu: `--editor-switch-track` and `--editor-switch-checked`, which read `--border` and `--primary`.
+- **The page's outline**: `--editor-outline-line` and `--editor-outline-line-active`, the lines that stand for its headings, which read `--muted-foreground` and `--foreground`.
 
 ```css
 .my-editor {
@@ -63,6 +65,8 @@ The page's text has tokens for what a look most often changes, so a look sets a 
 - **Mentions**: `--editor-mention-margin`, outside a person's chip, so its fill can reach past the text without moving it.
 - **What you type to open a menu** (`/`, `@`, `:`): `--editor-query-padding-block`, `--editor-query-padding-start`, `--editor-query-padding-end`, `--editor-query-border`, `--editor-query-radius` and `--editor-query-background`. The chip reaches back by its padding, so the text stays where it was.
 - **Toggle headings** take the space above a heading of their level, `--editor-h1-space` to `--editor-h6-space`.
+- **Dividers**: `--editor-divider-color`, which reads `--border`.
+- **Bookmarks**: `--editor-bookmark-border` and `--editor-bookmark-radius`, which read `--border` and `--radius` less 2px.
 
 ## List markers
 
