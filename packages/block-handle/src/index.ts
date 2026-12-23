@@ -72,7 +72,10 @@ function hideBlockHandle(view: EditorView): void {
 }
 
 function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void {
-  const slice = view.state.selection.content();
+  // Open through the blocks' parents, as `Selection.content` is for all but a node selection, so a
+  // drop where only the list an item came from fits keeps that list.
+  const { from, to } = view.state.selection;
+  const slice = view.state.doc.slice(from, to, true);
   const { dom, text } = view.serializeForClipboard(slice);
   dataTransfer.clearData();
   dataTransfer.setData("text/html", dom.innerHTML);

@@ -105,3 +105,42 @@ test("a dragged block shows its drop line until the drop", async ({ page }) => {
   await expect(line).toHaveCount(0);
   await expect.poll(async () => blocks.nth(3).textContent()).toBe(moved);
 });
+
+test("a numbered item dropped above bullets stays its own list", async ({ page }) => {
+  // dragged by its grip to the line above a bulleted list, a numbered item lands there as its own numbered list, not a bullet
+  await page.goto("/examples/page-editor/");
+  const editor = page.getByLabel("Page text").first();
+  const handle = page.getByRole("button", { name: "Block options" });
+  const line = page.locator('[data-slot="editor-drop-indicator"]');
+  await editor.locator(":scope > p").last().click();
+  await page.keyboard.press("End");
+  for (const key of ["Enter", "- bullet a", "Enter", "bullet b", "Enter", "Enter", "1. num one", "Enter", "num two"])
+    await (key === "Enter" ? page.keyboard.press(key) : page.keyboard.type(key));
+  const bullets = editor.locator(":scope > ul", { hasText: "bullet a" });
+  const item = editor.locator("li", { hasText: "num two" }).locator("p");
+  // In the middle of the window, so the drag above the list stays inside it.
+  await bullets.evaluate((list) => list.scrollIntoView({ block: "center" }));
+
+  const box = (await item.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + box.height / 2);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+  const from = (await handle.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  const list = (await bullets.boundingBox())!;
+  // At the list's left edge, nearer its own top than its first item's, which is set in.
+  await page.mouse.move(list.x + 4, list.y - 2, { steps: 10 });
+  // The browser sends dragover again while the pointer rests; a last small move stands in for it.
+  await page.mouse.move(list.x + 5, list.y - 2);
+  // The line is along the top of the list, as wide as it: above it, not inside it before its first item.
+  await expect(line).toHaveCount(1);
+  const drawn = (await line.boundingBox())!;
+  expect(Math.abs(drawn.y + drawn.height / 2 - list.y)).toBeLessThan(8);
+  expect(Math.abs(drawn.width - list.width)).toBeLessThan(2);
+
+  await page.mouse.up();
+  await expect(line).toHaveCount(0);
+  await expect
+    .poll(() => item.evaluate((p) => [p.closest("li")!.parentElement!.tagName, p.closest("li")!.parentElement!.nextElementSibling?.textContent]))
+    .toEqual(["OL", "bullet abullet b"]);
+});
