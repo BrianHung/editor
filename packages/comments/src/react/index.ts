@@ -1,5 +1,6 @@
 import { type CommentRange, commentsOf, comments } from "@editor-components/comments";
-import { rangeAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { useCallback, useMemo } from "react";
 
 /** A comment's range with a way to find it on screen. */

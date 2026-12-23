@@ -9,8 +9,8 @@ import { isDOMElement } from "@editor-components/core";
  */
 export interface VirtualAnchor {
   getBoundingClientRect: () => DOMRect;
-  /** The element whose scrolling and resizing move it, so the popover follows. */
-  contextElement?: Element | undefined;
+  /** The element whose scrolling and resizing move it, so the popover follows; undefined for none. */
+  contextElement: Element | undefined;
 }
 
 /**

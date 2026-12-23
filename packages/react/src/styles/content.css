@@ -6,7 +6,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -422,7 +422,7 @@
   }
 }
 
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   /*
    * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
    * edit or selection. Only it: other headings scroll as the page's own CSS says.

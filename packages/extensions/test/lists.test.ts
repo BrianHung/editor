@@ -5,7 +5,8 @@ import { apply, type Builder, collabPeers, setup, tagged } from "@editor-compone
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { list } from "../src/list";
-import { toggleFoldAt, collapsibleList } from "../src/toggle-list";
+import { collapsibleList } from "../src/collapsible-list";
+import { folding } from "../src/folding";
 import { liftAtLineStart } from "../src/utils/schema";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
@@ -52,16 +53,16 @@ describe("list.toggleOrdered and toggleToggleList", () => {
 });
 
 describe("continueList", () => {
-  test("splits the item at the cursor", () => apply(extension, doc(ul(li(p("o<a>ne")))), list.continue, doc(ul(li(p("o")), li(p("<a>ne"))))));
+  test("splits the item at the cursor", () => apply(extension, doc(ul(li(p("o<a>ne")))), list.continueItem, doc(ul(li(p("o")), li(p("<a>ne"))))));
 
-  test("lifts an empty item out of the list", () => apply(extension, doc(ul(li(p("one")), li(p("<a>")))), list.continue, doc(ul(li(p("one"))), p("<a>"))));
+  test("lifts an empty item out of the list", () => apply(extension, doc(ul(li(p("one")), li(p("<a>")))), list.continueItem, doc(ul(li(p("one"))), p("<a>"))));
 
-  test("fails outside a list", () => apply(extension, doc(p("o<a>ne")), list.continue, null));
+  test("fails outside a list", () => apply(extension, doc(p("o<a>ne")), list.continueItem, null));
 });
 
 describe("continueOrLeaveList", () => {
   test("an empty nested item leaves every list it is in", () =>
-    apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrLeave, doc(ul(li(p("one"))), p("<a>"))));
+    apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), list.continueOrExit, doc(ul(li(p("one"))), p("<a>"))));
 });
 
 describe("indentListItem and outdentListItem", () => {
@@ -90,11 +91,11 @@ describe("indentListItem and outdentListItem", () => {
     ));
 });
 
-describe("toggleFoldAt", () => {
+describe("folding.toggleAt", () => {
   test("folding moves a cursor in the body to the summary's end", () =>
-    apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), toggleFoldAt(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
+    apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), folding.toggleAt(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
 
-  test("fails where there is no toggle", () => apply(extension, doc(p("o<a>ne")), toggleFoldAt(0), null));
+  test("fails where there is no toggle", () => apply(extension, doc(p("o<a>ne")), folding.toggleAt(0), null));
 });
 
 describe("Backspace at an item's start makes it text where it is", () => {

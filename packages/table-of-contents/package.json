@@ -1,5 +1,5 @@
 {
-  "name": "@editor-components/toc",
+  "name": "@editor-components/table-of-contents",
   "version": "1.0.0-alpha.1",
   "description": "A table of contents for @editor-components/core: the page's headings as a list, a block that shows them, and a command that scrolls to one.",
   "keywords": [
@@ -17,7 +17,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BrianHung/editor.git",
-    "directory": "packages/toc"
+    "directory": "packages/table-of-contents"
   },
   "sideEffects": [
     "**/*.css"

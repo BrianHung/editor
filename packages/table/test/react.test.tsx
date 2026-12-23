@@ -66,9 +66,9 @@ test("a grip opens its line's menu, tracking its table", async () => {
   expect(controls.menu?.anchor.contextElement).toBe(grip);
   await act(async () => controls.toggleHeader("row"));
   expect(controls.header).toEqual({ row: true, column: false });
-  expect(controls.can((pos, line) => table.insertLine(pos, line, "before"))).toBe(true);
+  expect(controls.can((pos, line) => table.insertLineAt(pos, line, "before"))).toBe(true);
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  await act(async () => controls.run(table.duplicateLine));
+  await act(async () => controls.run(table.duplicateLineAt));
   expect(controls.menu).toBeNull();
   expect(view.state.doc.lastChild!.childCount).toBe(3);
   expect(view.state.doc.lastChild!.textContent).toBe("abcdcd");
@@ -284,6 +284,6 @@ test("a row dragged over merged rows lands past them", () => {
     Element.prototype.getBoundingClientRect = original;
   }
   // And the move puts it there.
-  table.moveLine(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
+  table.moveLineAt(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.firstChild!.child(2).textContent).toBe("ab");
 });

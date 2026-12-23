@@ -23,13 +23,13 @@ const selectedCells = (state: EditorState) => {
   return out;
 };
 
-// table.insertLine's contract: "as one undo step, with the new line selected".
+// table.insertLineAt's contract: "as one undo step, with the new line selected".
 test.each([
   ["after", { axis: "row", index: 0 }],
   ["before", { axis: "row", index: 1 }],
   ["after", { axis: "column", index: 0 }],
-] as const)("table.insertLine %s %o selects the new, empty line", (side, line) => {
+] as const)("table.insertLineAt %s %o selects the new, empty line", (side, line) => {
   let state = stateOf(extension, doc(tableNode(tr(td("a"), td("b")), tr(td("c"), td("d"))), p()));
-  table.insertLine(0, line, side)(state, (t) => (state = state.apply(t)));
+  table.insertLineAt(0, line, side)(state, (t) => (state = state.apply(t)));
   expect(selectedCells(state)).toEqual(["", ""]);
 });

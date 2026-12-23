@@ -87,7 +87,7 @@ Everything below comes from `/dates`, except `useDatePicker()` and `DateMentionV
 A date mention has `kind: "date"` and its date in `attrs.date`, in ISO 8601. It is one of two kinds:
 
 - **A day** (`2026-12-25`), with no time or zone.
-- **A time** (`2026-12-25T15:00-08:00`), to the minute, with its UTC offset. `dateMentions.dayAndTime(iso, timeZone?)` returns its day and clock time in a zone.
+- **A time** (`2026-12-25T15:00-08:00`), to the minute, with its UTC offset. `dayAndTime(iso, timeZone?)` returns its day and clock time in a zone.
 
 - `attrs.end` holds a range's end, of the same kind and not before the start.
 - `attrs.timeZone`, an IANA zone such as `"Asia/Tokyo"`, shows times in that zone, named. Without it, readers see their own zone.
@@ -95,7 +95,7 @@ A date mention has `kind: "date"` and its date in `attrs.date`, in ISO 8601. It 
 
 A `DateValue` is `{ date, end?, timeZone?, format? }`; ends given in reverse are swapped.
 
-The `id` is the date, or an ISO 8601 range (`2026-12-09/2026-12-12`). The `label` is the date written out in English, with a time at its original offset and a range's end after an arrow: "December 25, 2026 3:00 PM UTC-8" (`dateMentions.label(value)`). Plain text and Markdown use the label, which never depends on locale.
+The `id` is the date, or an ISO 8601 range (`2026-12-09/2026-12-12`). The `label` is the date written out in English, with a time at its original offset and a range's end after an arrow: "December 25, 2026 3:00 PM UTC-8" (`dateLabel(value)`). Plain text and Markdown use the label, which never depends on locale.
 
 `DateMentionView` shows the date relative to today instead:
 
@@ -120,13 +120,15 @@ Each end is a `<time datetime>`. The day is computed where it is shown, so it ch
 | Include time, in the picker | 9:00 AM to the start and 10:00 AM to an end, in a time field each; off, the days alone |
 | A new start time | The end moves with it, keeping the range's length |
 
-`next friday` is the Friday of next week. Weeks start on the locale's first day, from `dateMentions.firstDayOfWeek(locale)`: Sunday in the US, Monday in France, and Monday (as in ISO 8601) where `Intl.Locale` has no week info. `next friday` never equals `friday`: when they would match, it moves a week later. A day without a year is always the next one, never in the past.
+`next friday` is the Friday of next week. Weeks start on the locale's first day, from `firstDayOfWeek(locale)`: Sunday in the US, Monday in France, and Monday (as in ISO 8601) where `Intl.Locale` has no week info. `next friday` never equals `friday`: when they would match, it moves a week later. A day without a year is always the next one, never in the past.
 
 Typed words are English. A day past the year 9999 suggests nothing, because a mention can't store it.
 
-- `dateMentions.suggestions(query, { today?, locale? })` returns the days an `@` query may mean, as `{ label, date }`. It matches word starts (`tom`, `next f`) or a named day, and offers Today and Tomorrow for an empty query. Labels are localized with `Intl` ("Demain", "vendredi 18 déc.").
-- `dateMentions.formatRange(value, { today?, locale? })` returns what `DateMentionView` shows, as `{ start, end }`. `dateMentions.label(value)` returns the English label. `dateMentions.formatLong(date, { locale? })` writes a day out in the locale, as the picker does.
-- `dateMentions.toISO(Date)` and `dateMentions.fromISO(iso)` convert using the local calendar. `dateMentions.fromISO` returns null for anything that isn't a day.
+From `@editor-components/mentions/dates/format`, for a picker or menu of your own:
+
+- `dateSuggestions(query, { today?, locale? })` returns the days an `@` query may mean, as `{ label, date }`. It matches word starts (`tom`, `next f`) or a named day, and offers Today and Tomorrow for an empty query. Labels are localized with `Intl` ("Demain", "vendredi 18 déc.").
+- `formatDateRange(value, { today?, locale? })` returns what `DateMentionView` shows, as `{ start, end }`. `dateLabel(value)` returns the English label. `formatLongDate(date, { locale? })` writes a day out in the locale, as the picker does.
+- `toISODate(Date)` and `fromISODate(iso)` convert using the local calendar. `fromISODate` returns null for anything that isn't a day.
 - `dateMentions.attrsFor(value)` returns a date mention's attributes, or null when `value` isn't a date. `dateMentions.dateOf(node)` reads `{ date, end, timeZone, format }`.
 - `dateMentions.insert(date, { range?, open? })` inserts a date mention and, with `open`, opens its picker. `dateMentions.insertToday` inserts today with the picker open, as `/date` does.
 - `dateMentions.setDate(value, pos?)` changes the date mention at `pos`, by default the one with the open picker or the selected one. `value` is an ISO string, a `DateValue` (omitted fields are kept) or a picker `DateChange`. The changes are:

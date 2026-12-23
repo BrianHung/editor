@@ -108,7 +108,7 @@ codeBlock();
   spec is `<feature>.spec` (`codeBlock.spec`, `embed.spec`), or `<feature>.<node>Spec` for a second
   node (`embed.bookmarkSpec`), for a schema of your own; one made from options is a function
   (`mentions.spec(options)`). Its attribute reader is `<feature>.attrsOf`, its key handlers and
-  helpers are members too (`codeBlock.leaveOnTripleEnter`, `link.isSafeURL`). A spec that only the
+  helpers are members too (`codeBlock.exitOnTripleEnter`, `link.isSafeURL`). A spec that only the
   feature reads isn't exported.
 - A package with a React interface has a root `define<Feature>` that owns its plugin state and keys
   (`linkPopover`, `blockHandle`, `bubbleMenu`), so they don't depend on a component
@@ -150,7 +150,7 @@ review.accept(id);
   ProseMirror's own `tr.setNodeMarkup(pos, …)` and `NodeSelection.create(doc, pos)` name it. Every
   command puts it in one of two places:
   - **first and required, in an `…At` creator**, beside a value for the selection's block:
-    `toggleFold` and `toggleFoldAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
+    `folding.toggle` and `folding.toggleAt(pos)`, `mediaBlock.remove` and `mediaBlock.removeAt(pos)`,
     `math.openAt(pos, { select })`, `blockActions.selectAt(pos)`;
   - **last and optional, in a setter**, after the value it sets, the selection's block without it:
     `codeBlock.setWrap(wrap, pos?)`, `blockWidth.set(width, pos?)`, `columns.setWidths(widths, pos?)` and
@@ -161,9 +161,9 @@ review.accept(id);
     core's `toggleMark(type, attrs?, options?)`, which keeps prosemirror-commands' signature.
 
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
-  apart (`insertParagraph(pos)`, `blockActions.add(pos, { above })`). Table's commands are the one family
+  apart (`insertParagraph(pos)`, `blockActions.insertAt(pos, { above })`). Table's commands are the one family
   that names its subject rather than a block: they take the table's position first
-  (`table.toggleHeader(tablePos, "row")`, `table.moveLine(tablePos, …)`), as the table is what they
+  (`table.toggleHeaderAt(tablePos, "row")`, `table.moveLineAt(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
@@ -176,7 +176,7 @@ review.accept(id);
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
   reason (`splitListItem`, say). The one throw is a mistake in the calling code, not a command that
   doesn't apply.
-- One command per action, each named for it (`table.insertLine`, `table.deleteLine`), never one
+- One command per action, each named for it (`table.insertLineAt`, `table.removeLineAt`), never one
   command switched by a string argument.
 - Commands of several steps compose with `Command.sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
@@ -246,7 +246,7 @@ and are named for what they return:
 
 | Shape | Returns | Examples |
 |---|---|---|
-| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
+| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompletionOf`, `changesOf`, `blockTypesOf` |
 | `is<Thing>(state)` | Yes or no | `mode.isEditable`, `isActive(state, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIds.at`, `comments.at`, `linkPopover.previewTargetAt` |
 
@@ -462,11 +462,11 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 ## Options and names
 
-- Options are objects, never positional booleans: `list.continueOrLeave`.
+- Options are objects, never positional booleans: `list.continueOrExit`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
-  `keepFirstHeading`, `codeBlock.leaveOnTripleEnter()`.
+  `keepFirstHeading`, `codeBlock.exitOnTripleEnter()`.
 - A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the
-  composer's key behaviours are: `union(codeBlock(), codeBlock.leaveOnTripleEnter())`. An options
+  composer's key behaviours are: `union(codeBlock(), codeBlock.exitOnTripleEnter())`. An options
   interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
   is a list (`typography({ rules })`).
 - A string value an option takes is kebab-case, as a `data-*` attribute that reflects it is:
@@ -524,7 +524,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `code-block/outside-block` | Error | useCodeBlock must be inside a code block's header or preview. |
 | `code-highlights/line-out-of-range` | RangeError | Line <line> is past the block's <…> lines. |
 | `code-highlights/unknown-language` | Error | No @pierre/highlights language "<name>" |
-| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension. |
+| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsSync.cursors), in the editor's extension. |
 | `collaboration/not-in-schema` | RangeError | "<name>" isn't in the editor's schema. |
 | `columns/no-block` | RangeError | No block at <at> to place beside |
 | `comments/no-item` | RangeError | No item at <i> |
@@ -559,8 +559,8 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `media/not-data-url` | TypeError | Not read as a data: URL |
 | `media/outside-root` | Error | MediaBlock parts go inside <MediaBlock.Root>. |
 | `mentions/missing-extension` | Error | useDatePicker needs dateMentions() in the editor's extension. |
-| `message/no-content` | Error | Message.Root: give it the message, as `content` or `markdown`. |
-| `message/no-markdown-rules` | Error | Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()). |
+| `message/no-content` | Error | Message.Root: give it the message, as `content` or `markdownSource`. |
+| `message/no-markdown-rules` | Error | Message.Root: `markdownSource` needs Markdown rules in the extension (each package's define*Markdown()). |
 | `message/outside-root` | Error | useMessage must be called inside <Message.Root>. |
 | `page/invalid-attr` | RangeError | A page's <attr> can't be <…> |
 | `page/outside-root` | Error | <PageHeader.<part>> must be inside <PageHeader.Root>. |

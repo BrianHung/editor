@@ -36,7 +36,7 @@ function Reply() {
     const timer = setTimeout(() => setAt(Math.min(REPLY.length, at + 4)), 30);
     return () => clearTimeout(timer);
   }, [at, done]);
-  return <Message extension={view} markdown={REPLY.slice(0, at)} streaming={!done} />;
+  return <Message extension={view} markdownSource={REPLY.slice(0, at)} streaming={!done} />;
 }
 
 /**

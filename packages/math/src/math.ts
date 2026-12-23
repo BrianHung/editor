@@ -307,7 +307,7 @@ math.openAt = openMathAt;
  * from a field merges with another person's edit to the same equation. Fails when it is the source
  * already.
  */
-math.setSource = setMathSource;
+math.setLatex = setMathSource;
 
 /** The equation open for editing, if any: the same object until it, its source or its place changes. */
 math.editingOf = mathEditingOf;

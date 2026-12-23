@@ -95,9 +95,9 @@ Insert a table with a command, from a button or a slash menu item:
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Hover over a table to show its controls. A row or column grip opens a menu: insert above or below, duplicate, clear or delete. Dragging a grip moves the line in one undo step (`table.moveLine`); Escape cancels.
+Hover over a table to show its controls. A row or column grip opens a menu: insert above or below, duplicate, clear or delete. Dragging a grip moves the line in one undo step (`table.moveLineAt`); Escape cancels.
 
-The + bars add a row or column at the end. Drag one out to add several, or back in to remove empty ones. The corner adds rows and columns at once. The table changes once, on release, so collaborators see one change and one undo reverts it. From your own controls, `table.previewResize(tablePos, { row, column })` shows the preview and `table.resize` applies it.
+The + bars add a row or column at the end. Drag one out to add several, or back in to remove empty ones. The corner adds rows and columns at once. The table changes once, on release, so collaborators see one change and one undo reverts it. From your own controls, `table.previewResizeAt(tablePos, { row, column })` shows the preview and `table.resizeAt` applies it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
@@ -131,7 +131,7 @@ export function MyTableControls() {
 
 ### Headers
 
-A header row or column is a first row or column of `table_header` cells (`<th>`). The Header row and Header column switches call `table.toggleHeader(tablePos, axis)`. The corner cell stays a header while either header is on.
+A header row or column is a first row or column of `table_header` cells (`<th>`). The Header row and Header column switches call `table.toggleHeaderAt(tablePos, axis)`. The corner cell stays a header while either header is on.
 
 A header row stays first: nothing is inserted or moved above it. In a long table, the header row sticks to the top of its scroll box, or of the window. `table({ stickyHeader: false })` turns this off. Header cells use `--muted`.
 
@@ -155,7 +155,7 @@ On a [page](/docs/page-editor/), a table can reach the page's edges while its fi
 
 ### Header switches of your own
 
-Buttons read the table at the cursor with `useEditorState` and run `table.toggleHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then make the first row or column a header:
+Buttons read the table at the cursor with `useEditorState` and run `table.toggleHeaderAt(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then make the first row or column a header:
 
 <ComponentPreview code={headerSwitchesDemo}>
   <TableHeaderSwitches />
@@ -198,7 +198,7 @@ function Controls() {
 }
 ```
 
-Pass `controls.menuOpen` and `controls.setMenuOpen` to a menu as `open` and `onOpenChange`, anchored to `controls.menu.anchor`. Items call `controls.run(command)` with `table.duplicateLine`, `table.clearLine`, `table.deleteLine` or `(pos, line) => table.insertLine(pos, line, "after")`, where `controls.can(command)` is true. `controls.header` drives switches that call `controls.toggleHeader(axis)`.
+Pass `controls.menuOpen` and `controls.setMenuOpen` to a menu as `open` and `onOpenChange`, anchored to `controls.menu.anchor`. Items call `controls.run(command)` with `table.duplicateLineAt`, `table.clearLineAt`, `table.removeLineAt` or `(pos, line) => table.insertLineAt(pos, line, "after")`, where `controls.can(command)` is true. `controls.header` drives switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
 

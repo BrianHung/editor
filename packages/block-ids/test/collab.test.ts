@@ -113,7 +113,7 @@ test("Return at a block's start keeps its id during peer typing", () => {
   b!.edit((s) => s.tr.insertText("!", 4));
   sync();
   converged(a!, b!);
-  expect(blockIds.find(b!.state, "x")?.node.textContent).toBe("One!");
+  expect(blockIds.blockOf(b!.state, "x")?.node.textContent).toBe("One!");
   expect(blocks(b!.state)[0]).toEqual(["a1", ""]);
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });

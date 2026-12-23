@@ -10,7 +10,7 @@ import { blockquote } from "../src/blockquote";
 import { heading } from "../src/heading";
 import { list } from "../src/list";
 import { paragraph } from "../src/paragraph";
-import { collapsibleHeading } from "../src/toggle-heading";
+import { collapsibleHeading } from "../src/collapsible-heading";
 
 const extension = union(basicSetup(), callout());
 const builders = tagged<"callout" | "checklist_item" | "code_block" | "toggle_list" | "toggle_heading" | "heading">(extension);

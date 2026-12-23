@@ -114,7 +114,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[slashGroupOf(type)] ?? type.group,
     icon: Icon && <Icon className="cn-slash-menu-icon size-(--editor-icon-size)" />,
-    shortcut: type.keys && keyLabels(type.keys),
+    shortcut: type.shortcut && keyLabels(type.shortcut),
     description: type.description,
     markdown: type.markdown,
     apply: command ? runBlock(command) : () => {},

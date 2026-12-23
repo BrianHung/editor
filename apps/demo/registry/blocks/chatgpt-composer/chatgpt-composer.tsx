@@ -7,7 +7,8 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { indent, keymap, Prec, union } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
-import { Editor, keepFocus, useEditorView, useMergedRef } from "@editor-components/react";
+import { Editor, keepFocus, useEditorView } from "@editor-components/react";
+import { useMergedRef } from "@editor-components/react/utils";
 import { table } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
@@ -126,10 +127,10 @@ function useChatGPTMessage() {
         mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines" },
-        leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
+        leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
-      codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
+      codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
     );
   });
   return { extension, tool, setTool, effort, setEffort };

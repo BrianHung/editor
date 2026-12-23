@@ -1,4 +1,4 @@
-// Fails when a site page's prose uses a word docs/style-guide.md rules out: hype, filler, "headless",
+// Fails when a site page's prose, or a package's description, uses a word docs/style-guide.md rules out: hype, filler, "headless",
 // "we" and "our", or a sentence ending in "!". Code blocks, inline code and JSX tags are skipped, but
 // a tag's `label` and `title`, which readers see, are checked. A guide's code, which readers copy
 // into their own app, uses the neutral look: no product look's portal, class or `data-style`.
@@ -37,6 +37,19 @@ for (const file of files(content)) {
         failed++;
       }
     });
+}
+// The packages' descriptions, which Installation lists under Packages.
+for (const name of readdirSync(join(root, "packages"))) {
+  let description;
+  try {
+    ({ description } = JSON.parse(readFileSync(join(root, "packages", name, "package.json"), "utf8")));
+  } catch {
+    continue;
+  }
+  for (const [word] of (description ?? "").replace(/`[^`]*`/g, "").matchAll(banned)) {
+    console.error(`packages/${name}/package.json: description: "${word}" (docs/style-guide.md)`);
+    failed++;
+  }
 }
 const examples = join(root, "apps/demo/src/pages/examples");
 for (const dir of readdirSync(examples).filter((name) => name.startsWith("guide-"))) {

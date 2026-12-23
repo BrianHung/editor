@@ -80,7 +80,7 @@ Matches stay within a block.
 `findOf(state)` returns `{ open, query, replacement, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order. `current` is the selected match's index, or -1 when the selection isn't a match. `error` describes a regular expression that doesn't compile.
 
 - `find.open` opens find on the selected text, or else the last query. It selects the first match after the selection and focuses the find field. `find.openWith(query)` opens it on `query`.
-- `find.setQuery(query, options?)` looks for `query`, changing `{ caseSensitive, wholeWord, regex }` as given.
+- `find.setQuery(query, options?)` looks for `query`, changing `{ caseSensitive, wholeWord, regexp }` as given.
 - `findNext` and `findPrev`, from prosemirror-search, select the next and previous match.
 - `find.setReplacement(text)` sets what a match is replaced with.
 - `find.replace` replaces the selected match and selects the next.
@@ -91,7 +91,7 @@ In a replacement, `$&` is the match, `$1` a regular expression's group, and `$$`
 
 ## React
 
-`useFind()` returns the find state with these actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open and focus the field) and `close({ focus })`. `total` is the number of matches. `canReplace` is true when there is a match and the mode allows editing. `anchor` positions a popover. `inputRef` is the field `show` focuses; `Find.Input` attaches it.
+`useFind()` returns the find state with these actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open and focus the field) and `close({ focus })`. `total` is the number of matches. `replaceable` is true when there is a match and the mode allows editing. `anchor` positions a popover. `inputRef` is the field `show` focuses; `Find.Input` attaches it.
 
 The `Find` parts are built on Base UI (`useRender`, and `Toggle` for the options) and render no classes. `Find.Root` announces the count in a polite live region. Style the parts by `data-slot` and their state attributes.
 

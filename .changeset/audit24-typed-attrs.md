@@ -5,7 +5,7 @@
 "@editor-components/mentions": minor
 "@editor-components/code-block": minor
 "@editor-components/extensions": minor
-"@editor-components/toc": minor
+"@editor-components/table-of-contents": minor
 "@editor-components/block-ids": minor
 "@editor-components/columns": patch
 "@editor-components/table": patch

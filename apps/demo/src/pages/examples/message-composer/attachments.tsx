@@ -1,6 +1,6 @@
 import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
 import { message, MessageComposer } from "@/components/message-composer";
@@ -12,7 +12,7 @@ const failed = new Set<string>();
  * a blob: URL. A file whose name starts with `fail` fails the first time, so Retry has something to
  * do. Removing the file stops it.
  */
-const upload: MediaUpload = (file, { onProgress, signal }) =>
+const upload: MediaUploader = (file, { onProgress, signal }) =>
   new Promise((resolve, reject) => {
     const steps = 12;
     let step = 0;

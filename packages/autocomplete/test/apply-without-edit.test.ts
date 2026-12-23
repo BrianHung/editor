@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
+import { autocompletionOf, type CompletionSource, autocompletion } from "../src";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
@@ -21,13 +21,13 @@ test("a list that applies nothing hands the next key to typing", async () => {
   const { view, type, press } = current;
   type("@");
   await settle();
-  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
+  expect(autocompletionOf(view.state)?.highlighted).toBe(0);
   press("Enter");
   await settle();
-  expect(autocompleteOf(view.state)).toBeNull();
+  expect(autocompletionOf(view.state)).toBeNull();
   // The dialog is dismissed without inviting anyone; the person goes on typing the name.
   type("a");
   await settle();
   // The pick's flag outlived its transaction: this keystroke read as the apply's edit, and no source was asked.
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Ada"]);
+  expect(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Ada"]);
 });

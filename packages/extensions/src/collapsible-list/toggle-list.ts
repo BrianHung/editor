@@ -12,7 +12,7 @@ import { toggles } from "../utils/markdown";
 const toggleToggleList: Command = toggleList("toggle_list");
 
 /** Options for `collapsibleList`. */
-export interface ToggleListOptions {
+export interface CollapsibleListOptions {
   /** What typing makes a toggle list: `> ` by default, or null for nothing, leaving `> ` to a quote. */
   trigger?: ">" | null | undefined;
 }
@@ -30,7 +30,7 @@ const toggleListSpecs = {
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const collapsibleListParts = sameFor(
-  (trigger: Exclude<ToggleListOptions["trigger"], undefined>): Extension =>
+  (trigger: Exclude<CollapsibleListOptions["trigger"], undefined>): Extension =>
     union(
       nodeSpecs.of(toggleListSpecs),
       folding,
@@ -53,7 +53,7 @@ const collapsibleListParts = sameFor(
  * list; an item's first block is its summary and the rest folds away. The arrow before a summary is
  * a button with `aria-expanded`; ⌘Enter in a summary folds it too.
  */
-export function collapsibleList({ trigger = ">" }: ToggleListOptions = {}): Extension {
+export function collapsibleList({ trigger = ">" }: CollapsibleListOptions = {}): Extension {
   return collapsibleListParts(trigger);
 }
 

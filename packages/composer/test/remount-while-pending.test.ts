@@ -40,5 +40,5 @@ test("a box remounted while pending can send once settled", async () => {
   await flush();
   second.dispatch(second.state.tr.insertText("again"));
   expect(composer.isSending(second.state)).toBe(false);
-  expect(composer.canSend(second.state)).toBe(true);
+  expect(composer.isSendable(second.state)).toBe(true);
 });

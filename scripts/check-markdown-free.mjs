@@ -19,7 +19,7 @@ const MEMBER = /^[a-zA-Z]+\.(markdown|views) = /m;
 /** Helpers other packages import without their feature: `[entry, name]`. */
 const HELPERS = [
   ["@editor-components/extensions/color", "resolveColor"],
-  ["@editor-components/extensions/toggle-list", "isFolded"],
+  ["@editor-components/extensions/folding", "folding"],
 ];
 const PARSER = /node_modules\/(markdown-it|prosemirror-markdown)\//;
 const root = fileURLToPath(new URL("../packages/", import.meta.url));

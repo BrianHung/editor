@@ -1,4 +1,4 @@
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 import type { Mentionable } from "@/components/ui/mention-menu";
 
 // Stand-ins for your app's data and server, so a block runs as soon as it is added. Replace each
@@ -37,4 +37,4 @@ export function simulateSearch<T>(items: readonly T[], matches: (item: T, query:
 }
 
 /** An upload that keeps each file in the page as a blob: URL; yours sends it to your storage. */
-export const blobUpload: MediaUpload = async (file) => ({ src: URL.createObjectURL(file) });
+export const blobUpload: MediaUploader = async (file) => ({ src: URL.createObjectURL(file) });

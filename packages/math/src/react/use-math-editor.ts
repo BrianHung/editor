@@ -52,7 +52,7 @@ export function useMathEditor(): UseMathEditor {
     latex,
     block,
     error,
-    setLatex: useCallback((next: string) => void (view && math.setSource(next)(view.state, view.dispatch)), [view]),
+    setLatex: useCallback((next: string) => void (view && math.setLatex(next)(view.state, view.dispatch)), [view]),
     close,
     anchor: useMemo(() => {
       if (!view || pos === null) return null;

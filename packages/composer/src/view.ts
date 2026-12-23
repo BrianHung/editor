@@ -394,7 +394,7 @@ export function connectComposer(view: EditorView, handlers: ComposerHandlers): (
  * pending, the editor can edit, and none of the `composer.sendRule` holds it back. What a Send button's
  * `disabled` reads; `composer.send` sends.
  */
-export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
+export const isSendable = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
 
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
@@ -403,7 +403,7 @@ export const canSend = (state: EditorState): boolean => ready(state) && refusalO
  */
 const send: Command = (state, dispatch) => {
   const value = key.getState(state);
-  if (!value || !canSend(state)) return false;
+  if (!value || !isSendable(state)) return false;
   if (dispatch) {
     const tr = StateEffect.add(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
@@ -421,7 +421,7 @@ const refuse: Command = (state, dispatch) => {
   return true;
 };
 
-/** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
+/** Stop the reply coming in: `onStop`. Applies only while one streams (`composer.settings`'s `streaming`). */
 const stop: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).streaming) return false;
   dispatch?.(ui(StateEffect.add(state.tr, stopped.of(null))));
@@ -620,7 +620,7 @@ export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrLeave), newLine.handler.of(list.continueOrLeave));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrExit), newLine.handler.of(list.continueOrExit));
 
 /** Options for `pasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {

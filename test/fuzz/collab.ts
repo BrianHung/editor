@@ -6,7 +6,7 @@ import { comments } from "@editor-components/comments";
 import { blockIds } from "@editor-components/block-ids";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 import { loroSync } from "@editor-components/collaboration/loro";
-import { yjsPositions, yjsSync } from "@editor-components/collaboration/yjs";
+import { yjsSync } from "@editor-components/collaboration/yjs";
 import { type Command, createState, deleteBackward, enter, type Extension, indent, markSpecs, mode, modeOf, nodeSpecs, outdent, parseContent, plugin, redo, toggleMark, undo, union, skipHistory } from "@editor-components/core";
 import { dispatchTransaction, withNodeMarks } from "@editor-components/core/binding";
 
@@ -109,7 +109,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsPositions()), start);
+      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsSync.positions()), start);
       return {
         view,
         undo: undoCommand,

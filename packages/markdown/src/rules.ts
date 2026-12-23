@@ -59,7 +59,7 @@ export {
   closingToken,
   container,
   formatAttrs,
-  type HtmlElementOptions,
+  type HTMLElementOptions,
   htmlElement,
   htmlTag,
   inlineMarkdown,

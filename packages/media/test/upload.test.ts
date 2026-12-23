@@ -15,7 +15,7 @@ import {
   image,
   uploadPresence,
   video,
-  type MediaUpload,
+  type MediaUploader,
   type MediaUploadOptions,
   mediaBlock,
   type UploadPresence,
@@ -39,15 +39,15 @@ beforeAll(() => {
 /** An upload the test answers: each call waits for `finish` or `fail`, and keeps its options. */
 function controlled() {
   const calls: (MediaUploadOptions & { file: File; finish: (src: string) => void; fail: () => void })[] = [];
-  const upload: MediaUpload = (file, options) =>
+  const upload: MediaUploader = (file, options) =>
     new Promise((resolve, reject) => calls.push({ ...options, file, finish: (src) => resolve({ src }), fail: () => reject(new Error("offline")) }));
   return { upload, calls };
 }
 
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
-const kinds = (upload: MediaUpload) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
-const page = (upload: MediaUpload, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
+const kinds = (upload: MediaUploader) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
+const page = (upload: MediaUploader, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
   const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
   current = editor;
   return editor;
@@ -73,7 +73,7 @@ function presenceRoom() {
         lists.set(name, uploads);
         changed();
       },
-      read: () => (offline.has(name) ? null : [...lists].flatMap(([peer, list]) => (peer === name || offline.has(peer) ? [] : list))),
+      get: () => (offline.has(name) ? null : [...lists].flatMap(([peer, list]) => (peer === name || offline.has(peer) ? [] : list))),
       subscribe(listener) {
         listeners.add(listener);
         return () => listeners.delete(listener);
@@ -93,7 +93,7 @@ function presenceRoom() {
 }
 
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
-function twoEditors(upload: MediaUpload, room = presenceRoom()) {
+function twoEditors(upload: MediaUploader, room = presenceRoom()) {
   const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
   const { peers, sync } = collabPeers(({ doc, p }) => doc(p()), { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
@@ -511,7 +511,7 @@ test("an orphaned upload opens as unfinished", async () => {
   // With presence: uploading until presence has said, then unfinished when nobody lists it.
   const room = presenceRoom();
   let ready = false;
-  const { view } = page(async () => ({ src: "" }), stuck, uploadPresence.of({ ...room.peer("me"), read: () => (ready ? [] : null) }));
+  const { view } = page(async () => ({ src: "" }), stuck, uploadPresence.of({ ...room.peer("me"), get: () => (ready ? [] : null) }));
   marked(view);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   ready = true;

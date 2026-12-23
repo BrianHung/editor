@@ -2,11 +2,12 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { codeBlock } from "@editor-components/code-block";
-import { Command, StateEffect, modeOf, keymap, mode } from "@editor-components/core";
+import { Command, StateEffect, modeOf, mode, Prec, union } from "@editor-components/core";
 import { addTransactionListener } from "@editor-components/core/binding";
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type Palette, color } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useLatest, usePhrase, shallowEqual, useExtension } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase, useExtension } from "@editor-components/react";
+import { useLatest, shallowEqual } from "@editor-components/react/utils";
 import type { Slice, Node } from "prosemirror-model";
 import { type ComponentProps, type ReactNode, useEffect, useState, createContext, useContext, useMemo, useRef } from "react";
 import { type BlockChoice, commandOf, useRunnable, currentChoice, useBlockChoices } from "@/components/ui/block-types";
@@ -58,7 +59,7 @@ export const selectBlocks =
     return true;
   };
 
-/** Whether the block at the selection's start takes colors of its own (`color({ blocks })`). */
+/** Whether the block at the selection's start takes colors of its own (`color({ types })`). */
 const takesBlockColor = (state: EditorState) => {
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) if ("background" in $from.node(depth).attrs) return true;
@@ -184,31 +185,44 @@ export const copyLink = (state: EditorState, block: BlockRange, linkTo: (id: str
   return true;
 };
 
+/** Copy a link to the block at the cursor: ⌘⌃L. The menu's keys (`useBlockMenuKeys`) say what it does. */
+export const copyBlockLink = Command.define({ name: "copyBlockLink", keys: ["Mod-Ctrl-l"], prec: Prec.default });
+
+/** Comment on the block at the cursor, when the host takes comments: ⌘⇧M. */
+export const commentOnBlock = Command.define({ name: "commentOnBlock", keys: ["Mod-Shift-m"], prec: Prec.default });
+
+/** Switch to suggesting and back, where the host lets it (`suggestEdits`): ⌘⇧⌥X. */
+export const toggleSuggestEdits = Command.define({ name: "toggleSuggestEdits", keys: ["Mod-Shift-Alt-x"], prec: Prec.default });
+
 /**
  * The block menu's keys, without the menu: ⌘⌃L copies a link to the block at the cursor, ⌘⇧M
  * comments when the host does, ⌘⇧⌥X switches to suggesting and back with `suggestEdits`, and a page
- * opened at `#id` scrolls to that block and puts the cursor in it. `BlockHandle` binds them; call it beside a handle of your own.
+ * opened at `#id` scrolls to that block and puts the cursor in it. Each key is a named command
+ * (`copyBlockLink.keys([])` takes it off). `BlockHandle` binds them; call it beside a handle of your own.
  */
 export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const view = useEditorView();
   const latest = useLatest(options);
   const keys = useMemo(
     () =>
-      keymap.of({
-        "Mod-Ctrl-l": (state) => {
+      union(
+        copyBlockLink.keyBinding,
+        commentOnBlock.keyBinding,
+        toggleSuggestEdits.keyBinding,
+        copyBlockLink.handler.of((state) => {
           const block = blockAtSelection(state);
           return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
-        },
+        }),
         // Text selected is commented on as it is, by the toolbar's Comment.
-        "Mod-Shift-m": (state, _, view) => {
+        commentOnBlock.handler.of((state, _, view) => {
           if (!state.selection.empty && !isBlockSelection(state.selection)) return false;
           const block = blockAtSelection(state);
           if (!block || !view || !latest.current.onComment) return false;
           latest.current.onComment(block, view);
           return true;
-        },
-        "Mod-Shift-Alt-x": (state, dispatch) => !!latest.current.suggestEdits && toggleSuggesting(state, dispatch),
-      }),
+        }),
+        toggleSuggestEdits.handler.of((state, dispatch) => !!latest.current.suggestEdits && toggleSuggesting(state, dispatch)),
+      ),
     [],
   );
   useExtension(keys);
@@ -216,7 +230,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
     if (!view) return;
     const go = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      const found = id ? blockIds.find(view.state, id) : null;
+      const found = id ? blockIds.blockOf(view.state, id) : null;
       if (!found) return;
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());

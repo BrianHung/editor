@@ -273,7 +273,7 @@ export function blockActions(): Extension {
 }
 
 /** Add an empty block beside the block at `pos`, below it or with `above` above it, as a handle's add button does. */
-blockActions.add = addBlock;
+blockActions.insertAt = addBlock;
 
 /** Select the block at `pos` as a node, as a click on its handle does. */
 blockActions.selectAt = selectBlockAt;

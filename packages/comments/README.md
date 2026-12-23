@@ -56,7 +56,7 @@ Load your app's anchors with `comments.set(anchors)` when the editor is ready, a
 
 An anchor is `{ id, from, to }`. It is mapped through every transaction, including other peers'. Text typed at either edge stays outside it.
 
-When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. Moving a block, or a table row or column (`table.moveLine`), orphans its anchors the same way. An orphaned anchor isn't removed, so your app decides what happens to the thread.
+When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. Moving a block, or a table row or column (`table.moveLineAt`), orphans its anchors the same way. An orphaned anchor isn't removed, so your app decides what happens to the thread.
 
 Undo restores an anchor exactly, for this peer's last 100 edits. Another peer's undo arrives as an ordinary edit, so the anchor here stays cut; the undoing peer reports it whole through `onChange`.
 

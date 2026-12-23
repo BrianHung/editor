@@ -42,7 +42,7 @@ export function addDays(iso: string, days: number): string | null {
 }
 
 /** Options for reading and writing dates. */
-export interface DateOptions {
+export interface DateFormatOptions {
   /** The day it is now, as ISO 8601. Default: today, where the code runs. */
   today?: string | undefined;
   /** The locale to write in, and whose weeks `next friday` counts in, as `Intl` takes it. Default: the runtime's. */
@@ -66,7 +66,7 @@ function relativeDate(day: string, today: string, locale: Intl.LocalesArgument):
   return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year }).format(date);
 }
 
-export function formatLongDate(iso: string, { locale }: Pick<DateOptions, "locale"> = {}): string {
+export function formatLongDate(iso: string, { locale }: Pick<DateFormatOptions, "locale"> = {}): string {
   const date = fromISODate(iso);
   return date ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" }).format(date) : iso;
 }
@@ -211,7 +211,7 @@ function formatTime(ms: number, timeZone: string | undefined, locale: Intl.Local
   return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: named ? "short" : undefined }).format(ms);
 }
 
-export function formatDateRange(value: string | DateValue, { today = toISODate(new Date()), locale }: DateOptions = {}): { start: string; end: string | null } {
+export function formatDateRange(value: string | DateValue, { today = toISODate(new Date()), locale }: DateFormatOptions = {}): { start: string; end: string | null } {
   const checked = normalizeDate(value);
   if (!checked) return { start: typeof value === "string" ? value : value.date, end: null };
   const { date, end, timeZone, format } = checked;
@@ -314,7 +314,7 @@ function monthDay(today: string, month: number, day: string, year: string | unde
  * `2 weeks ago`; `dec 25`, `25 december` (the next one from today), `december 25, 2027`; or
  * `2026-12-25`. English words, any case. Never a day past 9999.
  */
-export function parseDate(text: string, { today = toISODate(new Date()), locale }: DateOptions = {}): string | null {
+export function parseDate(text: string, { today = toISODate(new Date()), locale }: DateFormatOptions = {}): string | null {
   const words = text.trim().toLowerCase().replace(/[,.]/g, " ").split(/\s+/).filter(Boolean);
   const phrase = words.join(" ");
   if (!phrase) return null;
@@ -367,7 +367,7 @@ function suggestionLabel(date: string, today: string, locale: Intl.LocalesArgume
   return day ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "short", day: "numeric", year }).format(day) : date;
 }
 
-export function dateSuggestions(query: string, { today = toISODate(new Date()), locale }: DateOptions = {}): DateSuggestion[] {
+export function dateSuggestions(query: string, { today = toISODate(new Date()), locale }: DateFormatOptions = {}): DateSuggestion[] {
   const typed = query.trim().toLowerCase().replace(/\s+/g, " ");
   const phrases = typed ? PHRASES.filter((phrase) => phrase.startsWith(typed) && (typed.length >= 2 || phrase === typed)) : ["today", "tomorrow"];
   const suggestions = phrases.flatMap((phrase) => {

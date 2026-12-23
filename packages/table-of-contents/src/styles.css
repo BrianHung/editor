@@ -1,12 +1,12 @@
 /*
- * @editor-components/toc's styles: the table of contents block, and the heading it scrolls to, from
- * shadcn's variables and --editor-toc-depth, which the view sets on each link. Every rule is in the `editor-components.toc`
+ * @editor-components/table-of-contents's styles: the table of contents block, and the heading it scrolls to, from
+ * shadcn's variables and --editor-toc-depth, which the view sets on each link. Every rule is in the `editor-components.table-of-contents`
  * layer, so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css,
  * in any order (after tailwindcss, with Tailwind).
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -25,7 +25,7 @@
   editor-components.message,
   editor-components.styles;
 
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   /*
    * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
    * edit or selection. Only it: other headings scroll as the page's own CSS says.

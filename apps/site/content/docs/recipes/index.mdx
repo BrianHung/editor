@@ -25,7 +25,7 @@ Name the registry in `components.json` as [Installation](/docs/installation/#com
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-The files go in `components/`, with the registry items and packages they use. The CLI adds the look (`@editor-components/react/styles/<app>.css`) to your CSS.
+The files go in `components/`, with the registry items and packages they use. Each block installs its own stylesheet (`slack.css`), which its component imports.
 
 ## Usage
 

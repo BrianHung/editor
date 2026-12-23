@@ -1,19 +1,11 @@
-import {
-  keepFocus,
-  rectOf,
-  shallowEqual,
-  useEditorState,
-  useEditorView,
-  type VirtualAnchor,
-  useIsomorphicLayoutEffect,
-  useCommandEffect,
-} from "@editor-components/react";
+import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useCommandEffect } from "@editor-components/react";
+import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, useCallback, useMemo, useEffect, useRef, useState } from "react";
 import {
   autocompletion,
-  type AutocompleteState,
-  autocompleteOf,
+  type CompletionState,
+  autocompletionOf,
   type Completion,
   type CompletionSection,
   type CompletionOption,
@@ -82,9 +74,9 @@ export interface UseAutocomplete<C extends Completion = Completion> {
  */
 export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
   const view = useEditorView();
-  const list = useEditorState<AutocompleteState | null>(autocompleteOf, shallowEqual);
+  const list = useEditorState<CompletionState | null>(autocompletionOf, shallowEqual);
   const query = useEditorState((state) => {
-    const at = autocompleteOf(state)?.queryFrom;
+    const at = autocompletionOf(state)?.queryFrom;
     return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");
   });
   const options = optionsAs<C>(list?.options ?? []);

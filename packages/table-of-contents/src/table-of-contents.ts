@@ -22,7 +22,7 @@ import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model"
  * A heading in the document, as a table of contents lists it. It holds no position, so typing above
  * it keeps the same object: `tableOfContents.headingPosOf(state, heading)` is where it is now.
  */
-export interface Heading {
+export interface HeadingEntry {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */
   readonly id: string | null;
   /** 1 for the largest. */
@@ -40,7 +40,7 @@ function isHeading(type: NodeType): boolean {
 const titleOf = (node: Node) => (node.isTextblock ? node.textContent : (node.firstChild?.textContent ?? "")).trim();
 
 /** The node as a table of contents lists it, or null when it isn't a heading or has no words. */
-function headingOf(node: Node): Heading | null {
+function headingOf(node: Node): HeadingEntry | null {
   if (!isHeading(node.type)) return null;
   const text = titleOf(node);
   const id = node.attrs.id;
@@ -49,13 +49,13 @@ function headingOf(node: Node): Heading | null {
 
 /** The headings in a document, in order, with the position before and after each. */
 interface Outline {
-  readonly headings: readonly Heading[];
+  readonly headings: readonly HeadingEntry[];
   readonly positions: readonly number[];
   readonly ends: readonly number[];
 }
 
 interface Found {
-  heading: Heading;
+  heading: HeadingEntry;
   pos: number;
   end: number;
 }
@@ -89,11 +89,11 @@ function outlineIn(state: EditorState): Outline {
   return outline;
 }
 
-function headingsOf(state: EditorState): readonly Heading[] {
+function headingsOf(state: EditorState): readonly HeadingEntry[] {
   return outlineIn(state).headings;
 }
 
-function headingPosOf(state: EditorState, heading: Heading): number | null {
+function headingPosOf(state: EditorState, heading: HeadingEntry): number | null {
   const outline = outlineIn(state);
   const i = outline.headings.indexOf(heading);
   return i < 0 ? null : (outline.positions[i] ?? null);
@@ -114,7 +114,7 @@ interface Target {
 const setTarget = StateEffect.define<Target>({ name: "setTarget" });
 
 const scrollToHeading =
-  (target: Heading | string, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
+  (target: HeadingEntry | string, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
   (state, dispatch) => {
     const heading = typeof target === "string" ? headingsOf(state).find((h) => h.id === target) : target;
     const pos = heading ? headingPosOf(state, heading) : null;
@@ -181,7 +181,7 @@ const setTableOfContentsColor =
     return true;
   };
 
-const sameHeading = (a: Heading, b: Heading) => a.id === b.id && a.level === b.level && a.text === b.text;
+const sameHeading = (a: HeadingEntry, b: HeadingEntry) => a.id === b.id && a.level === b.level && a.text === b.text;
 
 /**
  * The outline after `tr`: a heading no change reached keeps its object and maps its place, and only
@@ -194,7 +194,7 @@ function updateOutline(outline: Outline, tr: Transaction): Outline {
   // As `nodesBetween` overlaps: a heading that only borders a change is kept, not read again.
   const touched = (from: number, to: number) => ranges.some((r) => r.from < to && r.to > from);
   const next: Found[] = [];
-  const reread = new Map<number, Heading>();
+  const reread = new Map<number, HeadingEntry>();
   outline.headings.forEach((heading, i) => {
     const from = mapping.mapResult(outline.positions[i] ?? 0, 1);
     const to = mapping.mapResult(outline.ends[i] ?? 0, -1);
@@ -309,7 +309,7 @@ tableOfContents.attrsOf = tableOfContentsAttrsOf;
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
- * (`tableOfContents()` from `@editor-components/toc/react`) fills it in.
+ * (`tableOfContents()` from `@editor-components/table-of-contents/react`) fills it in.
  */
 tableOfContents.spec = tableOfContentsSpec;
 

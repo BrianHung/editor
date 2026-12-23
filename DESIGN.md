@@ -283,7 +283,7 @@ reasons live here.
   `command.keys(keys)`. A handler is asked without `dispatch` whenever something wants to know
   whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
   key handler is for what a key means besides the command, as Enter in a list starts an item where
-  it would send: `composer.send.keyHandlers.of(list.continue)`, while the Send button still sends. The
+  it would send: `composer.send.keyHandlers.of(list.continueItem)`, while the Send button still sends. The
   command's keys are bound at `Prec.low`, so a key bound anywhere else wins; `Command.keysOf` reports
   the defaults or a `keys`', for a hint or `aria-keyshortcuts`.
 - **Narrowed mappings.** A binding that rewrites the document rather than stepping through it

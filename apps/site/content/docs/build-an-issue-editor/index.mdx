@@ -43,7 +43,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 | Interaction | Provided by |
 | --- | --- |
 | `> ` makes a quote that goes on line by line | [`pageSetup({ blockquote: { trigger: ">", enter: "continue" } })`](/docs/page-editor/) |
-| ```` ``` ```` and a space make a code block; Enter on two blank lines leaves it | [`codeBlock: { fenceOn: "space" }`, `codeBlock.leaveOnTripleEnter()`](/docs/code-block/) |
+| ```` ``` ```` and a space make a code block; Enter on two blank lines leaves it | [`codeBlock: { fenceOn: "space" }`, `codeBlock.exitOnTripleEnter()`](/docs/code-block/) |
 | `/` and the handle insert blocks | [`SlashMenu`](/docs/slash-menu/), [`BlockHandle`](/docs/block-handle/) |
 | A toolbar above selected text, with `Aa` and `…` menus | [`BubbleToolbar`, `BlockMenu`, `ToolbarMenu`](/docs/formatting-toolbar/) |
 | Link turns the toolbar into an address field | [`ToolbarLinkField`](/docs/link-popover/) |
@@ -54,6 +54,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 
 ## Notes
 
-- **Options reach the extensions inside a bundle.** `pageSetup()` is an array of extensions, and `blockquote`, `codeBlock` and `blockKeys` are their options. `codeBlock.leaveOnTripleEnter()` adds one behavior on its own. See [Extensions](/docs/extensions/).
+- **Options reach the extensions inside a bundle.** `pageSetup()` is an array of extensions, and `blockquote`, `codeBlock` and `blockKeys` are their options. `codeBlock.exitOnTripleEnter()` adds one behavior on its own. See [Extensions](/docs/extensions/).
 - **`Prec.high` on the keymap.** The page binds `⌘⇧9` to a quote. The higher precedence makes it a numbered list instead. See [Keymap](/docs/keymap/).
 - **Two editors.** The comment box is a second `Editor.Root` with its own extension. Create each extension once, outside the component.

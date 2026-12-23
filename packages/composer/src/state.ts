@@ -2,7 +2,7 @@ import { Compartment, StateEffect, Facet, mode, skipHistory  } from "@editor-com
 import { textOf } from "@editor-components/core/serialize";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import type { MediaUpload } from "@editor-components/media";
+import type { MediaUploader } from "@editor-components/media";
 
 /* The box's plugin state, the effects that change it, and what reads it. */
 
@@ -52,11 +52,11 @@ const first = <T>(higher: T): T => higher;
  * What the app shows the box as: whether it edits a message already sent, its placeholder, and
  * whether a reply is streaming. Each field is the first (highest) input's that sets it. Give the
  * values to `composer`, or hold them in a compartment of your own to change them while the
- * editor runs: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composerConfig.of({ streaming: true }))))`,
+ * editor runs: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
-export const composerConfig = Facet.define<ComposerConfig, Facet.Filled<ComposerConfig>>({
-  name: "composerConfig",
+export const composerSettings = Facet.define<ComposerSettings, Facet.Filled<ComposerSettings>>({
+  name: "composerSettings",
   // `Composer.Root`'s props, and an app's own compartment, set what `composer`'s options set too: the higher wins.
   combine: (inputs) =>
     Facet.combineConfig(inputs, { editing: false, placeholder: null, streaming: false }, { editing: first, placeholder: first, streaming: first }),
@@ -66,14 +66,14 @@ export const composerConfig = Facet.define<ComposerConfig, Facet.Filled<Composer
 export const rootSettings = Compartment.define("composer-root");
 
 /** What the box is shown as in `state`. */
-export const configOf = (state: EditorState): Facet.Filled<ComposerConfig> => composerConfig.get(state);
+export const configOf = (state: EditorState): Facet.Filled<ComposerSettings> => composerSettings.get(state);
 
 /**
  * The tray was asked to take focus (`composer.focusAttachments`, ← or ↑ from the start of the text): an event,
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
- * with `useEffectListener(composer.trayFocusRequested, …)`.
+ * with `useEffectListener(composer.attachmentsFocusRequested, …)`.
  */
-export const trayFocusRequested = StateEffect.define<null>({ name: "trayFocusRequested" });
+export const trayFocusRequested = StateEffect.define<null>({ name: "attachmentsFocusRequested" });
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
@@ -96,7 +96,7 @@ export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
   if (!value) return null;
   const { pending, attachments } = value;
-  return { pending: !!pending, attachments: attachments ?? none, ...configOf(state) };
+  return { sending: !!pending, attachments: attachments ?? none, ...configOf(state) };
 }
 
 /** Whether the box takes files: `composer`'s `attachments`. */
@@ -213,10 +213,10 @@ export interface SentMessage {
 }
 
 /**
- * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
+ * Options for `composer`: what the box can do, and how it is shown to start with (`ComposerSettings`).
  * What it calls is `composer.connect`'s.
  */
-export interface ComposerOptions extends ComposerConfig {
+export interface ComposerOptions extends ComposerSettings {
   /**
    * A tray of files that go with the message: files pasted or dropped go to it, and
    * `composer.addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
@@ -227,7 +227,7 @@ export interface ComposerOptions extends ComposerConfig {
    * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s
    * name), for a box that draws its own (`[data-slot=composer][data-empty]`).
    */
-  placeholderDecoration?: boolean | undefined;
+  markEmptyBlock?: boolean | undefined;
 }
 
 /**
@@ -263,25 +263,25 @@ export interface ComposerHandlers {
    * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
    * where the file went. Without it, a file is ready as soon as it is attached.
    */
-  upload?: MediaUpload | undefined;
+  upload?: MediaUploader | undefined;
 }
 
 /** What `composerOf` reads. */
 export interface ComposerState {
   /** Sent, and its `onSend` hasn't settled. */
-  pending: boolean;
+  sending: boolean;
   /** The files in the tray, in the order they were added. */
   attachments: readonly Attachment[];
-  /** Editing a message already sent (`composerConfig`'s `editing`). */
+  /** Editing a message already sent (`composer.settings`'s `editing`). */
   editing: boolean;
-  /** Shown while the box is empty (`composerConfig`'s `placeholder`). */
+  /** Shown while the box is empty (`composer.settings`'s `placeholder`). */
   placeholder: string | null;
-  /** A reply is coming in (`composerConfig`'s `streaming`): nothing sends, and `composer.stopReply` applies. */
+  /** A reply is coming in (`composer.settings`'s `streaming`): nothing sends, and `composer.stopReply` applies. */
   streaming: boolean;
 }
 
-/** What the app shows the box as, which can change while it runs: `composerConfig`'s input. */
-export interface ComposerConfig {
+/** What the app shows the box as, which can change while it runs: `composer.settings`'s input. */
+export interface ComposerSettings {
   /**
    * Editing a message already sent: sending saves it, and the text stays while the save lands, for
    * the app to close the box; Escape cancels.
@@ -289,7 +289,7 @@ export interface ComposerConfig {
   editing?: boolean | undefined;
   /**
    * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
-   * `composer({ placeholderDecoration: false })`; null shows none.
+   * `composer({ markEmptyBlock: false })`; null shows none.
    */
   placeholder?: string | null | undefined;
   /** A reply to the conversation is coming in: nothing sends until it ends, and `composer.stopReply` calls `onStop`. */

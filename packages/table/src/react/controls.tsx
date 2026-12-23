@@ -1,7 +1,8 @@
 import type { TableAxis } from "@editor-components/table";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { defaultAction, keepFocus, usePhrase } from "@editor-components/react";
+import { keepFocus, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import type { UseTableControls } from "./use-table-controls";
 import { editorError } from "@editor-components/core";

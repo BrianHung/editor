@@ -2,23 +2,15 @@ import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import {
-  rangeAnchor,
-  shallowEqual,
-  useEditorState,
-  useEditorView,
-  useEffectListener,
-  useMode,
-  type VirtualAnchor,
-  useIsomorphicLayoutEffect,
-} from "@editor-components/react";
+import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useMode, type VirtualAnchor } from "@editor-components/react";
+import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { editorError, isDOMNode, isDOMElement } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
-  shouldShow?: ((state: EditorState) => boolean) | undefined;
+  show?: ((state: EditorState) => boolean) | undefined;
 }
 
 const textSelected = (state: EditorState) => {
@@ -71,13 +63,13 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  * When and where a toolbar over the selected text shows: while text is selected and the editor or
  * the menu has focus, not while the pointer drags, and never in `"view"`.
  */
-export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
+export function useBubbleMenu({ show: shows = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
   const mode = useMode();
   const { show, from, to } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
     if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs bubbleMenu() in the editor's extension.");
-    return { show: shouldShow(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
+    return { show: shows(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);
 
   // Focus in the text, the toolbar or a part. Moving between them blurs one and focuses the next in
@@ -233,6 +225,7 @@ function useDock(view: EditorView | null, docked: boolean): VirtualAnchor | null
         if (!viewport) return new DOMRect(0, win.innerHeight, win.innerWidth, 0);
         return new DOMRect(viewport.offsetLeft, viewport.offsetTop + viewport.height, viewport.width, 0);
       },
+      contextElement: undefined,
     };
   }, [win, docked, moved]);
 }

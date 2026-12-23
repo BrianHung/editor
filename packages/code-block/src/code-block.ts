@@ -364,7 +364,7 @@ function atCodeEnd(state: EditorState) {
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block (after its figure, when it has a caption).
  */
-const leaveCodeAfterBlankLines: Command = (state, dispatch, view) => {
+const exitCodeAfterBlankLines: Command = (state, dispatch, view) => {
   // Blank as it shows: a new line keeps the indent of the one before.
   const blank = /\n[ \t]*\n[ \t]*$/.exec(atCodeEnd(state)?.textContent ?? "");
   return !!blank && leaveDropping(blank[0].length)(state, dispatch, view);
@@ -375,7 +375,7 @@ const leaveCodeAfterBlankLines: Command = (state, dispatch, view) => {
  * Markdown: the fence goes, and a paragraph starts after the block, or, in a block that held only
  * the fence, takes its place.
  */
-const leaveCodeAfterFence: Command = (state, dispatch, view) => {
+const exitCodeAfterFence: Command = (state, dispatch, view) => {
   const fence = /(?:^|\n)[ \t]*```$/.exec(atCodeEnd(state)?.textContent ?? "");
   if (!fence) return false;
   return (fence.index === 0 ? Command.sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
@@ -385,7 +385,7 @@ const leaveCodeAfterFence: Command = (state, dispatch, view) => {
  * ↓ on the last line of a code block that ends the document starts a paragraph after it: there is
  * nowhere else for the caret to go, and a gap cursor can't follow text.
  */
-const leaveCodeBelow: Command = (state, dispatch, view) => {
+const exitCodeBelow: Command = (state, dispatch, view) => {
   const { $head, empty } = state.selection;
   if (!empty || !isCodeBlock($head.parent) || $head.parent.textContent.includes("\n", $head.parentOffset)) return false;
   // The block itself, not its figure: a caption below takes the caret.
@@ -423,7 +423,7 @@ const codeBlockToParagraph: Command = (state, dispatch) => {
 /** Delete the selection's code block, with its caption, putting the cursor in the block that takes its place. */
 const deleteCodeBlock: Command = deleteCode();
 
-/** Delete the code block at `pos`, as `codeBlock.delete` does the selection's. */
+/** Delete the code block at `pos`, as `codeBlock.remove` does the selection's. */
 const deleteCodeBlockAt = (pos: number): Command => deleteCode(pos);
 
 function deleteCode(pos?: number): Command {
@@ -464,14 +464,14 @@ function toggleWrap(pos?: number): Command {
 
 /*
  * Ways out of a code block from the keyboard, each beside `codeBlock()`, whose Enter is
- * always a new line: `union(codeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`.
+ * always a new line: `union(codeBlock(), exitCodeOnTripleEnter(), exitCodeOnArrowDown())`.
  */
 
-const leaveCodeOnTripleEnter = (): Extension => Prec.high(enter.handler.of(leaveCodeAfterBlankLines));
+const exitCodeOnTripleEnter = (): Extension => Prec.high(enter.handler.of(exitCodeAfterBlankLines));
 
-const leaveCodeOnClosingFence = (): Extension => Prec.high(enter.handler.of(leaveCodeAfterFence));
+const exitCodeOnClosingFence = (): Extension => Prec.high(enter.handler.of(exitCodeAfterFence));
 
-const leaveCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: leaveCodeBelow });
+const exitCodeOnArrowDown = (): Extension => keymap.of({ ArrowDown: exitCodeBelow });
 
 /** Which code block's language menu is open, by position. */
 const menuKey = new PluginKey<number | null>("code-language-menu");
@@ -830,16 +830,16 @@ codeBlock.captionSpec = codeCaptionSpec;
 codeBlock.figureSpec = codeFigureSpec;
 
 /**
- * Enter on a second blank line at the block's end leaves it, dropping them (`codeBlock.leaveAfterBlankLines`).
+ * Enter on a second blank line at the block's end leaves it, dropping them (`codeBlock.exitAfterBlankLines`).
  * Above the block's own Enter, which would start a third.
  */
-codeBlock.leaveOnTripleEnter = leaveCodeOnTripleEnter;
+codeBlock.exitOnTripleEnter = exitCodeOnTripleEnter;
 
-/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`codeBlock.leaveAfterFence`). */
-codeBlock.leaveOnClosingFence = leaveCodeOnClosingFence;
+/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`codeBlock.exitAfterFence`). */
+codeBlock.exitOnClosingFence = exitCodeOnClosingFence;
 
-/** ↓ on the last line of a block that ends the document starts a paragraph after it (`codeBlock.leaveBelow`). */
-codeBlock.leaveOnArrowDown = leaveCodeOnArrowDown;
+/** ↓ on the last line of a block that ends the document starts a paragraph after it (`codeBlock.exitBelow`). */
+codeBlock.exitOnArrowDown = exitCodeOnArrowDown;
 
 /** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
 codeBlock.languages = codeLanguages;
@@ -857,7 +857,7 @@ codeBlock.normalizeLanguage = normalizeCodeLanguage;
  * The code block a command acts on: the one at `pos` (or the one in the figure at `pos`), or without
  * `pos` the one the selection is in or has selected, its caption and its figure (`code_figure`) included.
  */
-codeBlock.target = targetCodeBlock;
+codeBlock.targetOf = targetCodeBlock;
 
 // The block's commands. A creator that takes `pos` acts on the block there; its plain form, on the
 // selection's (`codeBlock.toggleWrap`, `codeBlock.toggleWrapAt(pos)`).
@@ -869,10 +869,10 @@ codeBlock.exit = exitCodeBlock;
 codeBlock.toParagraph = codeBlockToParagraph;
 
 /** Delete the selection's code block, with its caption, putting the cursor in the block that takes its place. */
-codeBlock.delete = deleteCodeBlock;
+codeBlock.remove = deleteCodeBlock;
 
-/** Delete the code block at `pos`, as `codeBlock.delete` does the selection's. */
-codeBlock.deleteAt = deleteCodeBlockAt;
+/** Delete the code block at `pos`, as `codeBlock.remove` does the selection's. */
+codeBlock.removeAt = deleteCodeBlockAt;
 
 /** Tab in code: indents two spaces, at the cursor or at the start of each selected line. */
 codeBlock.indent = indentCode;
@@ -884,13 +884,13 @@ codeBlock.outdent = outdentCode;
 codeBlock.newlineKeepingIndent = newlineKeepingIndent;
 
 /** Enter on a second blank line at the end of a code block: the blank lines go, and a paragraph starts after it. */
-codeBlock.leaveAfterBlankLines = leaveCodeAfterBlankLines;
+codeBlock.exitAfterBlankLines = exitCodeAfterBlankLines;
 
 /** Enter on a last line of only ```` ``` ````: the fence goes, and a paragraph starts after the block. */
-codeBlock.leaveAfterFence = leaveCodeAfterFence;
+codeBlock.exitAfterFence = exitCodeAfterFence;
 
 /** ↓ on the last line of a code block that ends the document: a paragraph starts after it. */
-codeBlock.leaveBelow = leaveCodeBelow;
+codeBlock.exitBelow = exitCodeBelow;
 
 /** Wrap the long lines of the selection's code block, or let them scroll again. */
 codeBlock.toggleWrap = toggleCodeWrap;

@@ -4,7 +4,7 @@ import { Activity } from "../src/plugin";
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-// An adapter's Activity outlives its editors (yjsCursors is made once and the editor remounts:
+// An adapter's Activity outlives its editors (yjsSync.cursors is made once and the editor remounts:
 // React StrictMode, a route change). The last editor letting go clears the idle timers but keeps
 // `#since`, so someone who moved just before keeps their name shown for good after the remount.
 test("a caret drawn after the editors re-attach still goes idle", () => {

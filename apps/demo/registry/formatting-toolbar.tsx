@@ -3,7 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useLatest, useMergedRef, useMode, usePhrase, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useMode, usePhrase, usePortalContainer } from "@editor-components/react";
+import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";

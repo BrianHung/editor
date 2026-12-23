@@ -1,7 +1,7 @@
 "use client";
 
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
-import { useMergedRef } from "@editor-components/react";
+import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
@@ -35,7 +35,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * a `--border` border that darkens as the text takes focus. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state
- * is on it (`data-empty`, `data-multiline`, `data-focused`, `data-editing`, `data-pending`) for a
+ * is on it (`data-empty`, `data-multiline`, `data-focused`, `data-editing`, `data-sending`) for a
  * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
  * against `menuAnchor`.
  */

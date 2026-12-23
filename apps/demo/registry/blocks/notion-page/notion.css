@@ -10,7 +10,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -672,7 +672,7 @@
  * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
  * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a
  * 232px card, 13px rows 12px a level. */
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-notion) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
       scroll-margin-top: 64px;

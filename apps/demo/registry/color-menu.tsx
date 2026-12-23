@@ -3,7 +3,8 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { type Command, Prec } from "@editor-components/core";
 import { type Palette, type PickedColor, color, resolveColor } from "@editor-components/extensions/color";
-import { type Say, shallowEqual, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { type Phrase, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { ComponentProps } from "react";
 
@@ -71,10 +72,10 @@ export function ColorSwatch({
 export const lastColorKey = () => Prec.high(color.toggleHighlight.handler.of(color.applyLast));
 
 /** English, with `$1` in it filled in: what `say` is outside an editor's words. */
-const english: Say = (text, ...insert) => text.replace("$1", String(insert[0] ?? ""));
+const english: Phrase = (text, ...insert) => text.replace("$1", String(insert[0] ?? ""));
 
 /** A picked color's name, in `say`'s words (`usePhrase()`, or `phrase` bound to a state): "Red text", "Default background". */
-export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette, say: Say = english) =>
+export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette, say: Phrase = english) =>
   color ? say(kind === "color" ? "$1 text" : "$1 background", say(labelOf(palette, color))) : say(kind === "color" ? "Default text" : "Default background");
 
 export interface ColorItemsProps extends Omit<ComponentProps<typeof EditorMenuGroup>, "children"> {

@@ -1,3 +1,4 @@
+import { dateLabel, formatDateRange } from "@editor-components/mentions/dates/format";
 import { mentions } from "@editor-components/mentions";
 import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
@@ -68,8 +69,8 @@ export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(functio
 function RelativeDate({ value }: { value: Facet.Filled<DateValue> }) {
   const today = useToday();
   const locale = useEditorState(dateMentions.localeOf);
-  if (!today) return <span data-slot="mention-label">{dateMentions.label(value)}</span>;
-  const { start, end } = dateMentions.formatRange(value, { today, locale });
+  if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;
+  const { start, end } = formatDateRange(value, { today, locale });
   if (value.end === null || end === null) {
     return (
       <time data-slot="mention-label" dateTime={value.date}>

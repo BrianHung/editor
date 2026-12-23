@@ -89,7 +89,7 @@ Backspace right after an inline equation selects it, and a second Backspace dele
 
 The nodes are `math_inline` and `math_block`. Their text is the TeX source, so two people editing one equation merge by character. In HTML they are `<span data-node="math_inline">` and `<div data-node="math_block">`. Pasted KaTeX, MathML and Wikipedia math arrive as TeX. Copied plain text wraps equations in dollar signs, as Markdown reads them. The node specs `mathInline` and `mathBlock` are exported for your own schema.
 
-Commands: `math.insertInline`, `math.insertBlock`, `math.openAt(pos, { select })`, `math.close` (Escape), `math.closeTo(exit)` and `math.setSource(latex)`. `select` (`OpenMathOptions`) is the whole source by default, or `"start"` or `"end"`. `math.editingOf(state)` returns the open equation's position, source and mode. `math.opened` is the event sent when an equation opens in a popover; listen with `effectListener` or `useEffectListener`.
+Commands: `math.insertInline`, `math.insertBlock`, `math.openAt(pos, { select })`, `math.close` (Escape), `math.closeTo(exit)` and `math.setLatex(latex)`. `select` (`OpenMathOptions`) is the whole source by default, or `"start"` or `"end"`. `math.editingOf(state)` returns the open equation's position, source and mode. `math.opened` is the event sent when an equation opens in a popover; listen with `effectListener` or `useEffectListener`.
 
 `@editor-components/math` has no React. The open equation has a node decoration with `data-editing` set to its mode, so any node view can show it.
 

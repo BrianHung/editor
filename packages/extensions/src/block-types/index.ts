@@ -34,10 +34,11 @@ export interface BlockType {
   /** What typed at a line's start makes it: `"##"`, `"-"`, `"[]"`. */
   markdown?: string | undefined;
   /**
-   * The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. With `command`, `blockTypesOf`
-   * gives the first key it is bound to, so a menu shows a rebinding (`command.keys(keys)`).
+   * The key that makes it, as ProseMirror writes keys: `"Mod-Alt-1"`, for a menu to show. With
+   * `command`, `blockTypesOf` gives the first key it is bound to, so a menu shows a rebinding
+   * (`command.keys(keys)`).
    */
-  keys?: string | undefined;
+  shortcut?: string | undefined;
   /** The named command its keys run: `heading.toggle({ level: 1 })`. */
   command?: Command.Named | undefined;
   /**
@@ -72,8 +73,8 @@ const withKeys = new WeakMap<readonly BlockType[], WeakMap<object, readonly Bloc
 /** `type` with the key its command is bound to in `state`'s editor, or none when it is bound to none. */
 function bound(state: EditorState, type: BlockType): BlockType {
   if (!type.command) return type;
-  const keys = Command.keysOf(state, type.command)[0];
-  return keys === type.keys ? type : { ...type, keys };
+  const shortcut = Command.keysOf(state, type.command)[0];
+  return shortcut === type.shortcut ? type : { ...type, shortcut };
 }
 
 /** `type` in the words of `state`'s editor; its English title stays one of its keywords, so a search in English still finds it. */
@@ -121,7 +122,7 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
  * when that isn't a plain paragraph (a heading in a quote), then the wrapper nearest it (a quote, a
  * callout), then its paragraph.
  */
-export function blockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
+export function activeBlockTypeOf(state: EditorState, types: readonly BlockType[] = blockTypesOf(state)): BlockType | undefined {
   const { $from } = state.selection;
   const textblock = $from.parent;
   const active = types.filter((type) => type.active?.(state));

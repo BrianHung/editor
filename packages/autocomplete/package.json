@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/autocomplete",
   "version": "1.0.0-alpha.1",
-  "description": "Completions for ProseMirror from sources that answer now or later, with a headless React list.",
+  "description": "Completions for ProseMirror from sources that answer now or later, with React hooks and unstyled parts for the list.",
   "keywords": [
     "prosemirror",
     "editor",

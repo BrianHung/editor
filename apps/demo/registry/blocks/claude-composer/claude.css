@@ -10,7 +10,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -600,7 +600,7 @@
 }
 /* The keys' highlight is a blue fill; the pointer's a gray one, the row's text keeping its color.
  * currentColor, not inherit: a custom property set to inherit takes its parent's value of itself. */
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-claude) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: #2476d6;

@@ -13,7 +13,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import { usePhrase, shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
+import { usePhrase, useEditable, useEditorState, useEditorView } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { editorError } from "@editor-components/core";
 

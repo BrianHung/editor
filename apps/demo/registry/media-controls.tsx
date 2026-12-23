@@ -62,7 +62,7 @@ export interface MediaToolbarProps extends Omit<Toolbar.Root.Props, "children"> 
 }
 
 function MediaToolbarPopup({ toolbar, label, children, className, ...props }: MediaToolbarProps) {
-  const { open, popupProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
+  const { open, popupProps } = useBubbleMenu({ show: () => toolbar.selected });
   return (
     <Popover open={toolbar.open && (toolbar.hovered || open)}>
       <EditorPopoverContent
@@ -141,11 +141,11 @@ const BREAKOUTS: PlacementOption[] = [
   { value: "full", label: "Full width", icon: <EditorIcons.page className="size-(--editor-icon-size-sm)" /> },
 ];
 
-const placementOf = (toolbar: UseMediaToolbar): Placement => toolbar.layout ?? (toolbar.width === "100%" ? "column" : toolbar.align);
+const placementOf = (toolbar: UseMediaToolbar): Placement => toolbar.blockWidth ?? (toolbar.width === "100%" ? "column" : toolbar.align);
 
 function place(toolbar: UseMediaToolbar, value: Placement) {
   if (value === "column") toolbar.setWidth("100%");
-  else if (value === "wide" || value === "full") toolbar.setLayout(value);
+  else if (value === "wide" || value === "full") toolbar.setBlockWidth(value);
   else toolbar.setAlign(value);
 }
 
@@ -240,7 +240,7 @@ export function MediaCaptionButton({
       data-slot="media-caption-button"
       label={say("Caption")}
       keys={["⌘", "⌥", "M"]}
-      pressed={toolbar.caption}
+      pressed={toolbar.captioned}
       onClick={toolbar.toggleCaption}
       {...props}
     >

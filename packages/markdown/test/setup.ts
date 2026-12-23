@@ -9,7 +9,7 @@ import { mentions } from "@editor-components/mentions";
 import { mermaid } from "@editor-components/mermaid";
 import { pageAttrs, pageTitle } from "@editor-components/page";
 import { table } from "@editor-components/table";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import type { Mark, Node, Schema } from "prosemirror-model";
 import { expect } from "vitest";
 import { type Markdown, markdownOf } from "../src";

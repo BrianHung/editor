@@ -2,7 +2,8 @@ import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { Command, editorError, isDOMElement, isDOMNode } from "@editor-components/core";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
-import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";

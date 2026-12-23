@@ -69,7 +69,7 @@ const claudeMessage = () =>
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
       code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
-      leaveCode: union(codeBlock.leaveOnClosingFence(), codeBlock.leaveOnArrowDown()),
+      leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
       history: { split: history.split.word },

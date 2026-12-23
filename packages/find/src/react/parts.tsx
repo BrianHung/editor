@@ -2,8 +2,9 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
 import { announce, type Command, StateEffect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
-import { type FindOptions, find as search } from "@editor-components/find";
-import { defaultAction, fieldKeyDown, type Say, useEditorView, useExtension, useMergedRef, usePhrase } from "@editor-components/react";
+import { type FindQuery, find as search } from "@editor-components/find";
+import { fieldKeyDown, type Phrase, useEditorView, useExtension, usePhrase } from "@editor-components/react";
+import { defaultAction, useMergedRef } from "@editor-components/react/utils";
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
@@ -53,7 +54,7 @@ function keyHandler(bindings: Readonly<Record<string, () => void>>) {
 }
 
 /** The count as it is shown and announced, "3 of 12" or "No results", or nothing when there is no query. */
-function countText({ query, current, total }: UseFind, say: Say) {
+function countText({ query, current, total }: UseFind, say: Phrase) {
   if (!query) return "";
   return total ? say("$1 of $2", current + 1, total) : say("No results");
 }
@@ -258,13 +259,13 @@ export const Previous = forwardRef<HTMLButtonElement, ButtonProps>(function Prev
 /** Replaces the current match with the replacement text. Disabled while there are no matches, or the mode can't edit. */
 export const Replace = forwardRef<HTMLButtonElement, ButtonProps>(function Replace(props, ref) {
   const { find } = useFindContext("Replace");
-  return <Action {...props} ref={ref} slot="find-replace" label="Replace" disabled={!find.canReplace} action={find.replace} />;
+  return <Action {...props} ref={ref} slot="find-replace" label="Replace" disabled={!find.replaceable} action={find.replace} />;
 });
 
 /** Replaces every match, as one undoable change. Disabled while there are no matches, or the mode can't edit. */
 export const ReplaceAll = forwardRef<HTMLButtonElement, ButtonProps>(function ReplaceAll(props, ref) {
   const { find } = useFindContext("ReplaceAll");
-  return <Action {...props} ref={ref} slot="find-replace-all" label="Replace all" disabled={!find.canReplace} action={find.replaceAll} />;
+  return <Action {...props} ref={ref} slot="find-replace-all" label="Replace all" disabled={!find.replaceable} action={find.replaceAll} />;
 });
 
 /** Closes find and gives the text its focus back, with the current match selected. */
@@ -276,11 +277,11 @@ export const Close = forwardRef<HTMLButtonElement, ButtonProps>(function Close(p
 /** Props for `Find.Toggle`. */
 export interface ToggleProps extends Omit<ComponentProps<typeof TogglePrimitive>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
   /** The option it turns on and off. */
-  option: keyof FindOptions;
+  option: keyof FindQuery;
 }
 
 /** Each option's name. */
-const optionNames = { caseSensitive: "Match case", wholeWord: "Match whole word", regex: "Use regular expression" } as const;
+const optionNames = { caseSensitive: "Match case", wholeWord: "Match whole word", regexp: "Use regular expression" } as const;
 
 /** Turns an option on and off: Base UI's `Toggle`, with `aria-pressed`, and `data-pressed` and `data-selected` while on. */
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ option, ...props }, ref) {

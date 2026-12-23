@@ -1,15 +1,13 @@
 import { type Extension, Facet, plugin, Prec, union } from "@editor-components/core";
-import { type AutocompleteOptions, autocompleteConfig } from "./state";
+import { type AutocompletionOptions, autocompleteConfig } from "./state";
 import {
   completionKeys,
+  completionKeyHandlers,
   autocompletePlugin,
   completionOptionId,
-  acceptCompletion,
   acceptCompletionAt,
-  closeCompletion,
   highlightCompletion,
   setCompletionList,
-  openCompletion,
   openCompletionWith,
 } from "./view";
 import type { CompletionSource } from "./completion";
@@ -18,9 +16,9 @@ import { matchLabel, matchKeyword } from "./list";
 export { CompletionContext } from "./completion";
 export type { LabelMatch, LabelMatchRanges } from "./list";
 export type { CompletionListOptions } from "./view";
-export type { AutocompleteOptions } from "./state";
-export type { AutocompleteState } from "./state";
-export { autocompleteOf } from "./state";
+export type { AutocompletionOptions } from "./state";
+export type { CompletionState } from "./state";
+export { autocompletionOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./completion";
 
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
@@ -30,6 +28,7 @@ const completing: Extension = Prec.highest(
   union(
     plugin.of(() => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
     ...Object.values(completionKeys).map((command) => command.keyBinding),
+    completionKeyHandlers,
   ),
 );
 
@@ -45,18 +44,12 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
  * from a server, `:` emoji. While a source is answering, its last options stay up, marked pending,
  * and a stale answer is dropped. The arrows, Page Up and Down move the highlight, Enter and Tab pick
  * (an option with a `submenu` shows it in the list's place), Escape closes for the rest of the word,
- * and ⌃Space asks for completions where the cursor is: `completionKeys`, named commands to rebind.
+ * and ⌃Space asks for completions where the cursor is: each a named command among its members
+ * (`autocompletion.accept.keys(["Tab"])`).
  */
-export function autocompletion({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
+export function autocompletion({ sources = [], ...options }: AutocompletionOptions = {}): Extension {
   return union(autocompleteConfig.of(options), completing, ...sources.map((source) => completionSource.of(source)));
 }
-
-/**
- * The open list's keys as named commands, bound above the editor's own as CodeMirror's
- * `completionKeymap` is: `start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`,
- * `openSubmenu`, `closeSubmenu`, `keepCaret`, and in a grid `nextInRow` and `previousInRow`.
- */
-autocompletion.keys = completionKeys;
 
 /**
  * How well `query` matches `label`, or null: a prefix scores highest, then the start of a later
@@ -78,16 +71,16 @@ autocompletion.matchKeyword = matchKeyword;
 autocompletion.optionId = completionOptionId;
 
 /**
- * Pick the highlighted option: Enter and Tab. The close option closes the list, as Escape does. A
- * completion whose `apply` is a function needs the view, and fails without one.
+ * Pick the highlighted option: Enter and Tab, a named command. The close option closes the list, as
+ * Escape does. A completion whose `apply` is a function needs the view, and fails without one.
  */
-autocompletion.accept = acceptCompletion;
+autocompletion.accept = completionKeys.accept;
 
 /** Pick the option at `index`, as a click does. */
 autocompletion.acceptAt = acceptCompletionAt;
 
-/** Close the list, and keep it closed while you go on typing the same word: Escape. */
-autocompletion.close = closeCompletion;
+/** Close the list, and keep it closed while you go on typing the same word: Escape, a named command. */
+autocompletion.close = completionKeys.close;
 
 /** Highlight the option at `index`, as the pointer does. */
 autocompletion.highlight = highlightCompletion;
@@ -99,8 +92,32 @@ autocompletion.highlight = highlightCompletion;
  */
 autocompletion.setList = setCompletionList;
 
-/** Open the list where the cursor is, asking every source: ⌃Space. Applies with `autocompletion`. */
-autocompletion.open = openCompletion;
+/** Open the list where the cursor is, asking every source: ⌃Space, a named command. Applies with `autocompletion`. */
+autocompletion.open = completionKeys.open;
+
+/** Highlight the next option: ↓, a named command. */
+autocompletion.next = completionKeys.next;
+
+/** Highlight the previous option: ↑, a named command. */
+autocompletion.previous = completionKeys.previous;
+
+/** Highlight the option a page further down: Page Down, a named command. */
+autocompletion.nextPage = completionKeys.nextPage;
+
+/** Highlight the option a page further up: Page Up, a named command. */
+autocompletion.previousPage = completionKeys.previousPage;
+
+/**
+ * ←: in a grid, the option on that side; with `submenuKeys`, out of a submenu toward the line's start
+ * or into one toward its end, as the text's direction says. A named command.
+ */
+autocompletion.left = completionKeys.left;
+
+/** →: as `left`, the other way. A named command. */
+autocompletion.right = completionKeys.right;
+
+/** Home and End over a list with a close option: kept in the list rather than moving the caret. A named command. */
+autocompletion.keepCaret = completionKeys.keepCaret;
 
 /**
  * Type `trigger` at the cursor and open the list, as a button that opens a menu does:

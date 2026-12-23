@@ -27,7 +27,7 @@ test("matches are marked; next and previous wrap", () => {
   expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
   expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
 
-  run(find.prev);
+  run(find.previous);
   expect(findOf(view.state).current).toBe(2);
   run(find.next);
   expect(findOf(view.state).current).toBe(0);
@@ -48,7 +48,7 @@ test("case, whole word and regular expression options", () => {
   expect(found(view.state).all).toEqual(["cat", "cat"]);
   run(find.setQuery("cat", { wholeWord: true }));
   expect(found(view.state).all).toEqual(["cat"]);
-  run(find.setQuery("c\\wt", { caseSensitive: false, wholeWord: false, regex: true }));
+  run(find.setQuery("c\\wt", { caseSensitive: false, wholeWord: false, regexp: true }));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat", "c4t"]);
   run(find.setQuery("c(", {}));
   expect(findOf(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
@@ -57,7 +57,7 @@ test("case, whole word and regular expression options", () => {
 test("replace all is one undoable change with groups", () => {
   const { view, run, doc } = editor(b.doc(b.p("2024-01-05 and 2025-12-31")));
   run(find.open);
-  run(find.setQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
+  run(find.setQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regexp: true }));
   expect(findOf(view.state).matches).toHaveLength(2);
   run(find.setReplacement("$3/$2/$1"));
   // Choosing the replacement moves nothing.

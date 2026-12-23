@@ -228,14 +228,14 @@ import { list } from "@editor-components/extensions/list";
 import { enter, Prec } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
-const quoteKeys = enter.handler.of(blockquote.leave);
+const quoteKeys = enter.handler.of(blockquote.exit);
 // A higher precedence runs first.
-const listKeys = Prec.high(enter.handler.of(list.continue));
+const listKeys = Prec.high(enter.handler.of(list.continueItem));
 ```
 
 `command.keys(keys)` replaces a command's default keys; the highest `keys` wins. `command.keys([])` removes them. Every package's keys are named commands, so this rebinds any of them: `union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads a command's keys for a hint or `aria-keyshortcuts`; `ariaKeyShortcuts(keys)` from `@editor-components/react` formats them.
 
-`command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continue)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
+`command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continueItem)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap. A plugin's `handleKeyDown`, and a keymap above low precedence, run before any handler, so an open menu takes Enter first.
 

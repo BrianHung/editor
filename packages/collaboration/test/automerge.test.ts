@@ -3,8 +3,8 @@ import { basicSchemaAdapter, pmNodeToSpans } from "@automerge/prosemirror";
 import { markSpecs, nodeSpecs, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { collaboratorsOf } from "../src";
-import { type AutomergeCursorPresence, automergeCursors, type AutomergePresenceEvent, type AutomergePresence } from "../src/automerge";
+import { collaborationCursors } from "../src";
+import { type AutomergeCursorPresence, type AutomergePresenceEvent, type AutomergePresence, automergeSync } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
@@ -46,14 +46,14 @@ test("remote cursors are drawn and the selection is sent", async () => {
   const extension = union(
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
-    automergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
+    automergeSync.cursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
   );
   current = setup(extension, ({ doc, p }) => doc(p("Hello world")));
   const { view } = current;
   emit();
   await Promise.resolve();
 
-  const [who] = collaboratorsOf(view.state) ?? [];
+  const [who] = collaborationCursors.collaboratorsOf(view.state) ?? [];
   expect(who).toMatchObject({ id: "peer-ada", name: "Ada", color: "#2383e2" });
   expect(view.state.doc.textBetween(who!.anchor!, who!.head!)).toBe("world");
   expect(view.dom.querySelector("[data-slot=collaborator-label]")?.textContent).toBe("Ada");
@@ -78,14 +78,14 @@ test("a peer without user or cursor is named by its id", async () => {
     union(
       nodeSpecs.of(nodes.toObject()),
       markSpecs.of(marks.toObject()),
-      automergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p }),
+      automergeSync.cursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p }),
     ),
     ({ doc, p }) => doc(p("Hi")),
   );
   const { view } = current;
   emit();
   await Promise.resolve();
-  expect(collaboratorsOf(view.state)).toEqual([{ id: "peer-bob-1234", name: "User peer-b", color: "#ffa500" }]);
+  expect(collaborationCursors.collaboratorsOf(view.state)).toEqual([{ id: "peer-bob-1234", name: "User peer-b", color: "#ffa500" }]);
 
   view.focus();
   current.select(2);

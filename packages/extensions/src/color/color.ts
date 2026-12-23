@@ -8,7 +8,7 @@ import {
   type ColorKind,
   KINDS,
   dropPastedColor,
-  type PastedColor,
+  type PastedColorResolver,
   attrOf,
   colorAttrs,
   CSS_PROPERTY,
@@ -104,7 +104,7 @@ const toggleBackground =
   (state, dispatch) =>
     setBackground(backgroundOf(state) ? null : value)(state, dispatch);
 
-/** Whether a block takes colors: `color({ blocks })` gave its type the attributes. */
+/** Whether a block takes colors: `color({ types })` gave its type the attributes. */
 const takesColor = (node: Node) => "color" in node.attrs && "background" in node.attrs;
 
 export const setBlockColor =
@@ -221,15 +221,15 @@ export interface ColorOptions {
    * keeps the ones near a palette's colors, as their names. Colors copied from this editor keep their
    * stored values either way.
    */
-  paste?: PastedColor | undefined;
+  paste?: PastedColorResolver | undefined;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
-  blocks?: readonly string[] | undefined;
+  types?: readonly string[] | undefined;
   /** The background `color.toggleHighlight` (⌘⇧H) gives, and a pasted `<mark>` has. Default `"yellow"`. */
   highlight?: string | undefined;
 }
 
 /** The color mark's spec. */
-const colorSpec = (resolve: ColorResolver, paste: PastedColor, highlight: string): MarkSpec => ({
+const colorSpec = (resolve: ColorResolver, paste: PastedColorResolver, highlight: string): MarkSpec => ({
   attrs: colorAttrs,
   parseDOM: [
     {
@@ -262,16 +262,16 @@ const colorSpec = (resolve: ColorResolver, paste: PastedColor, highlight: string
 
 /**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
- * palette's name or a CSS color, and the same attributes on `blocks`; and the colors picked lately
+ * palette's name or a CSS color, and the same attributes on `types`; and the colors picked lately
  * (`color.remember`, `color.recentOf`).
  */
-export function color({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}): Extension {
-  return union(colorParts(resolve, paste, highlight), blocks.length ? blockColors(new Set(blocks), resolve) : union());
+export function color({ resolve = resolveColor, paste = dropPastedColor, types = [], highlight = "yellow" }: ColorOptions = {}): Extension {
+  return union(colorParts(resolve, paste, highlight), types.length ? blockColors(new Set(types), resolve) : union());
 }
 
 /** The color mark and what goes with it, made once for each set of options, so the feature added twice adds the same parts. */
 const colorParts = sameFor(
-  (resolve: ColorResolver, paste: PastedColor, highlight: string): Extension =>
+  (resolve: ColorResolver, paste: PastedColorResolver, highlight: string): Extension =>
     union(
       markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
       toggleHighlight.handler.of(toggleBackground(highlight)),
@@ -318,7 +318,7 @@ color.set = setColor;
 color.setBackground = setBackground;
 
 /**
- * Color the selected blocks that take colors (`color({ blocks })`): `{ color }`, `{ background }`
+ * Color the selected blocks that take colors (`color({ types })`): `{ color }`, `{ background }`
  * or both; null takes one off. Each is the innermost such block, the one `color.blockOf` reads: a
  * paragraph in a list item, where both take colors. Fails when none would change.
  */

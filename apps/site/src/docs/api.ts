@@ -36,8 +36,9 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `useKeymap`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `useKeymap`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`",
   ],
+  ["`@editor-components/react/utils`", "`defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`"],
   ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   [
@@ -302,7 +303,7 @@ export const composerAttrs: string[][] = [
   ["`data-focused`", "The text has focus."],
   ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
   ["`data-editing`", "`editing` is set."],
-  ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
+  ["`data-sending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
   ["`data-refused`", "One of the `composer.sendRule` holds the message back. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
   ["`data-expanded`", "`Expand` is pressed."],
@@ -311,9 +312,9 @@ export const composerAttrs: string[][] = [
 ];
 
 export const useComposerFields: string[][] = [
-  ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`, `isStreaming`", "The state the root's `data-*` attributes show."],
+  ["`empty`, `multiline`, `focused`, `disabled`, `editing`, `sending`, `streaming`", "The state the root's `data-*` attributes show."],
   ["`stop()`", "While a reply streams, calls `onStop`, as Stop does."],
-  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRule` holding it back."],
+  ["`sendable`", "Something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRule` holding it back."],
   ["`refusal`", "The reason one of the `sendRule` gives the message can't go, or null: for a hint by the box."],
   [
     "`menuAnchor`",
@@ -322,10 +323,10 @@ export const useComposerFields: string[][] = [
   ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
   ["`canAttach`", "Whether the box takes files: made with `composer({ attachments: true })`. `MessageComposer.Attach` shows only then."],
   [
-    "`addFiles(files)`",
+    "`addAttachments(files)`",
     "Puts files in the tray, from a picker of yours; they start uploading. In a box that takes no files it adds none, and warns in development.",
   ],
-  ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
+  ["`removeAttachment(id)`, `retryAttachment(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
   ["`send()`", "Runs `sendMessage`, as the key and Send do (a refused message calls `onRefused`); returns whether the message went."],
   ["`cancel()`", "Cancels an edit."],
   ["`clear()`", "Empties the box."],
@@ -354,7 +355,7 @@ export const composerCommands: string[][] = [
     "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `composer.refusalOf(state)` reads the reason.",
   ],
   [
-    "`composer.canSend(state)`",
+    "`composer.isSendable(state)`",
     "Whether the box would send now: something to send, nothing pending, and none of the `composer.sendRule` holding it back. `sendMessage` is the one command that sends.",
   ],
   [
@@ -362,8 +363,8 @@ export const composerCommands: string[][] = [
     "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
   ],
   [
-    "`composerConfig`",
-    "The edit mode, the placeholder and whether a reply streams, without React: give them to `composer`, or swap `composerConfig.of({ … })` in a compartment of your own while it runs.",
+    "`composer.settings`",
+    "The edit mode, the placeholder and whether a reply streams, without React: give them to `composer`, or swap `composer.settings.of({ … })` in a compartment of your own while it runs.",
   ],
   [
     "`pasteAsAttachment({ minLength })`",
@@ -401,7 +402,7 @@ export const featureCommands: string[][] = [
   ["`heading.toggle({ level })`", "`@editor-components/extensions/heading`", "⌘⌥1 to ⌘⌥4: a heading of that level, one named command per level"],
   ["`paragraph.set`", "`@editor-components/extensions/paragraph`", "⌘⌥0: back to text"],
   ["`flatList.toggle({ kind })`", "`@editor-components/extensions/flat-list`", "⌘⇧8, ⌘⇧7: a bulleted or numbered item; a to-do and a toggle have no key"],
-  ["`find.open`, `find.next`, `find.prev`, `find.close`", "`@editor-components/find`", "⌘F, ⌘G, ⇧⌘G, Escape"],
+  ["`find.open`, `find.next`, `find.previous`, `find.close`", "`@editor-components/find`", "⌘F, ⌘G, ⇧⌘G, Escape"],
   ["`blockSelection.toggle`, `.selectAll`, `.moveUp`, `.extendUp`", "`@editor-components/block-selection`", "Escape, ⌘A, ↑ and ↓, ⇧↑ and ⇧↓"],
 ];
 
@@ -482,7 +483,7 @@ export const classNameOnly: PropRow[] = [{ name: "className", type: "string", de
 
 export const tableCommands: [string, string][] = [
   ["table.insert({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
-  ["table.toggleHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
+  ["table.toggleHeaderAt(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
   [
     "selectTableLine(tablePos, line), insertTableLine(tablePos, line, side), duplicateTableLine(tablePos, line), clearTableLine(tablePos, line), deleteTableLine(tablePos, line)",
     "Selects a whole row or column, or inserts one before or after it, duplicates, clears or deletes it, as one undo step.",
@@ -494,12 +495,12 @@ export const tableCommands: [string, string][] = [
   ],
   ["table.exit", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
-    "table.resize(tablePos, { row, column })",
+    "table.resizeAt(tablePos, { row, column })",
     "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
   ],
   [
-    "table.previewResize(tablePos, { row, column } | null)",
-    "Shows what `table.resize` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
+    "table.previewResizeAt(tablePos, { row, column } | null)",
+    "Shows what `table.resizeAt` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
   ],
 ];
 
@@ -555,7 +556,7 @@ export const tableKeys: string[][] = [
 export const mathCommands: [string, string][] = [
   ["insertMathInline, math.insertBlock", "Inserts an equation and opens it."],
   ["math.openAt(pos, { select })", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
-  ["math.setSource(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
+  ["math.setLatex(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
   [
     "closeMath, closeMathTo(exit)",
     'Closes it as Escape does (after an inline equation, a block selected), or with the cursor `"before"` or `"after"` it, or the equation `"select"`ed.',
@@ -713,7 +714,7 @@ export const codeCommands: [string, string][] = [
   ],
   ["codeBlock.indent, codeBlock.outdent, codeBlock.newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlock.toParagraph", "Turns the block back into paragraphs."],
-  ["codeBlock.delete, codeBlock.deleteAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
+  ["codeBlock.remove, codeBlock.removeAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
   [
     "codeBlock.openLanguageMenu, codeBlock.openLanguageMenuAt(pos), codeBlock.closeLanguageMenu",
     "Opens the cursor's block's language menu, or that of the block at `pos`, or closes it.",
@@ -768,7 +769,7 @@ export const findKeys: string[][] = [
 
 export const findCommands: [string, string][] = [
   ["find.open, find.openWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
-  ["find.setQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
+  ["find.setQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regexp }`."],
   ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
   ["find.setReplacement(text)", "Sets what a match is replaced with, kept in find's state."],
   ["find.replace, find.replaceAll", "Replace the selected match with it and select the next, or replace every match in one undo step."],
@@ -805,7 +806,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/mentions/styles.css`", "Mentions"],
   ["`@editor-components/columns/styles.css`", "Rows of columns"],
   ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
-  ["`@editor-components/toc/styles.css`", "The table of contents block, in shadcn's muted colors, and the heading it scrolls to"],
+  ["`@editor-components/table-of-contents/styles.css`", "The table of contents block, in shadcn's muted colors, and the heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
   ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
@@ -835,8 +836,8 @@ export const toggleHeadingCommands: [string, string][] = [
   ],
   ["collapsibleHeading.isActive(state, level?)", "Whether the cursor is in a toggle heading's heading."],
   [
-    "toggleFold, toggleFoldAt(pos), isFolded(state, pos)",
-    "Folds or unfolds the cursor's toggle or another, or reports whether one is folded. Toggle lists use the same two.",
+    "folding.toggle, folding.toggleAt(pos), folding.isFolded(state, pos)",
+    "From `@editor-components/extensions/folding`: folds or unfolds the cursor's toggle or another, or reports whether one is folded. Every kind of toggle uses them.",
   ],
 ];
 
@@ -892,7 +893,6 @@ export const fileInput: string[][] = [
 export const fileCommands: [string, string][] = [
   ['mediaBlock.insert("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
   ['mediaBlock.setAttrs(attrs, { pos, name: "file" })', "Changes a file block's attributes: `{ name }` renames it."],
-  ["formatFileSize(bytes)", "From `@editor-components/extensions/files`: a size as people read it, `18 B`, `24.5 KB`."],
 ];
 
 export const markdownEntries: string[][] = [

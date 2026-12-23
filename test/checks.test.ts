@@ -52,7 +52,7 @@ declare function clipboard(): void;
 
 // ./clipboard/notion
 interface NotionBlock { id: string }
-declare const blockJSON: Reader<"blockJSON">;`;
+declare const blockJSON: Reader<"block-json">;`;
   expect(productNames(snapshot).map(({ entry, line, name }) => [entry, line, name])).toEqual([
     ["./clipboard", 3, "notion"],
     ["./clipboard", 3, "NotionBlock"],

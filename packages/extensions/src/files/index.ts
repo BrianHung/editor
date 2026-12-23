@@ -3,7 +3,7 @@ import type { EditorView } from "prosemirror-view";
 import { type Extension, Facet, plugin } from "@editor-components/core";
 
 /** What a `filePasteHandler` is given: the files pasted, and the paste. */
-export interface FilePasteOptions {
+export interface FilePasteContext {
   view: EditorView;
   event: ClipboardEvent;
   /** The files on the clipboard, in order; never empty. */
@@ -11,7 +11,7 @@ export interface FilePasteOptions {
 }
 
 /** What a `fileDropHandler` is given: the files dropped, the drop, and where it fell. */
-export interface FileDropOptions {
+export interface FileDropContext {
   view: EditorView;
   event: DragEvent;
   /** The files dropped, in order; never empty. */
@@ -63,7 +63,7 @@ const filesPlugin: Extension = plugin.of(
  * `filePasteHandler.of(({ view, files }) => upload(view, files))`. Return true when it took them.
  * Handlers run highest precedence first, until one does.
  */
-export const filePasteHandler: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
+export const filePasteHandler: Facet<FileHandler<FilePasteContext>> = Facet.define<FileHandler<FilePasteContext>>({
   name: "filePasteHandler",
   enables: filesPlugin,
 });
@@ -73,13 +73,13 @@ export const filePasteHandler: Facet<FileHandler<FilePasteOptions>> = Facet.defi
  * `fileDropHandler.of(({ view, files, pos }) => upload(view, files, pos))`. Return true when it took
  * them; ProseMirror then prevents the drop's default. Handlers run highest precedence first, until one does.
  */
-export const fileDropHandler: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
+export const fileDropHandler: Facet<FileHandler<FileDropContext>> = Facet.define<FileHandler<FileDropContext>>({
   name: "fileDropHandler",
   enables: filesPlugin,
 });
 
 /**
- * A size in bytes as people read it: `8 B`, `24.5 KB`, `3 MB`. Powers of 1024, one decimal under
+ * @internal A size in bytes as people read it: `8 B`, `24.5 KB`, `3 MB`. Powers of 1024, one decimal under
  * ten units and none above.
  */
 export function formatFileSize(bytes: number | null | undefined): string {

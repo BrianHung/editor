@@ -67,7 +67,7 @@ import { suggestions, review } from "@editor-components/review";
 review.changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 review.accept(id);
 review.rejectAll;           // a command: review.rejectAll(state, dispatch)
-review.goTo(1);              // the next change; -1 the previous
+review.next;               // the next change; review.previous the one before
 suggestions.propose(heading.set({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
 
@@ -78,7 +78,7 @@ suggestions.propose(heading.set({ level: 2 })); // an agent's edit, as a suggest
 | `review.accept(id)`, `review.acceptAll` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `review.undoAccept` takes it back, and so does ⌘Z (see below). |
 | `review.reject(id)`, `review.rejectAll` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
 | `review.select(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
-| `review.goTo(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
+| `review.next`, `review.previous` | Select the next or previous change from the current one or the cursor, wrapping around. |
 | `suggestions.propose(command)` | Runs `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits what the reader types, not what the app proposes, and a suggestion changes nothing until someone accepts it. For an agent's or an inline prompt's edit. Needs `suggestions`. |
 
 Accepting or rejecting a suggestion, and rejecting a reviewed block, are edits. They work only in `"edit"` mode and return false elsewhere. Accepting a reviewed block changes only the base, so it works in any mode.

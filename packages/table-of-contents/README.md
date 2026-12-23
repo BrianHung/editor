@@ -1,11 +1,11 @@
-# @editor-components/toc
+# @editor-components/table-of-contents
 
 A table of contents for `@editor-components/core`. It lists the document's headings, adds a block that shows them, and scrolls to a heading.
 
 ## Installation
 
 ```bash
-npm install @editor-components/toc @editor-components/block-ids
+npm install @editor-components/table-of-contents @editor-components/block-ids
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ npm install @editor-components/toc @editor-components/block-ids
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
-import { tableOfContents } from "@editor-components/toc/react";
+import { tableOfContents } from "@editor-components/table-of-contents/react";
 
 const extension = union(basicSetup(), blockIds(), tableOfContents());
 ```
@@ -24,7 +24,7 @@ const extension = union(basicSetup(), blockIds(), tableOfContents());
 ## Headings
 
 ```ts
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 
 tableOfContents.headingsOf(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan" }, …]
 view.focus();
@@ -45,22 +45,22 @@ A heading is a `heading` node, or any node in the `heading` group with a `level`
 
 ## Styles
 
-`@editor-components/toc/styles.css` styles the block and the heading it scrolls to. Import it with `@editor-components/react/tokens.css` and `base.css`, or import every package's styles with `content.css`:
+`@editor-components/table-of-contents/styles.css` styles the block and the heading it scrolls to. Import it with `@editor-components/react/tokens.css` and `base.css`, or import every package's styles with `content.css`:
 
 ```css
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/base.css";
-@import "@editor-components/toc/styles.css";
+@import "@editor-components/table-of-contents/styles.css";
 ```
 
 Each link is one line, truncated with an ellipsis. Links are `--muted-foreground` unless the block has a color, underlined in `--border`, and filled with `--accent` on hover. Each level indents 1.5rem. The target heading lands 4rem below the top. Restyle with rules on `[data-slot=toc-link]` and `[data-slot=toc-link-text]`.
 
-Every rule is in the `editor-components.toc` layer, so your CSS wins. The registry's `table-of-contents` component is the same block, styled with Tailwind classes over the same tokens.
+Every rule is in the `editor-components.table-of-contents` layer, so your CSS wins. The registry's `table-of-contents` component is the same block, styled with Tailwind classes over the same tokens.
 
 ## The heading being read
 
 ```tsx
-import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
+import { useActiveHeading, useHeadings } from "@editor-components/table-of-contents/react";
 
 const list = useHeadings();
 const active = useActiveHeading({ headings: list }); // the last heading above a line a third of the way down

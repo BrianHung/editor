@@ -37,11 +37,11 @@ const extension = union(doc(), paragraph(), codeBlock({ defaultLanguage: "typesc
 
 Enter is always a new line. Each way of leaving the block from the keyboard is its own extension:
 
-- `codeBlock.leaveOnTripleEnter()`: Enter on a second blank line at the end, removing the blank lines.
-- `codeBlock.leaveOnArrowDown()`: ↓ from the last line of the document's last block.
-- `codeBlock.leaveOnClosingFence()`: Enter after a last line of only ```` ``` ````.
+- `codeBlock.exitOnTripleEnter()`: Enter on a second blank line at the end, removing the blank lines.
+- `codeBlock.exitOnArrowDown()`: ↓ from the last line of the document's last block.
+- `codeBlock.exitOnClosingFence()`: Enter after a last line of only ```` ``` ````.
 
-Their commands are `leaveCodeAfterBlankLines`, `leaveCodeBelow` and `leaveCodeAfterFence`. A message box, where ⌘Enter sends, needs one: `union(codeBlock(), codeBlock.leaveOnTripleEnter(), codeBlock.leaveOnArrowDown())`.
+Their commands are `leaveCodeAfterBlankLines`, `leaveCodeBelow` and `leaveCodeAfterFence`. A message box, where ⌘Enter sends, needs one: `union(codeBlock(), codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown())`.
 
 - `fenceOn: "enter"` makes the block, in that language, on Enter after ```` ```lang ````, not on the third backtick. `"space"` also accepts a space.
 - `lineAfterFence` adds an empty paragraph after a fenced block at the document's end, for the cursor to leave to.
@@ -64,9 +64,9 @@ A command without arguments is the `Command` itself; one with arguments returns 
 | `codeBlock.setWrap(wrap, pos?)`, `codeBlock.toggleWrap`, `codeBlock.toggleWrapAt(pos)` | Long lines wrap or scroll |
 | `codeBlock.setCaption(caption, pos?)` | Sets the caption's words, `""` for an empty one, or takes it away with `null` |
 | `codeBlock.toggleCaption`, `codeBlock.toggleCaptionAt(pos)` | What ⌘⌥M does |
-| `codeBlock.delete`, `codeBlock.deleteAt(pos)` | Deletes the block, the cursor going to the block in its place |
+| `codeBlock.remove`, `codeBlock.removeAt(pos)` | Deletes the block, the cursor going to the block in its place |
 | `codeBlock.openLanguageMenu`, `codeBlock.openLanguageMenuAt(pos)`, `codeBlock.closeLanguageMenu` | Opens or closes the language menu |
-| `codeBlock.indent`, `indentCodeWith(unit)`, `codeBlock.indentLines(unit)`, `codeBlock.outdent`, `outdentCodeWith(unit)`, `codeBlock.newlineKeepingIndent`, `codeBlock.leaveAfterBlankLines`, `codeBlock.leaveAfterFence`, `codeBlock.leaveBelow`, `codeBlock.toParagraph` | What the keys above do |
+| `codeBlock.indent`, `indentCodeWith(unit)`, `codeBlock.indentLines(unit)`, `codeBlock.outdent`, `outdentCodeWith(unit)`, `codeBlock.newlineKeepingIndent`, `codeBlock.exitAfterBlankLines`, `codeBlock.exitAfterFence`, `codeBlock.exitBelow`, `codeBlock.toParagraph` | What the keys above do |
 
 `codeBlock.languages` lists the languages a menu offers, as `CodeLanguage`s (`{ id, label }`). A header shows the label (`useCodeBlock().label`). Without React, `codeBlock.normalizeLanguage(text)` gives the stored id (`" TS "` is `"typescript"`, `"text"` is `""`), and `codeBlock.languageLabel(id)` its label, or the id if unknown.
 

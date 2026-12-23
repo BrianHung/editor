@@ -1,20 +1,8 @@
 import { useRender } from "@base-ui/react/use-render";
-import { type ComposerHandlers, composerOf, composer, composerConfig } from "@editor-components/composer";
+import { type ComposerHandlers, composerOf, composer } from "@editor-components/composer";
 import { rootSettings } from "#internal";
-import {
-  defaultAction,
-  Editor,
-  keepFocus,
-  useCompartment,
-  useEditable,
-  useEditorState,
-  useEditorView,
-  useIsomorphicLayoutEffect,
-  useLatest,
-  usePhrase,
-  type VirtualAnchor,
-  useFocusChange,
-} from "@editor-components/react";
+import { Editor, keepFocus, useCompartment, useEditable, useEditorState, useEditorView, usePhrase, type VirtualAnchor, useFocusChange } from "@editor-components/react";
+import { defaultAction, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { type EditorState, Selection } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { ComposerContext, isEditing, isStreaming, useComposer } from "./use-composer";
@@ -199,7 +187,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   useCompartment(
     rootSettings,
     useMemo(
-      () => composerConfig.of({ editing: editingProp, streaming: streamingProp, placeholder: placeholderProp }),
+      () => composer.settings.of({ editing: editingProp, streaming: streamingProp, placeholder: placeholderProp }),
       [editingProp, streamingProp, placeholderProp],
     ),
   );
@@ -213,7 +201,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const multiline = useMultiline(view);
   const focused = useTextFocus();
   const empty = useEditorState(composer.isEmpty);
-  const pending = useEditorState(composer.isSending);
+  const sending = useEditorState(composer.isSending);
   const refused = useEditorState((state) => composer.refusalOf(state) !== null);
   const disabled = !useEditable();
   const files = useEditorState((state) => composer.attachmentsOf(state).length);
@@ -231,7 +219,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const element = useRender({
     render,
     ref: [setBox, ref],
-    state: { empty, multiline, expanded, focused, disabled, editing, streaming, pending, refused, attachments: files },
+    state: { empty, multiline, expanded, focused, disabled, editing, streaming, sending, refused, attachments: files },
     props: { "data-slot": "composer", "data-menu-anchor": typeof menuAnchor === "string" ? menuAnchor : "element", ...props },
   });
   return <ComposerContext.Provider value={context}>{element}</ComposerContext.Provider>;
@@ -285,7 +273,7 @@ export const End = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(f
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing. It runs
  * `composer.send`, as the send key does, so the command's handlers apply to it too. Disabled while there
- * is nothing to send or a send is pending (`data-pending`). A message one of the `composer.sendRule` holds back
+ * is nothing to send or a send is pending (`data-sending`). A message one of the `composer.sendRule` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.
  */
@@ -295,14 +283,14 @@ export const Send = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
   return useRender({
     render,
     ref,
-    state: { pending: composer.isPending, refused: composer.refusal !== null },
+    state: { sending: composer.sending, refused: composer.refusal !== null },
     defaultTagName: "button",
     props: {
       type: "button",
       "data-slot": "composer-send",
-      "aria-label": composer.isEditing ? say("Save") : say("Send"),
+      "aria-label": composer.editing ? say("Save") : say("Send"),
       ...props,
-      disabled: disabled || (!composer.canSend && composer.refusal === null),
+      disabled: disabled || (!composer.sendable && composer.refusal === null),
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => composer.send()),
     },
@@ -344,7 +332,7 @@ export const Stop = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
   return useRender({
     render,
     ref,
-    enabled: composer.isStreaming,
+    enabled: composer.streaming,
     defaultTagName: "button",
     props: {
       type: "button",
@@ -364,7 +352,7 @@ export const Cancel = forwardRef<HTMLButtonElement, useRender.ComponentProps<"bu
   return useRender({
     render,
     ref,
-    enabled: composer.isEditing,
+    enabled: composer.editing,
     defaultTagName: "button",
     props: {
       type: "button",

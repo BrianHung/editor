@@ -1,4 +1,4 @@
-import { autocompleteOf } from "@editor-components/autocomplete";
+import { autocompletionOf } from "@editor-components/autocomplete";
 import { createState, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
@@ -77,5 +77,5 @@ test("a part unmounted first leaves its options until both go", async () => {
   await act(async () => {});
   await act(async () => type("hi :smi"));
   await act(async () => {});
-  expect(autocompleteOf(view.state)?.options.length).toBe(8);
+  expect(autocompletionOf(view.state)?.options.length).toBe(8);
 });

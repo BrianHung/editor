@@ -2,7 +2,7 @@ import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { tableOfContents } from "@editor-components/toc";
+import { tableOfContents } from "@editor-components/table-of-contents";
 import { useState } from "react";
 import { PageOutline } from "@/components/ui/page-outline";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";

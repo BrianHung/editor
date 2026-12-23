@@ -1,4 +1,4 @@
-import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
+import { loroSync } from "@editor-components/collaboration/loro";
 import { parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
@@ -50,7 +50,7 @@ function room() {
 
 /**
  * loro-prosemirror in an editor: the document is the replica's, cursors come from its ephemeral
- * store (`loroCursors`), and undo takes back only this person's changes. The plugins are made
+ * store (`loroSync.cursors`), and undo takes back only this person's changes. The plugins are made
  * once, so turning the connection off and on keeps their state. `seed` is HTML for a replica that
  * starts with the document.
  */
@@ -68,7 +68,7 @@ function loro(r: Replica, seed?: string) {
     // Another peer's edits, and the shared document's first load, are known as theirs.
     loroSync({ doc: r.doc }),
     plugin.of(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
-    loroCursors({ store: r.cursors, user: r.person }),
+    loroSync.cursors({ store: r.cursors, user: r.person }),
     // ⌘Z and the undo command are Loro's, the only history: ahead of the one `basicSetup` brings, and
     // with nothing left to undo they stop rather than reach it.
     Prec.highest(union(undo.handler.of(only(loroUndo)), redo.handler.of(only(loroRedo)))),

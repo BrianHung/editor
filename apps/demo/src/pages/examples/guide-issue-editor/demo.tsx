@@ -37,7 +37,7 @@ const setup = pageSetup({
 
 const description = union(
   // Enter on two blank lines at a code block's end leaves it.
-  codeBlock.leaveOnTripleEnter(),
+  codeBlock.exitOnTripleEnter(),
   // Where these keys differ from the page's (⌘⇧9 is a quote there), Prec.high puts them first.
   Prec.high(
     keymap.of({

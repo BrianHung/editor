@@ -3,7 +3,8 @@
 import { phrase } from "@editor-components/core";
 import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { link } from "@editor-components/extensions/link";
-import { shallowEqual, useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";

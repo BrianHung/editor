@@ -111,7 +111,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
+function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.
@@ -181,3 +181,6 @@ export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: Lor
     plugin.of([cursors, presence]),
   );
 }
+
+/** Other people's cursors and selections, from a Loro ephemeral store, and this person's, published to it. */
+loroSync.cursors = loroCursors;

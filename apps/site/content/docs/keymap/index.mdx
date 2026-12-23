@@ -155,7 +155,7 @@ import { composer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(composer(), autocompletion.keys.pick.keys(["Tab"]));
+union(composer(), autocompletion.accept.keys(["Tab"]));
 ```
 
 ## Keys for a component you own

@@ -293,10 +293,10 @@ list.markdown = markdownRule.of({
 list.orderedAttrsOf = orderedListAttrsOf;
 
 /** Enter in a list item: a new item, or out of the list from an empty one. */
-list.continue = continueList;
+list.continueItem = continueList;
 
 /** Enter in a list item, leaving the list from an empty item first. */
-list.continueOrLeave = continueOrLeaveList;
+list.continueOrExit = continueOrLeaveList;
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `list.toggleBullet.keys(keys)`. */
 list.toggleBullet = toggleBulletList;

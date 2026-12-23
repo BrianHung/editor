@@ -102,10 +102,10 @@ A **facet** is a named slot that extensions add values to. `Facet.define()` crea
 ```ts
 import { Facet, union } from "@editor-components/core";
 
-const toolbarButtons = Facet.define<string>({ name: "toolbarButtons" });
-const withButtons = union(toolbarButtons.of("bold"), toolbarButtons.of("link"));
+const toolbarButton = Facet.define<string>({ name: "toolbarButton" });
+const withButtons = union(toolbarButton.of("bold"), toolbarButton.of("link"));
 
-toolbarButtons.get(state); // ["bold", "link"] in an editor made from withButtons
+toolbarButton.get(state); // ["bold", "link"] in an editor made from withButtons
 ```
 
 ### Compartments

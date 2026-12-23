@@ -7,7 +7,8 @@ import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { NodeSelection } from "prosemirror-state";
 import { blockActions } from "../src/block-actions";
 import { outdentList } from "../src/flat-list";
-import { isFolded, toggleFoldAt } from "../src/toggle-list";
+
+import { folding } from "../src/folding";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: Parameters<typeof setup>[1]) => (current = setup(flatListSetup(), content));
@@ -205,8 +206,8 @@ describe("flat list keys", () => {
     type("inside");
     const before = view.state.doc;
     expect(outline(before)).toBe('toggle("title" "inside")');
-    run(toggleFoldAt(0));
-    expect(isFolded(view.state, 0)).toBe(true);
+    run(folding.toggleAt(0));
+    expect(folding.isFolded(view.state, 0)).toBe(true);
     expect(view.state.doc.eq(before)).toBe(true);
   });
 
@@ -222,10 +223,10 @@ describe("flat list keys", () => {
     press("Enter");
     type("inside");
     const second = view.state.doc.firstChild?.nodeSize ?? 0;
-    expect(run(Command.sequence(toggleFoldAt(0), toggleFoldAt(0)))).toBe(true);
-    expect(isFolded(view.state, 0)).toBe(false);
-    expect(run(Command.sequence(toggleFoldAt(0), toggleFoldAt(second)))).toBe(true);
-    expect([isFolded(view.state, 0), isFolded(view.state, second)]).toEqual([true, true]);
+    expect(run(Command.sequence(folding.toggleAt(0), folding.toggleAt(0)))).toBe(true);
+    expect(folding.isFolded(view.state, 0)).toBe(false);
+    expect(run(Command.sequence(folding.toggleAt(0), folding.toggleAt(second)))).toBe(true);
+    expect([folding.isFolded(view.state, 0), folding.isFolded(view.state, second)]).toEqual([true, true]);
   });
 });
 

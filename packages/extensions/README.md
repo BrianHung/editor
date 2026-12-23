@@ -61,7 +61,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `clickBelow` | A click below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one |
 | `textAlign` | Left, center, right and justified; ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J. Opt-in |
 | `trailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
-| `placeholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `decoration: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
+| `placeholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `markEmptyBlock: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
 | `focusMode` | Every block but the one with the cursor fades; `focusMode.set(on)` and `focusMode.toggle`. Opt-in |
 | `markdownMarks` | The Markdown around marked text kept in sight (`**bold**`, `*italic*`, `` `code` ``, `~~struck~~`), as decorations only; `delimiters` by mark name, `show: "at-caret"` only around the text being edited. Opt-in. See [Markdown marks](#markdown-marks) |
 | `invisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `invisibleCharacters.set(visible)`, `invisibleCharacters.toggle`, `invisibleCharacters.isVisible(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
@@ -109,7 +109,7 @@ They show from the start unless `visible: false`. `invisibleCharacters.set(visib
 
 ### Lists
 
-`list.continue` is the list's Enter: it starts the next item, or moves an empty one out a level. `list.continueOrLeave` takes an empty item out of every list instead, which suits a message box. Tab and Shift+Tab are core's `indent` and `outdent`.
+`list.continueItem` is the list's Enter: it starts the next item, or moves an empty one out a level. `list.continueOrExit` takes an empty item out of every list instead, which suits a message box. Tab and Shift+Tab are core's `indent` and `outdent`.
 
 ### Links
 
@@ -151,7 +151,7 @@ To the block actions, a block is what people see as one: a list item rather than
 - `blockActions.rangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`. `blockActions.rangeAt(state, pos)` returns the block at `pos`.
 - `blockActions.isFixed(node, parent)` reports a node that is fixed in place: a page's title, or a table's row or cell. A table itself is a block.
 - `blockActions.moveUp`, `blockActions.moveDown`, `blockActions.duplicate` and `blockActions.remove` act on blocks and keep them selected. `blockActions.selectAt(pos)` selects one as a node.
-- `blockActions.add(pos, { above })` adds an empty block beside one, as a handle's + does. Beside a list item, to-do or flat list item, it adds an unticked item of the same kind; beside anything else, a paragraph.
+- `blockActions.insertAt(pos, { above })` adds an empty block beside one, as a handle's + does. Beside a list item, to-do or flat list item, it adds an unticked item of the same kind; beside anything else, a paragraph.
 
 Each is one undo step. `useBlockHandle()` in `@editor-components/block-handle/react` builds a drag handle and block menu on these.
 
@@ -159,7 +159,7 @@ Each block extension adds its block types to the `blockType` facet (below): `par
 
 ### Toggles
 
-Toggle list items and toggle headings fold away the blocks under their first line. Folding lives in the editor's state, so it never edits the document. The toggle's arrow is labeled "Contents" and a to-do's box "Done"; both are [phrases](../core/README.md#phrases). `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both kinds. ⌘Enter is the named command `toggleFold`, and a to-do's is `checklist.toggleChecked`. Change either with `.keys(keys)`; the `aria-keyshortcuts` follow.
+Toggle list items and toggle headings fold away the blocks under their first line. Folding lives in the editor's state, so it never edits the document. The toggle's arrow is labeled "Contents" and a to-do's box "Done"; both are [phrases](../core/README.md#phrases). `folding.toggleAt(pos)` and `folding.isFolded(state, pos)`, from `/folding`, work on both kinds. ⌘Enter is the named command `folding.toggle`, and a to-do's is `checklist.toggleChecked`. Change either with `.keys(keys)`; the `aria-keyshortcuts` follow.
 
 A fold survives moving the toggle. Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with its neighbors. The line after a folded toggle joins its first line, never the folded content. Delete before a toggle selects it. Selecting text in a folded toggle unfolds it.
 
@@ -176,7 +176,7 @@ color.setBackground("yellow")(view.state, view.dispatch); // a name, drawn from 
 
 The default resolver passes CSS colors through and turns a name into `var(--editor-color-<name>)` or `var(--editor-background-<name>)`. Keywords such as `red` count as names. Colored text is a `<span>`, or a `<mark>` with a background, with `data-color`, `data-background` and a `style`. Pass `resolve` to draw values your own way. `colorOf(state)` and `backgroundOf(state)` return the selection's color, or null for none or a mix.
 
-With `blocks`, those node types take the same two attributes: `color({ blocks: ["paragraph", "heading"] })`, then `color.setBlock({ background: "gray" })` and `color.blockOf(state)`.
+With `types`, those node types take the same two attributes: `color({ types: ["paragraph", "heading"] })`, then `color.setBlock({ background: "gray" })` and `color.blockOf(state)`.
 
 The app provides the palette: names in menu order, each with a text color and a background, as one value or one per color scheme.
 
@@ -198,10 +198,10 @@ A pasted `<mark>` gets the `highlight` background that ⌘⇧H toggles: `"yellow
 The block types an editor offers come from the `blockType` facet, which each extension adds to: `heading()` adds each heading level, `table()` a table, `columns()` two to five columns. The `/` menu, Turn into and the toolbar's block menu all read `blockTypesOf(state)`. Adding an extension adds its blocks to every menu; removing it takes them out.
 
 ```ts
-import { blockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
+import { blockType, activeBlockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 
 blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
-blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
+activeBlockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
 
 // Which node each makes: an app that names blocks its own way maps from the schema, not the ids.
 blockTypesOf(state).map(({ node, attrs }) => [node, attrs]); // [["paragraph"], ["heading", { level: 1 }], …, ["bullet_list"]]
@@ -215,7 +215,7 @@ blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node:
 | `id` | The kind, the same whichever extension makes it: a nested list's bulleted list and a flat list's are both `"bulleted-list"`. Labels, icons and an order key on it. |
 | `title`, `description` | Its name and a line on it, in English: phrases, which `blockTypesOf` translates by the state's `phrases` (and finds by the English title too). |
 | `group` | Its kind, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. |
-| `keywords`, `markdown`, `keys` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the keys that make it (`"Mod-Alt-2"`). |
+| `keywords`, `markdown`, `shortcut` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the key that makes it (`"Mod-Alt-2"`). |
 | `icon` | The icon's name in the app's own set (`"heading2"`). Packages draw no icons; the registry's `block-types` maps names to `editor-icons`. |
 | `node`, `attrs` | The node it makes, by its schema name, and the attributes that tell it from others of that node: `heading` with `{ level: 1 }`, a flat list's `list` with `{ kind: "task" }`. Every type the packages add has a `node`; an entry of yours that only runs a command (opens the `@` menu) may leave it out. |
 | `insert` | What `/` runs to insert one. Without it, `/` runs `turnInto`. |
@@ -224,7 +224,7 @@ blockType.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node:
 
 `blockTypesOf` always lists Text first (`id: "text"`, node `paragraph`) when the schema has a `paragraph` that no extension gave a type, as in a CRDT binding's schema. So Turn into can always go back to plain text. `paragraph` adds its own entry, with its key, in that place.
 
-`blockTypeOf(state, types?)` returns the block type the selection is in. A list item's line is the list, and a toggle heading's heading is the toggle heading. In a quote, a heading is the heading and a paragraph is the quote.
+`activeBlockTypeOf(state, types?)` returns the block type the selection is in. A list item's line is the list, and a toggle heading's heading is the toggle heading. In a quote, a heading is the heading and a paragraph is the quote.
 
 `turnInto(command, { into?, children? })` makes a block command work from any block, in one undo step. A list item's or toggle heading's first line leaves it first, its children moving one level out. A block in a quote or callout stays in it. Then `command` makes the new type.
 
@@ -255,7 +255,7 @@ import { clipboard } from "@editor-components/extensions/clipboard";
 import "@editor-components/extensions/clipboard/block-json";
 
 const quotes = clipboard.blockParser.of({
-  source: "blockJSON",
+  source: "block-json",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
@@ -299,11 +299,7 @@ const attachments = union(
 );
 ```
 
-Pastes without files, and drags within the editor, never reach them. `@editor-components/media` receives files this way. `formatFileSize(bytes)` formats a size for people: `8 B`, `2.5 KB`, `3 MB`.
-
-### Scrolling
-
-`scrollerOf(element, { overflowing? })`, from `@editor-components/extensions/scroller`, returns the nearest ancestor that scrolls vertically, or null for the page. With `overflowing`, it returns only one whose content overflows.
+Pastes without files, and drags within the editor, never reach them. `@editor-components/media` receives files this way.
 
 ## License
 

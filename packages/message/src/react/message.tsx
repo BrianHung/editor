@@ -4,7 +4,8 @@ import { createState, type Extension, parseContent, editorError } from "@editor-
 import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
 import { markdownRule } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
-import { Editor, useIsomorphicLayoutEffect } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
@@ -12,12 +13,12 @@ import { DecorationSet } from "prosemirror-view";
 import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
 
-/** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
+/** Props for `Message.Root`: what it shows, `content` or `markdownSource`, and how. */
 export interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
    * its node views (`mentions()` and `codeBlock()` from their `/react` entries), whose features
-   * bring the Markdown rules `markdown` is read with. Read once; every message given the same extension value shares one
+   * bring the Markdown rules `markdownSource` is read with. Read once; every message given the same extension value shares one
    * schema, so make it once, outside the component.
    */
   extension: Extension;
@@ -28,9 +29,9 @@ export interface RootProps extends Omit<useRender.ComponentProps<"div">, "conten
    * more on the end, as it arrives: only the block being written is read again, and the blocks
    * before it keep their elements.
    */
-  markdown?: string | undefined;
+  markdownSource?: string | undefined;
   /**
-   * More of `markdown` is coming. The block being written reads as it will once finished (an open
+   * More of `markdownSource` is coming. The block being written reads as it will once finished (an open
    * `**` is closed, a lone `-` waits for its text), a caret (`[data-slot=message-caret]`) follows the
    * last character, and the root has `data-streaming`. Set it false when the text is complete: the
    * message is read exactly, as `Markdown.parse` reads it.
@@ -102,14 +103,14 @@ const caretAtEnd = (state: EditorState) =>
  * A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the
  * schema and node views of the box that wrote it.
  */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, render, ...props }, ref) {
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdownSource: markdown, streaming = false, children, render, ...props }, ref) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
   if (markdown !== undefined && !md)
-    throw editorError("message/no-markdown-rules", "Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
+    throw editorError("message/no-markdown-rules", "Message.Root: `markdownSource` needs Markdown rules in the extension (each package's define*Markdown()).");
   const read = useMarkdown(md, markdown, streaming);
   const fromContent = useMemo(() => (content === undefined ? null : parseContent(schema, content)), [schema, content]);
   const doc = markdown === undefined ? fromContent : read?.doc;
-  if (!doc) throw editorError("message/no-content", "Message.Root: give it the message, as `content` or `markdown`.");
+  if (!doc) throw editorError("message/no-content", "Message.Root: give it the message, as `content` or `markdownSource`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
   return useRender({
     render,

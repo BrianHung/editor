@@ -1,4 +1,4 @@
-import { autocompleteOf, type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
+import { autocompletionOf, type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, type Extension, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
@@ -306,7 +306,7 @@ test("a mounted grid keeps its keys after another list", async () => {
   await settle();
   // The grid's keys: ↓ leaves the autocomplete's highlight, for the grid to move its own.
   await act(async () => void press("ArrowDown"));
-  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
+  expect(autocompletionOf(view.state)?.highlighted).toBe(0);
 });
 
 /** A Notion-style `:` menu: emoji-components' grid, searching names and keywords, moving its own highlight with the editor's keys. */
@@ -378,13 +378,13 @@ test("useEmojiCompletions readies a lazy list as it mounts", async () => {
   // No menu is mounted, and no effect of the app's: the first `:xx` opens the list, the state's own source's.
   await act(async () => type("hi :smi"));
   await act(async () => {});
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toHaveLength(2);
+  expect(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).toHaveLength(2);
   await act(async () => void press("Escape"));
   rerender(box(4));
   await act(async () => {});
   await act(async () => type(" :smi"));
   await act(async () => {});
-  expect(autocompleteOf(view.state)?.options).toHaveLength(4);
+  expect(autocompletionOf(view.state)?.options).toHaveLength(4);
   // The hook added no source of its own beside the one the view's owner put in.
-  expect(new Set(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).size).toBe(4);
+  expect(new Set(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).size).toBe(4);
 });

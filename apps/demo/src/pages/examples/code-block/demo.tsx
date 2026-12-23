@@ -10,7 +10,7 @@ const extension = union(
   basicSetup(),
   codeBlock.views({ header: CodeHeader }),
   // Each language loads when a block uses it, the live tokenizer on the first edit; colored by the --editor-code-<token> variables
-  codeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
+  codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
 );
 
 const content = `

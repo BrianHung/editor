@@ -23,7 +23,7 @@ function codePreviewOf(node: Node | null | undefined): CodePreview | null {
 const setCodePreview =
   (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
-    const block = codeBlock.target(state, pos);
+    const block = codeBlock.targetOf(state, pos);
     const shown = codePreviewOf(block?.node);
     // Without mermaid the block has no `preview` to set, and the step would change nothing.
     if (!block || !shown || shown === mode || !("preview" in block.node.attrs)) return false;
@@ -141,7 +141,7 @@ mermaid.download = downloadDiagram;
 
 /**
  * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
- * the selection's (`codeBlock.target`). Fails when it shows that already, or the schema has no
+ * the selection's (`codeBlock.targetOf`). Fails when it shows that already, or the schema has no
  * `preview` to set (no `mermaid`).
  */
 mermaid.setCodePreview = setCodePreview;

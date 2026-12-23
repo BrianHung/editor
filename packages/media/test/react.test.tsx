@@ -23,7 +23,7 @@ const hear = (entries: UploadPresenceEntry[]) =>
   });
 const presence = uploadPresence.of({
   publish: () => {},
-  read: () => heard,
+  get: () => heard,
   subscribe: (changed) => {
     listeners.add(changed);
     return () => listeners.delete(changed);

@@ -412,3 +412,9 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
     historyTransaction.of(isUndone),
   );
 }
+
+/** Replace the people shown: who is here now, from the app's own presence. */
+collaborationCursors.set = setCollaborators;
+
+/** Who else is here in `state`, or null without `collaborationCursors` or a binding's cursors. */
+collaborationCursors.collaboratorsOf = collaboratorsOf;

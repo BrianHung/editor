@@ -2,7 +2,8 @@ import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { type Command, deleteBackward, deleteForward, enter, indent, outdent, undo } from "@editor-components/core";
 import { blockActions } from "@editor-components/extensions/block-actions";
-import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
+
+import { folding } from "@editor-components/extensions/folding";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { history } from "@editor-components/extensions/history";
@@ -40,7 +41,7 @@ function togglesOf(doc: Node): number[] {
 /** The blocks under each folded toggle's summary. */
 function foldedBodies(state: EditorState): { pos: number; from: number; to: number; body: Node[] }[] {
   return togglesOf(state.doc)
-    .filter((pos) => isFolded(state, pos))
+    .filter((pos) => folding.isFolded(state, pos))
     .map((pos) => {
       const node = state.doc.nodeAt(pos)!;
       const body: Node[] = [];
@@ -52,7 +53,7 @@ function foldedBodies(state: EditorState): { pos: number; from: number; to: numb
 /** Whether `pos` is somewhere a fold hides: below the summary of a folded toggle. */
 function hidden(state: EditorState, pos: number) {
   const $pos = state.doc.resolve(pos);
-  for (let d = $pos.depth; d > 0; d--) if ($pos.index(d) > 0 && isToggle($pos.node(d), $pos.node(d - 1)) && isFolded(state, $pos.before(d))) return true;
+  for (let d = $pos.depth; d > 0; d--) if ($pos.index(d) > 0 && isToggle($pos.node(d), $pos.node(d - 1)) && folding.isFolded(state, $pos.before(d))) return true;
   return false;
 }
 
@@ -148,7 +149,7 @@ function checkBodies(placed: EditorState, after: EditorState, reached: (from: nu
       const toggle = after.doc.nodeAt(pos)!;
       // Under another kind of toggle, it isn't the toggle that was folded (Backspace at a toggle heading's start lifts its heading out).
       if (!isToggle(toggle, after.doc.resolve(pos).parent) || toggle.type !== was.type || toggle.child(0).type !== was.child(0).type) return inside;
-      return isFolded(after, pos) || (head > pos + 1 + toggle.child(0).nodeSize && head < pos + toggle.nodeSize);
+      return folding.isFolded(after, pos) || (head > pos + 1 + toggle.child(0).nodeSize && head < pos + toggle.nodeSize);
     });
     if (!kept) throw new Error(`an edit beside it unfolded ${where}`);
   }
@@ -178,7 +179,7 @@ function execute(lists: Lists) {
     const ed = setup(lists === "flat" ? flatListSetup() : basicSetup(), pageOf(lists, next));
     const { view } = ed;
     // Fold every other toggle to start with.
-    for (const [i, pos] of togglesOf(view.state.doc).entries()) if (i % 2 === 0) toggleFoldAt(pos)(view.state, view.dispatch, view);
+    for (const [i, pos] of togglesOf(view.state.doc).entries()) if (i % 2 === 0) folding.toggleAt(pos)(view.state, view.dispatch, view);
     const undone: Node[] = [];
     try {
       for (const action of rest) {
@@ -197,7 +198,7 @@ function execute(lists: Lists) {
             togglesOf(state.doc).filter((pos) => !hidden(state, pos + 1)),
             a,
           );
-          if (pos !== undefined) toggleFoldAt(pos)(state, view.dispatch, view);
+          if (pos !== undefined) folding.toggleAt(pos)(state, view.dispatch, view);
         } else if (visible.length) {
           const anchor = pick(visible, a)!;
           const head = c < 0.75 ? anchor : pick(visible, d)!;
@@ -247,7 +248,7 @@ function execute(lists: Lists) {
         checkValid(view.state);
         for (const pos of togglesOf(view.state.doc)) {
           const summary = view.state.doc.nodeAt(pos)!.child(0);
-          if (!summary.isTextblock && !summary.isLeaf && isFolded(view.state, pos))
+          if (!summary.isTextblock && !summary.isLeaf && folding.isFolded(view.state, pos))
             throw new Error(`${action.kind}: the toggle at ${pos} is folded under blocks rather than a line:\n${view.state.doc}`);
         }
         if (hidden(view.state, view.state.selection.head))
@@ -272,28 +273,28 @@ for (const lists of ["nested", "flat"] as const)
 // a folded toggle deleted outright, as a command's own transaction does, never passing its fold on.
 test("deleting a folded toggle doesn't fold the next", () => {
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
-  expect(ed.run(toggleFoldAt(1))).toBe(true);
+  expect(ed.run(folding.toggleAt(1))).toBe(true);
   const { state } = ed.view;
   ed.view.dispatch(state.tr.delete(1, 1 + state.doc.child(0).child(0).nodeSize));
   expect(ed.view.state.doc.child(0).child(0).firstChild?.textContent).toBe("B");
-  expect(isFolded(ed.view.state, 1)).toBe(false);
+  expect(folding.isFolded(ed.view.state, 1)).toBe(false);
   ed.destroy();
 });
 
 test("Enter mid folded summary splits into the next toggle", () => {
   // Enter in the middle of a folded summary starts the next toggle with its tail, the body still folded under the first half
   const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>AB</p><p>body</p></li></ul>`);
-  expect(ed.run(toggleFoldAt(1))).toBe(true);
+  expect(ed.run(folding.toggleAt(1))).toBe(true);
   ed.select(4);
   ed.run(enter);
   expect(ed.doc()).toBe('doc(toggle_list(list_item(paragraph("A"), paragraph("body")), list_item(paragraph("B"))))');
-  expect(isFolded(ed.view.state, 1)).toBe(true);
+  expect(folding.isFolded(ed.view.state, 1)).toBe(true);
   ed.destroy();
 });
 
 test("Tab on a folded flat toggle takes its body with it", () => {
   const ed = setup(flatListSetup(), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
-  expect(ed.run(toggleFoldAt(5))).toBe(true);
+  expect(ed.run(folding.toggleAt(5))).toBe(true);
   ed.select(7);
   ed.run(indent);
   expect(ed.doc()).toBe('doc(list(paragraph("x"), list(paragraph("A"), paragraph("a body"))))');

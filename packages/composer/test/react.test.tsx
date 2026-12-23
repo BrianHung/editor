@@ -49,8 +49,8 @@ function Probe() {
 
 /** A part of the app's own: what the hook says, as text. */
 function State() {
-  const { isEmpty, isMultiline, isPending, canSend } = useComposer();
-  return <output aria-label="state">{JSON.stringify({ isEmpty, isMultiline, isPending, canSend })}</output>;
+  const { empty, multiline, sending, sendable } = useComposer();
+  return <output aria-label="state">{JSON.stringify({ empty, multiline, sending, sendable })}</output>;
 }
 
 const state = () => JSON.parse(screen.getByLabelText("state").textContent ?? "{}");
@@ -113,7 +113,7 @@ test("the box exposes empty and multiline state", async () => {
   await commit();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
   expect(root()?.dataset.empty).toBe("");
-  expect(state()).toEqual({ isEmpty: true, isMultiline: false, isPending: false, canSend: false });
+  expect(state()).toEqual({ empty: true, multiline: false, sending: false, sendable: false });
   expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
 
   type("one");
@@ -151,14 +151,14 @@ test("Send sends and empties; a promise holds it pending", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
   expect(onSend.mock.calls[0]?.[0].text).toBe("hi");
-  expect(root()?.dataset.pending).toBe("");
+  expect(root()?.dataset.sending).toBe("");
   type("next");
-  expect(state().isPending).toBe(true);
+  expect(state().sending).toBe(true);
   expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
   land();
   await settle();
-  expect(root()?.dataset.pending).toBeUndefined();
-  expect(state().canSend).toBe(true);
+  expect(root()?.dataset.sending).toBeUndefined();
+  expect(state().sendable).toBe(true);
 });
 
 test("a refused Send stays enabled and calls onRefused", async () => {
@@ -171,7 +171,7 @@ test("a refused Send stays enabled and calls onRefused", async () => {
   type("far too long");
   await commit();
   const button = screen.getByRole("button", { name: "Send" });
-  expect(state().canSend).toBe(false);
+  expect(state().sendable).toBe(false);
   expect(button.hasAttribute("disabled")).toBe(false);
   expect(button.dataset.refused).toBe("");
   expect(root()?.dataset.refused).toBe("");
@@ -387,9 +387,9 @@ test("Cancel is drawn only while editing", () => {
 
 /** A part of the app's own: a picker's files into the tray. */
 function Picker({ files }: { files: File[] }) {
-  const { addFiles } = useComposer();
+  const { addAttachments } = useComposer();
   return (
-    <button type="button" onClick={() => addFiles(files)}>
+    <button type="button" onClick={() => addAttachments(files)}>
       Attach
     </button>
   );
@@ -416,12 +416,12 @@ test("the tray lists files with name, size, progress, remove", async () => {
   expect(screen.getByRole("progressbar", { name: "Uploading notes.txt" })).toBeTruthy();
   expect(root()?.dataset.attachments).toBe("2");
   // Something to send, but not until the files are in.
-  expect(state()).toMatchObject({ isEmpty: false, canSend: false });
+  expect(state()).toMatchObject({ empty: false, sendable: false });
   await settle();
   await act(async () => land("https://files/cat"));
   fireEvent.click(screen.getByRole("button", { name: "Remove notes.txt" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
-  expect(state().canSend).toBe(true);
+  expect(state().sendable).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
   expect(onSend.mock.calls[0]?.[0].attachments.map((a: { src: string }) => a.src)).toEqual(["https://files/cat"]);
@@ -555,7 +555,7 @@ test("← from text start enters the tray; Backspace removes", async () => {
 test("a read-only mode disables the box and sending", () => {
   render(<Box mode="view" defaultContent="<p>hi</p>" />);
   expect(root()?.dataset.disabled).toBe("");
-  expect(state().canSend).toBe(false);
+  expect(state().sendable).toBe(false);
 });
 
 /** Whether the box takes files, as the hook says. */
@@ -600,9 +600,9 @@ test("Composer.Root and useComposer need composer in the editor", () => {
 
 /** A send button of the page's own, outside the box. */
 function Outside() {
-  const { canSend, send } = useComposer();
+  const { sendable, send } = useComposer();
   return (
-    <button type="button" disabled={!canSend} onClick={send}>
+    <button type="button" disabled={!sendable} onClick={send}>
       Post
     </button>
   );
@@ -717,7 +717,7 @@ test("under Editor.Provider the box serves an app-owned view", async () => {
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Describe the issue");
   expect(root()?.dataset.empty).toBe("");
   type("a bug");
-  expect(state().canSend).toBe(true);
+  expect(state().sendable).toBe(true);
   fireEvent.keyDown(view.dom, { key: "Enter" });
   await settle();
   expect(onSend.mock.calls[0]?.[0].text).toBe("a bug");

@@ -165,7 +165,7 @@ function startTag(html: string): { tag: string; attrs: Record<string, string>; e
 const endTag = (html: string) => /^<\/([a-zA-Z][\w-]*)\s*>$/.exec(html.trim())?.[1]?.toLowerCase();
 
 /** Options for `htmlElement`. */
-export interface HtmlElementOptions {
+export interface HTMLElementOptions {
   /** The element is one node with no content, such as a mention: one `name` token, its text as the token's `content`. */
   atom?: boolean | undefined;
 }
@@ -177,7 +177,7 @@ export interface HtmlElementOptions {
 export function htmlElement(
   name: string,
   match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean,
-  { atom = false }: HtmlElementOptions = {},
+  { atom = false }: HTMLElementOptions = {},
 ): MarkdownItPlugin {
   const rewrite = (children: Token[]) => {
     for (let i = 0, token: Token | undefined; (token = children[i]); i++) {

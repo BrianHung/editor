@@ -9,7 +9,7 @@
 export const LAYERS = [
   "tokens",
   "base",
-  "toc",
+  "table-of-contents",
   "block-selection",
   "autocomplete",
   "extensions",

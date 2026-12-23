@@ -6,7 +6,7 @@ import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { prosemirrorToYXmlFragment } from "y-prosemirror";
 import * as Y from "yjs";
-import { yjsSync, yjsUndo } from "../src/yjs";
+import { yjsSync } from "../src/yjs";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -21,7 +21,7 @@ test("Yjs undo keeps working after the editor is reconfigured", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
   const network = Compartment.define("network");
-  const extension = union(basicSetup(), yjsSync(fragment), yjsUndo(), network.of(union()));
+  const extension = union(basicSetup(), yjsSync(fragment), yjsSync.undo(), network.of(union()));
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

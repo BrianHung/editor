@@ -7,7 +7,7 @@ import { type Node, Slice } from "prosemirror-model";
 import { Plugin, Selection, TextSelection } from "prosemirror-state";
 import { beforeAll, expect, test, vi } from "vitest";
 import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit";
-import { file, image, uploadPresence, type MediaUpload, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
+import { file, image, uploadPresence, type MediaUploader, mediaBlock, type UploadPresence, type UploadPresenceEntry } from "../src";
 import { mediaUploadAt, uploadsOf } from "../src/upload";
 import { remoteEffect } from "@editor-components/core/binding";
 
@@ -66,7 +66,7 @@ function lines(doc: Node) {
 async function execute(actions: Action[]) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const calls: { done: boolean; finish: () => void; fail: () => void }[] = [];
-  const upload: MediaUpload = (file) =>
+  const upload: MediaUploader = (file) =>
     new Promise((resolve, reject) => {
       const call = { done: false, finish: () => resolve({ src: CDN + file.name }), fail: () => reject(new Error("offline")) };
       calls.push(call);
@@ -194,7 +194,7 @@ test("a second successful replacement undoes in one step", async () => {
   // a second replacement that succeeds undoes back to the block's own file, in one step
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
-  const upload: MediaUpload = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
+  const upload: MediaUploader = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
   const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
   view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
@@ -220,7 +220,7 @@ test("a swapped uploadPresence is the one used", async () => {
     const listeners = new Set<() => void>();
     const presence: UploadPresence = {
       publish: () => {},
-      read: () => entries,
+      get: () => entries,
       subscribe: (changed) => (listeners.add(changed), () => listeners.delete(changed)),
     };
     return { presence, listeners };

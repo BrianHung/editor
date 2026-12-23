@@ -36,6 +36,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./utils": {
+      "@editor-components/source": "./src/utils.ts",
+      "types": "./dist/utils.d.ts",
+      "default": "./dist/utils.js"
+    },
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css",
     "./base.css": "./src/styles/base.css",

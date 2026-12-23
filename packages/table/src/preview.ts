@@ -52,7 +52,7 @@ export interface TableResize {
 }
 
 /**
- * How many lines `table.resize` would really add or remove at the end of the table at `tablePos`: no
+ * How many lines `table.resizeAt` would really add or remove at the end of the table at `tablePos`: no
  * more empty ones than there are, and never the first. Null when there is no table there.
  */
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {
@@ -112,10 +112,10 @@ export const setPreview = StateEffect.define<TableResizePreview | null>({
 });
 
 /**
- * Show what `table.resize(tablePos, resize)` would do without doing it: rows and columns it adds are
+ * Show what `table.resizeAt(tablePos, resize)` would do without doing it: rows and columns it adds are
  * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
  * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
- * until `table.resize` makes the change, which also ends the preview. `null` ends it without a change.
+ * until `table.resizeAt` makes the change, which also ends the preview. `null` ends it without a change.
  */
 export const previewTableResize =
   (tablePos: number, resize: TableResize | null): Command =>

@@ -1,9 +1,10 @@
+import { toISODate } from "@editor-components/mentions/dates/format";
 import type { Facet } from "@editor-components/core";
 import { dateMentions, type DateChange, type DatePicker, type DateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { editorError, isDOMElement , type Facet } from "@editor-components/core";
+import { editorError, isDOMElement } from "@editor-components/core";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
 export interface UseDatePicker {
@@ -147,7 +148,7 @@ function subscribe(listener: () => void) {
 }
 
 /** The same string while the day is the same, so React sees no change until it isn't. */
-const today = () => dateMentions.toISO(new Date());
+const today = () => toISODate(new Date());
 
 /**
  * The server, and the page as it hydrates, don't know the reader's day: the server's time zone may

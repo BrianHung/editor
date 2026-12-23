@@ -41,6 +41,11 @@
       "types": "./dist/dates/index.d.ts",
       "default": "./dist/dates/index.js"
     },
+    "./dates/format": {
+      "@editor-components/source": "./src/dates/format.ts",
+      "types": "./dist/dates/format.d.ts",
+      "default": "./dist/dates/format.js"
+    },
     "./react": {
       "@editor-components/source": "./src/react/index.ts",
       "types": "./dist/react/index.d.ts",

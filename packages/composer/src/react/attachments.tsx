@@ -3,7 +3,8 @@ import type { Command } from "@editor-components/core";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
-import { defaultAction, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
@@ -37,7 +38,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   const tray = useRef<HTMLDivElement | null>(null);
   // ← or ↑ from the start of the text (`composer.focusAttachments`) asks for the last file. Not inside the
   // view's update: focus leaving the text makes the editor dispatch, which can't flush inside one.
-  useEffectListener(composer.trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
+  useEffectListener(composer.attachmentsFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);

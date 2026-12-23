@@ -200,4 +200,4 @@ blockIds.at = blockIdAt;
 blockIds.idOf = blockIdOf;
 
 /** The block with this id, and the position before it. Null without the extension. */
-blockIds.find = findBlock;
+blockIds.blockOf = findBlock;

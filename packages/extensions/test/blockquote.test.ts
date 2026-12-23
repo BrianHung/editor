@@ -17,7 +17,7 @@ function state(html: string, from: number, to = from): EditorState {
 
 function run(before: EditorState) {
   let after: EditorState | null = null;
-  const ran = blockquote.leave(before, (tr) => {
+  const ran = blockquote.exit(before, (tr) => {
     after = before.apply(tr);
   });
   return { ran, after: after as EditorState | null };
@@ -48,8 +48,8 @@ test("Enter stays default at line starts and empty lines", () => {
 });
 
 test("blockquote.enter continue or leave", () => {
-  // blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once
-  const quote = (enter: "continue" | "leave") => {
+  // blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "exit" ends the quote at once
+  const quote = (enter: "continue" | "exit") => {
     const { type, press, view } = setup(union(doc(), paragraph(), blockquote({ trigger: ">", enter }), baseKeymap()));
     type("> one");
     press("Enter");
@@ -62,5 +62,5 @@ test("blockquote.enter continue or leave", () => {
     return content;
   };
   expect(quote("continue")).toBe('doc(blockquote(paragraph("one"), paragraph("two")), paragraph("after"))');
-  expect(quote("leave")).toBe('doc(blockquote(paragraph("one")), paragraph("two"), paragraph, paragraph("after"))');
+  expect(quote("exit")).toBe('doc(blockquote(paragraph("one")), paragraph("two"), paragraph, paragraph("after"))');
 });

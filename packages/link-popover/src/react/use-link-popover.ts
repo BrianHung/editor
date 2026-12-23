@@ -15,19 +15,8 @@ import {
   useEffect,
   useReducer,
 } from "react";
-import {
-  type CloseOptions,
-  rangeAnchor,
-  shallowEqual,
-  useEditable,
-  useEditorState,
-  useEditorView,
-  useExtension,
-  useFocusChange,
-  useLatest,
-  type VirtualAnchor,
-  elementAnchor,
-} from "@editor-components/react";
+import { type CloseOptions, rangeAnchor, useEditable, useEditorState, useEditorView, useExtension, useFocusChange, type VirtualAnchor, elementAnchor } from "@editor-components/react";
+import { shallowEqual, useLatest } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
@@ -35,11 +24,11 @@ export interface UseLinkPopover {
   /** Whether the popover shows: never while a toolbar holds the link's field (`linkPopover.editorHost`). */
   open: boolean;
   /**
-   * `"view"` while the cursor rests in a link: focus stays in the text, and Tab moves it into the
-   * popover. `"edit"` after ⌘K or `edit()`: the field has focus.
+   * True after ⌘K or `edit()`: the field has focus. False while the cursor rests in a link: focus
+   * stays in the text, and Tab moves it into the popover.
    */
-  mode: "view" | "edit";
-  /** In edit mode, the href as typed so far; in view mode, the link's. */
+  editing: boolean;
+  /** While editing, the href as typed so far; otherwise the link's. */
   href: string;
   /** The link the popover is for, or null when editing selected text that has none yet. */
   link: { from: number; to: number; href: string } | null;
@@ -66,11 +55,11 @@ export interface UseLinkPopover {
    * back unless `focus` is false (a click went elsewhere).
    */
   close: (options?: CloseOptions) => void;
-  /** Spread on the popover's popup: its ref, `data-slot`, `data-mode`, and the blur that closes it. */
+  /** Spread on the popover's popup: its ref, `data-slot`, `data-editing`, and the blur that closes it. */
   popupProps: {
     ref: (element: HTMLElement | null) => void;
     "data-slot": "link-popover";
-    "data-mode": "view" | "edit";
+    "data-editing": "" | undefined;
     onBlur: (e: ReactFocusEvent<HTMLElement>) => void;
   };
 }
@@ -106,7 +95,6 @@ export function useLinkPopover(): UseLinkPopover {
   const editable = useEditable();
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
-  const mode: UseLinkPopover["mode"] = s.editing ? "edit" : "view";
 
   // The field's text, filled each time the editor opens.
   const [draft, setDraft] = useState("");
@@ -129,15 +117,15 @@ export function useLinkPopover(): UseLinkPopover {
 
   // While it closes (and fades), the popover keeps showing the link it showed, where it was,
   // rather than an empty one at the cursor.
-  const now = { link, mode, from: link?.from ?? s.from, to: link?.to ?? s.to };
+  const now = { link, editing: s.editing, from: link?.from ?? s.from, to: link?.to ?? s.to };
   const [last, setLast] = useState(now);
-  if (open && (last.link !== now.link || last.mode !== now.mode || last.from !== now.from || last.to !== now.to)) setLast(now);
+  if (open && (last.link !== now.link || last.editing !== now.editing || last.from !== now.from || last.to !== now.to)) setLast(now);
   const shown = open ? now : last;
   const { from, to } = shown;
   return {
     open,
-    mode: shown.mode,
-    href: shown.mode === "edit" ? draft : (shown.link?.href ?? ""),
+    editing: shown.editing,
+    href: shown.editing ? draft : (shown.link?.href ?? ""),
     link: shown.link,
     invalid,
     editable,
@@ -150,7 +138,7 @@ export function useLinkPopover(): UseLinkPopover {
     remove,
     edit,
     close,
-    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": shown.mode, onBlur },
+    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-editing": shown.editing ? "" : undefined, onBlur },
   };
 }
 

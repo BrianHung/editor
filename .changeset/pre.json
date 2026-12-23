@@ -29,7 +29,7 @@
     "@editor-components/review": "1.0.0-alpha.0",
     "@editor-components/table": "1.0.0-alpha.0",
     "@editor-components/test-utils": "0.0.0",
-    "@editor-components/toc": "1.0.0-alpha.0",
+    "@editor-components/table-of-contents": "1.0.0-alpha.0",
     "@editor-components/toolbar": "1.0.0-alpha.0",
     "@editor-components/basic": "1.0.0-alpha.0",
     "@editor-components/message": "1.0.0-alpha.0",

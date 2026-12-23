@@ -17,10 +17,14 @@ import ts from "typescript";
 const check = process.argv.includes("--check");
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 
+/** The files that read `useComposer()`'s fields by name. */
+const COMPOSER_READERS = /^(packages\/composer\/(README\.md|test\/react\.test\.tsx)|apps\/demo\/registry\/message-composer-buttons\.tsx|apps\/site\/content\/docs\/message-composer\/index\.mdx)$/;
+
 /** A rename: `from` (a regular expression's source, global) becomes `to`, in the files `scope` takes. */
 interface Rule {
   from: string;
-  to: string;
+  /** The replacement, or a function of the match, as `String.prototype.replace` takes. */
+  to: string | ((match: string) => string);
   /** Which files: every text file (the default), or only code (TypeScript and JavaScript). */
   scope?: "code" | "all";
   /** Only files whose path matches. */
@@ -44,6 +48,105 @@ const RULES: Rule[] = [
   { from: word("setMode"), to: "mode.set", only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$|^packages\/react\/test\/mode-prop/ },
   { from: "core\\.setMode\\(", to: "core.mode.set(", scope: "code" },
   { from: "(?<=[\\w$)\\]])\\.keymap(?![\\w$.(:])", to: ".keyBinding" },
+  // B. One concept, one word.
+  { from: member("codeBlock", "delete"), to: "codeBlock.remove" },
+  { from: member("codeBlock", "deleteAt"), to: "codeBlock.removeAt" },
+  { from: member("list", "continue"), to: "list.continueItem" },
+  { from: member("list", "continueOrLeave"), to: "list.continueOrExit" },
+  { from: member("codeBlock", "leaveAfterBlankLines"), to: "codeBlock.exitAfterBlankLines" },
+  { from: member("codeBlock", "leaveAfterFence"), to: "codeBlock.exitAfterFence" },
+  { from: member("codeBlock", "leaveBelow"), to: "codeBlock.exitBelow" },
+  { from: member("codeBlock", "leaveOnTripleEnter"), to: "codeBlock.exitOnTripleEnter" },
+  { from: member("codeBlock", "leaveOnClosingFence"), to: "codeBlock.exitOnClosingFence" },
+  { from: member("codeBlock", "leaveOnArrowDown"), to: "codeBlock.exitOnArrowDown" },
+  { from: word("leaveCode(AfterBlankLines|AfterFence|Below|OnTripleEnter|OnClosingFence|OnArrowDown)"), to: "exitCode$1", scope: "code" },
+  { from: member("blockquote", "leave"), to: "blockquote.exit" },
+  { from: member("find", "prev"), to: "find.previous" },
+  { from: '"findPrev"', to: '"findPrevious"', scope: "code" },
+  { from: member("autocompletion\\.keys", "pick"), to: "autocompletion.accept" },
+  { from: member("autocompletion\\.keys", "start"), to: "autocompletion.open" },
+  { from: "(?<![\\w$])autocompletion\\.keys\\.(?=\\w)", to: "autocompletion." },
+  { from: word("EmojiMenuAnchor"), to: "VirtualAnchor" },
+  // The menu keeps emoji-components' words (`suggestions`, `pick`, `dismiss`), so its menus draw it: its name says whose shape it is.
+  { from: word("UseEmojiMenu"), to: "EmojiSuggestionsValue" },
+  { from: member("composer", "canSend"), to: "composer.isSendable" },
+  { from: "\\blink\\.mode === \"edit\"", to: "link.editing" },
+  { from: "\\blink\\.mode === \"view\"", to: "!link.editing" },
+  { from: "(?<![\\w$.-])review\\.goTo\\(1\\)", to: "review.next" },
+  { from: "(?<![\\w$.-])review\\.goTo\\(-1\\)", to: "review.previous" },
+  { from: "\\bcolor\\(\\{([^}]*)\\bblocks\\b", to: "color({$1types" },
+  { from: "`color\\(\\{ blocks \\}\\)`", to: "`color({ types })`" },
+  { from: '\\benter: "leave"', to: 'enter: "exit"' },
+  { from: "(?<=useBubbleMenu\\(\\{ )shouldShow:", to: "show:" },
+  { from: "`shouldShow`", to: "`show`", only: /toolbar/ },
+  { from: "(?<=codeHighlights\\(\\{ )highlights(?=[,}\\s])(?!:)", to: "highlighter: highlights" },
+  { from: "(?<=codeHighlights\\(\\{ )highlights:", to: "highlighter:" },
+  { from: "(?<=codeHighlights\\(\\{ )highlighter: highlights:", to: "highlighter:" },
+  // Message.Root's Markdown text, beside the `Markdown` serializer its other `markdown`s are.
+  { from: "(?<=<Message(?:\\.Root)?\\b(?:[^<>]|=>)*?\\s)markdown=", to: "markdownSource=" },
+  { from: "(?<=\\bshow\\(\\{[^}]*)\\bmarkdown(?=[:,} ])", to: "markdownSource", only: /^packages\/message\/test\// },
+  // Package names say the feature's whole word, as `@codemirror/autocomplete` does.
+  { from: "@editor-components/toc(?![\\w-])", to: "@editor-components/table-of-contents" },
+  { from: "\\bpackages/toc(?![\\w-])", to: "packages/table-of-contents" },
+  { from: "(?<![\\w$.-])Heading(?=[\\s,;>)\\[\\]|}])", to: "HeadingEntry", only: /^packages\/table-of-contents\/src\/|^apps\/demo\/registry\/(table-of-contents|page-outline)\.tsx$/ },
+  // A collapsible list or heading is the feature (its stored node keeps the toggle name), and folding is one feature of its own.
+  { from: "(?<=@editor-components/extensions/|\\.\\./src/|\\.\\./)toggle-(list|heading)(?=[\"'])", to: "collapsible-$1", scope: "code" },
+  { from: "@editor-components/extensions/toggle-(list|heading)\\b", to: "@editor-components/extensions/collapsible-$1", only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$|^scripts\// },
+  // The sync helpers in prose, wherever no import says where they come from.
+  { from: "(?<![\\w$.-])(yjsCursors|yjsPositions|yjsUndo|loroCursors|automergeCursors|setCollaborators|collaboratorsOf)(?![\\w$])", to: (name: string) => SYNC_MEMBERS.find(([n]) => n === name)?.[2] ?? name, only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$/ },
+  // The placeholder's switch, one name in both options: what it does, not the decoration it uses.
+  { from: "\\bplaceholderDecoration\\b", to: "markEmptyBlock" },
+  { from: "(?<=placeholder\\(\\{[^}]*)\\bdecoration\\b", to: "markEmptyBlock" },
+  { from: "(?<=placeholder\\(\\{[^}]*)\\bstrategy\\b", to: "show" },
+  { from: "`decoration: false`", to: "`markEmptyBlock: false`", only: /placeholder|extensions\/README|extensions\.test/ },
+  { from: "\\bdecoration: false\\b(?= keeps| leaves)", to: "markEmptyBlock: false", only: /extensions\.test/ },
+  { from: word("composerConfig"), to: "composer.settings", only: /\.(md|mdx)$|^apps\/site\/src\/docs\/api\.ts$/ },
+  // useComposer()'s fields, in the files that read them.
+  ...(
+    [
+      ["isEmpty", "empty"],
+      ["isMultiline", "multiline"],
+      ["isPending", "sending"],
+      ["isEditing", "editing"],
+      ["isStreaming", "streaming"],
+      ["isFocused", "focused"],
+      ["isDisabled", "disabled"],
+      ["canSend", "sendable"],
+      ["addFiles", "addAttachments"],
+    ] as const
+  ).map(([from, to]): Rule => ({ from: `(?<![\\w$-])(?<!composer\\.)${from}(?![\\w$(])`, to, only: COMPOSER_READERS })),
+  { from: "\\bdataset\\.pending\\b", to: "dataset.sending", only: /^packages\/composer\/test\// },
+  { from: member("math", "setSource"), to: "math.setLatex" },
+  { from: member("composer", "trayFocusRequested"), to: "composer.attachmentsFocusRequested" },
+  { from: '"trayFocusRequested"', to: '"attachmentsFocusRequested"', scope: "code" },
+  { from: word("CodeBlockViewOptions"), to: "CodeBlockViewsOptions" },
+  { from: word("ResolvePage"), to: "PageResolver" },
+  { from: word("ResolveLink"), to: "LinkResolver" },
+  { from: word("FetchBookmark"), to: "BookmarkFetcher" },
+  { from: word("MediaUpload"), to: "MediaUploader" },
+  { from: word("PastedColor"), to: "PastedColorResolver" },
+  { from: word("ComposerConfig"), to: "ComposerSettings" },
+  { from: word("HtmlElementOptions"), to: "HTMLElementOptions" },
+  { from: '"blockJSON"', to: '"block-json"' },
+  { from: "(?<=\\bsource: )blockJSON(?=\\b)", to: '"block-json"', only: /\.(md|mdx)$/ },
+  // C. Our own rules.
+  { from: word("ToggleListOptions"), to: "CollapsibleListOptions" },
+  { from: word("AutocompleteOptions"), to: "AutocompletionOptions" },
+  { from: word("AutocompleteState"), to: "CompletionState" },
+  { from: word("autocompleteOf"), to: "autocompletionOf" },
+  { from: member("table", "(resize|toggleHeader|previewResize|appendLine|clearLine|duplicateLine|insertLine|moveLine|selectLine)"), to: "table.$1At" },
+  { from: member("table", "deleteLine"), to: "table.removeLineAt" },
+  { from: member("blockActions", "add"), to: "blockActions.insertAt" },
+  { from: member("blockIds", "find"), to: "blockIds.blockOf" },
+  { from: word("blockTypeOf"), to: "activeBlockTypeOf" },
+  { from: word("OpenTableMenu"), to: "TableMenu" },
+  { from: word("FilePasteOptions"), to: "FilePasteContext" },
+  { from: word("FileDropOptions"), to: "FileDropContext" },
+  { from: "(?<![\\w$.-])Say(?=[,;)\\s>]|\\s*=)(?! (what|why|whether|`))", to: "Phrase", scope: "code" },
+  { from: word("FindOptions"), to: "FindQuery" },
+  { from: word("DateOptions"), to: "DateFormatOptions" },
+  { from: member("codeBlock", "target"), to: "codeBlock.targetOf" },
+
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -71,7 +174,8 @@ function rewriteCalls(file: string, text: string, name: string, rewrite: (args: 
     const visit = (node: ts.Node) => {
       if (found) return;
       ts.forEachChild(node, visit);
-      if (!found && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name) found = node;
+      if (!found && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name && node.arguments[1]?.kind !== ts.SyntaxKind.ThisKeyword)
+        found = node;
     };
     visit(source);
     if (!found) return text;
@@ -82,8 +186,7 @@ function rewriteCalls(file: string, text: string, name: string, rewrite: (args: 
 }
 
 const simple = (expression: string) => /^[\w$.]+(\(\))?$/.test(expression);
-const getCall = ([state, facet]: string[]) =>
-  facet === "this" ? `facetValue(${state}, this)` : `${simple(facet ?? "") ? facet : `(${facet})`}.get(${state})`;
+const getCall = ([state, facet]: string[]) => `${simple(facet ?? "") ? facet : `(${facet})`}.get(${state})`;
 
 // ---------------------------------------------------------------------------------------------
 // Imports: a name that moved into a namespace (`Filled` is `Facet.Filled`) is reached through it, and
@@ -100,12 +203,89 @@ const INTO_NAMESPACE: Record<string, [string, string]> = {
  * Names that are now members of another export: in a file that imports `name` from `from`, the
  * import goes, `ns` is imported in its place, and each use is `to`.
  */
-const AS_MEMBER: { name: string; from: RegExp; ns: string; to: string; nsFrom?: string }[] = [
+/** Sync helpers that are now members: `[name, namespace, member, the entries that export it]`. */
+const SYNC_MEMBERS: [string, string, string, RegExp][] = [
+  ["yjsCursors", "yjsSync", "yjsSync.cursors", /collaboration\/yjs$|^\.\.\/src\/yjs$/],
+  ["yjsPositions", "yjsSync", "yjsSync.positions", /collaboration\/yjs$|^\.\.\/src\/yjs$/],
+  ["yjsUndo", "yjsSync", "yjsSync.undo", /collaboration\/yjs$|^\.\.\/src\/yjs$/],
+  ["loroCursors", "loroSync", "loroSync.cursors", /collaboration\/loro$|^\.\.\/src\/loro$/],
+  ["automergeCursors", "automergeSync", "automergeSync.cursors", /collaboration\/automerge$|^\.\.\/src\/automerge$/],
+  ["setCollaborators", "collaborationCursors", "collaborationCursors.set", /^@editor-components\/collaboration$|^\.\.\/src$/],
+  ["collaboratorsOf", "collaborationCursors", "collaborationCursors.collaboratorsOf", /^@editor-components\/collaboration$|^\.\.\/src$/],
+];
+
+/** `dateMentions`' date helpers, now the `/dates/format` entry's functions: `[member, function]`. */
+const DATE_FORMAT: [string, string][] = [
+  ["label", "dateLabel"],
+  ["dayAndTime", "dayAndTime"],
+  ["formatRange", "formatDateRange"],
+  ["formatLong", "formatLongDate"],
+  ["fromISO", "fromISODate"],
+  ["toISO", "toISODate"],
+  ["firstDayOfWeek", "firstDayOfWeek"],
+  ["suggestions", "dateSuggestions"],
+];
+
+/** Where a file imports the `/dates/format` entry from: its own sources in the package's tests. */
+const dateFormatFrom = (f: string) => (f.startsWith("packages/mentions/test/") ? "../src/dates/format" : "@editor-components/mentions/dates/format");
+
+/** `dateMentions.toISO(d)` is `toISODate(d)`, imported from `/dates/format`. */
+function moveDateHelpers(f: string, text: string): string {
+  const used = DATE_FORMAT.filter(([member]) => new RegExp(`(?<![\\w$.])dateMentions\\.${member}(?![\\w$])`).test(text));
+  if (!used.length) return text;
+  for (const [member, name] of used) text = text.replace(new RegExp(`(?<![\\w$.])dateMentions\\.${member}(?![\\w$])`, "g"), name);
+  if (!isCode(f) || f.startsWith("packages/mentions/src/dates/")) return text;
+  const names = used.map(([, name]) => name).sort();
+  const line = `import { ${names.join(", ")} } from "${dateFormatFrom(f)}";`;
+  const first = text.search(/^import /m);
+  return first < 0 ? `${line}\n${text}` : `${text.slice(0, first)}${line}\n${text.slice(first)}`;
+}
+
+/** The `/folding` entry beside a `/collapsible-list` one, whichever path names it. */
+const foldingFrom = (from: string) => from.replace(/collapsible-list$/, "folding");
+
+const AS_MEMBER: { name: string; from: RegExp; ns: string; to: string; nsFrom?: (from: string) => string }[] = [
+  ...(
+    [
+      ["isFolded", "folding.isFolded"],
+      ["toggleFoldAt", "folding.toggleAt"],
+      ["toggleFold", "folding.toggle"],
+    ] as const
+  ).map(([name, to]) => ({ name, from: /collapsible-list$/, ns: "folding", to, nsFrom: foldingFrom })),
+  // A sync feature's helpers are its members (R15), as Wordgard's `collab.receive`.
+  ...SYNC_MEMBERS.map(([name, ns, to, from]) => ({ name, from, ns, to })),
+  { name: "composerConfig", from: /^(@editor-components\/composer|\.\.\/src)$/, ns: "composer", to: "composer.settings" },
   { name: "setMode", from: /^@editor-components\/core$/, ns: "mode", to: "mode.set" },
 ];
 
+/** Names that moved to another entry: in an import from `from`, they go to `to`. */
+const MOVED: { names: string[]; from: string; to: string }[] = [
+  {
+    names: ["useLatest", "useIsomorphicLayoutEffect", "useMergedRef", "shallowEqual", "defaultAction", "SetRef"],
+    from: "@editor-components/react",
+    to: "@editor-components/react/utils",
+  },
+];
+
+/** Each import of a moved name, from its new entry. */
+function moveImports(text: string): string {
+  for (const { names, from: pkg, to } of MOVED) {
+    text = text.replace(importRe, (all, typeOnly: string | undefined, list: string, from: string) => {
+      if (from !== pkg) return all;
+      const specs = list.split(",").map((s) => s.trim()).filter(Boolean);
+      const bare = (s: string) => s.replace(/^type\s+/, "");
+      const moved = specs.filter((s) => names.includes(bare(s)));
+      if (!moved.length) return all;
+      const kept = specs.filter((s) => !names.includes(bare(s)));
+      const head = typeOnly ? "import type " : "import ";
+      return [kept.length ? `${head}{ ${kept.join(", ")} } from "${from}";` : "", `${head}{ ${moved.join(", ")} } from "${to}";`].filter(Boolean).join("\n");
+    });
+  }
+  return text;
+}
+
 /** Names a rewrite can leave unused, dropped from an import then. */
-const DROPPED_WHEN_UNUSED = ["facetValue", "setMode"];
+const DROPPED_WHEN_UNUSED = ["facetValue", "setMode", "dateMentions"];
 
 const importRe = /import\s+(type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)";?/g;
 
@@ -139,8 +319,12 @@ function fixImports(text: string): string {
       found = true;
       const kept = list.filter((s) => s !== name);
       if (!nsFrom && !kept.includes(ns)) kept.push(ns);
-      const own = kept.length ? `import { ${kept.join(", ")} } from "${nsFrom ? from : from}";` : "";
-      return nsFrom ? `${own}${own ? "\n" : ""}import { ${ns} } from "${nsFrom}";` : own;
+      const own = kept.length ? `import { ${kept.join(", ")} } from "${from}";` : "";
+      if (!nsFrom) return own;
+      // One import of the namespace, however many of its names moved.
+      const target = nsFrom(from);
+      const imported = [...text.matchAll(importRe)].some((m) => m[3] === target && m[2]?.split(",").some((s) => s.trim() === ns));
+      return imported ? own : `${own}${own ? "\n" : ""}import { ${ns} } from "${target}";`;
     });
     if (found) text = text.replace(new RegExp(`(?<![\\w$.])${name}(?![\\w$:])`, "g"), to);
   }
@@ -166,12 +350,13 @@ for (const f of files) {
   for (const rule of RULES) {
     if (rule.scope === "code" && !isCode(f)) continue;
     if (rule.only && !rule.only.test(f)) continue;
-    text = text.replace(new RegExp(rule.from, "g"), rule.to);
+    text = text.replace(new RegExp(rule.from, "g"), rule.to as string);
   }
   if (isCode(f) && /\.(ts|tsx|mts)$/.test(f) && text.includes("facetValue(")) {
     text = rewriteCalls(f, text, "facetValue", getCall);
   }
-  if (/\.(ts|tsx|mts|md|mdx)$/.test(f)) text = fixImports(text);
+  text = moveDateHelpers(f, text);
+  if (/\.(ts|tsx|mts|md|mdx)$/.test(f)) text = moveImports(fixImports(text));
   if (!isCode(f)) text = text.replace(/facetValue\(([\w$.]+), ([\w$.]+)\)/g, "$2.get($1)");
   if (text === before) continue;
   changed++;

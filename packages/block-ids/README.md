@@ -61,12 +61,12 @@ blockIds({
 ```ts
 import { blockIds } from "@editor-components/block-ids";
 
-blockIds.find(state, "3f9a0c1e2b4d"); // { node, pos } or null
+blockIds.blockOf(state, "3f9a0c1e2b4d"); // { node, pos } or null
 blockIds.at(state); // the id of the innermost block around the cursor
 blockIds.at(state, pos);
 ```
 
-Both read only the node types the extension gives ids, so an `id` attribute on another node is ignored. Without the extension they find nothing. In `blockIds.find`'s result, `pos` is the position before the block, as `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
+Both read only the node types the extension gives ids, so an `id` attribute on another node is ignored. Without the extension they find nothing. In `blockIds.blockOf`'s result, `pos` is the position before the block, as `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
 
 ## License
 

@@ -19,12 +19,12 @@ function LinkCard() {
           <Popover.Positioner anchor={link.anchor} side="bottom" align="start" sideOffset={6} className="z-50">
             <Popover.Popup
               {...link.popupProps}
-              aria-label={link.mode === "edit" ? "Edit link" : "Link"}
+              aria-label={link.editing ? "Edit link" : "Link"}
               initialFocus={false}
               finalFocus={false}
               className="flex items-center gap-1 rounded-lg border bg-background p-1 text-sm shadow-md outline-none"
             >
-              {link.mode === "edit" ? (
+              {link.editing ? (
                 <LinkPopover.Input
                   aria-label="Link"
                   placeholder="Paste a link"

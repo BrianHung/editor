@@ -35,8 +35,8 @@ import { selectionSync } from "../src/selection-sync";
 import { strike } from "../src/strike";
 import { subscript } from "../src/subscript";
 import { superscript } from "../src/superscript";
-import { collapsibleHeading } from "../src/toggle-heading";
-import { collapsibleList } from "../src/toggle-list";
+import { collapsibleHeading } from "../src/collapsible-heading";
+import { collapsibleList } from "../src/collapsible-list";
 import { underline } from "../src/underline";
 import { flatList } from "../src/flat-list";
 import { blockJSON, blockJSONToHTML } from "../src/clipboard/block-json";
@@ -555,7 +555,7 @@ describe("pasted text that needs a closer read", () => {
   });
 
   test("a to-do's block color pastes back with it", () => {
-    const colored = () => union(doc(), paragraph(), checklist(), color({ blocks: ["checklist_item"] }), clipboard());
+    const colored = () => union(doc(), paragraph(), checklist(), color({ types: ["checklist_item"] }), clipboard());
     const ed = (current = setup(
       colored(),
       '<div data-node="checklist_item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',

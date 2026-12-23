@@ -37,7 +37,7 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   return view;
 }
 
-test("blockHandle.openMenu moves with bind; bind([]) takes ⌘/ off", () => {
+test("blockHandle.openMenu moves with keys(); keys([]) takes ⌘/ off", () => {
   const moved = mount(union(basicSetup(), blockHandle(), blockHandle.openMenu.keys(["Mod-j"])), "<p>one</p>", 2);
   expect(press(moved, "Mod-/")).toBe(false);
   expect(press(moved, "Mod-j")).toBe(true);

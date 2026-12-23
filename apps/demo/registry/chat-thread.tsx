@@ -2,7 +2,8 @@
 
 import type { SentAttachment, SentMessage } from "@editor-components/composer";
 import type { Extension } from "@editor-components/core";
-import { useMergedRef, usePhrase } from "@editor-components/react";
+import { usePhrase } from "@editor-components/react";
+import { useMergedRef } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Message } from "@/components/message";
@@ -132,11 +133,11 @@ export function ChatThread({ messages, extension, files, replyFooter, className,
           m.role === "user" ? (
             <div key={m.id} data-slot="chat-thread-turn" data-role="user" className="flex flex-col gap-2">
               <SentFiles files={m.files} {...files} />
-              {hasText(m) && <Message variant="bubble" extension={extension} content={m.doc} markdown={m.markdown} />}
+              {hasText(m) && <Message variant="bubble" extension={extension} content={m.doc} markdownSource={m.markdown} />}
             </div>
           ) : (
             <div key={m.id} data-slot="chat-thread-turn" data-role="assistant">
-              <Message extension={extension} markdown={m.markdown ?? ""} streaming={m.streaming} />
+              <Message extension={extension} markdownSource={m.markdown ?? ""} streaming={m.streaming} />
               {replyFooter?.(m, index === messages.length - 1)}
             </div>
           ),

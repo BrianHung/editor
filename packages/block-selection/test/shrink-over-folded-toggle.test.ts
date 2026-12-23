@@ -1,6 +1,7 @@
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
+
+import { folding } from "@editor-components/extensions/folding";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { blockSelection, isBlockSelection } from "../src";
@@ -14,7 +15,7 @@ afterEach(() => ed?.destroy());
 test("Shift-↓ over a folded toggle skips its hidden lines", () => {
   ed = setup(extension, "<p>A</p><ul data-node='toggle_list'><li><p>S</p><p>hidden</p></li></ul><p>C</p>");
   const { view, run, press, select } = ed;
-  run(toggleFoldAt(4));
+  run(folding.toggleAt(4));
   const c = view.state.doc.content.size - 2;
   select(c);
   press("Escape");
@@ -26,7 +27,7 @@ test("Shift-↓ over a folded toggle skips its hidden lines", () => {
   expect(texts()).toEqual(["Shidden", "C"]);
   press("Shift-ArrowDown");
   // The toggle stays folded, so what is selected is out of sight, and Delete erases it.
-  expect(isFolded(view.state, 4)).toBe(true);
+  expect(folding.isFolded(view.state, 4)).toBe(true);
   // Back to the block it started from; actual: ["hidden", "C"].
   expect(texts()).toEqual(["C"]);
 });

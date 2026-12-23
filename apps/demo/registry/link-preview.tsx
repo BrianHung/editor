@@ -3,7 +3,8 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
-import { useIsomorphicLayoutEffect, useLatest, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 

@@ -1,6 +1,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import { blockActions } from "@editor-components/extensions/block-actions";
-import { defaultAction, keepFocus, useEditorView, usePhrase } from "@editor-components/react";
+import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
+import { defaultAction } from "@editor-components/react/utils";
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import type { UseBlockHandle } from "./use-block-handle";
 import { editorError } from "@editor-components/core";
@@ -61,7 +62,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
       onClick: defaultAction(onClick, (e) => {
         const { block } = handle;
         if (!view || !block) return;
-        if (!blockActions.add(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
+        if (!blockActions.insertAt(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
         // Typed in a transaction of its own: autocomplete opens a list only on text typed at the cursor.
         if (insertText) view.dispatch(view.state.tr.insertText(insertText));
         view.focus();

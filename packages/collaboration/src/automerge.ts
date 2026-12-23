@@ -190,7 +190,7 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function automergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
+function automergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -346,3 +346,6 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
     ),
   );
 }
+
+/** Other people's cursors and selections, from automerge-repo's presence, and this person's, published to it. */
+automergeSync.cursors = automergeCursors;

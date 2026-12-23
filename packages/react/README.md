@@ -55,7 +55,8 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `defaultAction`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `useMergedRef`, `SetRef`, `useLatest`, `useIsomorphicLayoutEffect`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Say`, `useTextDirection`, `shallowEqual`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react/utils` | `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
 | `/tokens.css` | The editor's own sizes and spacing (`--editor-*`); colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
@@ -78,18 +79,22 @@ A transaction made from a state React hasn't drawn yet is rebased with core's `r
 Nothing here positions itself. For a popover of your own:
 
 - `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)` and `rectOf(view, { from, to })` return a box in the text. `elementAnchor` finds its element again at each measurement. Pass any of them as a Base UI or Floating UI `anchor`.
-- `<PortalContainerProvider container={element}>` and `usePortalContainer()` set where the popover renders. `scrollerOf(element)` from `@editor-components/extensions/scroller` returns the box it should stay inside.
+- `<PortalContainerProvider container={element}>` and `usePortalContainer()` set where the popover renders.
 - A hook's `close({ focus: false })` closes without returning focus to the text.
 
 Other helpers:
 
 - `useCopy({ duration? })` returns `copy(text)` and a brief `copied` flag.
 - `keepFocus(onMouseDown?)` is an `onMouseDown` for a button that leaves focus and the selection in the text.
-- `defaultAction(handler, action)` runs your handler, then the part's `action` unless the handler called `preventDefault()`.
 - `fieldKeyDown(onKeyDown, own)` is the keydown handler for a field beside the text. It runs your handler, then `own`, and skips keys an IME is composing.
+
+From `@editor-components/react/utils`, React helpers that know nothing of editors, for parts of your own:
+
+- `defaultAction(handler, action)` runs your handler, then the part's `action` unless the handler called `preventDefault()`.
 - `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
 - `useLatest(value)` holds the last committed render's value, for a key or listener created once.
 - `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
+- `shallowEqual(a, b)` compares two objects' own fields, for `useEditorState`'s `equal`.
 
 The hooks in the other packages share one shape for a popover of your own:
 

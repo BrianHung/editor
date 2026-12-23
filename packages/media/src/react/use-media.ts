@@ -1,7 +1,8 @@
 import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@editor-components/media";
 import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
 import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
-import { type CloseOptions, elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type CloseOptions, elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { NodeSelection, type EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -94,9 +95,9 @@ export interface UseMediaToolbar {
   /** Its width in CSS pixels or as a share of the column (`"100%"` fills it), or `null` for its default. */
   width: MediaWidth;
   /** How far past the text column it reaches on a page (`wide`, `full`), or `null` in the column. */
-  layout: BlockWidth | null;
+  blockWidth: BlockWidth | null;
   /** It has a caption, or the cursor is in one. */
-  caption: boolean;
+  captioned: boolean;
   /** Align it; one that spans its column (or reaches past it) gets its own width back. */
   setAlign: (align: MediaAlign) => void;
   /** Size it to a share of the column (`0.5`) in pixels, or its default width with `null`. It goes back in the column. */
@@ -107,7 +108,7 @@ export interface UseMediaToolbar {
    * Let it reach past the text column, on a page (`wide`, `full`), or put it back with `null`
    * (`blockWidth.set`). Only a block at the top of the document can.
    */
-  setLayout: (layout: BlockWidth | null) => void;
+  setBlockWidth: (width: BlockWidth | null) => void;
   /** Go to the caption, or from it back to the block. */
   toggleCaption: () => void;
   /** Open its picker, for another source. */
@@ -152,8 +153,8 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
         src,
         align: mediaBlock.attrsOf(node).align,
         width: mediaBlock.attrsOf(node).width,
-        layout: blockWidth.widthOf(node),
-        caption: inCaption || node.content.size > 0,
+        blockWidth: blockWidth.widthOf(node),
+        captioned: inCaption || node.content.size > 0,
         inCaption,
       };
     },
@@ -170,8 +171,8 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     src: block?.src ?? "",
     align: block?.align ?? "center",
     width: block?.width ?? null,
-    layout: block?.layout ?? null,
-    caption: !!block?.caption,
+    blockWidth: block?.blockWidth ?? null,
+    captioned: !!block?.captioned,
     // Aligned, a block that spanned its column or reached past it takes its own width again.
     setAlign: useCallback(
       (align: MediaAlign) => {
@@ -191,7 +192,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
       [run, view, pos],
     ),
     setWidth: useCallback((width: MediaWidth) => pos !== null && run(mediaBlock.setAttrs({ width, layout: null }, { pos })), [run, pos]),
-    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(blockWidth.set(layout, pos)), [run, pos]),
+    setBlockWidth: useCallback((width: BlockWidth | null) => pos !== null && run(blockWidth.set(width, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) selectBlock(view, pos);

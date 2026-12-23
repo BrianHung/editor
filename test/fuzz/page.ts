@@ -5,7 +5,8 @@ import { htmlOf } from "@editor-components/core/serialize";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { focusMode } from "@editor-components/extensions/focus-mode";
 import { invisibleCharacters } from "@editor-components/extensions/invisible-characters";
-import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
+
+import { folding } from "@editor-components/extensions/folding";
 import { markdownOf } from "@editor-components/markdown";
 import { suggestions } from "@editor-components/review";
 import { type TableAxis, table as tables } from "@editor-components/table";
@@ -128,7 +129,7 @@ const childrenOf = (fragment: Fragment) => {
 function foldedBodies(state: EditorState) {
   const bodies: { pos: number; end: number; body: Node[] }[] = [];
   for (const pos of positionsOf(state.doc, isToggle)) {
-    if (!isFolded(state, pos)) continue;
+    if (!folding.isFolded(state, pos)) continue;
     const node = state.doc.nodeAt(pos)!;
     bodies.push({ pos, end: pos + node.nodeSize, body: childrenOf(node.content).slice(1) });
   }
@@ -496,7 +497,7 @@ function act(editor: Editor, { kind, at }: Action) {
     }
     case "fold": {
       const pos = pick(positionsOf(state.doc, isToggle), a);
-      return pos !== undefined && toggleFoldAt(pos)(state, view.dispatch, view);
+      return pos !== undefined && folding.toggleAt(pos)(state, view.dispatch, view);
     }
     case "table":
       return tableEdit(editor, a, b, c, d);

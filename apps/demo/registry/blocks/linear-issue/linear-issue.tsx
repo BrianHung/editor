@@ -38,7 +38,7 @@ const issueSetup = pageSetup({
   codeBlock: { defaultLanguage: "", fenceOn: "space" },
   palette,
 });
-const issueDescription = union(codeBlock.leaveOnTripleEnter(), linearMentionView, linearKeys);
+const issueDescription = union(codeBlock.exitOnTripleEnter(), linearMentionView, linearKeys);
 
 /** The faces Linear's `:` list offers first, in its order (`:smi` shows these twelve), and a word it finds one by that the data lacks. */
 const EMOJI_RANK = [

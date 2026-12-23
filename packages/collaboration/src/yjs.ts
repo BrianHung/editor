@@ -159,7 +159,7 @@ const drawing = new WeakMap<object, number>();
  * manager goes once no view draws it, and each selection kept with a stack item is the binding's
  * of the moment, not the first one's.
  */
-export function yjsUndo(options?: YjsUndoOptions): Extension {
+function yjsUndo(options?: YjsUndoOptions): Extension {
   const made = yUndoPlugin(options);
   const managerOf = (state: EditorState) => yUndoPluginKey.getState(state)?.undoManager;
   const bindingIn = (state: EditorState): ProsemirrorBinding | undefined => ySyncPluginKey.getState(state)?.binding;
@@ -241,7 +241,7 @@ function othersIn(awareness: Awareness): Awareness {
  * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
  * package's carets.
  */
-export function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
+function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
   // the presence below remembers (it draws once the view has made its binding).
@@ -334,7 +334,7 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
  * `yjsSync`.
  */
-export function yjsPositions(): Extension {
+function yjsPositions(): Extension {
   // By document: a change's plugins see the state being made, where the binding's own state isn't yet.
   const kept = new WeakMap<Node, Kept>();
   const last = new WeakMap<Binding, Kept>();
@@ -387,3 +387,12 @@ export function yjsPositions(): Extension {
     }),
   );
 }
+
+/** Undo and redo of this person's own changes, as y-prosemirror's undo manager keeps them. */
+yjsSync.undo = yjsUndo;
+
+/** Other people's cursors and selections, from the Yjs awareness, and this person's, published to it. */
+yjsSync.cursors = yjsCursors;
+
+/** Positions that survive concurrent edits, as Yjs relative positions, for a binding's own anchors. */
+yjsSync.positions = yjsPositions;

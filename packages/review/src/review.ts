@@ -543,11 +543,11 @@ review.changesOf = changesOf;
  */
 review.currentChangeOf = currentChangeOf;
 
-/**
- * Select the next change (`1`) or the previous one (`-1`) from the current one, or from the
- * cursor, wrapping around, as `review.select` does.
- */
-review.goTo = goToChange;
+/** Select the next change from the current one, or from the cursor, wrapping around, as `review.select` does. */
+review.next = goToChange(1);
+
+/** Select the previous change from the current one, or from the cursor, wrapping around. */
+review.previous = goToChange(-1);
 
 /**
  * Make the change with `id` the current one and move to it, scrolled into view. A suggestion's

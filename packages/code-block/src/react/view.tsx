@@ -1,15 +1,7 @@
 import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import {
-  type NodeViewComponentProps,
-  useCopy,
-  useEditable,
-  useEditorState,
-  useEditorView,
-  useNodeProps,
-  usePhrase,
-  useMergedRef,
-} from "@editor-components/react";
+import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
+import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentType, forwardRef, useCallback } from "react";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 import { CopyButton, LanguageButton, WrapButton } from "./parts";
@@ -69,7 +61,7 @@ function useCodeBlockState(): UseCodeBlock {
   }, [view, editable, getPos]);
   const remove = useCallback(() => {
     if (!editable || !view) return;
-    codeBlock.deleteAt(getPos())(view.state, view.dispatch);
+    codeBlock.removeAt(getPos())(view.state, view.dispatch);
     view.focus();
   }, [view, editable, getPos]);
   return {

@@ -61,7 +61,7 @@ const FINISHED_LIMIT = 200;
 const STOPPED_LIMIT = 20;
 
 /** Each media block in `ranges` of the state's document, once. */
-function blocksIn(state: EditorState, ranges: { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
+function blocksIn(state: EditorState, ranges: readonly { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
   for (const { node, pos } of changedNodes(state.doc, ranges, (node) => !!mediaSpec(state, node.type.name))) {
     const spec = mediaSpec(state, node.type.name);
     if (spec) visit(node, pos, spec);
@@ -319,7 +319,7 @@ class MediaView implements PluginView {
       this.queued = false;
       const { presence, view } = this;
       if (this.destroyed || view.isDestroyed || !presence) return;
-      const read = presence.read();
+      const read = presence.get();
       // Offline: keep what was last known, rather than take every peer as gone.
       if (!read) return;
       const next = new Map<string, UploadPresenceStatus>();
@@ -496,8 +496,8 @@ export interface UploadPresence {
    * Every other peer's uploads. `null` while this peer can't see the others (it is connecting, or
    * offline): the editor then keeps what it last knew rather than take everyone as gone.
    */
-  read(): Iterable<UploadPresenceEntry> | null;
-  /** Call `changed` whenever `read` may give something else. Returns what stops it. */
+  get(): Iterable<UploadPresenceEntry> | null;
+  /** Call `changed` whenever `get` may give something else. Returns what stops it. */
   subscribe(changed: () => void): () => void;
 }
 
@@ -530,10 +530,10 @@ export interface MediaUploadOptions {
  * The app's upload: send a file to its storage and give back the URL the block keeps. Call
  * `onProgress` as it goes, and stop when `signal` aborts. A rejected promise is a failed upload.
  */
-export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
+export type MediaUploader = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUploadFacet: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
+const mediaUploadFacet: Facet<MediaUploader, MediaUploader | undefined> = Facet.define<MediaUploader, MediaUploader | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });
@@ -543,10 +543,10 @@ const mediaUploadFacet: Facet<MediaUpload, MediaUpload | undefined> = Facet.defi
  * its own: `mediaUpload(async (file, { onProgress, signal }) => ({ src: await put(file) }))`.
  * Without one, files become `data:` URLs.
  */
-export const mediaUpload = (upload: MediaUpload): Extension => mediaUploadFacet.of(upload);
+export const mediaUpload = (upload: MediaUploader): Extension => mediaUploadFacet.of(upload);
 
 /** A file as a `data:` URL: the upload when the app has none. */
-const readAsDataURL: MediaUpload = (file, { signal }) =>
+const readAsDataURL: MediaUploader = (file, { signal }) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     const abort = () => reader.abort();
@@ -563,7 +563,7 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? mediaUploadFacet.get(state) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUploader | undefined): MediaUploader => own ?? mediaUploadFacet.get(state) ?? readAsDataURL;
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for

@@ -65,7 +65,7 @@ Named commands are `Command` values that other extensions add handlers to with `
 
 Paired commands share one verb pair, such as `review.accept(id)` and `review.rejectAll`.
 
-A command uses a ProseMirror package's name only with that package's signature, as `findNext` and `findPrev` do. `undo` and `redo` are core named commands that the editor's history handles: `history` uses prosemirror-history, and a collaboration binding can supply its own. Commands that behave differently get their own names, such as `list.continue` and `table.insertLine`.
+A command uses a ProseMirror package's name only with that package's signature, as `findNext` and `findPrev` do. `undo` and `redo` are core named commands that the editor's history handles: `history` uses prosemirror-history, and a collaboration binding can supply its own. Commands that behave differently get their own names, such as `list.continueItem` and `table.insertLineAt`.
 
 ## Keys
 

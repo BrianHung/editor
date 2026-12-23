@@ -92,7 +92,7 @@ function positionProblem(name, parameters) {
 const PROSEMIRROR_SIGNATURES = new Set(["toggleMark"]);
 
 /** Creators that take a required `pos` and have no form for the selection's block, so no `…At` to tell them apart from. */
-const EXCEPT = new Set(["insertParagraph", "blockActions.add"]);
+const EXCEPT = new Set(["insertParagraph", "blockActions.insertAt"]);
 
 const bad = [];
 const list = [];

@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { nodeSpecs, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { autocompleteOf, type CompletionSource, autocompletion } from "../src";
+import { autocompletionOf, type CompletionSource, autocompletion } from "../src";
 
 const slash: CompletionSource = (ctx) => {
   const t = ctx.trigger("/");
@@ -26,5 +26,5 @@ test("autocompletion.openWith after a mention adds a space", async () => {
   expect(view.state.doc.firstChild?.lastChild?.type.name).toBe("chip");
   run(autocompletion.openWith("/"));
   await settle();
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Heading 1", "Quote"]);
+  expect(autocompletionOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Heading 1", "Quote"]);
 });

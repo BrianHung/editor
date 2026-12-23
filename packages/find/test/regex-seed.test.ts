@@ -15,7 +15,7 @@ afterEach(() => current?.destroy());
 test("⌘F with regular expressions finds the selection literally", () => {
   current = setup(union(basicSetup(), find()), b.doc(b.p("ab a+b f(x)")));
   const { view, run, select } = current;
-  run(find.setQuery("", { regex: true }));
+  run(find.setQuery("", { regexp: true }));
   run(find.close);
   for (const [from, to, text] of [
     [4, 7, "a+b"],

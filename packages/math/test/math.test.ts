@@ -110,7 +110,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
     expect(press("Enter")).toBe(true);
     expect(math.editingOf(view.state)?.pos).toBe(2);
-    run(math.setSource("x^2"));
+    run(math.setLatex("x^2"));
     expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
     expect(press(edit === "in-place" ? "Enter" : "Escape")).toBe(true);
     expect(math.editingOf(view.state)).toBeNull();
@@ -154,7 +154,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
       });
       peer.edit((state) => {
         let tr = state.tr;
-        math.setSource(latex)(state, (t) => void (tr = t));
+        math.setLatex(latex)(state, (t) => void (tr = t));
         return tr;
       });
     }
@@ -251,7 +251,7 @@ describe("block equations only", () => {
     type("$$");
     press("Enter");
     expect(math.editingOf(view.state)).toMatchObject({ pos: 0, block: true });
-    run(math.setSource("x^2"));
+    run(math.setLatex("x^2"));
     press("Escape");
     expect(math.editingOf(view.state)).toBeNull();
     expect(doc()).toBe('doc(math_block("x^2"))');
@@ -296,6 +296,6 @@ describe("code-block's commands leave an equation alone", () => {
     press("Backspace");
     expect(doc()).toBe('doc(math_block("x^2"))');
     expect(codeBlock.setLanguage("ts")(view.state)).toBe(false);
-    expect(codeBlock.delete(view.state)).toBe(false);
+    expect(codeBlock.remove(view.state)).toBe(false);
   });
 });

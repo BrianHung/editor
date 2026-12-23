@@ -48,7 +48,7 @@ export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "descriptio
  * Looks up a page's title, description, picture and icon: your server reading its `<meta>` tags,
  * or a service. The editor never fetches anything itself.
  */
-export type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
+export type BookmarkFetcher = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 
 /** What a supported link pasted on an empty line becomes: see `EmbedOptions.paste`. */
 type EmbedPaste = "menu" | "embed" | "link";
@@ -100,12 +100,12 @@ export function isBookmarkPending(state: EditorState, url: string): boolean {
 }
 
 /** Bookmark cards filled in by `fetchBookmark`. */
-function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark | undefined }): Plugin[] {
+function embedPlugins({ fetchBookmark }: { fetchBookmark: BookmarkFetcher | undefined }): Plugin[] {
   return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
 /** Each bookmark plugin's `fetchBookmark`, read by the one view of them all as the state holds it. */
-const fetchers = new WeakMap<Plugin, FetchBookmark>();
+const fetchers = new WeakMap<Plugin, BookmarkFetcher>();
 
 /**
  * The lookups, made once for every `embed`: kept through a reconfigure (a mode change, a
@@ -146,7 +146,7 @@ const lookupViews = ViewPlugin.define((): PluginView => {
  * of a link at a time. A link found to have no card gets an empty title, so it isn't asked again; a
  * lookup that failed leaves the title out, to be asked again by the next bookmark of it put in.
  */
-function bookmarkPlugin(fetchBookmark: FetchBookmark) {
+function bookmarkPlugin(fetchBookmark: BookmarkFetcher) {
   const plugin = new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
@@ -336,7 +336,7 @@ export interface EmbedOptions {
    * Looks up a bookmarked page's title, description, picture and icon, for a bookmark put in on this
    * peer. Without it, a bookmark shows its link.
    */
-  fetchBookmark?: FetchBookmark | undefined;
+  fetchBookmark?: BookmarkFetcher | undefined;
 }
 
 /**

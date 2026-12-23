@@ -1,6 +1,6 @@
 import { union, editorError } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { type Heading, tableOfContents as baseTableOfContents } from "@editor-components/toc";
+import { type HeadingEntry, tableOfContents as baseTableOfContents } from "@editor-components/table-of-contents";
 import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
 import { nodeComponents } from "@editor-components/core/binding";
@@ -13,7 +13,7 @@ export interface TableOfContentsViewsOptions {
    * Which headings `TableOfContentsView` lists: `(heading) => heading.level > 1` leaves out the
    * top-level headings. A view of your own passes its `filter` to `useTableOfContents` instead.
    */
-  filter?: ((heading: Heading) => boolean) | undefined;
+  filter?: ((heading: HeadingEntry) => boolean) | undefined;
 }
 
 /** `tableOfContents()` from the root entry, drawn with React (`tableOfContents.views`). */

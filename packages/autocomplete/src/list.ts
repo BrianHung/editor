@@ -1,6 +1,6 @@
 import type { EditorState } from "prosemirror-state";
 import { lineText, type Completion, type CompletionSection, type CompletionOption } from "./completion";
-import { type Active, type AutocompleteState, cursor, PENDING } from "./state";
+import { type Active, type CompletionState, cursor, PENDING } from "./state";
 
 /** Where a query matched a label: `[from, to)` ranges in the label, for highlighting. */
 export type LabelMatchRanges = readonly (readonly [number, number])[];
@@ -114,7 +114,7 @@ function sortOptions(active: readonly Active[], state: EditorState): CompletionO
  * open while one is pending or while `keepEmpty` keeps it, and the highlight on the option it was on
  * in `previous`, if it is still there.
  */
-export function buildOpen(active: readonly Active[], state: EditorState, previous: AutocompleteState | null): AutocompleteState | null {
+export function buildOpen(active: readonly Active[], state: EditorState, previous: CompletionState | null): CompletionState | null {
   const isPending = active.some((a) => a.state === PENDING);
   const shown = active.flatMap((a) => (a.result ? [a.result] : []));
   if (!shown.length && !isPending) return null;
@@ -155,7 +155,7 @@ export function buildOpen(active: readonly Active[], state: EditorState, previou
 }
 
 /** The submenu of the option at `index`, in `list`'s place, or null where it has none. */
-export function submenuOf(list: AutocompleteState, index: number): AutocompleteState | null {
+export function submenuOf(list: CompletionState, index: number): CompletionState | null {
   const parent = list.options[index];
   const submenu = parent?.completion.submenu;
   if (!parent || !submenu?.length) return null;
@@ -171,11 +171,11 @@ export function submenuOf(list: AutocompleteState, index: number): AutocompleteS
  * the same index: an edit elsewhere keeps them, a new answer from the source goes back to the top.
  */
 export function reopen(
-  list: AutocompleteState | null,
-  was: AutocompleteState | null,
-  outer: readonly AutocompleteState[],
-): { open: AutocompleteState | null; outer: readonly AutocompleteState[] } {
-  const stack: AutocompleteState[] = [];
+  list: CompletionState | null,
+  was: CompletionState | null,
+  outer: readonly CompletionState[],
+): { open: CompletionState | null; outer: readonly CompletionState[] } {
+  const stack: CompletionState[] = [];
   let open = list;
   for (const [depth, index] of (was?.path ?? []).entries()) {
     const parent = outer[depth + 1]?.parent ?? was?.parent;

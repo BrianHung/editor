@@ -4,7 +4,8 @@ import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { checklist } from "../src/checklist";
-import { isFolded, toggleFoldAt } from "../src/toggle-list";
+
+import { folding } from "../src/folding";
 import { basicSetup } from "@editor-components/basic";
 
 const b = tagged(basicSetup());
@@ -81,8 +82,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(doc()).not.toContain("checked=true");
     // The toggle is the list's item.
     const toggle = view.state.doc.child(0).nodeSize + 1;
-    expect(current!.run(toggleFoldAt(toggle))).toBe(true);
-    expect(isFolded(view.state, toggle)).toBe(true);
+    expect(current!.run(folding.toggleAt(toggle))).toBe(true);
+    expect(folding.isFolded(view.state, toggle)).toBe(true);
   });
 
   test("a click on a link opens it in a new tab", () => {

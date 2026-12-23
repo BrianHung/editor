@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import type { FetchBookmark } from "@editor-components/embed";
+import type { BookmarkFetcher } from "@editor-components/embed";
 import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
@@ -16,14 +16,14 @@ import { youtube } from "@/lib/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 // A stand-in for your server reading a page's <meta> tags: the editor never fetches anything itself.
-const pages: Record<string, Awaited<ReturnType<FetchBookmark>>> = {
+const pages: Record<string, Awaited<ReturnType<BookmarkFetcher>>> = {
   "https://prosemirror.net/": {
     title: "ProseMirror",
     description: "A toolkit for building rich-text editors on the web.",
     icon: "https://prosemirror.net/favicon.ico",
   },
 };
-const fetchBookmark: FetchBookmark = async (url) => pages[url] ?? null;
+const fetchBookmark: BookmarkFetcher = async (url) => pages[url] ?? null;
 
 // The sites whose links embed: the package names none. Each is a registry recipe (embed-provider-*),
 // copied in to edit, or write your own `EmbedProvider`.

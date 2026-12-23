@@ -5,7 +5,7 @@
    `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,

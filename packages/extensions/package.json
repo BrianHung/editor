@@ -97,6 +97,16 @@
       "types": "./dist/code/index.d.ts",
       "default": "./dist/code/index.js"
     },
+    "./collapsible-heading": {
+      "@editor-components/source": "./src/collapsible-heading/index.ts",
+      "types": "./dist/collapsible-heading/index.d.ts",
+      "default": "./dist/collapsible-heading/index.js"
+    },
+    "./collapsible-list": {
+      "@editor-components/source": "./src/collapsible-list/index.ts",
+      "types": "./dist/collapsible-list/index.d.ts",
+      "default": "./dist/collapsible-list/index.js"
+    },
     "./color": {
       "@editor-components/source": "./src/color/index.ts",
       "types": "./dist/color/index.d.ts",
@@ -126,6 +136,11 @@
       "@editor-components/source": "./src/focus-mode/index.ts",
       "types": "./dist/focus-mode/index.d.ts",
       "default": "./dist/focus-mode/index.js"
+    },
+    "./folding": {
+      "@editor-components/source": "./src/folding/index.ts",
+      "types": "./dist/folding/index.d.ts",
+      "default": "./dist/folding/index.js"
     },
     "./gap-cursor": {
       "@editor-components/source": "./src/gap-cursor/index.ts",
@@ -226,16 +241,6 @@
       "@editor-components/source": "./src/text-align/index.ts",
       "types": "./dist/text-align/index.d.ts",
       "default": "./dist/text-align/index.js"
-    },
-    "./toggle-heading": {
-      "@editor-components/source": "./src/toggle-heading/index.ts",
-      "types": "./dist/toggle-heading/index.d.ts",
-      "default": "./dist/toggle-heading/index.js"
-    },
-    "./toggle-list": {
-      "@editor-components/source": "./src/toggle-list/index.ts",
-      "types": "./dist/toggle-list/index.d.ts",
-      "default": "./dist/toggle-list/index.js"
     },
     "./trailing-node": {
       "@editor-components/source": "./src/trailing-node/index.ts",

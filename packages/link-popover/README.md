@@ -32,7 +32,7 @@ function LinkMenu() {
         <Popover.Portal>
           <Popover.Positioner anchor={link.anchor} side="bottom" align="start">
             <Popover.Popup {...link.popupProps} initialFocus={false} finalFocus={false}>
-              {link.mode === "edit" ? (
+              {link.editing ? (
                 <LinkPopover.Input />
               ) : (
                 <>
@@ -64,7 +64,7 @@ export function App() {
 
 The popover has two modes. In `"view"` mode the cursor is in a link and focus stays in the text; Tab moves focus into the popover. In `"edit"` mode the field has focus. Enter submits, and Escape returns focus to the text. ⌘K opens edit mode for the link at the cursor or the selected text. It is the named command `linkPopover.edit`. Rebind it with `linkPopover.edit.keys(["Mod-Shift-k"])`, or remove it with `linkPopover.edit.keys([])`.
 
-`useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized: `example.com` becomes `https://example.com`. An href that isn't a link, such as `javascript:`, is refused and sets `invalid`, and `LinkPopover.Open` renders nothing for it.
+`useLinkPopover()` returns `open`, `editing`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized: `example.com` becomes `https://example.com`. An href that isn't a link, such as `javascript:`, is refused and sets `invalid`, and `LinkPopover.Open` renders nothing for it.
 
 The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They are built on Base UI's `useRender`, so each takes `render`. They render no styles. Their text is phrases, translated with core's `phrases` facet: `phrases.of({ "Edit link": "Modifier le lien" })`.
 

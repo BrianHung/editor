@@ -10,7 +10,7 @@
  */
 @layer editor-components.tokens,
   editor-components.base,
-  editor-components.toc,
+  editor-components.table-of-contents,
   editor-components.block-selection,
   editor-components.autocomplete,
   editor-components.extensions,
@@ -291,7 +291,7 @@
     }
   }
 }
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
       background: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
@@ -1703,7 +1703,7 @@
     }
   }
 }
-@layer editor-components.toc {
+@layer editor-components.table-of-contents {
   @scope (.style-slack) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="table_of_contents"])

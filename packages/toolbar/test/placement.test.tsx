@@ -13,8 +13,8 @@ import { type BubblePlacement, type BubblePlacementResult, useBubblePlacement } 
 
 const COLUMN_END = 700;
 const POPUP_WIDTH = 200;
-const selection: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(100, 50, 80, 20) };
-const end: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(180, 50, 0, 20) };
+const selection: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(100, 50, 80, 20), contextElement: undefined };
+const end: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(180, 50, 0, 20), contextElement: undefined };
 
 let phone = false;
 let screenWidth = 1200;

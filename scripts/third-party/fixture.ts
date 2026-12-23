@@ -1,7 +1,7 @@
 // Each extension point a package outside this repo uses, through the published entries only: typed by
 // declaration merging (each `@ts-expect-error` fails the type-check if the merge didn't reach the
 // type), then dispatched once in an editor, failing unless it took effect.
-import { autocompleteOf, autocompletion, type CompletionSource, completionSource } from "@editor-components/autocomplete";
+import { autocompletionOf, autocompletion, type CompletionSource, completionSource } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
 import { type Command, createState, union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension, nodeComponents } from "@editor-components/core/binding";
@@ -60,7 +60,7 @@ const typed = view.state.tr.insertText("@", end);
 view.dispatch(typed.setSelection(TextSelection.create(typed.doc, end + 1)));
 run(autocompletion.open);
 await new Promise((resolve) => setTimeout(resolve));
-const labels = autocompleteOf(view.state)?.options.map((option) => option.completion.label);
+const labels = autocompletionOf(view.state)?.options.map((option) => option.completion.label);
 check(labels?.join() === "Ada,Grace", `the source's options aren't listed: ${labels}`);
 
 // Paste sources

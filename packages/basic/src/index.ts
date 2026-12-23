@@ -27,8 +27,8 @@ import { selectionSync } from "@editor-components/extensions/selection-sync";
 import { strike } from "@editor-components/extensions/strike";
 import { subscript } from "@editor-components/extensions/subscript";
 import { superscript } from "@editor-components/extensions/superscript";
-import { collapsibleHeading } from "@editor-components/extensions/toggle-heading";
-import { collapsibleList } from "@editor-components/extensions/toggle-list";
+import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
+import { collapsibleList } from "@editor-components/extensions/collapsible-list";
 import { underline } from "@editor-components/extensions/underline";
 
 /**

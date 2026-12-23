@@ -13,6 +13,6 @@ export type { ImageAttrs } from "./image-schema";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./schema";
 export type { MediaAlign, MediaAttrs, MediaWidth } from "./schema";
 export { uploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./upload";
-export { mediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./upload";
+export { mediaUpload, type MediaUploader, type MediaUploadOptions, type MediaUploadProgress } from "./upload";
 export { video } from "./video";
 export type { VideoAttrs } from "./video-schema";

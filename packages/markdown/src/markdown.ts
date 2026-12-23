@@ -1,6 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { plugin, editorError, isInCode } from "@editor-components/core";
+import { type Extension, plugin, editorError, isInCode, union } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Node, type Schema, Slice, type Mark } from "prosemirror-model";
@@ -537,4 +537,13 @@ export function markdownCopy() {
       },
     }),
   );
+}
+
+/**
+ * Markdown on the clipboard both ways: copied content's plain text as Markdown (`markdownCopy`), and
+ * pasted text that reads as Markdown read into blocks (`markdownPaste`, with `options`). Each
+ * feature's Markdown rules say how its blocks read and write.
+ */
+export function markdown(options: MarkdownPasteOptions = {}): Extension {
+  return union(markdownCopy(), markdownPaste(options));
 }

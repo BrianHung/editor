@@ -25,7 +25,7 @@ test("typing among 500 code blocks costs as much as one", () => {
   }
   const text = Array.from({ length: 20 }, (_, i) => `const value${i} = compute(${i}, "text"); // line ${i}`).join("\n");
   const blocks = Array.from({ length: 500 }, () => ({ type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text }] }));
-  const extension = union(basicSetup(), codeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } }));
+  const extension = union(basicSetup(), codeHighlights({ highlighter: { ...highlights, LiveTokenizer: Counting } }));
   let state: EditorState = createState(extension, { content: { type: "doc", content: blocks } });
   expect(made).toBe(500);
   made = edits = lines = 0;

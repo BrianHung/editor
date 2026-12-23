@@ -28,9 +28,9 @@ const QUIET = "cn-message-composer-buttons-quiet text-muted-foreground hover:bg-
  * place, with its look.
  */
 export function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
-  const { isEmpty, isStreaming } = useComposer();
-  if (isStreaming) return <Stop className={className} ref={props.ref} />;
-  if (idle && isEmpty) return idle;
+  const { empty, streaming } = useComposer();
+  if (streaming) return <Stop className={className} ref={props.ref} />;
+  if (idle && empty) return idle;
   return (
     <ComposerPrimitive.Send
       data-slot="message-composer-send"
@@ -74,7 +74,7 @@ export function Cancel({ className, ...props }: ComponentProps<typeof ComposerPr
  * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
  */
 export function useFilePicker(): [open: () => void, input: ReactElement] {
-  const { addFiles } = useComposer();
+  const { addAttachments } = useComposer();
   const input = useRef<HTMLInputElement>(null);
   return [
     () => input.current?.click(),

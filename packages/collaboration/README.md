@@ -16,7 +16,7 @@ Each adapter's libraries are optional peer dependencies. Install the ones for yo
 
 Each adapter's `…Sync()` (`yjsSync`, `loroSync`, `automergeSync`) is its binding's sync plugin, and marks transactions that carry a peer's edit. `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` detects them. Block ids, comments and suggest mode ignore them.
 
-Undo and redo from this editor's undo manager (`yjsUndo`, y-prosemirror's `yUndoPlugin`; `LoroUndoPlugin`) count as local edits: `isRemoteTransaction` is false, and core's `isHistoryTransaction(tr, state)` is true. So comments restore their anchors, and suggest mode withdraws a suggestion instead of suggesting the undo. An undo in another editor on the same document arrives as a peer's change. An undo applies in every mode, so an Undo button enabled in `"comment"` or `"view"` mode keeps the editor in step. Automerge has no undo manager; it uses the editor's `history`, which runs only in modes that edit.
+Undo and redo from this editor's undo manager (`yjsSync.undo`, y-prosemirror's `yUndoPlugin`; `LoroUndoPlugin`) count as local edits: `isRemoteTransaction` is false, and core's `isHistoryTransaction(tr, state)` is true. So comments restore their anchors, and suggest mode withdraws a suggestion instead of suggesting the undo. An undo in another editor on the same document arrives as a peer's change. An undo applies in every mode, so an Undo button enabled in `"comment"` or `"view"` mode keeps the editor in step. Automerge has no undo manager; it uses the editor's `history`, which runs only in modes that edit.
 
 y-prosemirror and loro-prosemirror don't store marks on non-text nodes, such as a block suggested for deletion. `yjsSync` and `loroSync` store them in an attribute (`nodeMarksAsAttrs` from `@editor-components/core/binding`), so block suggestions reach every peer. `withNodeMarks(doc)` restores them in a document read outside an editor. Automerge keeps no marks on blocks (`keepsBlockMarks`). There, suggest mode refuses edits it would record as block marks, such as Turn into, with a `review/block-marks-not-kept` warning. Typing and breaks are still suggested.
 
@@ -24,36 +24,36 @@ The options are the library's own types: y-prosemirror's `ySyncPlugin` options (
 
 ## Yjs
 
-`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`. `yjsCursors` is its `yCursorPlugin`, drawing this package's caret and selection:
+`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`. `yjsSync.cursors` is its `yCursorPlugin`, drawing this package's caret and selection:
 
 ```ts
-import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
+import { yjsSync.cursors, yjsSync } from "@editor-components/collaboration/yjs";
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
 const extension = union(
   basicSetup(),
   yjsSync(fragment),
-  yjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
+  yjsSync.cursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
 
 `user` is written to the awareness's `user` field. Leave it out if your provider sets it.
 
-`yjsUndo()` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo, so ⌘Z takes back only this person's changes. y-prosemirror destroys its undo manager whenever the editor's plugin views are drawn again, as they are when the editor is reconfigured (a compartment that adds the connection); `yjsUndo` keeps it until no editor draws it.
+`yjsSync.undo()` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo, so ⌘Z takes back only this person's changes. y-prosemirror destroys its undo manager whenever the editor's plugin views are drawn again, as they are when the editor is reconfigured (a compartment that adds the connection); `yjsSync.undo` keeps it until no editor draws it.
 
 When another peer deletes the node in a node selection, y-prosemirror throws and skips the change. `yjsSync` draws it, with the selection turned into a text selection.
 
-`yjsPositions()`, after `yjsSync`, uses Yjs relative positions to keep tracked positions, such as a comment's ends, exact through peers' changes and undo. Without it, positions come from a document diff, which can guess wrong next to a repeated character.
+`yjsSync.positions()`, after `yjsSync`, uses Yjs relative positions to keep tracked positions, such as a comment's ends, exact through peers' changes and undo. Without it, positions come from a document diff, which can guess wrong next to a repeated character.
 
 ## Loro
 
-`loroSync({ doc })` is loro-prosemirror's `LoroSyncPlugin`. `loroCursors` is its `LoroEphemeralCursorPlugin`, drawing this package's caret and selection from the `CursorEphemeralStore` your network syncs:
+`loroSync({ doc })` is loro-prosemirror's `LoroSyncPlugin`. `loroSync.cursors` is its `LoroEphemeralCursorPlugin`, drawing this package's caret and selection from the `CursorEphemeralStore` your network syncs:
 
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { loroCursors, loroSync } from "@editor-components/collaboration/loro";
+import { loroSync.cursors, loroSync } from "@editor-components/collaboration/loro";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType } from "loro-prosemirror";
 
@@ -62,7 +62,7 @@ const store = new CursorEphemeralStore(doc.peerIdStr);
 const extension = union(
   basicSetup(),
   loroSync({ doc }),
-  loroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
+  loroSync.cursors({ store, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
 
@@ -72,25 +72,25 @@ A change kept out of the history (`skipHistory`), such as an upload's address or
 
 `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, using the editor's own node and mark types. The plugin can draw several changes that arrive together wrongly, so each peer's change is checked against the replica, and blocks that differ are replaced with the replica's.
 
-`automergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through others' edits. It draws everyone else's, with the same handle, path and adapter:
+`automergeSync.cursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through others' edits. It draws everyone else's, with the same handle, path and adapter:
 
 ```ts
 import { union } from "@editor-components/core";
 import { Presence } from "@automerge/automerge-repo";
-import { automergeCursors, automergeSync } from "@editor-components/collaboration/automerge";
+import { automergeSync.cursors, automergeSync } from "@editor-components/collaboration/automerge";
 
 const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 
 const extension = union(
   automergeSync({ handle, path, adapter }),
-  automergeCursors({ handle, path, adapter, presence }),
+  automergeSync.cursors({ handle, path, adapter, presence }),
 );
 ```
 
 It reads each peer's `user` and `cursor` channels, and writes this editor's `cursor` while it has focus (`null` after). `presence` may be any object with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
 
-Loro and Automerge have no `yjsPositions`. Tracked positions are mapped through each peer's change (by a diff of the document before and after). This can guess wrong next to a repeated character, and an undo that restores text doesn't restore positions inside it.
+Loro and Automerge have no `yjsSync.positions`. Tracked positions are mapped through each peer's change (by a diff of the document before and after). This can guess wrong next to a repeated character, and an undo that restores text doesn't restore positions inside it.
 
 ## Positions of your own
 
@@ -99,21 +99,21 @@ With another binding, or your own presence, give the core people with positions 
 ```ts
 import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { collaborationCursors, setCollaborators } from "@editor-components/collaboration";
+import { collaborationCursors, collaborationCursors.set } from "@editor-components/collaboration";
 
 const extension = union(basicSetup(), collaborationCursors());
 
-setCollaborators([
+collaborationCursors.set([
   { id: "ada", name: "Ada", color: "#2383e2", anchor: 12, head: 12 },
   { id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 },
 ])(view.state, view.dispatch);
 ```
 
-`setCollaborators(list)` replaces everyone, without changing the document or adding an undo step. Between updates, cursors move with each edit. A person without `anchor` and `head` is present but has no cursor in this document.
+`collaborationCursors.set(list)` replaces everyone, without changing the document or adding an undo step. Between updates, cursors move with each edit. A person without `anchor` and `head` is present but has no cursor in this document.
 
 ## Presence
 
-`collaboratorsOf(state)` lists the other people as `{ id, name, color, anchor?, head? }`, or returns null without the extension. With an adapter, it lists everyone in the awareness, store or presence. The Yjs and Loro adapters leave positions out, since their plugins place the carets.
+`collaborationCursors.collaboratorsOf(state)` lists the other people as `{ id, name, color, anchor?, head? }`, or returns null without the extension. With an adapter, it lists everyone in the awareness, store or presence. The Yjs and Loro adapters leave positions out, since their plugins place the carets.
 
 `useCollaborators()`, from `@editor-components/collaboration/react`, gives the same list in a component. It re-renders only when someone arrives, leaves, or changes name or color:
 
@@ -125,7 +125,7 @@ function Avatars() {
 
 ## Options
 
-Every cursors extension (`yjsCursors`, `loroCursors`, `automergeCursors`, `collaborationCursors`) takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. The default is 3000. Each adapter counts typing as activity.
+Every cursors extension (`yjsSync.cursors`, `loroSync.cursors`, `automergeSync.cursors`, `collaborationCursors`) takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. The default is 3000. Each adapter counts typing as activity.
 
 ## Styling
 

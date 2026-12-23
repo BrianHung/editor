@@ -1,5 +1,6 @@
-import { find as search, type FindOptions, type FindState, findOf } from "@editor-components/find";
-import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { find as search, type FindQuery, type FindState, findOf } from "@editor-components/find";
+import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { shallowEqual } from "@editor-components/react/utils";
 import { type Command, mode } from "@editor-components/core";
 
 import { type RefObject, useCallback, useMemo, useRef } from "react";
@@ -11,11 +12,11 @@ export interface UseFind extends FindState {
   /** How many matches there are. */
   total: number;
   /** Whether there is a match to replace and the editor's mode can edit. */
-  canReplace: boolean;
+  replaceable: boolean;
   /** Look for this instead. */
   setQuery: (query: string) => void;
   /** Turn an option on or off. */
-  setOption: (option: keyof FindOptions, on: boolean) => void;
+  setOption: (option: keyof FindQuery, on: boolean) => void;
   /** Open find, keeping the query, and focus the find field with its text selected. */
   show: () => void;
   /** Select the next match, wrapping to the first. */
@@ -54,14 +55,14 @@ export function useFind(): UseFind {
       ...find,
       anchor,
       total: find.matches.length,
-      canReplace: editable && find.matches.length > 0,
+      replaceable: editable && find.matches.length > 0,
       setQuery: (next: string) => void run(search.setQuery(next)),
-      setOption: (option: keyof FindOptions, on: boolean) => void run(search.setQuery(query, { [option]: on })),
+      setOption: (option: keyof FindQuery, on: boolean) => void run(search.setQuery(query, { [option]: on })),
       show: () => {
         if (run(search.openWith(query))) focusField(inputRef.current);
       },
       next: () => void run(search.next),
-      previous: () => void run(search.prev),
+      previous: () => void run(search.previous),
       setReplacement: (replacement: string) => void run(search.setReplacement(replacement)),
       replace: () => void run(search.replace),
       replaceAll: () => void run(search.replaceAll),

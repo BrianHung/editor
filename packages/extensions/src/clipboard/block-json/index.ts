@@ -22,7 +22,7 @@ export interface JSONBlockContext extends PastedBlockContext<JSONBlock> {
 declare module "@editor-components/extensions/clipboard" {
   interface PasteSources {
     /** Blocks as JSON beside the HTML, keyed by id, each with its `properties`, `format` and `content`. */
-    blockJSON: { block: JSONBlock; context: JSONBlockContext };
+    "block-json": { block: JSONBlock; context: JSONBlockContext };
   }
 }
 
@@ -43,32 +43,32 @@ const language = (name: string) => {
 
 /** An item of a list: its words as its line, then the blocks under it. */
 const item =
-  (attrs: Record<string, string> = {}): PastedBlockParser<"blockJSON">["toHTML"] =>
+  (attrs: Record<string, string> = {}): PastedBlockParser<"block-json">["toHTML"] =>
   (b, ctx) => [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
 
 /** The kinds Notion's paste reads, after any `clipboard.blockParser` of an app's own. */
-const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
+const blockKinds: readonly PastedBlockParser<"block-json">[] = [
   ...(["header", "sub_header", "sub_sub_header"] as const).map(
-    (type, level): PastedBlockParser<"blockJSON"> => ({
-      source: "blockJSON",
+    (type, level): PastedBlockParser<"block-json"> => ({
+      source: "block-json",
       type,
       toHTML: (b, ctx) => [ctx.el(`h${level + 1}`, {}, ...ctx.words(b)), ...ctx.children(b)],
     }),
   ),
-  { source: "blockJSON", type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: item() },
-  { source: "blockJSON", type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: item() },
+  { source: "block-json", type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: item() },
+  { source: "block-json", type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: item() },
   // A to-do holds the blocks under it, in a flat list; a to-do block has them follow it.
   {
-    source: "blockJSON",
+    source: "block-json",
     type: "to_do",
     list: (ctx) => ctx.el("ul"),
     toHTML: (b, ctx) => item({ role: "checkbox", "aria-checked": String(ctx.text(b, "checked") === "Yes") })(b, ctx),
   },
   // Its title the summary, the blocks under it folded.
-  { source: "blockJSON", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle_list" }), toHTML: item() },
-  { source: "blockJSON", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { source: "block-json", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle_list" }), toHTML: item() },
+  { source: "block-json", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
   {
-    source: "blockJSON",
+    source: "block-json",
     type: "callout",
     toHTML(b, ctx) {
       // Its emoji, not an uploaded icon, and its color, a background or not, by name.
@@ -85,17 +85,17 @@ const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
     },
   },
   {
-    source: "blockJSON",
+    source: "block-json",
     type: "code",
     toHTML(b, ctx) {
       const id = language(ctx.text(b, "language"));
       return [ctx.el("pre", id ? { "data-language": id } : {}, ctx.el("code", {}, ctx.text(b, "title")))];
     },
   },
-  { source: "blockJSON", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))] },
-  { source: "blockJSON", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
+  { source: "block-json", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))] },
+  { source: "block-json", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
   {
-    source: "blockJSON",
+    source: "block-json",
     type: "image",
     toHTML(b, ctx) {
       const src = ctx.text(b, "source");
@@ -106,8 +106,8 @@ const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
     },
   },
   ...["bookmark", "embed", "video", "file", "pdf"].map(
-    (type): PastedBlockParser<"blockJSON"> => ({
-      source: "blockJSON",
+    (type): PastedBlockParser<"block-json"> => ({
+      source: "block-json",
       type,
       toHTML(b, ctx) {
         const src = ctx.text(b, "link") || ctx.text(b, "source");
@@ -116,19 +116,19 @@ const blockKinds: readonly PastedBlockParser<"blockJSON">[] = [
       },
     }),
   ),
-  ...["column_list", "column"].map((type): PastedBlockParser<"blockJSON"> => ({ source: "blockJSON", type, toHTML: (b, ctx) => ctx.children(b) })),
-  ...["page", "alias", "table_row"].map((type): PastedBlockParser<"blockJSON"> => ({ source: "blockJSON", type, toHTML: () => [] })),
+  ...["column_list", "column"].map((type): PastedBlockParser<"block-json"> => ({ source: "block-json", type, toHTML: (b, ctx) => ctx.children(b) })),
+  ...["page", "alias", "table_row"].map((type): PastedBlockParser<"block-json"> => ({ source: "block-json", type, toHTML: () => [] })),
 ];
 
 /** The inline placeholders Notion's paste reads: an equation, and a date, a day or a range, reading as its first day. */
-const inlineKinds: readonly PastedInlineParser<"blockJSON">[] = [
+const inlineKinds: readonly PastedInlineParser<"block-json">[] = [
   {
-    source: "blockJSON",
+    source: "block-json",
     annotation: "e",
     toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math_inline" }, tex) : null),
   },
   {
-    source: "blockJSON",
+    source: "block-json",
     annotation: "d",
     toHTML(arg, ctx) {
       if (!isObject(arg) || typeof arg.start_date !== "string") return null;
@@ -200,8 +200,8 @@ function byKind<R>(readers: readonly R[], kind: (reader: R) => string): Map<stri
 
 /** Notion's blocks from one clipboard, written as HTML through the readers. */
 class BlockJSONReader implements JSONBlockContext {
-  private readonly readers: Map<string, PastedBlockParser<"blockJSON">>;
-  private readonly inlines: Map<string, PastedInlineParser<"blockJSON">>;
+  private readonly readers: Map<string, PastedBlockParser<"block-json">>;
+  private readonly inlines: Map<string, PastedInlineParser<"block-json">>;
   // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
   // many times over at each level, would never end.
   private readonly written = new Set<JSONBlock>();
@@ -209,8 +209,8 @@ class BlockJSONReader implements JSONBlockContext {
   constructor(
     private readonly doc: Document,
     private readonly all: ReadonlyMap<string, JSONBlock>,
-    blocks: readonly PastedBlockParser<"blockJSON">[],
-    inlines: readonly PastedInlineParser<"blockJSON">[],
+    blocks: readonly PastedBlockParser<"block-json">[],
+    inlines: readonly PastedInlineParser<"block-json">[],
   ) {
     this.readers = byKind([...blocks, tableReader(all), ...blockKinds], (reader) => reader.type);
     this.inlines = byKind([...inlines, ...inlineKinds], (reader) => reader.annotation);
@@ -296,8 +296,8 @@ class BlockJSONReader implements JSONBlockContext {
 }
 
 /** A table: its rows are blocks of their own, their cells properties by column. */
-const tableReader = (all: ReadonlyMap<string, JSONBlock>): PastedBlockParser<"blockJSON"> => ({
-  source: "blockJSON",
+const tableReader = (all: ReadonlyMap<string, JSONBlock>): PastedBlockParser<"block-json"> => ({
+  source: "block-json",
   type: "table",
   toHTML(b, ctx) {
     const order = b.format?.table_block_column_order;
@@ -342,7 +342,7 @@ function parseBlockJSON(json: string): { all: Map<string, JSONBlock>; top: strin
 export function blockJSONToHTML(
   json: string,
   doc: Document,
-  { blocks, inlines }: PasteSourceParsers<"blockJSON"> = { blocks: [], inlines: [] },
+  { blocks, inlines }: PasteSourceParsers<"block-json"> = { blocks: [], inlines: [] },
 ): string | null {
   const parsed = parseBlockJSON(json);
   if (!parsed) return null;
@@ -354,10 +354,10 @@ export function blockJSONToHTML(
  * The block-JSON clipboard format: blocks keyed by id, each with its `properties`, `format` and
  * `content`, beside the HTML. A paste reads it before the HTML when it is registered:
  * `clipboard.sourceReader.of(blockJSON)`. A kind is read another way with
- * `clipboard.blockParser.of({ source: "blockJSON", … })`.
+ * `clipboard.blockParser.of({ source: "block-json", … })`.
  */
-export const blockJSON: PasteSourceReader<"blockJSON"> = {
-  source: "blockJSON",
+export const blockJSON: PasteSourceReader<"block-json"> = {
+  source: "block-json",
   type: "text/_notion-blocks-v3-production",
-  toHTML: (json, doc, state) => blockJSONToHTML(json, doc, parsersOf(state, "blockJSON")),
+  toHTML: (json, doc, state) => blockJSONToHTML(json, doc, parsersOf(state, "block-json")),
 };

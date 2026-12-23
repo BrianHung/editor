@@ -21,7 +21,7 @@
 "@editor-components/page": patch
 "@editor-components/react": patch
 "@editor-components/table": patch
-"@editor-components/toc": patch
+"@editor-components/table-of-contents": patch
 "@editor-components/toolbar": patch
 ---
 

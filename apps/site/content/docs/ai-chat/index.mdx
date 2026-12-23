@@ -181,9 +181,9 @@ const textOf = (turn: UIMessage) => turn.parts.filter(isTextUIPart).map((part) =
 
 function Turn({ turn, streaming }: { turn: UIMessage; streaming: boolean }) {
   return turn.role === "user" ? (
-    <Message variant="bubble" extension={messages} markdown={textOf(turn)} />
+    <Message variant="bubble" extension={messages} markdownSource={textOf(turn)} />
   ) : (
-    <Message extension={messages} markdown={textOf(turn)} streaming={streaming} />
+    <Message extension={messages} markdownSource={textOf(turn)} streaming={streaming} />
   );
 }
 ```

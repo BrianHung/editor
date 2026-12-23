@@ -1,5 +1,5 @@
 import { emoji, type EmojiCompletion, type EmojiCompletionsOptions } from "@editor-components/emoji";
-import { useEditorView, useEditorState, useCompartment, useExtension } from "@editor-components/react";
+import { useEditorView, useEditorState, useCompartment, useExtension, type VirtualAnchor } from "@editor-components/react";
 import { type EmojiPickerRootProps, EmojiPicker as Parts, useEmojiLabels, useEmojiStore } from "emoji-components";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef, type MouseEvent, type PointerEvent, useCallback, useId, useMemo, useEffect, useSyncExternalStore } from "react";
@@ -36,13 +36,7 @@ export function useEditorEmojiStore(): EmojiStore {
 /** The `:` the cursor is after and the query typed since, as the emoji source reads them: another source's list may start earlier. */
 const colonAt = (state: EditorState) => new CompletionContext(state, state.selection.head, false).trigger(":");
 
-/** Where the menu is drawn from: the `:`. */
-export interface EmojiMenuAnchor {
-  getBoundingClientRect(): DOMRect;
-  readonly contextElement: Element | undefined;
-}
-
-const nowhere: EmojiMenuAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
+const nowhere: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
 const noRef = () => {};
 
 /**
@@ -66,11 +60,12 @@ export interface UseEmojiMenuOptions {
 }
 
 /**
- * The `:` list from `useEmojiMenu`: the open state, query, emoji and highlight, with the prop getters
- * for the input, the list and each option. It has the shape of emoji-components'
- * `useEmojiSuggestions` value, so its `EmojiSuggestions` draws it as it is.
+ * The `:` list from `useEmojiMenu`, in emoji-components' words: the shape of its
+ * `UseEmojiSuggestionsReturnValue`, so its `EmojiSuggestions` draws it as it is. Its `suggestions`,
+ * `highlightedIndex`, `pick` and `dismiss` are the `options`, `highlighted`, `accept` and `close` of
+ * every other hook here.
  */
-export interface UseEmojiMenu {
+export interface EmojiSuggestionsValue {
   open: boolean;
   /** What is typed after the `:`. */
   query: string;
@@ -78,7 +73,7 @@ export interface UseEmojiMenu {
   suggestions: readonly ShortcodeCompletion[];
   /** The highlighted one's index in `suggestions`, or -1. */
   highlightedIndex: number;
-  anchor: EmojiMenuAnchor;
+  anchor: VirtualAnchor;
   highlight(index: number): void;
   /** Put in the one at `index`, the highlighted one by default, in place of the `:` and query. */
   pick(index?: number): void;
@@ -115,7 +110,7 @@ export interface UseEmojiMenu {
  * The `:` list as emoji-components' suggestion menus take it: the emoji offered, the highlighted
  * one, and an anchor at the `:`.
  */
-export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiMenu {
+export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): EmojiSuggestionsValue {
   const view = useEditorView();
   const list = useAutocomplete<EmojiCompletion>();
   const query = useEditorState((state) => colonAt(state)?.query ?? "");
@@ -146,7 +141,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
     },
     [at, highlightedIndex, accept],
   );
-  const insert = useCallback<UseEmojiMenu["insert"]>(
+  const insert = useCallback<EmojiSuggestionsValue["insert"]>(
     (selection) => {
       if (!view || view.isDestroyed) return;
       const at = colonAt(view.state);
@@ -158,7 +153,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   );
 
   const target = list.anchor;
-  const anchor = useMemo<EmojiMenuAnchor>(
+  const anchor = useMemo<VirtualAnchor>(
     () =>
       target
         ? {
@@ -216,7 +211,7 @@ function propGetters({
   label: string;
   pick: (index: number) => void;
   highlight: (index: number) => void;
-}): Pick<UseEmojiMenu, "getInputProps" | "getListProps" | "getOptionProps"> {
+}): Pick<EmojiSuggestionsValue, "getInputProps" | "getListProps" | "getOptionProps"> {
   return {
     getInputProps: (props) =>
       merge(props, {
