@@ -4,8 +4,7 @@
 //   node scripts/check-registry-versions.mjs [--registry <url>] [--strict]
 //
 // npm's own registry by default. With `--strict` an unpublished version fails, since `shadcn add`
-// would fail for everyone: the site's deploy and CI's "Release readiness" job (`npm run
-// check:release-ready`) run it so. `npm run check:registry` only warns, since between releases
+// would fail for everyone: the site's deploy runs it so, as `npm run check:release-ready`. `npm run check:registry` only warns, since between releases
 // the pin is ahead of npm on purpose, and that mustn't turn the build red.
 // check-install.mjs runs it against its local registry of this release's tarballs.
 import { readdirSync, readFileSync } from "node:fs";
