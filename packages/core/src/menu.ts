@@ -1,3 +1,4 @@
+import { editorError } from "./diagnostic";
 import type { Attrs, MarkType, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { Command, isActive, setBlockType, toggleMark, toggleWrap } from "./commands";
@@ -46,8 +47,22 @@ export interface MenuItemState {
 /** Whether `item` is offered, applies and is on in `state`. */
 export function menuItemState(state: EditorState, item: MenuItem): MenuItemState {
   const shown = item.select?.(state) ?? true;
-  const enabled = shown && (!!item.keepsDocument || isEditable(state)) && (item.enable ? item.enable(state) : item.run(state));
+  const enabled = shown && (!!item.keepsDocument || isEditable(state)) && (item.enable ? item.enable(state) : dryRun(state, item));
   return { shown, enabled, active: shown && !!item.active?.(state) };
+}
+
+/** Whether `item` would run, asked of its command without a dispatch: a command must answer, not throw. */
+function dryRun(state: EditorState, item: MenuItem): boolean {
+  if (process.env.NODE_ENV === "production") return item.run(state);
+  try {
+    return item.run(state);
+  } catch (cause) {
+    throw editorError(
+      "core/menu-item-threw",
+      `The menu item ${JSON.stringify(item.label || item.name)} threw when asked whether it applies. A command asked without a dispatch returns false where it can't run.`,
+      { cause },
+    );
+  }
 }
 
 /** The keys that run `item` in `state`, as ProseMirror names them. */
