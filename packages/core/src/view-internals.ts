@@ -1,4 +1,4 @@
-import type { Transaction } from "prosemirror-state";
+import type { Selection, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 // Every reach into prosemirror-view's private parts, in one module that nothing exports in public
@@ -50,6 +50,36 @@ function selectionSyncOf(view: EditorView): SelectionReader | null {
  */
 export function flushDOM(view: EditorView): void {
   if (!view.isDestroyed) observerOf(view)?.forceFlush(true);
+}
+
+/** The state's selection as each view's press began, while the pointer is down. */
+const pressedAt = new WeakMap<EditorView, Selection>();
+const holding = new WeakSet<SelectionReader>();
+
+/**
+ * @internal Leave the DOM's selection to the browser while a pointer is down in `view`: until
+ * `releaseDOMSelection`, an update that keeps the state's selection doesn't draw it over the
+ * gesture's, as prosemirror-view does after any redraw (a decoration that goes as focus comes).
+ * Chromium drops a gesture's selection that script draws over, even with the same one. A selection
+ * the state changes to (a triple-click's) is drawn, and the view reads the gesture's as it changes.
+ */
+export function holdDOMSelection(view: EditorView): void {
+  const reader = view.isDestroyed ? null : selectionSyncOf(view);
+  if (!reader) return;
+  pressedAt.set(view, view.state.selection);
+  if (holding.has(reader)) return;
+  holding.add(reader);
+  const sync = reader.sync.bind(reader);
+  reader.sync = (force) => {
+    const at = pressedAt.get(view);
+    if (!force && at && view.state.selection.eq(at)) return;
+    sync(force);
+  };
+}
+
+/** @internal The pointer `holdDOMSelection` held for is up. */
+export function releaseDOMSelection(view: EditorView): void {
+  pressedAt.delete(view);
 }
 
 /** Run `read` with `target[key]` replaced by `value`, putting back the own property (or its absence) after. */

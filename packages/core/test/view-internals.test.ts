@@ -3,7 +3,8 @@ import { createRequire } from "node:module";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { createState, nodeSpecs } from "../src";
-import { flushDOM, redescribeDoc } from "../src/view-internals";
+import { TextSelection } from "prosemirror-state";
+import { flushDOM, holdDOMSelection, redescribeDoc, releaseDOMSelection } from "../src/view-internals";
 
 // core/src/view-internals.ts reaches into prosemirror-view's private parts. Each reach is checked
 // before it is used, so a release that moves one makes its feature step aside; this holds them to
@@ -48,4 +49,27 @@ test("a flush reads pending typing, as a key's does", () => {
   expect(view.state.doc.textContent).toBe("one!");
   redescribeDoc(view);
   expect(Reflect.get(view.dom, "pmViewDesc")).toBe(Reflect.get(view, "docView"));
+});
+
+test("during a press, only a new state selection is drawn", () => {
+  view = new EditorView(document.body.appendChild(document.createElement("div")), { state: createState(nodes, { content: "<p>one</p><p>two</p>" }) });
+  const reader = Reflect.get(view, "domSel");
+  let drawn = 0;
+  const sync = reader.sync.bind(reader);
+  reader.sync = (force?: boolean) => {
+    drawn++;
+    sync(force);
+  };
+  const edit = () => {
+    if (!view) return;
+    view.updateState(view.state.apply(view.state.tr.insertText("!", view.state.doc.content.size - 1)));
+  };
+  holdDOMSelection(view);
+  edit();
+  expect(drawn).toBe(0);
+  view.updateState(view.state.apply(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2))));
+  expect(drawn).toBe(1);
+  releaseDOMSelection(view);
+  edit();
+  expect(drawn).toBe(2);
 });

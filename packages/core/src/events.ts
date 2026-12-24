@@ -2,6 +2,7 @@ import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { ChangeReason, ChangeSource } from "./details";
 import { isDOMNode } from "./dom";
+import { holdDOMSelection, releaseDOMSelection } from "./view-internals";
 import { ViewPlugin } from "./view";
 
 // What the view is handling as a transaction is dispatched, so every transaction a person made says
@@ -29,6 +30,9 @@ const reasons: Readonly<Record<string, ChangeReason>> = {
 /** How long after a key or a press the browser's `selectionchange` is still its doing. */
 const SELECTION_ORIGIN = 50;
 
+/** What ends a press, wherever in the document the pointer is let go. */
+const RELEASES = ["pointerup", "pointercancel", "dragstart"] as const;
+
 class ViewEvents implements PluginView {
   /** The event the view is handling, or null once the task that brought it is over. */
   current: ChangeSource | null = null;
@@ -45,6 +49,7 @@ class ViewEvents implements PluginView {
     // In the capture phase on the window, before the view's own handlers, which dispatch.
     for (const type of Object.keys(reasons)) this.win?.addEventListener(type, this.handle, true);
     this.win?.addEventListener("selectionchange", this.selected, true);
+    for (const type of RELEASES) this.win?.addEventListener(type, this.released, true);
   }
 
   private readonly handle = (event: Event) => {
@@ -52,8 +57,12 @@ class ViewEvents implements PluginView {
     if (!reason || !isDOMNode(event.target) || !this.view.dom.contains(event.target)) return;
     const source = { reason, event };
     if (reason === "keyboard" || reason === "pointer") this.origin = { source, at: event.timeStamp };
+    if (event.type === "pointerdown" && isPrimary(event)) holdDOMSelection(this.view);
     this.start(source);
   };
+
+  // In the capture phase, so the view's own release (prosemirror-view's mouseup) draws what it selects.
+  private readonly released = () => releaseDOMSelection(this.view);
 
   private readonly selected = (event: Event) => {
     const { origin } = this;
@@ -79,8 +88,12 @@ class ViewEvents implements PluginView {
     clearTimeout(this.selectedEnding);
     for (const type of Object.keys(reasons)) this.win?.removeEventListener(type, this.handle, true);
     this.win?.removeEventListener("selectionchange", this.selected, true);
+    for (const type of RELEASES) this.win?.removeEventListener(type, this.released, true);
+    releaseDOMSelection(this.view);
   }
 }
+
+const isPrimary = (event: Event) => !("button" in event) || event.button === 0;
 
 const events = ViewPlugin.define((view) => new ViewEvents(view), { name: "viewEvents" });
 
