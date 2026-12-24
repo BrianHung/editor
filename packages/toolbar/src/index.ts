@@ -123,6 +123,7 @@ function apply(tr: Transaction, value: BubbleMenuState, state: EditorState): Bub
 /** Hears focus come to and leave the editor, and a pointer press in it and its release anywhere in its document, which may be a frame's. */
 class BubbleMenuView {
   private leaving: ReturnType<typeof setTimeout> | undefined;
+  private releasing: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly view: EditorView) {
     view.dom.addEventListener("focus", this.focus);
@@ -157,12 +158,18 @@ class BubbleMenuView {
     if (!(event.button > 0) && !this.menu?.pressed) change(this.view, { pressed: true }, { reason: "pointer", event });
   };
 
+  // After the browser's own selection from the gesture (a double-click's word, where the view can't
+  // be edited) is read: a transaction before that would draw the old selection back over it.
   private readonly release = (event: Event) => {
-    if (this.menu?.pressed) change(this.view, { pressed: false }, { reason: "pointer", event });
+    clearTimeout(this.releasing);
+    this.releasing = setTimeout(() => {
+      if (!this.view.isDestroyed && this.menu?.pressed) change(this.view, { pressed: false }, { reason: "pointer", event });
+    });
   };
 
   destroy() {
     clearTimeout(this.leaving);
+    clearTimeout(this.releasing);
     const { dom } = this.view;
     dom.removeEventListener("focus", this.focus);
     dom.removeEventListener("blur", this.blur);

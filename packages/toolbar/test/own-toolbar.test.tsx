@@ -62,7 +62,10 @@ test("a selection toolbar from the hooks alone", async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(screen.queryByRole("toolbar")).toBe(null);
-  await act(async () => void fireEvent.pointerUp(document));
+  await act(async () => {
+    fireEvent.pointerUp(document);
+    await new Promise((resolve) => setTimeout(resolve));
+  });
   const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
   expect(toolbar.getAttribute("data-orientation")).toBe("horizontal");
 

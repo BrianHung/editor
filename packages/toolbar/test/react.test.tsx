@@ -103,7 +103,10 @@ test("the bubble menu's showing, focus and keys", async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(bubble()).toBe(null);
-  await act(async () => void fireEvent.pointerCancel(document));
+  await act(async () => {
+    fireEvent.pointerCancel(document);
+    await new Promise((resolve) => setTimeout(resolve));
+  });
   expect(bubble()!.hasAttribute("data-anchored")).toBe(true);
   expect(view.dom.getAttribute("aria-keyshortcuts")).toBe("Alt+F10");
   // Alt+F10 moves into it from the text; focus in a part in its own portal keeps it; Escape goes back.
