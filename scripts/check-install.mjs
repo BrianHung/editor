@@ -491,7 +491,7 @@ try {
     const audit = "/Volumes/870 Evo 1TB/brian/visual-shots/looks4";
     if (existsSync(dirname(audit))) cpSync(out, join(audit, "install-parity"), { recursive: true });
     console.log(`\n${name}: the looks' screenshots, light and under .dark, are in ${out}`);
-    if (failures.length) throw new Error(`${name}: under shadcn's .dark (no color-scheme), ${failures.join("; ")}`);
+    if (failures.length) throw new Error(`${name}: in the stock shadcn app, light and dark by .dark alone (no color-scheme), ${failures.join("; ")}`);
   }
 
   const checks = {
