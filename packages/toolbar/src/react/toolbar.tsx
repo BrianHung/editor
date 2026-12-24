@@ -1,53 +1,45 @@
-import { preventable, skipsEditorHandler, stateAttributes, usePart } from "@editor-components/react/utils";
-import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
-import { type Command, isActive, mode, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
-import { keepFocus, useEditorState, useEditorView, type PartProps, type PartState } from "@editor-components/react";
+import { mergePartProps, preventable, skipsEditorHandler, usePart } from "@editor-components/react/utils";
+import { blockTypeItem, type Command, markItem, type MenuItem, toggleBlockType } from "@editor-components/core";
+import { keepFocus, type PartProps, type PartState } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { type ComponentProps, createContext, type FocusEvent, forwardRef, type KeyboardEvent, type MouseEvent, useCallback, useContext, useMemo } from "react";
+import { createContext, forwardRef, type MouseEvent, useContext, useMemo } from "react";
+import { useCommandState } from "./use-command-state";
+import { type ToolbarOrientation, useToolbar } from "./use-toolbar";
 
-/** Props for `Toolbar.Root`: Base UI's `Toolbar.Root`. */
-export type RootProps = ComponentProps<typeof ToolbarPrimitive.Root>;
+/** A toolbar's state: what its `className`, `style` and `render` are given. */
+export interface RootState extends PartState {
+  orientation: ToolbarOrientation;
+}
 
-/** Props for `Toolbar.Group`: Base UI's `Toolbar.Group`. */
-export type GroupProps = ComponentProps<typeof ToolbarPrimitive.Group>;
+/** Props for `Toolbar.Root`. */
+export interface RootProps extends PartProps<"div", RootState> {
+  /** Which way its items run: a row, or a column, as in a popover of options. Default `"horizontal"`. */
+  orientation?: ToolbarOrientation | undefined;
+  /** Whether the arrows go round from the last item to the first. Default true. */
+  loop?: boolean | undefined;
+}
 
-/** Whether the part is inside a `Toolbar.Root`, whose arrows it joins. */
-const InToolbar = createContext(false);
+/** Props for `Toolbar.Group`. */
+export type GroupProps = PartProps<"div">;
 
-/** Whether a key or focus here belongs to a field (a link's URL, an editor) rather than to the toolbar. */
-const inField = (target: EventTarget) =>
-  isDOMElement(target) &&
-  (("isContentEditable" in target && target.isContentEditable) || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
+/** The orientation of the toolbar a part is in, which a separator runs across. */
+const Orientation = createContext<ToolbarOrientation>("horizontal");
 
 /**
- * A row of controls: Base UI's `Toolbar.Root`, so the arrow keys move between its buttons, Tab
- * leaves it, and coming back returns to the one last focused. Give it an `aria-label`. Keys typed
- * in a field inside it stay with the field, which keeps its text selection as it takes focus.
+ * A row of controls, or a column (`orientation`, `data-orientation`): the arrow keys move between
+ * its buttons, Tab leaves it, and coming back returns to the one last focused (`useToolbar`).
+ * Give it an `aria-label`. Keys typed in a field inside it stay with the field.
  */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ onKeyDown, onFocus, ...props }, ref) {
-  return (
-    <InToolbar.Provider value>
-      <ToolbarPrimitive.Root
-        data-slot="toolbar"
-        {...props}
-        ref={ref}
-        onKeyDown={(e: KeyboardEvent<HTMLDivElement> & { preventBaseUIHandler: () => void }) => {
-          onKeyDown?.(e);
-          if (inField(e.target)) e.preventBaseUIHandler();
-        }}
-        onFocus={(e: FocusEvent<HTMLDivElement> & { preventBaseUIHandler: () => void }) => {
-          onFocus?.(e);
-          if (inField(e.target)) e.preventBaseUIHandler();
-        }}
-      />
-    </InToolbar.Provider>
-  );
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ orientation = "horizontal", loop, render, ...props }, ref) {
+  const { rootProps } = useToolbar({ orientation, loop });
+  const drawn = usePart({ render, ref, state: { orientation }, props: mergePartProps({ "data-slot": "toolbar", ...rootProps }, props) });
+  return <Orientation.Provider value={orientation}>{drawn}</Orientation.Provider>;
 });
 
-/** Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`. */
-export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props, ref) {
-  return <ToolbarPrimitive.Group data-slot="toolbar-group" {...props} ref={ref} />;
+/** Controls that belong together, inside a `Root`: `role="group"`, named by its `aria-label`. */
+export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ render, ...props }, ref) {
+  return usePart({ render, ref, props: { role: "group", "data-slot": "toolbar-group", ...props } });
 });
 
 /** Props for `Toolbar.Button`. */
@@ -81,49 +73,62 @@ export interface ButtonProps extends Omit<PartProps<"button", ButtonState>, "dis
   keepsDocument?: boolean | undefined;
 }
 
-/**
- * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
- * the command acts on what is selected. When the command doesn't apply, or the mode can't edit
- * (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is disabled but stays focusable
- * (`aria-disabled`), so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
- * Inside a `Root` it is Base UI's `Toolbar.Button`; outside one, a plain button.
- */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, className, style, ...props },
-  ref,
-) {
-  const view = useEditorView();
-  const inToolbar = useContext(InToolbar);
-  // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
-  const runs = useEditorState(
-    useCallback(
-      (state: EditorState) => !command || ((keepsDocument || mode.isEditable(state)) && (typeof off === "function" ? !off(state) : command(state))),
-      [command, off, keepsDocument],
-    ),
-  );
-  const disabled = off === true || !runs;
-  const state: ButtonState = { active: !!active, disabled };
-  const own = {
-    type: "button" as const,
-    "data-slot": "toolbar-button",
-    "aria-pressed": active,
-    ...stateAttributes(state),
-    ...props,
-    className: typeof className === "function" ? className(state) : className,
-    style: typeof style === "function" ? style(state) : style,
-    "aria-disabled": disabled || undefined,
-    onMouseDown: command ? keepFocus(onMouseDown) : onMouseDown,
-    onClick(e: MouseEvent<HTMLButtonElement>) {
-      onClick?.(preventable(e));
-      if (!command || !view || view.isDestroyed || disabled || skipsEditorHandler(e)) return;
-      command(view.state, view.dispatch, view);
-      view.focus();
+interface ItemButtonProps extends Omit<ButtonProps, "command" | "active" | "keepsDocument" | "disabled"> {
+  item: MenuItem;
+  disabled: boolean;
+}
+
+/** A button for an item: its state from `useCommandState`, drawn as the part's own or as `render`. */
+const ItemButton = forwardRef<HTMLButtonElement, ItemButtonProps>(function ItemButton({ item, disabled: off, onMouseDown, onClick, render, ...props }, ref) {
+  const { active, enabled, buttonProps } = useCommandState(item);
+  const disabled = off || !enabled;
+  const state: ButtonState = { active, disabled };
+  return usePart({
+    render,
+    ref,
+    state,
+    defaultTagName: "button",
+    props: {
+      "data-slot": "toolbar-button",
+      "aria-keyshortcuts": buttonProps["aria-keyshortcuts"],
+      ...props,
+      type: "button",
+      "aria-pressed": buttonProps["aria-pressed"],
+      "aria-disabled": disabled || undefined,
+      onMouseDown: keepFocus(onMouseDown),
+      onClick(e: MouseEvent<HTMLButtonElement>) {
+        onClick?.(preventable(e));
+        if (!disabled && !skipsEditorHandler(e)) buttonProps.onClick(e);
+      },
     },
-  };
-  const plain = usePart({ render, ref, state, enabled: !inToolbar, defaultTagName: "button", props: own });
-  // Base UI's own button gives `render` its state; this one is the editor's.
-  const drawn = typeof render === "function" ? (given: ComponentProps<"button">) => render({ ...given }, state) : render;
-  return plain ?? <ToolbarPrimitive.Button {...own} ref={ref} render={drawn} disabled={disabled} focusableWhenDisabled />;
+  });
+});
+
+/** A button that is only one of the toolbar's controls: a menu's trigger. */
+const trigger: MenuItem = { name: "", label: "", run: () => false, enable: () => true, keepsDocument: true };
+
+/**
+ * Runs a command on the view (`useCommandState`). Pressing it never takes focus or the selection
+ * from the text, so the command acts on what is selected. When the command doesn't apply, or the
+ * mode can't edit (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is disabled but stays
+ * focusable (`aria-disabled`), so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
+ */
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, keepsDocument, disabled, ...props }, ref) {
+  const item = useMemo<MenuItem>(
+    () =>
+      command
+        ? {
+            name: "",
+            label: "",
+            run: command,
+            enable: typeof disabled === "function" ? (state) => !disabled(state) && command(state) : undefined,
+            active: active === undefined ? undefined : () => active,
+            keepsDocument,
+          }
+        : { ...trigger, active: active === undefined ? undefined : () => active },
+    [command, disabled, active, keepsDocument],
+  );
+  return <ItemButton {...props} ref={ref} item={item} disabled={disabled === true} />;
 });
 
 /** Props for `Toolbar.Mark`. */
@@ -134,11 +139,10 @@ export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
   attrs?: Attrs | undefined;
 }
 
-/** Toggles a mark, pressed while it is on the selection. */
-export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mark, attrs, ...props }, ref) {
-  const active = useEditorState(useCallback((state: EditorState) => isActive(state, mark, attrs), [mark, attrs]));
-  const command = useMemo(() => toggleMark(mark, attrs), [mark, attrs]);
-  return <Button {...props} ref={ref} data-mark={mark} command={command} active={active} />;
+/** Toggles a mark (`markItem`), pressed while it is on the selection. */
+export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mark, attrs, keepsDocument, disabled, ...props }, ref) {
+  const item = useMemo(() => withDisabled(markItem(mark, { label: "", attrs, keepsDocument }), disabled), [mark, attrs, keepsDocument, disabled]);
+  return <ItemButton {...props} ref={ref} data-mark={mark} item={item} disabled={disabled === true} />;
 });
 
 /** Props for `Toolbar.Block`. */
@@ -149,17 +153,38 @@ export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
   attrs?: Attrs | undefined;
 }
 
-/** Turns the selected blocks into a type, pressed while they are that type. */
-export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ node, attrs, ...props }, ref) {
-  const active = useEditorState(useCallback((state: EditorState) => isActive(state, node, attrs), [node, attrs]));
-  const command = useMemo(() => toggleBlockType(node, attrs), [node, attrs]);
-  return <Button {...props} ref={ref} data-block={node} command={command} active={active} />;
+/** Turns the selected blocks into a type (`blockTypeItem`), pressed while they are that type; pressed again, back to a paragraph. */
+export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ node, attrs, keepsDocument, disabled, ...props }, ref) {
+  const item = useMemo(
+    () => withDisabled(blockTypeItem(node, { label: "", attrs, keepsDocument, run: toggleBlockType(node, attrs) }), disabled),
+    [node, attrs, keepsDocument, disabled],
+  );
+  return <ItemButton {...props} ref={ref} data-block={node} item={item} disabled={disabled === true} />;
 });
 
-/** Props for `Toolbar.Separator`: Base UI's `Toolbar.Separator`. */
-export type SeparatorProps = ComponentProps<typeof ToolbarPrimitive.Separator>;
+/** `item`, disabled also where `disabled(state)` says. */
+const withDisabled = (item: MenuItem, disabled: ButtonProps["disabled"]): MenuItem =>
+  typeof disabled === "function" ? { ...item, enable: (state) => !disabled(state) && item.run(state) } : item;
 
-/** A line between groups of buttons: Base UI's `Toolbar.Separator`, across the toolbar's direction. */
-export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator(props, ref) {
-  return <ToolbarPrimitive.Separator data-slot="toolbar-separator" {...props} ref={ref} />;
+/** A separator's state: which way it runs. */
+export interface SeparatorState extends PartState {
+  orientation: ToolbarOrientation;
+}
+
+/** Props for `Toolbar.Separator`. */
+export interface SeparatorProps extends PartProps<"div", SeparatorState> {
+  /** Which way it runs. Default across the toolbar: upright in a row, level in a column. */
+  orientation?: ToolbarOrientation | undefined;
+}
+
+/** A line between groups of buttons: `role="separator"`, `data-orientation`. */
+export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator({ orientation: given, render, ...props }, ref) {
+  const across = useContext(Orientation) === "horizontal" ? "vertical" : "horizontal";
+  const orientation = given ?? across;
+  return usePart({
+    render,
+    ref,
+    state: { orientation },
+    props: { role: "separator", "aria-orientation": orientation, "data-slot": "toolbar-separator", ...props },
+  });
 });

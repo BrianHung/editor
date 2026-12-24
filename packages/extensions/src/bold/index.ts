@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
@@ -59,3 +59,6 @@ bold.markdown = markdownRule.of({
 
 /** Toggle bold on the selection: ⌘B. Move it with `bold.toggle.keys(keys)`; `keysOf(state, bold.toggle)` names its keys. */
 bold.toggle = toggleBold;
+
+/** Bold as a menu item (`markItem`): what a toolbar, a menu or a palette offers for it, on while the selection is bold. */
+bold.item = markItem("strong", { name: "bold", label: "Bold", icon: "bold", run: toggleBold, keys: toggleBold });

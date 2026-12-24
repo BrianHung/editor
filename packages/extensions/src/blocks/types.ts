@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { Command, Facet, keymap, phrase, type Phrases, phrases, isActive, selectedNodes } from "@editor-components/core";
+import { Command, Facet, keymap, type MenuItem, phrase, type Phrases, phrases, isActive, selectedNodes } from "@editor-components/core";
 import { hasTitle } from "../utils/structure";
 import { setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
@@ -151,6 +151,31 @@ export function activeBlockTypeOf(state: EditorState, types: readonly BlockType[
     }
   }
   return nearest ?? own;
+}
+
+/** Each list of block types as menu items, as `blockItemsOf` gives it. */
+const asItems = new WeakMap<readonly BlockType[], readonly MenuItem[]>();
+
+/** A block type as a menu item: it makes the selected blocks that kind (`turnInto`), or inserts one, on while the selection is in one. */
+export const blockItemOf = (type: BlockType): MenuItem => ({
+  name: type.id,
+  label: type.title,
+  title: type.description,
+  icon: type.icon,
+  keys: type.command ?? (type.shortcut ? [type.shortcut] : undefined),
+  run: type.turnInto ?? type.insert ?? (() => false),
+  active: type.active,
+});
+
+/**
+ * The kinds of block the editor offers (`blockTypesOf`) as menu items, for a toolbar's block
+ * buttons, from the same list the `/` menu and "Turn into" read: the same array while it stays the same.
+ */
+export function blockItemsOf(state: EditorState): readonly MenuItem[] {
+  const types = blockTypesOf(state);
+  let items = asItems.get(types);
+  if (!items) asItems.set(types, (items = types.map(blockItemOf)));
+  return items;
 }
 
 /**

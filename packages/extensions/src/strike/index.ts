@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
@@ -48,3 +48,6 @@ strike.markdown = markdownRule.of({
 
 /** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `strike.toggle.keys(keys)`. */
 strike.toggle = toggleStrike;
+
+/** Strikethrough as a menu item (`markItem`): what a toolbar, a menu or a palette offers for it, on while the selection is strikethrough. */
+strike.item = markItem("strike", { name: "strike", label: "Strikethrough", icon: "strikethrough", run: toggleStrike, keys: toggleStrike });

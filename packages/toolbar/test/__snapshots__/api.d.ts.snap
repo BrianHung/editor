@@ -1,33 +1,63 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
-import { SelectionBookmark, EditorState } from "prosemirror-state";
+import { EditorState, SelectionBookmark } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Command, StateEffect } from "@editor-components/core";
+import { ChangeSource, Command, StateEffect } from "@editor-components/core";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
+    focused: boolean;
+    pressed: boolean;
+    source: ChangeSource;
 }
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
+declare function textSelected(state: EditorState): boolean;
+interface BubbleMenuShowsOptions {
+    show?: ((state: EditorState) => boolean) | undefined;
+    toolbarFocused?: boolean | undefined;
+}
+declare function bubbleMenuShows(state: EditorState, { show, toolbarFocused }?: BubbleMenuShowsOptions): boolean;
 declare function bubbleMenu(): _editor_components_core.Extension;
 declare namespace bubbleMenu {
     var close: prosemirror_state.Command;
+    var open: prosemirror_state.Command;
     var focus: Command.Named;
     var focusRequested: StateEffect.Type<null>;
 }
-export { type BubbleMenuState, bubbleMenu, bubbleMenuOf };
+export { type BubbleMenuShowsOptions, type BubbleMenuState, bubbleMenu, bubbleMenuOf, bubbleMenuShows, textSelected };
 
 // ./react
 import * as react from "react";
-import { ComponentProps, RefCallback, KeyboardEvent } from "react";
-import * as _base_ui_react_toolbar from "@base-ui/react/toolbar";
-import { Toolbar } from "@base-ui/react/toolbar";
-import { Command } from "@editor-components/core";
+import { KeyboardEvent, FocusEvent, MouseEventHandler, MouseEvent, RefCallback } from "react";
+import { Command, MenuItemState, ChangeSource, MenuItem, ChangeReason } from "@editor-components/core";
 import { PartProps, PartState, VirtualAnchor } from "@editor-components/react";
 import { Attrs } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
-type RootProps = ComponentProps<typeof Toolbar.Root>;
-type GroupProps = ComponentProps<typeof Toolbar.Group>;
-declare const Root: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarRootProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Group: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarGroupProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type ToolbarOrientation = "horizontal" | "vertical";
+interface UseToolbarOptions {
+    orientation?: ToolbarOrientation | undefined;
+    loop?: boolean | undefined;
+}
+interface UseToolbar {
+    orientation: ToolbarOrientation;
+    rootProps: {
+        role: "toolbar";
+        "aria-orientation": ToolbarOrientation;
+        "data-orientation": ToolbarOrientation;
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+        onFocus: (event: FocusEvent<HTMLElement>) => void;
+    };
+}
+declare function useToolbar({ orientation, loop }?: UseToolbarOptions): UseToolbar;
+interface RootState extends PartState {
+    orientation: ToolbarOrientation;
+}
+interface RootProps extends PartProps<"div", RootState> {
+    orientation?: ToolbarOrientation | undefined;
+    loop?: boolean | undefined;
+}
+type GroupProps = PartProps<"div">;
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ButtonState extends PartState {
     active: boolean;
     disabled: boolean;
@@ -49,8 +79,13 @@ interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
     attrs?: Attrs | undefined;
 }
 declare const Block: react.ForwardRefExoticComponent<Omit<BlockProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-type SeparatorProps = ComponentProps<typeof Toolbar.Separator>;
-declare const Separator: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarSeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface SeparatorState extends PartState {
+    orientation: ToolbarOrientation;
+}
+interface SeparatorProps extends PartProps<"div", SeparatorState> {
+    orientation?: ToolbarOrientation | undefined;
+}
+declare const Separator: react.ForwardRefExoticComponent<Omit<SeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const toolbar_Block: typeof Block;
 type toolbar_BlockProps = BlockProps;
 declare const toolbar_Button: typeof Button;
@@ -62,11 +97,32 @@ declare const toolbar_Mark: typeof Mark;
 type toolbar_MarkProps = MarkProps;
 declare const toolbar_Root: typeof Root;
 type toolbar_RootProps = RootProps;
+type toolbar_RootState = RootState;
 declare const toolbar_Separator: typeof Separator;
 type toolbar_SeparatorProps = SeparatorProps;
+type toolbar_SeparatorState = SeparatorState;
 declare namespace toolbar {
-    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, type toolbar_ButtonState as ButtonState, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
+    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, type toolbar_ButtonState as ButtonState, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, type toolbar_RootState as RootState, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps, type toolbar_SeparatorState as SeparatorState };
 }
+interface CommandButtonProps {
+    type: "button";
+    "aria-pressed": boolean | undefined;
+    "aria-disabled": true | undefined;
+    "aria-keyshortcuts": string | undefined;
+    "data-active": string | undefined;
+    "data-disabled": string | undefined;
+    onMouseDown: MouseEventHandler<HTMLElement>;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+interface CommandState extends MenuItemState {
+    run(source?: ChangeSource): boolean;
+    buttonProps: CommandButtonProps;
+}
+declare function useCommandState(target: MenuItem | Command, options?: Partial<MenuItem>): CommandState;
+interface MenuItemWithState extends CommandState {
+    item: MenuItem;
+}
+declare function useMenuItems(items: readonly MenuItem[]): readonly MenuItemWithState[];
 interface UseBubbleMenuOptions {
     show?: ((state: EditorState) => boolean) | undefined;
 }
@@ -76,6 +132,7 @@ interface BubbleAnchors {
     endAnchor: VirtualAnchor | null;
 }
 interface UseBubbleMenu extends BubbleAnchors {
+    reason: ChangeReason;
     popupProps: {
         "data-slot": "bubble-menu";
         ref: RefCallback<HTMLElement>;
@@ -88,7 +145,7 @@ interface UseBubbleMenu extends BubbleAnchors {
         onBlur: () => void;
     };
 }
-declare function useBubbleMenu({ show: shows }?: UseBubbleMenuOptions): UseBubbleMenu;
+declare function useBubbleMenu({ show }?: UseBubbleMenuOptions): UseBubbleMenu;
 type BubblePlacement = "above" | "after" | "beside";
 interface UseBubblePlacementOptions {
     placement?: BubblePlacement | undefined;
@@ -105,4 +162,4 @@ interface BubblePlacementResult {
     ref: RefCallback<HTMLElement>;
 }
 declare function useBubblePlacement({ open, anchor, endAnchor }: BubbleAnchors, { placement, offset, dock }?: UseBubblePlacementOptions): BubblePlacementResult;
-export { type BubbleAnchors, type BubblePlacement, type BubblePlacementResult, toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, type UseBubblePlacementOptions, useBubbleMenu, useBubblePlacement };
+export { type BubbleAnchors, type BubblePlacement, type BubblePlacementResult, type CommandButtonProps, type CommandState, type MenuItemWithState, toolbar as Toolbar, type ToolbarOrientation, type UseBubbleMenu, type UseBubbleMenuOptions, type UseBubblePlacementOptions, type UseToolbar, type UseToolbarOptions, useBubbleMenu, useBubblePlacement, useCommandState, useMenuItems, useToolbar };

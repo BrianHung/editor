@@ -162,6 +162,32 @@ declare const redo: Command.Named;
 declare const indent: Command.Named;
 declare const outdent: Command.Named;
 declare const inputRule: Facet<InputRule | readonly InputRule[], readonly (InputRule | readonly InputRule[])[]>;
+interface MenuItem {
+    name: string;
+    run: Command;
+    select?: ((state: EditorState) => boolean) | undefined;
+    enable?: ((state: EditorState) => boolean) | undefined;
+    active?: ((state: EditorState) => boolean) | undefined;
+    label: string;
+    title?: string | undefined;
+    icon?: string | undefined;
+    keys?: readonly string[] | Command.Named | undefined;
+    keepsDocument?: boolean | undefined;
+}
+interface MenuItemState {
+    shown: boolean;
+    enabled: boolean;
+    active: boolean;
+}
+declare function menuItemState(state: EditorState, item: MenuItem): MenuItemState;
+declare const menuItemKeys: (state: EditorState, item: MenuItem) => readonly string[];
+type MenuItemOptions = Partial<MenuItem> & Pick<MenuItem, "label"> & {
+    attrs?: Attrs | undefined;
+};
+declare function markItem(type: MarkType | string, options: MenuItemOptions): MenuItem;
+declare function blockTypeItem(type: NodeType | string, options: MenuItemOptions): MenuItem;
+declare function wrapItem(type: NodeType | string, options: MenuItemOptions): MenuItem;
+declare function commandItem(run: Command, options: MenuItemOptions & Pick<MenuItem, "name">): MenuItem;
 type ChangeReason = "keyboard" | "pointer" | "input" | "paste" | "drop" | "cut" | "remote" | "imperative" | (string & {});
 interface ChangeSource<Reason extends string = ChangeReason> {
     reason: Reason;
@@ -316,7 +342,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, changeDetails, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markSource, markSpecs, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, reasonOf, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, tellChange, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeDetails, clearFormatting, commandItem, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, reasonOf, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, tellChange, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, wrapItem };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";

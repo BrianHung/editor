@@ -55,7 +55,7 @@ export { type BlockKeysOptions, blockKeys };
 // ./block-types
 import { Node, Attrs } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
-import { Command, Facet } from "@editor-components/core";
+import { Command, MenuItem, Facet } from "@editor-components/core";
 declare function hasTitle(wrapper: Node): boolean;
 declare const setBlockTypeKeepingAttrs: (name: string, attrs?: Attrs) => Command;
 interface TurnIntoOptions {
@@ -82,7 +82,9 @@ interface BlockType {
 declare const blockType: Facet<BlockType>;
 declare function blockTypesOf(state: EditorState): readonly BlockType[];
 declare function activeBlockTypeOf(state: EditorState, types?: readonly BlockType[]): BlockType | undefined;
-export { type BlockType, type TurnIntoOptions, activeBlockTypeOf, blockType, blockTypesOf, hasTitle, setBlockTypeKeepingAttrs, turnInto };
+declare const blockItemOf: (type: BlockType) => MenuItem;
+declare function blockItemsOf(state: EditorState): readonly MenuItem[];
+export { type BlockType, type TurnIntoOptions, activeBlockTypeOf, blockItemOf, blockItemsOf, blockType, blockTypesOf, hasTitle, setBlockTypeKeepingAttrs, turnInto };
 
 // ./block-width
 import { Node } from "prosemirror-model";
@@ -115,6 +117,7 @@ declare namespace blockquote {
 export { type BlockquoteOptions, blockquote };
 
 // ./bold
+import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 interface BoldOptions {
     delimiters?: readonly string[] | undefined;
@@ -123,6 +126,7 @@ declare function bold({ delimiters }?: BoldOptions): Extension;
 declare namespace bold {
     var markdown: Extension;
     var toggle: Command.Named;
+    var item: _editor_components_core.MenuItem;
 }
 export { type BoldOptions, bold };
 
@@ -301,11 +305,13 @@ declare const blockJSON: PasteSourceReader<"block-json">;
 export { type JSONBlock, type JSONBlockContext, blockJSON };
 
 // ./code
+import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 declare function code(): Extension;
 declare namespace code {
     var markdown: Extension;
     var toggle: Command.Named;
+    var item: _editor_components_core.MenuItem;
 }
 export { code };
 
@@ -598,6 +604,7 @@ declare namespace invisibleCharacters {
 export { type InvisibleCharacter, type InvisibleCharactersOptions, invisibleCharacters };
 
 // ./italic
+import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 interface ItalicOptions {
     delimiters?: readonly string[] | undefined;
@@ -606,6 +613,7 @@ declare function italic({ delimiters }?: ItalicOptions): Extension;
 declare namespace italic {
     var markdown: Extension;
     var toggle: Command.Named;
+    var item: _editor_components_core.MenuItem;
 }
 export { type ItalicOptions, italic };
 
@@ -736,11 +744,13 @@ declare const selectionSync: () => Extension;
 export { selectionSync };
 
 // ./strike
+import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 declare function strike(): Extension;
 declare namespace strike {
     var markdown: Extension;
     var toggle: Command.Named;
+    var item: _editor_components_core.MenuItem;
 }
 export { strike };
 
@@ -805,10 +815,12 @@ declare namespace typography {
 export { type TypographyOptions, type TypographyRule, typography };
 
 // ./underline
+import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
 declare function underline(): Extension;
 declare namespace underline {
     var markdown: Extension;
     var toggle: Command.Named;
+    var item: _editor_components_core.MenuItem;
 }
 export { underline };
