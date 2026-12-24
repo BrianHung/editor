@@ -27,10 +27,17 @@ const sameByName = <T>(a: ByName<T>, b: ByName<T>) => {
 
 /** The plugin that draws the attributes, one for every facet that asks for it. */
 const drawing = (): Extension =>
-  (drawn ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet], (ctx) =>
-    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
+  (drawn ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, componentMarks], (ctx) =>
+    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(componentMarks) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
   ));
 let drawn: Extension | undefined;
+
+/**
+ * For a UI framework's binding that draws marks with its own components, which add the marks'
+ * attributes (`markAttributesOf`): the view then gets no mark views from `markAttributes`.
+ * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
+ */
+export const componentMarks: Facet<boolean, boolean> = Facet.define({ name: "componentMarks", combine: (values) => values.some(Boolean), enables: drawing });
 
 /**
  * Attributes the view gives each node's element, by node name, as a function of the node or fixed:
@@ -50,7 +57,8 @@ export const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>
 /**
  * Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes':
  * `markAttributes.of({ link: { class: "underline" } })`. A mark given some is drawn by a mark view
- * of the view's own, its `toDOM` with them added.
+ * of the view's own, its `toDOM` with them added, or, where a UI framework draws marks
+ * (`componentMarks`), by the framework's component.
  */
 export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>> = Facet.define({
   name: "markAttributes",
@@ -73,6 +81,9 @@ export const nodeContext = (): Extension => nodeContextInput;
 const nodeContextInput = nodeContextFacet.of(true);
 
 /** The decorations drawn: those on the document's own children, and those deeper. */
+/** The attributes the editor's `markAttributes` give `mark`, for a mark view or component of a framework's own. */
+export const markAttributesOf = (state: EditorState, mark: Mark): Record<string, string> => resolveAttributes(markAttributes.get(state)[mark.type.name], mark);
+
 interface Drawn {
   readonly top: DecorationSet;
   readonly nested: DecorationSet;

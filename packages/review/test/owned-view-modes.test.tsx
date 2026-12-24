@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
 import { createState, type EditorMode, mode, union } from "@editor-components/core";
-import { useEditorDispatch, useEditorView } from "@editor-components/react";
-import { ProseMirror, ProseMirrorDoc, reactKeys } from "@handlewithcare/react-prosemirror";
+import { ownedView, useEditorDispatch, useEditorView, viewComponentsOf } from "@editor-components/react";
+import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -27,7 +27,7 @@ function Owned({ initial, kept }: { initial: EditorState; kept: (state: EditorSt
     setState(next);
   });
   return (
-    <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
+    <ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
       <ProseMirrorDoc />
       <Probe />
     </ProseMirror>
@@ -43,9 +43,9 @@ const typed: Record<EditorMode, string> = {
 
 test.each(Object.entries(typed) as [EditorMode, string][])("an owned view applies typing as Editor.Root does, in %s mode", async (editorMode, doc) => {
   // the app's own <ProseMirror> with useEditorDispatch: the mode records or refuses the edit, as under Editor.Root
-  const made = createState(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: editorMode })), { content: "<p>hello</p>" });
+  const made = createState(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: editorMode }), ownedView()), { content: "<p>hello</p>" });
   const states: EditorState[] = [];
-  render(<Owned initial={made.reconfigure({ plugins: [...made.plugins, reactKeys()] })} kept={(state) => states.push(state)} />);
+  render(<Owned initial={made} kept={(state) => states.push(state)} />);
   await act(async () => {});
   await act(async () => void view.dispatch(view.state.tr.insertText("!", 6)));
   expect(view.state.doc.toString().replace(/\(\{[^}]*\}\)/g, "")).toBe(doc);

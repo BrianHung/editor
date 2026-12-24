@@ -1,6 +1,6 @@
-import { nodeViewsOf } from "../components";
+import { viewComponentsOf } from "../views";
 import { Compartment, type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
-import { componentsOf } from "@editor-components/core/binding";
+import { componentMarks } from "@editor-components/core/binding";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -80,7 +80,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   const [extras] = useState(() => Compartment.define("added extensions"));
   // The base extension, as it was on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extension sets.
-  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union())));
+  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union()), componentMarks.of(true)));
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
@@ -107,14 +107,14 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   );
 
   const context = useMemo(() => ({ addExtension, swaps }), [addExtension, swaps]);
-  const components = componentsOf(state);
+  const views = viewComponentsOf(state);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        nodeViewComponents={nodeViewsOf(components.nodes)}
-        markViewComponents={components.marks}
+        nodeViewComponents={views.nodeViewComponents}
+        markViewComponents={views.markViewComponents}
       >
         <ViewBridge view={view} />
         {children}

@@ -29,6 +29,7 @@ export {
   type AttributesFor,
   attributesOf,
   markAttributes,
+  markAttributesOf,
   nodeAttributes,
   nodeContext,
   resolveAttributes,
