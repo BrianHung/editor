@@ -76,7 +76,7 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, at least a line tall once it has a row to itself, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as min(60vh, 40rem). */
+/** The text, at least a line tall once it has a row to itself, scrolling past 12rem; expanded (`Expand`), as tall as min(60vh, 40rem). */
 function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Content>) {
   return (
     <ComposerPrimitive.Content

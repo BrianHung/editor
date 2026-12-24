@@ -1047,6 +1047,23 @@ every mode, a bare state against a view. The transaction and combine lints read 
 | code-block | `code-block.ts`, 898 lines | `node.ts`, `commands.ts`, `view.ts`, `markdown.ts`, and `code-block.ts` assembling them | One module per concept, as CodeMirror's are. The API is the same; its snapshot changes only in how the declaration file qualifies prosemirror-model's types. |
 | extensions, composer, table, collaboration | `inactiveSelection` and a composer's `autoFocus` dispatched inside React's commit; a table cell's `colspan` warned under react-prosemirror; `yjsSync` drew the whole document again whenever the plugins changed | dispatched after the event or commit; `colSpan`, `rowSpan`; the drawing kept (`docs/upstream/y-prosemirror-rerender.md`) | The end-to-end tests now fail on a console warning they don't expect (`apps/demo/e2e/test.ts`). |
 
+### Tokens as shadcn's, looks as registry styles
+
+The editor's tokens are shadcn/ui's variables and a few of its own. A part's look is its Tailwind
+classes, which read those variables, so a look is a registry style: its own copy of the components
+it changes, as shadcn's New York is, not a sheet of overrides. The packages ship only what the
+editor needs to work; how the text looks is the registry's `editor.css`, which the user owns.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (tokens) | 273 tokens: `--editor-font`, `--editor-font-mono`, the menus', toolbars', popups', composer's, tooltip's, list markers', media's, links' and code's (`--editor-menu-item-height`, `--editor-popup-shadow`, `--editor-composer-send-radius`, `--editor-bullet-layout`, …) | 39: `--editor-font-size`, `--editor-line-height`, `--editor-block-gap`, `--editor-page-content-width`, `--editor-page-wide-width`, `--editor-page-gutter`, `--editor-selected`, the syntax colors (`--editor-code-*`) and what the parts set as they run (`--editor-media-width`, `--editor-page-inset`, …) | A part's size, fill and shadow is a class the user edits in the installed file; shadcn's `--font-sans` and `--font-mono` name the typefaces. |
+| react | `theme.css`'s `@theme` utilities for the tokens (`rounded-editor-popup`, `shadow-editor-popup`, `font-editor`, …) | `@theme inline` for the editor's own: `bg-editor-selection`, `text-editor`, `leading-editor`, `gap-editor-block`, `max-w-editor-page`, `px-editor-gutter`, `text-editor-code-*` | The utilities shadcn's theme gives, for the variables that remain. |
+| react | `editor-menu-scroll-fade`, set by `--editor-menu-scroll-fade`, `-mode`, `-curve` | `editor-menu-scroll-fade` (1rem), `editor-menu-scroll-fade-<n>`, `-progress`, `-ease` | A utility's length and modifiers, as Tailwind's own take them. |
+| react, extensions, code-block, media, embed, math, mentions, columns, table-of-contents, mermaid, autocomplete, collaboration | `styles.css`: what each draws, and how it looks | `styles.css`: what it needs to work (white-space, the selection, what a fold hides, positioning) | How it looks is `components/editor.css`, installed by `@editor/init`; `content.css` is 14 KB as written, about 1.3 KB minified and compressed. |
+| block-selection, comments, message, page, review, table | `./styles.css` | removed | Each drew only how it looks, now in `components/editor.css`; each package is `sideEffects: false`. |
+| registry | a look's `<look>.css`: variables and overrides | `<look>.css`, its variables only; `registry/styles/<look>.ts`, the classes it gives each part by its `data-slot` or `cn-*` hook; its copies of the parts (`npm run build:styles`); `<look>-editor.css`, the text at its sizes | A look is a style: components with other classes. `check-css` holds each file to its role. |
+| registry | `autocomplete-menu`'s `sideOffset`, `alignOffset` set `--editor-menu-trigger-gap`, `--editor-menu-trigger-shift` | the Positioner's offsets, in place of the style's margins | No token to carry them. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked

@@ -1,7 +1,23 @@
 /*
- * Tailwind v4 utilities the parts use beside Tailwind's own: a focus ring in --ring, and the fades of a
- * row or a menu that scrolls. Import after tailwindcss.
+ * Tailwind v4: the editor's variables as theme values, and the utilities the parts use beside
+ * Tailwind's own (a focus ring in --ring, the fades of a row or a menu that scrolls). Import after
+ * tailwindcss. `inline`, so each class reads the variable where it is used, as shadcn's theme does.
  */
+@theme inline {
+  --color-editor-selection: var(--editor-selected);
+  --text-editor: var(--editor-font-size);
+  --leading-editor: var(--editor-line-height);
+  --spacing-editor-block: var(--editor-block-gap);
+  --spacing-editor-gutter: var(--editor-page-gutter);
+  --container-editor-page: var(--editor-page-content-width);
+  --container-editor-page-wide: var(--editor-page-wide-width);
+  --color-editor-code: var(--editor-code-text);
+  --color-editor-code-comment: var(--editor-code-comment);
+  --color-editor-code-keyword: var(--editor-code-keyword);
+  --color-editor-code-string: var(--editor-code-string);
+  --color-editor-code-number: var(--editor-code-number);
+  --color-editor-code-function: var(--editor-code-function);
+}
 
 /*
  * `editor-scroll-fade`: a row that scrolls sideways (a toolbar on a phone) fades out at each end it
@@ -53,13 +69,15 @@
 }
 
 /*
- * `editor-menu-scroll-fade`: a long menu's list fades at each end it can still scroll toward, by the
- * --editor-menu-scroll-fade-* tokens: each fade grows over the first length of scroll from its end
- * (`edge`) or the two trade off along the whole scroll (`progress`), with a `linear` or `ease` ramp.
+ * `editor-menu-scroll-fade`: a long menu's list fades at each end it can still scroll toward, over
+ * 1rem; `editor-menu-scroll-fade-<n>` (the spacing scale, or `-[24px]`) sets how far, `-0` none. Each
+ * fade grows over the first length of scroll from its end, or with `editor-menu-scroll-fade-progress`
+ * the two trade off along the whole scroll; `editor-menu-scroll-fade-ease` ramps it in a curve.
  * All CSS: a scroll-driven animation sets the two lengths, and a list with nothing to scroll has no
  * timeline, so both stay 0 and the mask hides nothing. The mask is declared on the list, not in the
  * keyframes: a keyframe's var() is resolved once, so the fade would stay where it started. Where
- * scroll-driven animations aren't supported the list only scrolls.
+ * scroll-driven animations aren't supported the list only scrolls. `--_editor-menu-fade*` are the
+ * utilities' own, as `--tw-*` are Tailwind's.
  */
 @property --editor-fade-top {
   syntax: "<length>";
@@ -76,12 +94,12 @@
     --editor-fade-top: 0px;
   }
   to {
-    --editor-fade-top: var(--editor-menu-scroll-fade, 0px);
+    --editor-fade-top: var(--_editor-menu-fade, 1rem);
   }
 }
 @keyframes editor-fade-bottom {
   from {
-    --editor-fade-bottom: var(--editor-menu-scroll-fade, 0px);
+    --editor-fade-bottom: var(--_editor-menu-fade, 1rem);
   }
   to {
     --editor-fade-bottom: 0px;
@@ -89,43 +107,47 @@
 }
 @utility editor-menu-scroll-fade {
   @supports (animation-timeline: scroll()) {
-    --editor-fade-y: linear-gradient(to bottom, transparent, #000 var(--editor-fade-top), #000 calc(100% - var(--editor-fade-bottom)), transparent);
-    mask-image: var(--editor-fade-y);
+    mask-image: var(
+      --_editor-menu-fade-mask,
+      linear-gradient(to bottom, transparent, #000 var(--editor-fade-top), #000 calc(100% - var(--editor-fade-bottom)), transparent)
+    );
     animation:
       editor-fade-top linear both,
       editor-fade-bottom linear both;
     animation-timeline: scroll(self block), scroll(self block);
-    animation-range:
-      0 var(--editor-menu-scroll-fade, 0px),
-      calc(100% - var(--editor-menu-scroll-fade, 0px)) 100%;
+    animation-range: var(--_editor-menu-fade-range, 0 var(--_editor-menu-fade, 1rem), calc(100% - var(--_editor-menu-fade, 1rem)) 100%);
     /* A popup waits for its animations to end before it closes, and a scroll's never do. */
     &[data-ending-style],
     &[data-closed] {
       animation: none;
     }
-    @container style(--editor-menu-scroll-fade-mode: progress) {
-      animation-range: normal, normal;
-    }
-    @container style(--editor-menu-scroll-fade-curve: ease) {
-      --editor-fade-y: linear-gradient(
-        to bottom,
-        transparent,
-        rgb(0 0 0 / 0.05) calc(var(--editor-fade-top) * 0.15),
-        rgb(0 0 0 / 0.15) calc(var(--editor-fade-top) * 0.3),
-        rgb(0 0 0 / 0.3) calc(var(--editor-fade-top) * 0.45),
-        rgb(0 0 0 / 0.5) calc(var(--editor-fade-top) * 0.6),
-        rgb(0 0 0 / 0.7) calc(var(--editor-fade-top) * 0.75),
-        rgb(0 0 0 / 0.85) calc(var(--editor-fade-top) * 0.87),
-        #000 var(--editor-fade-top),
-        #000 calc(100% - var(--editor-fade-bottom)),
-        rgb(0 0 0 / 0.85) calc(100% - var(--editor-fade-bottom) * 0.87),
-        rgb(0 0 0 / 0.7) calc(100% - var(--editor-fade-bottom) * 0.75),
-        rgb(0 0 0 / 0.5) calc(100% - var(--editor-fade-bottom) * 0.6),
-        rgb(0 0 0 / 0.3) calc(100% - var(--editor-fade-bottom) * 0.45),
-        rgb(0 0 0 / 0.15) calc(100% - var(--editor-fade-bottom) * 0.3),
-        rgb(0 0 0 / 0.05) calc(100% - var(--editor-fade-bottom) * 0.15),
-        transparent
-      );
-    }
   }
+}
+@utility editor-menu-scroll-fade-* {
+  --_editor-menu-fade: --spacing(--value(integer, number));
+  --_editor-menu-fade: --value([length]);
+}
+@utility editor-menu-scroll-fade-progress {
+  --_editor-menu-fade-range: normal, normal;
+}
+@utility editor-menu-scroll-fade-ease {
+  --_editor-menu-fade-mask: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.05) calc(var(--editor-fade-top) * 0.15),
+    rgb(0 0 0 / 0.15) calc(var(--editor-fade-top) * 0.3),
+    rgb(0 0 0 / 0.3) calc(var(--editor-fade-top) * 0.45),
+    rgb(0 0 0 / 0.5) calc(var(--editor-fade-top) * 0.6),
+    rgb(0 0 0 / 0.7) calc(var(--editor-fade-top) * 0.75),
+    rgb(0 0 0 / 0.85) calc(var(--editor-fade-top) * 0.87),
+    #000 var(--editor-fade-top),
+    #000 calc(100% - var(--editor-fade-bottom)),
+    rgb(0 0 0 / 0.85) calc(100% - var(--editor-fade-bottom) * 0.87),
+    rgb(0 0 0 / 0.7) calc(100% - var(--editor-fade-bottom) * 0.75),
+    rgb(0 0 0 / 0.5) calc(100% - var(--editor-fade-bottom) * 0.6),
+    rgb(0 0 0 / 0.3) calc(100% - var(--editor-fade-bottom) * 0.45),
+    rgb(0 0 0 / 0.15) calc(100% - var(--editor-fade-bottom) * 0.3),
+    rgb(0 0 0 / 0.05) calc(100% - var(--editor-fade-bottom) * 0.15),
+    transparent
+  );
 }

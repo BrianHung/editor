@@ -12,10 +12,10 @@ import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
-import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
-import { messageView } from "@/components/message";
-import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
-import { chatgptMentionChips } from "@/registry/blocks/chatgpt-composer/chatgpt-menus";
+import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/registry/styles/chatgpt/chat-thread";
+import { messageView } from "@/registry/styles/chatgpt/message";
+import { ChatGPTComposer } from "@/registry/styles/chatgpt/chatgpt-composer";
+import { chatgptMentionChips } from "@/registry/styles/chatgpt/chatgpt-menus";
 import { ld, SceneFrame } from "../kit";
 import { HOVER, PAGE, SECONDARY, TEXT } from "./colors";
 

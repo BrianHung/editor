@@ -30,7 +30,9 @@ function Pill({ children, warn }: { children: ReactNode; warn?: boolean | undefi
     <span
       className={cn(
         "flex h-[18px] items-center gap-1 rounded-[9px] px-1.5 text-[11px] leading-[14px]",
-        warn ? "bg-(--claude-amber-background) text-(--claude-amber)" : "cn-claude-composer-pill bg-(--claude-pill-background) text-muted-foreground",
+        warn
+          ? "bg-[color:rgb(251_179_21_/_0.08)] text-[color:#e49c06]"
+          : "cn-claude-composer-pill bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.05))] text-muted-foreground",
       )}
     >
       {children}
@@ -183,7 +185,10 @@ export function ClaudeTools({ className, ...props }: Omit<ComponentProps<"div">,
       {...props}
     >
       {/* Too narrow for the note, it goes, as it does in Claude's narrow view. */}
-      <span className="flex-1 font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
+      <span
+        className="flex-1 font-normal text-[13px] leading-[17px] @max-[560px]:hidden"
+        style={{ color: "light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4))" }}
+      >
         Claude is AI and can make mistakes.
       </span>
       <span className="ml-auto flex items-center gap-1 whitespace-nowrap">

@@ -1,0 +1,7 @@
+/* A variable of the look's own, set on part of the page. */
+@layer editor-components.styles {
+  /* r */
+  :where(.style-notion) :where([data-slot="editor-content"]) :where([data-node="callout"]) {
+    --notion-callout-fill: #f1f1ef;
+  }
+}

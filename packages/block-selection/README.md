@@ -18,7 +18,7 @@ const extension = union(basicSetup(), blockSelection());
 - Dragging from the margin or the editor's padding draws a box that selects the blocks it crosses. A box only in the padding selects none. Near the top or bottom of the window, the box scrolls. A press there without a drag is a click: the editor's click handlers see it first, and otherwise the cursor goes to the end of the nearest block. Turn the box off with `{ marquee: false }`.
 - Delete and Backspace delete the blocks. Copy and cut take them whole. `blockActions`' keys (⌘D, ⌘⇧↑, ⌘⇧↓) duplicate and move them. Return goes back to the text.
 - Typing a character does nothing, so a stray key after Escape can't erase the blocks. Pass `{ typingReplaces: true }` to have typing replace them. Input methods can't erase them either: a composition starts at the end of the last block, or, with `typingReplaces`, in an empty block in their place. On Android, typing does nothing and Backspace deletes the blocks.
-- Each selected block gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-selected`.
+- Each selected block gets `data-block-selected`, which the registry's `editor.css` shades with `--editor-selected`.
 - The text selection is hidden while blocks are selected, so a live region announces the count ("3 blocks selected"). The text is a phrase (`"$1 blocks selected"`) that you translate with core's `phrases` facet. `announce: false` turns it off.
 - Another peer's edit maps the selection: blocks inserted before or after it stay outside, and edits inside it keep its blocks selected.
 

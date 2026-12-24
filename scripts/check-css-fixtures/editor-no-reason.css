@@ -1,0 +1,5 @@
+@layer editor-components.styles {
+  :where(.style-notion) :where([data-slot="editor-content"]) :where([data-node="callout"]) {
+    border-radius: 4px;
+  }
+}

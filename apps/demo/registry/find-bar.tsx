@@ -39,7 +39,7 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
   { option: "regexp", label: "Use regular expression", icon: EditorIcons.regex },
 ];
 
-/** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
+/** An icon button over your ghost `Button`, 28px square. */
 const iconButton =
   "cn-find-bar-icon size-7 flex-none rounded-md border-0 p-0 text-current hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
@@ -96,9 +96,9 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         finalFocus={false}
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
-          "mx-2 mt-2 block w-[min(calc(var(--available-width)-2*8px),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
+          "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
           "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
-          "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
           className,
         )}
         {...props}

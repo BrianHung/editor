@@ -23,7 +23,7 @@ function EditorCalendar({ className, classNames, showOutsideDays = true, locale,
       showOutsideDays={showOutsideDays}
       locale={locale}
       className={cn(
-        "group/calendar [--cell-radius:6px] [--cell-size:2rem]",
+        "group/calendar [--cell-radius:--spacing(1.5)] [--cell-size:2rem]",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,

@@ -76,7 +76,7 @@ Text selects as on any page. Copying inside one block copies that block's text, 
 
 ## Styling
 
-`Message.Content` is `[data-slot=editor-content]`, so `base.css`, each package's `styles.css` and a look (`.style-<name>`) style it like the composer's text. This package's `styles.css`, in the `editor-components.message` layer, adds a pulsing dot after the text while more is coming. The dot stays under reduced motion. The text uses the editor's tokens (`--editor-font`, `--editor-font-size`, `--editor-block-gap`); a look sets them on `[data-slot=message]`.
+`Message.Content` is `[data-slot=editor-content]`, so the registry's `editor.css` and a look (`.style-<name>`) style it like the composer's text, and add a pulsing dot after the text while more is coming. The dot stays under reduced motion. The text uses `--font-sans`, `--editor-font-size` and `--editor-block-gap`; a look sets them on `[data-slot=message]`.
 
 The registry's `message` component is a styled `Message`, plain or in a bubble. It also provides `messageView(options)`: `message-composer`'s `message(options)` with Markdown rules and code blocks with Copy.
 
@@ -86,7 +86,6 @@ The registry's `message` component is a styled `Message`, plain or in a bubble. 
 |---|---|
 | `@editor-components/message` | `copyOf`, `Copied`, `CopyOptions` |
 | `@editor-components/message/react` | `Message.Root`, `Message.Content`, `useMessage`, `UseMessage` |
-| `@editor-components/message/styles.css` | The message's text and caret |
 
 ## License
 

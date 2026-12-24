@@ -173,7 +173,7 @@ export function CommentPopover({
         finalFocus={false}
         // Your popover's surface gives way to the box's own: no fill, ring, padding or motion of its own.
         className={cn(
-          "block w-[min(var(--available-width),24rem)] gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!",
+          "block w-[min(var(--available-width),24rem)] gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none",
           className,
         )}
         {...props}

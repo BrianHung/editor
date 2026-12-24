@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!**/package-lock.json", "!apps/demo/public/r", "!packages/react/r", "!**/test/fixtures/paste", "!scripts/check-css-fixtures"]
+    "includes": ["**", "!**/package-lock.json", "!apps/demo/public/r", "!packages/react/r", "!**/test/fixtures/paste", "!scripts/check-css-fixtures", "!apps/demo/registry/styles/*/*.{ts,tsx}", "!apps/demo/src/styles/*/surfaces.tsx"]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
   "javascript": {
@@ -65,8 +65,8 @@
       }
     },
     {
-      // A product look restyles the packages' rules in their own order, so a later rule can be the less specific one, as it is in the packages.
-      "includes": ["apps/demo/registry/blocks/*/{notion,linear,slack,claude,chatgpt}.css"],
+      // A look's editor sheet restyles the base's rules in the base's order, so a later rule can be the less specific one, as it is in the base.
+      "includes": ["apps/demo/registry/blocks/*/*-editor.css", "apps/demo/registry/editor.css"],
       "linter": { "rules": { "style": { "noDescendingSpecificity": "off" }, "suspicious": { "noShorthandPropertyOverrides": "off" } } }
     },
     {

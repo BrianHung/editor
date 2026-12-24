@@ -22,7 +22,7 @@ function BlockPicker() {
             initialFocus={false}
             finalFocus={false}
             aria-label="Block picker"
-            className="flex w-72 flex-col gap-1 rounded-xl border bg-background p-1.5 font-editor shadow-lg outline-none"
+            className="flex w-72 flex-col gap-1 rounded-xl border bg-background p-1.5 font-sans shadow-lg outline-none"
           >
             <p className="px-2 pt-1 font-medium text-muted-foreground text-xs">Insert a block</p>
             <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks" className="max-h-64 p-0">

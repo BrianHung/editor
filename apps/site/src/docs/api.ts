@@ -54,14 +54,17 @@ export const entryPoints: string[][] = [
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
-  ["`@editor-components/react/tokens.css`", "The editor's own sizes and spacing (`--editor-*`), each over a shadcn variable"],
+  [
+    "`@editor-components/react/tokens.css`",
+    "The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint",
+  ],
   [
     "`@editor-components/react/base.css`",
     "The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity",
   ],
-  ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file"],
-  ["`@editor-components/<package>/styles.css`", "What that package draws, in its own layer (see Styling)"],
-  ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
+  ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file: what the editor needs to work"],
+  ["`@editor-components/<package>/styles.css`", "What that package needs to work, in its own layer (see Styling)"],
+  ["`@editor-components/react/theme.css`", "Tailwind v4: the editor's variables as theme values, and its fades and focus ring"],
 ];
 
 export const extensionParts: [string, string][] = [
@@ -230,9 +233,14 @@ export const tokens: string[][] = [
     "shadcn's: menus and toolbars, their highlighted row, lines, focus rings and corners",
   ],
   ["`--muted`", "shadcn's: code's background, and quiet fills"],
-  ["`--editor-font`, `--editor-font-mono`, `--editor-font-size`, `--editor-line-height`", "The text's typeface and size"],
-  ["`--editor-block-gap`, `--editor-list-indent`", "The room between blocks, and a list level's indent"],
-  ["`--editor-icon-size`, `--editor-menu-item-height`, `--editor-toolbar-button-size`", "Icons, menu rows and toolbar buttons"],
+  ["`--font-sans`, `--font-mono`", "Tailwind's: the text's typeface, and code's"],
+  ["`--editor-font-size`, `--editor-line-height`", "The editor's: the text's size and line height"],
+  ["`--editor-block-gap`", "The editor's: the room between blocks"],
+  [
+    "`--editor-page-content-width`, `--editor-page-wide-width`, `--editor-page-gutter`",
+    "The editor's: a page's column, its wide blocks, and the room at its sides",
+  ],
+  ["`--editor-selected`", "The editor's: the tint over what is selected whole"],
 ];
 
 // Component pages: each registry component's props
@@ -774,42 +782,35 @@ export const findCommands: [string, string][] = [
 ];
 
 export const styleSheets: string[][] = [
-  ["`tokens.css`", "Only the editor's own sizes (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
+  ["`tokens.css`", "The editor's own variables (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
   [
     "`base.css`, each package's `styles.css`",
-    'Rules under `:where([data-slot="editor-content"])`, in `editor-components.*` layers',
-    "Only the editor's text, below any unlayered rule of yours",
+    "What the editor needs to work: how text wraps, the selection, what a fold hides, in `editor-components.*` layers",
+    "Only the editor, below any unlayered rule of yours",
   ],
   ["`content.css`", "`base.css` and every package's `styles.css`", "The same, for every package at once"],
-  ["`theme.css`", "Tailwind v4 `@theme inline` entries", "Nothing until a class such as `bg-editor-menu-background` is used"],
+  [
+    "`components/editor.css`",
+    "How the text looks: headings, lists, code, tables, media. The registry's, yours to edit",
+    "Only the editor's text, at zero specificity",
+  ],
+  ["`theme.css`", "Tailwind v4 `@theme inline` entries and utilities", "Nothing until a class such as `bg-editor-selection` is used"],
   ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
 ];
 
 export const packageStyleSheets: string[][] = [
-  ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links, the selection"],
-  [
-    "`@editor-components/extensions/styles.css`",
-    "Flat lists, to-dos, toggles, callouts, highlights, the empty block's hint, the gap cursor, the drop indicator, focus mode, invisible characters",
-  ],
-  ["`@editor-components/code-block/styles.css`", "A code block's header, line numbers, caption and preview"],
-  [
-    "`@editor-components/table/styles.css`",
-    "A table's scroll area, a page's breakout, the sticky header row and a resize being previewed. `base.css` draws the cells, header cells and resize handle, prosemirror-tables' own",
-  ],
-  ["`@editor-components/media/styles.css`", "Images, videos and files: frame, caption, resize handles, uploads, placeholder"],
-  ["`@editor-components/embed/styles.css`", "Embeds and bookmarks (with media's)"],
+  ["`@editor-components/react/base.css`", "The text: how it wraps and breaks, the selection, the gap cursor"],
+  ["`@editor-components/extensions/styles.css`", "Flat lists' markers, folded toggles, the drop indicator, invisible characters"],
+  ["`@editor-components/code-block/styles.css`", "A code block's line numbers as its lines wrap, and what it draws under its code"],
+  ["`@editor-components/media/styles.css`", "A selected block's tint, a hidden caption, the resize handles"],
+  ["`@editor-components/embed/styles.css`", "Embeds and bookmarks"],
   ["`@editor-components/math/styles.css`", "Equations (with `katex.css`, KaTeX's own)"],
-  ["`@editor-components/mentions/styles.css`", "Mentions"],
+  ["`@editor-components/mentions/styles.css`", "A mention, kept whole"],
   ["`@editor-components/columns/styles.css`", "Rows of columns"],
-  ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
-  ["`@editor-components/table-of-contents/styles.css`", "The table of contents block, in shadcn's muted colors, and the heading it scrolls to"],
+  ["`@editor-components/table-of-contents/styles.css`", "The heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
-  ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
-  ["`@editor-components/block-selection/styles.css`", "The tint over selected blocks"],
-  ["`@editor-components/collaboration/styles.css`", "Other people's cursors and selections"],
-  ["`@editor-components/comments/styles.css`", "Commented text"],
-  ["`@editor-components/review/styles.css`", "Suggested edits"],
+  ["`@editor-components/collaboration/styles.css`", "Other people's cursors and their names"],
 ];
 
 export const styleLayers: string[][] = [
@@ -1046,11 +1047,11 @@ export const mediaControlsParts: string[][] = [
 ];
 
 export const shippedStyles: string[][] = [
-  ["`notion-page`", "`notion.css`, `.style-notion`: a document page"],
-  ["`linear-issue`", "`linear.css`, `.style-linear`: an issue's description"],
-  ["`slack-composer`", "`slack.css`, `.style-slack`: a message composer"],
-  ["`claude-composer`", "`claude.css`, `.style-claude`: a prompt box"],
-  ["`chatgpt-composer`", "`chatgpt.css`, `.style-chatgpt`: a prompt box"],
+  ["`notion-page`", "`.style-notion`: a document page"],
+  ["`linear-issue`", "`.style-linear`: an issue's description"],
+  ["`slack-composer`", "`.style-slack`: a message composer"],
+  ["`claude-composer`", "`.style-claude`: a prompt box"],
+  ["`chatgpt-composer`", "`.style-chatgpt`: a prompt box"],
 ];
 
 export const completionKeys: string[][] = [

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
 import { installs, registryItems } from "./installs.mjs";
@@ -88,10 +88,10 @@ const undeclared = registryItems.flatMap((item) => {
 });
 if (undeclared.length) throw new Error(`registry.json: these items' imports won't resolve once installed:\n  ${[...new Set(undeclared)].join("\n  ")}`);
 
+const out = join(demo, "public/r");
 const tmp = mkdtempSync(join(tmpdir(), "editor-registry-"));
 try {
   execFileSync(join(root, "node_modules/.bin/shadcn"), ["build", "registry.json", "--output", tmp], { cwd: demo, stdio: "inherit" });
-  const out = join(demo, "public/r");
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const item = (i) => ({ ...i, ...(i.dependencies && { dependencies: i.dependencies.map(pin) }) });
@@ -101,4 +101,38 @@ try {
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
+}
+
+// Each registry style, as shadcn serves its own (`/r/styles/new-york/button.json`): every item
+// again, with the style's copy of each file it restyles (build-styles.mjs). A copy imports the
+// style's other copies from the registry's folder; installed, each is where its item puts it.
+const installedAt = new Map([...installs].map(([at, { source }]) => [source.replace(/\.(tsx?|css)$/, ""), at]));
+const styles = readdirSync(join(demo, "registry/styles"), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+for (const { name: style } of styles) {
+  const copies = join(demo, "registry/styles", style);
+  const installed = (spec) => {
+    const at = spec.startsWith(`@/registry/styles/${style}/`)
+      ? join(demo, "registry", spec.slice(`@/registry/styles/${style}/`.length))
+      : spec.startsWith("@/registry/")
+        ? join(demo, "registry", spec.slice("@/registry/".length))
+        : undefined;
+    if (!at) return spec;
+    const found =
+      installedAt.get(at.replace(/\.(tsx?|css)$/, "")) ??
+      [...installedAt].find(([source]) => source.endsWith(`/${basename(at).replace(/\.(tsx?|css)$/, "")}`))?.[1];
+    if (!found) throw new Error(`styles/${style}: no item installs ${spec}`);
+    return found + (/\.css$/.test(spec) ? ".css" : "");
+  };
+  mkdirSync(join(out, "styles", style), { recursive: true });
+  for (const file of readdirSync(out)) {
+    if (file === "registry.json" || !file.endsWith(".json")) continue;
+    const data = json(join(out, file));
+    const files = (data.files ?? []).map((f) => {
+      const copy = join(copies, basename(f.path));
+      if (!/\.tsx?$/.test(f.path) || !existsSync(copy)) return f;
+      const content = readFileSync(copy, "utf8").replace(/(from\s+"|import\s+")(@\/registry\/[^"]+)(")/g, (_, pre, spec, post) => pre + installed(spec) + post);
+      return { ...f, content };
+    });
+    writeFileSync(join(out, "styles", style, file), `${JSON.stringify({ ...data, files }, null, 2)}\n`);
+  }
 }

@@ -40,13 +40,13 @@ const MARKS: MarkType[] = [
 ];
 
 /**
- * A toolbar button's look over your shadcn `Button variant="ghost"`: --editor-toolbar-button-size square,
+ * A toolbar button's look over your shadcn `Button variant="ghost"`: 28px square,
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
   "cn-toolbar-buttons h-7 min-w-7 gap-0.5 rounded-md border-0 px-1 text-[length:inherit] text-current transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-accent hover:text-current dark:hover:bg-accent aria-expanded:bg-accent aria-expanded:text-current aria-disabled:opacity-40 data-active:bg-[color-mix(in_oklab,_var(--accent),_var(--foreground)_6%)] data-active:text-accent-foreground data-active:hover:bg-accent data-popup-open:bg-accent";
 
-/** A toolbar button's icon, --editor-icon-size square. */
+/** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-4";
 
 /** A menu a toolbar button opens, at least 11rem wide. */

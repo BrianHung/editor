@@ -148,7 +148,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
             "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
             "cn-link-popover-editor-popover-content-popover-width flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
             "cn-link-popover-editor-popover-content-menu-radius rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md ring-0",
-            "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
             link.editing && suggestions && "p-0",
             className,
           )}

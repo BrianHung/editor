@@ -234,7 +234,7 @@ Every block keeps its id and the attributes both types share. `setBlockTypeKeepi
 
 ### Block widths
 
-On a page, a block can be wider than the text column. `blockWidth({ type, widths })`, from `@editor-components/extensions/block-width`, adds a `layout` attribute (`null`, `"wide"` or `"full"`) to top-level blocks of a type, shown as `data-layout`. `blockWidth.set(width, pos?)` sets it, on the selection's block by default, and `blockWidth.widthOf(node)` reads it. `@editor-components/page/styles.css` places the blocks on the page's grid.
+On a page, a block can be wider than the text column. `blockWidth({ type, widths })`, from `@editor-components/extensions/block-width`, adds a `layout` attribute (`null`, `"wide"` or `"full"`) to top-level blocks of a type, shown as `data-layout`. `blockWidth.set(width, pos?)` sets it, on the selection's block by default, and `blockWidth.widthOf(node)` reads it. The registry's `editor.css` places the blocks on the page's grid.
 
 ### Pasting from another editor
 

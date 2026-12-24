@@ -7,6 +7,7 @@
     "docs/registry",
     "docs/styling",
     "docs/theming",
+    "docs/unstyled",
     "---Guides---",
     "docs/guides",
     "docs/build-a-doc-editor",

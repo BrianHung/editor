@@ -88,7 +88,7 @@ function ActiveThread({
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-lg bg-popover p-3 text-popover-foreground text-sm shadow-md ring-0 outline-none animate-none!",
+          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-lg bg-popover p-3 text-popover-foreground text-sm shadow-md ring-0 outline-none data-open:animate-none data-closed:animate-none",
           className,
         )}
         {...props}

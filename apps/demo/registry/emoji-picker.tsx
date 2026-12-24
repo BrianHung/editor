@@ -178,7 +178,7 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         className={cn(
           "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
           "rounded-lg border border-border bg-popover shadow-md ring-0",
-          "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
         )}
       >
         <EmojiPickerPanel

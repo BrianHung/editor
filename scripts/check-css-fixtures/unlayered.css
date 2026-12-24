@@ -1,4 +1,0 @@
-/* An unlayered look rule, which beats the fold's state layer: audit 8. */
-.style-notion .cn-editor-menu-item {
-  display: flex;
-}

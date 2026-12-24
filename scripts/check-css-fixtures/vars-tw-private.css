@@ -1,0 +1,6 @@
+/* Tailwind's private variables, set on the look's root. */
+@layer editor-components.styles {
+  .style-notion {
+    --tw-ring-color: #2383e2;
+  }
+}

@@ -1,0 +1,211 @@
+// notion's copy of registry/table-controls.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
+"use client";
+
+import { usePhrase } from "@editor-components/react";
+import { type TableAxis, table } from "@editor-components/table";
+import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
+import type { ReactNode } from "react";
+import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
+import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/registry/styles/notion/editor-menu";
+import { EditorTooltip } from "@/registry/styles/notion/editor-tooltip";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+const grip =
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-transparent text-[light-dark(#716f6b,_#999793)] shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] cn-table-controls-grip";
+// A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
+// In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
+const add =
+  "z-40 flex items-center justify-center border opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-accent data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 border-border text-[color:light-dark(#8e8b86,_#ada9a3)] rounded-[4px] [&_svg]:w-3 [&_svg]:h-3 cn-table-controls-add";
+
+/*
+ * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized
+ * to the pixel, and Button's press nudge and focus ring would move them. Each is placed by your
+ * `EditorPopoverContent`, made clear (`placed`), on its edge of the table.
+ */
+
+/** An `EditorPopoverContent` with none of its own look, for a control drawn inside it. */
+const placed =
+  "block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none";
+
+/** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
+function DropLine({ controls }: { controls: UseTableControls }) {
+  const { moving } = controls;
+  return (
+    <Popover open={!!moving && moving.to !== moving.from}>
+      <EditorPopoverContent
+        data-slot="table-controls-drop-line"
+        anchor={moving?.anchor}
+        side={moving?.axis === "row" ? "bottom" : "right"}
+        align="start"
+        // Centred on the edge: half of its 2px each side.
+        sideOffset={-1}
+        collisionAvoidance={{ side: "none", align: "none" }}
+        initialFocus={false}
+        finalFocus={false}
+        role="presentation"
+        className={cn(placed, "pointer-events-none")}
+      >
+        <Parts.Drop className="cn-table-controls-drop bg-primary data-[axis=column]:h-(--anchor-height) data-[axis=column]:w-0.5 data-[axis=row]:h-0.5 data-[axis=row]:w-(--anchor-width)" />
+      </EditorPopoverContent>
+    </Popover>
+  );
+}
+
+/**
+ * One of the controls, placed on its edge of the hovered table by `EditorPopoverContent`: across the edge for a
+ * grip, beside it for a "+" bar. It stays on that edge rather than flipping, and goes while its edge
+ * is scrolled out of the table's scroll area.
+ */
+function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add" | "corner"; axis: TableAxis; children: ReactNode }) {
+  const { hovered, dragging } = controls;
+  const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
+  const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
+  return (
+    <Popover open={!!anchor}>
+      <EditorPopoverContent
+        data-slot={`table-controls-${part}`}
+        anchor={anchor ?? undefined}
+        side={side}
+        align={part === "add" ? "start" : "center"}
+        // A grip is 16px across the edge, half of it outside the table, and the corner 16px square
+        // on it. A "+" bar's gap to the table is its own padding, so the pointer crossing it stays on the bar.
+        sideOffset={part === "add" ? 0 : -8}
+        collisionAvoidance={{ side: "none", align: "none" }}
+        initialFocus={false}
+        finalFocus={false}
+        role="presentation"
+        className={cn(
+          placed,
+          part === "add" && (axis === "row" ? "pt-2 cn-table-controls-editor-popover-content" : "pl-2 cn-table-controls-editor-popover-content-add-offset"),
+        )}
+      >
+        {children}
+      </EditorPopoverContent>
+    </Popover>
+  );
+}
+
+const insertBefore: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "before");
+const insertAfter: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "after");
+
+/** The menu of the row or column whose grip was clicked: its header switch, then what can be done to it. */
+function LineMenu({ controls }: { controls: UseTableControls }) {
+  const { menu, header } = controls;
+  const row = menu?.line.axis === "row";
+  const say = usePhrase();
+  const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
+    { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
+    { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
+    { command: table.duplicateLineAt, label: "Duplicate", icon: EditorIcons.copy },
+    { command: table.clearLineAt, label: "Clear contents", icon: EditorIcons.clearFormatting },
+    { command: table.removeLineAt, label: "Delete", icon: EditorIcons.trash },
+  ];
+  return (
+    <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
+      <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? say(row ? "Row $1" : "Column $1", menu.line.index + 1) : undefined}>
+        <EditorMenuCheckboxItem
+          indicator="switch"
+          icon={<EditorIcons.table className="size-4" />}
+          checked={!!header?.row}
+          closeOnClick={false}
+          onCheckedChange={() => controls.toggleHeader("row")}
+        >
+          {say("Header row")}
+        </EditorMenuCheckboxItem>
+        <EditorMenuCheckboxItem
+          indicator="switch"
+          icon={<EditorIcons.table className="size-4" />}
+          checked={!!header?.column}
+          closeOnClick={false}
+          onCheckedChange={() => controls.toggleHeader("column")}
+        >
+          {say("Header column")}
+        </EditorMenuCheckboxItem>
+        <EditorMenuSeparator />
+        {actions
+          .filter(({ command }) => controls.can(command))
+          .map(({ command, label, icon: Icon }) => (
+            <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
+              {say(label)}
+            </EditorMenuItem>
+          ))}
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+/**
+ * Grips on the hovered table's row and column, each opening a menu with the table's "Header row" and
+ * "Header column" switches and what to do to that line, or dragged to move it, and "+" bars to add a row or column at the
+ * end: click for one, drag out for several or back in to remove the empty ones; the corner drags rows
+ * and columns at once. Needs `table()`. Its menus are the editor's menus, its bars
+ * `--muted-foreground`, filled `--accent` under the pointer.
+ */
+export function TableControls() {
+  const controls = useTableControls();
+  const say = usePhrase();
+  return (
+    <>
+      <Parts.Root value={controls}>
+        <Placed controls={controls} part="grip" axis="row">
+          <Parts.Grip axis="row" className={`${grip} h-6 w-4 cursor-grab data-dragging:cursor-grabbing`}>
+            <EditorIcons.gripVertical className="size-3.5" />
+          </Parts.Grip>
+        </Placed>
+        <Placed controls={controls} part="grip" axis="column">
+          <Parts.Grip axis="column" className={`${grip} h-4 w-6 cursor-grab data-dragging:cursor-grabbing`}>
+            <EditorIcons.gripHorizontal className="size-3.5" />
+          </Parts.Grip>
+        </Placed>
+        <Placed controls={controls} part="add" axis="row">
+          <EditorTooltip
+            side="bottom"
+            label={
+              <>
+                <b>{say("Click")}</b> {say("to add a new row")}
+                {"\n"}
+                <b>{say("Drag")}</b> {say("to add or remove rows")}
+              </>
+            }
+          >
+            <Parts.Add axis="row" className={`${add} h-4 w-(--anchor-width) cursor-row-resize cn-table-controls-add-add-size`}>
+              <EditorIcons.plus className="size-3.5" />
+            </Parts.Add>
+          </EditorTooltip>
+        </Placed>
+        <Placed controls={controls} part="add" axis="column">
+          <EditorTooltip
+            side="right"
+            label={
+              <>
+                <b>{say("Click")}</b> {say("to add a new column")}
+                {"\n"}
+                <b>{say("Drag")}</b> {say("to add or remove columns")}
+              </>
+            }
+          >
+            <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-4 cursor-col-resize cn-table-controls-add-2`}>
+              <EditorIcons.plus className="size-3.5" />
+            </Parts.Add>
+          </EditorTooltip>
+        </Placed>
+        <Placed controls={controls} part="corner" axis="row">
+          <EditorTooltip
+            side="bottom"
+            label={
+              <>
+                <b>{say("Drag")}</b> {say("to add or remove rows/columns")}
+              </>
+            }
+          >
+            <Parts.Corner className="z-40 size-4 cursor-nwse-resize" />
+          </EditorTooltip>
+        </Placed>
+        <DropLine controls={controls} />
+      </Parts.Root>
+      <LineMenu controls={controls} />
+    </>
+  );
+}

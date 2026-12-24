@@ -6,7 +6,6 @@
  * Each package's rules are in its cascade layer, under Tailwind's utilities, so a class on a part wins.
  */
 
-/* The text: @editor-components/react */
 @layer editor-components.tokens,
   editor-components.base,
   editor-components.table-of-contents,
@@ -29,6 +28,7 @@
   editor-components.styles,
   editor-components.state;
 
+/* The text: @editor-components/react */
 @layer editor-components.base {
   /* A bullet a style can name in `list-style-type`: a small square, smaller than `square`. */
   @counter-style editor-small-square {
@@ -71,7 +71,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr, aside, figure) {
     margin-inline: 0px;
   }
-  /* A list's lines run to the column's end, as Notion's do: its inset is only the room before its markers. */
+  /* A list's lines run to the column's end: its inset is only the room before its markers. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
     padding-inline-end: 0;
   }
@@ -226,51 +226,6 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
   }
-  /*
-   * Boxed markers: each drawn by the item's ::before, centred in a box the marker width wide, the
-   * marker inset from the list's start, level with the item's first line.
-   */
-  @container style(--editor-bullet-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
-      padding-inline-start: calc(1.6em - 1.6em);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"])) > :where(li) {
-      position: relative;
-      list-style-type: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, var(--list-bullet));
-      position: absolute;
-      inset-inline-start: calc(0px - 1.6em);
-      width: 1.6em;
-      margin-block-start: calc(0px + 0px);
-      text-align: center;
-      font: inherit;
-    }
-  }
-  @container style(--editor-number-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
-      position: relative;
-      list-style-type: none;
-      padding-inline-start: calc(1.6em - 1.6em);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
-      content: counter(list-item, var(--list-number)) ".";
-      position: absolute;
-      inset-inline-start: calc(0px - 1.6em);
-      width: 1.6em;
-      margin-block-start: 0px;
-      text-align: center;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
     margin: 0;
   }
@@ -369,7 +324,7 @@
   /*
    * Tables, as prosemirror-tables' schema has them (`table`, `table_row`, `table_cell`, `table_header`),
    * with or without @editor-components/table, which adds the scroll area and the sticky header row:
-   * as wide as --editor-table-width, each column --editor-table-column-width until dragged, and
+   * as wide as the text, each column 100px until dragged, and
    * prosemirror-tables' column resize handle.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
@@ -446,28 +401,6 @@
 }
 
 /* @editor-components/table-of-contents */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.table-of-contents {
   /*
    * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
@@ -517,28 +450,6 @@
 }
 
 /* @editor-components/block-selection */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.block-selection {
   /* Blocks selected as blocks (`blockSelection`): the tint's corners, which a block's own give way to. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
@@ -563,28 +474,6 @@
 }
 
 /* @editor-components/autocomplete */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.autocomplete {
   /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
      reaching past the text by its padding at the sides, where the negative margins keep the text
@@ -619,28 +508,6 @@
 }
 
 /* @editor-components/extensions */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.extensions {
   /*
    * Flat lists, from flatList: an item is its marker and its blocks, its text as far in as a
@@ -761,47 +628,6 @@
     content: counter(editor-list, var(--list-number)) ". ";
     font: inherit;
     font-variant-numeric: tabular-nums;
-  }
-  /* Boxed markers, as nested lists' are (react's base.css): the marker drawn centred in its box. */
-  @container style(--editor-bullet-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      content: counter(list-item, var(--list-bullet));
-      display: block;
-      margin-block-start: 0px;
-      text-align: center;
-      font: inherit;
-    }
-  }
-  @container style(--editor-number-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
-      content: counter(editor-list, var(--list-number)) ".";
-      display: block;
-      text-align: center;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-      inset-inline-start: 0px;
-      justify-content: center;
-      width: 1.6em;
-    }
   }
   /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
@@ -1055,19 +881,6 @@
     border-radius: 0.2em;
     cursor: pointer;
   }
-  /* A to-do's box in a boxed marker's place: centred in the marker's box, its text at the indent. */
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 0;
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
-      margin-inline: calc((1.6em - 1em) / 2 + 0px - 0px) calc(1.6em - 0px - (1.6em + 1em) / 2);
-    }
-  }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
     border-color: var(--primary, light-dark(#2563eb, #60a5fa));
@@ -1080,12 +893,9 @@
     position: absolute;
     inset: 0;
     background: var(--primary-foreground, #fff);
-    mask: var(
-      --editor-checkbox-mark,
+    mask:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
-        center /
-      100% no-repeat
-    );
+      center / 100% no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
     flex: 1;
@@ -1126,28 +936,6 @@
 }
 
 /* @editor-components/code-block */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.code-block {
   /* Code reads left to right in right-to-left text too, its punctuation where it was typed. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
@@ -1298,28 +1086,6 @@
 }
 
 /* @editor-components/mermaid */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.mermaid {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {
     display: flex;
@@ -1344,28 +1110,6 @@
 }
 
 /* @editor-components/collaboration */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.collaboration {
   /*
    * Other people's cursors (@editor-components/collaboration): a line in their color with their name
@@ -1414,28 +1158,6 @@
 }
 
 /* @editor-components/mentions */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.mentions {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
     border-radius: max(0px, calc(var(--radius, 10px) - 6px));
@@ -1515,28 +1237,6 @@
 }
 
 /* @editor-components/page */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.page {
   /*
    * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
@@ -1599,10 +1299,10 @@
    * whatever the text's.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
-    --editor-font: ui-serif, Georgia, Cambria, serif;
+    --font-sans: ui-serif, Georgia, Cambria, serif;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
-    --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    --font-sans: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
     --editor-font-size: 0.875rem;
@@ -1616,32 +1316,10 @@
 }
 
 /* @editor-components/table */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.table {
   /*
    * Tables, from table: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
-   * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
+   * table is wider than it. Its columns are 100px until dragged by their border.
    * On a page the area spans the text column; a look that lets tables reach the page's edges spans
    * them full-start to full-end, padded by --editor-page-inset so the first column stays under the text.
    */
@@ -1685,28 +1363,6 @@
 }
 
 /* @editor-components/math */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.math {
   /* Equations, from @editor-components/math's views */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) {
@@ -1809,28 +1465,6 @@
 }
 
 /* @editor-components/media */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.media {
   /* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]) {
@@ -1937,7 +1571,7 @@
     height: 15px;
     cursor: row-resize;
   }
-  /* Notion's: a dark pill a little inside the edge, centred on it, ringed in white. It sits on the
+  /* A dark pill a little inside the edge, centred on it, ringed in white. It sits on the
      picture, not the page, so its colors are the picture's contrast in either theme, not the theme's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
     content: "";
@@ -2249,28 +1883,6 @@
 }
 
 /* @editor-components/embed */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.embed {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"] [data-slot="media-placeholder"])::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
@@ -2417,28 +2029,6 @@
 }
 
 /* @editor-components/columns */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.columns {
   /* Columns, from @editor-components/columns: shares of the row in --editor-column-width (or, while a
      resize moves, --editor-column-preview-width), the gaps between. */
@@ -2495,28 +2085,6 @@
 }
 
 /* @editor-components/comments */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.comments {
   /* Commented text, from @editor-components/comments, and the comment that is open. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
@@ -2530,28 +2098,6 @@
 }
 
 /* @editor-components/review */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.review {
   /* Suggested edits, from @editor-components/review's suggestions: inserted text underlined in
      one color, deleted text struck through in another, and a whole block the same. */
@@ -2567,28 +2113,6 @@
 }
 
 /* @editor-components/message */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
-
 @layer editor-components.message {
   /* A message box's list items keep a little air, though its blocks have none between them. */
   :where([data-slot="message-composer"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(li),

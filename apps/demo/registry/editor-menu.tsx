@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * popup and rows the editor draws itself. The popup is Base UI's positioner and popup, as
  * `EditorPopoverContent` is, since shadcn/ui's `DropdownMenuContent` passes on only side and align:
  * it portals into the editor's container and can open against an anchor that isn't its trigger. The
- * rows are --editor-menu-item-height tall, highlighted in `--accent`, and show a command's keys.
+ * rows are 28px tall, highlighted in `--accent`, and show a command's keys.
  */
 
 /** A menu's surface, for any popup that should look like one. */
@@ -25,7 +25,7 @@ export const menuSurface =
   "cn-editor-menu-surface font-sans rounded-lg border border-border bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] shadow-md ring-0 outline-none";
 
 /**
- * How a menu opens from a click: a fade over --editor-menu-duration, from --editor-menu-enter-scale. Opened by the keys
+ * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
  * (`data-instant`, Base UI's) or with reduced motion it is there at once. It closes at once, as
  * nothing changes as it ends. `cn-editor-menu-enter` is the hook a style times its fade on.
  */
@@ -134,7 +134,7 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
      * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
      */
     initialFocus?: boolean | (() => boolean) | undefined;
-    /** The menu's name, for its own tokens: `[data-menu="color"] { --editor-menu-width: 220px }`. */
+    /** The menu's name, as `data-menu`, for a style to size it apart: `[[data-menu=color]_&]:w-55`. */
     "data-menu"?: string | undefined;
   };
 

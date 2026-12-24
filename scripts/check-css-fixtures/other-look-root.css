@@ -1,8 +1,0 @@
-/* A look reaching another look's root. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    /* r */ :where(.style-claude) .cn-editor-menu-item {
-      border-radius: 4px;
-    }
-  }
-}

@@ -86,6 +86,7 @@ const groups = [
     { name: "--editor-fade", doc: "A scrolling row's mask (`editor-scroll-fade`)." },
     { name: "--editor-fade-start", doc: "How far the mask fades at the row's start." },
     { name: "--editor-fade-end", doc: "How far the mask fades at the row's end." },
+    { name: "--editor-page-inset", doc: "Read only: the text column's distance from a page's edge, for a block that reaches it." },
   ]),
 ];
 

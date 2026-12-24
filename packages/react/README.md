@@ -57,11 +57,11 @@ export default function Page() {
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
 | `@editor-components/react/utils` | `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
-| `/tokens.css` | The editor's own sizes and spacing (`--editor-*`); colors are shadcn's variables |
+| `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
-| `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
-| `/content.css` | `base.css` and every package's `styles.css` in one file |
-| `/theme.css` | Tailwind v4 utilities for the tokens |
+| `/base.css` | What the text needs to work: how it wraps and breaks, the selection, the gap cursor, at zero specificity |
+| `/content.css` | `base.css` and every package's `styles.css` in one file (14 KB, about 1.3 KB minified and compressed) |
+| `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
 ## Rendering and dispatch
@@ -115,7 +115,7 @@ The node and mark view props (`NodeViewComponentProps`, `MarkViewComponentProps`
 
 ## Styling
 
-Every part reads shadcn/ui's variables for colors and corners, and the editor's tokens (`--editor-*` in `tokens.css`) for sizes. Set either on the editor or an ancestor to restyle what is inside:
+The packages draw nothing of a look: their stylesheets hold what the editor needs to work. How it looks is the registry's: its components' Tailwind classes, and `editor.css` for the text, both reading shadcn/ui's variables and the editor's few (`--editor-*` in `tokens.css`). Set either on the editor or an ancestor to restyle what is inside:
 
 ```css
 .compact {
@@ -127,19 +127,19 @@ Every part reads shadcn/ui's variables for colors and corners, and the editor's 
 
 ### Stylesheets
 
-Import `tokens.css`, `base.css` for the text, and the `styles.css` of each package you use that draws something. Packages that draw nothing (`core`, `markdown`, `find`, `toolbar` and others) ship none.
+Import `tokens.css`, `base.css`, the `styles.css` of each package you use that has one, and the registry's `editor.css` (`@editor/init` installs it):
 
 ```css
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/base.css";
 @import "@editor-components/extensions/styles.css";
 @import "@editor-components/mentions/styles.css";
-@import "@editor-components/table/styles.css";
+@import "../components/editor.css";
 ```
 
-`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `table-of-contents` each ship `styles.css`. `content.css` combines them all. `base.css` draws prosemirror-tables' cells, so plain prosemirror-tables needs no package. `@editor-components/table/styles.css` adds the scroll area, breakout, sticky header row and resize preview.
+`autocomplete`, `code-block`, `collaboration`, `columns`, `embed`, `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid` and `table-of-contents` each ship `styles.css`; `content.css` combines them all. With only those, the parts work unstyled.
 
-`<Editor.Content unstyled />` (or `Composer.Content`'s) opts one editor's text out of these stylesheets. It renders `data-unstyled`, which every text rule excludes. Tokens still apply, and menus and toolbars keep their styles.
+`<Editor.Content unstyled />` (or `Composer.Content`'s) opts one editor's text out of `editor.css`. It renders `data-unstyled`, which every rule of it excludes. The variables still apply, and menus and toolbars keep their classes.
 
 Every rule is in a cascade layer under `editor-components`, so your unlayered CSS wins at any specificity and in any order. Each file declares the layer order first, so import order doesn't matter:
 
@@ -163,11 +163,11 @@ Your own layer wins only if it comes after the editor's: `@layer editor-componen
 
 ### Looks
 
-The package draws a neutral look in shadcn's variables, so it follows your shadcn theme. Looks measured from Notion, Linear, Slack, Claude and ChatGPT are in the registry (`npx shadcn@latest add @editor/notion-page`). Each installs its stylesheet, scoped to `.style-<name>`, beside its components.
+The registry's components draw a neutral look in shadcn's variables, so they follow your shadcn theme. Looks measured from Notion, Linear, Slack, Claude and ChatGPT are registry styles (`npx shadcn@latest add @editor/notion-page`): each installs its own copy of the components it changes, its variables on `.style-<name>`, and the text at its sizes.
 
 ### Tailwind
 
-Import `theme.css` after Tailwind and `tokens.css`. It adds `font-editor`, `font-editor-mono`, the editor's focus ring and scroll fades. Colors use shadcn's own utilities:
+Import `theme.css` after Tailwind and `tokens.css`. It maps the editor's variables into Tailwind's theme (`bg-editor-selection`, `text-editor`, `max-w-editor-page`) and adds the editor's focus ring and scroll fades. Colors use shadcn's own utilities:
 
 ```css
 @import "tailwindcss";
@@ -176,7 +176,7 @@ Import `theme.css` after Tailwind and `tokens.css`. It adds `font-editor`, `font
 ```
 
 ```tsx fragment
-<Editor.Content className="font-editor text-foreground" />
+<Editor.Content className="font-sans text-editor text-foreground" />
 ```
 
 ### StyleX
@@ -190,8 +190,8 @@ import { tokens } from "@editor-components/react/tokens.stylex";
 
 const styles = stylex.create({
   content: {
-    fontFamily: tokens["--editor-font"],
     fontSize: tokens["--editor-font-size"],
+    lineHeight: tokens["--editor-line-height"],
   },
 });
 

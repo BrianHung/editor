@@ -252,15 +252,17 @@ function Row({
   return (
     <>
       {Icon && (
-        <span aria-hidden className="cn-chatgpt-composer-row flex size-(--editor-icon-size) flex-none items-center justify-center text-muted-foreground">
+        <span aria-hidden className="flex size-4 flex-none items-center justify-center w-5 h-5 text-foreground cn-chatgpt-composer-row">
           <Icon size={18} />
         </span>
       )}
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex-none">{label}</span>
-        {description && <span className="cn-chatgpt-composer-row-menu-muted truncate text-muted-foreground">{description}</span>}
+        {description && <span className="truncate text-[color:light-dark(#6e6e6e,_#afafaf)] cn-chatgpt-composer-row-menu-muted">{description}</span>}
       </span>
-      {more && <EditorIcons.chevronRight aria-hidden className="size-[12px] cn-chatgpt-composer-row-icon flex-none text-muted-foreground" />}
+      {more && (
+        <EditorIcons.chevronRight aria-hidden className="size-[12px] flex-none text-[color:light-dark(#6e6e6e,_#afafaf)] cn-chatgpt-composer-row-icon" />
+      )}
       {checked && (
         <>
           <SFCheckmark aria-hidden size={12} className="flex-none" />
@@ -274,7 +276,12 @@ function Row({
 /** The last row of `@` and `+`, scrolled with the list, measured in ChatGPT: 14px muted text, 5px by 8px, no rule over it. */
 export function SearchHint({ className, ...props }: Omit<ComponentProps<"div">, "children">) {
   return (
-    <div aria-hidden data-slot="chatgpt-composer-search-hint" className={cn("px-2 py-[5px] text-[14px] text-muted-foreground leading-5", className)} {...props}>
+    <div
+      aria-hidden
+      data-slot="chatgpt-composer-search-hint"
+      className={cn("px-2 py-[5px] text-[14px] leading-5 text-[color:light-dark(#6e6e6e,_#afafaf)]", className)}
+      {...props}
+    >
       Type to search plugins
     </div>
   );

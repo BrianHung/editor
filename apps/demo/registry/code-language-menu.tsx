@@ -149,7 +149,7 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
+            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none",
             "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
             menuEnter,
             className,

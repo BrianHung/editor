@@ -42,7 +42,7 @@ import { notionEmojiKeywords, notionEmojiRank, notionPalette } from "./notion-da
 import { NotionMenus, notionMentions } from "./notion-menus";
 import { NotionToolbar } from "./notion-toolbar";
 import "./notion.css";
-import "./notion-page.css";
+import "./notion-editor.css";
 
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
 
@@ -119,7 +119,7 @@ export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, 
           data-slot="notion-page"
           data-style="notion"
           className={cn(
-            "style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink) font-(family-name:--notion-font)",
+            "style-notion @container flex min-h-0 flex-1 flex-row bg-[color:light-dark(#fff,_#191919)] text-[color:light-dark(#2c2c2b,_#f0efed)] font-[family-name:ui-sans-serif,_-apple-system,_BlinkMacSystemFont,_Segoe_UI_Variable_Display,_Segoe_UI,_Helvetica,_Apple_Color_Emoji,_Arial,_sans-serif]",
             className,
           )}
           {...props}
@@ -160,10 +160,10 @@ function Page({
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (
-    // The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone, with less room above the header).
+    // The page spans the scroller: its text column is the style's, and its gutters Notion's 96px (24px on a phone, with less room above the header).
     <div
       ref={setScroller}
-      className="relative min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:80px] @min-[640px]:[--editor-page-icon-padding:96px]"
+      className="relative min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px]"
     >
       {/* The room below the last block is the page's own: a click there starts a block at the end. */}
       <PageEditor.Root defaultContent={content} setup={notionPage} extension={extension}>
@@ -199,23 +199,23 @@ function Page({
   );
 }
 
-const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar name={name} size={size} color="var(--notion-accent)" fontSize={11} />;
+const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar name={name} size={size} color="#e16259" fontSize={11} />;
 
 /** Before send in the comment box, as Notion's: a paperclip, and @, which opens the mention menu. */
 function CommentActions() {
   const run = useCommand();
-  const icon = "cn-notion-page-icon flex size-6 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-accent";
+  const icon = "flex size-6 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-muted cn-notion-page-icon";
   return (
     <>
       <span aria-hidden className={icon}>
         <EditorIcons.attach className="size-4" />
       </span>
-      {/* Your ghost Button, its hover fill, press and icon size the look's --editor-button-* (notion-page.css). */}
+      {/* Your ghost Button, at the page's size. */}
       <Button
         variant="ghost"
         size="icon"
         aria-label="Mention"
-        className="cn-notion-page size-6 rounded-[6px] border-0 bg-clip-border text-muted-foreground transition-none hover:text-muted-foreground aria-expanded:text-muted-foreground hover:bg-accent dark:hover:bg-accent aria-expanded:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-(--editor-icon-size)"
+        className="size-6 rounded-[6px] border-0 bg-clip-border transition-none hover:text-muted-foreground aria-expanded:text-muted-foreground dark:hover:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-4 data-active:text-[color:#2783de] hover:bg-muted text-[color:light-dark(#383836,_#e6e5e3)] data-popup-open:bg-muted aria-expanded:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page"
         onMouseDown={keepFocus()}
         onClick={() => run(autocompletion.openWith("@"))}
       >
@@ -236,10 +236,10 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
   return (
     <nav
       aria-hidden
-      className="hidden w-60 shrink-0 flex-col gap-px border-(--notion-sidebar-border) border-r bg-(--notion-sidebar-background) px-2 pt-2 text-(--notion-sidebar-color) @min-[880px]:flex"
+      className="hidden w-60 shrink-0 flex-col gap-px border-[color:light-dark(#f0efed,_rgb(255_255_255_/_0.055))] border-r bg-[color:light-dark(#f9f8f7,_#202020)] px-2 pt-2 text-[color:light-dark(#5f5e59,_#9b9b9b)] @min-[880px]:flex"
     >
-      <div className="flex h-8 items-center gap-2 px-2 font-medium text-(--notion-ink) text-[14px]">
-        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-(--notion-accent) font-semibold text-[12px] text-white">A</span>
+      <div className="flex h-8 items-center gap-2 px-2 font-medium text-[color:light-dark(#2c2c2b,_#f0efed)] text-[14px]">
+        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-[color:#e16259] font-semibold text-[12px] text-white">A</span>
         <span className="truncate">Atlas</span>
         <SFChevronDown size={10} className="opacity-60" />
         <span className="ml-auto flex size-7 items-center justify-center">
@@ -252,12 +252,15 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
           {label}
         </div>
       ))}
-      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-(--notion-faint) text-[12px]">Private</div>
+      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[color:light-dark(#a19e99,_#9b9b9b)] text-[12px]">Private</div>
       {PAGES.map((p) => (
-        <div key={p.title} className={p.active ? `${row} bg-(--notion-hover) text-(--notion-ink)` : row}>
+        <div
+          key={p.title}
+          className={p.active ? `${row} bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] text-[color:light-dark(#2c2c2b,_#f0efed)]` : row}
+        >
           <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
           <span className="truncate">{p.title}</span>
-          {moved.has(p.title) && <span className="ml-auto text-(--notion-faint) text-[12px]">{moved.get(p.title)?.length}</span>}
+          {moved.has(p.title) && <span className="ml-auto text-[color:light-dark(#a19e99,_#9b9b9b)] text-[12px]">{moved.get(p.title)?.length}</span>}
         </div>
       ))}
     </nav>
@@ -267,16 +270,19 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
 function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void; crumbSlot: (slot: HTMLSpanElement | null) => void }) {
   return (
     <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]">
-      <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 text-(--notion-muted) @min-[880px]:hidden @min-[480px]:flex">
+      <span
+        aria-hidden
+        className="hidden h-6 items-center rounded-[4px] px-1.5 text-[color:light-dark(#7d7a75,_#9b9b9b)] @min-[880px]:hidden @min-[480px]:flex"
+      >
         Atlas
       </span>
-      <span aria-hidden className="hidden text-(--notion-separator) @min-[880px]:hidden @min-[480px]:inline">
+      <span aria-hidden className="hidden text-[color:light-dark(rgb(55_53_47_/_0.35),_rgb(255_255_255_/_0.2))] @min-[880px]:hidden @min-[480px]:inline">
         /
       </span>
       <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" />
       <div className="ml-auto flex items-center gap-1">
         <span aria-hidden className="contents">
-          <span className="hidden px-2 text-(--notion-faint) @min-[560px]:inline">Edited just now</span>
+          <span className="hidden px-2 text-[color:light-dark(#a19e99,_#9b9b9b)] @min-[560px]:inline">Edited just now</span>
           <span className="flex h-7 items-center rounded-[4px] px-2">Share</span>
           <span className="flex size-7 items-center justify-center">
             <SFStar size={16} />
@@ -291,12 +297,7 @@ function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | nu
 /** The outline at the page's right edge, below the cover while the page has one. */
 function Outline({ container }: { container: HTMLElement | null }) {
   const { cover } = usePageAttrs();
-  return (
-    <PageOutline
-      container={container}
-      className={`hidden @min-[880px]:block ${cover ? "top-[calc(44px+var(--editor-page-cover-height)+32px)]" : "top-[174px]"}`}
-    />
-  );
+  return <PageOutline container={container} className={`hidden @min-[880px]:block ${cover ? "top-[calc(44px+min(30vh,280px)+32px)]" : "top-[174px]"}`} />;
 }
 
 /** The top bar's page: its icon and title as the page has them, "New page" while untitled. */
@@ -325,7 +326,7 @@ function PageMenu({ container }: { container: HTMLElement | null }) {
     <EditorMenu>
       <EditorMenuTrigger
         aria-label="Page settings"
-        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-(--notion-hover) focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] focus-visible:ring-2 focus-visible:ring-ring"
       >
         <SFEllipsis size={16} />
       </EditorMenuTrigger>

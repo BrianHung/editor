@@ -4,7 +4,7 @@ import { type CompletionOption, type CompletionSection, autocompletionOf } from 
 import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { usePhrase, useTextDirection, type VirtualAnchor, useEditorState, useEditorView } from "@editor-components/react";
 import { useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
-import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, type CSSProperties, useMemo, useRef, useState, useEffect } from "react";
+import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState, useEffect } from "react";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
@@ -20,9 +20,9 @@ export interface MenuPlacementProps {
   side?: "top" | "bottom" | undefined;
   /** What it opens against, instead of the query's chip: the whole message box, or an element or anchor of the app's. */
   anchor?: Element | VirtualAnchor | null | undefined;
-  /** The gap between the menu and what it opens against (negative overlaps it); --editor-menu-trigger-gap by default. */
+  /** The gap between the menu and what it opens against (negative overlaps it), in place of the style's. */
   sideOffset?: number | undefined;
-  /** How far it moves along the line from its start (negative, back); --editor-menu-trigger-shift by default. */
+  /** How far it moves along the line from its start (negative, back), in place of the style's. */
   alignOffset?: number | undefined;
   /** With `anchor`, only the side comes from it: along the line the menu stays at the chip. */
   followChip?: boolean | undefined;
@@ -72,9 +72,9 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 
 /**
  * The gap to what a menu opens against, and its shift along the line: the popup's margins, so a
- * style sets them in CSS (--editor-menu-trigger-gap, --editor-menu-trigger-shift) and a prop over it.
+ * style sets them as classes (`cn-menu-gap`), and `sideOffset` and `alignOffset` take their place.
  */
-export const menuGap = "data-[side=bottom]:mt-1 data-[side=top]:mb-1 ms-0";
+export const menuGap = "cn-menu-gap data-[side=bottom]:mt-1 data-[side=top]:mb-1 ms-0";
 
 /**
  * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
@@ -105,10 +105,6 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
     setKept(submenu && (placed === "top" || placed === "bottom") ? placed : null);
   }, [submenu]);
 
-  const style: CSSProperties & { "--editor-menu-trigger-gap"?: string; "--editor-menu-trigger-shift"?: string } = {};
-  if (sideOffset !== undefined) style["--editor-menu-trigger-gap"] = `${sideOffset}px`;
-  if (alignOffset !== undefined) style["--editor-menu-trigger-shift"] = `${alignOffset}px`;
-
   return {
     ref,
     dir,
@@ -117,7 +113,12 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
     align: "start",
     sideOffset: 0,
     alignOffset: 0,
-    style,
+    // in place of the style's margins (menuGap), on whichever side it opens: the same margins, at the props' lengths
+    offsets: cn(sideOffset !== undefined && "data-[side=bottom]:mt-(--menu-gap) data-[side=top]:mb-(--menu-gap)", alignOffset !== undefined && "ms-(--menu-shift)"),
+    style: {
+      ...(sideOffset !== undefined && { "--menu-gap": `${sideOffset}px` }),
+      ...(alignOffset !== undefined && { "--menu-shift": `${alignOffset}px` }),
+    } as CSSProperties,
     collisionPadding: 8,
     collisionBoundary: props.collisionBoundary ?? placed.collisionBoundary ?? "clipping-ancestors",
     collisionAvoidance: { side: submenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" },
@@ -254,8 +255,8 @@ const ItemIndex = createContext<number | null>(null);
 const Columns = createContext(1);
 
 /**
- * Opened by typing, so at once unless a style sets `--editor-menu-typed-duration`. It names what a
- * fade changes, so a duration never slides the list as it is placed.
+ * Opened by typing, so at once unless a style gives it a duration (`cn-editor-menu-enter`). It names
+ * what a fade changes, so a duration never slides the list as it is placed.
  */
 const typedOpen =
   "cn-editor-menu-enter [transition-property:opacity,scale] origin-(--transform-origin) duration-0 ease-out data-starting-style:scale-100 data-starting-style:opacity-0 motion-reduce:transition-none";
@@ -286,12 +287,7 @@ function Content({
   ...props
 }: AutocompleteMenuContentProps) {
   const { list, open } = useAutocompleteMenuState("Content");
-  const {
-    ref: placed,
-    dir,
-    style: gap,
-    ...position
-  } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
+  const { ref: placed, dir, style: lengths, offsets, ...position } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
   const popupRef = useMergedRef(placed, ref);
   return (
     <Popover open={open} onOpenChange={(next) => !next && list.close()}>
@@ -305,8 +301,8 @@ function Content({
         finalFocus={false}
         role="presentation"
         // Clear, for the card inside.
-        className={cn("relative block font-editor", menuGap, typedOpen, className)}
-        style={typeof style === "function" ? style : { ...gap, ...style }}
+        className={cn("relative block font-sans", menuGap, offsets, typedOpen, className)}
+        style={typeof style === "function" ? style : { ...lengths, ...style }}
         {...props}
       />
     </Popover>

@@ -10,6 +10,7 @@
     "test:e2e:release": "node ../../scripts/caches.mjs sh -c 'playwright install chromium webkit firefox && playwright test'",
     "typecheck": "tsc --noEmit",
     "build:registry": "node scripts/build-registry.mjs",
+    "build:styles": "node scripts/build-styles.mjs",
     "deploy": "npm run build && npx wrangler deploy"
   },
   "dependencies": {

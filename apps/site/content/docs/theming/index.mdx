@@ -1,116 +1,104 @@
 ---
 title: Theming
-description: Colors, sizes, dark mode and looks, from shadcn's variables and the editor's tokens.
+description: CSS variables, Tailwind classes and styles, as in shadcn/ui.
 ---
 
 import * as api from "@/docs/api";
 
-The editor uses your shadcn/ui theme. Every color, border, corner and shadow reads shadcn's variables, through a token of the part's own where a look may set it apart. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
+The editor's components are styled with Tailwind classes that read your shadcn/ui variables. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
 
-## shadcn's variables
+## CSS variables
 
-The parts read these variables, each with a neutral fallback for apps without shadcn:
+The components use shadcn/ui's variables and its convention: `--background` for a surface, `--foreground` for the text on it.
 
-<AttrTable head={["Variable", "What reads it"]} rows={api.tokens.slice(0, 3)} />
+<AttrTable head={["Variable", "What reads it"]} rows={api.tokens} />
 
-```css
+```css title="app/globals.css"
 :root {
   --primary: oklch(0.55 0.2 290);
   --radius: 0.75rem;
 }
 ```
 
-## The editor's own tokens
-
-A token is one of the editor's own CSS variables, `--editor-*`, for what shadcn has no variable for: typeface, text size, block spacing, icon and row sizes. Their defaults are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
+The editor adds a few variables of its own, for what shadcn has none for: the text's size, the room between blocks, a page's widths and the selection's tint. Their defaults are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
 
 ```css
 .compact-editor {
   --editor-font-size: 14px;
   --editor-block-gap: 0;
-  --editor-menu-item-height: 1.5rem;
 }
 ```
 
-The [reference](#reference) lists every token and its default. With Tailwind CSS, `theme.css` adds utilities for them, such as `font-editor` and `rounded-editor-popup`.
+## Tailwind classes
 
-## Parts' surfaces
+`@editor-components/react/theme.css` maps the editor's variables into Tailwind's theme, as shadcn's `@theme inline` does for its own:
 
-A part that a look draws apart from the page has tokens for its surface. Each is unset, and reads the shadcn/ui variable it stands for, so your theme still reaches it:
-
-- **Popups** (menus, popovers, the find bar, dialogs): `--editor-popup-radius`, `--editor-popup-background`, `--editor-popup-border`, `--editor-popup-border-width` and `--editor-popup-shadow`, which read `--radius`, `--popover` and `--border`.
-- **The formatting toolbar**: `--editor-toolbar-radius`, `--editor-toolbar-background`, `--editor-toolbar-border` and `--editor-toolbar-shadow`, which read the popup's, and its buttons' `--editor-toolbar-button-active`.
-- **Menus**: `--editor-menu-padding-block` and `--editor-menu-padding-inline`, which read `--editor-menu-padding`; `--editor-menu-item-highlight` for the highlighted row and the controls inside a popup, which reads `--accent`; `--editor-menu-muted` for their secondary text, which reads `--muted-foreground`; and the label, separator, icon and shortcut tokens beside them. A row's shortcut keys and its Markdown take `--editor-menu-shortcut-color` and `--editor-menu-shortcut-font-size`; the keys also take `--editor-menu-shortcut-weight` and `--editor-menu-shortcut-tracking`. A menu fades in over `--editor-menu-duration`, on `--editor-menu-easing`, growing from `--editor-menu-enter-scale` at `--editor-menu-origin`; a menu opened by typing takes `--editor-menu-typed-duration` instead, and opens at once by default.
-- **Quiet buttons** (a toolbar's, the find bar's, a block's handle): `--editor-button-hover` and `--editor-button-radius`, which read `--accent` and `--radius` less 2px.
-- **Tooltips**: `--editor-tooltip-background` and `--editor-tooltip-foreground`, which read `--foreground` and `--background`, and their size and spacing.
-- **Images, videos, files and embeds**: `--editor-media-fill`, the `--editor-media-placeholder-*` tokens for an empty block, `--editor-media-caption-color`, `--editor-media-error-color` and `--editor-progress-track`, which read `--muted`, `--muted-foreground`, `--accent` and `--destructive`.
-- **The message box**: `--editor-composer-radius`, `--editor-composer-background`, `--editor-composer-border`, the focus tokens, `--editor-composer-button-size` and `--editor-composer-button-radius` for its buttons, and `--editor-composer-send-radius` when Send's corners differ from the others'.
-- **Switches** in a menu: `--editor-switch-track` and `--editor-switch-checked`, which read `--border` and `--primary`.
-- **The page's outline**: `--editor-outline-line` and `--editor-outline-line-active`, the lines that stand for its headings, which read `--muted-foreground` and `--foreground`.
-
-```css
-.my-editor {
-  --editor-popup-radius: 12px;
-  --editor-popup-border-width: 0;
-  --editor-popup-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
-}
-```
-
-## Text in the page
-
-The page's text has tokens for what a look most often changes, so a look sets a value instead of restating a rule:
-
-- **Links**: `--editor-link-color`, `--editor-link-weight`, `--editor-link-opacity`, `--editor-link-decoration` and `--editor-link-hover-decoration`, with the underline's color, thickness and offset. A table of contents, a bookmark and a file keep their own color and line.
-- **Code**: inline code's `--editor-code-border` and `--editor-code-shadow`, beside its fill, corners and padding; a code block's `--editor-code-block-padding-block`, `--editor-code-block-padding-inline`, `--editor-code-block-color`, and `--editor-code-header-space` for the room above its lines that holds the language and Copy.
-- **Mentions**: `--editor-mention-margin`, outside a person's chip, so its fill can reach past the text without moving it.
-- **What you type to open a menu** (`/`, `@`, `:`): `--editor-query-padding-block`, `--editor-query-padding-start`, `--editor-query-padding-end`, `--editor-query-border`, `--editor-query-radius` and `--editor-query-background`. The chip reaches back by its padding, so the text stays where it was.
-- **Toggle headings** take the space above a heading of their level, `--editor-h1-space` to `--editor-h6-space`.
-- **Dividers**: `--editor-divider-color`, which reads `--border`.
-- **Bookmarks**: `--editor-bookmark-border` and `--editor-bookmark-radius`, which read `--border` and `--radius` less 2px.
-
-## List markers
-
-Bullets and numbers are the browser's own markers, hung before the text. `--editor-bullet-1` to `--editor-bullet-3` and `--editor-number-1` to `--editor-number-3` name each level's style; past the third level the three repeat, unless `--editor-bullet-deep` or `--editor-number-deep` names one style for every deeper level. `--editor-number-numerals` sets the figures, tabular by default.
-
-To draw a marker of your own size and font, set its layout to `box`. The marker is then drawn centred in a box `--editor-list-marker-width` wide, `--editor-list-marker-inset` from the list's start, in `--editor-bullet-font` or `--editor-number-font`. `--editor-bullet-shift` moves a bullet up or down from its line:
-
-```css
-.my-editor {
-  --editor-bullet-layout: box;
-  --editor-bullet-font: 24px/1 Arial, sans-serif;
-  --editor-list-marker-width: 24px;
-}
-```
-
-`--editor-checkbox-layout: box` centres a to-do's box in the same place. Outside a boxed layout, a to-do's box sits `--editor-checkbox-inset` from the list's start, `--editor-checkbox-gap` before its text.
-
-## Selection color
-
-`--editor-selected` tints what is selected whole: blocks, an image, an equation. The line that shows where a drag drops is the same color at three times its alpha. By default it takes `--primary`'s hue, and blue where `--primary` is gray, as under the Neutral base. Set it for another color:
-
-```css
-:root {
-  --editor-selected: oklch(0.62 0.17 255 / 16%);
-}
-```
+<AttrTable
+  head={["Class", "Variable"]}
+  rows={[
+    ["`bg-editor-selection`", "`--editor-selected`"],
+    ["`text-editor`, `leading-editor`", "`--editor-font-size`, `--editor-line-height`"],
+    ["`gap-editor-block`, `my-editor-block`", "`--editor-block-gap`"],
+    ["`max-w-editor-page`, `max-w-editor-page-wide`", "`--editor-page-content-width`, `--editor-page-wide-width`"],
+    ["`px-editor-gutter`", "`--editor-page-gutter`"],
+    ["`text-editor-code-keyword`, …", "`--editor-code-*`, the syntax colors"],
+  ]}
+/>
 
 ## Dark mode
 
-The fallbacks use `light-dark()`, so they follow the element's `color-scheme`. With shadcn/ui, nothing more is needed: its `.dark` class sets its variables, and the editor reads them.
+The variables use `light-dark()` where they have a default, so they follow the element's `color-scheme`. With shadcn/ui, nothing more is needed: its `.dark` class sets its variables, and the components read them.
 
 ```css
 :root {
-  color-scheme: light dark; /* follow the system */
+  color-scheme: light dark;
 }
 
 .dark {
-  color-scheme: dark; /* or force it, for a class-based toggle */
+  color-scheme: dark;
 }
 ```
 
+## Restyling a component
+
+A component is yours once installed: its classes are in `components/ui`. To give a menu's rows more room and a bolder highlight, edit the row's `className`:
+
+```tsx title="components/ui/editor-menu.tsx"
+export const menuItem =
+  "cn-editor-menu-item group/item flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1 text-sm outline-none data-highlighted:bg-primary data-highlighted:text-primary-foreground";
+```
+
+Every menu row in every menu follows, as each composes `menuItem`. Each part also takes a `className`, merged with its own by `cn()`, and names itself in `data-slot`, with its state in `data-*` attributes:
+
+```tsx
+<SlashMenu className="w-80" />
+```
+
+```css
+[data-slot="autocomplete-item"][data-highlighted] {
+  font-weight: 500;
+}
+```
+
+## Styles
+
+A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes, its variables on a class, and the sizes of what the editor draws itself.
+
+<AttrTable head={["Block", "Class"]} rows={api.shippedStyles} />
+
+```bash
+npx shadcn@latest add @editor/notion-page
+```
+
+```tsx
+<div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
+```
+
+The [gallery](/gallery/) shows each style on every component, with its code.
+
 ## Floating parts
 
-Menus and popovers render in a portal at the end of `document.body`, outside any themed element. Give them a container inside it:
+Menus and popovers render in a portal at the end of `document.body`, outside any element whose variables you set. Give them a container inside it:
 
 ```tsx
 import { useState } from "react";
@@ -136,53 +124,8 @@ export function ThemedEditor() {
 }
 ```
 
-## Product looks
-
-The packages ship only the neutral look. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are registry items. Each installs a stylesheet scoped to a class, for you to edit.
-
-<AttrTable head={["Block", "Stylesheet and class"]} rows={api.shippedStyles} />
-
-```bash
-npx shadcn@latest add @editor/notion-page
-```
-
-```tsx
-<div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
-```
-
-To write your own look, set shadcn's variables and the editor's tokens on a class. The [gallery](/gallery/) shows each look on every component.
-
-## Restyling a component
-
-There are three ways to restyle the slash menu, from the least code to the most.
-
-**1. Variables.** The menu's surface reads `--popover`, its highlighted row `--accent`, and its corners `--radius`. The popup and menu-row tokens set them for menus alone:
-
-```css
-.my-editor {
-  --popover: light-dark(#fafaf9, #1c1917);
-  --accent: light-dark(#ede9fe, #2e1065);
-  --radius: 0.75rem;
-  --editor-menu-item-height: 2rem;
-}
-```
-
-**2. State attributes.** Parts show their name in `data-slot` and their state in `data-*` attributes, which [Autocomplete](/docs/autocomplete-menu/#built-on-useautocomplete) lists:
-
-```css
-[data-slot="autocomplete-item"][data-highlighted] {
-  font-weight: 500;
-}
-
-[data-slot="autocomplete-list"][data-pending] {
-  opacity: 0.6;
-}
-```
-
-**3. The source.** Edit `components/ui/slash-menu.tsx` directly, or build your own menu on the [parts](/docs/autocomplete-menu/#built-on-useautocomplete).
-
 ## Reference
 
-Every token, with its default, from `tokens.css`.
+Every variable of the editor's, with its default, from `tokens.css`.
 
 <TokenTables />

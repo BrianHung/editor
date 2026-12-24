@@ -14,9 +14,9 @@ import demo from "@/pages/examples/editor-menu/demo.tsx?raw";
 
 The menu the toolbar, [Block Menu](/docs/block-menu/), [Color Menu](/docs/color-menu/), a message box's + and the media controls open.
 
-It builds on your shadcn [Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu), so Base UI handles keys, focus and dismissal. The editor supplies the popup and rows. The popup renders in the editor's portal container and can open at an anchor other than its trigger, such as the caret. It uses `--popover` and `--accent`, with rows `--editor-menu-item-height` tall, matching the [Autocomplete Menu](/docs/autocomplete-menu/).
+It builds on your shadcn [Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu), so Base UI handles keys, focus and dismissal. The editor supplies the popup and rows. The popup renders in the editor's portal container and can open at an anchor other than its trigger, such as the caret. It uses `--popover` and `--accent`, with rows 28px tall (`h-7`), matching the [Autocomplete Menu](/docs/autocomplete-menu/).
 
-Size one menu with CSS on its `data-menu`: `[data-menu="color"] { --editor-menu-width: 220px }`.
+Size one menu by its `className`, or select it by its `data-menu` from a parent: `[[data-menu=color]_&]:w-55`.
 
 ## Installation
 

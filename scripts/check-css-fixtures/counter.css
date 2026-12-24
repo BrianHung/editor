@@ -1,8 +1,0 @@
-/* A look counting list items itself. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    /* r */ :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      counter-reset: item;
-    }
-  }
-}

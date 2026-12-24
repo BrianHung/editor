@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 import { LinearMenus, linearMentionView } from "./linear-menus";
 import { LinearToolbar, linearKeys } from "./linear-toolbar";
 import "./linear.css";
-import "./linear-issue.css";
+import "./linear-editor.css";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
@@ -97,7 +97,10 @@ export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">,
         <div
           data-slot="linear-issue"
           data-style="linear"
-          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-editor text-foreground bg-(--linear-panel)", className)}
+          className={cn(
+            "style-linear @container flex min-h-0 flex-1 flex-col font-sans text-foreground bg-[color:light-dark(lch(97.94_0.5_282),_lch(5.52_0.4_272))]",
+            className,
+          )}
           {...props}
         >
           <Breadcrumb />
@@ -170,7 +173,7 @@ function Activity() {
         {comments.map((c) => (
           <article
             key={c.id}
-            className={`cn-linear-issue-activity-article rounded-[8px] border-input border-[0.5px] bg-background px-4 py-3 ${WIDE} ${CARD_SHADOW}`}
+            className={`rounded-[8px] border-[0.5px] px-4 py-3 border-[color:light-dark(lch(91.9_0_282),_lch(16.793_1.93_272))] bg-[color:light-dark(lch(100_0_282),_lch(9.232_0.85_272))] cn-linear-issue-activity-article ${WIDE} ${CARD_SHADOW}`}
           >
             <header className="flex h-5 items-center gap-2">
               <Avatar name={c.author} size={20} color={c.color} fontSize={9} />
@@ -241,7 +244,13 @@ function Properties() {
       <div className={`mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Properties</div>
       <Prop>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <circle cx="7" cy="7" r="6" className="cn-linear-issue-properties-circle stroke-muted-foreground" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="6"
+            className="stroke-[color:light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-linear-issue-properties-circle"
+            strokeWidth="1.5"
+          />
         </svg>
         Todo
       </Prop>
@@ -263,7 +272,7 @@ function Properties() {
       </Prop>
       <div className={`mt-5 mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Labels</div>
       <div className="-mx-2 flex h-8 items-center gap-2.5 rounded-[6px] px-2 font-medium text-[13px]">
-        <span className="cn-linear-issue-properties flex h-6 items-center gap-1.5 rounded-full border-input border-[0.5px] px-2 text-[12px]">
+        <span className="flex h-6 items-center gap-1.5 rounded-full border-[0.5px] px-2 text-[12px] border-[color:light-dark(lch(91.9_0_282),_lch(16.793_1.93_272))] cn-linear-issue-properties">
           <span className="size-2 rounded-full bg-[#eb5757]" />
           Bug
         </span>

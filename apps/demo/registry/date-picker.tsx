@@ -177,7 +177,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "cn-date-picker-editor-popover-content animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
+          "cn-date-picker-editor-popover-content data-open:animate-none data-closed:animate-none rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}

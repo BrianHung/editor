@@ -7,7 +7,7 @@
       "name": "init",
       "type": "registry:style",
       "title": "Init",
-      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, and in your CSS the tokens, Tailwind theme, shadcn/ui colors and content styles, with the editor's layers between Tailwind's base and its utilities so a class wins over the editor.",
+      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, in your CSS the tokens, Tailwind theme and what the text needs to work, and components/editor.css, how the text looks, for you to import and edit; the editor's layers sit between Tailwind's base and its utilities so a class wins over the editor.",
       "dependencies": [
         "@editor-components/core",
         "@editor-components/react",
@@ -23,7 +23,13 @@
         "@import \"@editor-components/react/theme.css\"": {},
         "@import \"@editor-components/react/content.css\"": {}
       },
-      "files": []
+      "files": [
+        {
+          "path": "registry/editor.css",
+          "type": "registry:file",
+          "target": "@components/editor.css"
+        }
+      ]
     },
     {
       "name": "editor-icons",
@@ -85,7 +91,7 @@
       "name": "editor-tooltip",
       "type": "registry:ui",
       "title": "Editor Tooltip",
-      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: your shadcn Tooltip and Kbd, its delay, side and look from the --editor-tooltip-* tokens.",
+      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: your shadcn Tooltip and Kbd, its delay and side as props, its look as classes.",
       "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "kbd", "tooltip", "@editor/editor-popover"],
       "files": [
@@ -803,7 +809,7 @@
       "name": "diagram-viewer",
       "type": "registry:ui",
       "title": "Diagram Viewer",
-      "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs mermaid and MermaidPreview.",
+      "description": "Expand and Download for a diagram's code block: the diagram over the page in your Dialog, zoomed by a click or the bar near the bottom (your Buttons in a Base UI Toolbar), and saved as a JPEG. Its look is its classes. Needs mermaid and MermaidPreview.",
       "dependencies": ["@base-ui/react", "@editor-components/mermaid", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-tooltip", "@editor/editor-icons", "button", "dialog", "separator"],
       "files": [
@@ -984,6 +990,7 @@
       "title": "Message",
       "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. messageView() is message() with its Markdown and code block views.",
       "dependencies": [
+        "class-variance-authority",
         "@editor-components/code-block",
         "@editor-components/core",
         "@editor-components/extensions",
@@ -1312,9 +1319,9 @@
           "target": "@components/notion.css"
         },
         {
-          "path": "registry/blocks/notion-page/notion-page.css",
+          "path": "registry/blocks/notion-page/notion-editor.css",
           "type": "registry:file",
-          "target": "@components/notion-page.css"
+          "target": "@components/notion-editor.css"
         },
         {
           "path": "registry/blocks/notion-page/notion-toolbar.tsx",
@@ -1372,9 +1379,9 @@
           "target": "@components/linear.css"
         },
         {
-          "path": "registry/blocks/linear-issue/linear-issue.css",
+          "path": "registry/blocks/linear-issue/linear-editor.css",
           "type": "registry:file",
-          "target": "@components/linear-issue.css"
+          "target": "@components/linear-editor.css"
         },
         {
           "path": "registry/blocks/linear-issue/linear-menus.tsx",
@@ -1432,9 +1439,9 @@
           "target": "@components/slack.css"
         },
         {
-          "path": "registry/blocks/slack-composer/slack-composer.css",
+          "path": "registry/blocks/slack-composer/slack-editor.css",
           "type": "registry:file",
-          "target": "@components/slack-composer.css"
+          "target": "@components/slack-editor.css"
         },
         {
           "path": "registry/blocks/slack-composer/slack-menus.tsx",
@@ -1492,9 +1499,9 @@
           "target": "@components/chatgpt.css"
         },
         {
-          "path": "registry/blocks/chatgpt-composer/chatgpt-composer.css",
+          "path": "registry/blocks/chatgpt-composer/chatgpt-editor.css",
           "type": "registry:file",
-          "target": "@components/chatgpt-composer.css"
+          "target": "@components/chatgpt-editor.css"
         },
         {
           "path": "registry/blocks/chatgpt-composer/chatgpt-menus.tsx",
@@ -1556,9 +1563,9 @@
           "target": "@components/claude.css"
         },
         {
-          "path": "registry/blocks/claude-composer/claude-composer.css",
+          "path": "registry/blocks/claude-composer/claude-editor.css",
           "type": "registry:file",
-          "target": "@components/claude-composer.css"
+          "target": "@components/claude-editor.css"
         },
         {
           "path": "registry/blocks/claude-composer/claude-menus.tsx",

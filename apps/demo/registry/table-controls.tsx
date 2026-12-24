@@ -25,7 +25,8 @@ const add =
  */
 
 /** An `EditorPopoverContent` with none of its own look, for a control drawn inside it. */
-const placed = "block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!";
+const placed =
+  "block w-auto min-w-0 gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none";
 
 /** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
 function DropLine({ controls }: { controls: UseTableControls }) {

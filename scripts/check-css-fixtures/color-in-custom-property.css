@@ -1,8 +1,0 @@
-/* A look smuggling a raw color onto a part through a custom property, outside its variable block. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    /* r */ [data-slot="comment-popover"] {
-      --editor-composer-focus-shadow: 0 0 0 1px rgb(42 28 0 / 0.07);
-    }
-  }
-}

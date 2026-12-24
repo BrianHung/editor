@@ -40,14 +40,6 @@ As in [Message Composer](/docs/message-composer/). A message uses the same nodes
 
 </Step>
 
-<Step title="Import its styles.">
-
-```css
-@import "@editor-components/message/styles.css";
-```
-
-</Step>
-
 <Step title="Copy and paste the following code into your project.">
 
 <CodeTabs collapse={10}>
@@ -229,6 +221,6 @@ A read-only message from a document or Markdown, drawn under `Editor.Static` wit
 
 #### Content
 
-The message's text, as `Editor.Content` (`[data-slot=editor-content]`). It uses the composer's styles: `base.css` and each package's `styles.css`. Copying works as in [Copying](#copying).
+The message's text, as `Editor.Content` (`[data-slot=editor-content]`). It uses the composer's styles, in the registry's `editor.css`. Copying works as in [Copying](#copying).
 
 <PropsTable rows={api.messageContentProps} />

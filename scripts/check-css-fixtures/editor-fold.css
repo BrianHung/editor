@@ -1,0 +1,7 @@
+/* A look showing a folded toggle's children again. */
+@layer editor-components.styles {
+  /* r */
+  :where(.style-notion) :where([data-folded]) > :where(aside) {
+    opacity: 1;
+  }
+}

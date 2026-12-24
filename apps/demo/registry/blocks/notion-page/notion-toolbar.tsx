@@ -29,9 +29,9 @@ import { notionPalette as palette } from "./notion-data";
  * press are notion.css's.
  */
 const button =
-  "cn-notion-page inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] text-current outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] aria-disabled:opacity-40 data-active:text-accent-foreground data-popup-open:bg-accent";
+  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_#2383e2] aria-disabled:opacity-40 data-active:text-[color:#2783de] hover:bg-muted text-[color:light-dark(#383836,_#e6e5e3)] data-popup-open:bg-muted aria-expanded:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page";
 const glyph = "flex size-5 items-center justify-center";
-const rule = "cn-notion-page-rule mx-2 my-1 h-px flex-none bg-border";
+const rule = "mx-2 my-1 h-px flex-none bg-[color:light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] cn-notion-page-rule";
 
 /** A button's name and the keys its command is bound to, stacked, above it. */
 function Hint({
@@ -142,8 +142,19 @@ const MORE: { mark: string; name: string; command: Command.Named }[] = [
 const DEFAULT = "default";
 const name = (value: string) => color.paletteLabel(palette, value);
 const NAMES = Object.keys(palette);
-/** A swatch's 1px inner ring, tinted by its color (notion-page.css's --notion-swatch-ring-<color>). */
-const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--notion-swatch-ring-${color}, var(--notion-swatch-ring))` : "var(--notion-swatch-ring)");
+/** A swatch's 1px inner ring, tinted by its color, light and dark, as measured in Notion. */
+const RING = "light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1))";
+const RINGS: Record<string, string> = {
+  brown: "light-dark(rgb(127 51 0 / 0.157), rgb(255 177 129 / 0.192))",
+  orange: "light-dark(rgb(196 88 0 / 0.204), rgb(255 147 75 / 0.28))",
+  yellow: "light-dark(rgb(209 156 0 / 0.282), rgb(255 205 75 / 0.24))",
+  green: "light-dark(rgb(0 96 38 / 0.157), rgb(108 255 172 / 0.157))",
+  blue: "light-dark(rgb(0 118 217 / 0.204), rgb(67 155 255 / 0.24))",
+  purple: "light-dark(rgb(92 0 163 / 0.14), rgb(200 125 255 / 0.2))",
+  pink: "light-dark(rgb(183 0 78 / 0.153), rgb(255 103 177 / 0.23))",
+  red: "light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24))",
+};
+const ringOf = (color?: string) => (color && color !== DEFAULT ? (RINGS[color] ?? RING) : RING);
 
 /** A swatch's colors: an `A` in the text color over the background, ringed by the background's (or else the text's) tint. */
 function swatchStyle(text: string | undefined, background: string | undefined): CSSProperties & { "--ring": string } {
@@ -159,7 +170,7 @@ function SwatchFace({ text, background }: { text?: string | undefined; backgroun
   return (
     <span
       aria-hidden
-      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_var(--notion-swatch-checked-ring)]"
+      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_light-dark(rgb(44_44_43),rgb(95_94_89))]"
       style={swatchStyle(text && text !== DEFAULT ? text : undefined, background && background !== DEFAULT ? background : undefined)}
     >
       {text && "A"}
@@ -167,7 +178,7 @@ function SwatchFace({ text, background }: { text?: string | undefined; backgroun
   );
 }
 
-const cell = "cn-notion-page-cell group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-accent";
+const cell = "group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-accent cn-notion-page-cell";
 
 function Swatch({ value, label, text, background }: { value: string; label: string; text?: string | undefined; background?: string | undefined }) {
   return (
@@ -181,7 +192,7 @@ function Swatch({ value, label, text, background }: { value: string; label: stri
 function SwatchGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <EditorMenuGroup className="px-3 pt-2.5 pb-[5px] last:pb-[13px]">
-      <Menu.GroupLabel className="cn-notion-page-group mb-[7.6px] h-[14.4px] font-medium text-muted-foreground text-[12px] leading-[14.4px]">
+      <Menu.GroupLabel className="mb-[7.6px] h-[14.4px] font-medium text-[12px] leading-[14.4px] text-[color:light-dark(#797671,_#ada9a3)] cn-notion-page-group">
         {label}
       </Menu.GroupLabel>
       {children}
@@ -237,7 +248,7 @@ function ColorButton() {
           </span>
         </Toolbar.Button>
       </Hint>
-      <EditorMenuContent {...partProps} {...placement} aria-label="Color" className="cn-notion-color-menu w-[190px] min-w-0 p-0">
+      <EditorMenuContent {...partProps} {...placement} aria-label="Color" className="w-[190px] min-w-0 p-0 rounded-[10px] cn-notion-color-menu">
         <RecentSwatches recent={recent} onPick={pick} />
         <SwatchGroup label="Text color">
           <EditorMenuRadioGroup
@@ -307,7 +318,7 @@ function EquationButton() {
 }
 
 const row =
-  "cn-notion-page-row flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] data-popup-open:bg-accent";
+  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_#2383e2] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
 
 /** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
@@ -351,8 +362,8 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
           sideOffset={0}
           tooltip={false}
           className={row}
-          contentClassName="cn-notion-turn-into w-[220px] min-w-0 [--editor-menu-item-height:28px]"
-          chevron={<EditorIcons.chevronRight aria-hidden className="size-[10px] me-[3px] flex-none text-(--notion-toolbar-muted)" />}
+          contentClassName="cn-notion-turn-into w-[220px] min-w-0"
+          chevron={<EditorIcons.chevronRight aria-hidden className="size-[10px] me-[3px] flex-none text-[color:light-dark(#8e8b86,_#ada9a3)]" />}
           trigger={(current) => (
             <>
               {/* The block's own icon, as its row in the menu has it; the T for text. */}

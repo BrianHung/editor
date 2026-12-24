@@ -106,5 +106,7 @@
     /* --editor-fade (unset): A scrolling row's mask (`editor-scroll-fade`). */
     /* --editor-fade-start (unset): How far the mask fades at the row's start. */
     /* --editor-fade-end (unset): How far the mask fades at the row's end. */
+    /* --editor-page-inset (unset): Read only: the text column's distance from a page's edge, for a
+       block that reaches it. */
   }
 }

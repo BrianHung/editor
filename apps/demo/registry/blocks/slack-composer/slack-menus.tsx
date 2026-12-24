@@ -179,9 +179,9 @@ function Presence({ presence }: { presence: Member["presence"] }) {
   return (
     <svg aria-label={presence === "active" ? "Active" : "Away"} role="img" viewBox="0 0 20 20" className="size-5 flex-none">
       {presence === "active" ? (
-        <circle cx="10" cy="10" r="4.5" className="fill-(--slack-presence-active)" />
+        <circle cx="10" cy="10" r="4.5" className="fill-[color:light-dark(#2bac76,_#3daa7c)]" />
       ) : (
-        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-(--slack-presence-away)" />
+        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-[color:light-dark(#5e5d60,_#9a9b9e)]" />
       )}
     </svg>
   );
@@ -195,7 +195,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
       <>
         <span
           aria-hidden
-          className="cn-slack-composer-row flex size-5 flex-none items-center justify-center rounded-full bg-muted font-bold text-[11px] text-muted-foreground"
+          className="flex size-5 flex-none items-center justify-center font-bold text-[11px] rounded-[4px] bg-[color:#e8912d] text-[color:#fff] cn-slack-composer-row"
         >
           {member.name[0]}
         </span>
@@ -222,7 +222,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
             /{c.label}
             {c.usage && ` ${c.usage}`}
           </span>
-          <span className="truncate text-[13px] text-(--slack-menu-description) leading-[18px]">
+          <span className="truncate text-[13px] text-[color:light-dark(rgb(29_28_29_/_0.7),_rgb(232_232_232_/_0.7))] leading-[18px]">
             <span className="font-bold">Slack</span> · {c.description}
           </span>
         </span>
@@ -254,7 +254,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
 }
 
 /** As wide as its rows, at least the people menu's width. */
-const NARROW = "w-max min-w-[min(var(--editor-menu-width),var(--available-width))] max-w-(--available-width) cn-slack-narrow";
+const NARROW = "w-max min-w-[min(32rem,var(--available-width))] max-w-(--available-width) cn-slack-narrow";
 const LISTS = {
   person: { label: "People", menu: "people", className: NARROW },
   channel: { label: "Channels", menu: "people", className: NARROW },

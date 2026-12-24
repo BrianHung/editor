@@ -1,0 +1,6 @@
+/* A property, not a variable, on the look's root. */
+@layer editor-components.styles {
+  .style-notion {
+    color: #37352f;
+  }
+}

@@ -1,10 +1,10 @@
 import { people } from "@/components/sample-data";
 import registryJson from "../../registry.json";
-import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
-import { ClaudeBox } from "@/registry/blocks/claude-composer/claude-composer";
-import { linearMentionSections } from "@/registry/blocks/linear-issue/linear-menus";
-import { notionMentions } from "@/registry/blocks/notion-page/notion-menus";
-import { SlackComposer } from "@/registry/blocks/slack-composer/slack-composer";
+import { ChatGPTComposer } from "@/registry/styles/chatgpt/chatgpt-composer";
+import { ClaudeBox } from "@/registry/styles/claude/claude-composer";
+import { linearMentionSections } from "@/registry/styles/linear/linear-menus";
+import { notionMentions } from "@/registry/styles/notion/notion-menus";
+import { SlackComposer } from "@/registry/styles/slack/slack-composer";
 import { ChatGPTScene } from "./chatgpt/scene";
 import { ClaudeScene } from "./claude/scene";
 import { ld } from "./kit";
@@ -68,7 +68,7 @@ export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYL
 
 const registry = import.meta.glob<string>("../../registry/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" });
 const blocks = import.meta.glob<string>("../../registry/blocks/*/*", { eager: true, query: "?raw", import: "default" });
-/** A style's stylesheet: its block's `<id>.css`, which `npx shadcn add` writes as `components/<id>.css`. */
+/** A style's variables: its block's `<id>.css`, which `npx shadcn add` writes as `components/<id>.css`. */
 export const styleSheet = (id: StyleId) => blocks[`../../registry/blocks/${styleById(id).block}/${id}.css`] ?? "";
 
 export interface BlockFile {
@@ -78,13 +78,17 @@ export interface BlockFile {
   lang: "tsx" | "ts" | "css";
 }
 
-/** A registry item's files, as `npx shadcn add` writes them: a `registry:ui` file to components/ui. */
-export function registryFiles(item: string): BlockFile[] {
+const copies = import.meta.glob<string>("../../registry/styles/*/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" });
+
+/** A registry item's files, as `npx shadcn add` writes them: a `registry:ui` file to components/ui.
+ * With a style, its copy of each file it restyles, as the style's registry serves it. */
+export function registryFiles(item: string, style?: StyleId): BlockFile[] {
   const files = registryJson.items.find((entry) => entry.name === item)?.files ?? [];
   return files.map(({ path, type }) => {
     const file = path.slice("registry/".length);
     const name = `components/${type === "registry:ui" ? "ui/" : ""}${file}`;
-    return { name, code: registry[`../../${path}`] ?? "", lang: file.endsWith(".ts") ? "ts" : "tsx" };
+    const code = (style && copies[`../../registry/styles/${style}/${file.split("/").pop()}`]) || registry[`../../${path}`] || "";
+    return { name, code: code.replace(/^\/\/ [a-z]+'s copy of .*\n/, ""), lang: file.endsWith(".ts") ? "ts" : "tsx" };
   });
 }
 

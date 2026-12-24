@@ -1,6 +1,0 @@
-/* A token the manifest doesn't declare: audit 8. */
-@layer editor-components.styles {
-  .style-notion {
-    --editor-not-a-token: 1px;
-  }
-}

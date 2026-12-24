@@ -100,7 +100,7 @@ export type EditorIcon = ComponentType<EditorIconProps>;
 type Glyph = typeof SFBold;
 
 /**
- * --editor-icon-size unless its className sizes it, each path in full ink (the artwork's own 85% reads
+ * 16px unless its className sizes it, each path in full ink (the artwork's own 85% reads
  * grey beside text), outlined 0.25px to embolden it, or by the symbol's own `--sf-weight`.
  */
 const ink =

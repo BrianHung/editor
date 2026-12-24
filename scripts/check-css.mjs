@@ -3,7 +3,7 @@
 // anything sets or reads is in the token manifest, every token in it is one a part or the registry uses, each read falls back as the
 // manifest declares, its groups' headings and docs say only what is theirs, each token is grouped with
 // tokens the same files use, and content.css is up to date with them; no stylesheet says !important;
-// and the looks keep to check-css-looks.mjs's rules.
+// and the looks and the registry's parts keep to check-css-looks.mjs's rules.
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -34,7 +34,7 @@ for (const file of code)
 const declared = new Map(tokenGroups.flatMap((group) => group.tokens.map((token) => [token.name, token])));
 const isLook = (file) =>
   /^packages\/react\/src\/styles\/(tokens|content)\.css$/.test(file) ||
-  /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)\.css$/.test(file) ||
+  /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)(-editor)?\.css$/.test(file) ||
   file.startsWith("apps/demo/src/");
 // Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it, and
 // a theme.css utility a file names (`rounded-editor-popup`) uses the tokens the utility reads.
@@ -52,8 +52,8 @@ for (const file of [...code, ...stylesheets().map((sheet) => relative(root, shee
 }
 for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is in the token manifest, but no part or registry item reads or sets it`);
 
-// The looks, read as syntax trees (check-css-looks.mjs): each themes only its own block, in its own
-// layer and scope, from variables, with each override under a reason, and no more than its count.
+// The looks, read as syntax trees (check-css-looks.mjs): each is its variables, its classes, and what
+// the editor draws at its sizes; the registry's parts write out no color or length.
 const looks = lookProblems();
 problems.push(...looks.problems);
 
@@ -76,5 +76,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `${stylesheets().length} stylesheets are layered, and content.css is up to date; the looks set ${[...looks.counts].map(([look, n]) => `${look} ${n}`).join(", ")} overrides.`,
+  `${stylesheets().length} stylesheets are layered, and content.css is up to date; the looks' editor sheets have ${[...looks.own].map(([look, n]) => `${look} ${n}`).join(", ")} rules of their own.`,
 );

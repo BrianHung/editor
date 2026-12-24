@@ -292,7 +292,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
  * block's rows and Move to, with the menu's own search field and footer.
  */
 
-/** A row's icon, --editor-icon-size square. */
+/** A row's icon, 16px square. */
 export const rowIcon = "cn-block-menu-sections-row-icon size-4";
 /** A block menu's popup and its submenus': as wide as its rows, which touch. */
 export const blockMenuSurface = "cn-block-menu-sections-surface w-auto flex flex-col gap-0";

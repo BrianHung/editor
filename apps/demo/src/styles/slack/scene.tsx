@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Message } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
 import { people } from "@/components/sample-data";
-import { SlackComposer, slackMessage, slackText } from "@/registry/blocks/slack-composer/slack-composer";
+import { SlackComposer, slackMessage, slackText } from "@/registry/styles/slack/slack-composer";
 import { ld, SceneFrame } from "../kit";
 
 /** A message: its text, and its document, as the box wrote it or as a plain line. */

@@ -52,7 +52,7 @@ import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import "./chatgpt.css";
-import "./chatgpt-composer.css";
+import "./chatgpt-editor.css";
 
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
@@ -217,7 +217,7 @@ export function ChatGPTComposer({
 // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
 const TWO_ROWS =
   "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
-  "cn-chatgpt-composer-two-rows group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:[--editor-min-height:1lh]";
+  "cn-chatgpt-composer-two-rows group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:**:data-[slot=editor-content]:min-h-lh";
 
 /** Start Voice, in Send's place while the box is empty: a filled circle. */
 function StartVoice() {
@@ -227,7 +227,7 @@ function StartVoice() {
       size="icon"
       aria-label="Start Voice"
       onMouseDown={keepFocus()}
-      className={`${BUTTON} ${SEND} rounded-full bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground dark:hover:bg-primary cn-chatgpt-composer`}
+      className={`${BUTTON} ${SEND} rounded-full bg-[color:#2c67c5] text-[color:#fff] hover:text-[color:#fff] hover:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] aria-expanded:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] active:[&:not([aria-haspopup])]:[translate:none] cn-chatgpt-composer`}
     >
       <SFWaveform size={15} />
     </Button>

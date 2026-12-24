@@ -129,7 +129,15 @@ export const claudeCompletions: CompletionSource<Entry | Artifact> = (ctx) => {
   return at && { from: at.from, queryFrom: at.queryFrom, options: ARTIFACTS };
 };
 
-const tinted = (tint: Tint): CSSProperties & { "--tint": string } => ({ "--tint": `var(--claude-tint-${tint})` });
+/** Each tint, light and dark, as measured. */
+const TINTS: Record<Tint, string> = {
+  blue: "light-dark(#1757ac, #6aabf1)",
+  orange: "light-dark(#90370f, #f18a59)",
+  violet: "light-dark(#5437b8, #a89af0)",
+  red: "light-dark(#a42528, #f17778)",
+  green: "light-dark(#006c10, #53c556)",
+};
+const tinted = (tint: Tint): CSSProperties & { "--tint": string } => ({ "--tint": TINTS[tint] });
 
 /** An icon in its tint, which gives way to the row's color while the keys are on it. */
 function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: Tint | undefined; size?: number | undefined; className?: string | undefined }) {
@@ -187,7 +195,7 @@ function SideNote({ text }: { text?: string | undefined }) {
         initialFocus={false}
         finalFocus={false}
         aria-hidden
-        className="pointer-events-none max-w-60 rounded-[6px] bg-(--claude-note-background) px-2 py-[3px] font-editor text-(--claude-note-foreground) text-[13px] leading-[18px] shadow-(--claude-note-shadow) [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
+        className="pointer-events-none max-w-60 rounded-[6px] bg-[color:light-dark(#0b0b0b,_#303030)] px-2 py-[3px] font-sans text-[color:light-dark(#fff,_rgb(255_255_255_/_0.93))] text-[13px] leading-[18px] shadow-[0_1px_2px_rgb(11_11_11_/_0.06),_0_2px_8px_rgb(11_11_11_/_0.08)] [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
       >
         {text && <Match text={text} query={list.query} />}
       </EditorPopoverContent>
@@ -280,7 +288,10 @@ function AddMenu({
         {/* Connect sits 8px from the row's end, inside the label, which clips what passes its edge. */}
         <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9 pr-2">
           Add from Google Drive
-          <span className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-(--claude-hover) px-[9px]" aria-hidden>
+          <span
+            className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] px-[9px]"
+            aria-hidden
+          >
             Connect
           </span>
         </EditorMenuItem>

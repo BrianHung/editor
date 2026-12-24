@@ -22,7 +22,7 @@ const cellAttrsOf = attrsReader({
 
 /**
  * Write a resized column's width onto its `<col>`, in pixels. Any other column is the stylesheet's
- * (`--editor-table-column-width`); with `table-layout: fixed` a table is at least as wide as its
+ * (`col { width }` in the registry's `editor.css`); with `table-layout: fixed` a table is at least as wide as its
  * columns, so a table wider than its column overflows into its scroll area rather than squeezing them.
  */
 function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement, preview = 0) {

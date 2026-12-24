@@ -1,8 +1,0 @@
-/* A look rule in a package's layer instead of the look's. */
-@layer editor-components.media {
-  @scope (.style-notion) {
-    /* r */ :where([data-slot="media-frame"]) {
-      border-radius: 2px;
-    }
-  }
-}

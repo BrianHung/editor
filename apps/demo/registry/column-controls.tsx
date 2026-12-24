@@ -28,7 +28,7 @@ export function ColumnControls({ className, ...props }: ColumnControlsProps) {
         finalFocus={false}
         role="presentation"
         className={cn(
-          "flex h-(--anchor-height) w-(--anchor-width) min-w-0 cursor-col-resize flex-row justify-center gap-0 rounded-none bg-transparent p-0 shadow-none ring-0 outline-none animate-none! transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          "flex h-(--anchor-height) w-(--anchor-width) min-w-0 cursor-col-resize flex-row justify-center gap-0 rounded-none bg-transparent p-0 shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
         {...props}

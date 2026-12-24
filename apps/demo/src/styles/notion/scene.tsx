@@ -1,4 +1,4 @@
-import { NotionPage } from "@/registry/blocks/notion-page/notion-page";
+import { NotionPage } from "@/registry/styles/notion/notion-page";
 import { SceneFrame } from "../kit";
 
 /** The notion-page block in its window. */

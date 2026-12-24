@@ -1,4 +1,4 @@
-import { LinearIssue } from "@/registry/blocks/linear-issue/linear-issue";
+import { LinearIssue } from "@/registry/styles/linear/linear-issue";
 import { SceneFrame } from "../kit";
 
 /** The linear-issue block in its window. */

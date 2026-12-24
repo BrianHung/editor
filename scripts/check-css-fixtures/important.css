@@ -1,8 +1,0 @@
-/* !important on a folded block's child, which wins over the state layer: audit 8. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    /* r */ :where(.prosemirror-flat-list) aside {
-      display: flex !important;
-    }
-  }
-}

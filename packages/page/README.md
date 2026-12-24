@@ -38,7 +38,7 @@ pageAttrsOf(view.state).font; // "serif"
 
 Each setting is its own attribute, so two people changing different settings at once keep both changes.
 
-The editor's element gets `data-font` and `data-small-text`, which `@editor-components/page/styles.css` reads. A serif page sets `--editor-font` to `ui-serif`, and a mono page to `--editor-font-mono`. Small text sets `--editor-font-size` to `0.875rem`.
+The editor's element gets `data-font` and `data-small-text`, which the registry's `editor.css` reads. A serif page sets `--font-sans` to `ui-serif`, and a mono page to `--font-mono`. Small text sets `--editor-font-size` to `0.875rem`.
 
 ## Title
 
@@ -85,11 +85,11 @@ function Header() {
 | `usePageHeader()`    | The header's state: the settings, `set`, and `reposition`, `savePosition` and `cancelReposition` for the cover.        |
 | `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
 
-Saving a new position is one undo step, however long the drag. The parts have only the styles they need to work: `styles.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
+Saving a new position is one undo step, however long the drag. The parts have no styles of their own: the registry's `editor.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
 
 ## Layout
 
-The editor's element gets `data-page`, and `data-full-width` while `fullWidth` is on. `@editor-components/page/styles.css` lays a page out on a grid with named lines:
+The editor's element gets `data-page`, and `data-full-width` while `fullWidth` is on. The registry's `editor.css` lays a page out on a grid with named lines:
 
 ```
 [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]

@@ -78,7 +78,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         finalFocus={false}
         role="presentation"
         data-slot="media-toolbar"
-        className="block w-auto gap-0 rounded-none bg-transparent p-0 font-editor text-inherit text-[length:inherit] shadow-none ring-0 outline-none animate-none!"
+        className="block w-auto gap-0 rounded-none bg-transparent p-0 font-sans text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none"
       >
         <Toolbar.Root
           data-slot="media-toolbar-bar"
@@ -313,7 +313,7 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "cn-media-controls-surface animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "cn-media-controls-surface data-open:animate-none data-closed:animate-none rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
   "cn-media-controls-field h-7 rounded-md border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]";
@@ -390,7 +390,7 @@ export function MediaPicker({
         initialFocus={() => focusTab(popup.current)}
         finalFocus={false}
         style={{ width: `min(var(--available-width), ${width}px)`, ...style }}
-        className={cn("block w-auto origin-(--transform-origin) gap-0 p-0 font-editor text-sm", mediaSurface, className)}
+        className={cn("block w-auto origin-(--transform-origin) gap-0 p-0 font-sans text-sm", mediaSurface, className)}
         {...props}
       >
         {/* Remount per block, so a field never carries over to the next one. */}

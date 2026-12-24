@@ -1,227 +1,271 @@
-// The looks' rules, read from each stylesheet's syntax tree (postcss). A look is shadcn's variables and
-// --editor-* tokens on its root, then a few overrides, each under a line that says why, for what a
-// token can't say. Each block's stylesheets (the look, `<id>.css`, and the block's own, `<block>.css`)
-// fail when:
+// The looks, read from their syntax trees (postcss, TypeScript). A look is a registry style, as
+// shadcn's are: its variables, the classes it gives the parts, and what the editor draws itself.
 //
-// - a rule is outside the look's layers: `editor-components.styles`, where the packages' layers order
-//   it below the state a block is in (folded, selected), or `utilities`, where an override of a
-//   registry part meets the part's own Tailwind classes;
-// - a declaration says `!important`, which turns the layers' order around;
-// - a color is written out anywhere but the variable block, a custom property set on a part included;
-// - a declaration writes or reads Tailwind's private `--tw-*` variables: a part's shadow, ring,
-//   leading or motion is its token or the property itself, never Tailwind's internals;
-// - a selector reaches another look's block (`.cn-slack-…`, `.style-slack`) or a concern of the
-//   base's: list markers, folding, the layout of the editor's blocks. Those are the packages', set
-//   through tokens, so every look draws one marker per item and every fold hides what it folds;
-// - an override follows no comment, or a look has more overrides than check-css-looks.json allows it.
+// - `<look>.css` is its variables and nothing else: shadcn's names, the editor's own (tokens.ts) and
+//   the typefaces (`--font-sans`, `--font-mono`), on `.style-<look>` and its dark form, in
+//   `editor-components.styles`. Its colors are written out here, and only here.
+// - `registry/styles/<look>.ts` gives each part it restyles its classes, by the part's `data-slot` or
+//   `cn-*` hook (`npm run build:styles` writes its copies of the parts from it). Every hook is one a
+//   part has, and no class is `!important` or sets a variable of Tailwind's own (`--tw-*`).
+// - `<look>-editor.css` is what the editor draws itself (the text, lists, code) at the look's sizes:
+//   the base's own rules again under `.style-<look>`, in the base's layers, plus few rules of its own,
+//   each under a comment that says why, which may sit in Tailwind's `utilities` layer to win over the
+//   classes around it (a selector no class's variant writes). None sets a variable, says `!important`, reaches another
+//   look's block, or restyles a folded block, which the base's state layer hides.
 //
-// A token a look waits for, which tokens.ts doesn't have yet, is named in the config with the
-// overrides that stand in for it; once tokens.ts has it, the stand-ins fail.
-//
-// The registry's comments say what a part does, never which product it copies: a comment that cites one
-// fails, outside the looks' own files and the embed providers, where the product is the point. A look's
-// name in a hook or class (`style-notion`, `.cn-slack-…`) is a name, not a citation.
-// Each fixture in scripts/check-css-fixtures is one violation, which must fail.
-import { readdirSync, readFileSync } from "node:fs";
+// The registry's own parts, outside the looks, write out no color in a class, and no length past a
+// hairline (a border's 2px): each comes from shadcn's variables or Tailwind's scale. A part's `!` only
+// beats a position or size its primitive writes inline. Their comments
+// say what a part does, never which product it copies: a comment that cites one fails, outside the
+// looks' own files and the embed providers, where the product is the point.
+// Each fixture in scripts/check-css-fixtures is one violation, which must fail: `vars-*.css` is added
+// to Notion's variables, `editor-*.css` to its editor sheet, `style-*.ts` replaces its classes,
+// `part-*.tsx` is a registry part, `cites-*.tsx` a registry comment.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import postcss from "postcss";
 import ts from "typescript";
-import selectorParser from "postcss-selector-parser";
 import { ORDER, root } from "./css.mjs";
 import { isEditorToken } from "../packages/react/src/styles/tokens.ts";
 
 const config = JSON.parse(readFileSync(join(root, "scripts/check-css-looks.json"), "utf8"));
 export const LOOKS = Object.keys(config.looks);
-const blocksDir = join(root, "apps/demo/registry/blocks");
-
-const LAYERS = ["editor-components.styles", "utilities"];
-const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
-const HEX = /#[0-9a-f]{3,8}\b/i;
-// CSS's named colors, but `transparent` and `currentColor`, which name no color of a look's own.
-const NAMED = new Set(
-  "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(
-    " ",
-  ),
-);
-// Properties whose words aren't colors: a typeface named Tan, an animation named teal.
-const WORDS_NOT_COLORS =
-  /^(font|font-family|content|quotes|animation|animation-name|transition|transition-property|will-change|grid|grid-area|grid-template-areas|counter-.*|list-style-type)$/;
-
-/** The color a value writes out, if any: a hex, a color function or a named color, outside strings and urls. */
-export function colorIn(property, value) {
-  const bare = value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/url\([^)]*\)/gi, "url()");
-  const hex = HEX.exec(bare);
-  if (hex) return hex[0];
-  const fn = COLOR_FUNCTION.exec(bare);
-  if (fn) return `${fn[0]}…)`;
-  if (WORDS_NOT_COLORS.test(property)) return null;
-  for (const word of bare.toLowerCase().match(/(?<![-\w])[a-z]+(?![-\w(])/g) ?? []) if (NAMED.has(word)) return word;
-  return null;
-}
-
-// The base's concerns. A look sets them through the tokens (`--editor-bullet-1`, `--editor-number-1`,
-// `--editor-list-indent`, `--editor-list-marker-width`), never by a rule of its own.
-/** Each selector's subject: its last compound, and inside a `:where()` or `:is()` there, that one's. */
-const subjects = (selector) => {
-  const out = [];
-  const visit = (sel, pseudo) => {
-    const nodes = sel.nodes;
-    let i = nodes.length - 1;
-    while (i >= 0 && nodes[i].type !== "combinator") i--;
-    const compound = nodes.slice(i + 1);
-    const own = compound.find((n) => n.type === "pseudo" && /^::?(before|after|marker)$/.test(n.value))?.value ?? pseudo;
-    const inner = compound.filter((n) => n.type === "pseudo" && /^:(where|is)$/.test(n.value));
-    const plain = compound
-      .filter((n) => !inner.includes(n))
-      .map(String)
-      .join("");
-    if (inner.length) for (const w of inner) for (const x of w.nodes) visit(x, own);
-    out.push({ text: plain, pseudo: own });
-  };
-  selectorParser((root) => {
-    for (const sel of root.nodes) visit(sel, undefined);
-  }).processSync(selector);
-  return out;
-};
-/** Whether a selector's subject is a list's marker: a `::marker`, the flat list's `.list-marker`, or an item's `::before`. */
-const drawsMarker = (selector) =>
-  subjects(selector).some(
-    ({ text, pseudo }) => pseudo === "::marker" || /\.list-marker\b/.test(text) || (pseudo && /(^|[\s>+~])(li|ol|ul)\b/.test(text.replace(/\[[^\]]*\]/g, ""))),
-  );
-/** Whether a selector's subject is an element, not a pseudo-element. */
-const elementSubject = (selector) => subjects(selector).some(({ pseudo }) => !pseudo);
-const MARKER_PROPERTY = /^(list-style(-type|-position|-image)?|counter-(reset|increment|set))$/;
-const FOLD_SELECTOR = /\[data-folded\b|\[hidden\b|\[data-collapsed\b/;
-const CONTENT = /\[data-slot="?editor-content"?\]|\.ProseMirror\b|\[data-node=|\.prosemirror-flat-list\b/;
-const LAYOUT_PROPERTY = /^(display|float|visibility|content-visibility|order|flex-direction|grid-template(-\w+)?|grid-(column|row)(-\w+)?|grid-area)$/;
-
+const registry = join(root, "apps/demo/registry");
 const blockOf = (look) => config.looks[look].block;
-/** Classes and attributes that name another look's block: its `cn-<look>-` hooks, its root, its helpers. */
-const foreignIn = (selector, look) => {
-  for (const other of LOOKS.filter((l) => l !== look)) {
-    const re = new RegExp(`\\.(?:cn-${other}-[\\w-]*|style-${other}\\b|${other}-[\\w-]+)|\\[data-style="?${other}"?\\]`);
-    const hit = re.exec(selector);
-    if (hit) return hit[0];
-  }
-  return null;
-};
+
+/** shadcn's variables, as its themes set them, and Tailwind's typefaces. */
+const SHADCN = new Set(
+  [
+    "background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground",
+    "muted muted-foreground accent accent-foreground destructive destructive-foreground border input ring radius",
+    "chart-1 chart-2 chart-3 chart-4 chart-5 sidebar sidebar-foreground sidebar-primary sidebar-primary-foreground",
+    "sidebar-accent sidebar-accent-foreground sidebar-border sidebar-ring font-sans font-mono font-serif",
+  ]
+    .join(" ")
+    .split(" ")
+    .map((name) => `--${name}`),
+);
+export const isLookVariable = (name) => SHADCN.has(name) || isEditorToken(name);
+
+const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\(/i;
+const HEX = /#[0-9a-f]{3,8}\b/i;
+/** The color a value writes out, if any: a hex or a color function, outside strings and urls. */
+export function colorIn(value) {
+  const bare = value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/url\([^)]*\)/gi, "url()");
+  return HEX.exec(bare)?.[0] ?? (COLOR_FUNCTION.exec(bare) ? `${COLOR_FUNCTION.exec(bare)[0]}…)` : null);
+}
 
 const layerOf = (node) => {
   for (let p = node.parent; p; p = p.parent) if (p.type === "atrule" && p.name === "layer") return p.params;
   return null;
 };
-const inScope = (node, look) => {
-  for (let p = node.parent; p; p = p.parent) if (p.type === "atrule" && p.name === "scope") return p.params.replace(/\s+/g, "") === `(.style-${look})`;
-  return false;
-};
-const isKeyframes = (node) => {
+const inKeyframes = (node) => {
   for (let p = node.parent; p; p = p.parent) if (p.type === "atrule" && /keyframes$/.test(p.name)) return true;
   return false;
 };
-/** The variable block: the look's root, setting only custom properties. */
-const isVariableBlock = (rule, look) =>
-  rule.parent.type === "atrule" &&
-  rule.parent.name === "layer" &&
-  rule.parent.params === "editor-components.styles" &&
-  rule.selectors.every((s) => new RegExp(`^(?::where\\(\\.dark\\)\\s+)?\\.style-${look}(?::where\\(\\.dark,\\s*\\.dark \\*\\))?$`).test(s.trim())) &&
-  rule.nodes.every((n) => n.type !== "decl" || n.prop.startsWith("--"));
-
-/**
- * Whether an override is under a reason: a comment before it, with only other overrides between and
- * no blank line, which starts a group of its own. A rule in `@media` takes its block's reason.
- */
-function hasReason(rule) {
-  let node = rule;
-  for (;;) {
-    for (let prev = node.prev(); ; prev = prev.prev()) {
-      if (/\n\s*\n/.test((prev ? prev.next() : node.parent.first)?.raws.before ?? "")) return false;
-      if (!prev) break;
-      if (prev.type === "comment") return true;
-    }
-    if (node.parent.type === "atrule" && /^(media|supports|container)$/.test(node.parent.name)) node = node.parent;
-    else return false;
-  }
-}
-
-/**
- * What is wrong with one of a look's stylesheets. `look` is its id; `pending` the tokens it waits for,
- * `{ token, selectors }`, whose stand-ins may set a base concern until the token exists.
- */
-export function lintLook(text, { look, pending = [], structural = [] }) {
-  const problems = [];
-  let tree;
+const opensWithOrder = (tree) => {
+  const first = tree.nodes.find((n) => n.type !== "comment");
+  return first?.type === "atrule" && first.name === "layer" && `@layer ${first.params};`.replace(/\s+/g, " ") === ORDER.replace(/\s+/g, " ");
+};
+const short = (selector) => selector.replace(/\s+/g, " ").slice(0, 90);
+const parse = (text) => {
   try {
-    tree = postcss.parse(text);
+    return postcss.parse(text);
   } catch (error) {
-    return [`doesn't parse: ${error.reason ?? error.message}`];
+    return error;
   }
-  const top = tree.nodes.filter((n) => n.type !== "comment");
-  const opens = top[0]?.type === "atrule" && top[0].name === "layer" && `@layer ${top[0].params};`.replace(/\s+/g, " ") === ORDER.replace(/\s+/g, " ");
-  if (!opens) problems.push("doesn't open with the layers' order (scripts/css.mjs's ORDER)");
-  for (const node of opens ? top.slice(1) : top) {
-    const allowed =
-      node.type === "atrule" &&
-      ((node.name === "layer" && LAYERS.includes(node.params) && node.nodes) || /^(keyframes|font-face|counter-style|property)$/.test(node.name));
-    if (!allowed)
-      problems.push(
-        `has \`${(node.selector ?? `@${node.name} ${node.params}`).replace(/\s+/g, " ").slice(0, 70)}\` outside the look's layers (${LAYERS.join(", ")})`,
-      );
-  }
-  const stillPending = pending.filter((p) => !isEditorToken(p.token));
-  for (const p of pending)
-    if (isEditorToken(p.token)) problems.push(`waits for ${p.token}, which tokens.ts now has: set it, and drop the rules that stood in for it`);
-  const standsIn = (selector) => stillPending.some((p) => p.selectors.some((s) => selector.includes(s)));
+};
 
-  const variableBlock = (decl) => decl.parent.type === "rule" && isVariableBlock(decl.parent, look);
-  tree.walkDecls((decl) => {
-    const tw = /^--tw-/.test(decl.prop) ? decl.prop : /var\(\s*(--tw-[\w-]+)/.exec(decl.value)?.[1];
-    if (tw)
-      problems.push(
-        `\`${(decl.parent.selector ?? "").replace(/\s+/g, " ").slice(-60)} { ${decl.prop} }\` uses Tailwind's private ${tw}: set the part's token, or the property itself`,
-      );
-    for (const name of [decl.prop, ...[...decl.value.matchAll(/var\(\s*(--editor-[\w-]+)/g)].map((m) => m[1])])
-      if (name.startsWith("--editor-") && !isEditorToken(name))
-        problems.push(`names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`);
-    if (decl.important) problems.push(`\`${decl.parent.selector ?? ""} { ${decl.prop} }\` says !important, which turns the layers' order around`);
-    if (variableBlock(decl)) return;
-    const color = colorIn(decl.prop.startsWith("--") ? "color" : decl.prop, decl.value);
-    if (color)
-      problems.push(`\`${(decl.parent.selector ?? "").replace(/\s+/g, " ").slice(-60)} { ${decl.prop} }\` writes out ${color}: name it in the variable block`);
+/** What is wrong with a look's variables, `<look>.css`. */
+export function lintVariables(text, look) {
+  const tree = parse(text);
+  if (tree instanceof Error) return [`doesn't parse: ${tree.reason ?? tree.message}`];
+  const problems = [];
+  if (!opensWithOrder(tree)) problems.push("doesn't open with the layers' order (scripts/css.mjs's ORDER)");
+  const root = new RegExp(`^(?:\\.style-${look}|\\.style-${look}:where\\(\\.dark,\\s*\\.dark \\*\\)|:where\\(\\.dark\\)\\s+\\.style-${look})$`);
+  tree.walk((node) => {
+    if (node.type === "atrule" && node.name === "layer" && !node.nodes) return;
+    if (node.type === "atrule" && node.name === "layer" && node.params !== "editor-components.styles")
+      problems.push(`has \`@layer ${node.params}\`: a look's variables are in editor-components.styles`);
+    if (node.type === "atrule" && node.name !== "layer") problems.push(`has \`@${node.name}\`: a look's variables are only variables`);
+    if (node.type === "rule" && !node.selectors.every((s) => root.test(s.trim())))
+      problems.push(`\`${short(node.selector)}\` isn't the look's root: its rules are classes in registry/styles/${look}.ts`);
+    if (node.type !== "decl") return;
+    if (!node.prop.startsWith("--")) problems.push(`\`${node.prop}\` isn't a variable: a part's look is its classes`);
+    else if (!isLookVariable(node.prop)) problems.push(`sets ${node.prop}, which is neither shadcn's nor the editor's (tokens.ts)`);
+    if (node.important) problems.push(`\`${node.prop}\` says !important`);
+    if (/var\(\s*--tw-/.test(node.value)) problems.push(`\`${node.prop}\` reads Tailwind's private variables`);
   });
-
-  let overrides = 0;
-  tree.walkRules((rule) => {
-    if (isKeyframes(rule)) return;
-    const selector = rule.selector.replace(/\s+/g, " ");
-    const short = selector.slice(0, 90);
-    if (isVariableBlock(rule, look)) return;
-    if (!LAYERS.includes(layerOf(rule) ?? "")) return; // reported above
-    if (!inScope(rule, look)) problems.push(`\`${short}\` is outside \`@scope (.style-${look})\``);
-    overrides++;
-    const foreign = foreignIn(selector, look);
-    if (foreign) problems.push(`\`${short}\` reaches another look's block (${foreign})`);
-    const decls = rule.nodes.filter((n) => n.type === "decl");
-    if (!standsIn(selector)) {
-      if (drawsMarker(selector) || decls.some((d) => MARKER_PROPERTY.test(d.prop) || (d.prop === "content" && /\bcounters?\(/.test(d.value))))
-        problems.push(`\`${short}\` draws list markers, which the base draws from --editor-bullet-* and --editor-number-*`);
-      if (FOLD_SELECTOR.test(selector)) problems.push(`\`${short}\` restyles a folded or hidden block, which the base's state layer hides`);
-      const layout = decls.find((d) => LAYOUT_PROPERTY.test(d.prop));
-      if (layout && CONTENT.test(selector) && elementSubject(selector) && !structural.some((x) => selector.includes(x.match)))
-        problems.push(`\`${short} { ${layout.prop} }\` lays out the editor's blocks, which the base does`);
-    }
-    if (!hasReason(rule)) problems.push(`\`${short}\` follows no comment: say why the override is there`);
-  });
-  return { problems, overrides };
+  return problems;
 }
 
-/** Each block's stylesheets: its look and its own. */
-export function lookSheets() {
-  return LOOKS.flatMap((look) => {
-    const dir = join(blocksDir, blockOf(look));
-    return readdirSync(dir)
-      .filter((f) => f.endsWith(".css"))
-      .map((f) => ({ look, path: join(dir, f), name: `apps/demo/registry/blocks/${blockOf(look)}/${f}` }));
+/** Each base selector, `:where(.style-<look>)` and its dark and scoped forms aside. */
+const baseSelectors = (() => {
+  let cached;
+  return () => {
+    if (cached) return cached;
+    cached = new Set();
+    const sheets = [join(registry, "editor.css"), join(root, "packages/react/src/styles/base.css")];
+    for (const p of readdirSync(join(root, "packages")))
+      if (existsSync(join(root, "packages", p, "src/styles.css"))) sheets.push(join(root, "packages", p, "src/styles.css"));
+    for (const sheet of sheets)
+      postcss.parse(readFileSync(sheet, "utf8")).walkRules((r) => {
+        for (const s of r.selectors) cached.add(s.replace(/\s+/g, " ").trim());
+      });
+    return cached;
+  };
+})();
+/** The selector under the look's prefix: `:where(.style-x)`, `:where(.dark .style-x, .dark.style-x)`, `:where(.style-x <scope>, …)`. */
+const underLook = (selector, look) => {
+  const s = selector.replace(/\s+/g, " ").trim();
+  const prefix = new RegExp(`^:where\\((?:\\.dark )?\\.style-${look}\\b[^)]*(?:\\([^)]*\\)[^)]*)*\\) ?`);
+  const m = prefix.exec(s);
+  return m ? s.slice(m[0].length) : null;
+};
+const scoped = (rule, look) => {
+  for (let p = rule.parent; p; p = p.parent) if (p.type === "atrule" && p.name === "scope") return p.params.replace(/\s+/g, "") === `(.style-${look})`;
+  return false;
+};
+/** Whether a rule follows a comment, with only other rules between and no blank line. */
+function hasReason(rule) {
+  for (let prev = rule.prev(), node = rule; ; node = prev, prev = prev.prev()) {
+    if (/\n\s*\n/.test(node.raws.before ?? "")) return false;
+    if (!prev) return rule.parent.type === "atrule" && rule.parent.name !== "layer" ? hasReason(rule.parent) : false;
+    if (prev.type === "comment") return true;
+  }
+}
+
+/** What is wrong with what a look's editor draws, `<look>-editor.css`; and how many rules are its own. */
+export function lintEditorSheet(text, look) {
+  const tree = parse(text);
+  if (tree instanceof Error) return { problems: [`doesn't parse: ${tree.reason ?? tree.message}`], own: 0 };
+  const problems = [];
+  let own = 0;
+  if (!opensWithOrder(tree)) problems.push("doesn't open with the layers' order (scripts/css.mjs's ORDER)");
+  const others = LOOKS.filter((l) => l !== look);
+  tree.walkRules((rule) => {
+    if (inKeyframes(rule)) return;
+    const layer = layerOf(rule);
+    const mirrors = rule.selectors.every((s) => baseSelectors().has(underLook(s, look) ?? "\0"));
+    // over the parts' classes only a rule of the look's own, with its reason; the base's rules keep the base's layers
+    if (!layer?.startsWith("editor-components.") && !(layer === "utilities" && !mirrors))
+      problems.push(`\`${short(rule.selector)}\` is outside the editor's layers${layer === "utilities" ? ": the base's rules keep the base's layers" : ""}`);
+    const inLook = rule.selectors.every((s) => underLook(s, look) !== null || s.includes(`.style-${look}`)) || scoped(rule, look);
+    if (!inLook) problems.push(`\`${short(rule.selector)}\` isn't under .style-${look}`);
+    if (!mirrors) {
+      own++;
+      if (!hasReason(rule)) problems.push(`\`${short(rule.selector)}\` is the look's own and follows no comment: say why a class can't do it`);
+    }
+    for (const other of others)
+      if (new RegExp(`\\.(?:cn-${other}-|style-${other}\\b)`).test(rule.selector)) problems.push(`\`${short(rule.selector)}\` reaches ${other}'s block`);
+    if (/\[data-folded\b|\[hidden\b|\[data-collapsed\b/.test(rule.selector))
+      problems.push(`\`${short(rule.selector)}\` restyles a folded or hidden block, which the base's state layer hides`);
+  });
+  tree.walkDecls((decl) => {
+    if (inKeyframes(decl)) return;
+    // the base's rules set its own variables (a list's bullets); the look's own only shadcn's and the editor's
+    const mirrored = decl.parent.type === "rule" && decl.parent.selectors.every((s) => baseSelectors().has(underLook(s, look) ?? "\0"));
+    if (decl.prop.startsWith("--") && (/^--tw-/.test(decl.prop) || (!mirrored && !isLookVariable(decl.prop))))
+      problems.push(`\`${short(decl.parent.selector ?? "")}\` sets ${decl.prop}, which is neither shadcn's nor the editor's`);
+    if (/var\(\s*--tw-/.test(decl.value)) problems.push(`\`${short(decl.parent.selector ?? "")} { ${decl.prop} }\` reads Tailwind's private variables`);
+    if (decl.important) problems.push(`\`${short(decl.parent.selector ?? "")} { ${decl.prop} }\` says !important, which turns the layers' order around`);
+  });
+  return { problems, own };
+}
+
+/** Every class a registry file writes: its string literals, split. */
+function classesIn(file, text) {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const out = [];
+  const visit = (node) => {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      for (const c of node.text.split(/\s+/)) if (c) out.push({ line, c });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return out;
+}
+/** A class's problem, if any: `!important`, Tailwind's private variables, and, for a part, a color or a length past a hairline. */
+export function classProblem(c, { part }) {
+  // the utility, its variants (`hover:`, `min-[640px]:`, `[&_svg]:`) aside
+  let utility = c;
+  for (let i = 0, depth = 0; i < c.length; i++) {
+    if (c[i] === "[" || c[i] === "(") depth++;
+    else if (c[i] === "]" || c[i] === ")") depth--;
+    else if (c[i] === ":" && depth === 0) utility = c.slice(i + 1);
+  }
+  // a part's `!` beats a position or size its primitive writes inline (Base UI's arrow, Mermaid's svg), as shadcn's do
+  if (/^!(?=[a-z[(-])|(?<=[\w\])])!$/.test(utility) && !(part && /^-?(top|right|bottom|left|max-w|max-h)-/.test(utility.replace(/^!/, ""))))
+    return "is !important";
+  if (/--tw-/.test(c)) return "sets or reads Tailwind's private variables";
+  if (!part) return null;
+  const arbitrary = [...utility.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" ");
+  if (!arbitrary) return null;
+  const color = colorIn(arbitrary);
+  if (color) return `writes out a color (${color}): name a variable`;
+  const big = [...arbitrary.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px\b/g)].find((m) => Number(m[1]) > 2);
+  if (big) return `writes out ${big[0]}: use Tailwind's scale (--spacing(n)) or a variable`;
+  return null;
+}
+
+let hookSet;
+/** The hooks the registry's parts carry: each `data-slot` value and `cn-*` class. */
+function registryHooks() {
+  if (hookSet) return hookSet;
+  const hooks = new Set();
+  hookSet = hooks;
+  for (const file of execFileSync("git", ["ls-files", "apps/demo/registry"], { cwd: root, encoding: "utf8" }).split("\n")) {
+    if (!/\.tsx?$/.test(file) || file.startsWith("apps/demo/registry/styles/")) continue;
+    const text = readFileSync(join(root, file), "utf8");
+    for (const m of text.matchAll(/data-slot[=:]\s*["']([\w-]+)["']/g)) hooks.add(m[1]);
+    for (const m of text.matchAll(/(?<![\w-])(cn-[\w-]+)/g)) hooks.add(m[1]);
+  }
+  return hooks;
+}
+
+/** What is wrong with a look's classes, `registry/styles/<look>.ts`. */
+export function lintStyleMap(file, text, hooks) {
+  const problems = [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const exported = source.statements.find((s) => ts.isExportAssignment(s));
+  let map = exported?.expression;
+  while (map && (ts.isSatisfiesExpression(map) || ts.isAsExpression(map) || ts.isParenthesizedExpression(map))) map = map.expression;
+  if (!map || !ts.isObjectLiteralExpression(map)) return ['doesn\'t export its classes as an object: `export default { hook: "classes" }`'];
+  for (const p of map.properties) {
+    if (!ts.isPropertyAssignment(p) || !(ts.isStringLiteral(p.initializer) || ts.isNoSubstitutionTemplateLiteral(p.initializer))) {
+      problems.push(`has \`${p.getText(source).slice(0, 40)}\`: each entry is a hook and a string of classes`);
+      continue;
+    }
+    const hook = ts.isStringLiteral(p.name) || ts.isIdentifier(p.name) ? p.name.text : p.name.getText(source);
+    if (!hooks.has(hook)) problems.push(`restyles ${hook}, which no registry part carries`);
+    for (const c of p.initializer.text.split(/\s+/).filter(Boolean)) {
+      const problem = classProblem(c, { part: false });
+      if (problem) problems.push(`${hook}: \`${c}\` ${problem}`);
+    }
+  }
+  return problems;
+}
+
+/** The registry's own parts: every file but the looks' (their blocks, their classes and the copies). */
+const partFiles = () =>
+  execFileSync("git", ["ls-files", "apps/demo/registry"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /\.tsx?$/.test(f) && !/^apps\/demo\/registry\/(blocks|styles)\//.test(f) && !/\/embed-provider-[\w-]+\.ts$/.test(f));
+
+/** What is wrong with a registry part's classes. */
+export function lintPart(file, text) {
+  return classesIn(file, text).flatMap(({ line, c }) => {
+    const problem = classProblem(c, { part: true });
+    return problem ? [`${file}:${line}: \`${c}\` ${problem}`] : [];
   });
 }
 
@@ -270,43 +314,63 @@ export function citedProducts(file, text) {
   );
 }
 
-/** The registry files whose comments must cite no product: all but the looks' blocks and the embed providers. */
-function registryFiles() {
-  return execFileSync("git", ["ls-files", "apps/demo/registry"], { cwd: root, encoding: "utf8" })
+/** The registry files whose comments must cite no product: all but the looks' and the embed providers. */
+const citingFiles = () =>
+  execFileSync("git", ["ls-files", "apps/demo/registry", "apps/demo/registry/editor.css"], { cwd: root, encoding: "utf8" })
     .split("\n")
-    .filter((f) => /\.(tsx?|css)$/.test(f) && !f.startsWith("apps/demo/registry/blocks/") && !/\/embed-provider-[\w-]+\.ts$/.test(f));
-}
+    .filter((f) => /\.(tsx?|css)$/.test(f) && !/^apps\/demo\/registry\/(blocks|styles)\//.test(f) && !/\/embed-provider-[\w-]+\.ts$/.test(f));
 
-/** Every problem with the looks, and with the fixtures (each must fail). */
+const sheetsOf = (look) => {
+  const dir = join(registry, "blocks", blockOf(look));
+  return { variables: join(dir, `${look}.css`), editor: join(dir, `${look}-editor.css`), classes: join(registry, "styles", `${look}.ts`) };
+};
+const rel = (path) => path.slice(root.length);
+
+/** Every problem with the looks and the registry's parts, and with the fixtures (each must fail); each look's own editor rules. */
 export function lookProblems() {
   const problems = [];
-  const counts = new Map();
-  for (const sheet of lookSheets()) {
-    const { problems: found, overrides } = lintLook(readFileSync(sheet.path, "utf8"), {
-      look: sheet.look,
-      pending: config.looks[sheet.look].pending,
-      structural: config.looks[sheet.look].structural,
-    });
-    for (const p of found) problems.push(`${sheet.name}: ${p}`);
-    counts.set(sheet.look, (counts.get(sheet.look) ?? 0) + overrides);
+  const own = new Map();
+  const hooks = registryHooks();
+  for (const look of LOOKS) {
+    const { variables, editor, classes } = sheetsOf(look);
+    for (const [path, lint] of [
+      [variables, (t) => lintVariables(t, look)],
+      [editor, (t) => lintEditorSheet(t, look).problems],
+      [classes, (t) => lintStyleMap(classes, t, hooks)],
+    ]) {
+      if (!existsSync(path)) {
+        problems.push(`${rel(path)}: missing; a look is its variables, its classes and its editor sheet`);
+        continue;
+      }
+      for (const p of lint(readFileSync(path, "utf8"))) problems.push(`${rel(path)}: ${p}`);
+    }
+    if (existsSync(editor)) own.set(look, lintEditorSheet(readFileSync(editor, "utf8"), look).own);
   }
-  for (const [look, n] of counts) {
-    const { maxOverrides } = config.looks[look];
-    if (n > maxOverrides) problems.push(`${look}: ${n} overrides, more than the ${maxOverrides} check-css-looks.json allows it`);
-  }
-  const fixtures = join(root, "scripts/check-css-fixtures");
-  for (const f of readdirSync(fixtures).filter((f) => f.endsWith(".css"))) {
-    const look = "notion";
-    const base = readFileSync(join(blocksDir, blockOf(look), `${look}.css`), "utf8");
-    const before = lintLook(base, { look }).problems.length;
-    const after = lintLook(`${base}\n${readFileSync(join(fixtures, f), "utf8")}`, { look }).problems.length;
-    if (after <= before) problems.push(`scripts/check-css-fixtures/${f}: the violation passes; the lint must catch it`);
-  }
-  for (const file of registryFiles())
+  for (const file of partFiles()) problems.push(...lintPart(file, readFileSync(join(root, file), "utf8")));
+  for (const file of citingFiles())
     for (const { line, name } of citedProducts(file, readFileSync(join(root, file), "utf8")))
       problems.push(`${file}:${line}: a comment cites ${name}; say what the part does instead`);
-  for (const f of readdirSync(fixtures).filter((f) => /\.tsx?$/.test(f)))
-    if (!citedProducts(f, readFileSync(join(fixtures, f), "utf8")).length)
-      problems.push(`scripts/check-css-fixtures/${f}: the citation passes; the lint must catch it`);
-  return { problems, counts };
+
+  const fixtures = join(root, "scripts/check-css-fixtures");
+  const notion = sheetsOf("notion");
+  const read = (f) => readFileSync(join(fixtures, f), "utf8");
+  const fails = {
+    vars: (f) => {
+      const base = readFileSync(notion.variables, "utf8");
+      return lintVariables(`${base}\n${read(f)}`, "notion").length > lintVariables(base, "notion").length;
+    },
+    editor: (f) => {
+      const base = readFileSync(notion.editor, "utf8");
+      return lintEditorSheet(`${base}\n${read(f)}`, "notion").problems.length > lintEditorSheet(base, "notion").problems.length;
+    },
+    style: (f) => lintStyleMap(f, read(f), hooks).length > 0,
+    part: (f) => lintPart(f, read(f)).length > 0,
+    cites: (f) => citedProducts(f, read(f)).length > 0,
+  };
+  for (const f of readdirSync(fixtures)) {
+    const kind = /^(vars|editor|style|part|cites)-/.exec(f)?.[1];
+    if (!kind) problems.push(`scripts/check-css-fixtures/${f}: name it vars-, editor-, style-, part- or cites-, for what it breaks`);
+    else if (!fails[kind](f)) problems.push(`scripts/check-css-fixtures/${f}: the violation passes; the lint must catch it`);
+  }
+  return { problems, own };
 }

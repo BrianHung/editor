@@ -75,7 +75,7 @@ function HeaderPopover({
         collisionPadding={8}
         data-slot="page-header-popover"
         aria-label={label}
-        className={cn("block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 font-editor text-sm", mediaSurface, className)}
+        className={cn("block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 font-sans text-sm", mediaSurface, className)}
         {...props}
       >
         {open && children(() => setOpen(false))}
@@ -101,7 +101,7 @@ export function CoverPicker({
   return (
     <HeaderPopover data-slot="page-header-cover-picker" label={say("Cover")} trigger={trigger} className={className} {...props}>
       {(close) => (
-        <div className="w-[min(var(--available-width),540px)]">
+        <div className="w-[min(var(--available-width),--spacing(135))]">
           <MediaPickerTabs
             actions={
               <Button
@@ -324,9 +324,14 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
   const icon = page.icon;
   const say = usePhrase();
   return (
-    <div data-slot="page-header-body" data-icon={icon ? "" : undefined} className={cn("flex flex-col items-start", !page.cover && "pt-20")}>
+    <div
+      data-slot="page-header-body"
+      data-icon={icon ? "" : undefined}
+      data-cover={page.cover ? "" : undefined}
+      className="flex flex-col items-start not-data-cover:pt-20"
+    >
       {icon && (
-        <div data-slot="page-header-icon" className={cn("relative z-[1] ms-0", page.cover && "cn-page-header-body -mt-[calc(78px*0.54)]")}>
+        <div data-slot="page-header-icon" className={cn("relative z-[1] ms-0", page.cover && "cn-page-header-body -mt-[calc(--spacing(19.5)*0.54)]")}>
           {page.editable ? (
             <IconPicker
               trigger={
@@ -377,7 +382,7 @@ function PageIconGlyph({ icon }: { icon: string }) {
     <Header.Icon
       className={cn(
         "flex size-full items-center justify-center leading-none",
-        isImageIcon(icon) ? "cn-page-header-icon overflow-hidden rounded-md" : "cn-page-header-icon-icon-size text-[calc(78px*0.82)]",
+        isImageIcon(icon) ? "cn-page-header-icon overflow-hidden rounded-md" : "cn-page-header-icon-icon-size text-[calc(--spacing(19.5)*0.82)]",
       )}
     />
   );
@@ -385,7 +390,7 @@ function PageIconGlyph({ icon }: { icon: string }) {
 
 const FONT_LABELS: Record<PageFont, string> = { default: "Default", serif: "Serif", mono: "Mono" };
 const FONT_FAMILIES: Record<PageFont, string> = {
-  default: "font-editor",
+  default: "font-sans",
   serif: "cn-page-header-serif font-[family-name:ui-serif,Georgia,Cambria,serif]",
   mono: "cn-page-header-mono font-mono",
 };

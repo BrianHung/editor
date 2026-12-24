@@ -1,0 +1,7 @@
+/* !important on a folded block's child, which wins over the state layer. */
+@layer editor-components.styles {
+  /* r */
+  :where(.style-notion) :where(.prosemirror-flat-list) aside {
+    display: flex !important;
+  }
+}

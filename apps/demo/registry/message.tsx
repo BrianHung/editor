@@ -1,5 +1,6 @@
 "use client";
 
+import { cva } from "class-variance-authority";
 import { codeBlock } from "@editor-components/code-block/react";
 import { union } from "@editor-components/core";
 import { Message as MessagePrimitive } from "@editor-components/message/react";
@@ -28,22 +29,27 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
 /**
  * A message, finished or streaming: `<Message extension={view} markdownSource={reply} streaming />`. Its
  * text is `Message.Content` by default; give children to put a name, a time or actions around it.
- * The text takes the editor's type (--editor-font, --editor-font-size, --editor-block-gap), and a caret follows the last character
+ * The text takes the editor's type (--font-sans, --editor-font-size, --editor-block-gap), and a caret follows the last character
  * while it streams.
  */
+/** A message's classes by its variant, for an element of your own that should look like one. */
+export const messageVariants = cva("min-w-0", {
+  variants: {
+    variant: {
+      plain: "",
+      bubble: [
+        "cn-message-root ml-auto w-fit max-w-[80%] rounded-[1.125rem] bg-muted p-[0.5rem_1rem] text-inherit",
+        // A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size where a style sets one.
+        "cn-message-bubble",
+      ],
+    },
+  },
+  defaultVariants: { variant: "plain" },
+});
+
 function Root({ variant = "plain", className, children, ...props }: MessageProps) {
   return (
-    <MessagePrimitive.Root
-      data-variant={variant}
-      className={cn(
-        "min-w-0",
-        variant === "bubble" && "cn-message-root ml-auto w-fit max-w-[80%] rounded-[1.125rem] bg-muted p-[0.5rem_1rem] text-inherit",
-        // A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size where a style sets one.
-        variant === "bubble" && "cn-message-bubble",
-        className,
-      )}
-      {...props}
-    >
+    <MessagePrimitive.Root data-variant={variant} className={cn(messageVariants({ variant }), className)} {...props}>
       {children ?? <Content />}
     </MessagePrimitive.Root>
   );

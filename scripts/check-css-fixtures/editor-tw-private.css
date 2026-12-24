@@ -1,0 +1,7 @@
+/* A rule reading Tailwind's private variables for a block's ring. */
+@layer editor-components.styles {
+  /* r */
+  :where(.style-notion) :where([data-slot="editor-content"]) :where([data-node="callout"]) {
+    box-shadow: 0 0 0 1px var(--tw-ring-color);
+  }
+}

@@ -47,7 +47,7 @@ export function ModelPicker({
           data-slot="chatgpt-composer-model"
           aria-label="Select ChatGPT model"
           className={cn(
-            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
+            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-[color:light-dark(#5d5d5d,_#afafaf)] text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
             className,
           )}
           {...props}
@@ -63,7 +63,7 @@ export function ModelPicker({
         // The text keeps the caret when it closes, as in the app: not the button that opened it.
         finalFocus={() => view?.dom ?? true}
         aria-label="Thinking effort"
-        className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-(--chatgpt-panel-background) p-0 font-editor text-foreground text-[length:inherit] shadow-(--chatgpt-panel-shadow) ring-0 outline-none backdrop-blur-xl"
+        className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-[color:light-dark(rgb(255_255_255_/_0.9),_#303030)] p-0 font-sans text-foreground text-[length:inherit] shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] ring-0 outline-none backdrop-blur-xl"
       >
         {list ? (
           <ModelList

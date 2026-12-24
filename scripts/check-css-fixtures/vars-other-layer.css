@@ -1,0 +1,6 @@
+/* The variables in a package's layer. */
+@layer editor-components.media {
+  .style-notion {
+    --radius: 4px;
+  }
+}

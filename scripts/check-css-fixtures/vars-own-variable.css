@@ -1,0 +1,6 @@
+/* A variable of the look's own, which no part reads: shadcn's names and the editor's only. */
+@layer editor-components.styles {
+  .style-notion {
+    --notion-gray: #787774;
+  }
+}

@@ -1,0 +1,7 @@
+/* A rule of the editor sheet's that reaches every page, not only the look's. */
+@layer editor-components.styles {
+  /* r */
+  :where([data-slot="editor-content"]) :where(blockquote) {
+    padding: 0 0 0 14px;
+  }
+}

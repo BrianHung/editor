@@ -49,7 +49,7 @@ function RenamePopover({
         data-slot="file-block-rename"
         aria-label={say("Rename file")}
         finalFocus={false}
-        className={cn("block w-72 gap-0 p-2 font-editor text-sm", mediaSurface)}
+        className={cn("block w-72 gap-0 p-2 font-sans text-sm", mediaSurface)}
       >
         <form className="flex items-center gap-2" onSubmit={submit}>
           <Field.Root className="flex-1">

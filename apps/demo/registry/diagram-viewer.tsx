@@ -87,7 +87,7 @@ export interface DiagramViewerProps extends Omit<ComponentProps<typeof DialogPri
 
 /** A button of the zoom bar, over your ghost `Button`. */
 const bar =
-  "cn-diagram-viewer-bar h-7 min-w-7 gap-0 rounded-sm border-0 px-0 font-normal text-[length:inherit] text-inherit hover:bg-[rgb(255_255_255_/_0.1)] hover:text-inherit focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 dark:hover:bg-[rgb(255_255_255_/_0.1)]";
+  "cn-diagram-viewer-bar h-7 min-w-7 gap-0 rounded-sm border-0 px-0 font-normal text-[length:inherit] text-inherit hover:bg-white/10 hover:text-inherit focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 dark:hover:bg-white/10";
 
 /** The viewer's bar: zoom out, the zoom (which resets it), zoom in, and close. */
 function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => void }) {
@@ -96,7 +96,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
     <Toolbar.Root
       aria-label={say("Zoom")}
       data-slot="diagram-viewer-bar"
-      className="-translate-x-1/2 absolute bottom-7.5 left-1/2 flex items-center rounded-sm bg-[rgb(0_0_0_/_0.62)] font-editor text-[rgb(240_239_237)] text-sm"
+      className="-translate-x-1/2 absolute bottom-7.5 left-1/2 flex items-center rounded-sm bg-black/62 font-sans text-stone-100 text-sm"
     >
       <Toolbar.Button
         render={<Button variant="ghost" />}
@@ -110,7 +110,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
       <Toolbar.Button
         render={<Button variant="ghost" />}
         aria-label={say("Reset zoom")}
-        className={cn(bar, "w-11.5 text-[rgb(255_255_255_/_0.5)] tabular-nums")}
+        className={cn(bar, "w-11.5 text-white/50 tabular-nums")}
         onClick={() => zoomTo(1)}
       >
         {Math.round(zoom * 100)}%
@@ -124,10 +124,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
       >
         <EditorIcons.zoomIn aria-hidden className="size-4" />
       </Toolbar.Button>
-      <Toolbar.Separator
-        render={<Separator orientation="vertical" />}
-        className="mx-0.5 h-4 w-px bg-[rgb(255_255_255_/_0.5)] opacity-40 data-vertical:self-center"
-      />
+      <Toolbar.Separator render={<Separator orientation="vertical" />} className="mx-0.5 h-4 w-px bg-white/50 opacity-40 data-vertical:self-center" />
       <DialogPrimitive.Close render={<Toolbar.Button render={<Button variant="ghost" />} aria-label={say("Close")} className={bar} />}>
         <EditorIcons.collapse aria-hidden className="size-4" />
       </DialogPrimitive.Close>
@@ -136,7 +133,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
 }
 
 /**
- * A diagram over the page, as large as fits inside `--editor-diagram-inset`: a click zooms in where
+ * A diagram over the page, as large as fits inside its box's padding: a click zooms in where
  * it lands, and the bar near the bottom zooms out and in by halves, from 50% to 400%, its percentage
  * going back to 100%. Scrolls when zoomed past the window; Escape or the last button closes it.
  * Base UI's Dialog, with its bar a Base UI Toolbar.
@@ -158,7 +155,9 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
     if (!diagram) return;
     setZoom(1);
     const measure = () => {
-      const inset = Number.parseFloat(getComputedStyle(scroller.current ?? document.documentElement).getPropertyValue("--editor-diagram-inset")) || 32;
+      // the room around it: the padding a style gives the box it sits in
+      const box = scroller.current?.firstElementChild;
+      const inset = box ? Number.parseFloat(getComputedStyle(box).paddingTop) || 0 : 32;
       const { width, height } = mermaid.diagramSize(diagram);
       setFit(Math.min((window.innerWidth - 2 * inset) / width, (window.innerHeight - 2 * inset) / height));
     };
@@ -188,7 +187,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
   return (
     <Dialog open={diagram !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal container={container}>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[rgb(15_15_15_/_0.8)]" />
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-neutral-950/80" />
         <DialogPrimitive.Popup
           aria-label={say("Diagram")}
           data-slot="diagram-viewer"

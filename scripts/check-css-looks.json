@@ -1,54 +1,10 @@
 {
-  "//": "Per look: its block's folder; maxOverrides, the most rules it may set beyond its variable block, with why it needs that many; pending, the tokens it waits for from packages/react/src/styles/tokens.ts and the selectors of the rules standing in for each until then (a look's stand-in may draw markers or lay out its blocks; once the token exists the lint fails until the stand-in goes); structural, the layout overrides it makes on purpose, each with its reason.",
+  "//": "Each look's block folder, where its variables (<look>.css) and its editor sheet (<look>-editor.css) are; its classes are registry/styles/<look>.ts.",
   "looks": {
-    "notion": {
-      "block": "notion-page",
-      "maxOverrides": 163,
-      "pending": [],
-      "structural": [
-        {
-          "match": "> :where([data-node=\"table\"], :has(> [data-node=\"table\"]))",
-          "reason": "Notion's tables run the page's full width, past the text's column."
-        }
-      ],
-      "why": "Notion's page, its seven menus, the toolbar and the comment box, measured against Notion. Shadows, rings and colors are tokens and variables; what remains, grouped by part, are measurements no token carries: a menu's own size where it differs from the others, Notion's spacing around toggles, callouts and tables, and states (the keys' row, a pressed control) drawn apart from the rest. Lower it as those become tokens."
-    },
-    "linear": {
-      "block": "linear-issue",
-      "maxOverrides": 118,
-      "pending": [],
-      "structural": [
-        {
-          "match": "[data-slot=\"code-gutter\"]",
-          "reason": "Linear's code blocks show line numbers."
-        },
-        {
-          "match": "[data-slot=\"code-delete\"]",
-          "reason": "Linear's code blocks show a delete button in their header."
-        }
-      ],
-      "why": "Linear's issue page and its menus, measured against Linear. Shadows and rings are tokens; what remains, grouped by part, are measurements no token carries, mostly per-menu sizes and the toolbar menu's own spacing. Lower it as those become tokens."
-    },
-    "slack": {
-      "block": "slack-composer",
-      "maxOverrides": 100,
-      "pending": [],
-      "structural": [],
-      "why": "Slack's composer, its menus and toolbar, measured against Slack. Shadows and rings are tokens; what remains, grouped by part, are measurements no token carries, mostly the menus' own rows and Slack's composer controls. Lower it as those become tokens."
-    },
-    "claude": {
-      "block": "claude-composer",
-      "maxOverrides": 95,
-      "pending": [],
-      "structural": [],
-      "why": "Claude's prompt box and its menus, measured against Claude. Shadows and rings are tokens; what remains, grouped by part, are measurements no token carries, such as the keys' blue row against the pointer's grey one. Lower it as those become tokens."
-    },
-    "chatgpt": {
-      "block": "chatgpt-composer",
-      "maxOverrides": 74,
-      "pending": [],
-      "structural": [],
-      "why": "ChatGPT's prompt box and its menus, measured against ChatGPT. Shadows and rings are tokens; what remains, grouped by part, are measurements no token carries, mostly inside the prompt box. Lower it as those become tokens."
-    }
+    "notion": { "block": "notion-page" },
+    "linear": { "block": "linear-issue" },
+    "slack": { "block": "slack-composer" },
+    "claude": { "block": "claude-composer" },
+    "chatgpt": { "block": "chatgpt-composer" }
   }
 }

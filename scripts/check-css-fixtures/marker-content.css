@@ -1,8 +1,0 @@
-/* `::marker` content beside a `::before` counter: audit 8, missed by the old regex. */
-@layer editor-components.styles {
-  @scope (.style-notion) {
-    /* r */ :where(ol) li::marker {
-      content: "x";
-    }
-  }
-}

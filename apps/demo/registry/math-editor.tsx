@@ -40,7 +40,7 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
           "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
-          "animate-none! transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
         {...props}

@@ -12,11 +12,11 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
-import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
-import { messageView } from "@/components/message";
-import { ClaudeComposer } from "@/registry/blocks/claude-composer/claude-composer";
-import { claudeMentionChips } from "@/registry/blocks/claude-composer/claude-menus";
-import { HOVER, MUTED, TEXT } from "@/registry/blocks/claude-composer/claude-ui";
+import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/registry/styles/claude/chat-thread";
+import { messageView } from "@/registry/styles/claude/message";
+import { ClaudeComposer } from "@/registry/styles/claude/claude-composer";
+import { claudeMentionChips } from "@/registry/styles/claude/claude-menus";
+import { HOVER, MUTED, TEXT } from "@/registry/styles/claude/claude-ui";
 import { ld, SceneFrame } from "../kit";
 
 function Spark({ size }: { size: number }) {

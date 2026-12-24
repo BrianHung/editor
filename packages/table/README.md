@@ -62,15 +62,9 @@ The preview removes only empty lines. Rows and cells it adds are widgets with `d
 
 ## Width and scrolling
 
-Each table sits in a scroll area, `<div data-node="table">`, which scrolls sideways when needed. Columns are `--editor-table-column-width` wide until someone drags a column border; the width is stored in `colwidth`. `table({ resizable: false })` turns dragging off. `minColumnWidth` (default 32) is the narrowest a drag allows.
+Each table sits in a scroll area, `<div data-node="table">`, which scrolls sideways when needed. Columns are 100px wide (the registry's `editor.css`) until someone drags a column border; the width is stored in `colwidth`. `table({ resizable: false })` turns dragging off. `minColumnWidth` (default 32) is the narrowest a drag allows.
 
-`@editor-components/react/base.css` draws cells, borders and the resize handle. `@editor-components/table/styles.css` adds the scroll area, page breakout, sticky header and resize preview. Cells have a `--border` border, and header cells a `--muted` fill. Both read these tokens:
-
-| Token | Default | What it is |
-|---|---|---|
-| `--editor-table-width` | `100%` | The table's width; never narrower than its columns. `0px` makes it as wide as its columns. |
-| `--editor-table-column-width` | `100px` | A column's width until it is dragged. |
-| `--editor-table-sticky-top` | `0px` | How far below the top of the scrolling box a header row stays: room for a bar of your own. |
+The package ships no stylesheet. The registry's `editor.css`, which you own, draws the cells, borders, resize handle, scroll area, page breakout, sticky header and resize preview: cells have a `--border` border, and header cells a `--muted` fill. `--editor-table-sticky-top` (default `0px`) is how far below the top of the scrolling box a header row stays: room for a bar of your own.
 
 To let tables reach the page's edges while the first column stays aligned with the text, give the scroll area the full width and pad it by the page's inset:
 

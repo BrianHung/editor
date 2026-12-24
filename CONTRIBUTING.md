@@ -144,9 +144,10 @@ Adding to any of them is a minor.
   default value is a visible change, not a breaking one: a minor, said in the changeset. A new token
   is a minor.
 - **CSS entries and selectors.** The CSS files' export paths (`@editor-components/react/base.css`,
-  `@editor-components/table/styles.css`), `.style-<name>` classes, any layer name
+  `@editor-components/extensions/styles.css`), `.style-<name>` classes, any layer name
   (`editor-components.table`), and the layers' order. The layers are in `scripts/css.mjs`; a package
-  that starts drawing something adds its `src/styles.css` and its layer there, and
+  that needs a rule to work adds its `src/styles.css` and its layer there (how it looks goes in the
+  registry's `editor.css`), and
   `npm run build:css` writes `content.css` from the parts.
 - **`data-*` attributes.** A part's `data-slot` value, a state attribute (`data-open`,
   `data-empty`), and the values a state attribute takes. Styles select on them, so renaming one or
