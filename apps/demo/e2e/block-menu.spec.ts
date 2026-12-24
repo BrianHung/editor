@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { lineEnd } from "./keys";
 
 test("⌘/ opens the block menu's search; Escape returns", async ({ page }) => {
   // ⌘/ opens the block's menu on its search; typing filters; an action keeps the text focused; Escape goes back
@@ -96,15 +97,32 @@ test("toolbar text color applies and shows as checked", async ({ page }) => {
   await expect(page.getByRole("menuitemradio", { name: /^Red/ }).first()).toHaveAttribute("aria-checked", "true");
 });
 
-test("a list item's Turn into says it is a list", async ({ page }) => {
-  await page.goto("/");
-  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  await text.locator(":scope > p").last().click();
-  await page.keyboard.type("- groceries");
-  await page.keyboard.press("ControlOrMeta+/");
-  await page.getByRole("menuitem", { name: "Turn into" }).click();
-  await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByRole("menuitemradio", { name: "Text" })).toHaveAttribute("aria-checked", "false");
+test("Turn into from the grip ticks the block's own kind", async ({ page }) => {
+  // through its handle, Turn into ticks what a block is: a list item, a quote and a callout of one paragraph each under the page's title, not Text
+  for (const [kind, typed] of [
+    ["Bulleted list", "- "],
+    ["Quote", "/quote"],
+    ["Callout", "/callout"],
+  ] as const) {
+    await page.goto("/");
+    const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+    // A paragraph of its own at the page's top level, after the last.
+    await text.locator(":scope > p").last().click();
+    await page.keyboard.press(lineEnd);
+    await page.keyboard.press("Enter");
+    await page.keyboard.type(typed);
+    if (kind !== "Bulleted list") await page.getByRole("option", { name: new RegExp(`^${kind}`) }).click();
+    await page.keyboard.type(`${kind} words`);
+    const line = text.locator("p", { hasText: `${kind} words` });
+    const box = (await line.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.getByRole("button", { name: "Block options" }).click();
+    await page.getByRole("menuitem", { name: "Turn into" }).click();
+    const kinds = page.locator("[data-menu=turn-into]");
+    await expect(kinds.getByRole("menuitemradio", { name: kind, exact: true })).toHaveAttribute("aria-checked", "true");
+    await expect(kinds.getByRole("menuitemradio", { name: kind, exact: true })).not.toHaveAttribute("aria-disabled", "true");
+    await expect(kinds.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
+  }
 });
 
 test("Escape closes a submenu first, then the block menu", async ({ page }) => {

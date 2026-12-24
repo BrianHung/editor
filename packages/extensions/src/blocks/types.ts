@@ -135,7 +135,9 @@ export function activeBlockTypeOf(state: EditorState, types: readonly BlockType[
   const active = types.filter((type) => type.active?.(state));
   const own = active.find((type) => type.node === block.type.name);
   const title = parent > 0 && $from.index(parent) === 0 && hasTitle($from.node(parent));
-  const plain = block.type === state.schema.topNodeType.contentMatch.defaultType;
+  // Plain is what its place would hold by default: a paragraph, in a quote and after a page's title,
+  // where the document's own first default is the title.
+  const plain = block.type === $from.node(parent).contentMatchAt($from.index(parent)).defaultType;
   if (own && !title && !plain) return own;
   let nearest: BlockType | undefined;
   let deepest = -1;
