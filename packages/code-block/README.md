@@ -86,7 +86,7 @@ const extension = union(basicSetup(), codeBlock.views());
 
 `codeBlock()` from `/react` adds these views. With `basicSetup()`, add `codeBlock.views()` alone.
 
-Each block gets a header (`[data-slot=code-header]`): the language button, then Copy and Wrap (`[data-slot=code-actions]`). An empty caption shows a placeholder (`data-placeholder`). `@editor-components/code-block/styles.css` styles them with shadcn/ui's variables. Their text is phrases, translated with core's `phrases` facet.
+Each block gets a header (`[data-slot=code-header]`): the language button, then Copy and Wrap (`[data-slot=code-actions]`). An empty caption shows a placeholder (`data-placeholder`). The registry's components style them with shadcn/ui's variables. Their text is phrases, translated with core's `phrases` facet.
 
 `CodeBlockHeader` is the default. For your own, pass `codeBlock.views({ header: Header })` and compose `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`, which take a button's props and an icon. Or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `captioned`, `toggleCaption` and `remove`.
 

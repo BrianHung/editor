@@ -45,17 +45,9 @@ A heading is a `heading` node, or any node in the `heading` group with a `level`
 
 ## Styles
 
-`@editor-components/table-of-contents/styles.css` styles the block and the heading it scrolls to. Import it with `@editor-components/react/tokens.css` and `base.css`, or import every package's styles with `content.css`:
-
-```css
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/base.css";
-@import "@editor-components/table-of-contents/styles.css";
-```
+The block ships unstyled. The registry's `table-of-contents` component styles it over `tokens.css`, with Tailwind classes.
 
 Each link is one line, truncated with an ellipsis. Links are `--muted-foreground` unless the block has a color, underlined in `--border`, and filled with `--accent` on hover. Each level indents 1.5rem. The target heading lands 4rem below the top. Restyle with rules on `[data-slot=toc-link]` and `[data-slot=toc-link-text]`.
-
-Every rule is in the `editor-components.table-of-contents` layer, so your CSS wins. The registry's `table-of-contents` component is the same block, styled with Tailwind classes over the same tokens.
 
 ## The heading being read
 

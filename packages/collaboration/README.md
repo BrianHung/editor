@@ -129,7 +129,7 @@ Every cursors extension (`yjsSync.cursors`, `loroSync.cursors`, `automergeSync.c
 
 ## Styling
 
-`@editor-components/collaboration/styles.css` styles the carets with these tokens, from `tokens.css`:
+The registry styles the carets with these tokens, from `tokens.css`:
 
 Each caret and selection sets `--editor-collab-color` to its person's color. A caret is a 2px line under a label of white 11px text. A selection is tinted at a quarter strength. To style them yourself, select the attributes:
 

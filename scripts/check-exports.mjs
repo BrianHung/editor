@@ -105,6 +105,24 @@ for (const dir of readdirSync(root)) {
     }
 }
 
+// A README names only entries its packages export: a stylesheet or entry that went must leave the words too.
+const manifests = new Map(
+  readdirSync(root)
+    .filter((dir) => existsSync(join(root, dir, "package.json")))
+    .map((dir) => {
+      const manifest = JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8"));
+      return [manifest.name, manifest];
+    }),
+);
+for (const dir of readdirSync(root)) {
+  const readme = join(root, dir, "README.md");
+  if (!existsSync(readme)) continue;
+  for (const [, name, subpath] of readFileSync(readme, "utf8").matchAll(/(@editor-components\/[a-z-]+)\/([a-z][\w.-]*(?:\/[\w.-]+)*)/g)) {
+    const manifest = manifests.get(name);
+    if (manifest?.exports && !(`./${subpath}` in manifest.exports)) missing.push(`packages/${dir}/README.md names ${name}/${subpath}, which ${name} doesn't export`);
+  }
+}
+
 if (missing.length) {
   console.error(
     `Exports with no built file, CSS that isn't layered, @internal declarations, or imports of names an entry's types lack:\n  ${missing.join("\n  ")}`,
