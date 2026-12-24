@@ -12,7 +12,10 @@
 // - `registry/styles/<look>.ts` gives each part it restyles its classes, by the part's `data-slot` or
 //   `cn-*` hook, and the text its classes by `cn-text-*` (`npm run build:styles` writes its copies of
 //   the parts and of editor-text.ts from it). Every hook is one a part has, and no class is
-//   `!important` or sets a variable of Tailwind's own (`--tw-*`).
+//   `!important` or sets a variable of Tailwind's own (`--tw-*`). Its classes, its block's and the
+//   default text's set no physical side: left and right are start and end (`ps-`, `me-`, `start-`,
+//   `border-s`, `rounded-ss`, four sides written out alike left and right), so a look laid out right to
+//   left mirrors as it should.
 //
 // The registry's own parts, outside the looks, write out no color in a class, and no length past a
 // hairline (a border's 2px): each comes from shadcn's variables or Tailwind's scale. A part's `!` only
@@ -168,14 +171,56 @@ function classesIn(file, text) {
  * A class's problem, if any: `!important`, Tailwind's private variables, and a color, for a part or a
  * look; and for a part a length past a hairline.
  */
-export function classProblem(c, { part, look = false }) {
-  // the utility, its variants (`hover:`, `min-[640px]:`, `[&_svg]:`) aside
+const PHYSICAL =
+  /^(?:(?:pl|pr|ml|mr|left|right|scroll-pl|scroll-pr|scroll-ml|scroll-mr)-|(?:border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br)(?:-|$)|(?:text|float|clear)-(?:left|right)$|\[(?:(?:padding|margin|border|scroll-padding|scroll-margin)-(?:left|right)|left|right|border-(?:top|bottom)-(?:left|right)-radius)[:-]|\[(?:float|clear|text-align):(?:left|right)\])/;
+/** A value's parts at the top level: `0_auto_calc(1px_+_2px)` is three. */
+const partsOf = (value) => {
+  const parts = [""];
+  for (let i = 0, depth = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    if (ch === "_" && depth === 0) parts.push("");
+    else parts[parts.length - 1] += ch;
+  }
+  return parts.filter(Boolean);
+};
+/**
+ * The physical side a class sets, left or right, when right-to-left text would want it mirrored. A
+ * class whose variant names the side (`data-[side=left]:`, a cell's `selection-edge~=right`) keys it to
+ * that side on purpose; prosemirror-tables draws its column resize handle on a cell's right edge in
+ * either direction, so the handle's class follows it.
+ */
+export function physicalSide(c, utility) {
+  const variants = c.slice(0, c.length - utility.length);
+  if (/\b(?:left|right)\b/.test(variants) || /column-resize-handle/.test(variants)) return null;
+  const u = utility.replace(/^!|!$/g, "").replace(/^-/, "");
+  if (PHYSICAL.test(u)) return u;
+  const box = /^(?:p|m|inset|scroll-p|scroll-m|border|\[(?:padding|margin|inset|border-width):)-?\[?([^\]]*)\]$/.exec(u);
+  const four = box && partsOf(box[1].replace(/^(?:padding|margin|inset|border-width):/, ""));
+  if (four?.length === 4 && four[1] !== four[3]) return u;
+  const radius = /^(?:rounded-\[|\[border-radius:)([^\]]*)\]$/.exec(u);
+  const corners = radius && partsOf(radius[1]);
+  if (corners && corners.length > 1) {
+    const [tl, tr = tl, br = tl, bl = tr] = corners;
+    if (tl !== tr || bl !== br) return u;
+  }
+  return null;
+}
+
+/** A class's utility, its variants (`hover:`, `min-[640px]:`, `[&_svg]:`) aside. */
+function utilityOf(c) {
   let utility = c;
   for (let i = 0, depth = 0; i < c.length; i++) {
     if (c[i] === "[" || c[i] === "(") depth++;
     else if (c[i] === "]" || c[i] === ")") depth--;
     else if (c[i] === ":" && depth === 0) utility = c.slice(i + 1);
   }
+  return utility;
+}
+
+export function classProblem(c, { part, look = false }) {
+  const utility = utilityOf(c);
   // a part's `!` beats a position or size its primitive writes inline (Base UI's arrow, Mermaid's svg), as shadcn's do
   if (/^!(?=[a-z[(-])|(?<=[\w\])])!$/.test(utility) && !(part && /^-?(top|right|bottom|left|max-w|max-h)-/.test(utility.replace(/^!/, ""))))
     return "is !important";
@@ -184,6 +229,10 @@ export function classProblem(c, { part, look = false }) {
   // the class's every arbitrary value, its variants' included (`[&_svg]:`, `data-[x]:`), as a color in any is one
   const color = colorIn([...c.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" "));
   if (color) return `writes out a color (${color}): name a variable${look ? " (apps/demo/scripts/look-colors.mjs)" : ""}`;
+  if (look) {
+    const side = physicalSide(c, utility);
+    if (side) return `sets a physical side (${side}): use start and end (ps-, me-, start-, border-s-, rounded-s-, text-start), so it follows right-to-left text`;
+  }
   if (!part) return null;
   const arbitrary = [...utility.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" ");
   if (!arbitrary) return null;
@@ -256,8 +305,9 @@ const lookFiles = () =>
  * data (`light-dark(rgb(…), …)`, an avatar's `#e16259`) is no class, and stays. */
 export function lintLookFile(file, text) {
   return classesIn(file, text).flatMap(({ line, c }) => {
-    if (!/\[[^\]]*\]/.test(c)) return [];
-    const problem = classProblem(c, { part: false, look: true });
+    // every class for its sides; one with an arbitrary value for the rest
+    const side = /\[[^\]]*\]/.test(c) ? null : physicalSide(c, utilityOf(c));
+    const problem = side ? `sets a physical side (${side}): use start and end, so it follows right-to-left text` : /\[[^\]]*\]/.test(c) && classProblem(c, { part: false, look: true });
     return problem ? [`${file}:${line}: \`${c.slice(0, 120)}\` ${problem}`] : [];
   });
 }
