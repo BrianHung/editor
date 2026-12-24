@@ -1,8 +1,9 @@
 /*
  * `@editor-components/core/binding`: for code that binds a view to a state, a plain `EditorView`
  * (`dispatchTransaction`) or one whose state is kept outside it (`Editor.Root`'s, in React, or your
- * own), for a collaboration binding's replica, and for a UI framework that draws nodes and marks
- * (`nodeComponents`, `markComponents`, `ComponentTypes`) or reads the view's direction.
+ * own): each applies what it is dispatched with `applyDispatch`. Also for a collaboration binding's
+ * replica, and for a UI framework that draws nodes and marks (`nodeComponents`, `markComponents`,
+ * `componentsOf`, `ComponentTypes`) or reads the view's direction.
  *
  * A collaboration binding says which transactions are another peer's (`remoteEffect`, or a test given
  * to `remoteTransaction`) and which are its own undo manager's (`historyTransaction`); features read
@@ -13,9 +14,9 @@
  */
 
 export { addTransactionListener, recordTransactions } from "./view";
-export { dispatchTransaction } from "./dispatch";
+export { type AppliedDispatch, type ApplyDispatchOptions, applyDispatch, dispatchTransaction } from "./dispatch";
 export { correctTransaction } from "./correct";
-export { type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
+export { componentsOf, type ResolvedExtension, type ResolveExtensionOptions, resolveExtension, settle } from "./config";
 export { carryOver, copyMeta, rebaseTransaction } from "./transaction";
 export {
   historyTransaction,
@@ -29,7 +30,6 @@ export {
   remoteEffect,
   remoteTransaction,
 } from "./origin";
-export { readDOMSelection, readMutations } from "./dom";
 export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export type { Components } from "./config";
 export { type ComponentTypes, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./extension";

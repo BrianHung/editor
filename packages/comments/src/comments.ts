@@ -2,10 +2,9 @@ import {
   type ChangeListener,
   type ChangeSource,
   type Command,
-  Facet,
+  changeListener,
+  isChangeCanceled,
   markSource,
-  sourceOf,
-  tellChange,
   StateEffect,
   transactionListener,
   type TransactionUpdate,
@@ -306,8 +305,6 @@ export interface CommentsState {
 }
 
 interface PluginState extends CommentsState {
-  /** What last made a comment active or none, for `onActiveChange`. */
-  source: ChangeSource;
   decorations: DecorationSet;
   /** The anchors at each document this peer's edits went through, for undo and redo to put back. */
   journal: Journal;
@@ -392,16 +389,14 @@ export interface CommentsOptions {
   onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
   /**
    * Called as a comment becomes active, or none (null): a click in commented text (`"pointer"`),
-   * `comments.setActive`, or its comment's removal. `details.cancel()` keeps the one before.
+   * `comments.setActive`, or its comment's removal. `details.cancel()` keeps the one before, where
+   * it still is.
    */
   onActiveChange?: ChangeListener<string | null> | undefined;
 }
 
-/** The `onActiveChange` listeners `comments(…)` gives. */
-export const activeListener = Facet.define<ChangeListener<string | null>>({ name: "activeListener" });
-
-/** What a canceled change's undoing is marked with, so the listeners don't hear it as one of its own. */
-const canceled: ChangeSource = { reason: "cancel" };
+/** The change listener for `onActiveChange`, as `comments(…)` gives it. */
+export const activeListener = (listener: ChangeListener<string | null> | undefined) => changeListener(key, (state) => key.getState(state)?.active, listener);
 
 /** What `tr`'s effects make of the comments, in order: `sequence(comments.add(a), comments.add(b))` adds both. `told` says whether any did. */
 function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
@@ -446,8 +441,8 @@ export function commentsPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, source: { reason: "imperative" }, decorations: DecorationSet.empty, journal: emptyJournal }),
-      apply(tr, prev, before, state) {
+      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, journal: emptyJournal }),
+      apply(tr, prev, _before, state) {
         const history = isHistoryTransaction(tr, state);
         let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
         let restored = false;
@@ -470,7 +465,9 @@ export function commentsPlugin(): Plugin<PluginState> {
         const effects = applyCommentEffects(tr, { comments, journal, active: prev.active });
         ({ comments, journal } = effects);
         const { told } = effects;
-        const active = effects.active && comments.some((c) => c.id === effects.active) ? effects.active : null;
+        // A listener canceled the change of the active comment: the one before stays, where it still is.
+        const wanted = isChangeCanceled(tr, key) ? prev.active : effects.active;
+        const active = wanted && comments.some((c) => c.id === wanted) ? wanted : null;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged
             ? { ...prev, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }
@@ -484,18 +481,9 @@ export function commentsPlugin(): Plugin<PluginState> {
           !told && tr.docChanged && !restored && !wroteAtInnerEdge(tr, prev.comments)
             ? prev.decorations.map(changedMapping(tr), tr.doc)
             : decorate(state.doc, comments, active);
-        return { comments, active, source: active === prev.active ? prev.source : sourceOf(tr, before), decorations, journal };
+        return { comments, active, decorations, journal };
       },
     },
-    view: () => ({
-      update(view, before) {
-        const was = key.getState(before);
-        const now = key.getState(view.state);
-        if (!was || !now || was.active === now.active || now.source.reason === canceled.reason) return;
-        if (tellChange(activeListener.get(view.state), now.active, now.source))
-          view.dispatch(markSource(skipHistory(StateEffect.add(view.state.tr, activeEffect.of(was.active))), canceled));
-      },
-    }),
     props: {
       decorations: (state) => key.getState(state)?.decorations,
       handleClick(view, pos, event) {

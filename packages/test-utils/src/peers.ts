@@ -1,5 +1,5 @@
 import { createState, StateEffect, type Extension, plugin, union, changedMapping, skipHistory } from "@editor-components/core";
-import { correctTransaction, recordTransactions, positionFinder, remoteEffect } from "@editor-components/core/binding";
+import { applyDispatch, recordTransactions, positionFinder, remoteEffect } from "@editor-components/core/binding";
 
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
@@ -84,9 +84,8 @@ export function collabPeers(
       name,
       state,
       edit(make: (state: EditorState) => Transaction) {
-        const tr = correctTransaction(peer.state, make(peer.state));
-        const applied = peer.state.applyTransaction(tr);
-        if (peer.view) recordTransactions(peer.view, peer.state, applied);
+        const applied = applyDispatch(peer.state, make(peer.state), { view: peer.view });
+        if (!applied) return;
         peer.state = applied.state;
         follow(applied.transactions);
       },

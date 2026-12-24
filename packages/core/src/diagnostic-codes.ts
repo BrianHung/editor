@@ -33,6 +33,7 @@ export interface DiagnosticCodes {
   "composer/no-attachments": "composer";
   "composer/outside-attachment": "composer";
   "core/config-conflict": "core";
+  "core/dispatch-in-listener": "core";
   "core/duplicate-name": "core";
   "core/facet-cycle": "core";
   "core/no-doc-node": "core";

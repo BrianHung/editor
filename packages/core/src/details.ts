@@ -1,8 +1,9 @@
-import type { EditorState, Transaction } from "prosemirror-state";
+import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
+import { type Extension, Facet, union } from "./facet";
 import { isRemoteTransaction } from "./origin";
 
-// Why the editor changed, for listeners that hear a change before it is kept: the reason, the DOM
-// event behind it, and a way to refuse it. Base UI's change details, as editor state.
+// Why the editor changed, and the listeners that hear a change before it is kept: the reason, the
+// DOM event behind it, and a way to refuse it. Base UI's change details, as editor state.
 
 /**
  * Why a change happened: a key, the pointer, typing, a paste, a drop or a cut, another peer's edit,
@@ -18,18 +19,18 @@ export interface ChangeSource<Reason extends string = ChangeReason> {
 
 /**
  * What a listener hears with a new value: why it changed, the event behind it, and `cancel()`,
- * which keeps the value as it was.
+ * which refuses the change.
  */
 export interface ChangeDetails<Reason extends string = ChangeReason> {
   readonly reason: Reason;
   readonly event: Event | undefined;
-  /** Keep the value as it was. */
+  /** Refuse the change: the value stays as it was, and no listener after this one hears it. */
   cancel(): void;
   /** Whether a listener called `cancel()`. */
   readonly isCanceled: boolean;
 }
 
-/** Details for a change from `source`, not yet canceled. */
+/** @internal Details for a change from `source`, not yet canceled. */
 export function changeDetails<Reason extends string>({ reason, event }: ChangeSource<Reason>): ChangeDetails<Reason> {
   let canceled = false;
   return {
@@ -47,51 +48,105 @@ export function changeDetails<Reason extends string>({ reason, event }: ChangeSo
 /** The meta a transaction carries when what made it is known: a key's command, a part's press, a feature's own reason. */
 const sourceKey = "editorSource";
 
+/** @internal The meta a binding gives a transaction made while the view handled a DOM event (`viewEventOf`). */
+export const viewEventKey = "editorViewEvent";
+
 /**
  * `tr`, marked as made from `source`: the key or the press behind it, or a feature's own reason
- * (`"focus-out"`), which `reasonOf` and `sourceOf` read first. The editor's keymaps mark what
- * their commands dispatch with the key. Returns `tr`.
+ * (`"focus-out"`), which `sourceOf` reads first. The editor's keymaps mark what their commands
+ * dispatch with the key. Returns `tr`.
  */
 export const markSource = (tr: Transaction, source: ChangeSource): Transaction => tr.setMeta(sourceKey, source);
 
 const marked = (tr: Transaction): ChangeSource | undefined => tr.getMeta(sourceKey);
 
 /**
- * Why `tr` was made: as it was marked (`markSource`), or from the metas ProseMirror's view sets: the
- * pointer set its selection, or a paste, drop or cut made it; or another peer's edit brought it
- * (`isRemoteTransaction`, by `state`'s bindings). Anything else is `"imperative"`: the text a
- * person types carries no mark of its own, so a feature that knows typing (a completion's query)
- * says `"input"` itself.
+ * Why `tr` was made, and the DOM event behind it: as it was marked (`markSource`); from the metas
+ * ProseMirror's view sets (the pointer set its selection, or a paste, drop or cut made it); another
+ * peer's edit (`isRemoteTransaction`, by `state`'s bindings); or the DOM event the view was
+ * handling as it was dispatched, which the bindings give it (typing is `"input"`). Anything else is
+ * `"imperative"`: code with no person behind it.
  */
-export function reasonOf(tr: Transaction, state: EditorState): ChangeReason {
+export function sourceOf(tr: Transaction, state: EditorState): ChangeSource {
   const source = marked(tr);
-  if (source) return source.reason;
-  if (tr.getMeta("pointer")) return "pointer";
+  if (source) return source;
+  const during: ChangeSource | undefined = tr.getMeta(viewEventKey);
+  if (tr.getMeta("pointer")) return { reason: "pointer", event: during?.event };
   const ui: unknown = tr.getMeta("uiEvent");
-  if (ui === "paste" || ui === "drop" || ui === "cut") return ui;
-  if (tr.getMeta("composition") !== undefined) return "input";
-  return isRemoteTransaction(tr, state) ? "remote" : "imperative";
+  if (ui === "paste" || ui === "drop" || ui === "cut") return { reason: ui, event: during?.event };
+  if (tr.getMeta("composition") !== undefined) return { reason: "input", event: during?.event };
+  if (isRemoteTransaction(tr, state)) return { reason: "remote" };
+  return during ?? { reason: "imperative" };
 }
-
-/** What made `tr`: its reason (`reasonOf`) and the event marked on it, if any. */
-export const sourceOf = (tr: Transaction, state: EditorState): ChangeSource => ({
-  reason: reasonOf(tr, state),
-  event: marked(tr)?.event,
-});
 
 /** What a feature's listener is: told a value as it changes, with why, and able to cancel it. */
 export type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
 
+/** Options for `changeListener`. */
+export interface ChangeListenerOptions {
+  /** Why the value changed: `sourceOf(tr, before)` by default. A feature that knows better (a list an answer opened, which typing asked for) says so. */
+  source?: ((tr: Transaction, before: EditorState, after: EditorState) => ChangeSource) | undefined;
+}
+
+/** One listener, told when its value changes; whether it canceled. */
+interface Watch {
+  readonly field: PluginKey;
+  hear(tr: Transaction, before: EditorState, after: EditorState): boolean;
+}
+
+const changeListenerFacet = Facet.define<Watch>({ name: "changeListener" });
+
 /**
- * Tell each of `listeners` that the value is now `value`, with one details made from `source`
- * that they share, so one listener's `cancel()` is the others' too. Whether one canceled.
+ * Hear a value a feature keeps in its plugin's state (`field`, the plugin's key) as a transaction
+ * would change it, before the change is applied: `changeListener(key, isOpen, onOpenChange)`.
+ * `select` reads the value from a state; `undefined` says there is none (a closed list's query),
+ * and a change to or from none isn't heard. `details.cancel()` refuses the transaction, or, where
+ * it also changed the document, keeps the edit and leaves the feature's own change out: its
+ * plugin's `apply` asks `isChangeCanceled(tr, field)`. Listeners are told in precedence order,
+ * before `Editor.Root`'s `onStateChange`, by every dispatch (`applyDispatch`); none hears a change
+ * one before it canceled. A listener must not dispatch: what it hears isn't applied yet.
  */
-export function tellChange<T, Reason extends string>(
-  listeners: readonly (ChangeListener<T, Reason> | undefined)[],
-  value: T,
-  source: ChangeSource<Reason>,
-): boolean {
-  const details = changeDetails(source);
-  for (const listener of listeners) listener?.(value, details);
-  return details.isCanceled;
+export function changeListener<T>(
+  field: PluginKey,
+  select: (state: EditorState) => T | undefined,
+  listener: ChangeListener<T> | undefined,
+  { source }: ChangeListenerOptions = {},
+): Extension {
+  if (!listener) return union();
+  return changeListenerFacet.of({
+    field,
+    hear(tr, before, after) {
+      const was = select(before);
+      const now = select(after);
+      if (was === undefined || now === undefined || Object.is(was, now)) return false;
+      const details = changeDetails(source ? source(tr, before, after) : sourceOf(tr, before));
+      listener(now, details);
+      return details.isCanceled;
+    },
+  });
+}
+
+/** The meta that lists the fields whose change a listener canceled, on a transaction kept for its edit. */
+const canceledKey = new PluginKey<readonly PluginKey[]>("canceledChanges");
+
+/**
+ * Whether a change listener canceled what `tr` does to the value in `field`'s plugin state, where
+ * `tr` also changed the document and so was kept: the plugin's `apply` leaves its own change out.
+ */
+export const isChangeCanceled = (tr: Transaction, field: PluginKey): boolean => !!tr.getMeta(canceledKey)?.includes(field);
+
+/**
+ * @internal Tell the change listeners what `tr`, applied to `before`, would make of their values in
+ * `after`. Null where one refused it; otherwise the fields whose change was canceled, which `tr`
+ * now says (`isChangeCanceled`), and which apply again without their change.
+ */
+export function decideChange(tr: Transaction, before: EditorState, after: EditorState): readonly PluginKey[] | null {
+  const canceled: PluginKey[] = [];
+  for (const watch of changeListenerFacet.get(before)) {
+    if (canceled.includes(watch.field) || !watch.hear(tr, before, after)) continue;
+    if (!tr.docChanged) return null;
+    canceled.push(watch.field);
+  }
+  if (canceled.length) tr.setMeta(canceledKey, canceled);
+  return canceled;
 }

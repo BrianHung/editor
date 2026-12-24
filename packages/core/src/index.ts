@@ -23,12 +23,14 @@ export {
   nodeViews,
   plugin,
 } from "./extension";
-// What the view draws each node and mark with: classes, styles and other attributes, never the document's.
+// What the view draws each node and mark with: classes, styles and other attributes, and where each
+// block sits (`nodeContext`), never the document's.
 export {
   type AttributesFor,
   attributesOf,
   markAttributes,
   nodeAttributes,
+  nodeContext,
   resolveAttributes,
   setAttributes,
   type ViewAttributes,
@@ -68,17 +70,17 @@ export {
   wrapItem,
 } from "./menu";
 
-// Why a change happened, for listeners that can refuse it.
+// Why a change happened, and the listeners that hear it before it is kept and can refuse it.
 export {
   type ChangeDetails,
   type ChangeListener,
+  type ChangeListenerOptions,
   type ChangeReason,
   type ChangeSource,
-  changeDetails,
+  changeListener,
+  isChangeCanceled,
   markSource,
-  reasonOf,
   sourceOf,
-  tellChange,
 } from "./details";
 
 // Views: plugins that live as long as a view, its measuring, and what listens to its transactions.
@@ -127,6 +129,10 @@ export { addAttrs, sameFor } from "./schema";
 export { blockMark, rewrite } from "./extension";
 /** @internal */
 export { copyTransaction } from "./correct";
+/** @internal */
+export { changeDetails } from "./details";
+/** @internal */
+export { flushDOM, readMutations, redescribeDoc } from "./view-internals";
 /** @internal */
 export { formatFileSize, isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
 /** @internal */

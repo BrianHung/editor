@@ -89,16 +89,18 @@ export function useFind(listeners: FindListeners = {}): UseFind {
 /** `listeners`, given to the editor while the component is mounted, each calling the latest render's. */
 function useListeners({ onOpenChange, onQueryChange }: FindListeners) {
   const latest = useLatest({ onOpenChange, onQueryChange });
-  const listening = !!(onOpenChange || onQueryChange);
+  // Only the ones given: each is consulted on every transaction.
+  const open = !!onOpenChange;
+  const query = !!onQueryChange;
   const extension = useMemo(
     () =>
-      listening
-        ? search.listener.of({
-            onOpenChange: (open, details) => latest.current.onOpenChange?.(open, details),
-            onQueryChange: (query, details) => latest.current.onQueryChange?.(query, details),
+      open || query
+        ? search.listener({
+            onOpenChange: open ? (value, details) => latest.current.onOpenChange?.(value, details) : undefined,
+            onQueryChange: query ? (value, details) => latest.current.onQueryChange?.(value, details) : undefined,
           })
         : null,
-    [listening],
+    [open, query],
   );
   useExtension(extension);
 }

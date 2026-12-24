@@ -142,17 +142,20 @@ const noPath: readonly number[] = [];
 /** `listeners`, given to the editor while the component is mounted, each calling the latest render's. */
 function useListeners({ onOpenChange, onQueryChange, onHighlightChange }: UseAutocompleteOptions) {
   const latest = useLatest({ onOpenChange, onQueryChange, onHighlightChange });
-  const listening = !!(onOpenChange || onQueryChange || onHighlightChange);
+  // Only the ones given: each is consulted on every transaction.
+  const open = !!onOpenChange;
+  const query = !!onQueryChange;
+  const highlight = !!onHighlightChange;
   const extension = useMemo(
     () =>
-      listening
-        ? autocompletion.listener.of({
-            onOpenChange: (open, details) => latest.current.onOpenChange?.(open, details),
-            onQueryChange: (query, details) => latest.current.onQueryChange?.(query, details),
-            onHighlightChange: (index, details) => latest.current.onHighlightChange?.(index, details),
+      open || query || highlight
+        ? autocompletion.listener({
+            onOpenChange: open ? (value, details) => latest.current.onOpenChange?.(value, details) : undefined,
+            onQueryChange: query ? (value, details) => latest.current.onQueryChange?.(value, details) : undefined,
+            onHighlightChange: highlight ? (value, details) => latest.current.onHighlightChange?.(value, details) : undefined,
           })
         : null,
-    [listening],
+    [open, query, highlight],
   );
   useExtension(extension);
 }

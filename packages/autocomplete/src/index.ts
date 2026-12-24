@@ -53,12 +53,11 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
  * (`autocompletion.accept.keys(["Tab"])`).
  */
 export function autocompletion({ sources = [], onOpenChange, onQueryChange, onHighlightChange, ...options }: AutocompletionOptions = {}): Extension {
-  const listening = onOpenChange || onQueryChange || onHighlightChange;
   return union(
     autocompleteConfig.of(options),
     completing,
     ...sources.map((source) => completionSource.of(source)),
-    listening ? autocompleteListener.of({ onOpenChange, onQueryChange, onHighlightChange }) : union(),
+    autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }),
   );
 }
 
@@ -99,7 +98,10 @@ autocompletion.highlight = highlightCompletion;
 /** What has been typed after the open list's trigger: `ad` in `@ad`; empty while it is closed. */
 autocompletion.queryOf = queryOf;
 
-/** Listeners every change to the list is told of, as `autocompletion({ onOpenChange, … })` gives them. */
+/**
+ * Listeners for the list's changes, as `autocompletion({ onOpenChange, … })` gives them, for a part
+ * to add while it is mounted: `useExtension(autocompletion.listener({ onOpenChange }))`.
+ */
 autocompletion.listener = autocompleteListener;
 
 /**

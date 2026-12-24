@@ -395,7 +395,7 @@ const logs = ViewPlugin.define((view) => new TransactionLog(view), { name: "tran
 
 /**
  * Record that `view` applied `transactions` to `startState`, for its listeners to hear once it
- * shows the result. A view whose state is kept elsewhere calls it from its `dispatchTransaction`.
+ * shows the result. `applyDispatch` records what it keeps for the view it is given.
  */
 export function recordTransactions(view: EditorView, startState: EditorState, applied: { state: EditorState; transactions: readonly Transaction[] }) {
   const from = key.getState(startState);
