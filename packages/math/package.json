@@ -19,7 +19,9 @@
     "url": "git+https://github.com/BrianHung/editor.git",
     "directory": "packages/math"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "engines": {
     "node": ">=20"
   },
