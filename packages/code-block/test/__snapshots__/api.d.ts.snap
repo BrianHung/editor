@@ -2,8 +2,9 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Extension, Command } from "@editor-components/core";
-import { Attrs, NodeSpec, Node } from "prosemirror-model";
+import { Extension } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
+import { Node } from "prosemirror-model";
 interface CodeLanguage {
     id: string;
     label: string;
@@ -24,7 +25,7 @@ declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfte
 declare namespace codeBlock {
     var markdown: ({ captions }?: CodeBlockOptions) => Extension;
     var attrsOf: (of: {
-        readonly attrs: Attrs;
+        readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
         readonly language: {
             readonly default: "";
@@ -35,9 +36,9 @@ declare namespace codeBlock {
             readonly validate: "boolean";
         };
     }>;
-    var spec: NodeSpec;
-    var captionSpec: NodeSpec;
-    var figureSpec: NodeSpec;
+    var spec: prosemirror_model.NodeSpec;
+    var captionSpec: prosemirror_model.NodeSpec;
+    var figureSpec: prosemirror_model.NodeSpec;
     var exitOnTripleEnter: () => Extension;
     var exitOnClosingFence: () => Extension;
     var exitOnArrowDown: () => Extension;
@@ -45,10 +46,10 @@ declare namespace codeBlock {
     var languageLabel: (id: string) => string;
     var normalizeLanguage: (language: string | null | undefined) => string;
     var targetOf: typeof targetCodeBlock;
-    var exit: Command.Named;
+    var exit: _editor_components_core.Command.Named;
     var toParagraph: prosemirror_state.Command;
     var remove: prosemirror_state.Command;
-    var removeAt: (pos: number) => Command;
+    var removeAt: (pos: number) => _editor_components_core.Command;
     var indent: prosemirror_state.Command;
     var outdent: prosemirror_state.Command;
     var newlineKeepingIndent: prosemirror_state.Command;
@@ -56,18 +57,18 @@ declare namespace codeBlock {
     var exitAfterFence: prosemirror_state.Command;
     var exitBelow: prosemirror_state.Command;
     var toggleWrap: prosemirror_state.Command;
-    var toggleWrapAt: (pos: number) => Command;
-    var toggleCaption: Command.Named;
-    var toggleCaptionAt: (pos: number) => Command;
-    var exitCaption: Command.Named;
+    var toggleWrapAt: (pos: number) => _editor_components_core.Command;
+    var toggleCaption: _editor_components_core.Command.Named;
+    var toggleCaptionAt: (pos: number) => _editor_components_core.Command;
+    var exitCaption: _editor_components_core.Command.Named;
     var openLanguageMenu: prosemirror_state.Command;
-    var openLanguageMenuAt: (pos: number) => Command;
+    var openLanguageMenuAt: (pos: number) => _editor_components_core.Command;
     var closeLanguageMenu: prosemirror_state.Command;
-    var indentLines: (unit: string) => Command;
-    var set: Command.Named;
-    var setCaption: (caption: string | null, pos?: number) => Command;
-    var setLanguage: (language: string, pos?: number) => Command;
-    var setWrap: (wrap: boolean, pos?: number) => Command;
+    var indentLines: (unit: string) => _editor_components_core.Command;
+    var set: _editor_components_core.Command.Named;
+    var setCaption: (caption: string | null, pos?: number) => _editor_components_core.Command;
+    var setLanguage: (language: string, pos?: number) => _editor_components_core.Command;
+    var setWrap: (wrap: boolean, pos?: number) => _editor_components_core.Command;
 }
 export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 

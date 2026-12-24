@@ -51,7 +51,7 @@ const attrProbes = new Map([
   ["packages/code-highlights/src/draw.ts", "`languageOf`: any node of code, a code block's or an equation's"],
   ["packages/table-of-contents/src/table-of-contents.ts", "`headingOf`: any heading type, with the id blockIds adds"],
   ["packages/page/src/title.ts", "a heading's level, read without depending on the extensions package"],
-  ["packages/code-block/src/code-block.ts", "the preview mermaid adds to code blocks, written back without depending on the mermaid package"],
+  ["packages/code-block/src/markdown.ts", "the preview mermaid adds to code blocks, written back without depending on the mermaid package"],
   ["packages/review/src/diff.ts", "the id blockIds adds to any block type"],
 ]);
 let failed = false;
