@@ -1,4 +1,4 @@
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useIsomorphicLayoutEffect } from "./hooks";
 
 /**
@@ -11,29 +11,52 @@ export interface ValueStore<T> {
 }
 
 /**
- * `value` as a store that stays the same object, for a Root to put in its context. The parts under
- * it read the new value as they render with it, and the ones that didn't render hear of it before paint.
+ * `value` as a store that stays the same object, for a Root to put in its context, kept as
+ * react-prosemirror keeps its state: the value being rendered, which the parts in this render read,
+ * apart from the one last committed. A render React throws away leaves the committed value as it
+ * was, and the rendered one goes back to it in a microtask. The parts that didn't render hear of a
+ * new value before paint.
  */
 export function useValueStore<T>(value: T): ValueStore<T> {
-  const current = useRef(value);
-  const listeners = useMemo(() => new Set<() => void>(), []);
-  const store = useMemo(
-    (): ValueStore<T> => ({
-      get: () => current.current,
-      subscribe(listener) {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-    }),
-    [listeners],
-  );
-  // Set while rendering, as the parts in this render read it; told after, to the ones that bailed out.
-  current.current = value;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: told each time the value changes.
-  useIsomorphicLayoutEffect(() => {
-    for (const listener of listeners) listener();
-  }, [value, listeners]);
+  const [store] = useState(() => new Store(value));
+  store.render(value);
+  useIsomorphicLayoutEffect(() => store.commit(value), [value, store]);
   return store;
+}
+
+/** A value being rendered and the one committed. */
+class Store<T> implements ValueStore<T> {
+  private rendering: T;
+  private committed: T;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(value: T) {
+    this.rendering = this.committed = value;
+  }
+
+  get = () => this.rendering;
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  /** Set while rendering, as the parts in this render read it. */
+  render(value: T) {
+    this.rendering = value;
+    if (value !== this.committed)
+      queueMicrotask(() => {
+        this.rendering = this.committed;
+      });
+  }
+
+  commit(value: T) {
+    const changed = value !== this.committed;
+    this.rendering = this.committed = value;
+    if (changed) for (const listener of this.listeners) listener();
+  }
 }
 
 /** `select(store.get())`, rendering again only when that isn't `equal` to what it was. */

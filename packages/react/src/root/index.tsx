@@ -1,13 +1,15 @@
 import { nodeViewsOf } from "../components";
-import { type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
+import { Compartment, type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
+import { componentsOf } from "@editor-components/core/binding";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext } from "../context";
+import { Dispatcher } from "../dispatcher";
 import { untrackedInput } from "../untracked-input";
-import { type EditorChangeDetails, useAddedExtensions, useDeferredContent, useModeProp, useReadOnce, useRebasingDispatch } from "./hooks";
+import { type EditorChangeDetails, useAddedExtensions, useDeferredContent, useModeProp, useReadOnce, useRootDispatch } from "./hooks";
 
 export type { EditorChangeDetails } from "./hooks";
 
@@ -74,44 +76,45 @@ function ViewBridge({ view }: { view: { current: EditorView | null } }) {
  * `useEditorState` and run commands on the view.
  */
 export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode = "edit", children }: RootProps) {
+  // What `useExtension` adds while the editor runs, in a compartment of the Root's own.
+  const [extras] = useState(() => Compartment.define("added extensions"));
   // The base extension, as it was on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extension sets.
-  const [extension] = useState(() => union(mode({ mode: editorMode }), initial));
-  // One instance of each, so their state is kept: react-prosemirror keys its React node views with
-  // the first; the second reads an edit the browser made itself, with no `beforeinput`.
-  const [own] = useState(() => [reactKeys(), untrackedInput()]);
+  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union())));
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
   const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
   // The parts read the state react-prosemirror renders, which keeps one render reading one state
   // throughout (a node view drawn for a pasted block reads the document it is in). The newest state
-  // applied can be ahead of it, for a dispatch made before React draws the one before.
-  const [made] = useState(() => {
-    const state = createState(extension, { schema, content: waiting ? undefined : defaultContent });
-    return state.reconfigure({ plugins: [...state.plugins, ...own] });
+  // applied, the dispatcher's, can be ahead of it, for a dispatch made before React draws the one before.
+  const [state, setState] = useState(() => {
+    const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
+    // One instance of each, so their state is kept: react-prosemirror keys its React node views with
+    // the first; the second reads an edit the browser made itself, with no `beforeinput`.
+    return made.reconfigure({ plugins: [...made.plugins, reactKeys(), untrackedInput()] });
   });
-  const [state, setState] = useState(made);
-  const latest = useRef(made);
+  const [dispatcher] = useState(() => new Dispatcher(setState, state));
   const view = useRef<EditorView | null>(null);
-  const { update, commit, dispatchTransaction } = useRebasingDispatch(latest, setState, state, { onDocChange, onStateChange });
-  useDeferredContent(latest, waiting ? defaultContent : undefined, onPage, update);
-  const { resolved, addExtension, reconfigure } = useAddedExtensions(latest, extension, own, update);
-  useModeProp(editorMode, latest, view, commit);
+  const { dispatchTransaction, dispatch } = useRootDispatch(dispatcher, view, { onDocChange, onStateChange });
+  useDeferredContent(dispatcher, waiting ? defaultContent : undefined, onPage);
+  const { addExtension, swaps } = useAddedExtensions(extras, dispatcher, dispatch);
+  useModeProp(editorMode, dispatcher, dispatch);
   useReadOnce(
     { initial, schema },
     "react/extension-changed",
     "Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another.",
   );
 
-  const context = useMemo(() => ({ addExtension, reconfigure }), [addExtension, reconfigure]);
+  const context = useMemo(() => ({ addExtension, swaps }), [addExtension, swaps]);
+  const components = componentsOf(state);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
-        markViewComponents={resolved.components.marks}
+        nodeViewComponents={nodeViewsOf(components.nodes)}
+        markViewComponents={components.marks}
       >
         <ViewBridge view={view} />
         {children}
