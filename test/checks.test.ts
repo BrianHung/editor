@@ -12,15 +12,13 @@ import {
   citedProducts,
   entryProblems,
   facetNameProblems,
-  firstWins,
   misreadFallbacks,
-  mutatingFilters,
   productNames,
   silentCatches,
-  transactionFacets,
   undeclaredTokens,
   usedTokens,
 } from "../scripts/rules";
+import { keptInputs, packagesProgram, transactionChanges } from "../scripts/checked-rules";
 
 test("an options interface over the boolean budget fails", () => {
   // an options interface over the boolean budget fails, however its booleans are written
@@ -139,33 +137,68 @@ const config = Facet.define<Options>({ name: "autocompleteConfig" });`;
   expect(facetNameProblems("facets.ts", source).map(({ line }) => line)).toEqual([6, 7]);
 });
 
-// Core's facets given a transaction, as the rules read them: one that rewrites it, one that
-// corrects it, and one that judges it.
-const coreFacets = transactionFacets([
-  {
-    file: "packages/core/src/extension.ts",
-    text: `
-export const dispatchFilter = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
-export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
-export const remoteTransaction = Facet.define<(tr: Transaction) => boolean>({ name: "remoteTransaction" });`,
-  },
-]);
-const filters = (text: string) => mutatingFilters("packages/x/src/index.ts", text, coreFacets);
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const fixtures = `${repo}packages/extensions/src/__fixtures__/`;
+// What every fixture of the typed checks imports, as a package's source would.
+const HEAD = `import { Plugin, type EditorState, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { correction, Facet, rewrite } from "@editor-components/core";
+import { isRemoteTransaction, remoteTransaction } from "@editor-components/core/binding";
+`;
+/** Fixture files, each with its name, type-checked in one program beside the packages' sources. */
+function typed(files: Record<string, string>) {
+  const extra = new Map(Object.entries(files).map(([name, text]) => [`${fixtures}${name}.ts`, `${HEAD}${text}`]));
+  const program = packagesProgram(repo, { rootNames: [], extra });
+  return {
+    filters: (name: string) => transactionChanges(program, `${fixtures}${name}.ts`),
+    combines: (name: string) => keptInputs(program, `${fixtures}${name}.ts`),
+  };
+}
+
+// A helper in another file, which a check follows there.
+const helpers = `export const mark = (o: { tr: Transaction }) => o.tr.setMeta("x", 1);
+export const first = (xs: readonly string[]) => xs[0] ?? "";
+export const isPick = (tr: Transaction) => tr.getMeta("pick") === true;
+export const pick = (tr: Transaction) => tr.setMeta("pick", true);`;
+
+// Audit 8's violations and audit 9's, each written the way the syntax-tree checks missed (or caught) it.
+const violations = typed({
+  helpers,
+  v1: `export const v1 = new Plugin({ filterTransaction(tr) { tr.setMeta("x", 1); return true; } });`,
+  v2: `const mark = (t: any) => t.setMeta("x", 1);\nexport const v2 = new Plugin({ filterTransaction(tr) { mark(tr); return true; } });`,
+  v3: `export const v3 = new Plugin({ filterTransaction: (tr) => !!tr.setMeta("x", 1) });`,
+  v4: `export const v4 = Facet.define<(tr: Transaction) => Transaction>({ name: "v4" });`,
+  v5: `export const v5 = Facet.define<string, string>({ name: "v5", combine: (xs) => xs[0] ?? "" });`,
+  v6: `export const v6 = Facet.define<string, string>({ name: "v6", combine: ([first]) => first ?? "" });`,
+  v7: `export const v7 = Facet.define<string, string>({ name: "v7", combine: (xs) => xs.at(0) ?? "" });`,
+  aliased: `type Rewriter = (tr: Transaction) => Transaction;\nexport const aliased = Facet.define<Rewriter>({ name: "aliased" });`,
+  called: `interface Rewriter { (tr: Transaction): Transaction }\nexport const called = Facet.define<Rewriter>({ name: "called" });`,
+  object: `import { mark } from "./helpers";\nexport const object = new Plugin({ filterTransaction(tr) { mark({ tr }); return true; } });`,
+  array: `export const array = new Plugin({ filterTransaction(tr) { [tr].forEach((t) => t.setMeta("x", 1)); return true; } });`,
+  steps: `export const steps = new Plugin({ filterTransaction(tr) { (tr.steps as unknown[]).push(1); return true; } });`,
+  applied: `export const applied = new Plugin({ appendTransaction(trs) { trs[0]?.setMeta("x", 1); return null; } });`,
+  setProps: `export const setProps = new Plugin({ view(view) { view.setProps({ dispatchTransaction: (tr) => view.updateState(view.state.apply(tr.insertText("!"))) }); return {}; } });`,
+  patched: `export const patched = new Plugin({ view(view) { const d = view.dispatch; view.dispatch = (tr) => d(tr.insertText("!")); return {}; } });`,
+  reduced: `export const reduced = Facet.define<string, string>({ name: "reduced", combine: (xs) => xs.reduce((a, b) => a ?? b, "") });`,
+  looped: `export const looped = Facet.define<string, string>({ name: "looped", combine(xs) { for (const x of xs) return x; return ""; } });`,
+  named: `import { first } from "./helpers";\nexport const named = Facet.define<string, string>({ name: "named", combine: first });`,
+  assigned: `interface O { a: number }\nexport const assigned = Facet.define<Partial<O>, O>({ name: "assigned", combine: (xs) => Object.assign({ a: 0 }, ...xs) });`,
+  spread: `interface O { a: number }\nexport const spread = Facet.define<Partial<O>, O>({ name: "spread", combine: (xs) => xs.reduce<O>((a, b) => ({ ...a, ...b }), { a: 0 }) });`,
+});
+/** Audit 9's variants that passed the syntax-tree checks, each now caught by the typed one. */
+const AUDIT9_TYPED = ["aliased", "called", "object", "array", "steps", "applied", "setProps", "patched", "reduced", "looped", "named", "assigned", "spread"];
 const catches = (text: string) => silentCatches("packages/x/src/index.ts", text);
-const combines = (text: string) => firstWins("packages/x/src/index.ts", text);
 const cited = (text: string) => citedProducts("packages/x/src/index.ts", text);
 
 // Audit 8's violations, each written the way the check it names missed (or caught) it.
 const audit8: Record<string, () => readonly unknown[]> = {
-  "v1 a filter that changes its transaction": () => filters(`export const v1 = new Plugin({ filterTransaction(tr) { tr.setMeta("x", 1); return true; } });`),
-  "v2 the same, through a helper": () =>
-    filters(`const mark = (t: any) => t.setMeta("x", 1);
-export const v2 = new Plugin({ filterTransaction(tr) { mark(tr); return true; } });`),
-  "v3 the same, as an expression": () => filters(`export const v3 = new Plugin({ filterTransaction: (tr) => !!tr.setMeta("x", 1) });`),
-  "v4 a facet input that rewrites": () => filters(`export const v4 = dispatchFilter.of((tr) => tr.insertText("!"));`),
-  "v5 a combine that keeps xs[0]": () => combines(`export const v5 = Facet.define<string, string>({ name: "v5", combine: (xs) => xs[0] ?? "" });`),
-  "v6 one that destructures [first]": () => combines(`export const v6 = Facet.define<string, string>({ name: "v6", combine: ([first]) => first ?? "" });`),
-  "v7 one that keeps xs.at(0)": () => combines(`export const v7 = Facet.define<string, string>({ name: "v7", combine: (xs) => xs.at(0) ?? "" });`),
+  "v1 a filter that changes its transaction": () => violations.filters("v1"),
+  "v2 the same, through a helper": () => violations.filters("v2"),
+  "v3 the same, as an expression": () => violations.filters("v3"),
+  "v4 a facet that rewrites": () => violations.filters("v4"),
+  "v5 a combine that keeps xs[0]": () => violations.combines("v5"),
+  "v6 one that destructures [first]": () => violations.combines("v6"),
+  "v7 one that keeps xs.at(0)": () => violations.combines("v7"),
   "v8 an editor cited": () => cited(`/** As CodeMirror's history. */\nexport const v8 = 1;`),
   "v9 apps cited in any case and possessive": () =>
     cited(`/** Works like Google's editor and like ProseMirror-based Tiptap's. Also like Microsoft Word. */\nexport const v9 = 1;`),
@@ -198,31 +231,41 @@ test("each of audit 8's violations fails its check", () => {
   expect(pluginOfErrors("plugin.of(new Plugin({}));")).toEqual([]);
 }, 30_000);
 
+test("each of audit 9's typed variants fails its check", () => {
+  // aliases, helpers in other files, a transaction let out in an object or array, applied transactions, a view's own dispatch, and combines that keep one input
+  const missed = AUDIT9_TYPED.filter((name) => violations.filters(name).length + violations.combines(name).length === 0);
+  expect(missed).toEqual([]);
+}, 30_000);
+
 test("a judge that changes its transaction fails, however written", () => {
-  const source = `
-import { isPick, pick } from "./state";
+  // judges that only read pass, through helpers and parameters; each that changes its transaction fails, on its line
+  const { filters } = typed({
+    helpers,
+    judges: `import { isPick, pick } from "./helpers";
 const undone = new WeakSet<Transaction>();
 const reads = (tr: Transaction, state: EditorState) => isRemoteTransaction(tr, state) || tr.getMeta("x") === 1;
 export function bindingTransactions(applied: (tr: Transaction) => boolean) {
   return new Plugin({ filterTransaction(tr, state) { if (applied(tr) && reads(tr, state)) undone.add(tr); return !tr.docChanged; } });
 }
-const answers = new Plugin({ filterTransaction: (tr, state) => reads(tr, state) && countText(tr.doc) < 10 });
-const fixes = correction.of((tr) => { tr.setMeta("fixed", true); });
-const asks = remoteTransaction.of((tr) => undone.has(tr));
-const picks = remoteTransaction.of(isPick);
-const alias = new Plugin({ filterTransaction(tr) { const t = tr; t.steps.length; return t.scrollIntoView() !== null; } });
-const assigns = new Plugin({ filterTransaction(tr) { tr.time = 0; return true; } });
-const unknown = new Plugin({ filterTransaction: (tr) => record(tr) });
-const marks = remoteTransaction.of((tr) => !!pick(tr));`;
-  const state = `export const isPick = (tr: Transaction) => effectValues(tr, picked).length > 0;\nexport const pick = (tr: Transaction) => tr.setMeta("pick", true);`;
-  const load = (file: string) => (file === "packages/x/src/state.ts" ? state : undefined);
-  expect(mutatingFilters("packages/x/src/index.ts", source, coreFacets, load).map(({ line }) => line)).toEqual([12, 13, 14, 15]);
-});
+export const answers = new Plugin({ filterTransaction: (tr, state) => reads(tr, state) && tr.doc.textContent.length < 10 && tr.mapping.map(1) > 0 });
+export const fixes = correction.of((tr) => { tr.setMeta("fixed", true); });
+export const asks = remoteTransaction.of((tr) => undone.has(tr));
+export const picks = remoteTransaction.of(isPick);
+export const alias = new Plugin({ filterTransaction(tr) { const t = tr; return t.scrollIntoView() !== null; } });
+export const assigns = new Plugin({ filterTransaction(tr) { tr.time = 0; return true; } });
+export const marks = remoteTransaction.of((tr) => !!pick(tr));
+export const records = rewrite.of((tr) => tr.insertText("!"));`,
+  });
+  expect(filters("judges").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([11, 12, 13, 14]);
+}, 30_000);
 
 test("a combine keeping one input fails unless it says which wins", () => {
-  const source = `
+  // a combine that keeps one input fails, however it picks it; one that says the highest wins, merges or uses combineConfig passes
+  const { combines } = typed({
+    combines: `interface Options { limit?: number }
+interface Config { limit: number }
 const a = Facet.define<string, string>({ combine(xs) { const [first = ""] = xs; return first; } });
-const b = Facet.define<string, string>({ combine: (inputs) => inputs[inputs.length - 1] });
+const b = Facet.define<string, string>({ combine: (inputs) => inputs[inputs.length - 1] ?? "" });
 const c = Facet.define<string, string>({ combine: (xs) => xs.find(() => true) ?? "" });
 // The highest input wins: one locale for the editor.
 const d = Facet.define<string, string>({ combine: (xs) => xs[0] ?? "" });
@@ -230,9 +273,11 @@ const d = Facet.define<string, string>({ combine: (xs) => xs[0] ?? "" });
 const e = Facet.define<string, string>({ combine: (modes) => modes[0] ?? "edit" });
 const f = Facet.define<string[], string[]>({ combine: (lists) => lists.flat() });
 const g = Facet.define<true, boolean>({ combine: (xs) => xs.length > 0 });
-const h = Facet.define<Options, Config>({ combine: (inputs) => Facet.combineConfig(inputs, {}) });`;
-  expect(combines(source).map(({ line }) => line)).toEqual([2, 3, 4]);
-});
+const h = Facet.define<Options, Config>({ combine: (inputs) => Facet.combineConfig(inputs, { limit: 1 }) });
+export { a, b, c, d, e, f, g, h };`,
+  });
+  expect(combines("combines").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([3, 4, 5]);
+}, 30_000);
 
 test("a doc comment citing another editor fails, in any case", () => {
   const source = `
