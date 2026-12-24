@@ -95,6 +95,25 @@ export function Content() {
 
 `@editor-components/react/tokens.stylex` defines the tokens with `stylex.defineVars`, in place of `tokens.css`. `@stylexjs/stylex` is an optional peer dependency.
 
+The package ships `tokens.stylex.js` uncompiled, so your StyleX compiler processes it from `node_modules`, as it does your own files. Give the compiler a module resolution, so it can follow the import to the file, and don't exclude `node_modules/@editor-components/react` from the files your bundler's StyleX plugin transforms:
+
+```js title="babel.config.js"
+export default {
+  plugins: [
+    [
+      "@stylexjs/babel-plugin",
+      {
+        dev: process.env.NODE_ENV === "development",
+        runtimeInjection: false,
+        unstable_moduleResolution: { type: "commonJS", rootDir: import.meta.dirname },
+      },
+    ],
+  ],
+};
+```
+
+Each token compiles to its own variable, `var(--editor-font-size)`, so a value you set in CSS on an ancestor reaches it too. A token with no default in `tokens.css` isn't in `tokens`; read it with `var()`.
+
 ## Icons
 
 Components draw every icon through `lib/editor-icons.tsx`, which maps names such as `bold` to icon components. The CLI adds it with the first item that needs it. It draws SF Symbols from [sf-symbols-lib](https://www.npmjs.com/package/sf-symbols-lib) at one optical size. The packages draw no icons.

@@ -13,10 +13,12 @@
  * style sets its own, light and dark, under its class.
  */
 
-/* editor-components' registry, the gallery's looks and pages, read from apps/demo, and the docs' pages */
+/* editor-components' registry, the gallery's looks and pages, and the demo's shadcn components they
+   import, read from apps/demo, and the docs' pages (scripts/check-sources.ts holds the list to what the docs render) */
 @source "../../../demo/registry";
 @source "../../../demo/src/styles";
 @source "../../../demo/src/pages";
+@source "../../../demo/src/components";
 @source "../../content";
 
 /* The docs sidebar's links size to their label, as shadcn/ui's do once a label wraps: docs-ui gives
