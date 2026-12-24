@@ -1028,6 +1028,25 @@ variable or the value it replaced, so an unstyled editor draws as before and a l
 | react (tokens) | `--editor-bullet-1`…`-3`, `--editor-number-1`…`-3` | adds `--editor-bullet-font`, `--editor-number-font`, `--editor-number-numerals` (tabular), `--editor-list-marker-inset`, `--editor-bullet-shift`, `--editor-bullet-deep`, `--editor-number-deep`, the box layouts and the checkbox tokens | The three markers repeat at any depth, and a look that holds one past the third sets the deep token, so the depth-9 marker test passes in every look. |
 | message | inline code restyled inside a message (`0.85em`, its own padding and fill) | the page's inline code tokens; a box keeps `--editor-box-space` past the gap | A message's text is the page's text; a look sets it once. |
 
+### Audit rubric 9: one transaction path, checks that run what they plan
+
+A view and `state.apply` now take one path: `correctTransaction` rewrites a transaction before it
+applies, a view dispatches its result, and the mode's guard refuses what it would have rewritten when
+it reaches `state.apply` as typed. `test/state-apply.test.ts` undoes and redoes after every step in
+every mode, a bare state against a view. The transaction and combine lints read the type checker
+(`scripts/checked-rules.ts`), and every check that plans units of work fails when fewer ran
+(`scripts/plan.ts`).
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `Facet.combineConfig` dropped an option with no default and took the first input's value on a conflict | keeps every option of every input; two inputs setting one differently with no merge throw a `RangeError` (`core/config-conflict`) naming it; defaults fill only what's missing | CodeMirror's `combineConfig`. An option silently lost or silently won is a configuration bug found late. |
+| core (`/binding`) | `correctTransaction` swapped in the suggest mode's record in a view, while `state.apply` applied the edit, then appended its inverse and the record | the rewrite runs only in `correctTransaction`; `state.apply` refuses (the guard) a suggest-mode edit given as typed; `rewrite.ts` is folded into `correct.ts` | ProseMirror's `state.apply` can't replace a transaction, and appending the inverse carried plugin positions through the edit, so a comment on struck text lost its range and undo differed from a view's. |
+| core | a correction ran in a view's dispatch and again in `state.apply` | appended in `state.apply` alone; a listener hears the edit, then its correction | One place that adds a correction's steps, in a view as in a bare state. |
+| review, react | the suggest mode's composition record and `useDeferredContent` built an `EditorState` of their own | derived from the real state (`state.apply`, `setContent`) | A state built aside misses the editor's plugins. |
+| extensions | `activeBlockTypeOf` read a paragraph as plain by the document's first default, a page's title | by its place's default (`contentMatchAt`) | Turn into from the grip ticked Text on a one-paragraph quote or callout under a title. |
+| code-block | `code-block.ts`, 898 lines | `node.ts`, `commands.ts`, `view.ts`, `markdown.ts`, and `code-block.ts` assembling them | One module per concept, as CodeMirror's are. The API is the same; its snapshot changes only in how the declaration file qualifies prosemirror-model's types. |
+| extensions, composer, table, collaboration | `inactiveSelection` and a composer's `autoFocus` dispatched inside React's commit; a table cell's `colspan` warned under react-prosemirror; `yjsSync` drew the whole document again whenever the plugins changed | dispatched after the event or commit; `colSpan`, `rowSpan`; the drawing kept (`docs/upstream/y-prosemirror-rerender.md`) | The end-to-end tests now fail on a console warning they don't expect (`apps/demo/e2e/test.ts`). |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked
