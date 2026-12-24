@@ -177,6 +177,8 @@ declare function changeDetails<Reason extends string>({ reason, event }: ChangeS
 declare const markSource: (tr: Transaction, source: ChangeSource) => Transaction;
 declare function reasonOf(tr: Transaction, state: EditorState): ChangeReason;
 declare const sourceOf: (tr: Transaction, state: EditorState) => ChangeSource;
+type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
+declare function tellChange<T, Reason extends string>(listeners: readonly (ChangeListener<T, Reason> | undefined)[], value: T, source: ChangeSource<Reason>): boolean;
 declare class ViewPlugin<V extends PluginView> implements Extension {
     readonly extension?: never;
     static define<V extends PluginView>(create: (view: EditorView) => V, spec: ViewPlugin.Spec): ViewPlugin<V>;
@@ -314,7 +316,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, changeDetails, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markSource, markSpecs, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, reasonOf, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, changeDetails, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markSource, markSpecs, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, reasonOf, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, tellChange, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
