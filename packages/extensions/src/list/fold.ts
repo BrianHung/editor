@@ -292,17 +292,33 @@ const joinForwardAcrossToggle: Command = (state, dispatch) => {
   return next.isTextblock ? joinLines(state, $from.pos, $after.pos, dispatch) : selectBlock(state, $after.pos, dispatch);
 };
 
+const SVG = "http://www.w3.org/2000/svg";
+
 /**
  * The arrow before a summary: a button that says whether its toggle is open, and folds it when
- * pressed; `data-empty` with nothing inside, for a style to draw it fainter.
+ * pressed; `data-empty` with nothing inside, for a style to draw it fainter. It holds its triangle,
+ * pointing down while open, so it shows with no stylesheet; the SVG's size is an attribute, which
+ * any CSS rule overrides.
  */
 function arrow(folded: boolean, empty: boolean) {
   return (view: EditorView, getPos: () => number | undefined) => {
-    const button = view.dom.ownerDocument.createElement("span");
+    const doc = view.dom.ownerDocument;
+    const button = doc.createElement("span");
     button.dataset.slot = "toggle-button";
     button.contentEditable = "false";
     button.style.userSelect = "none";
     setAttributes(button, attributesOf(view.state, "toggle-button", view.state.doc));
+    const icon = doc.createElementNS(SVG, "svg");
+    icon.setAttribute("viewBox", "0 0 16 16");
+    icon.setAttribute("width", "12");
+    icon.setAttribute("height", "12");
+    icon.setAttribute("fill", "currentColor");
+    icon.setAttribute("aria-hidden", "true");
+    const path = doc.createElementNS(SVG, "path");
+    path.setAttribute("d", "M3.5 2.05v11.9L14 8z");
+    if (!folded) path.setAttribute("transform", "rotate(90 8 8)");
+    icon.append(path);
+    button.append(icon);
     button.setAttribute("role", "button");
     button.setAttribute("aria-label", phrase(view.state, "Contents"));
     button.setAttribute("aria-expanded", String(!folded));

@@ -1106,7 +1106,7 @@
       top: calc((1lh - 24px) / 2 + 0px + 3px);
       inset-inline-end: calc(100% + 4px);
     }
-    :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
+    :where([data-slot="editor-content"]) :where([data-slot="toggle-button"] > svg) {
       width: 12.8px;
       height: 12.8px;
     }

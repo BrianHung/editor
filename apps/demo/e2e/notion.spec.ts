@@ -444,7 +444,7 @@ test("↓ past a final image shows a gap cursor", async ({ page }) => {
   // Read from the text, as the view redraws its widget on any update and a held node can be a detached one.
   const [line, color] = await text.evaluate((root) => {
     const el = root.querySelector(".ProseMirror-gapcursor")!;
-    return [getComputedStyle(el, "::after").borderTopColor, getComputedStyle(root).color];
+    return [getComputedStyle(el).borderTopColor, getComputedStyle(root).color];
   });
   expect(line).toBe(color);
   await page.keyboard.type("next");

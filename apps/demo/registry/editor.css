@@ -755,20 +755,6 @@
   :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]:hover) {
     background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
-      no-repeat;
-    rotate: 90deg;
-    transition: rotate 150ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
-    rotate: 0deg;
-  }
   /* A widget may come wrapped in an inline span; the line is a block of its own. */
   :where([data-slot="editor-content"]) :where(span:has(> [data-slot="toggle-placeholder"])) {
     display: contents;
@@ -781,11 +767,6 @@
   }
   :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"])::before {
     content: "Empty toggle. Click or drop blocks inside.";
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
-      transition: none;
-    }
   }
   /* Selected text while focus is elsewhere (`inactiveSelection`) */
   :where([data-slot="editor-content"]) :where([data-inactive-selection]) {
@@ -1135,6 +1116,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline: -4px;
+    pointer-events: auto;
   }
   :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
     position: absolute;

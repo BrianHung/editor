@@ -8,15 +8,14 @@ let made: Extension | undefined;
 
 /**
  * The line a gap cursor is drawn as, by the editor rather than a stylesheet: a short rule in the
- * text's color, blinking as a caret does, over the gap without taking room in it.
+ * text's color just above the gap, taking no room in it, blinking as a caret does. It holds nothing,
+ * so the browser never puts what is typed inside it.
  */
 function line(view: EditorView) {
   const gap = view.dom.ownerDocument.createElement("div");
   gap.className = "ProseMirror-gapcursor";
-  gap.style.cssText = "position: relative; height: 0; pointer-events: none";
-  const rule = gap.appendChild(view.dom.ownerDocument.createElement("span"));
-  rule.style.cssText = "position: absolute; display: block; top: -2px; width: 20px; border-top: 1px solid currentColor";
-  rule.animate?.([{ visibility: "visible" }, { visibility: "hidden" }], { duration: 1100, iterations: Infinity, easing: "steps(2, start)" });
+  gap.style.cssText = "position: absolute; width: 20px; height: 0; margin-top: -2px; border-top: 1px solid currentColor; pointer-events: none";
+  gap.animate?.([{ visibility: "visible" }, { visibility: "hidden" }], { duration: 1100, iterations: Infinity, easing: "steps(2, start)" });
   setAttributes(gap, attributesOf(view.state, "gap-cursor", view.state.doc));
   return gap;
 }
