@@ -227,7 +227,7 @@ test("combineConfig merges options and flags conflicts", () => {
   expect(Facet.combineConfig<Config>(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });
 
-test("combineConfig keeps every option, throws on a conflict, and fills only what is missing", () => {
+test("combineConfig keeps each option and throws on conflicts", () => {
   // Random inputs against the contract read off CodeMirror's loop: per key, the defined values in input order.
   let seed = 7;
   const random = (n: number) => {
