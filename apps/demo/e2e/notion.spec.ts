@@ -508,7 +508,7 @@ test("copied blocks paste back via their own clipboard data", async ({ page }) =
   await expect(toggle.locator("p")).toHaveText(["Pasted toggle", "Its body"]);
 });
 
-test("a long menu keeps its scrollbar thumb, as Notion's does", async ({ page }) => {
+test("a long menu keeps its scrollbar thumb", async ({ page }) => {
   // the slash menu scrolls with a thumb it draws itself, so it shows while the list is still, not only while it scrolls
   const text = await atEnd(page);
   await page.keyboard.press("Enter");

@@ -121,7 +121,9 @@ export function lintLook(text, look) {
         if (!decl.prop.startsWith("--")) problems.push(`\`${decl.prop}\` on the look's root isn't a variable: a part's look is its classes`);
         else if (!isLookVariable(decl.prop)) problems.push(`sets ${decl.prop}, which is neither shadcn's nor the editor's (tokens.ts)`);
         if (/light-dark\(/i.test(decl.value))
-          problems.push(`sets ${decl.prop} with light-dark(), which follows color-scheme, not .dark: put the dark value on .style-${look}:where(.dark, .dark *)`);
+          problems.push(
+            `sets ${decl.prop} with light-dark(), which follows color-scheme, not .dark: put the dark value on .style-${look}:where(.dark, .dark *)`,
+          );
       }
       return;
     }
@@ -231,7 +233,8 @@ export function classProblem(c, { part, look = false }) {
   if (color) return `writes out a color (${color}): name a variable${look ? " (apps/demo/scripts/look-colors.mjs)" : ""}`;
   if (look) {
     const side = physicalSide(c, utility);
-    if (side) return `sets a physical side (${side}): use start and end (ps-, me-, start-, border-s-, rounded-s-, text-start), so it follows right-to-left text`;
+    if (side)
+      return `sets a physical side (${side}): use start and end (ps-, me-, start-, border-s-, rounded-s-, text-start), so it follows right-to-left text`;
   }
   if (!part) return null;
   const arbitrary = [...utility.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" ");
@@ -307,7 +310,9 @@ export function lintLookFile(file, text) {
   return classesIn(file, text).flatMap(({ line, c }) => {
     // every class for its sides; one with an arbitrary value for the rest
     const side = /\[[^\]]*\]/.test(c) ? null : physicalSide(c, utilityOf(c));
-    const problem = side ? `sets a physical side (${side}): use start and end, so it follows right-to-left text` : /\[[^\]]*\]/.test(c) && classProblem(c, { part: false, look: true });
+    const problem = side
+      ? `sets a physical side (${side}): use start and end, so it follows right-to-left text`
+      : /\[[^\]]*\]/.test(c) && classProblem(c, { part: false, look: true });
     return problem ? [`${file}:${line}: \`${c.slice(0, 120)}\` ${problem}`] : [];
   });
 }

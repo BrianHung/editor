@@ -6,7 +6,7 @@ import { expect, test } from "./test";
  * line around it as code is, and a quote's bar and the room beside it sit on the start side, the right.
  */
 for (const look of LOOKS)
-  test(`${look.id}: right to left, an equation reads left to right and a quote's room is on the right`, async ({ page }) => {
+  test(`${look.id}: RTL math runs left to right, a quote pads right`, async ({ page }) => {
     await page.goto(look.url.replace(/(\/)(#|$)/, "$1?dir=rtl$2"));
     const text = page.getByRole("textbox", { name: look.label, exact: true });
     await expect(text).toBeVisible();

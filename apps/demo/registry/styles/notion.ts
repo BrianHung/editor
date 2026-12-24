@@ -27,7 +27,8 @@ export default {
     "pb-2 text-[length:12px] text-foreground/66 [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
   "cn-autocomplete-menu-group-2": "gap-px",
   "cn-autocomplete-menu-group-item-spacing": "gap-px",
-  "cn-autocomplete-menu-list": "pe-0 editor-menu-scroll-fade-8 [scrollbar-width:auto] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/20",
+  "cn-autocomplete-menu-list":
+    "pe-0 editor-menu-scroll-fade-8 [scrollbar-width:auto] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/20",
   "cn-autocomplete-menu-status": "min-h-8 text-foreground/68 dark:text-foreground/59",
   "cn-autocomplete-row-menu-row": "size-5 text-foreground/95 [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5",
   "cn-autocomplete-row-menu-row-detail-size": "text-foreground/68 dark:text-foreground/59 text-[length:12px]",

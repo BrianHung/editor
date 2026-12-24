@@ -19,31 +19,34 @@ async function darkWithoutScheme(page: Page) {
 
 /** The relative luminance of what is painted behind `selector` and of its text, each 0 to 1. */
 const paint = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((node) => {
-    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    const rgba = (css: string) => {
-      if (!canvas) return [0, 0, 0, 0];
-      canvas.clearRect(0, 0, 1, 1);
-      canvas.fillStyle = "#0000";
-      canvas.fillStyle = css;
-      canvas.fillRect(0, 0, 1, 1);
-      return [...canvas.getImageData(0, 0, 1, 1).data];
-    };
-    const luminance = ([r = 0, g = 0, b = 0]: number[]) => {
-      const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
-      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    };
-    let background = [0, 0, 0, 0];
-    for (let el: Element | null = node; el && (background[3] ?? 0) < 255; el = el.parentElement) {
-      const own = rgba(getComputedStyle(el).backgroundColor);
-      if ((own[3] ?? 0) > 0) background = own;
-    }
-    if ((background[3] ?? 0) === 0) background = rgba(getComputedStyle(document.documentElement).backgroundColor);
-    return { background: luminance(background), text: luminance(rgba(getComputedStyle(node).color)) };
-  });
+  page
+    .locator(selector)
+    .first()
+    .evaluate((node) => {
+      const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgba = (css: string) => {
+        if (!canvas) return [0, 0, 0, 0];
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = "#0000";
+        canvas.fillStyle = css;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r = 0, g = 0, b = 0]: number[]) => {
+        const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      };
+      let background = [0, 0, 0, 0];
+      for (let el: Element | null = node; el && (background[3] ?? 0) < 255; el = el.parentElement) {
+        const own = rgba(getComputedStyle(el).backgroundColor);
+        if ((own[3] ?? 0) > 0) background = own;
+      }
+      if ((background[3] ?? 0) === 0) background = rgba(getComputedStyle(document.documentElement).backgroundColor);
+      return { background: luminance(background), text: luminance(rgba(getComputedStyle(node).color)) };
+    });
 
 for (const look of LOOKS)
-  test(`${look.id}: .dark alone darkens the page, its text and its menus`, async ({ page }) => {
+  test(`${look.id}: .dark alone darkens the page, text and menus`, async ({ page }) => {
     await page.goto(look.url);
     const text = page.getByRole("textbox", { name: look.label, exact: true });
     await expect(text).toBeVisible();

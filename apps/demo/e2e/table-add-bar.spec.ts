@@ -6,11 +6,15 @@ import { expect, test } from "./test";
  * text leaves it room there, so a pointer that goes on down to the next line clicks that line.
  */
 for (const look of LOOKS)
-  test(`${look.id}: the line under a table takes a click, not its add-row bar`, async ({ page }) => {
+  test(`${look.id}: a click under a table goes to the next line`, async ({ page }) => {
     await page.goto(look.url);
     const text = page.getByRole("textbox", { name: look.label, exact: true });
     await expect(text).toBeVisible();
-    await pasteOver(page, text, "<p>before</p><table><tr><td><p>a</p></td><td><p>b</p></td></tr><tr><td><p>c</p></td><td><p>d</p></td></tr></table><p>after the table</p><p>last</p>");
+    await pasteOver(
+      page,
+      text,
+      "<p>before</p><table><tr><td><p>a</p></td><td><p>b</p></td></tr><tr><td><p>c</p></td><td><p>d</p></td></tr></table><p>after the table</p><p>last</p>",
+    );
     const rows = text.locator("tr");
     await expect(rows).toHaveCount(2);
 
@@ -28,7 +32,5 @@ for (const look of LOOKS)
     await page.mouse.down();
     await page.mouse.up();
     await expect(rows).toHaveCount(2);
-    await expect
-      .poll(() => page.evaluate(() => getSelection()?.focusNode?.parentElement?.closest("p")?.textContent))
-      .toBe("after the table");
+    await expect.poll(() => page.evaluate(() => getSelection()?.focusNode?.parentElement?.closest("p")?.textContent)).toBe("after the table");
   });

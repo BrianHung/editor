@@ -3,7 +3,11 @@ import type { Locator, Page } from "@playwright/test";
 /** The default page editor and each style's page editor in the gallery, by its text's label. */
 export const LOOKS = [
   { id: "default", url: "/examples/page-editor/", label: "Page text" },
-  ...["Notion", "Linear", "Slack", "Claude", "ChatGPT"].map((name) => ({ id: name.toLowerCase(), url: `/gallery/#${name.toLowerCase()}`, label: `${name} page editor` })),
+  ...["Notion", "Linear", "Slack", "Claude", "ChatGPT"].map((name) => ({
+    id: name.toLowerCase(),
+    url: `/gallery/#${name.toLowerCase()}`,
+    label: `${name} page editor`,
+  })),
 ];
 
 /** The editor's content replaced by `html`, pasted as a person would paste it. */
