@@ -478,9 +478,10 @@ try {
         ...components,
         "vite.config.ts": VITE_TAILWIND,
         "src/lib/utils.ts": UTILS,
-        "src/globals.css": sample("installation", "## Components", "app/globals.css"),
+        // under app/, as the page names it, so its import of ../components/editor.css finds init's file
+        "src/app/globals.css": sample("installation", "## Components", "app/globals.css"),
         "src/page.tsx": sample("installation", "## Components", "app/page.tsx"),
-        "src/main.tsx": main("globals.css"),
+        "src/main.tsx": main("app/globals.css"),
       });
       await install(dir);
       await build(dir);
