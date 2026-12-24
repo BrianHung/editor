@@ -239,30 +239,30 @@ export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part &
 /**
  * Options from several inputs as one, for a facet's `combine`, as `Config`, the type the facet
  * gives (inferred from it, or given): each option from the input that sets it, else from `defaults`.
- * Two inputs setting one option differently is a conflict, which throws,
- * unless `combine` says how to merge that option's values.
+ * Two inputs setting one option differently is a conflict, which throws a `RangeError` naming the
+ * option, unless `combine` says how to merge that option's values.
  */
 export function combineConfig<Config extends object>(
   inputs: readonly NoInfer<{ readonly [K in keyof Config]?: Config[K] | undefined }>[],
   defaults: NoInfer<{ readonly [K in keyof Config]?: Config[K] }>,
   combine: NoInfer<{ readonly [K in keyof Config]?: (first: Config[K], second: Config[K]) => Config[K] }> = {},
 ): Config {
-  const combined: Record<string, unknown> = { ...defaults };
+  const combined: Record<string, unknown> = {};
   // Each merge function takes its own option's values, which `combined[key]` holds.
   const merge = combine as Record<string, ((a: unknown, b: unknown) => unknown) | undefined>;
-  const set = new Set<string>();
   for (const input of inputs)
     for (const [key, value] of Object.entries(input)) {
-      if (value === undefined || !(key in defaults)) continue;
-      if (!set.has(key)) {
-        set.add(key);
-        combined[key] = value;
-      } else if (combined[key] !== value) {
-        const join = merge[key];
-        if (!join) throw editorError("core/config-conflict", `Config merge conflict for field "${key}".`);
-        combined[key] = join(combined[key], value);
+      const current = combined[key];
+      if (current === undefined) combined[key] = value;
+      else if (current === value || value === undefined) continue;
+      else {
+        // An own property only: an option named like `Object.prototype`'s members has no merge of its own.
+        const join = Object.hasOwn(merge, key) ? merge[key] : undefined;
+        if (!join) throw editorError("core/config-conflict", `Config merge conflict for field "${key}".`, { kind: RangeError });
+        combined[key] = join(current, value);
       }
     }
+  for (const [key, value] of Object.entries(defaults)) if (combined[key] === undefined) combined[key] = value;
   return combined as Config;
 }
 
