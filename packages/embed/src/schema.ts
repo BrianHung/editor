@@ -94,12 +94,22 @@ const EMBED_REFERRER_POLICY = "strict-origin-when-cross-origin";
 /** Sandbox allowances no embed gets, whatever its provider asks for. */
 const NEVER = /^allow-(top-navigation(-.*)?|modals|downloads)$/;
 
+let probe: DOMTokenList | null | undefined;
+
+/** Whether this browser knows `token` as a sandbox allowance; everything, where there's no DOM to ask. Safari logs an error for each it doesn't, `allow-presentation` among them. */
+function supported(token: string): boolean {
+  probe ??= typeof document === "undefined" ? null : document.createElement("iframe").sandbox;
+  return !probe || probe.supports(token);
+}
+
 /**
  * A provider's `sandbox` as a frame gets it, without `allow-same-origin` when `sameOrigin`: with
  * `allow-scripts`, it would let the frame lift its own sandbox.
  */
 function frameSandbox(provider: EmbedProvider, { sameOrigin }: { sameOrigin: boolean }): string {
-  return provider.sandbox.filter((token) => /^allow-[a-z-]+$/.test(token) && !NEVER.test(token) && !(sameOrigin && token === "allow-same-origin")).join(" ");
+  return provider.sandbox
+    .filter((token) => /^allow-[a-z-]+$/.test(token) && !NEVER.test(token) && !(sameOrigin && token === "allow-same-origin") && supported(token))
+    .join(" ");
 }
 
 /**
