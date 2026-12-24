@@ -9,7 +9,7 @@ import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockCh
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/registry/styles/claude/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/registry/styles/claude/editor-tooltip";
-import { toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/registry/styles/claude/toolbar-buttons";
+import { commandOfItem, iconOf, toolbarButton, toolbarIcon, toolbarMenu, useMarks } from "@/registry/styles/claude/toolbar-buttons";
 import { cn } from "@/lib/utils";
 
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
@@ -190,23 +190,24 @@ export function MarkItem({
   mark: string;
 }) {
   const view = useEditorView();
-  const [type] = useMarks([mark]);
+  const [item] = useMarks([mark]);
   const say = usePhrase();
-  if (!type) return null;
+  if (!item) return null;
+  const Icon = iconOf(item);
   return (
     <EditorMenuItem
       data-slot="toolbar-menus-mark-item"
       closeOnClick
-      command={type.command}
-      icon={<type.icon className="size-4" />}
+      command={commandOfItem(item)}
+      icon={Icon && <Icon className="size-4" />}
       className={className}
       onClick={(event) => {
         onClick?.(event);
-        if (view) type.command(view.state, view.dispatch, view);
+        if (view) item.run(view.state, view.dispatch, view);
       }}
       {...props}
     >
-      {props.children ?? say(type.label)}
+      {props.children ?? say(item.label)}
     </EditorMenuItem>
   );
 }

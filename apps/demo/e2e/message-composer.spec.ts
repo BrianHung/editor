@@ -233,8 +233,8 @@ test("every chat box: a pasted file joins the tray", async ({ page }) => {
 });
 
 test.describe("in an editor of the app's", () => {
-  test("an app-owned view gets the box's parts via Provider", async ({ page }) => {
-    // a view the app owns: the box's parts serve it through Editor.Provider, its placeholder, state and Send
+  test("an app-owned view gets the box's parts", async ({ page }) => {
+    // a <ProseMirror> the app owns: the box's parts serve it, its placeholder, state and Send
     await page.goto("/examples/message-composer/");
     const text = page.getByRole("textbox", { name: "Describe the issue" });
     const box = text.locator("xpath=ancestor::*[@data-slot='composer'][1]");

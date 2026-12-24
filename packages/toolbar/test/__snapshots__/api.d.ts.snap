@@ -28,7 +28,7 @@ export { type BubbleMenuShowsOptions, type BubbleMenuState, bubbleMenu, bubbleMe
 // ./react
 import * as react from "react";
 import { KeyboardEvent, FocusEvent, MouseEventHandler, MouseEvent, RefCallback } from "react";
-import { Command, MenuItemState, ChangeSource, MenuItem, ChangeReason } from "@editor-components/core";
+import { Command, MenuItem, MenuItemState, ChangeSource, ChangeReason } from "@editor-components/core";
 import { PartProps, PartState, VirtualAnchor } from "@editor-components/react";
 import { Attrs } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
@@ -81,6 +81,16 @@ declare const ButtonDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
+interface ItemProps extends Omit<ButtonProps, "command" | "active" | "keepsDocument"> {
+    item: MenuItem;
+}
+declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ItemDataAttributes: {
+    readonly item: "data-item";
+    readonly active: "data-active";
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
 interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
     mark: string;
     attrs?: Attrs | undefined;
@@ -124,6 +134,9 @@ type toolbar_ButtonState = ButtonState;
 declare const toolbar_Group: typeof Group;
 declare const toolbar_GroupDataAttributes: typeof GroupDataAttributes;
 type toolbar_GroupProps = GroupProps;
+declare const toolbar_Item: typeof Item;
+declare const toolbar_ItemDataAttributes: typeof ItemDataAttributes;
+type toolbar_ItemProps = ItemProps;
 declare const toolbar_Mark: typeof Mark;
 declare const toolbar_MarkDataAttributes: typeof MarkDataAttributes;
 type toolbar_MarkProps = MarkProps;
@@ -136,7 +149,7 @@ declare const toolbar_SeparatorDataAttributes: typeof SeparatorDataAttributes;
 type toolbar_SeparatorProps = SeparatorProps;
 type toolbar_SeparatorState = SeparatorState;
 declare namespace toolbar {
-    export { toolbar_Block as Block, toolbar_BlockDataAttributes as BlockDataAttributes, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, toolbar_ButtonDataAttributes as ButtonDataAttributes, type toolbar_ButtonProps as ButtonProps, type toolbar_ButtonState as ButtonState, toolbar_Group as Group, toolbar_GroupDataAttributes as GroupDataAttributes, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, toolbar_MarkDataAttributes as MarkDataAttributes, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, toolbar_RootDataAttributes as RootDataAttributes, type toolbar_RootProps as RootProps, type toolbar_RootState as RootState, toolbar_Separator as Separator, toolbar_SeparatorDataAttributes as SeparatorDataAttributes, type toolbar_SeparatorProps as SeparatorProps, type toolbar_SeparatorState as SeparatorState };
+    export { toolbar_Block as Block, toolbar_BlockDataAttributes as BlockDataAttributes, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, toolbar_ButtonDataAttributes as ButtonDataAttributes, type toolbar_ButtonProps as ButtonProps, type toolbar_ButtonState as ButtonState, toolbar_Group as Group, toolbar_GroupDataAttributes as GroupDataAttributes, type toolbar_GroupProps as GroupProps, toolbar_Item as Item, toolbar_ItemDataAttributes as ItemDataAttributes, type toolbar_ItemProps as ItemProps, toolbar_Mark as Mark, toolbar_MarkDataAttributes as MarkDataAttributes, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, toolbar_RootDataAttributes as RootDataAttributes, type toolbar_RootProps as RootProps, type toolbar_RootState as RootState, toolbar_Separator as Separator, toolbar_SeparatorDataAttributes as SeparatorDataAttributes, type toolbar_SeparatorProps as SeparatorProps, type toolbar_SeparatorState as SeparatorState };
 }
 interface CommandButtonProps {
     type: "button";

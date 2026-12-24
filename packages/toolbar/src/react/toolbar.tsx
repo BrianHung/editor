@@ -1,6 +1,6 @@
 import { mergePartProps, preventable, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
-import { blockTypeItem, type Command, markItem, type MenuItem, toggleBlockType } from "@editor-components/core";
-import { keepFocus, type PartDataAttributes, type PartProps, type PartState } from "@editor-components/react";
+import { blockTypeItem, type Command, markItem, type MenuItem, menuItemState, toggleBlockType } from "@editor-components/core";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useEditorState } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { createContext, forwardRef, type MouseEvent, useContext, useMemo } from "react";
@@ -135,7 +135,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             name: "",
             label: "",
             run: command,
-            enable: typeof disabled === "function" ? (state) => !disabled(state) && command(state) : undefined,
+            enable: typeof disabled === "function" ? (state) => !disabled(state) : undefined,
             active: active === undefined ? undefined : () => active,
             keepsDocument,
           }
@@ -151,6 +151,25 @@ export const ButtonDataAttributes = {
   active: "data-active",
   /** Present while its command can't apply, or the mode can't edit. */
   disabled: "data-disabled",
+} as const satisfies PartDataAttributes<ButtonState>;
+
+/** Props for `Toolbar.Item`. */
+export interface ItemProps extends Omit<ButtonProps, "command" | "active" | "keepsDocument"> {
+  /** What it runs and when it is on: a feature's (`bold.item`), or one of `markItem`, `blockTypeItem`, `commandItem`. */
+  item: MenuItem;
+}
+
+/** Runs an item (`useCommandState`): disabled while it doesn't apply, pressed while it is on; it renders nothing while the item isn't offered. */
+export const Item = forwardRef<HTMLButtonElement, ItemProps>(function Item({ item, disabled, ...props }, ref) {
+  const own = useMemo(() => withDisabled(item, disabled), [item, disabled]);
+  const shown = useEditorState((state) => menuItemState(state, own).shown);
+  return shown ? <ItemButton {...props} ref={ref} data-item={item.name} item={own} disabled={disabled === true} /> : null;
+});
+
+export const ItemDataAttributes = {
+  ...ButtonDataAttributes,
+  /** The item's name: `"bold"`. */
+  item: "data-item",
 } as const satisfies PartDataAttributes<ButtonState>;
 
 /** Props for `Toolbar.Mark`. */
@@ -198,7 +217,7 @@ export const BlockDataAttributes = {
 
 /** `item`, disabled also where `disabled(state)` says. */
 const withDisabled = (item: MenuItem, disabled: ButtonProps["disabled"]): MenuItem =>
-  typeof disabled === "function" ? { ...item, enable: (state) => !disabled(state) && item.run(state) } : item;
+  typeof disabled === "function" ? { ...item, enable: (state) => !disabled(state) } : item;
 
 /** A separator's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
 export interface SeparatorState extends PartState {

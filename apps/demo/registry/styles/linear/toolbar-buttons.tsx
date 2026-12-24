@@ -1,7 +1,8 @@
 // linear's copy of registry/toolbar-buttons.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.
 "use client";
 
-import { clearFormatting, type Command, isActive } from "@editor-components/core";
+import { clearFormatting, type Command, isActive, type MenuItem } from "@editor-components/core";
+import { blockItemsOf } from "@editor-components/extensions/block-types";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { list } from "@editor-components/extensions/list";
 import { bold } from "@editor-components/extensions/bold";
@@ -19,26 +20,27 @@ import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { commandOf, currentChoice, listTypes, useBlockChoices } from "@/components/ui/block-types";
+import { listTypes } from "@/components/ui/block-types";
 import { EditorTooltip } from "@/registry/styles/linear/editor-tooltip";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
-/** A mark the toolbar offers: its name in the schema, its label, icon, and the command whose keys its tooltip names. */
-export interface MarkType {
-  mark: string;
-  label: string;
-  icon: EditorIcon;
-  command: Command.Named;
-}
+/** The marks the toolbar knows, each the mark's own item, by the mark's name in the schema. */
+const MARKS: Readonly<Record<string, MenuItem>> = {
+  strong: bold.item,
+  em: italic.item,
+  underline: underline.item,
+  strike: strike.item,
+  code: code.item,
+};
 
-const MARKS: MarkType[] = [
-  { mark: "strong", label: "Bold", icon: EditorIcons.bold, command: bold.toggle },
-  { mark: "em", label: "Italic", icon: EditorIcons.italic, command: italic.toggle },
-  { mark: "underline", label: "Underline", icon: EditorIcons.underline, command: underline.toggle },
-  { mark: "strike", label: "Strikethrough", icon: EditorIcons.strikethrough, command: strike.toggle },
-  { mark: "code", label: "Code", icon: EditorIcons.code, command: code.toggle },
-];
+/** The named command whose keys an item's tooltip shows, when its keys are one's. */
+export const commandOfItem = ({ keys }: MenuItem): Command.Named | undefined => (keys && "keyBinding" in keys ? keys : undefined);
+
+const ICONS: Readonly<Record<string, EditorIcon>> = EditorIcons;
+
+/** An item's icon from the editor's set, by `item.icon`. */
+export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? ICONS[item.icon] : undefined);
 
 /**
  * A toolbar button's look over your shadcn `Button variant="ghost"`: 28px square,
@@ -65,21 +67,23 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
   );
 }
 
-/** The marks the toolbar knows, of those asked for, in that order. Give them a style's words with `restyle`. */
-export const markTypes = (names: readonly string[]): MarkType[] => names.flatMap((name) => MARKS.filter((m) => m.mark === name));
+/** The items of the marks asked for, by name in the schema, in that order. */
+export const markItems = (names: readonly string[]): MenuItem[] => names.flatMap((name) => (MARKS[name] ? [MARKS[name]] : []));
 
-/** The marks the editor's schema has, of those asked for. */
-export const useMarks = (names: string[]) => {
+/** The items of the marks the editor's schema has, of those asked for. */
+export const useMarks = (names: readonly string[]) => {
   const schema = useEditorState((state) => state.schema);
-  return markTypes(names).filter((m) => schema.marks[m.mark]);
+  return markItems(names).filter((item) => schema.marks[MARK_OF[item.name] ?? item.name]);
 };
+
+const MARK_OF: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(MARKS).map(([mark, item]) => [item.name, mark]));
 
 /**
  * Buttons for the marks the editor has, in a group that lays them out as the toolbar's own
  * (`display: contents`). Pass `marks` to choose and order them.
  */
 export function MarkButtons({
-  marks = MARKS.map((m) => m.mark),
+  marks = Object.keys(MARKS),
   className,
   ...props
 }: ComponentProps<typeof Toolbar.Group> & {
@@ -89,20 +93,21 @@ export function MarkButtons({
   const say = usePhrase();
   return (
     <Toolbar.Group data-slot="toolbar-buttons-marks" className={cn("contents", className)} {...props}>
-      {useMarks(marks).map((m) => (
-        <EditorTooltip key={m.mark} label={say(m.label)} command={m.command}>
-          <Toolbar.Mark mark={m.mark} aria-label={say(m.label)} render={<Button variant="ghost" />} className={toolbarButton}>
-            <m.icon className={toolbarIcon} />
-          </Toolbar.Mark>
-        </EditorTooltip>
-      ))}
+      {useMarks(marks).map((item) => {
+        const Icon = iconOf(item);
+        return (
+          <EditorTooltip key={item.name} label={say(item.label)} command={commandOfItem(item)}>
+            <Toolbar.Item item={item} aria-label={say(item.label)} render={<Button variant="ghost" />} className={toolbarButton}>
+              {Icon ? <Icon className={toolbarIcon} /> : say(item.label)}
+            </Toolbar.Item>
+          </EditorTooltip>
+        );
+      })}
     </Toolbar.Group>
   );
 }
 
-const TEXT = ["text"];
-
-export interface BlockTypeButtonProps extends Omit<ComponentProps<typeof Toolbar.Button>, "id" | "command" | "active"> {
+export interface BlockTypeButtonProps extends Omit<ComponentProps<typeof Toolbar.Item>, "id" | "item"> {
   /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
   id: string;
   /** Its tooltip. Default the type's label. */
@@ -123,26 +128,29 @@ const BLOCK_COMMANDS: Readonly<Record<string, Command.Named>> = {
  * only goes in (a divider) is inserted. Shown when the editor has the type.
  */
 export function BlockTypeButton({ id, label, className, ...props }: BlockTypeButtonProps) {
-  const ids = useMemo(() => [id], [id]);
-  const [choice] = useBlockChoices({ ids });
-  const [text] = useBlockChoices({ ids: TEXT });
-  const on = useEditorState((state) => (choice ? currentChoice(state, [choice]) === choice : false));
-  const command = on ? text?.type.turnInto : commandOf(choice);
-  if (!choice || !commandOf(choice)) return null;
-  const Icon = choice.icon;
+  const items = useEditorState(blockItemsOf);
+  const type = items.find((item) => item.name === id);
+  const text = items.find((item) => item.name === "text");
+  // Pressed while on, it goes back to text.
+  const item = useMemo(() => {
+    if (!type || !text || !type.active) return type;
+    const back: Command = (state, dispatch, view) => (type.active?.(state) ? text.run(state, dispatch, view) : type.run(state, dispatch, view));
+    return { ...type, run: back };
+  }, [type, text]);
+  const Icon = item && iconOf(item);
+  if (!item) return null;
   return (
-    <EditorTooltip label={label ?? choice.label} command={BLOCK_COMMANDS[id]}>
-      <Toolbar.Button
+    <EditorTooltip label={label ?? item.label} command={BLOCK_COMMANDS[id] ?? commandOfItem(item)}>
+      <Toolbar.Item
         data-slot="toolbar-buttons-block-type"
-        aria-label={choice.label}
+        aria-label={item.label}
         render={<Button variant="ghost" />}
         className={cn(toolbarButton, className)}
-        active={on}
-        command={command ?? (() => false)}
+        item={item}
         {...props}
       >
-        {Icon ? <Icon className={toolbarIcon} /> : choice.label}
-      </Toolbar.Button>
+        {Icon ? <Icon className={toolbarIcon} /> : item.label}
+      </Toolbar.Item>
     </EditorTooltip>
   );
 }

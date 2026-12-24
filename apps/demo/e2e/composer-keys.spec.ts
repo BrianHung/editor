@@ -65,7 +65,7 @@ const hosts: Host[] = [
   },
   { name: "Linear comment", open: (page) => comments(page, 0, "Leave a comment…"), send: MOD_ENTER, newLine: "Enter", enterInList: true, lists: true },
   { name: "Notion comment", open: (page) => comments(page, 1, "Add a comment…"), send: "Enter", newLine: "Shift+Enter", enterInList: false, lists: false },
-  // The same parts on a view the app owns, through Editor.Provider, and in a schema the app made.
+  // The same parts in a <ProseMirror> the app owns, and in a schema the app made.
   { name: "Owned view", open: (page) => example(page, "Describe the issue"), send: MOD_ENTER, newLine: "Enter", enterInList: true, lists: true },
   {
     name: "Own schema",

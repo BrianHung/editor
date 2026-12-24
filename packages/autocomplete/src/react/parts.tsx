@@ -191,8 +191,8 @@ export const Item = memo(
     const list = useSlice("Item", (list, id) => ({
       id: completionOptionId(id, list.path, index),
       highlighted: list.highlighted === index,
-      // A person's first move onto the highlighted option still counts (`moved`).
-      moved: list.moved,
+      // The pointer's first move onto the highlighted option still takes it from the keys.
+      pointer: list.highlightReason === "pointer",
       submenu: !!list.options[index]?.completion.submenu?.length,
       highlight: list.highlight,
       accept: list.accept,
@@ -216,7 +216,7 @@ export const Item = memo(
         "aria-haspopup": submenu ? "listbox" : undefined,
         onMouseMove: defaultAction(onMouseMove, (e) => {
           // A real move, not the list scrolling under a still pointer.
-          if ((!highlighted || !list.moved) && (e.movementX || e.movementY)) list.highlight(index, { reason: "pointer", event: e.nativeEvent });
+          if ((!highlighted || !list.pointer) && (e.movementX || e.movementY)) list.highlight(index, { reason: "pointer", event: e.nativeEvent });
         }),
         onClick: defaultAction(onClick, (e) => list.accept(index, { reason: "pointer", event: e.nativeEvent })),
       },

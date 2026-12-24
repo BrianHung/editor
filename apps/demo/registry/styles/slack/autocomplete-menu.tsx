@@ -3,9 +3,9 @@
 
 import { type CompletionOption, type CompletionSection, autocompletionOf } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { usePhrase, useTextDirection, type VirtualAnchor, useEditorState, useEditorView } from "@editor-components/react";
+import { usePhrase, useTextDirection, type VirtualAnchor, useEditorState } from "@editor-components/react";
 import { useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
-import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState, useEffect } from "react";
+import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { type MenuCompletion, MenuRow } from "@/registry/styles/slack/autocomplete-row";
 import { menuItem } from "@/registry/styles/slack/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
@@ -143,10 +143,9 @@ export interface AutocompleteMenuState {
   open: boolean;
   /** Nothing to list, and nothing to say so: only a close row, if anything, shows. */
   bare: boolean;
-  /** Whether the pointer, rather than the keys, highlights rows: it moved in the list since the last key. */
+  /** Whether the pointer, rather than the keys, put the highlight where it is (`highlightReason`). */
   pointer: boolean;
-  setPointer: (pointer: boolean) => void;
-  /** Whether an arrow key has moved the highlight since the list opened: the keys' row is ringed only then. */
+  /** Whether a person has moved the highlight since the list opened: the keys' row is ringed only then. */
   arrowed: boolean;
   pending: PendingRows | null;
   setPending: (pending: PendingRows | null) => void;
@@ -198,27 +197,6 @@ export interface AutocompleteMenuRootProps {
  */
 function Root({ trigger, openWhenEmpty = false, openWhilePending = false, children }: AutocompleteMenuRootProps) {
   const list = useAutocomplete<MenuCompletion>();
-  const view = useEditorView();
-  // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
-  const [pointer, setPointer] = useState(false);
-  const [arrowed, setArrowed] = useState(false);
-  const dom = view?.dom;
-  useEffect(() => {
-    if (!dom) return;
-    const keys = (event: KeyboardEvent) => {
-      setPointer(false);
-      if (event.key.startsWith("Arrow")) setArrowed(true);
-    };
-    dom.addEventListener("keydown", keys);
-    return () => dom.removeEventListener("keydown", keys);
-  }, [dom]);
-  // Each list starts afresh, whatever the keys did while none was open.
-  const [wasOpen, setWasOpen] = useState(list.open);
-  if (wasOpen !== list.open) {
-    setWasOpen(list.open);
-    setPointer(false);
-    setArrowed(false);
-  }
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
     if (!trigger) return true;
@@ -236,8 +214,11 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
   const shown = useRef(list);
   if (open) shown.current = list;
   const drawn = open ? list : shown.current;
+  // Who moved the highlight is the list's own: the keys, the pointer, or typing that narrowed it.
+  const pointer = drawn.highlightReason === "pointer";
+  const arrowed = drawn.moved;
   const value = useMemo(
-    (): AutocompleteMenuState => ({ list: drawn, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
+    (): AutocompleteMenuState => ({ list: drawn, open, bare, pointer, arrowed, pending, setPending, card, setCard }),
     [drawn, open, bare, pointer, arrowed, pending, card],
   );
   return (
@@ -366,16 +347,13 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
  * `EditorMenu`; both fill with `--accent`.
  */
 function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, columns = 1, ...props }: AutocompleteMenuListProps<C>) {
-  const { pointer, setPointer, arrowed } = useAutocompleteMenuState("List");
+  const { pointer, arrowed } = useAutocompleteMenuState("List");
   return (
     <Columns.Provider value={columns}>
       <Autocomplete.List
         columns={columns}
         data-arrowed={(arrowed && !pointer) || undefined}
-        onMouseMove={(e) => {
-          if (e.movementX || e.movementY) setPointer(true);
-          onMouseMove?.(e);
-        }}
+        onMouseMove={onMouseMove}
         className={cn(
           "editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin] empty:p-0 py-2 px-0 editor-menu-scroll-fade-0 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3 cn-autocomplete-menu-list",
           className,
@@ -536,15 +514,12 @@ export interface AutocompleteMenuCloseItemProps extends AutocompleteMenuItemProp
  * alone while nothing matches. "Close menu", and `esc` at its end. Nothing without `closeOption`.
  */
 function CloseItem({ hint, className, children, onMouseMove, ...props }: AutocompleteMenuCloseItemProps) {
-  const { list, pointer, setPointer } = useAutocompleteMenuState("CloseItem");
+  const { list, pointer } = useAutocompleteMenuState("CloseItem");
   return (
     <Autocomplete.CloseItem
       data-slot="autocomplete-menu-close-item"
       data-focus-visible={(!pointer && list.highlighted === list.options.length) || undefined}
-      onMouseMove={(e) => {
-        if (e.movementX || e.movementY) setPointer(true);
-        onMouseMove?.(e);
-      }}
+      onMouseMove={onMouseMove}
       className={cn(menuItem, className)}
       {...props}
     >

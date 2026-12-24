@@ -31,7 +31,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
 
 /**
  * A message box, inside an editor whose extension has `composer()` and `message()`:
- * `<Editor.Root extension={message}>`, or `<Editor.Provider>` for a view you own. It draws the box,
+ * `<Editor.Root extension={message}>`, or a `<ProseMirror>` of your own. It draws the box,
  * a `--border` border that darkens as the text takes focus. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state

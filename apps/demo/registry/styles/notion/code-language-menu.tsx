@@ -124,7 +124,7 @@ export function CodeLanguageMenu({
     <Combobox.Root
       items={menu.languages}
       value={value}
-      onValueChange={(next: CodeLanguage | null) => next && menu.pick(next.id)}
+      onValueChange={(next: CodeLanguage | null, details) => next && menu.pick(next.id, details)}
       itemToStringLabel={(l: CodeLanguage) => l.label}
       itemToStringValue={(l: CodeLanguage) => l.id}
       isItemEqualToValue={(a: CodeLanguage, b: CodeLanguage) => a.id === b.id}
