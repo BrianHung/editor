@@ -134,11 +134,11 @@ export function useBlockMenuState({ block, open, submenuProps }: { block: BlockR
 export const BlockMenuProvider = BlockMenuContext.Provider;
 
 /**
- * Makes a block's menu filter as you type in its search field (`MenuSearch`), when it has one: a menu
- * of items with no field, such as `CodeBlockMenuItems`, leaves `search` false and is a plain menu.
+ * Base UI's `Menu.FilterProvider` around a block's menu whose items have a search field (`MenuSearch`):
+ * a menu of items with none, such as `CodeBlockMenuItems`, leaves `search` false and is a plain menu.
  */
-export function BlockMenuFilter({ filter, search, children }: { filter: ReturnType<typeof useMenuFilter>; search: boolean; children: ReactNode }) {
-  return search ? <MenuPrimitive.FilterProvider {...filter.provider}>{children}</MenuPrimitive.FilterProvider> : children;
+export function BlockMenuFilter({ search, children, ...props }: ComponentProps<typeof MenuPrimitive.FilterProvider> & { search: boolean }) {
+  return search ? <MenuPrimitive.FilterProvider {...props}>{children}</MenuPrimitive.FilterProvider> : children;
 }
 
 /** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, the host's comment, and whether to suggest. */

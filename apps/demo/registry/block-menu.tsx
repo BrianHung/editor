@@ -177,7 +177,7 @@ export function BlockActionsButton({
   const { filter, state } = useBlockMenuState({ block, open });
   const say = usePhrase();
   return (
-    <BlockMenuFilter filter={filter} search={search}>
+    <BlockMenuFilter search={search} {...filter.provider}>
       <EditorMenu {...filter.root} open={open} onOpenChange={setOpen}>
         <EditorMenuTrigger
           data-slot="block-menu-actions-button"

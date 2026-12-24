@@ -205,7 +205,7 @@ function HandleMenu({
   const handle = useHandle("Menu");
   const { filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
   return (
-    <BlockMenuFilter filter={filter} search={search}>
+    <BlockMenuFilter search={search} {...filter.provider}>
       <MenuParts.Provider value={filter}>
         <EditorMenu
           {...props}
