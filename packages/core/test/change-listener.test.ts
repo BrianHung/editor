@@ -55,7 +55,7 @@ function counting(heard: string[], refuse: (value: number) => boolean, more = un
   return view;
 }
 
-test("a canceled change is heard by no listener after the one that canceled it, and never applied", () => {
+test("a canceled change is never applied, nor heard after", () => {
   const heard: string[] = [];
   const seen: number[] = [];
   // A plugin view sees every state the view shows: none with the canceled value.
@@ -68,7 +68,7 @@ test("a canceled change is heard by no listener after the one that canceled it, 
   expect(seen).toEqual([1]);
 });
 
-test("in an edit, cancel keeps the edit and leaves out only the feature's change", () => {
+test("cancel in an edit drops only the feature's change", () => {
   const heard: string[] = [];
   const view = counting(heard, () => true);
   view.dispatch(StateEffect.add(view.state.tr.insertText("!", 4), count.of(5)));
@@ -77,7 +77,7 @@ test("in an edit, cancel keeps the edit and leaves out only the feature's change
   expect(heard).toEqual(["first 5"]);
 });
 
-test("the dispatcher's own listener hears last, and never a canceled change", () => {
+test("onChange hears last, and never a canceled change", () => {
   const heard: string[] = [];
   const view = counting(heard, (value) => value === 2);
   const told: number[] = [];

@@ -209,7 +209,7 @@ test("prompt box guide: marks, / skills, paste, stop, ↑", { tag: "@landing" },
 
 // The samples the docs show as files to copy: the owned view is message-composer.spec.ts's, the
 // unstyled notes unstyled.spec.ts's, and the selection toolbar is here.
-test("own selection toolbar: shows over a selection, formats, and makes a heading", async ({ page }) => {
+test("own selection toolbar: shows, formats, makes a heading", async ({ page }) => {
   await page.goto("/examples/formatting-toolbar/");
   const text = page.getByRole("textbox", { name: "Own toolbar" });
   await text.scrollIntoViewIfNeeded();

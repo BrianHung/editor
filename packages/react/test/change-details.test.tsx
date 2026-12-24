@@ -93,7 +93,7 @@ const counted = plugin.of(
   }),
 );
 
-test("onStateChange never hears a change a feature's listener canceled", async () => {
+test("onStateChange never hears a canceled change", async () => {
   // the Root's listener hears after the features' listeners, and only what they let through
   const heard: number[] = [];
   const extension = union(

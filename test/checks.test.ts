@@ -351,7 +351,7 @@ test("a check that runs fewer units than it planned fails", async () => {
   await expect(settled(["a page's source, not a task"])).rejects.toThrow(TypeError);
 });
 
-test("a view that dispatches as it updates fails, however it reaches the dispatch", () => {
+test("a view dispatching as it updates fails, however it does", () => {
   // the compensating dispatch: a plugin view's or node view's update that answers what was just applied; a timer's callback runs later and passes
   const { updates } = typed({
     compensating: `const tell = (view: EditorView) => view.dispatch(view.state.tr.setMeta("told", true));
@@ -365,7 +365,7 @@ export const views = [Told, Helped, Later, Reads];`,
   expect(updates("compensating").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([2, 3, 4]);
 }, 30_000);
 
-test("prosemirror-view's private parts are exported only as internal", () => {
+test("prosemirror-view's private parts stay internal", () => {
   // core's view-internals module: its own declarations say @internal, and only core's index re-exports it, marked so
   const own = `/**\n * @internal Read it.\n */\nexport function flushDOM() {}\n/** Not marked. */\nexport function leaked() {}`;
   expect(publicInternals("packages/core/src/view-internals.ts", own).map(({ line }) => line)).toEqual([6]);

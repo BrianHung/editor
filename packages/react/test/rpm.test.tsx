@@ -18,7 +18,7 @@ const nodes = nodeSpecs.of({
   text: {},
 });
 
-test("the probe is read from the react-prosemirror it was checked against", () => {
+test("the probe matches the react-prosemirror checked", () => {
   const main = createRequire(import.meta.url).resolve("@handlewithcare/react-prosemirror");
   const { version } = JSON.parse(readFileSync(`${main.slice(0, main.lastIndexOf("/dist/"))}/package.json`, "utf8"));
   // A new release: check that its selector hook still throws outside a <ProseMirror>, or use what it exports for it.

@@ -3,7 +3,23 @@ import { closeHistory, history, undoDepth } from "prosemirror-history";
 import { NodeSelection, TextSelection, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi, describe } from "vitest";
-import { Command, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union, clearFormatting, createState, markSpecs, menuItemState, setBlockType, toggleBlockType } from "../src";
+import {
+  Command,
+  insertNode,
+  keymap,
+  nodeSpecs,
+  plugin,
+  Prec,
+  setContent,
+  transactionListener,
+  union,
+  clearFormatting,
+  createState,
+  markSpecs,
+  menuItemState,
+  setBlockType,
+  toggleBlockType,
+} from "../src";
 import { dispatchTransaction } from "../src/binding";
 import { htmlOf } from "../src/serialize";
 

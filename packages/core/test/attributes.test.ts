@@ -51,7 +51,7 @@ describe("view attributes are the view's", () => {
     ["given", () => createState(extension, { schema: given, content })],
     ["derived from another", () => createState(extension, { schema: derived, content })],
   ];
-  test.each(states)("a schema %s: the view draws them, the HTML and the clipboard leave them out", (_, make) => {
+  test.each(states)("a schema %s: drawn, but never in the HTML or clipboard", (_, make) => {
     const view = mount(make());
     const h2 = view.dom.querySelector("h2");
     expect(h2?.className).toBe("level-2 title");

@@ -20,7 +20,7 @@ function Probe() {
   return null;
 }
 
-test("useBubbleMenu adds bubbleMenu, closed until the editor has it", async () => {
+test("useBubbleMenu adds bubbleMenu, closed until it lands", async () => {
   // under Editor.Root the hook adds its extension, renders closed before it lands, and opens over a selection after
   render(
     <Editor.Root extension={basicSetup()} defaultContent="<p>some text</p>">
@@ -36,6 +36,6 @@ test("useBubbleMenu adds bubbleMenu, closed until the editor has it", async () =
   expect(opened.at(-1)).toBe(true);
 });
 
-test("bubbleMenu is one extension, so a hook and the app adding it add it once", () => {
+test("bubbleMenu is one extension, added once", () => {
   expect(bubbleMenu()).toBe(bubbleMenu());
 });

@@ -21,7 +21,7 @@ afterEach(() => {
   view = null;
 });
 
-test("the private parts are read from the prosemirror-view these were checked against", () => {
+test("private parts match the prosemirror-view checked", () => {
   const main = createRequire(import.meta.url).resolve("prosemirror-view");
   const { version } = JSON.parse(readFileSync(`${main.slice(0, main.lastIndexOf("/dist/"))}/package.json`, "utf8"));
   // Check each reach below against a new release before taking it.
@@ -39,7 +39,7 @@ test("each private part the editor reaches for is where it looks", () => {
   expect(Reflect.get(view, "readDOMChange")).toBeUndefined();
 });
 
-test("a flush reads the typing the observer would read later, as a key's does", () => {
+test("a flush reads pending typing, as a key's does", () => {
   view = new EditorView(document.body.appendChild(document.createElement("div")), { state: createState(nodes, { content: "<p>one</p>" }) });
   const text = view.dom.querySelector("p")?.firstChild;
   if (!text) throw new Error("no text drawn");

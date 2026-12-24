@@ -119,7 +119,8 @@ for (const dir of readdirSync(root)) {
   if (!existsSync(readme)) continue;
   for (const [, name, subpath] of readFileSync(readme, "utf8").matchAll(/(@editor-components\/[a-z-]+)\/([a-z][\w.-]*(?:\/[\w.-]+)*)/g)) {
     const manifest = manifests.get(name);
-    if (manifest?.exports && !(`./${subpath}` in manifest.exports)) missing.push(`packages/${dir}/README.md names ${name}/${subpath}, which ${name} doesn't export`);
+    if (manifest?.exports && !(`./${subpath}` in manifest.exports))
+      missing.push(`packages/${dir}/README.md names ${name}/${subpath}, which ${name} doesn't export`);
   }
 }
 

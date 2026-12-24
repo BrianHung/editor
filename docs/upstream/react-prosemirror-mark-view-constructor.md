@@ -20,7 +20,7 @@ returns early, and never calls the constructor; the children have no `contentDOM
 
 ### Reproduce
 
-```tsx
+```tsx fragment
 const strong = new Plugin({
   props: { markViews: { strong: () => { const dom = document.createElement("strong"); return { dom, contentDOM: dom }; } } },
 });

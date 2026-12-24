@@ -19,7 +19,7 @@ function Probe() {
 
 const extension = union(basicSetup(), markAttributes.of({ strong: { class: "font-bold" } }));
 
-test("a mark the selection is given keeps its text, with the mark's view attributes", async () => {
+test("a mark given to a word keeps its text and attributes", async () => {
   // bold over a word, with markAttributes: the word stays, in a strong carrying the class
   render(
     <Editor.Root extension={extension} defaultContent="<p>Select a word</p>">
