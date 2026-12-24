@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
-import { css, listLayout } from "./measured";
+import { css, listLayout, near, painted } from "./measured";
 import { positioned } from "./position";
 
 /** Claude's new-chat page, its box focused. */
@@ -94,10 +94,12 @@ test("prompt box: + menu keys highlight blue, pointer gray", async ({ page }) =>
   await expect(upload).toBeVisible();
   await upload.hover({ position: { x: 40, y: 8 } });
   await upload.hover({ position: { x: 60, y: 12 } });
-  await expect(upload).toHaveCSS("background-color", /rgba\((0, 0, 0, 0\.1|255, 255, 255, 0\.15)\)/);
+  // black at 10%, or white at 15% in dark, however the browser writes it
+  await expect(upload).toHaveCSS("background-color", /^(rgba\(0, 0, 0, 0\.1\)|oklab\(0 0 0 \/ 0\.1\)|rgba\(255, 255, 255, 0\.15\)|oklab\(1 0 0 \/ 0\.15\))$/);
   await page.keyboard.press("ArrowDown");
   const next = menu.getByRole("menuitem", { name: /Add from Google Drive/ });
-  await expect(next).toHaveCSS("background-color", "rgb(36, 118, 214)");
+  // Claude's blue, rgb(36, 118, 214), drawn as the look's --primary, which is within a few points of it
+  await expect.poll(() => painted(next).then((fill) => near(fill, "rgb(36, 118, 214)", 10))).toBe(true);
 });
 
 test("prompt box: the model picker sets model and effort", async ({ page }) => {
