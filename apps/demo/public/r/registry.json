@@ -22,8 +22,7 @@
       "css": {
         "@layer theme, base, components, editor-components, utilities": {},
         "@import \"@editor-components/react/tokens.css\"": {},
-        "@import \"@editor-components/react/theme.css\"": {},
-        "@import \"@editor-components/react/content.css\"": {}
+        "@import \"@editor-components/react/theme.css\"": {}
       },
       "files": [
         {
