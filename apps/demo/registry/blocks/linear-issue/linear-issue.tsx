@@ -97,7 +97,7 @@ export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">,
         <div
           data-slot="linear-issue"
           data-style="linear"
-          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-sans text-foreground bg-muted/40 dark:bg-black/55.5", className)}
+          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-sans text-foreground bg-background", className)}
           {...props}
         >
           <Breadcrumb />
@@ -170,7 +170,7 @@ function Activity() {
         {comments.map((c) => (
           <article
             key={c.id}
-            className={`rounded-[8px] border-[0.5px] px-4 py-3 border-border/70 bg-popover dark:bg-black/36 cn-linear-issue-activity-article ${WIDE} ${CARD_SHADOW}`}
+            className={`rounded-[8px] border-[0.5px] px-4 py-3 border-border/70 bg-card cn-linear-issue-activity-article ${WIDE} ${CARD_SHADOW}`}
           >
             <header className="flex h-5 items-center gap-2">
               <Avatar name={c.author} size={20} color={c.color} fontSize={9} />

@@ -339,7 +339,7 @@ export default {
     "border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
   "mention-identifier": "text-foreground/77.5 dark:text-foreground/62",
   "message-composer":
-    "rounded-[10px] border-[length:0.5px] border-border/70 bg-popover dark:bg-black/36 px-4 py-3 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] focus-within:border-muted-foreground/24 focus-within:shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)] dark:focus-within:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
+    "rounded-[10px] border-[length:0.5px] border-border/70 bg-card px-4 py-3 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] focus-within:border-muted-foreground/24 focus-within:shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)] dark:focus-within:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
   "message-composer-attach": "size-6 hover:bg-muted",
   "message-composer-cancel": "h-6",
   "message-composer-expand": "hover:bg-muted",

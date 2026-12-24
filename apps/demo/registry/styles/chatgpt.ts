@@ -323,7 +323,7 @@ export default {
     "border-transparent shadow-[0_4px_16px_--alpha(var(--color-black)/8%),_0_0_1px_--alpha(var(--color-black)/62%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "mention-identifier": "text-foreground/60 dark:text-muted-foreground",
   "message-composer":
-    "gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:bg-black/17.5 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
+    "gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:bg-neutral-900/95 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "message-composer-attach": "size-9 hover:bg-muted/67.5",
   "message-composer-cancel": "h-9",
   "message-composer-expand": "hover:bg-muted/67.5",

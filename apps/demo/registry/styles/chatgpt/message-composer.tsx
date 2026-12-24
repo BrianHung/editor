@@ -50,7 +50,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:bg-black/17.5 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] cn-message-composer-root",
+        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:bg-neutral-900/95 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] cn-message-composer-root",
         className,
       )}
       {...props}
