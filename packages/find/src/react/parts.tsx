@@ -1,4 +1,3 @@
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { announce, type Command, StateEffect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindQuery, find as search } from "@editor-components/find";
@@ -27,11 +26,11 @@ import { keydownHandler } from "prosemirror-keymap";
 import type { EditorView } from "prosemirror-view";
 import {
   type ChangeEvent,
-  type ComponentProps,
   createContext,
   forwardRef,
   type KeyboardEvent,
   memo,
+  type MouseEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -374,8 +373,14 @@ export const Close = memo(
 
 export const CloseDataAttributes = buttonAttributes;
 
+/** `Find.Toggle`'s state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ToggleState extends PartState {
+  /** The option is on. */
+  pressed: boolean;
+}
+
 /** Props for `Find.Toggle`. */
-export interface ToggleProps extends Omit<ComponentProps<typeof TogglePrimitive>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
+export interface ToggleProps extends Omit<PartProps<"button", ToggleState>, "type"> {
   /** The option it turns on and off. */
   option: keyof FindQuery;
 }
@@ -383,24 +388,28 @@ export interface ToggleProps extends Omit<ComponentProps<typeof TogglePrimitive>
 /** Each option's name. */
 const optionNames = { caseSensitive: "Match case", wholeWord: "Match whole word", regexp: "Use regular expression" } as const;
 
-/** Turns an option on and off: Base UI's `Toggle`, with `aria-pressed`, and `data-pressed` and `data-selected` while on. */
+/** Turns an option on and off, with `aria-pressed`, and `data-pressed` and `data-selected` while on. */
 export const Toggle = memo(
-  forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ option, ...props }, ref) {
+  forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ option, onClick, render, ...props }, ref) {
     const find = useFind("Toggle", ({ options, setOption }) => ({ on: options[option], setOption }));
     const say = usePhrase();
     const { on } = find;
-    return (
-      <TogglePrimitive
-        aria-label={say(optionNames[option])}
-        {...props}
-        ref={ref}
-        pressed={on}
-        onPressedChange={(next) => find.setOption(option, next)}
-        data-slot="find-toggle"
-        data-option={option}
-        data-selected={on || undefined}
-      />
-    );
+    return usePart({
+      render,
+      ref,
+      state: { pressed: on } satisfies ToggleState,
+      defaultTagName: "button",
+      props: {
+        type: "button",
+        "aria-label": say(optionNames[option]),
+        ...props,
+        "aria-pressed": on,
+        "data-slot": "find-toggle",
+        "data-option": option,
+        "data-selected": on || undefined,
+        onClick: defaultAction(onClick, (event: MouseEvent<HTMLButtonElement>) => find.setOption(option, !on, { reason: "pointer", event: event.nativeEvent })),
+      },
+    });
   }),
 );
 
@@ -410,8 +419,6 @@ export const ToggleDataAttributes = {
   option: "data-option",
   /** Present while the option is on. */
   selected: "data-selected",
-  /** Present while the option is on (set by Base UI). */
+  /** Present while the option is on. */
   pressed: "data-pressed",
-  /** Present while it is disabled (set by Base UI). */
-  disabled: "data-disabled",
-} as const satisfies PartDataAttributes;
+} as const satisfies PartDataAttributes<ToggleState>;
