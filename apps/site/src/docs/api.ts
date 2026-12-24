@@ -775,29 +775,6 @@ export const findCommands: [string, string][] = [
   ["findOf(state)", "`{ open, query, replacement, options, matches, current, error }`."],
 ];
 
-export const styleSheets: string[][] = [
-  ["`tokens.css`", "The editor's own variables (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
-  [
-    "`base.css`, each package's `styles.css`",
-    "What the editor needs to work: how text wraps, the selection, what a fold hides, in `editor-components.*` layers",
-    "Only the editor, below any unlayered rule of yours",
-  ],
-  ["`content.css`", "`base.css` and every package's `styles.css`", "The same, for every package at once"],
-  [
-    "`components/editor.css`",
-    "How the text looks: headings, lists, code, tables, media. The registry's, yours to edit",
-    "Only the editor's text, at zero specificity",
-  ],
-  ["`theme.css`", "Tailwind v4 `@theme inline` entries and utilities", "Nothing until a class such as `bg-editor-selection` is used"],
-  ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
-];
-
-export const styleLayers: string[][] = [
-  ["`editor-components.tokens`", "`tokens.css`"],
-  ["`editor-components.base`", "`base.css`"],
-  ["`editor-components.<package>`", "That package's `styles.css`: `editor-components.table`, `editor-components.media`, `editor-components.extensions`, …"],
-];
-
 export const toggleHeadingKeys: string[][] = [
   ["`#` to `####`, space, then `>` and space", "Makes the line a toggle heading"],
   ["Return at the end of the heading", "Starts the first block inside an open toggle heading, or a paragraph after a folded one"],

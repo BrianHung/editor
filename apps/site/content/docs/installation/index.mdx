@@ -29,19 +29,18 @@ Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-The first item also brings `@editor/init`. It installs the core packages and ProseMirror, imports the editor's stylesheets in your CSS file, and adds `components/editor.css`, how the text looks, which is yours to edit. The first line places the editor's [layers](/docs/styling/#layers-and-overrides) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
+The first item also brings `@editor/init`. It installs the core packages and ProseMirror, imports the editor's stylesheets in your CSS file, and adds `components/editor.css`, how the text looks, which is yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
 
 ```css title="app/globals.css"
 @layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-@import "@editor-components/react/content.css";
 @import "@editor-components/math/katex.css";
 @import "../components/editor.css";
 ```
 
-Add the last line yourself, with the path from your CSS file to `components/editor.css`. The editor reads your shadcn/ui theme, so it follows your light and dark colors. `content.css` holds what every package needs to work; with fewer packages, import only theirs (see [Parts](#parts)). `katex.css` is for equations.
+Add the last line yourself, with the path from your CSS file to `components/editor.css`. The editor reads your shadcn/ui theme, so it follows your light and dark colors. The packages need no stylesheet of their own. `katex.css` is for equations.
 
 Without the CLI, copy these lines yourself, with the `@layer` line first. [Styling](/docs/styling/) describes each file, and plain CSS or StyleX setups.
 
@@ -84,10 +83,6 @@ Without Tailwind or shadcn/ui, install the packages and compose the [parts](/doc
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import "@editor-components/react/tokens.css";
-import "@editor-components/react/base.css";
-import "@editor-components/extensions/styles.css";
-import "@editor-components/code-block/styles.css";
 
 const extension = basicSetup();
 
@@ -102,7 +97,7 @@ export default function Page() {
 
 Create the extension outside the component, or with `useMemo` when it depends on props. The editor reads it on mount and ignores later values, with a warning in development.
 
-Import `tokens.css`, `base.css`, and the `styles.css` of each package that has one, here `extensions` and `code-block`: what the editor needs to work, with no look. [Unstyled](/docs/unstyled/) builds on them alone, and [Styling](/docs/styling/#import-only-what-you-use) lists them.
+The editor needs no stylesheet: it sets what editing needs on its elements. [Unstyled](/docs/unstyled/) shows it with none, and [Styling](/docs/styling/) adds classes.
 
 The ProseMirror packages are peer dependencies, which npm, pnpm and Yarn install for you.
 

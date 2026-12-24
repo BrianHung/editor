@@ -2,3 +2,4 @@
 export { defaultAction } from "./keep-focus";
 export { type SetRef, shallowEqual, useIsomorphicLayoutEffect, useLatest, useMergedRef } from "./hooks";
 export { mergePartProps, mergeRefs, stateAttributes, usePart, type UsePartParameters } from "./part";
+export { preventable, skipsEditorHandler } from "./keep-focus";

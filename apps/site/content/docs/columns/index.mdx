@@ -89,7 +89,7 @@ With a [block handle](/docs/block-handle/), drag a block past the side of anothe
 
 `column_list` is a row of two or more `column` nodes, which hold blocks. A column's `width` is its share of the row, from 0 to 1, or `null` for an equal share. Columns don't nest. In HTML, a row is `<div data-node="column_list">` and a column is `<div data-node="column" data-width="0.5">`.
 
-`@editor-components/columns/styles.css` lays out columns from `--editor-column-width`, with the gap, resize handle and drop line (`[data-column-drop="left"]` or `"right"`). Below 40rem, columns stack.
+The registry's `editor.css` lays out columns from `--editor-column-width`, with the gap, resize handle and drop line (`[data-column-drop="left"]` or `"right"`). Below 40rem, columns stack.
 
 ## Composition
 

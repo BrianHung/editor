@@ -3,7 +3,7 @@ import type { Command } from "@editor-components/core";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
 import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, usePart } from "@editor-components/react/utils";
+import { defaultAction, usePart, preventable, skipsEditorHandler } from "@editor-components/react/utils";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
@@ -40,12 +40,12 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   useEffectListener(composer.attachmentsFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(event);
+    onKeyDown?.(preventable(event));
     const all = items(tray.current);
     const item = isDOMElement(event.target) ? event.target.closest<HTMLElement>("[data-slot=composer-attachment]") : null;
     const at = item ? all.indexOf(item) : -1;
     // Keys on an item, not on its buttons.
-    if (event.defaultPrevented || !view || at < 0 || event.target !== item) return;
+    if (skipsEditorHandler(event) || !view || at < 0 || event.target !== item) return;
     const go = (to: number) => (to >= all.length ? toText(view) : all[Math.max(0, to)]?.focus());
     // The files run along the line, so in right-to-left text → goes back and ← on.
     const back = directionOf(item) === "rtl" ? "ArrowRight" : "ArrowLeft";

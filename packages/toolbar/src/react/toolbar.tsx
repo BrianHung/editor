@@ -1,7 +1,7 @@
+import { preventable, skipsEditorHandler, stateAttributes, usePart } from "@editor-components/react/utils";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
-import { useRender } from "@base-ui/react/use-render";
 import { type Command, isActive, mode, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
-import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, type PartProps, type PartState } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { type ComponentProps, createContext, type FocusEvent, forwardRef, type KeyboardEvent, type MouseEvent, useCallback, useContext, useMemo } from "react";
@@ -51,7 +51,15 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props
 });
 
 /** Props for `Toolbar.Button`. */
-export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
+/** A toolbar button's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ButtonState extends PartState {
+  /** It shows as on: `data-active`. */
+  active: boolean;
+  /** Its command doesn't apply now: `data-disabled`. */
+  disabled: boolean;
+}
+
+export interface ButtonProps extends Omit<PartProps<"button", ButtonState>, "disabled"> {
   /**
    * Disabled whatever the command says, or a function of the state for where that isn't whenever
    * `command` doesn't apply: a clear-formatting button that stays on over text with nothing to clear
@@ -81,7 +89,7 @@ export interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "d
  * Inside a `Root` it is Base UI's `Toolbar.Button`; outside one, a plain button.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, ...props },
+  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, className, style, ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -94,24 +102,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     ),
   );
   const disabled = off === true || !runs;
+  const state: ButtonState = { active: !!active, disabled };
   const own = {
     type: "button" as const,
     "data-slot": "toolbar-button",
     "aria-pressed": active,
-    "data-active": active || undefined,
+    ...stateAttributes(state),
     ...props,
+    className: typeof className === "function" ? className(state) : className,
+    style: typeof style === "function" ? style(state) : style,
     "aria-disabled": disabled || undefined,
-    "data-disabled": disabled || undefined,
     onMouseDown: command ? keepFocus(onMouseDown) : onMouseDown,
     onClick(e: MouseEvent<HTMLButtonElement>) {
-      onClick?.(e);
-      if (!command || !view || view.isDestroyed || disabled || e.defaultPrevented) return;
+      onClick?.(preventable(e));
+      if (!command || !view || view.isDestroyed || disabled || skipsEditorHandler(e)) return;
       command(view.state, view.dispatch, view);
       view.focus();
     },
   };
-  const plain = useRender({ render, ref, enabled: !inToolbar, defaultTagName: "button", props: own });
-  return plain ?? <ToolbarPrimitive.Button {...own} ref={ref} render={render} disabled={disabled} focusableWhenDisabled />;
+  const plain = usePart({ render, ref, state, enabled: !inToolbar, defaultTagName: "button", props: own });
+  // Base UI's own button gives `render` its state; this one is the editor's.
+  const drawn = typeof render === "function" ? (given: ComponentProps<"button">) => render({ ...given }, state) : render;
+  return plain ?? <ToolbarPrimitive.Button {...own} ref={ref} render={drawn} disabled={disabled} focusableWhenDisabled />;
 });
 
 /** Props for `Toolbar.Mark`. */

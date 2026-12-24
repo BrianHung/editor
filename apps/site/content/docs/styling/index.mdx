@@ -1,151 +1,93 @@
 ---
 title: Styling
-description: What the packages ship, what the registry gives you, and how they layer.
+description: Style the editor with Tailwind, CSS or StyleX.
 ---
 
 import * as api from "@/docs/api";
 
-The packages ship only what the editor needs to work: how text wraps, the selection, what a fold hides. How it looks is yours: the registry's components carry Tailwind classes, and `components/editor.css`, which `@editor/init` installs, draws the text (headings, lists, code, tables, media) from shadcn/ui's variables. Neither restyles anything outside the editor. [Theming](/docs/theming/) lists the variables.
+The packages ship no CSS. What editing needs, such as how text wraps and what a fold hides, the editor sets on its elements itself. You style the rest with classes, in whichever tool you use.
 
-<AttrTable head={["Stylesheet", "Contains", "Affects"]} rows={api.styleSheets} />
+There are three places to put them:
 
-## Import only what you use
+- **The parts.** Every part takes `className` and `style`, as a value or as a function of its state, and a `render` prop. Its state is on the element too, as `data-*` attributes such as `data-active`.
+- **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node view's parts are named by their `data-slot`, such as `code-header`. These attributes are the view's: the document's HTML, and what is copied, leave them out.
+- **The tokens.** `tokens.css` sets the editor's few variables, such as `--editor-font-size` and `--editor-selected`, and reads shadcn/ui's for colors. It is optional.
 
-Import the tokens, the text's base sheet, the sheet of each package you use that has one, and the registry's `editor.css`:
-
-```css title="app/globals.css"
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/base.css";
-@import "@editor-components/extensions/styles.css";
-@import "@editor-components/mentions/styles.css";
-@import "../components/editor.css";
-```
-
-The packages' sheets are small and needed: without them, text collapses its spaces and a folded toggle shows what it folds. Packages such as `core`, `find`, `table` and `page` ship none:
-
-<AttrTable head={["Stylesheet", "Styles"]} rows={api.packageStyleSheets} />
-
-`@editor-components/react/content.css` combines them, 14 KB as written and about 1.3 KB minified and compressed, for apps such as the page editor that use most packages. With it alone, the parts work unstyled: the [unstyled example](/docs/unstyled/) types, opens the `/` menu, formats and undoes with no class of the registry's.
-
-`tokens.css` sets its variables on `:where(:root)`, with no specificity, so your rules win. The other files style only inside `:where([data-slot="editor-content"]:not([data-unstyled]))`, also with no specificity.
-
-### Opting out
-
-To style an editor's text entirely yourself, pass `unstyled`. The editor then takes none of the library's text rules, even on a page that imports `content.css`:
-
-```tsx
-import { Editor } from "@editor-components/react";
-
-<Editor.Content aria-label="Message" unstyled className="my-message-text" />
-```
-
-It renders `data-unstyled`, which every rule of `editor.css` skips. Your styles can still use the variables, and menus and toolbars keep their classes.
-
-## Layers and overrides
-
-Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so your unlayered CSS always wins. With Tailwind, declare the layer order as in [Tailwind CSS](#tailwind-css). Import order doesn't matter:
-
-<AttrTable head={["Layer", "Rules"]} rows={api.styleLayers} />
-
-To restyle a part, write a rule for its `data-node` or `data-slot`, with no `!important`:
-
-```css title="app/globals.css"
-[data-slot="editor-content"] blockquote {
-  border-inline-start-width: 2px;
-}
-
-[data-node="table"] th {
-  text-transform: uppercase;
-}
-```
-
-Or edit `components/editor.css`, which is yours. Prefer a variable where one exists, such as `--editor-block-gap`, since it reaches every use. Your own layer wins only if declared after the editor's: `@layer editor-components, app;`.
-
-An unlayered `::selection` rule replaces the editor's tint, and shows the text highlight while an image is selected. Put a page-wide `::selection` rule in a layer, such as Tailwind's `base`, to keep the editor's.
-
-Set variables on `:root` to change every editor, or on an ancestor to change the editors inside it:
-
-```css title="app/globals.css"
-.compact {
-  --editor-font-size: 14px;
-  --editor-block-gap: 0;
-  --radius: 6px;
-}
-
-.serif {
-  --font-sans: "Source Serif 4", Georgia, serif;
-}
-```
-
-The fallbacks use `light-dark()` and follow the element's `color-scheme`. Set `color-scheme: light dark` on the page to follow the system, or `color-scheme: dark` on a container for a dark editor.
-
-Text colors come from your palette: a color named `red` draws as `var(--editor-color-red)`. Set these variables yourself, or with `color.paletteCSS(palette)` from `@editor-components/extensions/color`.
+The registry's components use Tailwind classes, in files that are yours to edit.
 
 ## Tailwind CSS
 
-Import the editor's stylesheets after `tailwindcss`, and declare the layer order before it. The editor's layer sits after Tailwind's `base`, so the text keeps its styles, and before `utilities`, so a class such as `min-h-96` wins. Without this line, the editor's styles override your utilities. `@editor/init` writes it for you.
+```ts title="components/editor-text.ts"
+import { markAttributes, nodeAttributes, union } from "@editor-components/core";
 
-```css title="app/globals.css"
-@layer theme, base, components, editor-components, utilities;
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/base.css";
-@import "@editor-components/extensions/styles.css";
-@import "../components/editor.css";
+export const editorText = union(
+  nodeAttributes.of({
+    heading: (node) => ({ class: node.attrs.level === 1 ? "mt-8 text-3xl font-bold" : "mt-6 text-xl font-semibold" }),
+    blockquote: { class: "border-s-2 ps-4 text-muted-foreground" },
+    "code-header": { class: "flex items-center gap-1 px-2 text-xs" },
+  }),
+  markAttributes.of({ link: { class: "text-primary underline underline-offset-4" } }),
+);
 ```
 
-`theme.css` maps the editor's variables into Tailwind's theme (`bg-editor-selection`, `text-editor`, `max-w-editor-page`), and adds the utilities `editor-focus-ring`, `editor-scroll-fade` and `editor-menu-scroll-fade` (`-<n>` for its length, `-progress`, `-ease`). For colors, use shadcn's utilities, such as `bg-popover`. It adds no CSS until you use a class.
+Add it to the editor's extension. A part's state reaches its classes through a function or a `data-*` variant:
 
 ```tsx
-import { Autocomplete } from "@editor-components/autocomplete/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 
-<Autocomplete.List aria-label="Blocks" className="rounded-lg border bg-popover text-popover-foreground shadow-md" />
+<Toolbar.Mark mark="strong" aria-label="Bold" className={(state) => (state.active ? "bg-accent" : undefined)} />;
+<Toolbar.Mark mark="em" aria-label="Italic" className="data-active:bg-accent" />;
 ```
 
-### shadcn/ui
+`theme.css` maps the tokens into Tailwind's theme, such as `text-editor` and `bg-editor-selection`.
 
-The parts read shadcn/ui's variables directly: menus read `--popover`, `--accent` and `--border`, the message box `--input` and `--ring`, and corners `--radius`. The editor follows your theme and its `.dark` class, with a neutral fallback for pages without shadcn/ui.
+## CSS and CSS Modules
 
-To change one part only, give it a class, or set a variable on it by its `data-slot`:
+```ts title="components/editor-text.ts" fragment
+import { nodeAttributes } from "@editor-components/core";
+import styles from "./editor.module.css";
 
-```tsx
-import { MentionMenu } from "@/components/ui/mention-menu";
-
-<MentionMenu className="w-88" />;
+export const editorText = nodeAttributes.of({
+  paragraph: { class: styles.paragraph },
+  heading: { class: styles.heading },
+});
 ```
+
+Plain CSS can also select the elements by their attributes, which every part and node carries:
 
 ```css title="app/globals.css"
-[data-slot="message-composer"] {
-  --editor-font-size: 15px;
+[data-node="blockquote"] {
+  border-inline-start: 2px solid var(--border);
+}
+
+[data-slot="toolbar-button"][data-active] {
+  background: var(--accent);
 }
 ```
-
-The CLI copies [registry](/docs/registry/) components into `components/ui`, written with these utilities, for you to change.
 
 ## StyleX
 
-`@editor-components/react/tokens.stylex` defines the same tokens with `stylex.defineVars`, as TypeScript source for the StyleX compiler. Use it in place of `tokens.css`.
+`stylex.attrs` returns `class` and `style` as attributes, the shape `nodeAttributes` takes. Parts take `stylex.props`:
 
-```tsx title="editor.tsx"
-import * as stylex from "@stylexjs/stylex";
+```tsx title="components/editor.tsx"
+import { nodeAttributes } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
 import { tokens } from "@editor-components/react/tokens.stylex";
-
-const compact = stylex.createTheme(tokens, {
-  "--editor-font-size": "14px",
-  "--editor-block-gap": "0",
-});
+import * as stylex from "@stylexjs/stylex";
 
 const styles = stylex.create({
-  note: { fontSize: tokens["--editor-font-size"], lineHeight: tokens["--editor-line-height"] },
+  heading: { fontSize: "1.5rem", marginBlock: tokens["--editor-block-gap"] },
+  content: { fontSize: tokens["--editor-font-size"] },
 });
 
-export function Page() {
-  return <div {...stylex.props(compact)}>{/* the editor */}</div>;
+export const editorText = nodeAttributes.of({ heading: stylex.attrs(styles.heading) });
+
+export function Content() {
+  return <Editor.Content aria-label="Notes" {...stylex.props(styles.content)} />;
 }
 ```
 
-`@stylexjs/stylex` is an optional peer dependency.
+`@editor-components/react/tokens.stylex` defines the tokens with `stylex.defineVars`, in place of `tokens.css`. `@stylexjs/stylex` is an optional peer dependency.
 
 ## Icons
 

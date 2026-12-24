@@ -1,16 +1,11 @@
 ---
 title: Unstyled
-description: The parts with no classes and no look, on the packages' base sheet alone.
+description: The parts with no classes, no look and no CSS.
 ---
 
-The packages ship what the editor needs to work and nothing of how it looks. With only `tokens.css` and `content.css` (14 KB as written, about 1.3 KB minified and compressed), the parts type, open menus, format and undo; what you see is the browser's own drawing of the elements, and the roles, labels and keys are the parts'. Start here to draw it entirely your own way, or to see what the registry's classes add.
+The packages ship no CSS. With no stylesheet at all, the parts type, open menus, fold, format and undo; what you see is the browser's own drawing of the elements, and the roles, labels and keys are the parts'. Start here to draw it entirely your own way, or to see what the registry's classes add.
 
-```css title="app/globals.css"
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/content.css";
-```
-
-`content.css` keeps the rules a browser needs for an editor: `white-space: pre-wrap` so spaces and line breaks show as typed, the selection's tint, the gap cursor, and `display: none` on what a fold hides.
+What editing needs, the editor sets on its elements itself: `white-space: pre-wrap` so spaces and line breaks show as typed, the gap cursor, and `hidden` on what a fold hides.
 
 ## A slash menu and a toolbar
 

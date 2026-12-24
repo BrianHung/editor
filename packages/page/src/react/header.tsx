@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { usePhrase, useEditable, useEditorState, useEditorView, type PartProps } from "@editor-components/react";
-import { shallowEqual, usePart, mergePartProps } from "@editor-components/react/utils";
+import { shallowEqual, usePart, mergePartProps, preventable, skipsEditorHandler } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { editorError } from "@editor-components/core";
 
@@ -70,8 +70,8 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
     if (hidden > 0) header.moveBy((-deltaY / hidden) * 100);
   });
   const keyDown = (e: KeyboardEvent<HTMLImageElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
+    onKeyDown?.(preventable(e));
+    if (skipsEditorHandler(e)) return;
     if (e.key === "Enter") header.savePosition();
     else if (e.key === "Escape") header.cancelReposition();
     else if (e.key === "ArrowUp") header.moveBy(KEY_STEP);
