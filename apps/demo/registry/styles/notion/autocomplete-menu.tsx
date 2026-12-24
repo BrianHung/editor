@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute -translate-y-1/2 border p-2 border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-foreground dark:bg-border/61.5 px-2 py-2.25 text-border/61.5 dark:text-foreground block [box-shadow:--alpha(var(--color-black)/8%)_0_4px_12px_-2px,--alpha(var(--background)/5%)_0_0_0_1px_inset] dark:[box-shadow:var(--border)_0_0_0_1px,--alpha(var(--background)/20%)_0_14px_28px_-6px,--alpha(var(--background)/12%)_0_2px_4px_-1px]",
+        "absolute left-[calc(100%+0.5rem)] -translate-y-1/2 border p-2 border-transparent start-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-foreground dark:bg-border/61.5 px-2 py-2.25 text-border/61.5 dark:text-foreground block [box-shadow:--alpha(var(--color-black)/8%)_0_4px_12px_-2px,--alpha(var(--background)/5%)_0_0_0_1px_inset] dark:[box-shadow:var(--border)_0_0_0_1px,--alpha(var(--background)/20%)_0_14px_28px_-6px,--alpha(var(--background)/12%)_0_2px_4px_-1px]",
         className,
       )}
       style={{ ...style, top }}

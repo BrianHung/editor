@@ -67,7 +67,7 @@ const CARD_SHADOW =
   "shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]";
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 /** The comments' column: 612px from 640px up, 8px further out than the description's. */
-const WIDE = "@min-[640px]:-ml-2 @min-[640px]:w-[612px]";
+const WIDE = "@min-[640px]:-ms-2 @min-[640px]:w-[612px]";
 
 const DESCRIPTION =
   "<p>The editor menus should open where the caret is, and keys go to the menu while it's open.</p><ul><li><p>Slash menu</p></li><li><p>Mentions, with <code>@</code></p></li></ul>";
@@ -130,7 +130,7 @@ function Description() {
           <PageEditor.Controls mediaBreakout={false} />
           <LinearMenus />
           {/* Inside the editor, so a picked emoji goes into the description. */}
-          <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1">
+          <div className="mt-[26px] -ms-1.5 flex h-7 items-center gap-1">
             <EmojiPickerButton aria-label="Add emoji" side="bottom" className="flex size-7 items-center justify-center rounded-full">
               <SFFaceSmiling size={14} />
             </EmojiPickerButton>
@@ -140,7 +140,7 @@ function Description() {
           </div>
         </PageEditor.Root>
       </div>
-      <div className="mt-[27.7px] -ml-1.5 flex h-6 w-fit items-center gap-1.5 rounded-full pr-3 pl-1.5 font-medium text-[12px]" aria-hidden>
+      <div className="mt-[27.7px] -ms-1.5 flex h-6 w-fit items-center gap-1.5 rounded-full pe-3 ps-1.5 font-medium text-[12px]" aria-hidden>
         <SFPlus size={11} /> Add sub-issues
       </div>
       <div className="cn-linear-issue-description mt-[14.3px] h-px bg-border" />
@@ -155,7 +155,7 @@ function Activity() {
     <>
       <div className="mt-[22.3px] flex h-[23px] items-center">
         <h2 className={`font-semibold text-[15px] leading-[23px] ${TITLE}`}>Activity</h2>
-        <div className={`ml-auto flex items-center gap-1 font-medium text-[12px] ${MUTED}`} aria-hidden>
+        <div className={`ms-auto flex items-center gap-1 font-medium text-[12px] ${MUTED}`} aria-hidden>
           <span className="flex h-8 items-center rounded-full px-3">Unsubscribe</span>
           <Avatar name="Ada Lovelace" size={20} color="#5e6ad2" fontSize={9} />
         </div>
@@ -189,7 +189,7 @@ function Activity() {
             layout="row"
             leading={<Avatar name="Ada Lovelace" size={20} color="#5e6ad2" fontSize={9} />}
             actions={
-              <span className="mr-2 flex size-6 items-center justify-center" aria-hidden>
+              <span className="me-2 flex size-6 items-center justify-center" aria-hidden>
                 <SFPaperclip size={14} />
               </span>
             }
@@ -204,7 +204,7 @@ function Activity() {
 
 function Breadcrumb() {
   return (
-    <div className={`flex h-11 shrink-0 items-center gap-2 border-b-[0.5px] pr-3 pl-[21px] font-medium text-[13px] leading-4 ${DIVIDER}`} aria-hidden>
+    <div className={`flex h-11 shrink-0 items-center gap-2 border-b-[0.5px] pe-3 ps-[21px] font-medium text-[13px] leading-4 ${DIVIDER}`} aria-hidden>
       {/* Narrow, the team and view go and the identifier stays whole: only the title truncates. */}
       <span className="flex shrink-0 items-center gap-2 whitespace-nowrap @max-[480px]:hidden">
         <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-amber-600/98.5 font-semibold text-[10px] text-white">A</span>
@@ -217,7 +217,7 @@ function Breadcrumb() {
         <span className={`shrink-0 whitespace-nowrap ${MUTED}`}>ENG-482</span>
         <span className="truncate">Menus open at the caret</span>
       </span>
-      <span className={`ml-1 shrink-0 ${MUTED}`}>
+      <span className={`ms-1 shrink-0 ${MUTED}`}>
         <SFStar size={13} />
       </span>
       <span className={`shrink-0 ${MUTED}`}>
@@ -230,14 +230,14 @@ function Breadcrumb() {
 function Prop({ children, muted = false }: { children: ReactNode; muted?: boolean | undefined }) {
   return (
     <div className="flex h-8 items-center">
-      <span className={`-ml-1.5 flex h-7 items-center gap-1.5 rounded-full pr-2.5 pl-1.5 font-medium text-[13px] ${muted ? MUTED : ""}`}>{children}</span>
+      <span className={`-ms-1.5 flex h-7 items-center gap-1.5 rounded-full pe-2.5 ps-1.5 font-medium text-[13px] ${muted ? MUTED : ""}`}>{children}</span>
     </div>
   );
 }
 
 function Properties() {
   return (
-    <aside aria-hidden className={`hidden w-[281.5px] shrink-0 border-l-[0.5px] px-4 pt-4 @min-[900px]:block ${DIVIDER}`}>
+    <aside aria-hidden className={`hidden w-[281.5px] shrink-0 border-s-[0.5px] px-4 pt-4 @min-[900px]:block ${DIVIDER}`}>
       <div className={`mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Properties</div>
       <Prop>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>

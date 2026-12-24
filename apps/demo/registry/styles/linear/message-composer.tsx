@@ -116,7 +116,7 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
 
 /** A row for buttons, under the text or beside it: `Start`, then `End`. */
 function Footer({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Footer>) {
-  return <ComposerPrimitive.Footer data-slot="message-composer-footer" className={cn("flex items-center gap-2 p-0 pt-0 pr-0.5 pb-0.5 pl-0", className)} {...props} />;
+  return <ComposerPrimitive.Footer data-slot="message-composer-footer" className={cn("flex items-center gap-2 p-0 pt-0 pe-0.5 pb-0.5 ps-0", className)} {...props} />;
 }
 
 /** The footer's start, taking the room the end leaves: attach, emoji, formatting. */

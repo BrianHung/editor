@@ -215,7 +215,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
   if (c.kind === "shortcut")
     return (
       <>
-        <span aria-hidden className="mt-1 ml-2">
+        <span aria-hidden className="mt-1 ms-2">
           <SlackMark />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -237,7 +237,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
           <SFMegaphone size={15} />
         </span>
         <span className="cn-slack-composer-row-3 min-w-0 truncate text-foreground/83.5">
-          <span className="mr-2 font-bold">@{c.label}</span>
+          <span className="me-2 font-bold">@{c.label}</span>
           {c.description}
         </span>
         <EnterHint />

@@ -36,7 +36,7 @@ function Preview({ caption, children }: { caption: string; children: ReactNode }
 /** A one-line sample, in the size and weight of the block it shows. */
 const line = (className: string, text: ReactNode) => <p className={className}>{text}</p>;
 const list = (Tag: "ul" | "ol", className: string) => (
-  <Tag className={`${className} pl-4 text-[11px]`}>
+  <Tag className={`${className} ps-4 text-[11px]`}>
     <li>List</li>
     <li>List</li>
     <li>List</li>
@@ -74,7 +74,7 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
   "Toggle heading 1": [line("font-bold text-[22px]", "▾ Heading 1"), "Hide content inside a large heading."],
   "Toggle heading 2": [line("font-bold text-[18px]", "▾ Heading 2"), "Hide content inside a medium heading."],
   "Toggle heading 3": [line("font-bold text-[15px]", "▾ Heading 3"), "Hide content inside a small heading."],
-  Quote: [line("border-current border-l-2 pl-2 text-[11px]", "To be or not to be."), "Capture a quote."],
+  Quote: [line("border-current border-s-2 ps-2 text-[11px]", "To be or not to be."), "Capture a quote."],
   Divider: [<hr key="d" className="border-current/20" />, "Visually divide blocks."],
   Callout: [line("rounded bg-foreground/6 p-2 text-[11px]", "💡 Make writing stand out."), "Make writing stand out."],
   Table: [

@@ -60,7 +60,7 @@ import "@/registry/blocks/chatgpt-composer/chatgpt.css";
  */
 const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full cn-chatgpt-composer-icon ${RING}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
-const SEND = `cn-chatgpt-composer-send ml-1 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
+const SEND = `cn-chatgpt-composer-send ms-1 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 export interface ChatGPTComposerProps extends Omit<ComponentProps<"div">, "children" | "onSend"> {
   /** The empty box's text. Default "Ask ChatGPT". */
   placeholder?: string | undefined;
@@ -202,7 +202,7 @@ export function ChatGPTComposer({
                 </MessageComposer.Send>
               </MessageComposer.End>
               {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's: its arrows ↗↙. */}
-              <MessageComposer.Expand className="absolute top-2.5 right-2.5 hidden size-8 group-data-multiline/composer:flex [&_svg]:-scale-x-100" />
+              <MessageComposer.Expand className="absolute top-2.5 end-2.5 hidden size-8 group-data-multiline/composer:flex [&_svg]:-scale-x-100" />
               <ChatGPTMenus anchor={box} side={menuSide} />
               {children}
             </MessageComposer>
@@ -216,7 +216,7 @@ export function ChatGPTComposer({
 // Multiline, or under files (after their row), the text takes a row of its own, two lines tall at least, and the buttons wrap under it.
 // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.
 const TWO_ROWS =
-  "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[10px] group-data-multiline/composer:pr-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
+  "group-data-multiline/composer:order-first group-data-multiline/composer:ms-[10px] group-data-multiline/composer:me-[10px] group-data-multiline/composer:pe-10 group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
   "cn-chatgpt-composer-two-rows group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0 group-data-attachments/composer:**:data-[slot=editor-content]:min-h-lh";
 
 /** Start Voice, in Send's place while the box is empty: a filled circle. */
@@ -241,7 +241,7 @@ function StartVoice() {
 function ChatGPTPasted() {
   return (
     <MessageComposer.PastedAttachment
-      className="cn-chatgpt-pasted max-w-56 pr-8"
+      className="cn-chatgpt-pasted max-w-56 pe-8"
       icon={
         <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
           <SFTextAlignleft size={14} />
@@ -329,7 +329,7 @@ function ToolPill({ tool, onRemove }: { tool: Tool; onRemove: () => void }) {
       aria-label={`Remove ${tool.pill ?? tool.label}`}
       onMouseDown={keepFocus()}
       onClick={onRemove}
-      className={`cn-chatgpt-composer-tool-pill group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-muted-foreground ${RING} ${HOVER}`}
+      className={`cn-chatgpt-composer-tool-pill group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pe-3 ps-3.5 text-muted-foreground ${RING} ${HOVER}`}
     >
       <span aria-hidden className="grid size-4 place-items-center">
         <tool.icon size={15} className="col-start-1 row-start-1 group-hover/pill:invisible" />

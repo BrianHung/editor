@@ -172,7 +172,7 @@ function NewLineHint() {
   return (
     <p
       aria-hidden
-      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-sans text-foreground/69 dark:text-foreground/78 text-[10.5px] leading-4 group-focus-within/slack-input:visible"
+      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pe-2 text-end font-sans text-foreground/69 dark:text-foreground/78 text-[10.5px] leading-4 group-focus-within/slack-input:visible"
     >
       {!empty && (
         <>

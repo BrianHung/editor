@@ -47,7 +47,7 @@ export function ModelPicker({
           data-slot="chatgpt-composer-model"
           aria-label="Select ChatGPT model"
           className={cn(
-            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-foreground/68 text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
+            `ms-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-foreground/68 text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
             className,
           )}
           {...props}

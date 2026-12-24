@@ -51,7 +51,7 @@ function Hint({
     <EditorTooltip
       side={side}
       label={
-        <span className="block text-left">
+        <span className="block text-start">
           <b>{label}</b>
           {keys && `\n${keys}`}
         </span>
@@ -319,7 +319,7 @@ function EquationButton() {
 }
 
 const row =
-  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_var(--primary)] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
+  "flex h-7 w-full items-center gap-2 rounded-[6px] pe-2 ps-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_var(--primary)] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
 
 /** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
@@ -339,7 +339,7 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
         <span className={glyph}>
           <EditorIcons.comment className="size-[18px]" />
         </span>
-        <span className="flex-1 text-left">Comment</span>
+        <span className="flex-1 text-start">Comment</span>
       </Toolbar.Button>
     </Hint>
   );

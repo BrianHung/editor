@@ -78,7 +78,7 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
         role="presentation"
         className={cn(
           placed,
-          part === "add" && (axis === "row" ? "pt-2 cn-table-controls-editor-popover-content" : "pl-2 cn-table-controls-editor-popover-content-add-offset"),
+          part === "add" && (axis === "row" ? "pt-2 cn-table-controls-editor-popover-content" : "pl-1 ps-2 cn-table-controls-editor-popover-content-add-offset"),
         )}
       >
         {children}

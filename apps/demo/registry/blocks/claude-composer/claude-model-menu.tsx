@@ -106,7 +106,7 @@ export function ModelMenu({
           <EditorSubmenuTrigger>
             <span className="flex items-center">
               Effort
-              <span className="cn-claude-composer-model-menu ml-auto text-[13px] text-muted-foreground leading-[17px]">{effort}</span>
+              <span className="cn-claude-composer-model-menu ms-auto text-[13px] text-muted-foreground leading-[17px]">{effort}</span>
             </span>
           </EditorSubmenuTrigger>
           <EditorMenuContent side="right" align="end" sideOffset={2} className="w-80">
@@ -184,7 +184,7 @@ export function ClaudeTools({ className, ...props }: Omit<ComponentProps<"div">,
     >
       {/* Too narrow for the note, it goes, as it does in Claude's narrow view. */}
       <span className="flex-1 font-normal text-[13px] text-muted-foreground/74.5 leading-[17px] @max-[560px]:hidden">Claude is AI and can make mistakes.</span>
-      <span className="ml-auto flex items-center gap-1 whitespace-nowrap">
+      <span className="ms-auto flex items-center gap-1 whitespace-nowrap">
         <ModelMenu size="small" side="top" />
         <PermissionMenu size="small" side="top" />
       </span>

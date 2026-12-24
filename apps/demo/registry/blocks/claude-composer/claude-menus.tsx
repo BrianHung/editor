@@ -286,9 +286,9 @@ function AddMenu({
           Upload or add files
         </EditorMenuItem>
         {/* Connect sits 8px from the row's end, inside the label, which clips what passes its edge. */}
-        <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9 pr-2">
+        <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9 pe-2">
           Add from Google Drive
-          <span className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-foreground/13.5 px-[9px]" aria-hidden>
+          <span className="float-end -my-1 flex h-7 items-center rounded-[8px] bg-foreground/13.5 px-[9px]" aria-hidden>
             Connect
           </span>
         </EditorMenuItem>
@@ -350,7 +350,7 @@ function PluginsMenu() {
         <EditorMenuItem icon={<SFPersonCropCircle size={16} />}>Add another account</EditorMenuItem>
         <EditorMenuItem icon={<SFPowerplug size={16} />}>
           Add or manage plugins
-          <SFArrowUpRight size={12} className="ml-auto" />
+          <SFArrowUpRight size={12} className="ms-auto" />
         </EditorMenuItem>
       </EditorMenuContent>
     </EditorSubmenu>

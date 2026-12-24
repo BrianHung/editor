@@ -235,7 +235,7 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
   return (
     <nav
       aria-hidden
-      className="hidden w-60 shrink-0 flex-col gap-px border-muted-foreground/17.5 border-r bg-border/24 px-2 pt-2 text-foreground/76.5 dark:text-primary-foreground/56.5 @min-[880px]:flex"
+      className="hidden w-60 shrink-0 flex-col gap-px border-muted-foreground/17.5 border-e bg-border/24 px-2 pt-2 text-foreground/76.5 dark:text-primary-foreground/56.5 @min-[880px]:flex"
     >
       <div className="flex h-8 items-center gap-2 px-2 font-medium text-foreground text-[14px]">
         <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-destructive/66.5 dark:bg-destructive/88 font-semibold text-[12px] text-white">
@@ -243,7 +243,7 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
         </span>
         <span className="truncate">Atlas</span>
         <SFChevronDown size={10} className="opacity-60" />
-        <span className="ml-auto flex size-7 items-center justify-center">
+        <span className="ms-auto flex size-7 items-center justify-center">
           <SFSquareAndPencil size={16} />
         </span>
       </div>
@@ -261,7 +261,7 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
           <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
           <span className="truncate">{p.title}</span>
           {moved.has(p.title) && (
-            <span className="ml-auto text-muted-foreground/95.5 dark:text-primary-foreground/56.5 text-[12px]">{moved.get(p.title)?.length}</span>
+            <span className="ms-auto text-muted-foreground/95.5 dark:text-primary-foreground/56.5 text-[12px]">{moved.get(p.title)?.length}</span>
           )}
         </div>
       ))}
@@ -279,7 +279,7 @@ function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | nu
         /
       </span>
       <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" />
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ms-auto flex items-center gap-1">
         <span aria-hidden className="contents">
           <span className="hidden px-2 text-muted-foreground/95.5 dark:text-primary-foreground/56.5 @min-[560px]:inline">Edited just now</span>
           <span className="flex h-7 items-center rounded-[4px] px-2">Share</span>

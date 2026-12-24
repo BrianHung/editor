@@ -54,4 +54,4 @@ export const VoiceGlyph = (props: ComponentProps<"svg">) => (
 );
 
 /** A button's hint (`EditorTooltip`): near-black in both modes, then the key that does the same, dimmed. */
-export const TIP = "claude-tip max-w-[232px] text-left";
+export const TIP = "claude-tip max-w-[232px] text-start";

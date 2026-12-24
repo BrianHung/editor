@@ -30,9 +30,9 @@ import "@/registry/blocks/claude-composer/claude.css";
  * Pasted text as Claude's chip: no icon, a shade lighter than the box, its first line and "Pasted ·
  * N lines"; Edit, a pencil, and × as dark circles over its top corner on hover.
  */
-const CLAUDE_PASTED = "cn-claude-pasted max-w-72 border-transparent pl-3.5";
+const CLAUDE_PASTED = "cn-claude-pasted max-w-72 border-transparent ps-3.5";
 const CORNER =
-  "absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-popover dark:[&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-black/21 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-foreground cn-claude-composer-corner";
+  "absolute -top-1.5 end-5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-popover dark:[&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-black/21 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-foreground cn-claude-composer-corner";
 const pastedOrFile = (attachment: { pasted: boolean }) =>
   attachment.pasted ? (
     <MessageComposer.PastedAttachment
@@ -119,7 +119,7 @@ function Microphone() {
         variant="ghost"
         size="icon"
         aria-label="Microphone"
-        className={cn(ICON, "-ml-1.5 h-7 w-3.5 rounded-[8px]", MUTED, "hover:text-muted-foreground aria-expanded:text-muted-foreground")}
+        className={cn(ICON, "-ms-1.5 h-7 w-3.5 rounded-[8px]", MUTED, "hover:text-muted-foreground aria-expanded:text-muted-foreground")}
       >
         <SFChevronDown size={8} />
       </Button>
@@ -206,9 +206,9 @@ const dockedParts = () => {
       {/* 6px on the right, over the look's 8px inset (claude.css). */}
       <MessageComposer.Content
         key="text"
-        className="py-[3.5px] pr-1.5! pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full"
+        className="py-[3.5px] pe-1.5! ps-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full"
       />
-      <MessageComposer.End key="end" className={`gap-2 group-data-multiline/composer:ml-auto ${TEXT}`}>
+      <MessageComposer.End key="end" className={`gap-2 group-data-multiline/composer:ms-auto ${TEXT}`}>
         <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">{voice}</span>
         <Send />
       </MessageComposer.End>
@@ -228,7 +228,7 @@ const newChatParts = () => {
         <MessageComposer.Start className={`gap-2 ${TEXT}`}>
           <UploadingAddMenu />
           {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
-          <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">{voice}</span>
+          <span className="ms-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">{voice}</span>
         </MessageComposer.Start>
         <MessageComposer.End className={`gap-1 ${TEXT}`}>
           <span className="hidden @max-[400px]/claude-box:contents">
@@ -268,7 +268,7 @@ export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked,
               <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
                 Project <SFChevronDown size={9} className={MUTED} />
               </span>
-              <span className="ml-auto flex items-center gap-0.5">
+              <span className="ms-auto flex items-center gap-0.5">
                 {/* On a phone the model is in the box's row. */}
                 <span className="contents @max-[400px]/claude-box:hidden">
                   <ModelMenu />
