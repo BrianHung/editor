@@ -2,8 +2,10 @@
 // shadcn's are: its variables, the classes it gives the parts and the text, and the few rules no class can write.
 //
 // - `<look>.css` opens with its variables: shadcn's names, the editor's own (tokens.ts) and the
-//   typefaces (`--font-sans`, `--font-mono`), on `.style-<look>` and its dark form, in
-//   `editor-components.styles`. Its colors are written out here, and in its classes. After them come
+//   typefaces (`--font-sans`, `--font-mono`), on `.style-<look>`, light, and on
+//   `.style-<look>:where(.dark, .dark *)`, dark, as shadcn's `.dark` switches a theme, in
+//   `editor-components.styles`, each root saying its `color-scheme`. Its colors are written out here
+//   and nowhere else: never as `light-dark()`, which follows `color-scheme` and not `.dark`. After them come
 //   the look's rules, at most RULE_LINES lines, each under a comment that says why a class can't do
 //   it (a pseudo-element of ProseMirror's, an element a plugin draws outside the text). None says
 //   `!important`, reaches another look's block, or restyles a folded block, which the base's state layer hides.
@@ -19,7 +21,7 @@
 // looks' own files and the embed providers, where the product is the point.
 // Each fixture in scripts/check-css-fixtures is one violation, which must fail: `vars-*.css` and
 // `rule-*.css` are added to Notion's sheet, `style-*.ts` replaces its classes, `part-*.tsx` is a
-// registry part, `cites-*.tsx` a registry comment.
+// registry part, `cites-*.tsx` a registry comment, `block-*.tsx` a look's block file.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -47,8 +49,10 @@ const SHADCN = new Set(
 );
 export const isLookVariable = (name) => SHADCN.has(name) || isEditorToken(name);
 
-const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\(/i;
-const HEX = /#[0-9a-f]{3,8}\b/i;
+// In a class `_` is a space, so a color's edges are anything but a letter, a digit or `-`. A
+// relative color made from a variable (`oklch(from var(--x) …)`) names that variable.
+const COLOR_FUNCTION = /(?<![a-z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\((?![\s_]*from[\s_]+var\()/i;
+const HEX = /#[0-9a-f]{3,8}(?![0-9a-z])/i;
 /** The color a value writes out, if any: a hex or a color function, outside strings and urls. */
 export function colorIn(value) {
   const bare = value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/url\([^)]*\)/gi, "url()");
@@ -110,8 +114,11 @@ export function lintLook(text, look) {
     if (inKeyframes(rule)) return;
     if (isRoot(rule)) {
       for (const decl of rule.nodes.filter((n) => n.type === "decl")) {
+        if (decl.prop === "color-scheme") continue;
         if (!decl.prop.startsWith("--")) problems.push(`\`${decl.prop}\` on the look's root isn't a variable: a part's look is its classes`);
         else if (!isLookVariable(decl.prop)) problems.push(`sets ${decl.prop}, which is neither shadcn's nor the editor's (tokens.ts)`);
+        if (/light-dark\(/i.test(decl.value))
+          problems.push(`sets ${decl.prop} with light-dark(), which follows color-scheme, not .dark: put the dark value on .style-${look}:where(.dark, .dark *)`);
       }
       return;
     }
@@ -157,8 +164,11 @@ function classesIn(file, text) {
   visit(source);
   return out;
 }
-/** A class's problem, if any: `!important`, Tailwind's private variables, and, for a part, a color or a length past a hairline. */
-export function classProblem(c, { part }) {
+/**
+ * A class's problem, if any: `!important`, Tailwind's private variables, and a color, for a part or a
+ * look; and for a part a length past a hairline.
+ */
+export function classProblem(c, { part, look = false }) {
   // the utility, its variants (`hover:`, `min-[640px]:`, `[&_svg]:`) aside
   let utility = c;
   for (let i = 0, depth = 0; i < c.length; i++) {
@@ -170,11 +180,13 @@ export function classProblem(c, { part }) {
   if (/^!(?=[a-z[(-])|(?<=[\w\])])!$/.test(utility) && !(part && /^-?(top|right|bottom|left|max-w|max-h)-/.test(utility.replace(/^!/, ""))))
     return "is !important";
   if (/--tw-/.test(c)) return "sets or reads Tailwind's private variables";
+  if (!part && !look) return null;
+  // the class's every arbitrary value, its variants' included (`[&_svg]:`, `data-[x]:`), as a color in any is one
+  const color = colorIn([...c.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" "));
+  if (color) return `writes out a color (${color}): name a variable${look ? " (apps/demo/scripts/look-colors.mjs)" : ""}`;
   if (!part) return null;
   const arbitrary = [...utility.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(" ");
   if (!arbitrary) return null;
-  const color = colorIn(arbitrary);
-  if (color) return `writes out a color (${color}): name a variable`;
   const big = [...arbitrary.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px\b/g)].find((m) => Number(m[1]) > 2);
   if (big) return `writes out ${big[0]}: use Tailwind's scale (--spacing(n)) or a variable`;
   return null;
@@ -211,7 +223,7 @@ export function lintStyleMap(file, text, hooks) {
     const hook = ts.isStringLiteral(p.name) || ts.isIdentifier(p.name) ? p.name.text : p.name.getText(source);
     if (!hooks.has(hook)) problems.push(`restyles ${hook}, which no registry part carries`);
     for (const c of p.initializer.text.split(/\s+/).filter(Boolean)) {
-      const problem = classProblem(c, { part: false });
+      const problem = classProblem(c, { part: false, look: true });
       if (problem) problems.push(`${hook}: \`${c}\` ${problem}`);
     }
   }
@@ -220,7 +232,8 @@ export function lintStyleMap(file, text, hooks) {
 
 /**
  * The registry's own parts: every file but the looks' (their blocks, their classes and the copies), and
- * the text's classes (editor-text.ts), which are the text's measured sizes and colors, as editor.css's rules are.
+ * the text's classes (editor-text.ts), which are the text's measured sizes, as editor.css's rules are
+ * (lookFiles holds its colors to the looks' rule).
  */
 const partFiles = () =>
   execFileSync("git", ["ls-files", "apps/demo/registry"], { cwd: root, encoding: "utf8" })
@@ -232,6 +245,22 @@ const partFiles = () =>
         !/\/embed-provider-[\w-]+\.ts$/.test(f) &&
         f !== "apps/demo/registry/editor-text.ts",
     );
+
+/** The files whose classes are a look's besides its map: each look's block, and the default look's text. */
+const lookFiles = () =>
+  execFileSync("git", ["ls-files", "apps/demo/registry/blocks", "apps/demo/registry/editor-text.ts"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /\.tsx?$/.test(f));
+
+/** A look's classes in a source file: a class (one with an arbitrary value) that writes out a color. A palette's
+ * data (`light-dark(rgb(…), …)`, an avatar's `#e16259`) is no class, and stays. */
+export function lintLookFile(file, text) {
+  return classesIn(file, text).flatMap(({ line, c }) => {
+    if (!/\[[^\]]*\]/.test(c)) return [];
+    const problem = classProblem(c, { part: false, look: true });
+    return problem ? [`${file}:${line}: \`${c.slice(0, 120)}\` ${problem}`] : [];
+  });
+}
 
 /** What is wrong with a registry part's classes. */
 export function lintPart(file, text) {
@@ -315,6 +344,7 @@ export function lookProblems() {
     if (existsSync(sheet)) own.set(look, lintLook(readFileSync(sheet, "utf8"), look).lines);
   }
   for (const file of partFiles()) problems.push(...lintPart(file, readFileSync(join(root, file), "utf8")));
+  for (const file of lookFiles()) problems.push(...lintLookFile(file, readFileSync(join(root, file), "utf8")));
   for (const file of citingFiles())
     for (const { line, name } of citedProducts(file, readFileSync(join(root, file), "utf8")))
       problems.push(`${file}:${line}: a comment cites ${name}; say what the part does instead`);
@@ -332,10 +362,11 @@ export function lookProblems() {
     style: (f) => lintStyleMap(f, read(f), hooks).length > 0,
     part: (f) => lintPart(f, read(f)).length > 0,
     cites: (f) => citedProducts(f, read(f)).length > 0,
+    block: (f) => lintLookFile(f, read(f)).length > 0,
   };
   for (const f of readdirSync(fixtures)) {
-    const kind = /^(vars|rule|style|part|cites)-/.exec(f)?.[1];
-    if (!kind) problems.push(`scripts/check-css-fixtures/${f}: name it vars-, rule-, style-, part- or cites-, for what it breaks`);
+    const kind = /^(vars|rule|style|part|cites|block)-/.exec(f)?.[1];
+    if (!kind) problems.push(`scripts/check-css-fixtures/${f}: name it vars-, rule-, style-, part-, cites- or block-, for what it breaks`);
     else if (!fails[kind](f)) problems.push(`scripts/check-css-fixtures/${f}: the violation passes; the lint must catch it`);
   }
   return { problems, own };

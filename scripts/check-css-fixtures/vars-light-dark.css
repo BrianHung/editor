@@ -1,0 +1,6 @@
+/* A dark value by light-dark(), which follows color-scheme, not shadcn's .dark. */
+@layer editor-components.styles {
+  .style-notion {
+    --muted: light-dark(#f1f1ef, #252525);
+  }
+}
