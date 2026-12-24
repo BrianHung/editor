@@ -46,7 +46,7 @@ export function BlockHandleWithOwnMenu() {
       <Editor.Content aria-label="Block handle with its own menu" className="w-full max-w-xl pl-12" />
       <BlockHandle.Root>
         <BlockHandle.Positioner>
-          <BlockHandle.Menu>
+          <BlockHandle.Menu search={false}>
             <BlockHandle.Drag />
             <BlockHandle.MenuContent className="w-48">
               <ShortMenu />

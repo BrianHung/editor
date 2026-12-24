@@ -56,9 +56,13 @@ export function PasteMenu({ className, ...props }: Omit<ComponentProps<typeof Au
   const pasted = useEditorState(link.pastedOf, shallowEqual);
   const say = usePhrase();
   useExtension(useMemo(() => completionSource.of(pasteSource), []));
-  // A paste opens the list, as a key asking for it would.
+  // A paste opens the list, as a key asking for it would: in a microtask, as an effect of the paste's
+  // render runs inside React's commit, which the dispatch would flush in the middle of.
   useEffect(() => {
-    if (pasted && view && link.pasteChoicesOf(view.state).length) autocompletion.open(view.state, view.dispatch, view);
+    if (!pasted || !view) return;
+    queueMicrotask(() => {
+      if (!view.isDestroyed && link.pasteChoicesOf(view.state).length) autocompletion.open(view.state, view.dispatch, view);
+    });
   }, [pasted, view]);
   return (
     <AutocompleteMenu<MenuCompletion>

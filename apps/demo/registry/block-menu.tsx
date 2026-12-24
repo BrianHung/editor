@@ -15,6 +15,7 @@ import {
   useBlockMenu,
   useBlockMenuState,
   BlockActionItems,
+  BlockMenuFilter,
   BlockMenuFooter,
   blockMenuList,
   blockMenuSurface,
@@ -158,11 +159,14 @@ const sectionLabel =
 export function BlockActionsButton({
   className,
   children = <BlockMenuItems />,
+  search = true,
   onMouseDown,
   ...props
 }: Omit<ComponentProps<typeof EditorMenuTrigger>, "children"> & {
   /** The menu's items. Default `<BlockMenuItems />`. */
   children?: ReactNode | undefined;
+  /** Whether the items have a search field that filters them, as `BlockMenuItems` has. Default true. */
+  search?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const pos = useNodePos();
@@ -173,7 +177,7 @@ export function BlockActionsButton({
   const { filter, state } = useBlockMenuState({ block, open });
   const say = usePhrase();
   return (
-    <Menu.FilterProvider {...filter.provider}>
+    <BlockMenuFilter filter={filter} search={search}>
       <EditorMenu {...filter.root} open={open} onOpenChange={setOpen}>
         <EditorMenuTrigger
           data-slot="block-menu-actions-button"
@@ -190,6 +194,6 @@ export function BlockActionsButton({
           </BlockMenuContent>
         </BlockMenuProvider>
       </EditorMenu>
-    </Menu.FilterProvider>
+    </BlockMenuFilter>
   );
 }

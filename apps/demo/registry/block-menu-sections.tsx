@@ -133,6 +133,14 @@ export function useBlockMenuState({ block, open, submenuProps }: { block: BlockR
 /** Gives a block's menu content what it is for: `useBlockMenuState`'s `state`. */
 export const BlockMenuProvider = BlockMenuContext.Provider;
 
+/**
+ * Makes a block's menu filter as you type in its search field (`MenuSearch`), when it has one: a menu
+ * of items with no field, such as `CodeBlockMenuItems`, leaves `search` false and is a plain menu.
+ */
+export function BlockMenuFilter({ filter, search, children }: { filter: ReturnType<typeof useMenuFilter>; search: boolean; children: ReactNode }) {
+  return search ? <MenuPrimitive.FilterProvider {...filter.provider}>{children}</MenuPrimitive.FilterProvider> : children;
+}
+
 /** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, the host's comment, and whether to suggest. */
 export interface BlockMenuKeysOptions {
   /** The address of a block, from its id (`blockIds`): this page with `#id` by default. */

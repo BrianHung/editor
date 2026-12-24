@@ -1,13 +1,20 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
+import type { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
-import { type BlockMenuKeysOptions, BlockMenuProvider, useBlockMenuKeys, useBlockMenuState, useMoveTo } from "@/components/ui/block-menu-sections";
+import {
+  BlockMenuFilter,
+  type BlockMenuKeysOptions,
+  BlockMenuProvider,
+  useBlockMenuKeys,
+  useBlockMenuState,
+  useMoveTo,
+} from "@/components/ui/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorPositioner } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -187,15 +194,18 @@ function Add({
  */
 function HandleMenu({
   children,
+  search = true,
   ...props
 }: Omit<ComponentProps<typeof EditorMenu>, "open" | "onOpenChange" | "children"> & {
   /** The menu's trigger and content: `Drag` and `MenuContent`. */
   children?: ReactNode | undefined;
+  /** Whether the content has a search field that filters it, as `BlockMenuItems` has. Default true. */
+  search?: boolean | undefined;
 }) {
   const handle = useHandle("Menu");
   const { filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
   return (
-    <Menu.FilterProvider {...filter.provider}>
+    <BlockMenuFilter filter={filter} search={search}>
       <MenuParts.Provider value={filter}>
         <EditorMenu
           {...props}
@@ -211,7 +221,7 @@ function HandleMenu({
           <BlockMenuProvider value={state}>{children}</BlockMenuProvider>
         </EditorMenu>
       </MenuParts.Provider>
-    </Menu.FilterProvider>
+    </BlockMenuFilter>
   );
 }
 

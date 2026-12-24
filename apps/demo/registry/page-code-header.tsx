@@ -65,7 +65,7 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
         {editable && (
           <>
             <CodeHeaderWrap />
-            <BlockActionsButton className={codeHeaderButton}>
+            <BlockActionsButton className={codeHeaderButton} search={false}>
               <CodeBlockMenuItems />
             </BlockActionsButton>
             {/* Hidden unless a style shows it. */}
