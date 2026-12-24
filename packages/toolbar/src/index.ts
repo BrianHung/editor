@@ -7,12 +7,12 @@ import {
   union,
   ariaKeyShortcuts,
   changedMapping,
+  flushDOM,
   markSource,
   modeOf,
   skipHistory,
   sourceOf,
 } from "@editor-components/core";
-import { readDOMSelection } from "@editor-components/core/binding";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -163,7 +163,7 @@ class BubbleMenuView {
   // the state's is the one to keep, as prosemirror-view puts it back itself.
   private readonly release = (event: Event) => {
     if (!this.menu?.pressed) return;
-    readDOMSelection(this.view);
+    flushDOM(this.view);
     change(this.view, { pressed: false }, { reason: "pointer", event });
   };
 

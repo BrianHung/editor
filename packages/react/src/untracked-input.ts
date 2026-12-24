@@ -1,5 +1,4 @@
-import { type Command, enter, redo, undo } from "@editor-components/core";
-import { readMutations } from "@editor-components/core/binding";
+import { type Command, enter, readMutations, redo, undo } from "@editor-components/core";
 
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
