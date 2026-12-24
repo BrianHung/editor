@@ -89,10 +89,10 @@ Every `Composer.Root` prop can change without a new editor. The editor's props s
 
 ### A view you own
 
-The box also works inside react-prosemirror's `<ProseMirror>` when your app keeps the state, as it keeps an issue's other fields. Put `composer()` in that state, and record and settle each transaction as `@editor-components/react` describes.
+The box also works inside react-prosemirror's `<ProseMirror>` when your app keeps the state, as it keeps an issue's other fields. Put `composer()` and `ownedView()` in that state, give the view `viewComponentsOf(state)`, and dispatch with `useEditorDispatch(setState)`, all from `@editor-components/react`.
 
 ```tsx fragment
-<ProseMirror state={state} dispatchTransaction={dispatch}>
+<ProseMirror state={state} dispatchTransaction={useEditorDispatch(setState)} {...viewComponentsOf(state)}>
   <Composer.Root placeholder="Add a description" onSend={save}>
     <Composer.Content />
     <Composer.Send>Save</Composer.Send>

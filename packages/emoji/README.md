@@ -97,7 +97,7 @@ Under `Editor.Root`, it adds the `:` completions while mounted. Inside your own 
 
 ```tsx fragment
 // A view you own: the source in its state, the store and the look's options from the hook.
-const state = createState(union(message(), emoji({ lazy: true }), emojiCompletions()));
+const state = createState(union(message(), emoji({ lazy: true }), emojiCompletions(), ownedView()));
 
 function EmojiCompletions({ look }: { look: "list" | "grid" }) {
   useEmojiCompletions(look === "grid" ? { limit: 200, matchBy: "search" } : { limit: 25 });
@@ -115,7 +115,7 @@ function ComposerEmojiMenu() {
   return <EmojiSuggestions {...menu} />;
 }
 
-<ProseMirror state={state} dispatchTransaction={dispatch}>
+<ProseMirror state={state} dispatchTransaction={useEditorDispatch(setState)} {...viewComponentsOf(state)}>
   <ProseMirrorDoc />
   <EmojiCompletions look="list" />
   <ComposerEmojiMenu />
