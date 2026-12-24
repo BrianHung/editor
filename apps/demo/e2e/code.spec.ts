@@ -34,6 +34,30 @@ test("the language combobox filters, picks and returns focus", { tag: "@landing"
   await expect(pre.locator("code")).toHaveText("x = 1");
 });
 
+test("Enter on a control in the text presses it, editing nothing", async ({ page }) => {
+  // a focused Language button opens on Enter, as on Space, and adds no line; so does a toggle's arrow fold
+  const { text, pre } = await codeBlock(page);
+  await page.keyboard.type("let z = 1;");
+  const code = pre.locator("code");
+  const button = pre.getByRole("button", { name: /^Language:/ });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("combobox", { name: "Search languages" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(code).toHaveText("let z = 1;");
+
+  await page.goto("/");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("> folded title");
+  const item = text.locator('[data-list-kind="toggle"]').last();
+  const arrow = item.getByRole("button", { name: "Contents" });
+  await expect(arrow).toHaveAttribute("aria-expanded", "true");
+  await arrow.focus();
+  await page.keyboard.press("Enter");
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+  await expect(item).toHaveText("folded title");
+});
+
 test("a new block starts in JavaScript, then the last pick", async ({ page }) => {
   // a new block starts in JavaScript, highlighted, as Notion's first does; then in the language picked last, across visits
   const { text, pre } = await codeBlock(page);

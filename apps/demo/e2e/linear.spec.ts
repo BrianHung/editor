@@ -299,6 +299,22 @@ test("issue: the selection toolbar pill and its … menu", async ({ page }) => {
   await expect(text.locator("blockquote")).toHaveCount(1);
 });
 
+test("issue: Escape puts the toolbar away with no block selection", async ({ page }) => {
+  // the first Escape from the toolbar returns to the text, the second puts the toolbar away
+  const text = await description(page);
+  await page.keyboard.type("put away");
+  await page.keyboard.press(selectToLineStart);
+  const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await expect(bar).toBeVisible();
+  await page.keyboard.press("Alt+F10");
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await expect(bar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(bar).toBeHidden();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("put away");
+});
+
 test("issue: code line numbers stay; two blank Enters leave", async ({ page }) => {
   // Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it
   await page.goto("/");
