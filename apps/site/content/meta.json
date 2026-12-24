@@ -68,6 +68,7 @@
     "docs/modes",
     "---API---",
     "docs/concepts",
+    "docs/change-details",
     "docs/api-conventions",
     "docs/editor-parts",
     "docs/keymap"

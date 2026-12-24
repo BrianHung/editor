@@ -3,6 +3,7 @@
 
 declare const view: import("prosemirror-view").EditorView;
 declare const state: import("prosemirror-state").EditorState;
+declare function setState(state: import("prosemirror-state").EditorState): void;
 declare const dispatch: (tr: import("prosemirror-state").Transaction) => void;
 declare const doc: import("prosemirror-model").Node;
 declare const extension: import("@editor-components/core").Extension;
