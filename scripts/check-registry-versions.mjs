@@ -3,6 +3,10 @@
 //
 //   node scripts/check-registry-versions.mjs [--registry <url>] [--strict]
 //
+// A preview deploy, before a release is on npm, sets EDITOR_PREVIEW_DEPLOY=1: the strict run then
+// warns instead of failing, so the sites can show unreleased work. It is set per deploy, never in a
+// config, so a release deploy still fails on an unpublished pin.
+//
 // npm's own registry by default. With `--strict` an unpublished version fails, since `shadcn add`
 // would fail for everyone: every deploy runs it so, as its wrangler config's build step, which
 // `wrangler deploy` runs first however it is called. `npm run check:registry` only warns, since
@@ -73,6 +77,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   if (missing.length) {
     const message = `The registry's items depend on versions ${registry ?? "npm"} doesn't have, so \`shadcn add\` fails:\n  ${missing.join("\n  ")}`;
+    if (strict && process.env.EDITOR_PREVIEW_DEPLOY === "1") {
+      console.warn(`PREVIEW DEPLOY: ${message}\nDeploying anyway, as EDITOR_PREVIEW_DEPLOY=1 asks.`);
+      process.exit(0);
+    }
     if (strict) {
       console.error(message);
       process.exit(1);
