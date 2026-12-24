@@ -56,14 +56,17 @@ test("each change says why, from the event that made it", async () => {
   );
   await act(async () => {});
   // jsdom lays nothing out: a point is a place in the text.
-  view.posAtCoords = () => ({ pos: 3, inside: -1 });
+  view.posAtCoords = () => ({ pos: 3, inside: -1, affinity: 1 });
   const told = async (act_: () => void) => {
     heard.length = 0;
     await act(async () => act_());
     return heard[0];
   };
   view.focus();
-  expect(await told(() => fire("beforeinput", { inputType: "insertText", data: "x", getTargetRanges: () => [] }))).toEqual({ reason: "input", event: "beforeinput" });
+  expect(await told(() => fire("beforeinput", { inputType: "insertText", data: "x", getTargetRanges: () => [] }))).toEqual({
+    reason: "input",
+    event: "beforeinput",
+  });
   expect(await told(() => fire("paste", { clipboardData: transfer("<p>pasted</p>") }))).toEqual({ reason: "paste", event: "paste" });
   expect(await told(() => fire("drop", { dataTransfer: transfer("<p>dropped</p>"), clientX: 1, clientY: 1 }))).toEqual({ reason: "drop", event: "drop" });
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 4))));
@@ -76,12 +79,12 @@ test("each change says why, from the event that made it", async () => {
   });
   expect(clicked?.reason).toBe("pointer");
   // Code with no event in flight: once the click's task is over.
-  await act(() => new Promise((done) => setTimeout(done)));
+  await act(() => new Promise<void>((done) => setTimeout(done)));
   expect(await told(() => view.dispatch(view.state.tr.insertText("!")))).toEqual({ reason: "imperative", event: undefined });
 });
 
 // A feature's value, kept in its plugin's state: a count its effect sets.
-const count = StateEffect.define<number>();
+const count = StateEffect.define<number>({ name: "count" });
 const key = new PluginKey<number>("count");
 const counted = plugin.of(
   new Plugin({
@@ -96,9 +99,13 @@ test("onStateChange never hears a change a feature's listener canceled", async (
   const extension = union(
     basicSetup(),
     counted,
-    changeListener(key, (state) => key.getState(state), (value, details) => {
-      if (value === 2) details.cancel();
-    }),
+    changeListener(
+      key,
+      (state) => key.getState(state),
+      (value, details) => {
+        if (value === 2) details.cancel();
+      },
+    ),
   );
   render(
     <Editor.Root extension={extension} onStateChange={(state) => void heard.push(key.getState(state) ?? -1)}>

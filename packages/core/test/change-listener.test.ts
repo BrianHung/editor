@@ -7,7 +7,7 @@ import { effectValues } from "../src/transaction";
 import { applyDispatch, dispatchTransaction } from "../src/binding";
 
 // A feature's value, kept in its plugin's state: a count its effect sets.
-const count = StateEffect.define<number>();
+const count = StateEffect.define<number>({ name: "count" });
 const key = new PluginKey<number>("count");
 const counted = plugin.of(
   new Plugin({

@@ -118,7 +118,8 @@ function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boole
         for (const range of changedRanges([tr])) {
           const [from, to] = drawnAgain(tr.doc, range, context);
           // The nodes in the range and those around it, which hold what changed.
-          const stale = (set: DecorationSet) => set.find(from, to).filter((deco) => (deco.from >= from && deco.to <= to) || (deco.from <= from && deco.to >= to));
+          const stale = (set: DecorationSet) =>
+            set.find(from, to).filter((deco) => (deco.from >= from && deco.to <= to) || (deco.from <= from && deco.to >= to));
           const fresh = draw(tr.doc, from, to);
           top = top.remove(stale(top)).add(tr.doc, fresh.top);
           nested = nested.remove(stale(nested)).add(tr.doc, fresh.nested);
