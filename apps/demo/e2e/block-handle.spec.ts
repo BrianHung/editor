@@ -124,11 +124,11 @@ for (const { lists, url, region } of [
     // The top-level block the bullets start with: their list, or the first bullet.
     const bullets = editor.locator(":scope > *", { hasText: "bullet a" });
     const item = editor.getByText("num two", { exact: true });
-    // In the middle of the window, so the drag above the list stays inside it; at once, so what is
-    // measured next stays where it is.
+    // In the middle of the window, so the drag above the list stays inside it; measured once still,
+    // as the last key's scroll to the caret can land after this one.
     await bullets.evaluate((list) => list.scrollIntoView({ block: "center", behavior: "instant" }));
 
-    const box = (await item.boundingBox())!;
+    const box = await positioned(item);
     await page.mouse.move(box.x + 30, box.y + box.height / 2);
     await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
     const from = (await handle.boundingBox())!;

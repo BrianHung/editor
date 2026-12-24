@@ -469,6 +469,7 @@ declare const ownUndoEvent: Facet<(tr: Transaction, state: EditorState) => boole
 declare const isOwnUndoEvent: (tr: Transaction, state: EditorState) => boolean;
 declare const historyTransaction: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isHistoryTransaction(tr: Transaction, state: EditorState): boolean;
+declare function readDOMSelection(view: EditorView): void;
 declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
 type Direction = "ltr" | "rtl";
 declare function textDirection(view: EditorView): Direction;
@@ -479,7 +480,7 @@ declare function textDirectionAt(view: EditorView, pos: number): Direction;
 declare const keepsBlockMarks: Facet<boolean, boolean>;
 declare function nodeMarksAsAttrs(): Extension;
 declare function withNodeMarks(doc: Node): Node;
-export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, correctTransaction, dispatchTransaction, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, correctTransaction, dispatchTransaction, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, readDOMSelection, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

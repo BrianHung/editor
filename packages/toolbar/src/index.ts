@@ -12,6 +12,7 @@ import {
   skipHistory,
   sourceOf,
 } from "@editor-components/core";
+import { readDOMSelection } from "@editor-components/core/binding";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -123,7 +124,6 @@ function apply(tr: Transaction, value: BubbleMenuState, state: EditorState): Bub
 /** Hears focus come to and leave the editor, and a pointer press in it and its release anywhere in its document, which may be a frame's. */
 class BubbleMenuView {
   private leaving: ReturnType<typeof setTimeout> | undefined;
-  private releasing: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly view: EditorView) {
     view.dom.addEventListener("focus", this.focus);
@@ -158,18 +158,17 @@ class BubbleMenuView {
     if (!(event.button > 0) && !this.menu?.pressed) change(this.view, { pressed: true }, { reason: "pointer", event });
   };
 
-  // After the browser's own selection from the gesture (a double-click's word, where the view can't
-  // be edited) is read: a transaction before that would draw the old selection back over it.
+  // The gesture's own selection (a tap's caret, a double-click's word where the text can't be
+  // edited) may not be read yet, and the transaction would draw the old one back over it. On focus
+  // the state's is the one to keep, as prosemirror-view puts it back itself.
   private readonly release = (event: Event) => {
-    clearTimeout(this.releasing);
-    this.releasing = setTimeout(() => {
-      if (!this.view.isDestroyed && this.menu?.pressed) change(this.view, { pressed: false }, { reason: "pointer", event });
-    });
+    if (!this.menu?.pressed) return;
+    readDOMSelection(this.view);
+    change(this.view, { pressed: false }, { reason: "pointer", event });
   };
 
   destroy() {
     clearTimeout(this.leaving);
-    clearTimeout(this.releasing);
     const { dom } = this.view;
     dom.removeEventListener("focus", this.focus);
     dom.removeEventListener("blur", this.blur);

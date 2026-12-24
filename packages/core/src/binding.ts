@@ -29,7 +29,7 @@ export {
   remoteEffect,
   remoteTransaction,
 } from "./origin";
-export { readMutations } from "./dom";
+export { readDOMSelection, readMutations } from "./dom";
 export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export type { Components } from "./config";
 export { type ComponentTypes, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./extension";

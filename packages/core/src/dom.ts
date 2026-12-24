@@ -123,6 +123,23 @@ function hasDOMReader(view: EditorView): view is EditorView & DOMReader {
   );
 }
 
+/** A view whose observer can read the DOM's selection, as prosemirror-view 1.x has it. */
+const hasObserver = (view: EditorView): view is EditorView & { domObserver: { flush(): void } } => {
+  const observer: unknown = Reflect.get(view, "domObserver");
+  return isRecord(observer) && typeof observer.flush === "function";
+};
+
+/**
+ * Read the browser's selection into the state now, if it changed since the view last wrote or read
+ * it: a click's, a tap's or a double-click's, before the `selectionchange` that would. Call it
+ * before dispatching from a DOM event: every transaction draws the state's selection, and without
+ * this one it would draw the old one back over the browser's. It is what prosemirror-view's own
+ * keydown does first.
+ */
+export function readDOMSelection(view: EditorView): void {
+  if (hasObserver(view) && !view.isDestroyed) view.domObserver.flush();
+}
+
 /** Run `read` with `target[key]` replaced by `value`, putting back the own property (or its absence) after. */
 function swapped<T extends object, K extends keyof T>(target: T, key: K, value: T[K], read: () => void): void {
   const own = Object.getOwnPropertyDescriptor(target, key);
