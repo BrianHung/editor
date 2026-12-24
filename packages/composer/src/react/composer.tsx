@@ -187,6 +187,9 @@ const latestHandlers = (latest: { readonly current: ComposerHandlers }): Compose
   get onSend() {
     return latest.current.onSend;
   },
+  get onSendError() {
+    return latest.current.onSendError;
+  },
   get onRefused() {
     return latest.current.onRefused;
   },
@@ -214,6 +217,7 @@ const latestHandlers = (latest: { readonly current: ComposerHandlers }): Compose
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   {
     onSend,
+    onSendError,
     onRefused,
     onCancel,
     onEditLast,
@@ -233,7 +237,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const defined = useEditorState((state) => !!composerOf(state));
   if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put composer() in the editor's extension.");
   // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
-  const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
+  const handlers = useLatest<ComposerHandlers>({ onSend, onSendError, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
   useIsomorphicLayoutEffect(() => (view ? composer.connect(view, latestHandlers(handlers)) : undefined), [view]);
   // The props given win over `composer`'s options: swapped in under a `<ProseMirror>` of the app's, as under `Editor.Root`.
   useCompartment(

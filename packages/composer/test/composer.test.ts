@@ -151,6 +151,29 @@ test("a failed send returns to an untouched box", async () => {
   expect(view.state.doc.textContent).toBe("newer");
 });
 
+test("a send that throws is the host's to report", async () => {
+  // onSendError hears what onSend threw, with the message; without it, development logs it
+  const onSend = sender().mockImplementation(() => {
+    throw new TypeError("send is not a function");
+  });
+  const onSendError = vi.fn();
+  const { type, press } = box({ onSend, onSendError });
+  type("hi");
+  press("Enter");
+  await settle();
+  expect(onSendError).toHaveBeenCalledTimes(1);
+  expect(onSendError.mock.calls[0]?.[0]).toBeInstanceOf(TypeError);
+  expect(onSendError.mock.calls[0]?.[1].text).toBe("hi");
+  current?.destroy();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const again = box({ onSend });
+  again.type("hi");
+  again.press("Enter");
+  await settle();
+  expect(warn.mock.calls.some(([text]) => String(text).includes("composer/send-failed"))).toBe(true);
+  warn.mockRestore();
+});
+
 test("editing: send saves and keeps the text; Escape cancels", async () => {
   const onSend = sender();
   const onCancel = vi.fn();
