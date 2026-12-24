@@ -56,7 +56,7 @@ export default function Page() {
 | Import | Contents |
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `mergeRefs`, `stateAttributes`, `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
+| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `mergeRefs`, `stateAttributes`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |
@@ -91,6 +91,7 @@ From `@editor-components/react/utils`, React helpers that know nothing of editor
 - `usePart({ render, ref, state, defaultTagName, props, base })` draws a part: `className` and `style` may be functions of `state`, `render` draws it as another element, and the state is written as `data-*` attributes (`""` while a flag is on). `base` goes under the app's props: the style the part needs, and its `nodeAttributes`.
 - `mergePartProps(own, given)` joins classes, puts the given style over the part's, and runs the given handler first; the part's handler is skipped when yours calls `event.preventEditorHandler()` or prevents the default.
 - `defaultAction(handler, action)` runs your handler, then the part's `action` unless your handler skipped it the same way.
+- `preventable(event)` gives an event `preventEditorHandler()` before your handler sees it, and `skipsEditorHandler(event)` says whether the handler called it, for a part that runs its own handler after yours.
 - `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
 - `useLatest(value)` holds the last committed render's value, for a key or listener created once.
 - `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
