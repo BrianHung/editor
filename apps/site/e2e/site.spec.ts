@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../../demo/e2e/test";
 
 // The site's own tests: every page builds, renders its heading and its demos, and has its Markdown.
 // How the components behave is editor-components' to test, on its own example pages.
@@ -10,27 +11,16 @@ const pages = meta.filter((item) => !item.startsWith("---") && !item.startsWith(
 // Pages whose demo throws for a cause outside the site; each one names it. Remove a page once its cause lands.
 const KNOWN_FAILURES: Record<string, string> = {};
 
-/** What went wrong while `page` loaded: uncaught errors, console errors, and the error boundary's page. */
-function watchErrors(page: Page): () => Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(`console: ${message.text()}`);
-  });
-  return async () => {
-    if (await page.getByText("This page couldn't load").count()) errors.push("the error boundary's page");
-    return errors;
-  };
-}
+/** Whether `page` shows the error boundary's page; what it throws and warns fails every test (`e2e/test.ts`). */
+const boundary = async (page: Page) => (await page.getByText("This page couldn't load").count()) > 0;
 
-// Every page in the content tree, the home page and the Gallery load with no error, of any kind.
+// Every page in the content tree, the home page and the Gallery load with no error or warning, of any kind.
 for (const path of ["", ...pages, "gallery"]) {
   test(`/${path}${path ? "/" : ""} loads with no error`, async ({ page }) => {
     test.fail(path in KNOWN_FAILURES, KNOWN_FAILURES[path]);
-    const errors = watchErrors(page);
     await page.goto(path ? `/${path}/` : "/");
     await page.waitForLoadState("networkidle");
-    expect(await errors()).toEqual([]);
+    expect(await boundary(page)).toBe(false);
   });
 }
 

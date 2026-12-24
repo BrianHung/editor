@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "./test";
 
 /** Files in a DataTransfer, made in the page: `[name, type, text]`. */
 type Files = [name: string, type: string, text: string][];

@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Each host's message keys, as its demo composes them from key behaviours (`sendOnEnter()`,
 // `newLineOnEnter()`, `continueListOnSend()`): what sends, what starts a line,

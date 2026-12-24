@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 /** Clipboard captures from other apps, which the extensions package's unit tests paste too. */
 const fixture = (path: string) => readFileSync(new URL(`../../../packages/extensions/test/fixtures/paste/${path}`, import.meta.url), "utf8");

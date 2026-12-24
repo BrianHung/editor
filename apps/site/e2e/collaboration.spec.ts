@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "../../demo/e2e/test";
 
 // The Collaboration page's examples: what one person types reaches the other with their caret and
 // name, and edits made while one is offline merge when it comes back. (editor-components' own e2e

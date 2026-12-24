@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Safari sends the Enter that commits Japanese, Chinese or Korean text after `compositionend`, as a
 // plain Enter. That Enter is the IME's: a field of its own (a link's, an equation's) acts on the next.

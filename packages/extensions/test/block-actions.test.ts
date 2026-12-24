@@ -248,12 +248,14 @@ describe("alignment", () => {
 });
 
 describe("the selection while focus is elsewhere", () => {
-  test("shaded after blur, not while focused", () => {
+  test("shaded after blur, not while focused", async () => {
     const { view, select } = page(({ doc, p }) => doc(p("hello")));
     select(1, 6);
     view.dom.dispatchEvent(new FocusEvent("focus"));
+    await Promise.resolve();
     expect(view.dom.querySelector("[data-inactive-selection]")).toBeNull();
     view.dom.dispatchEvent(new FocusEvent("blur"));
+    await Promise.resolve();
     expect(view.dom.querySelector("[data-inactive-selection]")?.textContent).toBe("hello");
   });
 });

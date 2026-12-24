@@ -1,7 +1,8 @@
 import { readdirSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test, watchConsole } from "./test";
 
-// Every page the demo serves loads with no error of any kind: the Gallery, the examples' index, and
+// Every page the demo serves loads with no error or warning of any kind: the Gallery, the examples' index, and
 // each example, from the folders /examples/ lists them by.
 const examples = readdirSync(new URL("../src/pages/examples", import.meta.url), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -12,13 +13,9 @@ const KNOWN_FAILURES: Record<string, string> = {};
 
 const paths = ["/", "/gallery/", "/examples/", ...examples];
 
-/** What went wrong on `path`: page errors, console errors and the error boundary's page. */
+/** What went wrong on `path`: what it threw, warned and erred (`watchConsole`), and the error boundary's page. */
 async function errorsOf(page: Page, path: string) {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(`console: ${message.text()}`);
-  });
+  const errors = watchConsole(page)();
   await page.goto(path);
   // Loaded once React has committed the page (`data-loaded`, which frame.tsx sets), not once the
   // network is quiet, which six tabs beside other browsers' tests may take minutes to be. A page that

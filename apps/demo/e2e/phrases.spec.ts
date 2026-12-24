@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "./test";
 import { germanPhrases } from "../src/pages/examples/phrases/german-phrases";
 
 /** Each translation with its numbers, and its `$n`, as "#". */

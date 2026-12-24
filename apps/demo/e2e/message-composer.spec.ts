@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned, toMiddle } from "./position";
 
 // The message-composer examples: what the box's menus open against, the attachment tray, and the

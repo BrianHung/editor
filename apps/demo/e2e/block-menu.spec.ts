@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { lineEnd } from "./keys";
 
 test("⌘/ opens the block menu's search; Escape returns", async ({ page }) => {

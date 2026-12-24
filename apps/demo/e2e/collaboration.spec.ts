@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Two editors on one page, each on its own replica, joined by a network in memory: what Grace does
 // shows in Ada's editor as a caret with her name, in her color.

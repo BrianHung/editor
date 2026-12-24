@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 /** The cursor on a scene's empty last line: Notion's page, or a new line in Linear's description. */

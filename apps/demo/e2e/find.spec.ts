@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 test("⌘F finds, steps, replaces and returns focus", { tag: "@landing" }, async ({ page }) => {

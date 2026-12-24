@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // A composer keeps the keyboard: after a send, a Stop, a pick from any of its menus and Escape out of
 // any of its popovers, focus is still in its text with the caret where it was, so a keyboard or

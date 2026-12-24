@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, type Route, test } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 /** Drag `block` by its handle to a point in `target`, with the pointer, as a person would. */

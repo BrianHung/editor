@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 /*
  * A look an app writes outside the packages, from variables alone: shadcn's and the tokens tokens.css

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The parts of AutocompleteMenu, BlockHandle and PageEditor, arranged by the app.
 

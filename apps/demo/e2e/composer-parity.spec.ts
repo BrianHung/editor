@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The Claude and ChatGPT composers' behaviour against the apps', as measured on claude.ai and
 // chatgpt.com: long pastes, leaving code, tables, the blocks each takes, and each app's keys.

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 test("a contents link jumps to its heading", async ({ page }) => {

@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The guides' (apps/site, Guides) last steps: each one is the app a reader builds, and this drives the
 // interactions that app's users notice most. The earlier steps are the same file with less in it.

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 test("the handle follows the hovered block; its menu duplicates", async ({ page }) => {

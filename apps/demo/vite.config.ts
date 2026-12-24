@@ -1,27 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defaultClientConditions, defineConfig, type Plugin } from "vite";
 
 const registry = fileURLToPath(new URL("./registry/", import.meta.url));
-// The collaboration example's CRDTs, with their WebAssembly inlined, so the app needs no wasm loader.
-// Automerge's export map gives a browser bundler the entry that loads a .wasm file; its plain
-// `import` entry is the one with the WebAssembly inlined. The alias takes that entry from the
-// package's own map, wherever Node resolves the package to.
-const automerge = (() => {
-  // The map doesn't export package.json: find the package's own above the entry Node resolves.
-  const name = "@automerge/automerge";
-  const manifest = (dir: string): { name?: string; exports: { ".": { import: string } } } | null =>
-    existsSync(join(dir, "package.json")) ? JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) : null;
-  for (let dir = dirname(createRequire(import.meta.url).resolve(name)); dir !== dirname(dir); dir = dirname(dir)) {
-    const found = manifest(dir);
-    if (found?.name === name) return join(dir, found.exports["."].import);
-  }
-  throw new Error(`${name}'s package.json not found above its entry.`);
-})();
 const src = fileURLToPath(new URL("./src/", import.meta.url));
 
 const pages = { main: "index.html", gallery: "gallery/index.html", all: "all/index.html", examples: "examples/index.html" };
@@ -83,8 +66,8 @@ export default defineConfig({
     // The registry's files import each other as they will once installed: `@/components/ui/…`,
     // which the plugin above resolves.
     alias: [
+      // The collaboration example's Loro, with its WebAssembly inlined, so the app needs no wasm loader.
       { find: /^loro-crdt$/, replacement: "loro-crdt/base64" },
-      { find: /^@automerge\/automerge$/, replacement: automerge },
       { find: /^@\/registry\//, replacement: registry },
       { find: /^@\/(?!components\/|lib\/)/, replacement: src },
     ],

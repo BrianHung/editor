@@ -8,16 +8,21 @@ const key = new PluginKey<boolean>("inactive-selection");
 const setFocused = StateEffect.define<boolean>({ name: "setFocused" });
 
 /**
- * Say whether the text has focus, without moving the page. Drawing or clearing the spans replaces
- * the selected text's nodes, and WebKit can lay the line out empty in between: a scroller at its end
- * then clamps up a line, under the pointer of the press that moved focus (a menu's button, which
- * the release then misses).
+ * Say whether the text has focus, once the event that moved it is over: focus moves inside whatever
+ * moved it, a React commit among them (a field focused in a layout effect), where a view that renders
+ * each state at once can't take a dispatch. And without moving the page: drawing or clearing the spans
+ * replaces the selected text's nodes, and WebKit can lay the line out empty in between, so a scroller
+ * at its end then clamps up a line, under the pointer of the press that moved focus (a menu's button,
+ * which the release then misses).
  */
 function setFocus(view: EditorView, focused: boolean) {
-  const scroller = scrollerOf(view.dom) ?? view.dom.ownerDocument.scrollingElement;
-  const top = scroller?.scrollTop ?? 0;
-  view.dispatch(skipHistory(StateEffect.add(view.state.tr, setFocused.of(focused))));
-  if (scroller && scroller.scrollTop !== top) scroller.scrollTop = top;
+  queueMicrotask(() => {
+    if (view.isDestroyed || key.getState(view.state) === focused) return;
+    const scroller = scrollerOf(view.dom) ?? view.dom.ownerDocument.scrollingElement;
+    const top = scroller?.scrollTop ?? 0;
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, setFocused.of(focused))));
+    if (scroller && scroller.scrollTop !== top) scroller.scrollTop = top;
+  });
 }
 
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
@@ -48,7 +53,7 @@ export function inactiveSelection(): Extension {
         },
       },
       view: (view) => {
-        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(StateEffect.add(view.state.tr, setFocused.of(true)))));
+        if (view.hasFocus()) setFocus(view, true);
         return {};
       },
     }),

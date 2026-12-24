@@ -44,6 +44,27 @@
       "linter": { "rules": { "suspicious": { "noShadow": "error" } } }
     },
     {
+      // Every end-to-end test fails on a console warning it didn't expect (e2e/test.ts).
+      "includes": ["apps/*/e2e/**", "!apps/demo/e2e/test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test", "expect"],
+                    "message": "Take test and expect from apps/demo/e2e/test.ts, which fails on an unexpected console warning."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       // A product look restyles the packages' rules in their own order, so a later rule can be the less specific one, as it is in the packages.
       "includes": ["apps/demo/registry/blocks/*/{notion,linear,slack,claude,chatgpt}.css"],
       "linter": { "rules": { "style": { "noDescendingSpecificity": "off" }, "suspicious": { "noShorthandPropertyOverrides": "off" } } }

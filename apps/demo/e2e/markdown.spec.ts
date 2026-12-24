@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 const lineEnd = process.platform === "darwin" ? "Meta+ArrowRight" : "End";
 

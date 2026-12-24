@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { docEnd, lineEnd, lineStart } from "./keys";
 
 // The math page's demos: equations edited in a popover, in place, and block equations only.

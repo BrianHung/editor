@@ -278,9 +278,23 @@ const tableSpecs = {
   table_header: nodes.table_header,
 };
 
+// A cell's spans as React names them, which renders a page through react-prosemirror and warns at
+// HTML's `colspan`; the DOM is the same, as an HTML attribute's name has no case.
+const SPANS: Record<string, string> = { colspan: "colSpan", rowspan: "rowSpan" };
+
 for (const name of ["table_cell", "table_header"] as const) {
-  const rules = nodes[name].parseDOM;
-  if (rules) nodes[name].parseDOM = rules.map((rule) => ({ ...rule, contentElement: cellContent }));
+  const spec = nodes[name];
+  const rules = spec.parseDOM;
+  if (rules) spec.parseDOM = rules.map((rule) => ({ ...rule, contentElement: cellContent }));
+  const { toDOM } = spec;
+  if (toDOM)
+    spec.toDOM = (node) => {
+      const out = toDOM(node);
+      if (!Array.isArray(out)) return out;
+      const [tag, attrs, ...rest] = out;
+      if (attrs === null || typeof attrs !== "object" || Array.isArray(attrs)) return out;
+      return [tag, Object.fromEntries(Object.entries(attrs).map(([key, value]) => [SPANS[key] ?? key, value])), ...rest];
+    };
 }
 
 /** Tab in a table's last cell adds a row and moves into it, in one step. */

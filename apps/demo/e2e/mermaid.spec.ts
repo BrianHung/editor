@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test("a Mermaid block draws its diagram with view modes", async ({ page }) => {
   // a Mermaid code block draws its diagram under the code, and shows only the diagram or only the code from its header
