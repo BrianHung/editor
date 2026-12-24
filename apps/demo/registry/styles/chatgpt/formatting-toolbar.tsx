@@ -6,7 +6,6 @@ import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useExtension, useMode, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
-import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -152,8 +151,6 @@ export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.R
   children?: ReactNode | undefined;
 }
 
-const extension = bubbleMenu();
-
 /** Comment on the selection, ⌘⇧M: `BubbleToolbar`'s `onComment`. Move it with `commentOnSelection.keys(keys)`. */
 export const commentOnSelection = Command.define({ name: "commentOnSelection", keys: ["Mod-Shift-m"], prec: Prec.default });
 
@@ -161,13 +158,12 @@ export const commentOnSelection = Command.define({ name: "commentOnSelection", k
  * A toolbar for selected text, in a Base UI popover after the selection: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
- * the arrows move along it, and Escape goes back. Adds `bubbleMenu` while mounted.
+ * the arrows move along it, and Escape goes back. `useBubbleMenu` adds `bubbleMenu` while mounted.
  *
  * It is Base UI's positioner rather than `EditorPopoverContent`: it hides while the selection is
  * scrolled out of its box, by the positioner's `data-anchor-hidden`, which only the positioner has.
  */
 export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
-  useExtension(extension);
   const onComment = useLatest(props.onComment);
   const keys = useMemo(
     () =>
@@ -179,8 +175,7 @@ export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
     [],
   );
   useExtension(keys);
-  const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
-  return ready ? <Bubble data-slot="formatting-toolbar-bubble" className={className} {...props} /> : null;
+  return <Bubble data-slot="formatting-toolbar-bubble" className={className} {...props} />;
 }
 
 function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children, ...props }: BubbleToolbarProps) {

@@ -5,6 +5,7 @@ import {
   plugin,
   Prec,
   union,
+  type Extension,
   ariaKeyShortcuts,
   changedMapping,
   flushDOM,
@@ -183,10 +184,11 @@ const RELEASES = ["pointerup", "pointercancel", "dragend"] as const;
  * The toolbar over the selected text: whether it shows (`bubbleMenuShows`) and why it last changed,
  * as editor state, so a toolbar in any framework reads the same answer. From the keyboard, Alt+F10
  * (`bubbleMenu.focus`) moves focus into it, as the editable's `aria-keyshortcuts` says while
- * something is selected. `useBubbleMenu` in `/react` reads it.
+ * something is selected. `useBubbleMenu` in `/react` reads it, and adds it under `Editor.Root`.
+ * The same extension for every call, so adding it twice adds it once.
  */
-export function bubbleMenu() {
-  return union(
+export function bubbleMenu(): Extension {
+  bubbleMenuExtension ??= union(
     plugin.of(
       new Plugin<BubbleMenuState>({
         key,
@@ -200,7 +202,10 @@ export function bubbleMenu() {
     ),
     focusToolbar.keyBinding,
   );
+  return bubbleMenuExtension;
 }
+
+let bubbleMenuExtension: Extension | undefined;
 
 /**
  * Put the toolbar away for the selection as it is, until it changes: Escape in the toolbar, or for a

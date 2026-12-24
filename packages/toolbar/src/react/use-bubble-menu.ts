@@ -2,9 +2,9 @@ import { bubbleMenuOf, bubbleMenu, bubbleMenuShows } from "@editor-components/to
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { rangeAnchor, useEditorState, useEditorView, useEffectListener, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useExtension, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { type ChangeReason, editorError, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
+import { type ChangeReason, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -52,16 +52,23 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  * When and where a toolbar over the selected text shows, read from `bubbleMenu`'s state: while text
  * is selected and the editor or the toolbar has focus, not while the pointer drags, and never in
  * `"view"`. Focus in the toolbar is the one thing it keeps itself: the editor knows only its own.
+ * Under `Editor.Root` it adds `bubbleMenu()` itself; under a `<ProseMirror>` of the app's own, put
+ * `bubbleMenu()` in its state. It is closed until the editor has it.
  */
 export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMenu {
+  // Asked once: an editor given `bubbleMenu()` keeps it, and one the hook gave it keeps the hook's.
+  const given = useEditorState((state) => bubbleMenuOf(state) !== null);
+  const [adds] = useState(!given);
+  useExtension(adds ? bubbleMenu() : null);
   const view = useEditorView();
   // Focus in the toolbar or a part. Moving between them blurs one and focuses the next in the same
   // task, so a blur waits a moment for the focus that follows it.
   const [toolbarFocused, setToolbarFocused] = useState(false);
   const { open, from, to, reason } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
-    if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs bubbleMenu() in the editor's extension.");
-    return { open: bubbleMenuShows(state, { show, toolbarFocused }), from: state.selection.from, to: state.selection.to, reason: menu.source.reason };
+    const { from, to } = state.selection;
+    if (!menu) return { open: false, from, to, reason: "imperative" as ChangeReason };
+    return { open: bubbleMenuShows(state, { show, toolbarFocused }), from, to, reason: menu.source.reason };
   }, shallowEqual);
 
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
