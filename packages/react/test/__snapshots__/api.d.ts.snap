@@ -5,8 +5,8 @@ import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { ChangeDetails, Extension, Content as Content$1, EditorMode, Command, Compartment, StateEffect, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
-import { Transaction, EditorState } from "prosemirror-state";
-import { DecorationSource, EditorView } from "prosemirror-view";
+import { EditorState, Transaction } from "prosemirror-state";
+import { EditorView, DecorationSource } from "prosemirror-view";
 import { Direction } from "@editor-components/core/binding";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
@@ -15,6 +15,7 @@ declare function Content({ as, style, ...given }: ContentProps): react.JSX.Eleme
 declare const ContentDataAttributes: {
     readonly slot: "data-slot";
 };
+declare function useEditorDispatch(setState: (state: EditorState) => void): (this: EditorView, tr: Transaction) => void;
 interface EditorChangeDetails extends ChangeDetails {
     readonly transactions: readonly Transaction[];
     readonly state: EditorState;
@@ -73,6 +74,12 @@ interface UseCopyOptions {
     duration?: number | undefined;
 }
 declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
+interface ViewComponents {
+    nodeViewComponents: Record<string, ComponentType<NodeViewComponentProps>>;
+    markViewComponents: Record<string, ComponentType<MarkViewComponentProps>>;
+}
+declare function ownedView(): Extension;
+declare function viewComponentsOf(state: EditorState): ViewComponents;
 declare module "@editor-components/core/binding" {
     interface ComponentTypes {
         node: ComponentType<NodeViewComponentProps>;
@@ -137,7 +144,7 @@ type Kebab<Key extends string> = Key extends `${infer C}${infer Rest}` ? `${C ex
 type PartDataAttributes<State extends PartState = PartState> = {
     readonly [Key in keyof State]: Key extends string ? `data-${Kebab<Key>}` : never;
 };
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, withStyle };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorDispatch, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, viewComponentsOf, withStyle };
 
 // ./utils
 import { SyntheticEvent, RefCallback, useEffect, ReactElement, Ref, CSSProperties } from "react";

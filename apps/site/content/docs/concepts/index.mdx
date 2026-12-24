@@ -30,6 +30,8 @@ const tr = state.tr.insertText("Hi ", 1);
 const next = state.apply(tr);
 ```
 
+Each transaction carries why it was made: a key, typing, a paste, the pointer, another peer, or code. Listeners hear a change with that reason before it applies, and can refuse it; [Change details](/docs/change-details/) shows how.
+
 A view displays a state and turns input into transactions. In React, `Editor.Root` owns the view. `useEditorState` reads the state and re-renders only when the selected value changes:
 
 ```tsx
@@ -124,7 +126,7 @@ const start = createState(union(basicSetup(), typographySlot.of(typography())));
 view.dispatch(StateEffect.add(view.state.tr, typographySlot.reconfigure(union())));
 ```
 
-`compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a view whose state you manage calls `settle` from there. In React, `useCompartment(compartment, extension)` applies an extension while a component is mounted.
+`compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a react-prosemirror view whose state you keep dispatches with `useEditorDispatch(setState)`. In React, `useCompartment(compartment, extension)` applies an extension while a component is mounted.
 
 ## Effects and events
 
