@@ -502,8 +502,8 @@ declare namespace textDirection {
     var at: typeof textDirectionAt;
 }
 declare function textDirectionAt(view: EditorView, pos: number): Direction;
-declare const componentMarks: Facet<boolean, boolean>;
-export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, carryOver, componentMarks, componentsOf, copyMeta, correctTransaction, dispatchTransaction, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+declare const hasMarkComponents: Facet<boolean, boolean>;
+export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, hasMarkComponents, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

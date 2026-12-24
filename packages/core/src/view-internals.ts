@@ -22,14 +22,23 @@ const isRecord = (value: unknown): value is Record<string | symbol, unknown> => 
 
 const hasPublicReader = (view: EditorView): view is EditorView & PublicReader => typeof Reflect.get(view, "readDOMChange") === "function";
 
-function observerOf(view: EditorView): Observer | null {
-  const observer: unknown = Reflect.get(view, "domObserver");
-  return isRecord(observer) && Array.isArray(observer.queue) && typeof observer.forceFlush === "function" ? (observer as unknown as Observer) : null;
+/** The view's reader of the DOM selection, as prosemirror-view 1.x keeps it. */
+interface SelectionReader {
+  sync(force?: boolean): void;
 }
 
-function selectionSyncOf(view: EditorView): { sync(force?: boolean): void } | null {
+const isObserver = (value: unknown): value is Observer => isRecord(value) && Array.isArray(value.queue) && typeof value.forceFlush === "function";
+
+const isSelectionReader = (value: unknown): value is SelectionReader => isRecord(value) && typeof value.sync === "function";
+
+function observerOf(view: EditorView): Observer | null {
+  const observer: unknown = Reflect.get(view, "domObserver");
+  return isObserver(observer) ? observer : null;
+}
+
+function selectionSyncOf(view: EditorView): SelectionReader | null {
   const selection: unknown = Reflect.get(view, "domSel");
-  return isRecord(selection) && typeof selection.sync === "function" ? (selection as { sync(force?: boolean): void }) : null;
+  return isSelectionReader(selection) ? selection : null;
 }
 
 /**

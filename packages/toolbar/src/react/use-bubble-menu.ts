@@ -48,6 +48,8 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
   contextElement: view.dom,
 });
 
+const noReason: ChangeReason = "imperative";
+
 /**
  * When and where a toolbar over the selected text shows, read from `bubbleMenu`'s state: while text
  * is selected and the editor or the toolbar has focus, not while the pointer drags, and never in
@@ -67,7 +69,7 @@ export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMen
   const { open, from, to, reason } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
     const { from, to } = state.selection;
-    if (!menu) return { open: false, from, to, reason: "imperative" as ChangeReason };
+    if (!menu) return { open: false, from, to, reason: noReason };
     return { open: bubbleMenuShows(state, { show, toolbarFocused }), from, to, reason: menu.source.reason };
   }, shallowEqual);
 

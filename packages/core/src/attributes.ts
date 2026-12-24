@@ -1,7 +1,7 @@
 import { DOMSerializer, type Mark, type Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type MarkViewConstructor } from "prosemirror-view";
-import { changedRanges } from "./change";
+import { changedMapping, changedRanges } from "./change";
 import { plugin } from "./extension";
 import { type Extension, Facet, sameItems } from "./facet";
 import { addAttrs } from "./schema";
@@ -27,17 +27,21 @@ const sameByName = <T>(a: ByName<T>, b: ByName<T>) => {
 
 /** The plugin that draws the attributes, one for every facet that asks for it. */
 const drawing = (): Extension =>
-  (drawn ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, componentMarks], (ctx) =>
-    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(componentMarks) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
+  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, hasMarkComponents], (ctx) =>
+    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(hasMarkComponents) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
   ));
-let drawn: Extension | undefined;
+let drawingPlugin: Extension | undefined;
 
 /**
  * For a UI framework's binding that draws marks with its own components, which add the marks'
  * attributes (`markAttributesOf`): the view then gets no mark views from `markAttributes`.
  * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
  */
-export const componentMarks: Facet<boolean, boolean> = Facet.define({ name: "componentMarks", combine: (values) => values.some(Boolean), enables: drawing });
+export const hasMarkComponents: Facet<boolean, boolean> = Facet.define({
+  name: "hasMarkComponents",
+  combine: (values) => values.some(Boolean),
+  enables: drawing,
+});
 
 /**
  * Attributes the view gives each node's element, by node name, as a function of the node or fixed:
@@ -58,7 +62,7 @@ export const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>
  * Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes':
  * `markAttributes.of({ link: { class: "underline" } })`. A mark given some is drawn by a mark view
  * of the view's own, its `toDOM` with them added, or, where a UI framework draws marks
- * (`componentMarks`), by the framework's component.
+ * (`hasMarkComponents`), by the framework's component.
  */
 export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>> = Facet.define({
   name: "markAttributes",
@@ -124,8 +128,9 @@ function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boole
       },
       apply: (tr, drawn) => {
         if (!tr.docChanged || !drawsNodes) return drawn;
-        let top = drawn.top.map(tr.mapping, tr.doc);
-        let nested = drawn.nested.map(tr.mapping, tr.doc);
+        const mapping = changedMapping(tr);
+        let top = drawn.top.map(mapping, tr.doc);
+        let nested = drawn.nested.map(mapping, tr.doc);
         for (const range of changedRanges([tr])) {
           const [from, to] = drawnAgain(tr.doc, range, context);
           // The nodes in the range and those around it, which hold what changed.
@@ -157,8 +162,9 @@ function onlyOwn(set: DecorationSet | undefined): DecorationSet | undefined {
   if (!set || set === DecorationSet.empty) return set;
   let own = owned.get(set);
   if (!own) {
-    own = Object.create(set, { forChild: { value: () => DecorationSet.empty } }) as DecorationSet;
-    owned.set(set, own);
+    const answering: DecorationSet = Object.create(set, { forChild: { value: () => DecorationSet.empty } });
+    owned.set(set, answering);
+    own = answering;
   }
   return own;
 }

@@ -1,5 +1,5 @@
-import { addAttrs, type Extension, markAttributes, plugin, resolveAttributes, union } from "@editor-components/core";
-import { componentMarks, componentsOf } from "@editor-components/core/binding";
+import { addAttrs, type AttributesFor, type Extension, markAttributes, plugin, resolveAttributes, union } from "@editor-components/core";
+import { hasMarkComponents, componentsOf } from "@editor-components/core/binding";
 import { type MarkViewComponentProps, type NodeViewComponentProps, reactKeys, useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import type { DOMOutputSpec, Mark } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -20,7 +20,7 @@ const keys = plugin.of(reactKeys());
  * `viewComponentsOf(state)` and `useEditorDispatch(setState)`.
  */
 export function ownedView(): Extension {
-  return union(keys, componentMarks.of(true));
+  return union(keys, hasMarkComponents.of(true));
 }
 
 const drawn = new WeakMap<object, WeakMap<object, ViewComponents>>();
@@ -38,26 +38,35 @@ export function viewComponentsOf(state: EditorState): ViewComponents {
   let views = byAttributes.get(attributes);
   if (!views) {
     const { nodes, marks } = components;
-    const attributed = Object.entries(attributes).filter(([name]) => !(name in marks));
+    const given = Object.entries(attributes).filter(([name]) => !(name in marks));
     views = {
       nodeViewComponents: nodeViewsOf(nodes),
-      markViewComponents: attributed.length ? { ...Object.fromEntries(attributed.map(([name, list]) => [name, attributedMark(list)])), ...marks } : marks,
+      markViewComponents: given.length ? { ...Object.fromEntries(given.map(([name, list]) => [name, attributedMark(list)])), ...marks } : marks,
     };
     byAttributes.set(attributes, views);
   }
   return views;
 }
 
-type MarkAttributes = Parameters<typeof resolveAttributes<Mark>>[0];
+type MarkAttributes = readonly AttributesFor<Mark>[];
+
+/** Each list's component, so a mark keeps its component while its attributes are the same. */
+const attributed = new WeakMap<MarkAttributes, ComponentType<MarkViewComponentProps>>();
 
 /** A mark drawn as its `toDOM`, with the attributes `list` gives it. */
 function attributedMark(list: MarkAttributes): ComponentType<MarkViewComponentProps> {
-  return forwardRef<HTMLElement, Omit<MarkViewComponentProps, "ref">>(function AttributedMark({ markProps, children }, ref) {
-    const { mark, inline, contentDOMRef } = markProps;
-    const spec = addAttrs(mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0], resolveAttributes(list, mark));
-    const both = useMergedDOMRefs<HTMLElement>(ref, contentDOMRef);
-    return drawSpec(spec, true, { ref, contentDOMRef, both }, children);
-  });
+  let drawn = attributed.get(list);
+  if (!drawn) {
+    // biome-ignore lint/correctness/noComponentHookFactories: made once for each list and kept, so React keeps the mark's subtree.
+    drawn = forwardRef<HTMLElement, Omit<MarkViewComponentProps, "ref">>(function AttributedMark({ markProps, children }, ref) {
+      const { mark, inline, contentDOMRef } = markProps;
+      const spec = addAttrs(mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0], resolveAttributes(list, mark));
+      const both = useMergedDOMRefs<HTMLElement>(ref, contentDOMRef);
+      return drawSpec(spec, true, { ref, contentDOMRef, both }, children);
+    });
+    attributed.set(list, drawn);
+  }
+  return drawn;
 }
 
 interface SpecRefs {
