@@ -113,9 +113,9 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           {...preview.popupProps}
           className={cn(
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
-            "bg-popover p-3 text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] cn-link-preview-popup-preview-radius",
+            "bg-popover p-3 text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] cn-link-preview-popup-preview-radius",
             "cn-link-preview-popup-font-size text-sm leading-5",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
             className,
           )}
         >

@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
-        "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+        "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
         className,
       )}
       {...props}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--foreground)/13%),0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--foreground)/13%),0_4px_12px_0_--alpha(var(--color-black)/8%)] in-data-[slot=editor-menu-content]:rounded-[4px]",
         className,
       )}
       style={{ ...style, top }}

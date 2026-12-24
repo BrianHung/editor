@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
-            "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
+            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none",
+            "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
             menuEnter,
             className,
           )}

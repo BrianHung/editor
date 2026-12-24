@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-accent dark:border-orange-50/8.5 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]", className)}
+          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-accent dark:border-orange-50/8.5 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]", className)}
           {...props}
         >
           {children}
@@ -314,10 +314,10 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
-  "h-7 border-0 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-[6px] bg-accent/55 px-1.5 focus:[box-shadow:var(--primary)_0_0_0_1px_inset,var(--primary)_0_0_0_1px] placeholder:text-current/37.5 [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--destructive)/13%)] dark:[&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--color-yellow-50)/10%)] cn-media-controls-field";
+  "h-7 border-0 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-[6px] bg-accent/55 px-1.5 focus:[box-shadow:var(--primary)_0_0_0_1px_inset,var(--primary)_0_0_0_1px] placeholder:text-current/37.5 [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--foreground)/11%)] dark:[&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--primary-foreground)/10%)] cn-media-controls-field";
 /** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
   "h-7 gap-0 border-0 px-2 font-medium text-sm transition-[background-color,opacity] duration-100 aria-disabled:opacity-40 rounded-[6px] bg-primary text-primary-foreground hover:bg-primary dark:hover:bg-primary/88.5 cn-media-controls-primary";
@@ -417,7 +417,7 @@ export function MediaPickerTabs({
     "relative h-7 px-2 text-sm outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[6px] text-foreground/54 cn-media-controls-tab";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
-      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center px-2 shadow-[inset_0_-1px_0_var(--border)] gap-0 [box-shadow:inset_0_-1px_0_var(--accent)] dark:[box-shadow:inset_0_-1px_0_--alpha(var(--color-orange-50)/8.5%)]">
+      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center px-2 shadow-[inset_0_-1px_0_var(--border)] gap-0 [box-shadow:inset_0_-1px_0_--alpha(var(--foreground)/7%)] dark:[box-shadow:inset_0_-1px_0_--alpha(var(--primary-foreground)/8%)]">
         {tabs.map((t) => (
           <Tabs.Tab key={t.value} value={t.value} data-slot="media-picker-tab" className={tab}>
             {t.label}

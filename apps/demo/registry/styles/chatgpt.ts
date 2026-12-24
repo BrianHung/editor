@@ -8,10 +8,10 @@ export default {
   "ai-edit-reply": "px-2",
   "autocomplete-label": "[&_mark]:text-foreground",
   "autocomplete-menu":
-    "w-[min(48rem,var(--available-width))] rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "w-[min(48rem,var(--available-width))] rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "autocomplete-menu-footer": "border-transparent py-2 px-2",
   "autocomplete-menu-preview":
-    "border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_--alpha(var(--muted)/53.5%),0_2px_8px_--alpha(var(--muted)/53.5%),0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:[box-shadow:inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_--alpha(var(--color-black)/4%),0_2px_8px_--alpha(var(--color-black)/4%),0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:[box-shadow:inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "autocomplete-menu-separator": "mx-[calc(8px_*_-1)] h-0 bg-transparent mt-0 mb-0",
   "autocomplete-row-badge": "bg-muted/67.5 text-[length:11px] rounded-[4px]",
   "autocomplete-row-match": "text-foreground",
@@ -36,12 +36,12 @@ export default {
   "cn-comment-threads-active-thread": "text-foreground/60 dark:text-muted-foreground",
   "cn-date-picker-control": "hover:bg-muted/67.5",
   "cn-date-picker-editor-popover-content":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-date-picker-field": "border-transparent",
   "cn-date-picker-fields": "text-foreground/60 dark:text-muted-foreground",
   "cn-date-picker-options": "border-transparent",
   "cn-date-picker-popup":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-date-picker-trigger": "text-foreground/60 dark:text-muted-foreground",
   "cn-editor-calendar-button-next": "text-foreground/60 dark:text-muted-foreground",
   "cn-editor-calendar-button-previous": "text-foreground/60 dark:text-muted-foreground",
@@ -61,11 +61,11 @@ export default {
     "data-[side=left]:data-[align=start]:-mt-[calc(8px+0px)] data-[side=right]:data-[align=start]:-mt-[calc(8px+0px)] data-[side=left]:data-[align=end]:-mb-[calc(8px+0px)] data-[side=right]:data-[align=end]:-mb-[calc(8px+0px)]",
   "cn-editor-menu-submenu-trigger-icon": "text-foreground/60 dark:text-muted-foreground",
   "cn-editor-menu-surface":
-    "rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-editor-tooltip-kbd":
     "[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:h-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:min-w-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:px-0 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-foreground",
   "cn-editor-tooltip-popup":
-    "[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-2 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:rounded-[16px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-foreground dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-popover [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:py-1.25 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:font-semibold [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-foreground [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[length:14px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:leading-4.5 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[box-shadow:0_8px_18px_--alpha(var(--color-indigo-950)/19.5%)]",
+    "[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-2 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:rounded-[16px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-foreground dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-popover [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:py-1.25 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:font-semibold [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-foreground [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[length:14px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:leading-4.5 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[box-shadow:0_8px_18px_--alpha(var(--foreground)/20%)] dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[box-shadow:0_8px_18px_--alpha(var(--popover)/20%)]",
   "cn-editor-tooltip-popup-tooltip-foreground":
     "[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[&_b]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[&_b]:text-foreground",
   "cn-emoji-picker-icon": "rounded-[12px] hover:bg-muted/67.5 focus-visible:bg-muted/67.5 aria-pressed:bg-muted/67.5",
@@ -79,7 +79,7 @@ export default {
   "cn-find-bar-toggle":
     "rounded-[9999px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 hover:text-foreground/60 dark:hover:text-muted-foreground data-active:bg-muted/67.5 data-popup-open:bg-muted/67.5 data-pressed:text-foreground dark:data-pressed:text-white data-pressed:hover:text-foreground dark:data-pressed:hover:text-white",
   "cn-formatting-toolbar-root":
-    "rounded-[20px] border-transparent shadow-[0_4px_16px_--alpha(var(--foreground)/8.5%),_0_0_1px_--alpha(var(--foreground)/65.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-transparent shadow-[0_4px_16px_--alpha(var(--color-black)/8%),_0_0_1px_--alpha(var(--color-black)/62%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-image-controls-alt-field": "text-foreground/60 dark:text-muted-foreground",
   "cn-image-controls-checkbox": "border-border",
   "cn-link-dialog": "rounded-[12px]",
@@ -88,7 +88,7 @@ export default {
   "cn-link-popover": "size-9 rounded-[9999px] text-foreground/60 dark:text-muted-foreground duration-0 hover:bg-muted/67.5",
   "cn-link-popover-edit-with-suggestions-label-color": "text-foreground/60 dark:text-muted-foreground",
   "cn-link-popover-editor-popover-content-menu-radius":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-link-popover-field": "placeholder:text-foreground/60 dark:placeholder:text-muted-foreground rounded-[4px]",
   "cn-link-popover-open": "rounded-[9999px] text-primary",
   "cn-link-popover-popup-icon": "text-foreground/60 dark:text-muted-foreground",
@@ -96,7 +96,7 @@ export default {
   "cn-link-popover-suggestion-row": "text-foreground/60 dark:text-muted-foreground",
   "cn-link-popover-suggestion-row-menu-muted": "text-foreground/60 dark:text-muted-foreground",
   "cn-link-preview-popup-preview-radius":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-math-editor-input": "placeholder:text-foreground/60 dark:placeholder:text-muted-foreground",
   "cn-media-controls":
     "rounded-[9999px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/60 dark:aria-expanded:text-muted-foreground data-popup-open:bg-muted/67.5",
@@ -105,7 +105,7 @@ export default {
     "rounded-[12px] placeholder:text-foreground/60 dark:placeholder:text-muted-foreground [&:not(:focus,_[data-invalid])]:shadow-none bg-muted/67.5",
   "cn-media-controls-primary": "rounded-[12px]",
   "cn-media-controls-surface":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-media-controls-tab": "rounded-[12px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5",
   "cn-mention-menu-row":
     "text-foreground/60 dark:text-muted-foreground group-data-highlighted/item:text-foreground/60 dark:group-data-highlighted/item:text-muted-foreground",
@@ -139,7 +139,7 @@ export default {
     "[&>:not(:last-child)]:mt-0 [&>:not(:last-child)]:mb-2 in-[.cn-message-bubble]:[&>:not(:last-child)]:mb-[var(--editor-block-gap)]",
   "cn-table-controls-add": "rounded-[12px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 data-dragging:bg-muted/67.5",
   "cn-table-controls-grip":
-    "rounded-[12px] border-transparent text-foreground/60 dark:text-muted-foreground shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[12px] border-transparent text-foreground/60 dark:text-muted-foreground shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-table-of-contents-a": "hover:bg-muted/67.5",
   "cn-text-blockquote":
     "editor:[&:where([data-slot=editor-content]>*)]:my-[calc(var(--editor-block-gap)_+_0px)_0px] editor:[border-inline-start:3px_solid_currentColor] editor:p-[0_0_0_0.9em] editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:[border-inline-start:2px_solid_--alpha(var(--muted-foreground)/34%)] dark:editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:[border-inline-start:2px_solid_--alpha(var(--muted-foreground)/39%)] editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:pt-0 editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:pr-0 editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:pb-0 editor:[&:where([data-slot=message-composer]_[data-slot=editor-content]_*)]:pl-3 editor:[&&&&&&&&&:where([data-slot=message]_[data-slot=editor-content]>*+*)]:mt-[calc(var(--editor-block-gap)_+_0px)]",
@@ -240,7 +240,7 @@ export default {
   "cn-text-media-placeholder":
     "editor:[:where(&)]:flex editor:[:where(&)]:items-center editor:[&&&&&&&&&]:w-full editor:[&&&&]:pt-3 editor:[&&&&]:pr-9 editor:[&&&&]:pb-3 editor:[&&&&]:pl-3 editor:[:where(&)]:[border:0] editor:[:where(&)]:rounded-[max(0px,_calc(var(--radius)_-_2px))] editor:[&&&&&&]:bg-muted editor:[&&&&]:text-muted-foreground editor:[:where(&)]:[font:inherit] editor:text-sm editor:leading-normal editor:[:where(&)]:text-start editor:[:where(&)]:cursor-pointer editor:[&&&&&&&:where(:hover)]:bg-accent editor:[&&&&&&&:where([aria-expanded=true])]:bg-accent editor:[:where(&)::before]:[content:''] editor:[:where(&)::before]:flex-none editor:[:where(&)::before]:w-5 editor:[:where(&)::before]:h-5 editor:[:where(&)::before]:me-3 editor:[:where(&)::before]:bg-current editor:[:where(&)::before]:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27%20ry=%272%27/%3E%3Ccircle%20cx=%279%27%20cy=%279%27%20r=%272%27/%3E%3Cpath%20d=%27m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%27/%3E%3C/svg%3E')_center/contain_no-repeat] editor:[:where(&):is([data-node=video]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27/%3E%3Cpath%20d=%27m10%208.5%205%203.5-5%203.5z%27/%3E%3C/svg%3E')] editor:[&:is([data-node=file]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%27/%3E%3Cpath%20d=%27M14%202v4a2%202%200%200%200%202%202h4%27/%3E%3Cpath%20d=%27M12%2012v6%27/%3E%3Cpath%20d=%27m15%2015-3-3-3%203%27/%3E%3C/svg%3E')] editor:[:where(&):is(:focus-visible)]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)]:[outline-offset:2px] editor:[&&:is([data-node=embed]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018%27/%3E%3C/svg%3E')]",
   "cn-text-media-resize":
-    "editor:[:where(&)]:absolute editor:[:where(&)]:z-3 editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:justify-center editor:[&:where([data-side=left])]:[inset-block:0] editor:[&&&&&&&&&&:where([data-side=left])]:w-3.75 editor:[:where(&):where([data-side=left])]:cursor-col-resize editor:[&:where([data-side=right])]:[inset-block:0] editor:[&&&&&&&&&&:where([data-side=right])]:w-3.75 editor:[:where(&):where([data-side=right])]:cursor-col-resize editor:[:where(&):where([data-side=left])]:left-0.75 editor:[&:where([data-side=right])]:right-0.75 editor:[&:where([data-side=bottom])]:[inset-inline:0] editor:[&:where([data-side=bottom])]:bottom-0 editor:[:where(&):where([data-side=bottom])]:h-3.75 editor:[:where(&):where([data-side=bottom])]:[cursor:row-resize] editor:[:where(&):where(:focus-visible)]:[outline:none] editor:[:where(&)::after]:[content:''] editor:[:where(&)::after]:w-1.5 editor:[:where(&)::after]:h-12 editor:[:where(&)::after]:max-h-[50%] editor:[&&&::after]:[border:1px_solid_var(--popover)] dark:editor:[&&&::after]:[border:1px_solid_--alpha(var(--foreground)/98%)] editor:[:where(&)::after]:rounded-[9999px] editor:[&&::after]:bg-neutral-950/57.5 editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/21.5%)] dark:editor:[:where(&)::after]:[box-shadow:0_0_0_1px_var(--popover)] editor:[:where(&)::after]:opacity-0 editor:[:where(&)::after]:[transition:opacity_150ms_ease-out] editor:[:where(&):is([data-side=bottom])::after]:w-12 editor:[:where(&):is([data-side=bottom])::after]:max-w-[50%] editor:[:where(&):is([data-side=bottom])::after]:h-1.5 editor:[:where(&):is([data-slot=media-block][data-selected]_*)::after]:opacity-100 editor:[:where(&):is([data-slot=media-block][data-resizing]_*)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)::after]:[outline-offset:2px] editor:[@media(hover:hover)_and_(pointer:fine)]:[:where(&):is([data-slot=media-frame]:hover_*)::after]:opacity-100",
+    "editor:[:where(&)]:absolute editor:[:where(&)]:z-3 editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:justify-center editor:[&:where([data-side=left])]:[inset-block:0] editor:[&&&&&&&&&&:where([data-side=left])]:w-3.75 editor:[:where(&):where([data-side=left])]:cursor-col-resize editor:[&:where([data-side=right])]:[inset-block:0] editor:[&&&&&&&&&&:where([data-side=right])]:w-3.75 editor:[:where(&):where([data-side=right])]:cursor-col-resize editor:[:where(&):where([data-side=left])]:left-0.75 editor:[&:where([data-side=right])]:right-0.75 editor:[&:where([data-side=bottom])]:[inset-inline:0] editor:[&:where([data-side=bottom])]:bottom-0 editor:[:where(&):where([data-side=bottom])]:h-3.75 editor:[:where(&):where([data-side=bottom])]:[cursor:row-resize] editor:[:where(&):where(:focus-visible)]:[outline:none] editor:[:where(&)::after]:[content:''] editor:[:where(&)::after]:w-1.5 editor:[:where(&)::after]:h-12 editor:[:where(&)::after]:max-h-[50%] editor:[&&&::after]:[border:1px_solid_var(--popover)] dark:editor:[&&&::after]:[border:1px_solid_--alpha(var(--foreground)/98%)] editor:[:where(&)::after]:rounded-[9999px] editor:[&&::after]:bg-neutral-950/57.5 editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--foreground)/10%)] dark:editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--popover)/10%)] editor:[:where(&)::after]:opacity-0 editor:[:where(&)::after]:[transition:opacity_150ms_ease-out] editor:[:where(&):is([data-side=bottom])::after]:w-12 editor:[:where(&):is([data-side=bottom])::after]:max-w-[50%] editor:[:where(&):is([data-side=bottom])::after]:h-1.5 editor:[:where(&):is([data-slot=media-block][data-selected]_*)::after]:opacity-100 editor:[:where(&):is([data-slot=media-block][data-resizing]_*)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)::after]:[outline-offset:2px] editor:[@media(hover:hover)_and_(pointer:fine)]:[:where(&):is([data-slot=media-frame]:hover_*)::after]:opacity-100",
   "cn-text-media-shield": "editor:[:where(&)]:absolute editor:[:where(&)]:z-1 editor:[:where(&)]:inset-0 editor:[:where(&)]:cursor-default",
   "cn-text-media-status":
     "editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:gap-1.5 editor:[&&&&]:text-muted-foreground editor:[&&&&]:text-[length:0.875rem] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:absolute editor:[&:where([data-slot=media-frame]:has(>img,>video)>*)]:[inset-inline:0] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:[inset-block-end:8px] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:justify-center editor:[&&&&&&&:where([data-state=failed])]:text-destructive editor:[&&&&&&&:where([data-state=stale])]:text-destructive editor:[:where(&)_:is(progress)]:w-24 editor:[:where(&)_:is(progress)]:h-1 editor:[:where(&)_:is(progress)]:overflow-hidden editor:[:where(&)_:is(progress)]:[border:0] editor:[:where(&)_:is(progress)]:rounded-[2px] editor:[:where(&)_:is(progress)]:[appearance:none] editor:[:where(&)_:is(progress)]:bg-muted editor:[:where(&)_:is(progress)]:text-primary editor:[:where(&)_:is(progress)::-webkit-progress-bar]:bg-transparent editor:[:where(&)_:is(progress)::-webkit-progress-value]:bg-primary editor:[:where(&)_:is(progress)::-moz-progress-bar]:bg-primary",
@@ -282,11 +282,11 @@ export default {
   "cn-toolbar-buttons":
     "h-9 min-w-9 rounded-[9999px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5",
   "code-language-menu":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "code-language-menu-search":
     "placeholder:text-foreground/60 dark:placeholder:text-muted-foreground m-[0.25rem_0.25rem_0] rounded-[6px] bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/79%)_40%,_transparent)] dark:bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/27.5%)_40%,_transparent)]",
   "comment-threads":
-    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "comment-threads-marker": "rounded-[9999px] hover:bg-muted/67.5",
   "editor-menu-content": "editor-menu-scroll-fade-4 editor-menu-scroll-fade-progress",
   "editor-menu-icon": "text-foreground",
@@ -304,26 +304,26 @@ export default {
   "emoji-picker-empty": "text-foreground/60 dark:text-muted-foreground",
   "emoji-picker-header": "border-border",
   "emoji-picker-popover":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "emoji-picker-search-clear": "rounded-[12px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5",
   "emoji-picker-search-input": "placeholder:text-foreground/60 dark:placeholder:text-muted-foreground",
   "emoji-picker-section-title": "text-foreground/60 dark:text-muted-foreground",
   "emoji-picker-skin-tone-options":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "find-bar":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "link-dialog":
-    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "link-preview-pending": "bg-muted/67.5",
   "math-editor":
-    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "math-editor-source": "bg-muted/67.5",
   "media-picker-tab-list": "shadow-none",
   "media-toolbar-bar":
-    "border-transparent shadow-[0_4px_16px_--alpha(var(--foreground)/8.5%),_0_0_1px_--alpha(var(--foreground)/65.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "border-transparent shadow-[0_4px_16px_--alpha(var(--color-black)/8%),_0_0_1px_--alpha(var(--color-black)/62%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "mention-identifier": "text-foreground/60 dark:text-muted-foreground",
   "message-composer":
-    "gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:bg-black/17.5 dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:bg-black/17.5 dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "message-composer-attach": "size-9 hover:bg-muted/67.5",
   "message-composer-cancel": "h-9",
   "message-composer-expand": "hover:bg-muted/67.5",
@@ -331,7 +331,7 @@ export default {
   "message-composer-stop": "w-9",
   "model-menu-option-description": "text-foreground/60 dark:text-muted-foreground text-[length:13px] leading-4.25",
   "page-header-cover-actions":
-    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "page-header-cover-option": "rounded-[12px]",
   "page-header-font-item": "rounded-[12px] text-foreground/60 dark:text-muted-foreground data-highlighted:bg-muted/67.5",
   "page-header-icon-trigger": "rounded-[12px] hover:bg-muted/67.5 data-popup-open:bg-muted/67.5",
@@ -339,7 +339,7 @@ export default {
   "page-link-address": "text-foreground/60 dark:text-muted-foreground",
   "page-outline-link": "rounded-[12px]",
   "page-outline-nav":
-    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+    "rounded-[20px] shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "slash-menu-markdown": "text-foreground/60 dark:text-muted-foreground",
   "slash-menu-shortcut": "tracking-[normal] text-foreground/60 dark:text-muted-foreground",
   "table-of-contents": "rounded-[12px]",

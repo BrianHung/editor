@@ -13,7 +13,7 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-transparent text-foreground/68 dark:text-foreground/59 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-transparent text-foreground/68 dark:text-foreground/59 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =

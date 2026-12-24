@@ -13,7 +13,7 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-popover-foreground/12 text-foreground/77.5 dark:text-foreground/62 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-popover-foreground/12 text-foreground/77.5 dark:text-foreground/62 shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =

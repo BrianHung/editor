@@ -175,6 +175,26 @@ function nearest(color, colors, ground, schemes) {
   return best;
 }
 
+/**
+ * The variable nearest a shadow's color, whole, at the shadow's own alpha. A shadow falls on whatever
+ * is under it, not on the background, so its color is matched as it is and its alpha kept.
+ */
+function nearestShadow(color, colors, ground, scheme) {
+  const whole = { ...color, a: 1 };
+  let best = null;
+  for (const v of colors) {
+    if (v[scheme].a !== 1) continue;
+    // the look's own variable wins wider here: a faint shadow's exact shade barely shows
+    const cost = deltaE(v[scheme], whole) + v.cost * 4;
+    if (!best || cost < best.cost) best = { v, cost };
+  }
+  const alpha = Math.max(0.5, Math.round(color.a * 200) / 2);
+  // how far it is as seen over the background, as the other colors are measured
+  const worst = deltaE(over(best.v[scheme], ground[scheme], alpha / 100), over(color, ground[scheme]));
+  return { ...best, alpha, worst };
+}
+const SHADOW_CLASS = /(?:^|:)(?:shadow|drop-shadow|inset-shadow|text-shadow)-\[|\[(?:box-shadow|text-shadow|filter):/;
+
 /** How near a single variable must be, in both schemes, to stand for a color in both. */
 const FIT = 2.5;
 
@@ -356,7 +376,8 @@ export function nameColors(classes, ctx, log) {
       if (!c) return lit;
       if (c.a === 0) return "transparent";
       let m;
-      if (!own && schemes.length === 2) {
+      if (SHADOW_CLASS.test(t.c) && c.a < 1) m = nearestShadow(c, ctx.colors, ctx.ground, scheme);
+      else if (!own && schemes.length === 2) {
         if (!resolved.has(lit)) resolved.set(lit, resolve({ light: c, dark: c }));
         m = resolved.get(lit)[scheme];
       } else m = match({ light: c, dark: c }, [scheme]);

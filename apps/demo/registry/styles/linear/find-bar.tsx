@@ -98,8 +98,8 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
-          "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
+          "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
           className,
         )}
         {...props}

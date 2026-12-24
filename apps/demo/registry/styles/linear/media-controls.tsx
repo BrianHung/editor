@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]", className)}
+          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]", className)}
           {...props}
         >
           {children}
@@ -314,7 +314,7 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
   "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-[6px] placeholder:text-foreground/77.5 dark:placeholder:text-foreground/62 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--border)/80%)] dark:[&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/55%)] bg-muted-foreground/16 cn-media-controls-field";

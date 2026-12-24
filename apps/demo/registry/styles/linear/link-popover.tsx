@@ -147,8 +147,8 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           finalFocus={false}
           className={cn(
             "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
-            "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-link-popover-editor-popover-content-popover-width",
-            "border bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] cn-link-popover-editor-popover-content-menu-radius",
+            "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-link-popover-editor-popover-content-popover-width",
+            "border bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)] cn-link-popover-editor-popover-content-menu-radius",
             "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
             link.editing && suggestions && "p-0",
             className,

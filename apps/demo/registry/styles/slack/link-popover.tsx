@@ -147,8 +147,8 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           finalFocus={false}
           className={cn(
             "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
-            "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] cn-link-popover-editor-popover-content-popover-width",
-            "bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] cn-link-popover-editor-popover-content-menu-radius",
+            "cn-link-popover-editor-popover-content-popover-width flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none",
+            "bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] cn-link-popover-editor-popover-content-menu-radius",
             "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
             link.editing && suggestions && "p-0",
             className,

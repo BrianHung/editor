@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(48rem,var(--available-width))] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
-        "bg-popover font-normal text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(48rem,var(--available-width))] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
+        "bg-popover font-normal text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)]",
         className,
       )}
       {...props}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_--alpha(var(--muted)/53.5%),0_2px_8px_--alpha(var(--muted)/53.5%),0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:[box-shadow:inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_--alpha(var(--color-black)/4%),0_2px_8px_--alpha(var(--color-black)/4%),0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:[box-shadow:inset_0_0_1px_--alpha(var(--color-white)/20%)]",
         className,
       )}
       style={{ ...style, top }}

@@ -40,8 +40,8 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         finalFocus={false}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
-          "bg-popover text-popover-foreground ring-0 rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)]",
-          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
+          "bg-popover text-popover-foreground ring-0 rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--color-black)/8%),_0_8px_24px_--alpha(var(--color-black)/12%),_0_2px_6px_--alpha(var(--color-black)/8%)]",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--color-white)/4%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
           className,
         )}
         {...props}

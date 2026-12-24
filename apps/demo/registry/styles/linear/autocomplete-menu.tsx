@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium",
-        "border bg-popover text-popover-foreground rounded-[10px] border-popover-foreground/12 font-[450] shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)]",
+        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium",
+        "border bg-popover text-popover-foreground rounded-[10px] border-popover-foreground/12 font-[450] shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)]",
         className,
       )}
       {...props}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-popover-foreground/12 rounded-[10px] [box-shadow:--alpha(var(--border)/17.5%)_0_6px_18px,--alpha(var(--border)/35%)_0_3px_9px,--alpha(var(--border)/35%)_0_1px_1px] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[8px] [&:where(.style-linear_[data-menu=blocks],_.style-linear_[data-menu=blocks]_*)]:shadow-none dark:[box-shadow:0_3px_8px_var(--muted),0_2px_5px_var(--muted),0_1px_1px_var(--muted)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-popover-foreground/12 rounded-[10px] [box-shadow:--alpha(var(--color-black)/2%)_0_6px_18px,--alpha(var(--color-black)/4%)_0_3px_9px,--alpha(var(--color-black)/4%)_0_1px_1px] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[8px] [&:where(.style-linear_[data-menu=blocks],_.style-linear_[data-menu=blocks]_*)]:shadow-none dark:[box-shadow:0_3px_8px_--alpha(var(--color-black)/12.5%),0_2px_5px_--alpha(var(--color-black)/12.5%),0_1px_1px_--alpha(var(--color-black)/12.5%)]",
         className,
       )}
       style={{ ...style, top }}

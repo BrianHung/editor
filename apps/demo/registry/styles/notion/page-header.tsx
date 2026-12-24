@@ -263,7 +263,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         <div
           data-slot="page-header-cover-actions"
           className={cn(
-            "absolute end-3 top-3 flex gap-0.5 bg-popover p-0.5 rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
+            "absolute end-3 top-3 flex gap-0.5 bg-popover p-0.5 rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
             !page.repositioning &&
               "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/cover:opacity-100 has-data-popup-open:opacity-100",
           )}

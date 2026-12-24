@@ -65,7 +65,7 @@ const TITLE = "cn-linear-issue-title text-popover-foreground";
 const MUTED = "cn-linear-issue-muted text-foreground/77.5 dark:text-foreground/62";
 const DIVIDER = "cn-linear-issue-divider border-border";
 const CARD_SHADOW =
-  "shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]";
+  "shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]";
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 /** The comments' column: 612px from 640px up, 8px further out than the description's. */
 const WIDE = "@min-[640px]:-ml-2 @min-[640px]:w-[612px]";

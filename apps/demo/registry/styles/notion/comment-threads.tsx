@@ -89,7 +89,7 @@ function ActiveThread({
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 bg-popover p-3 text-popover-foreground text-sm ring-0 outline-none data-open:animate-none data-closed:animate-none rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
+          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 bg-popover p-3 text-popover-foreground text-sm ring-0 outline-none data-open:animate-none data-closed:animate-none rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
           className,
         )}
         {...props}

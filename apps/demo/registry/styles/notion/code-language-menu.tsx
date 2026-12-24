@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-2 data-[side=top]:mb-2",
-            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] max-h-[min(var(--available-height),_20rem)] w-[min(240px,_var(--available-width))]",
-            "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)]",
+            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] max-h-[min(var(--available-height),_20rem)] w-[min(240px,_var(--available-width))]",
+            "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)]",
             menuEnter,
             className,
           )}

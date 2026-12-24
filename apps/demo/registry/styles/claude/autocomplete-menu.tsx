@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(26.25rem,var(--available-width))] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] data-[slot=autocomplete-menu]:max-h-[min(var(--available-height),_24rem)]",
-        "bg-popover text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 font-[435] shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(26.25rem,var(--available-width))] dark:shadow-[inset_0_0_0_1px_--alpha(var(--color-white)/4%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] data-[slot=autocomplete-menu]:max-h-[min(var(--available-height),_24rem)]",
+        "bg-popover text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 font-[435] shadow-[0_0_0_1px_--alpha(var(--color-black)/8%),_0_8px_24px_--alpha(var(--color-black)/12%),_0_2px_6px_--alpha(var(--color-black)/8%)]",
         className,
       )}
       {...props}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-muted-foreground/10 rounded-[14px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--border)/66.5%),0_8px_24px_var(--border),0_2px_6px_--alpha(var(--border)/66.5%)] dark:[box-shadow:inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),0_8px_24px_--alpha(var(--color-black)/32%),0_2px_6px_--alpha(var(--color-black)/20%)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-muted-foreground/10 rounded-[14px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--color-black)/8%),0_8px_24px_--alpha(var(--color-black)/12%),0_2px_6px_--alpha(var(--color-black)/8%)] dark:[box-shadow:inset_0_0_0_1px_--alpha(var(--color-white)/4%),0_8px_24px_--alpha(var(--color-black)/32%),0_2px_6px_--alpha(var(--color-black)/20%)]",
         className,
       )}
       style={{ ...style, top }}

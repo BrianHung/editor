@@ -215,7 +215,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             aria-label={say("Formatting")}
             {...props}
             className={cn(
-              "editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none bg-popover text-popover-foreground rounded-[14px] border-0 border-accent dark:border-orange-50/8.5 p-2 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-formatting-toolbar-root",
+              "editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none bg-popover text-popover-foreground rounded-[14px] border-0 border-accent dark:border-orange-50/8.5 p-2 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] cn-formatting-toolbar-root",
               className,
             )}
           >

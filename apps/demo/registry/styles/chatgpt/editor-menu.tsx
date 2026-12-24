@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-editor-menu-surface";
+  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys

@@ -8,11 +8,11 @@ export default {
   "ai-edit-reply": "px-4",
   "autocomplete-label": "[&_mark]:bg-yellow-500/13 [&_mark]:text-current dark:[&_mark]:text-yellow-500/92 in-data-[menu=people]:[&_mark]:text-current",
   "autocomplete-menu":
-    "w-[min(32rem,var(--available-width))] rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+    "w-[min(32rem,var(--available-width))] rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
   "autocomplete-menu-footer":
     "border-transparent py-2 px-0 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:py-3",
   "autocomplete-menu-preview":
-    "border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--foreground)/13%),0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+    "border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--foreground)/13%),0_4px_12px_0_--alpha(var(--color-black)/8%)] in-data-[slot=editor-menu-content]:rounded-[4px]",
   "autocomplete-menu-separator":
     "mx-[calc(0px_*_-1)] h-0 bg-transparent mt-0 mb-0 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:mt-2 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:mb-2",
   "autocomplete-row-badge":
@@ -44,14 +44,14 @@ export default {
   "cn-date-picker-control":
     "hover:bg-muted-foreground/9.5 hover:text-[color:inherit] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:bg-ring dark:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:bg-ring/71 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:text-white",
   "cn-date-picker-editor-popover-content":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] in-data-[slot=editor-menu-content]:rounded-[4px]",
   "cn-date-picker-field": "border-transparent",
   "cn-date-picker-fields": "text-foreground/83.5",
   "cn-date-picker-item":
     "data-highlighted:text-[color:inherit] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring/71 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-white",
   "cn-date-picker-options": "border-transparent",
   "cn-date-picker-popup":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] in-data-[slot=editor-menu-content]:rounded-[4px]",
   "cn-date-picker-trigger": "text-foreground/83.5",
   "cn-editor-calendar-button-next": "text-foreground/83.5",
   "cn-editor-calendar-button-previous": "text-foreground/83.5",
@@ -76,7 +76,7 @@ export default {
     "data-[side=left]:data-[align=start]:-mt-[calc(8px+0px)] data-[side=right]:data-[align=start]:-mt-[calc(8px+0px)] data-[side=left]:data-[align=end]:-mb-[calc(8px+0px)] data-[side=right]:data-[align=end]:-mb-[calc(8px+0px)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-[side=left]:data-[align=start]:mt-[calc(calc(12px_+_0px)_*_-1)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-[side=right]:data-[align=start]:mt-[calc(calc(12px_+_0px)_*_-1)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-[side=left]:data-[align=end]:mb-[calc(calc(12px_+_0px)_*_-1)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-[side=right]:data-[align=end]:mb-[calc(calc(12px_+_0px)_*_-1)]",
   "cn-editor-menu-submenu-trigger-icon": "text-foreground/83.5",
   "cn-editor-menu-surface":
-    "rounded-[6px] border-0 border-transparent py-2 px-0 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:rounded-[4px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3",
+    "rounded-[6px] border-0 border-transparent py-2 px-0 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:rounded-[4px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3",
   "cn-editor-tooltip-kbd": "h-5 min-w-5 rounded-[4px] bg-black px-1 font-normal text-white/97",
   "cn-editor-tooltip-popup":
     "[transition-timing-function:linear] [flex-direction:column] data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 [&_b]:text-white/97 [&_[data-slot=kbd]]:rounded-[4px]",
@@ -102,7 +102,7 @@ export default {
   "cn-formatting-toolbar-group-2": "gap-1",
   "cn-formatting-toolbar-group-toolbar-gap": "gap-1",
   "cn-formatting-toolbar-root":
-    "gap-1 rounded-[8px] border-foreground/12 bg-white dark:bg-black/35 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--muted-foreground)/16%),_0_4px_6px_-4px_--alpha(var(--muted-foreground)/16%))] dark:shadow-[var(--shadow-lg,_0_10px_15px_-3px_var(--popover),_0_4px_6px_-4px_var(--popover))]",
+    "gap-1 rounded-[8px] border-foreground/12 bg-white dark:bg-black/35 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--color-black)/10%),_0_4px_6px_-4px_--alpha(var(--color-black)/10%))]",
   "cn-image-controls-alt-field": "text-foreground/83.5",
   "cn-image-controls-checkbox": "border-transparent",
   "cn-link-dialog": "rounded-none text-[length:15px]",
@@ -111,7 +111,7 @@ export default {
   "cn-link-popover": "rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent dark:hover:bg-transparent",
   "cn-link-popover-edit-with-suggestions-label-color": "text-foreground/83.5",
   "cn-link-popover-editor-popover-content-menu-radius":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-link-popover-field": "placeholder:text-foreground/83.5 rounded-[4px]",
   "cn-link-popover-inline-link-field-icon": "w-4.5 h-4.5",
   "cn-link-popover-inline-link-field-icon-icon-size": "w-4.5 h-4.5",
@@ -125,7 +125,7 @@ export default {
   "cn-link-popover-suggestion-row": "text-foreground/83.5",
   "cn-link-popover-suggestion-row-menu-muted": "text-foreground/83.5",
   "cn-link-preview-popup-preview-radius":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-math-editor-input": "placeholder:text-foreground/83.5",
   "cn-media-controls":
     "rounded-[4px] text-foreground/83.5 hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-popup-open:bg-transparent dark:hover:bg-transparent",
@@ -133,7 +133,7 @@ export default {
   "cn-media-controls-field": "rounded-none placeholder:text-foreground/83.5 bg-muted-foreground/9.5 [&:not(:focus,_[data-invalid])]:shadow-none",
   "cn-media-controls-primary": "rounded-none",
   "cn-media-controls-surface":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-media-controls-tab": "rounded-none text-foreground/83.5 hover:bg-muted-foreground/9.5",
   "cn-mention-menu": "font-bold",
   "cn-mention-menu-avatar": "w-5 h-5 rounded-[4px]",
@@ -156,7 +156,7 @@ export default {
   "cn-slash-menu-block-row-menu-muted": "text-foreground/83.5",
   "cn-table-controls-add": "rounded-none text-foreground/83.5 hover:bg-muted-foreground/9.5 data-dragging:bg-muted-foreground/9.5",
   "cn-table-controls-grip":
-    "rounded-none border-transparent text-foreground/83.5 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-none border-transparent text-foreground/83.5 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-table-of-contents-a": "hover:bg-muted-foreground/9.5",
   "cn-text-blockquote":
     "editor:[border-inline-start:none] editor:pl-4 editor:[&&&&&&&&&&:where([data-slot=message]_[data-slot=editor-content]>*+*)]:mt-[calc(var(--editor-block-gap)_+_0px)] editor:[&&&&&&&&&&:where([data-slot=editor-content]>*)]:my-1 editor:[&&&&]:relative editor:[&::before]:[content:''] editor:[&::before]:absolute editor:[&::before]:[inset-block:0] editor:[&::before]:start-0 editor:[&::before]:w-1 editor:[&::before]:rounded-[8px] editor:[&::before]:bg-muted-foreground/17.5 dark:editor:[&::before]:bg-foreground/86.5",
@@ -257,7 +257,7 @@ export default {
   "cn-text-media-placeholder":
     "editor:[:where(&)]:flex editor:[:where(&)]:items-center editor:[&&&&&&&&]:w-full editor:[&&&&]:pt-3 editor:[&&&&]:pr-9 editor:[&&&&]:pb-3 editor:[&&&&]:pl-3 editor:[:where(&)]:[border:0] editor:[:where(&)]:rounded-[max(0px,_calc(var(--radius)_-_2px))] editor:[&&&&&]:bg-muted editor:[&&&]:text-muted-foreground editor:[:where(&)]:[font:inherit] editor:text-sm editor:leading-normal editor:[:where(&)]:text-start editor:[:where(&)]:cursor-pointer editor:[&&&&&&:where(:hover)]:bg-accent editor:[&&&&&&:where([aria-expanded=true])]:bg-accent editor:[:where(&)::before]:[content:''] editor:[:where(&)::before]:flex-none editor:[:where(&)::before]:w-5 editor:[:where(&)::before]:h-5 editor:[:where(&)::before]:me-3 editor:[:where(&)::before]:bg-current editor:[:where(&)::before]:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27%20ry=%272%27/%3E%3Ccircle%20cx=%279%27%20cy=%279%27%20r=%272%27/%3E%3Cpath%20d=%27m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%27/%3E%3C/svg%3E')_center/contain_no-repeat] editor:[:where(&):is([data-node=video]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27/%3E%3Cpath%20d=%27m10%208.5%205%203.5-5%203.5z%27/%3E%3C/svg%3E')] editor:[&:is([data-node=file]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%27/%3E%3Cpath%20d=%27M14%202v4a2%202%200%200%200%202%202h4%27/%3E%3Cpath%20d=%27M12%2012v6%27/%3E%3Cpath%20d=%27m15%2015-3-3-3%203%27/%3E%3C/svg%3E')] editor:[:where(&):is(:focus-visible)]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)]:[outline-offset:2px] editor:[&&:is([data-node=embed]_*)::before]:[mask-image:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018%27/%3E%3C/svg%3E')]",
   "cn-text-media-resize":
-    "editor:[:where(&)]:absolute editor:[:where(&)]:z-3 editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:justify-center editor:[&:where([data-side=left])]:[inset-block:0] editor:[&&&&&&&&&:where([data-side=left])]:w-3.75 editor:[:where(&):where([data-side=left])]:cursor-col-resize editor:[&:where([data-side=right])]:[inset-block:0] editor:[&&&&&&&&&:where([data-side=right])]:w-3.75 editor:[:where(&):where([data-side=right])]:cursor-col-resize editor:[:where(&):where([data-side=left])]:left-0.75 editor:[&:where([data-side=right])]:right-0.75 editor:[&:where([data-side=bottom])]:[inset-inline:0] editor:[&:where([data-side=bottom])]:bottom-0 editor:[:where(&):where([data-side=bottom])]:h-3.75 editor:[:where(&):where([data-side=bottom])]:[cursor:row-resize] editor:[:where(&):where(:focus-visible)]:[outline:none] editor:[:where(&)::after]:[content:''] editor:[:where(&)::after]:w-1.5 editor:[:where(&)::after]:h-12 editor:[:where(&)::after]:max-h-[50%] editor:[&&&::after]:[border:1px_solid_--alpha(var(--color-white)/90%)] editor:[:where(&)::after]:rounded-[9999px] editor:[&&::after]:bg-neutral-950/57.5 editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/15%)] dark:editor:[:where(&)::after]:[box-shadow:0_0_0_1px_var(--popover)] editor:[:where(&)::after]:opacity-0 editor:[:where(&)::after]:[transition:opacity_150ms_ease-out] editor:[:where(&):is([data-side=bottom])::after]:w-12 editor:[:where(&):is([data-side=bottom])::after]:max-w-[50%] editor:[:where(&):is([data-side=bottom])::after]:h-1.5 editor:[:where(&):is([data-slot=media-block][data-selected]_*)::after]:opacity-100 editor:[:where(&):is([data-slot=media-block][data-resizing]_*)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)::after]:[outline-offset:2px] editor:[@media(hover:hover)_and_(pointer:fine)]:[:where(&):is([data-slot=media-frame]:hover_*)::after]:opacity-100",
+    "editor:[:where(&)]:absolute editor:[:where(&)]:z-3 editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:justify-center editor:[&:where([data-side=left])]:[inset-block:0] editor:[&&&&&&&&&:where([data-side=left])]:w-3.75 editor:[:where(&):where([data-side=left])]:cursor-col-resize editor:[&:where([data-side=right])]:[inset-block:0] editor:[&&&&&&&&&:where([data-side=right])]:w-3.75 editor:[:where(&):where([data-side=right])]:cursor-col-resize editor:[:where(&):where([data-side=left])]:left-0.75 editor:[&:where([data-side=right])]:right-0.75 editor:[&:where([data-side=bottom])]:[inset-inline:0] editor:[&:where([data-side=bottom])]:bottom-0 editor:[:where(&):where([data-side=bottom])]:h-3.75 editor:[:where(&):where([data-side=bottom])]:[cursor:row-resize] editor:[:where(&):where(:focus-visible)]:[outline:none] editor:[:where(&)::after]:[content:''] editor:[:where(&)::after]:w-1.5 editor:[:where(&)::after]:h-12 editor:[:where(&)::after]:max-h-[50%] editor:[&&&::after]:[border:1px_solid_--alpha(var(--color-white)/90%)] editor:[:where(&)::after]:rounded-[9999px] editor:[&&::after]:bg-neutral-950/57.5 editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--foreground)/10%)] dark:editor:[:where(&)::after]:[box-shadow:0_0_0_1px_--alpha(var(--popover)/10%)] editor:[:where(&)::after]:opacity-0 editor:[:where(&)::after]:[transition:opacity_150ms_ease-out] editor:[:where(&):is([data-side=bottom])::after]:w-12 editor:[:where(&):is([data-side=bottom])::after]:max-w-[50%] editor:[:where(&):is([data-side=bottom])::after]:h-1.5 editor:[:where(&):is([data-slot=media-block][data-selected]_*)::after]:opacity-100 editor:[:where(&):is([data-slot=media-block][data-resizing]_*)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:opacity-100 editor:[:where(&):is(:focus-visible)::after]:[outline:2px_solid_var(--primary)] editor:[&:is(:focus-visible)::after]:[outline-offset:2px] editor:[@media(hover:hover)_and_(pointer:fine)]:[:where(&):is([data-slot=media-frame]:hover_*)::after]:opacity-100",
   "cn-text-media-shield": "editor:[:where(&)]:absolute editor:[:where(&)]:z-1 editor:[:where(&)]:inset-0 editor:[:where(&)]:cursor-default",
   "cn-text-media-status":
     "editor:[&&&]:flex editor:[:where(&)]:items-center editor:[:where(&)]:gap-1.5 editor:[&&&]:text-muted-foreground editor:[&&&&]:text-[length:0.875rem] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:absolute editor:[&:where([data-slot=media-frame]:has(>img,>video)>*)]:[inset-inline:0] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:[inset-block-end:8px] editor:[:where(&):where([data-slot=media-frame]:has(>img,>video)>*)]:justify-center editor:[&&&&&&:where([data-state=failed])]:text-destructive editor:[&&&&&&:where([data-state=stale])]:text-destructive editor:[:where(&)_:is(progress)]:w-24 editor:[:where(&)_:is(progress)]:h-1 editor:[:where(&)_:is(progress)]:overflow-hidden editor:[:where(&)_:is(progress)]:[border:0] editor:[:where(&)_:is(progress)]:rounded-[2px] editor:[:where(&)_:is(progress)]:[appearance:none] editor:[:where(&)_:is(progress)]:bg-muted editor:[:where(&)_:is(progress)]:text-primary editor:[:where(&)_:is(progress)::-webkit-progress-bar]:bg-transparent editor:[:where(&)_:is(progress)::-webkit-progress-value]:bg-primary editor:[:where(&)_:is(progress)::-moz-progress-bar]:bg-primary",
@@ -301,12 +301,11 @@ export default {
   "cn-toolbar-buttons-icon": "w-4.5 h-4.5",
   "cn-user-avatar-fallback": "bg-amber-600/77 dark:bg-amber-500/91 text-white",
   "code-language-menu":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "code-language-menu-item": "text-[length:15px]",
   "code-language-menu-search":
     "m-[0.25rem_0.25rem_0] bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/90%)_40%,_transparent)] dark:bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/80%)_40%,_transparent)] rounded-[6px] placeholder:text-foreground/83.5",
-  "comment-threads":
-    "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+  "comment-threads": "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "comment-threads-marker": "rounded-[4px] hover:bg-muted-foreground/9.5",
   "editor-menu-content": "editor-menu-scroll-fade-0",
   "editor-menu-label":
@@ -325,46 +324,41 @@ export default {
   "emoji-picker-empty": "text-foreground/83.5",
   "emoji-picker-header": "border-transparent",
   "emoji-picker-popover":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "emoji-picker-search-clear": "rounded-none text-foreground/83.5 hover:bg-muted-foreground/9.5",
   "emoji-picker-search-input": "placeholder:text-foreground/83.5",
   "emoji-picker-section-title": "text-foreground/83.5",
   "emoji-picker-skin-tone-options":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
-  "find-bar":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
+  "find-bar": "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "formatting-toolbar": "gap-1",
-  "link-dialog":
-    "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+  "link-dialog": "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "link-dialog-field": "text-[length:15px]",
   "link-dialog-header": "[&>h2]:text-[length:22px]",
   "link-preview-pending": "bg-muted-foreground/9.5",
-  "math-editor":
-    "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+  "math-editor": "rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "math-editor-source": "bg-muted-foreground/9.5",
   "media-picker-tab-list": "shadow-none",
   "media-toolbar-bar":
-    "border-foreground/12 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--muted-foreground)/16%),_0_4px_6px_-4px_--alpha(var(--muted-foreground)/16%))] dark:shadow-[var(--shadow-lg,_0_10px_15px_-3px_var(--popover),_0_4px_6px_-4px_var(--popover))] bg-white dark:bg-black/35",
+    "border-foreground/12 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--color-black)/10%),_0_4px_6px_-4px_--alpha(var(--color-black)/10%))] bg-white dark:bg-black/35",
   "mention-identifier": "text-foreground/83.5",
   "mention-menu": "[&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)]",
   "message-composer":
-    "gap-0 rounded-[12px] border-muted-foreground/13 dark:border-foreground/30 bg-popover p-0 focus-within:border-muted-foreground/45 dark:focus-within:border-muted-foreground/74 focus-within:shadow-[0_1px_2px_--alpha(var(--muted-foreground)/3%)]",
+    "gap-0 rounded-[12px] border-muted-foreground/13 dark:border-foreground/30 bg-popover p-0 focus-within:border-muted-foreground/45 dark:focus-within:border-muted-foreground/74 focus-within:shadow-[0_1px_2px_--alpha(var(--color-black)/4.5%)]",
   "message-composer-attach": "size-7 bg-muted-foreground/9.5 hover:bg-muted-foreground/28",
   "message-composer-cancel": "h-7",
   "message-composer-expand": "hover:bg-transparent dark:hover:bg-transparent",
   "message-composer-send": "has-[>svg:only-child]:w-7 disabled:bg-transparent disabled:text-foreground/33",
   "message-composer-stop": "w-7",
   "model-menu-option-description": "text-foreground/83.5",
-  "page-header-cover-actions":
-    "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+  "page-header-cover-actions": "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "page-header-cover-option": "rounded-none",
   "page-header-font-item": "rounded-none text-foreground/83.5 data-highlighted:bg-muted-foreground/9.5",
   "page-header-icon-trigger": "rounded-none hover:bg-muted-foreground/9.5 data-popup-open:bg-muted-foreground/9.5",
   "page-header-settings-menu": "rounded-[4px] aria-expanded:bg-muted-foreground/9.5 hover:bg-muted-foreground/9.5",
   "page-link-address": "text-foreground/83.5",
   "page-outline-link": "rounded-none",
-  "page-outline-nav":
-    "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+  "page-outline-nav": "rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "slash-menu-markdown": "text-foreground/83.5",
   "slash-menu-shortcut": "tracking-[normal] text-foreground/83.5",
   "table-of-contents": "rounded-none",

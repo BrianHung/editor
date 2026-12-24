@@ -50,7 +50,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "group/composer flex flex-col border shadow-none [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-0 rounded-[12px] border-muted-foreground/13 dark:border-foreground/30 bg-popover p-0 focus-within:border-muted-foreground/45 dark:focus-within:border-muted-foreground/74 focus-within:shadow-[0_1px_2px_--alpha(var(--muted-foreground)/3%)] cn-message-composer-root",
+        "group/composer flex flex-col border shadow-none [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-0 rounded-[12px] border-muted-foreground/13 dark:border-foreground/30 bg-popover p-0 focus-within:border-muted-foreground/45 dark:focus-within:border-muted-foreground/74 focus-within:shadow-[0_1px_2px_--alpha(var(--color-black)/4.5%)] cn-message-composer-root",
         className,
       )}
       {...props}

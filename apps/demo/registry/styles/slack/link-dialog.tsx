@@ -86,7 +86,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           finalFocus={() => view?.dom ?? true}
           data-slot="link-dialog"
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 w-[min(--spacing(130),calc(100vw-(--spacing(8))))] -translate-x-1/2 -translate-y-1/2 bg-popover p-7 text-foreground outline-none rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+            "fixed top-1/2 left-1/2 z-50 w-[min(--spacing(130),calc(100vw-(--spacing(8))))] -translate-x-1/2 -translate-y-1/2 bg-popover p-7 text-foreground outline-none rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
             className,
           )}
           {...props}

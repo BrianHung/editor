@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),40vh,448px)] w-[min(324px,var(--available-width))] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
-        "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)]",
+        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),40vh,448px)] w-[min(324px,var(--available-width))] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
+        "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)]",
         className,
       )}
       {...props}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute -translate-y-1/2 border p-2 border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-foreground dark:bg-border/61.5 px-2 py-2.25 text-border/61.5 dark:text-foreground block [box-shadow:--alpha(var(--muted-foreground)/20%)_0_4px_12px_-2px,var(--background)_0_0_0_1px_inset] dark:[box-shadow:var(--border)_0_0_0_1px,var(--background)_0_14px_28px_-6px,var(--background)_0_2px_4px_-1px]",
+        "absolute -translate-y-1/2 border p-2 border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-foreground dark:bg-border/61.5 px-2 py-2.25 text-border/61.5 dark:text-foreground block [box-shadow:--alpha(var(--color-black)/8%)_0_4px_12px_-2px,--alpha(var(--background)/5%)_0_0_0_1px_inset] dark:[box-shadow:var(--border)_0_0_0_1px,--alpha(var(--background)/20%)_0_14px_28px_-6px,--alpha(var(--background)/12%)_0_2px_4px_-1px]",
         className,
       )}
       style={{ ...style, top }}

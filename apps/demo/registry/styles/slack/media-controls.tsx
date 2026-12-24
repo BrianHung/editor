@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn("flex items-center gap-0.5 rounded-md border p-0.5 text-popover-foreground border-foreground/12 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--muted-foreground)/16%),_0_4px_6px_-4px_--alpha(var(--muted-foreground)/16%))] dark:shadow-[var(--shadow-lg,_0_10px_15px_-3px_var(--popover),_0_4px_6px_-4px_var(--popover))] bg-white dark:bg-black/35", className)}
+          className={cn("flex items-center gap-0.5 rounded-md border p-0.5 text-popover-foreground border-foreground/12 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--color-black)/10%),_0_4px_6px_-4px_--alpha(var(--color-black)/10%))] bg-white dark:bg-black/35", className)}
           {...props}
         >
           {children}
@@ -314,7 +314,7 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
   "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-none placeholder:text-foreground/83.5 bg-muted-foreground/9.5 [&:not(:focus,_[data-invalid])]:shadow-none cn-media-controls-field";
