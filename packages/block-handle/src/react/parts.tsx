@@ -1,7 +1,6 @@
-import { useRender } from "@base-ui/react/use-render";
 import { blockActions } from "@editor-components/extensions/block-actions";
-import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { keepFocus, useEditorView, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart } from "@editor-components/react/utils";
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import type { UseBlockHandle } from "./use-block-handle";
 import { editorError } from "@editor-components/core";
@@ -32,7 +31,7 @@ export function Root({ value, children }: RootProps) {
 }
 
 /** Props for `BlockHandle.Add`. */
-export interface AddProps extends useRender.ComponentProps<"button"> {
+export interface AddProps extends PartProps<"button"> {
   /**
    * Text typed into the new block, as a person would type it: `"/"` opens a slash menu on it.
    * Nothing by default.
@@ -49,7 +48,8 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
   const handle = useHandle("Add");
   const say = usePhrase();
   const view = useEditorView();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -75,7 +75,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
  * Props for `BlockHandle.Drag`. Its `render` takes the trigger of the block's menu
  * (`<Menu.Trigger />`), so the same button drags and opens it.
  */
-export type DragProps = useRender.ComponentProps<"button">;
+export type DragProps = PartProps<"button">;
 
 /**
  * The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may
@@ -88,7 +88,7 @@ export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onM
   const say = usePhrase();
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
   const openAtPress = useRef(false);
-  return useRender({
+  return usePart({
     render,
     ref,
     state: { dragging: handle.dragging },

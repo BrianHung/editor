@@ -1,11 +1,10 @@
-import { useRender } from "@base-ui/react/use-render";
-import { keepFocus, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { keepFocus, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart } from "@editor-components/react/utils";
 import { forwardRef } from "react";
 import { useCodeBlock } from "./use-code-block";
 
 /** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
-export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
+export type ButtonProps = Omit<PartProps<"button">, "type">;
 
 /**
  * The block's language (`[data-slot=code-language]`), which opens its language menu: disabled in a
@@ -14,7 +13,8 @@ export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
 export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function LanguageButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -40,7 +40,7 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
 export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
   const say = usePhrase();
-  return useRender({
+  return usePart({
     render,
     ref,
     state: { copied },
@@ -64,7 +64,8 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
 export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function WrapButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: editable,

@@ -111,9 +111,9 @@ function withViewAttributes(
   const schema = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
   if (drawn) {
     // DOMSerializer.fromSchema reads this cache, so HTML and the clipboard write what the specs do.
-    const nodeFns: Record<string, (node: Node) => DOMOutputSpec> = { text: (node) => node.text ?? "" };
+    const nodeFns = DOMSerializer.nodesFromSchema(schema);
     for (const [name, spec] of plainNodes) if (spec.toDOM) nodeFns[name] = spec.toDOM;
-    const markFns: Record<string, (mark: Mark, inline: boolean) => DOMOutputSpec> = {};
+    const markFns = DOMSerializer.marksFromSchema(schema);
     for (const [name, spec] of plainMarks) if (spec.toDOM) markFns[name] = spec.toDOM;
     schema.cached.domSerializer = new DOMSerializer(nodeFns, markFns);
   }

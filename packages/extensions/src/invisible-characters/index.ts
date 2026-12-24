@@ -1,4 +1,14 @@
-import { attributesOf, type Command, StateEffect, plugin, requestMeasure, changedMapping, changedRanges, setAttributes, skipHistory } from "@editor-components/core";
+import {
+  attributesOf,
+  type Command,
+  StateEffect,
+  plugin,
+  requestMeasure,
+  changedMapping,
+  changedRanges,
+  setAttributes,
+  skipHistory,
+} from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";

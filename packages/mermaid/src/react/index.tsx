@@ -1,6 +1,6 @@
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { type MermaidResult, type RenderMermaidOptions, renderMermaid, mermaid } from "@editor-components/mermaid";
-import { usePhrase, useEditorView } from "@editor-components/react";
+import { useNodeParts, usePhrase, useEditorView } from "@editor-components/react";
 import { useEffect, useRef, useState } from "react";
 import { isDOMElement } from "@editor-components/core";
 
@@ -26,6 +26,7 @@ function themeFor(element: Element | null): string {
  */
 export function MermaidPreview({ load, theme, delay = 300, "aria-label": label }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
+  const part = useNodeParts(node);
   const say = usePhrase();
   const mode = mermaid.codePreviewOf(node);
   const code = node.textContent;
@@ -60,12 +61,12 @@ export function MermaidPreview({ load, theme, delay = 300, "aria-label": label }
 
   if (!shown) return null;
   return (
-    <div ref={ref} data-slot="mermaid" data-mode={mode} aria-busy={result === null || undefined}>
+    <div ref={ref} {...part("mermaid")} data-mode={mode} aria-busy={result === null || undefined}>
       {result?.svg !== undefined ? (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Mermaid's own SVG, drawn at its strict security level.
-        <div data-slot="mermaid-diagram" role="img" aria-label={label ?? say("Diagram")} dangerouslySetInnerHTML={{ __html: result.svg }} />
+        <div {...part("mermaid-diagram")} role="img" aria-label={label ?? say("Diagram")} dangerouslySetInnerHTML={{ __html: result.svg }} />
       ) : result?.error !== undefined ? (
-        <p data-slot="mermaid-error">{say(result.error)}</p>
+        <p {...part("mermaid-error", { whiteSpace: "pre-wrap" })}>{say(result.error)}</p>
       ) : null}
     </div>
   );

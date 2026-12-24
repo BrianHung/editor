@@ -1,7 +1,6 @@
-import { useRender } from "@base-ui/react/use-render";
 import { type Command, deleteBackward, redo, undo } from "@editor-components/core";
-import { fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
@@ -22,14 +21,14 @@ function editorCommand(e: KeyboardEvent): Command | null {
  * The open equation's TeX source, for a popover of your own: each change is an edit of the
  * document, and Enter, Escape or an arrow past either end closes it.
  */
-export const Input = forwardRef<HTMLTextAreaElement, useRender.ComponentProps<"textarea">>(function Input(props, ref) {
+export const Input = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Input(props, ref) {
   // A new field for each opening, which places its cursor as it mounts.
   const [opened, setOpened] = useState(0);
   useEffectListener(math.opened, () => setOpened((n) => n + 1));
   return <Field key={opened} {...props} ref={ref} />;
 });
 
-type FieldProps = useRender.ComponentProps<"textarea">;
+type FieldProps = PartProps<"textarea">;
 
 const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
@@ -90,7 +89,8 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
       }
     }
   });
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref: [ref, forwarded],
     defaultTagName: "textarea",
@@ -116,10 +116,11 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
 });
 
 /** Closes the equation, as Enter does. */
-export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Done({ children, onClick, onMouseDown, render, ...props }, ref) {
+export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children, onClick, onMouseDown, render, ...props }, ref) {
   const { close } = useMathEditor();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -136,9 +137,10 @@ export const Done = forwardRef<HTMLButtonElement, useRender.ComponentProps<"butt
 });
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
-export const ErrorMessage = forwardRef<HTMLParagraphElement, useRender.ComponentProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
+export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
   const { error } = useMathEditor();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: !!error,

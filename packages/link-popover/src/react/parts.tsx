@@ -1,8 +1,7 @@
-import { useRender } from "@base-ui/react/use-render";
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
 import { link } from "@editor-components/extensions/link";
-import { fieldKeyDown, useCopy, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { fieldKeyDown, useCopy, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart } from "@editor-components/react/utils";
 import type { UseLinkPopover } from "./use-link-popover";
 import { editorError } from "@editor-components/core";
 
@@ -28,7 +27,7 @@ export function Root({ value, children }: RootProps) {
 }
 
 /** Props for `LinkPopover.Input`. */
-export type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
   /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
   enterHref?: (() => string | undefined) | undefined;
 };
@@ -46,7 +45,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ e
     ref.current?.focus({ preventScroll: true });
     ref.current?.select();
   }, []);
-  return useRender({
+  return usePart({
     render,
     ref: [ref, forwarded],
     state: { invalid: popover.invalid },
@@ -78,7 +77,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ e
 });
 
 /** Props for `LinkPopover.Open`. */
-export type OpenProps = Omit<useRender.ComponentProps<"a">, "href">;
+export type OpenProps = Omit<PartProps<"a">, "href">;
 
 /**
  * The link itself, opening in a new tab. Its text is the href unless you give children. Renders
@@ -87,7 +86,8 @@ export type OpenProps = Omit<useRender.ComponentProps<"a">, "href">;
 export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ children, render, ...props }, ref) {
   const popover = usePopover("Open");
   const href = popover.link?.href ?? (popover.href ? link.normalizeHref(popover.href) : null);
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: !!href && link.isSafeURL(href),
@@ -97,7 +97,7 @@ export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ chi
 });
 
 /** Props for the popover's buttons: `LinkPopover.Edit`, `Remove` and `Copy`. */
-export type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
+export type ButtonProps = Omit<PartProps<"button">, "type">;
 
 interface ActionProps extends ButtonProps {
   slot: string;
@@ -108,7 +108,8 @@ interface ActionProps extends ButtonProps {
 
 const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, action, onClick, children, render, ...props }, ref) {
   const name = usePhrase()(label);
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",

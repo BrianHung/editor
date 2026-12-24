@@ -1,10 +1,9 @@
 import { formatFileSize } from "@editor-components/core";
-import { useRender } from "@base-ui/react/use-render";
 import type { Command } from "@editor-components/core";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
-import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart } from "@editor-components/react/utils";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
@@ -20,7 +19,7 @@ function toText(view: EditorView) {
 }
 
 /** Props for `Composer.Attachments`. */
-export interface AttachmentsProps extends Omit<useRender.ComponentProps<"div">, "children"> {
+export interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
   /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error, retry and remove by default. */
   children?: ((attachment: AttachmentValue) => ReactNode) | undefined;
 }
@@ -87,7 +86,8 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
     event.preventDefault();
   };
 
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref: [tray, ref],
     enabled: attachments.length > 0,
@@ -163,7 +163,7 @@ export function useAttachment(): UseAttachment {
 }
 
 /** Props for `Composer.Attachment`. */
-export interface AttachmentProps extends useRender.ComponentProps<"div"> {
+export interface AttachmentProps extends PartProps<"div"> {
   /** Its file. Inside `Composer.Attachments`' children function, the file that call was given. */
   attachment?: AttachmentValue | undefined;
 }
@@ -178,7 +178,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
   const attachment = given ?? inherited;
   if (!attachment) throw editorError("composer/no-attachment", "Composer.Attachment: give it an attachment, or put it inside Composer.Attachments.");
   const file = useAttachmentFile(attachment);
-  const element = useRender({
+  const element = usePart({
     render,
     ref,
     state: { status: attachment.status, image: attachment.type.startsWith("image/"), pasted: !!attachment.pasted },
@@ -209,37 +209,40 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
 });
 
 /** An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon). */
-export const AttachmentPreview = forwardRef<HTMLImageElement, useRender.ComponentProps<"img"> & { children?: ReactNode | undefined }>(
-  function AttachmentPreview({ children, render, ...props }, ref) {
-    const { preview } = useAttachment();
-    const element = useRender({
-      render,
-      ref,
-      enabled: !!preview,
-      defaultTagName: "img",
-      props: { alt: "", "data-slot": "composer-attachment-preview", src: preview ?? undefined, draggable: false, ...props },
-    });
-    return element ?? children ?? null;
-  },
-);
+export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> & { children?: ReactNode | undefined }>(function AttachmentPreview(
+  { children, render, ...props },
+  ref,
+) {
+  const { preview } = useAttachment();
+  const element = usePart({
+    state: {},
+    render,
+    ref,
+    enabled: !!preview,
+    defaultTagName: "img",
+    props: { alt: "", "data-slot": "composer-attachment-preview", src: preview ?? undefined, draggable: false, ...props },
+  });
+  return element ?? children ?? null;
+});
 
 /** The file's name. */
-export const AttachmentName = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentName({ render, ...props }, ref) {
+export const AttachmentName = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentName({ render, ...props }, ref) {
   const { name } = useAttachment();
-  return useRender({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-name", ...props, children: name } });
+  return usePart({ state: {}, render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-name", ...props, children: name } });
 });
 
 /** The file's size: `24.5 KB`. */
-export const AttachmentSize = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentSize({ render, ...props }, ref) {
+export const AttachmentSize = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentSize({ render, ...props }, ref) {
   const { size } = useAttachment();
-  return useRender({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-size", ...props, children: size } });
+  return usePart({ state: {}, render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-size", ...props, children: size } });
 });
 
 /** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
-export const AttachmentLines = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentLines({ render, ...props }, ref) {
+export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentLines({ render, ...props }, ref) {
   const { lines } = useAttachment();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: lines !== null,
@@ -253,11 +256,12 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, useRender.ComponentPr
 });
 
 /** A `<progress>` while it uploads, indeterminate until the upload says how far it has got. */
-export const AttachmentProgress = forwardRef<HTMLProgressElement, useRender.ComponentProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
+export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
   const { attachment, name } = useAttachment();
   const progress = useAttachmentProgress(attachment);
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: attachment.status === "uploading",
@@ -267,10 +271,11 @@ export const AttachmentProgress = forwardRef<HTMLProgressElement, useRender.Comp
 });
 
 /** Says the upload failed, as an alert; drawn only then. */
-export const AttachmentError = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function AttachmentError({ children, render, ...props }, ref) {
+export const AttachmentError = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentError({ children, render, ...props }, ref) {
   const { attachment } = useAttachment();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: attachment.status === "failed",
@@ -280,13 +285,11 @@ export const AttachmentError = forwardRef<HTMLSpanElement, useRender.ComponentPr
 });
 
 /** Uploads it again; drawn only once its upload failed. Named "Retry" and the file's name. */
-export const AttachmentRetry = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function AttachmentRetry(
-  { onClick, children, render, ...props },
-  ref,
-) {
+export const AttachmentRetry = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRetry({ onClick, children, render, ...props }, ref) {
   const { attachment, name, retry } = useAttachment();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: attachment.status === "failed",
@@ -303,13 +306,14 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, useRender.Component
 });
 
 /** Puts pasted text back in the box as text, taking it out of the tray; drawn only for pasted text. Named "Edit" and its name. */
-export const AttachmentEdit = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function AttachmentEdit(
+export const AttachmentEdit = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentEdit(
   { onClick, onMouseDown, children, render, ...props },
   ref,
 ) {
   const { attachment, name, text, edit } = useAttachment();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: !!attachment.pasted && text !== null,
@@ -327,13 +331,14 @@ export const AttachmentEdit = forwardRef<HTMLButtonElement, useRender.ComponentP
 });
 
 /** Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name. */
-export const AttachmentRemove = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function AttachmentRemove(
+export const AttachmentRemove = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRemove(
   { onClick, onMouseDown, children, render, ...props },
   ref,
 ) {
   const { name, remove } = useAttachment();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",

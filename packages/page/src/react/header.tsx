@@ -1,5 +1,3 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import {
   createContext,
   forwardRef,
@@ -13,8 +11,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import { usePhrase, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
+import { usePhrase, useEditable, useEditorState, useEditorView, type PartProps } from "@editor-components/react";
+import { shallowEqual, usePart, mergePartProps } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { editorError } from "@editor-components/core";
 
@@ -22,7 +20,7 @@ import { editorError } from "@editor-components/core";
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
 
 /** Props for `PageHeader.Root`. */
-export interface RootProps extends useRender.ComponentProps<"div"> {
+export interface RootProps extends PartProps<"div"> {
   /** The header's state, from `usePageHeader()`. */
   value: UsePageHeader;
   /** The cover, the icon and the buttons that add them. */
@@ -42,7 +40,7 @@ function useHeader(part: string): UsePageHeader {
  * just before `Editor.Content`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value, children, render, ...props }, ref) {
-  const element = useRender({
+  const element = usePart({
     render,
     ref,
     state: { cover: !!value.cover, icon: !!value.icon, repositioning: value.repositioning },
@@ -52,7 +50,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value,
 });
 
 /** Props for `PageHeader.Cover`. */
-export type CoverProps = Omit<useRender.ComponentProps<"img">, "src">;
+export type CoverProps = Omit<PartProps<"img">, "src">;
 
 /** How far one arrow key moves the cover while repositioning, as a share of what can move. */
 const KEY_STEP = 5;
@@ -95,7 +93,8 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
         onKeyDown: keyDown,
       }
     : { onKeyDown };
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref: [img, forwarded],
     enabled: !!header.cover,
@@ -103,7 +102,7 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
     props: {
       "data-slot": "page-cover",
       draggable: false,
-      ...mergeProps<"img">(props, slider),
+      ...mergePartProps(props, slider),
       src: header.cover ?? undefined,
       alt,
       style: { objectPosition: `center ${header.position}%`, ...style },
@@ -143,7 +142,7 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
 }
 
 /** Props for `PageHeader.Icon`. */
-export type IconProps = useRender.ComponentProps<"span">;
+export type IconProps = PartProps<"span">;
 
 /**
  * The page's icon, an emoji or an image (`data-image`); nothing without one. It and its children are
@@ -152,7 +151,7 @@ export type IconProps = useRender.ComponentProps<"span">;
 export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon({ children, render, ...props }, ref) {
   const { icon } = useHeader("Icon");
   const image = !!icon && isImageIcon(icon);
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: !!icon,

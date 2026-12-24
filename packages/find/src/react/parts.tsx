@@ -1,10 +1,9 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
-import { useRender } from "@base-ui/react/use-render";
 import { announce, type Command, StateEffect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindQuery, find as search } from "@editor-components/find";
-import { fieldKeyDown, type Phrase, useEditorView, useExtension, usePhrase } from "@editor-components/react";
-import { defaultAction, useMergedRef } from "@editor-components/react/utils";
+import { fieldKeyDown, type Phrase, useEditorView, useExtension, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, useMergedRef, usePart } from "@editor-components/react/utils";
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
@@ -60,7 +59,7 @@ function countText({ query, current, total }: UseFind, say: Phrase) {
 }
 
 /** Props for `Find.Root`. */
-export interface RootProps extends useRender.ComponentProps<"div"> {
+export interface RootProps extends PartProps<"div"> {
   /** Find in the editor, from `useFind()`. */
   value: UseFind;
   /** The find bar's fields and buttons. */
@@ -119,7 +118,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     "Shift-Mod-g": find.previous,
     "Mod-f": find.show,
   });
-  const element = useRender({
+  const element = usePart({
     render,
     ref,
     state: { open: find.open, empty: !!find.query && !find.total, invalid: !!find.error },
@@ -138,7 +137,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
 });
 
 /** Props for `Find.Input` and `Find.ReplaceInput`. */
-export type InputProps = Omit<useRender.ComponentProps<"input">, "value" | "defaultValue" | "onChange">;
+export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
 
 /**
  * The find field. Enter goes to the next match and Shift-Enter to the previous. It takes focus,
@@ -158,7 +157,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ o
   // elsewhere (⌘F with text selected) shows at once, so there is no second copy to keep in step.
   // One ref for both: a ref object of React 19's types isn't a `Ref` of React 18's.
   const merged = useMergedRef(inputRef, ref);
-  return useRender({
+  return usePart({
     render,
     ref: merged,
     state: { invalid: !!find.error },
@@ -186,7 +185,8 @@ export const ReplaceInput = forwardRef<HTMLInputElement, InputProps>(function Re
   const say = usePhrase();
   const view = useEditorView();
   const handle = keyHandler({ Enter: find.replace, "Mod-Enter": find.replaceAll });
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "input",
@@ -210,10 +210,10 @@ export const ReplaceInput = forwardRef<HTMLInputElement, InputProps>(function Re
  * Where the current match is among them: "3 of 12", "No results", or nothing without a query.
  * `data-empty` while a query has no matches. The Root announces the same text.
  */
-export const Count = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span">>(function Count({ render, ...props }, ref) {
+export const Count = forwardRef<HTMLSpanElement, PartProps<"span">>(function Count({ render, ...props }, ref) {
   const { find } = useFindContext("Count");
   const say = usePhrase();
-  return useRender({
+  return usePart({
     render,
     ref,
     state: { empty: !!find.query && !find.total },
@@ -223,7 +223,7 @@ export const Count = forwardRef<HTMLSpanElement, useRender.ComponentProps<"span"
 });
 
 /** Props for find's buttons: `Find.Next`, `Find.Close` and the rest. */
-export type ButtonProps = Omit<useRender.ComponentProps<"button">, "disabled" | "type">;
+export type ButtonProps = Omit<PartProps<"button">, "disabled" | "type">;
 
 interface ActionProps extends ButtonProps {
   slot: string;
@@ -235,7 +235,7 @@ interface ActionProps extends ButtonProps {
 
 const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, disabled, action, onClick, render, ...props }, ref) {
   const say = usePhrase();
-  return useRender({
+  return usePart({
     render,
     ref,
     state: { disabled },

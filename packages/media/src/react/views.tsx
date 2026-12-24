@@ -1,4 +1,5 @@
-import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { usePart } from "@editor-components/react/utils";
+import { type NodeViewComponentProps, usePhrase, type PartProps } from "@editor-components/react";
 import { type ComponentType, forwardRef, useState } from "react";
 import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
@@ -6,7 +7,6 @@ import { nodeComponents } from "@editor-components/core/binding";
 import { imageAttrsOf, videoAttrsOf } from "#internal";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status, Shield } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { useRender } from "@base-ui/react/use-render";
 import { type UseFileBlock, useFileBlock } from "./use-media";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
@@ -112,7 +112,7 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
 });
 
 /** Props for `MediaBlock.FileRow`; its `children` follow the row's link (a menu of your own, say), once there is a file. */
-export type FileRowProps = useRender.ComponentProps<"div">;
+export type FileRowProps = PartProps<"div">;
 
 /**
  * The row of a file block, `[data-slot=file-row]`: its picker's button, its upload's
@@ -120,7 +120,8 @@ export type FileRowProps = useRender.ComponentProps<"div">;
  */
 export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
   const file = useFileBlock();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     props: {

@@ -22,9 +22,7 @@ function line(view: EditorView) {
 }
 
 const drawn = (state: EditorState) =>
-  state.selection instanceof GapCursor
-    ? DecorationSet.create(state.doc, [Decoration.widget(state.selection.head, line, { key: "gap-cursor" })])
-    : null;
+  state.selection instanceof GapCursor ? DecorationSet.create(state.doc, [Decoration.widget(state.selection.head, line, { key: "gap-cursor" })]) : null;
 
 /**
  * ProseMirror's gap cursor: a cursor between two blocks where no text can go, such as before a

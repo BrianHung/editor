@@ -1,8 +1,7 @@
-import { useRender } from "@base-ui/react/use-render";
 import { mediaWidthCSS } from "#internal";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
@@ -55,7 +54,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 });
 
 /** Props for `MediaBlock.Frame`. */
-export interface FrameProps extends useRender.ComponentProps<"div"> {
+export interface FrameProps extends PartProps<"div"> {
   /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
   selectOnPress?: boolean | undefined;
 }
@@ -67,7 +66,8 @@ export interface FrameProps extends useRender.ComponentProps<"div"> {
  */
 export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
   const block = useMediaBlock();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref: [block.frameRef, ref],
     props: {
@@ -85,7 +85,7 @@ export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockF
 });
 
 /** Props for `MediaBlock.Resize`. */
-export interface ResizeProps extends useRender.ComponentProps<"div"> {
+export interface ResizeProps extends PartProps<"div"> {
   /** The side it resizes from: `left`, `right` or `bottom`. */
   side: MediaResizeSide;
 }
@@ -98,7 +98,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
   const block = useMediaBlock();
   const say = usePhrase();
   const vertical = side !== "bottom";
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: block.editable && block.status === "ready" && (side === "bottom" || !block.spans),
@@ -124,9 +124,10 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
  * and a drop lands in the editor. Selects on click, not press: once the block is selected the shield
  * is gone, and the release must still land on this page rather than in the frame.
  */
-export const Shield = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Shield({ render, ...props }, ref) {
+export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shield({ render, ...props }, ref) {
   const block = useMediaBlock();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: !block.selected || block.dragging || block.resizing,
@@ -135,9 +136,10 @@ export const Shield = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">
 });
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
-export const Placeholder = forwardRef<HTMLButtonElement, useRender.ComponentProps<"button">>(function Placeholder({ render, ...props }, ref) {
+export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, ...props }, ref) {
   const block = useMediaBlock();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -162,7 +164,7 @@ export const Placeholder = forwardRef<HTMLButtonElement, useRender.ComponentProp
  * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
  * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
  */
-export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Status({ children, render, ...props }, ref) {
+export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Status({ children, render, ...props }, ref) {
   const block = useMediaBlock();
   const say = usePhrase();
   const { status } = block;
@@ -189,7 +191,8 @@ export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">
       )}
     </>
   );
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     enabled: uploading || status === "failed" || status === "stale",
@@ -202,11 +205,12 @@ export const Status = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">
  * loaded.", and the host it was to come from (`[data-slot=media-error-source]`). `children`
  * replace what it says.
  */
-export const LoadError = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function LoadError({ children, render, ...props }, ref) {
+export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function LoadError({ children, render, ...props }, ref) {
   const block = useMediaBlock();
   const say = usePhrase();
   const host = hostOf(block.src);
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     props: {
@@ -230,7 +234,7 @@ function hostOf(src: string | null | undefined): string | null {
 }
 
 /** Props for `MediaBlock.Caption`. */
-export interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
+export interface CaptionProps extends PartProps<"figcaption"> {
   /** Shown while the cursor is in an empty caption. Default "Write a caption…". */
   placeholder?: string | undefined;
 }
@@ -243,7 +247,8 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
   const block = useMediaBlock();
   const { contentDOMRef } = useNodeProps();
   const say = usePhrase();
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref: [contentDOMRef, ref],
     defaultTagName: "figcaption",

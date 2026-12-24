@@ -724,15 +724,18 @@ test("useCommandEffect skips null and a gone editor", async () => {
   expect(run).not.toHaveBeenCalled();
 });
 
-test("unstyled Content opts out of the stylesheets", async () => {
+test("Content draws what editing needs, with no stylesheet", async () => {
+  // what ProseMirror needs of the text's element is on it, under the style an app passes
   render(
     <Editor.Root extension={extension}>
-      <Editor.Content unstyled />
+      <Editor.Content style={{ whiteSpace: "break-spaces" }} className="prose" />
     </Editor.Root>,
   );
   await act(async () => {});
-  const content = document.querySelector("[data-slot=editor-content]");
-  expect(content?.getAttribute("data-unstyled")).toBe("true");
+  const content = document.querySelector<HTMLElement>("[data-slot=editor-content]");
+  expect(content?.style.whiteSpace).toBe("break-spaces");
+  expect(content?.style.overflowWrap).toBe("break-word");
+  expect(content?.className).toContain("prose");
 });
 
 /** A rule drawn by React that reads its own node from the editor's state by its position. */

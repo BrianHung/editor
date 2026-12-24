@@ -18,14 +18,30 @@ export type PreventableEvent<E extends SyntheticEvent> = E & {
 };
 
 /**
+ * In your handler for a part's event, skip the part's own handler for it: `onClick={(e) =>
+ * preventEditorHandler(e)}`. The event's `preventEditorHandler()` does the same.
+ */
+export const preventEditorHandler = (event: SyntheticEvent): void => void skipped.add(event.nativeEvent);
+
+/** `event`, able to skip the part's handler for it. */
+export const preventable = <E extends SyntheticEvent>(event: E): PreventableEvent<E> =>
+  Object.assign(event, { preventEditorHandler: () => preventEditorHandler(event) });
+
+/**
+ * Whether a handler skipped the part's own: it called `preventEditorHandler()`, or prevented the
+ * event's default, which a part never acts against either.
+ */
+export const skipsEditorHandler = (event: SyntheticEvent): boolean => skipped.has(event.nativeEvent) || event.defaultPrevented;
+
+/**
  * The app's `handler` first, then the part's `action`, unless the handler called
- * `event.preventEditorHandler()`. `preventDefault()` keeps its own meaning, the browser's.
+ * `event.preventEditorHandler()` or prevented the event's default.
  */
 export const defaultAction =
-  <E extends SyntheticEvent>(handler: ((event: PreventableEvent<E>) => void) | undefined, action: (event: E) => void) =>
+  <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) =>
   (event: E) => {
-    if (handler) handler(Object.assign(event, { preventEditorHandler: () => void skipped.add(event.nativeEvent) }));
-    if (!skipped.has(event.nativeEvent)) action(event);
+    if (handler) handler(preventable(event));
+    if (!skipsEditorHandler(event)) action(event);
   };
 
 /** How a hook's `close` closes its popover: `UseFind.close`, `UseLinkPopover.close`, `UseMathEditor.close`. */

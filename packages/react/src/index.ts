@@ -21,10 +21,11 @@ export {
 } from "./components";
 export { type DocRange, elementAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
 export { type UseCopy, type UseCopyOptions, useCopy } from "./hooks";
-export { type CloseOptions, keepFocus, type PreventableEvent } from "./keep-focus";
+export { type CloseOptions, keepFocus, type PreventableEvent, preventEditorHandler } from "./keep-focus";
 // What a part of the app's own needs to agree with the library's: a key the IME has, and keys as `aria-keyshortcuts` writes them.
 export { ariaKeyShortcuts, type FieldKeyEvent, fieldKeyDown, isComposingKey } from "./field-keys";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { type Phrase, usePhrase } from "./hooks";
 export { joinProps, useNodeAttributes, useNodeParts } from "./attributes";
+export type { PartProps, PartState, RenderProp } from "./part";
 export { useTextDirection } from "./hooks";

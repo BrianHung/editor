@@ -1,7 +1,7 @@
 import { dateLabel, formatDateRange } from "@editor-components/mentions/dates/format";
 import { mentions } from "@editor-components/mentions";
 import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
-import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
+import { joinProps, type NodeViewComponentProps, useEditorState, useNodeAttributes, useNodeParts } from "@editor-components/react";
 import { useIsNodeSelected, useNodePos } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";
 import { type ResolvedDateValue, dateMentions } from "@editor-components/mentions/dates";
@@ -36,9 +36,11 @@ export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(functio
   const shown = mentionLabel(attrs);
   const rest = identifier ? `${identifier} ${shown}` : shown;
   const prefix = text.endsWith(rest) ? text.slice(0, text.length - rest.length) : "";
+  const part = useNodeParts(node);
   return (
     <span
-      {...props}
+      // One unit on its line: a mention never breaks across two.
+      {...joinProps({ ...props, style: { ...props.style, whiteSpace: "nowrap" } }, useNodeAttributes("mention", node))}
       ref={ref}
       contentEditable={false}
       {...mentionDOMAttrs(node)}
@@ -48,13 +50,13 @@ export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(functio
       data-loading={loading ? "" : undefined}
     >
       {(iconElement || icon) && (
-        <span data-slot="mention-icon" aria-hidden>
+        <span {...part("mention-icon")} aria-hidden>
           {iconElement ?? (icon && isPicture(icon) ? <img src={icon} alt="" /> : icon)}
         </span>
       )}
-      {prefix && <span data-slot="mention-prefix">{prefix}</span>}
-      {identifier && <span data-slot="mention-identifier">{identifier} </span>}
-      {labelElement ?? <span data-slot="mention-label">{loading ? linkHost(url) : shown}</span>}
+      {prefix && <span {...part("mention-prefix")}>{prefix}</span>}
+      {identifier && <span {...part("mention-identifier")}>{identifier} </span>}
+      {labelElement ?? <span {...part("mention-label")}>{loading ? linkHost(url) : shown}</span>}
     </span>
   );
 });

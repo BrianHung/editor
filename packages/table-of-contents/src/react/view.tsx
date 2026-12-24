@@ -7,7 +7,8 @@ import { addTransactionListener } from "@editor-components/core/binding";
 import { isDOMElement, scrollerOf } from "@editor-components/core";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
-const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });
+/** A link's depth under the shallowest heading listed, for a style to indent it by; a link stays on one line. */
+const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth, whiteSpace: "nowrap" });
 
 /** The document's headings, redrawn only when one of them changes. */
 export function useHeadings(): readonly HeadingEntry[] {

@@ -60,8 +60,7 @@ export function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefin
  * The attributes the editor's `nodeAttributes` give a node, or a node view's part named by its
  * `data-slot`, for a node view to put on what it draws: `setAttributes(header, attributesOf(state, "code-header", node))`.
  */
-export const attributesOf = (state: EditorState, name: string, node: Node): Record<string, string> =>
-  resolveAttributes(nodeAttributes.get(state)[name], node);
+export const attributesOf = (state: EditorState, name: string, node: Node): Record<string, string> => resolveAttributes(nodeAttributes.get(state)[name], node);
 
 /** Put `attrs` on `dom`, a node view's element: classes and styles join the ones it has. */
 export function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void {

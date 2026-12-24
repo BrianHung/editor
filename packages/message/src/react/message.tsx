@@ -1,11 +1,10 @@
-import { useRender } from "@base-ui/react/use-render";
 import { createState, type Extension, parseContent, editorError } from "@editor-components/core";
 
 import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
 import { markdownRule } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
-import { Editor } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { Editor, type PartProps } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
@@ -14,7 +13,7 @@ import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, 
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdownSource`, and how. */
-export interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
+export interface RootProps extends Omit<PartProps<"div">, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
    * its node views (`mentions()` and `codeBlock()` from their `/react` entries), whose features
@@ -115,7 +114,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const doc = markdown === undefined ? fromContent : read?.doc;
   if (!doc) throw editorError("message/no-content", "Message.Root: give it the message, as `content` or `markdownSource`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
-  return useRender({
+  return usePart({
     render,
     ref,
     state: { streaming },

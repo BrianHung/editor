@@ -1,8 +1,6 @@
 import type { TableAxis } from "@editor-components/table";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import { keepFocus, usePhrase } from "@editor-components/react";
-import { defaultAction } from "@editor-components/react/utils";
+import { keepFocus, usePhrase, type PartProps } from "@editor-components/react";
+import { defaultAction, usePart, mergePartProps } from "@editor-components/react/utils";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import type { UseTableControls } from "./use-table-controls";
 import { editorError } from "@editor-components/core";
@@ -32,7 +30,7 @@ export function Root({ value, children }: RootProps) {
 }
 
 /** Props for `TableControls.Grip`. */
-export interface GripProps extends useRender.ComponentProps<"button"> {
+export interface GripProps extends PartProps<"button"> {
   /** Whether it is the hovered row's grip or the hovered column's. */
   axis: TableAxis;
 }
@@ -46,15 +44,15 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
   const say = usePhrase();
   const line = h && (axis === "row" ? h.row : h.column);
   const active = menu?.line.axis === axis;
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: !!line && !dragging,
     state: { axis, active, dragging: moving?.axis === axis },
     defaultTagName: "button",
     props: {
-      // The caller's handlers run before the drag's, as Base UI's mergeProps runs the later props' first.
-      ...mergeProps<"button">(
+      // The caller's handlers run before the drag's, as mergePartProps runs the given props' first.
+      ...mergePartProps(
         {
           type: "button",
           "aria-haspopup": "menu",
@@ -73,7 +71,7 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
 });
 
 /** Props for `TableControls.Add`. */
-export interface AddProps extends useRender.ComponentProps<"button"> {
+export interface AddProps extends PartProps<"button"> {
   /** Whether it adds rows under the table (`row`) or columns at its right (`column`). */
   axis: TableAxis;
 }
@@ -88,14 +86,14 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
   const say = usePhrase();
   const lastColumn = !!h && h.column.index === h.column.count - 1;
   const near = axis === "column" ? lastColumn : !!h && h.row.index === h.row.count - 1 && !lastColumn;
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: !!h,
     state: { axis, near, dragging: !!dragging?.includes(axis) },
     defaultTagName: "button",
     props: {
-      ...mergeProps<"button">({ type: "button", "aria-label": axis === "row" ? say("Add a row") : say("Add a column"), ...getDragProps([axis]) }, props),
+      ...mergePartProps({ type: "button", "aria-label": axis === "row" ? say("Add a row") : say("Add a column"), ...getDragProps([axis]) }, props),
       "data-slot": "table-add",
       onMouseDown: keepFocus(onMouseDown),
       onClick: defaultAction(onClick, () => append(axis)),
@@ -107,9 +105,9 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
  * The line between rows (or columns) a grip's drag would drop its line on, while one is dragged. Put it
  * at `controls.moving.anchor`; hidden from assistive technology, as the drag is a pointer's.
  */
-export const Drop = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Drop({ render, ...props }, ref) {
+export const Drop = forwardRef<HTMLDivElement, PartProps<"div">>(function Drop({ render, ...props }, ref) {
   const { moving } = useControls("Drop");
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: !!moving && moving.to !== moving.from,
@@ -125,13 +123,13 @@ const BOTH: readonly TableAxis[] = ["row", "column"];
  * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the
  * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
  */
-export const Corner = forwardRef<HTMLDivElement, useRender.ComponentProps<"div">>(function Corner({ render, ...props }, ref) {
+export const Corner = forwardRef<HTMLDivElement, PartProps<"div">>(function Corner({ render, ...props }, ref) {
   const { hovered, dragging, getDragProps } = useControls("Corner");
-  return useRender({
+  return usePart({
     render,
     ref,
     enabled: !!hovered,
     state: { dragging: dragging?.length === 2 },
-    props: { ...mergeProps<"div">({ "aria-hidden": true, ...getDragProps(BOTH) }, props), "data-slot": "table-corner" },
+    props: { ...mergePartProps({ "aria-hidden": true, ...getDragProps(BOTH) }, props), "data-slot": "table-corner" },
   });
 });

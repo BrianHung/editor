@@ -1,7 +1,6 @@
-import { useRender } from "@base-ui/react/use-render";
 import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
-import { keepFocus } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { keepFocus, type PartProps } from "@editor-components/react";
+import { defaultAction, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -40,7 +39,7 @@ export function Root<C extends Completion>({ value, children }: RootProps<C>) {
 }
 
 /** Props for `List`. */
-export interface ListProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
+export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
   /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
   /** How many options a row holds, for a grid: ↑ ↓ move a row and ← → an option. 1, a list, by default. */
@@ -59,7 +58,7 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
   const label = list.parent ? list.parent.completion.label : props["aria-label"];
   useCompletionList({ id, label, columns });
   const grid = (columns ?? 1) > 1;
-  const element = useRender({
+  const element = usePart({
     render,
     ref,
     state: { submenu: !!list.parent, pending: list.pending },
@@ -79,15 +78,15 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
 });
 
 /** Props for `Row`. */
-export type RowProps = useRender.ComponentProps<"div">;
+export type RowProps = PartProps<"div">;
 
 /** One row of a grid's cells (`List`'s `columns`), the `Item`s ↑ and ↓ move between. */
 export const Row = forwardRef<HTMLDivElement, RowProps>(function Row({ render, ...props }, ref) {
-  return useRender({ render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
+  return usePart({ state: {}, render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
 });
 
 /** Props for `Group`. */
-export type GroupProps = useRender.ComponentProps<"div">;
+export type GroupProps = PartProps<"div">;
 
 /** The group a `GroupLabel` names: the setter of its `aria-labelledby`. */
 const GroupContext = createContext<((id: string | undefined) => void) | null>(null);
@@ -96,7 +95,8 @@ const GroupContext = createContext<((id: string | undefined) => void) | null>(nu
 export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ render, ...props }, ref) {
   const [labelId, setLabelId] = useState<string | undefined>();
   const grid = useContext(InGrid);
-  const element = useRender({
+  const element = usePart({
+    state: {},
     render,
     ref,
     props: { "data-slot": "autocomplete-group", role: grid ? "rowgroup" : "group", "aria-labelledby": labelId, ...props },
@@ -105,7 +105,7 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ ren
 });
 
 /** Props for `GroupLabel`. */
-export type GroupLabelProps = useRender.ComponentProps<"div">;
+export type GroupLabelProps = PartProps<"div">;
 
 /** A section's heading, which names its `Group`. */
 export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function GroupLabel({ render, id: given, ...props }, ref) {
@@ -116,11 +116,11 @@ export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function G
     name?.(id);
     return () => name?.(undefined);
   }, [name, id]);
-  return useRender({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
+  return usePart({ state: {}, render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
 });
 
 /** Props for `Item`. */
-export interface ItemProps extends Omit<useRender.ComponentProps<"div">, "id" | "role"> {
+export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
   /** Its index in the list, from `groups`. */
   index: number;
 }
@@ -142,7 +142,7 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
   useIsomorphicLayoutEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
-  return useRender({
+  return usePart({
     render,
     ref: [ref, forwarded],
     state: { highlighted },
@@ -183,7 +183,7 @@ export const CloseItem = forwardRef<HTMLDivElement, Omit<ItemProps, "index">>(fu
 });
 
 /** Props for `Label`. */
-export interface LabelProps extends useRender.ComponentProps<"span"> {
+export interface LabelProps extends PartProps<"span"> {
   /** The option whose label it shows, as `Autocomplete.List` gives it. */
   option: CompletionOption;
 }
@@ -192,7 +192,8 @@ export interface LabelProps extends useRender.ComponentProps<"span"> {
 export const Label = forwardRef<HTMLSpanElement, LabelProps>(function Label({ option, render, ...props }, ref) {
   const { completion, match } = option;
   const plain = completion.displayLabel !== undefined || !match.length;
-  return useRender({
+  return usePart({
+    state: {},
     render,
     ref,
     defaultTagName: "span",
@@ -222,7 +223,7 @@ function highlighted(label: string, match: CompletionOption["match"]): ReactNode
 }
 
 /** Props for `Status`. */
-export interface StatusProps extends useRender.ComponentProps<"div"> {
+export interface StatusProps extends PartProps<"div"> {
   /** Shown while a source is answering and nothing is listed yet. */
   pending?: ReactNode | undefined;
   /** Shown when nothing matches. */
@@ -238,5 +239,5 @@ export interface StatusProps extends useRender.ComponentProps<"div"> {
 export const Status = forwardRef<HTMLDivElement, StatusProps>(function Status({ pending, empty, render, ...props }, ref) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
-  return useRender({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
+  return usePart({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
 });
