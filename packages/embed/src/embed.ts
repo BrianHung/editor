@@ -141,6 +141,7 @@ const lookupViews = ViewPlugin.define(
           };
           fetchBookmark(url, controller.signal).then(
             (meta) => settle(meta ?? {}),
+            // A page that can't be read is a link with no card, as one with no metadata is.
             () => settle(null),
           );
         }

@@ -46,6 +46,7 @@ export function MermaidPreview({ load, theme, delay = 300, "aria-label": label }
             drawn.current = true;
             if (!controller.signal.aborted) setResult(next);
           },
+          // Only an abort rejects (a diagram's own error is in its result): a newer drawing replaced it.
           () => {},
         );
       },

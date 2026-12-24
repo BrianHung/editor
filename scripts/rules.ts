@@ -331,7 +331,10 @@ const unwrap = (node: ts.Expression): ts.Expression =>
  */
 const CITED = [
   /\b(?:codemirror|wordgard|tiptap|chatgpt|claude|openai|anthropic|ckeditor|google|microsoft|confluence|dropbox)\b/gi,
-  /\b(?:Notion|Slack|Linear|Lexical|Quill|Slate|Coda|Craft|Bear|Obsidian|MS Word)\b/g,
+  /\b(?:Notion|Slack|Linear|Lexical|Quill|Slate|Coda|Craft|Bear|Obsidian|MS Word|Roam)\b/g,
+  // Names no word shares, in any case; and a product's possessive lower-cased, which no word is.
+  /\b(?:figma|evernote|g-?docs|apple notes)\b/gi,
+  /\b(?:notion|slack)['’]s\b/g,
 ];
 
 /** Each product an editor's doc comment (`/** … *\/`) names, by line. */
@@ -363,7 +366,14 @@ const throws = (body: ts.Node): boolean => {
 const reads = (body: ts.Node, name: string): boolean => {
   let found = false;
   walk(body, (node) => {
-    if (ts.isIdentifier(node) && node.text === name && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) found = true;
+    // `void error` reads it only to quiet a lint.
+    if (
+      ts.isIdentifier(node) &&
+      node.text === name &&
+      !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
+      !ts.isVoidExpression(node.parent)
+    )
+      found = true;
   });
   return found;
 };
@@ -378,7 +388,28 @@ export function silentCatches(file: string, text: string): Found[] {
   const source = parse(file, text);
   const comments = commentsOf(source);
   const found: Found[] = [];
-  const explained = (from: number, node: ts.Node) => comments.some((c) => c.pos >= from && c.end <= node.getEnd());
+  // A comment explains when it says why, in a few words: `// ignore` only says what.
+  const explained = (from: number, node: ts.Node) =>
+    comments.some(
+      (c) =>
+        c.pos >= from &&
+        c.end <= node.getEnd() &&
+        c.text
+          .replace(/^\/[/*]+|\*+\/$/g, "")
+          .trim()
+          .split(/\s+/).length >= 3,
+    );
+  // A handler named in the file, `.catch(noop)`, is read where it is declared.
+  const handlerOf = (node: ts.Expression): ts.Expression => {
+    const at = unwrap(node);
+    if (!ts.isIdentifier(at)) return at;
+    let declared: ts.Expression = at;
+    walk(source, (inner) => {
+      if (ts.isVariableDeclaration(inner) && ts.isIdentifier(inner.name) && inner.name.text === at.text && inner.initializer)
+        declared = unwrap(inner.initializer);
+    });
+    return declared;
+  };
   const statementOf = (node: ts.Node) => {
     let at = node;
     while (!ts.isSourceFile(at.parent) && !ts.isBlock(at.parent)) at = at.parent;
@@ -388,12 +419,19 @@ export function silentCatches(file: string, text: string): Found[] {
   walk(source, (node) => {
     if (ts.isCatchClause(node) && drops(node.variableDeclaration?.name, node.block) && !explained(node.getStart(), node))
       found.push({ line: lineOf(source, node), code: node.getText().replace(/\s+/g, " ").slice(0, 60) });
-    else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "catch" && node.arguments[0]) {
-      const handler = unwrap(node.arguments[0]);
+    else if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ((node.expression.name.text === "catch" && node.arguments[0]) || (node.expression.name.text === "then" && node.arguments[1]))
+    ) {
+      // A rejection handler: `.catch(handler)`, or `.then`'s second.
+      const rejected = node.expression.name.text === "catch" ? node.arguments[0] : node.arguments[1];
+      const handler = rejected && handlerOf(rejected);
       if (
+        handler &&
         (ts.isArrowFunction(handler) || ts.isFunctionExpression(handler)) &&
         drops(handler.parameters[0]?.name, handler.body) &&
-        !explained(statementOf(node).getFullStart(), handler)
+        !explained(statementOf(node).getFullStart(), rejected === handler ? handler : node)
       )
         found.push({ line: lineOf(source, node), code: `.catch(${handler.getText().replace(/\s+/g, " ").slice(0, 50)})` });
     } else if (ts.isTryStatement(node) && !file.endsWith("core/src/dom.ts"))

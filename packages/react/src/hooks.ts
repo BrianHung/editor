@@ -328,6 +328,7 @@ export function useCopy({ duration = 1500 }: UseCopyOptions = {}): UseCopy {
           clearTimeout(timer.current);
           timer.current = setTimeout(() => setCopied(false), duration);
         },
+        // A copy the browser refused (no permission, no focus) leaves the button as it was.
         () => {},
       );
     },

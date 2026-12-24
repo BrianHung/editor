@@ -280,19 +280,25 @@ export { a, b, c, d, e, f, g, h };`,
 }, 30_000);
 
 test("a doc comment citing another editor fails, in any case", () => {
+  // a doc comment naming another product fails, in any case or possessive; a line comment or ordinary words pass
   const source = `
 /** Reads codemirror's history, and Notion's. */
 // CodeMirror's, in a line comment, is the code's own business.
 /** Built on ProseMirror; a notion of a linear scan; Word's lists; GitHub's task lists. */
 const s = "/** Tiptap */";
-const t = <p>// Tiptap</p>;`;
+const t = <p>// Tiptap</p>;
+/** As figma's comments and GDocs do; as notion's toggles. */`;
   expect(citedProducts("x.tsx", source).map(({ line, name }) => [line, name])).toEqual([
     [2, "codemirror"],
     [2, "Notion"],
+    [7, "figma"],
+    [7, "GDocs"],
+    [7, "notion's"],
   ]);
 });
 
 test("a catch that drops its error without a reason fails", () => {
+  // a catch or rejection handler, inline or named, that drops its error fails unless a comment of a few words says why
   const source = `
 try { a(); } catch {}
 try { a(); } catch (error) { return null; }
@@ -305,8 +311,16 @@ try { a(); } catch (error) { report(error); }
 try { a(); } catch { throw new Error("no"); }
 load().catch((error) => console.error(error));
 load().catch(() => null); // never: the comment is outside
-try { view.posAtDOM(node, 0); } catch (error) { report(error); }`;
-  expect(catches(source).map(({ line }) => line)).toEqual([2, 3, 4, 12, 13]);
+try { view.posAtDOM(node, 0); } catch (error) { report(error); }
+try { a(); } catch (error) { void error; return null; }
+try { a(); } catch {
+  // ignore
+}
+const noop = () => {};
+load().catch(noop);
+load().then((x) => x, () => null);
+load().then((x) => x, (error) => report(error));`;
+  expect(catches(source).map(({ line }) => line)).toEqual([2, 3, 4, 12, 13, 14, 15, 19, 20]);
 });
 
 test("a type in an API that says how it was built fails", () => {

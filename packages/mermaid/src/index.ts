@@ -105,6 +105,7 @@ export function renderMermaid(code: string, { load = () => import("mermaid"), th
       document.getElementById(`d${id}`)?.remove();
     }
   };
+  // Its turn comes after the one before it, whether that one drew or failed: each has its own result.
   const turn = queue.then(run, run);
   queue = turn;
   if (!signal) return turn;

@@ -346,6 +346,7 @@ export async function runUpload(view: EditorView, uploads: Uploads, upload: Uplo
       size = measured;
       uploads.shape(upload.id, measured);
     },
+    // A file that can't be measured uploads all the same, its box sized once its source loads.
     () => {},
   );
 
