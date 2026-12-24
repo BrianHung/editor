@@ -218,7 +218,8 @@ function SuggestionRow({
       data-highlighted={highlighted ? "" : undefined}
       tabIndex={-1}
       onMouseDown={keepFocus()}
-      onMouseMove={onHighlight}
+      // Only a pointer that moves highlights: the list narrowing under a still one fires a move with none.
+      onMouseMove={(e) => (e.movementX || e.movementY) && onHighlight()}
       onClick={onPick}
       data-slot="link-popover-suggestion"
       className={cn(menuItem, "min-h-7 gap-2.25 pr-2 pl-2.25")}

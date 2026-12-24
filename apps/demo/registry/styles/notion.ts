@@ -7,7 +7,7 @@ export default {
   "ai-edit-input": "rounded-[6px] placeholder:text-[light-dark(#716f6b,_#999793)] px-2",
   "ai-edit-reply": "px-2",
   "autocomplete-menu":
-    "w-[min(324px,var(--available-width))] rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)]",
+    "max-h-[min(var(--available-height),40vh,448px)] w-[min(324px,var(--available-width))] rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)]",
   "autocomplete-menu-footer": "border-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))]",
   "autocomplete-menu-preview":
     "border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-[color:#2c2c2b] px-2 py-2.25 text-[color:#f0efed] block [box-shadow:rgb(0_0_0_/_0.08)_0_4px_12px_-2px,rgb(255_255_255_/_0.05)_0_0_0_1px_inset] dark:[box-shadow:#383836_0_0_0_1px,rgb(25_25_25_/_0.2)_0_14px_28px_-6px,rgb(25_25_25_/_0.118)_0_2px_4px_-1px]",

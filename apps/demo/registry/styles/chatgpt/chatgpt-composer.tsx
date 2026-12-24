@@ -59,7 +59,7 @@ import "@/registry/blocks/chatgpt-composer/chatgpt-editor.css";
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
  * ones: the muted grey on SF's thinner strokes reads dimmer.
  */
-const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full text-foreground hover:text-foreground aria-expanded:text-foreground  cn-chatgpt-composer-icon${RING}`;
+const ICON = `${BUTTON} inline-flex size-9 flex-none items-center justify-center rounded-full cn-chatgpt-composer-icon ${RING}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `cn-chatgpt-composer-send ml-1 active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 export interface ChatGPTComposerProps extends Omit<ComponentProps<"div">, "children" | "onSend"> {
