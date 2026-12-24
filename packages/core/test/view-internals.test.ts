@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { createState, nodeSpecs } from "../src";
-import { TextSelection } from "prosemirror-state";
-import { flushDOM, holdDOMSelection, redescribeDoc, releaseDOMSelection } from "../src/view-internals";
+import { type Selection, TextSelection } from "prosemirror-state";
+import { flushDOM, holdDOMSelection, redescribeDoc } from "../src/view-internals";
 
 // core/src/view-internals.ts reaches into prosemirror-view's private parts. Each reach is checked
 // before it is used, so a release that moves one makes its feature step aside; this holds them to
@@ -60,16 +60,14 @@ test("during a press, only a new state selection is drawn", () => {
     drawn++;
     sync(force);
   };
-  const edit = () => {
-    if (!view) return;
-    view.updateState(view.state.apply(view.state.tr.insertText("!", view.state.doc.content.size - 1)));
-  };
-  holdDOMSelection(view);
+  const edit = () => view?.updateState(view.state.apply(view.state.tr.insertText("!", view.state.doc.content.size - 1)));
+  let pressedAt: Selection | null = view.state.selection;
+  holdDOMSelection(view, () => !!pressedAt && !!view?.state.selection.eq(pressedAt));
   edit();
   expect(drawn).toBe(0);
   view.updateState(view.state.apply(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2))));
   expect(drawn).toBe(1);
-  releaseDOMSelection(view);
+  pressedAt = null;
   edit();
   expect(drawn).toBe(2);
 });

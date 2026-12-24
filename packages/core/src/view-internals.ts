@@ -1,4 +1,4 @@
-import type { Selection, Transaction } from "prosemirror-state";
+import type { Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 // Every reach into prosemirror-view's private parts, in one module that nothing exports in public
@@ -52,34 +52,22 @@ export function flushDOM(view: EditorView): void {
   if (!view.isDestroyed) observerOf(view)?.forceFlush(true);
 }
 
-/** The state's selection as each view's press began, while the pointer is down. */
-const pressedAt = new WeakMap<EditorView, Selection>();
-const holding = new WeakSet<SelectionReader>();
+const holds = Symbol("holdsDOMSelection");
 
 /**
- * @internal Leave the DOM's selection to the browser while a pointer is down in `view`: until
- * `releaseDOMSelection`, an update that keeps the state's selection doesn't draw it over the
- * gesture's, as prosemirror-view does after any redraw (a decoration that goes as focus comes).
- * Chromium drops a gesture's selection that script draws over, even with the same one. A selection
- * the state changes to (a triple-click's) is drawn, and the view reads the gesture's as it changes.
+ * @internal Leave the DOM's selection to the browser while `holding()`: an update then doesn't draw
+ * the state's selection over the browser's, as prosemirror-view does after any redraw (a decoration
+ * that goes as focus comes). For a press, as Chromium drops a gesture's selection that script draws
+ * over, even with the same one.
  */
-export function holdDOMSelection(view: EditorView): void {
+export function holdDOMSelection(view: EditorView, holding: () => boolean): void {
   const reader = view.isDestroyed ? null : selectionSyncOf(view);
-  if (!reader) return;
-  pressedAt.set(view, view.state.selection);
-  if (holding.has(reader)) return;
-  holding.add(reader);
+  if (!reader || Reflect.get(reader, holds)) return;
   const sync = reader.sync.bind(reader);
   reader.sync = (force) => {
-    const at = pressedAt.get(view);
-    if (!force && at && view.state.selection.eq(at)) return;
-    sync(force);
+    if (force || !holding()) sync(force);
   };
-}
-
-/** @internal The pointer `holdDOMSelection` held for is up. */
-export function releaseDOMSelection(view: EditorView): void {
-  pressedAt.delete(view);
+  Reflect.set(reader, holds, true);
 }
 
 /** Run `read` with `target[key]` replaced by `value`, putting back the own property (or its absence) after. */

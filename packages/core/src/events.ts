@@ -1,8 +1,8 @@
-import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
+import { Plugin, type PluginView, type Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { ChangeReason, ChangeSource } from "./details";
 import { isDOMNode } from "./dom";
-import { holdDOMSelection, releaseDOMSelection } from "./view-internals";
+import { holdDOMSelection } from "./view-internals";
 import { ViewPlugin } from "./view";
 
 // What the view is handling as a transaction is dispatched, so every transaction a person made says
@@ -38,6 +38,12 @@ class ViewEvents implements PluginView {
   current: ChangeSource | null = null;
   /** The key or press whose `selectionchange` the view is handling, for the selection it reads. */
   selecting: ChangeSource | null = null;
+  /**
+   * The state's selection as a press in the text began, while the pointer is down: until the state
+   * changes it (a triple-click's), the view leaves the browser's gesture selection be, and reads it
+   * as it changes.
+   */
+  private pressedAt: Selection | null = null;
   /** The last key or press, and when, for the `selectionchange` that follows it. */
   private origin: { source: ChangeSource; at: number } | null = null;
   private ending: ReturnType<typeof setTimeout> | undefined;
@@ -57,12 +63,19 @@ class ViewEvents implements PluginView {
     if (!reason || !isDOMNode(event.target) || !this.view.dom.contains(event.target)) return;
     const source = { reason, event };
     if (reason === "keyboard" || reason === "pointer") this.origin = { source, at: event.timeStamp };
-    if (event.type === "pointerdown" && isPrimary(event)) holdDOMSelection(this.view);
+    if (event.type === "pointerdown" && isPrimary(event)) {
+      this.pressedAt = this.view.state.selection;
+      holdDOMSelection(this.view, this.holding);
+    }
     this.start(source);
   };
 
+  private readonly holding = () => !!this.pressedAt && this.view.state.selection.eq(this.pressedAt);
+
   // In the capture phase, so the view's own release (prosemirror-view's mouseup) draws what it selects.
-  private readonly released = () => releaseDOMSelection(this.view);
+  private readonly released = () => {
+    this.pressedAt = null;
+  };
 
   private readonly selected = (event: Event) => {
     const { origin } = this;
@@ -89,7 +102,6 @@ class ViewEvents implements PluginView {
     for (const type of Object.keys(reasons)) this.win?.removeEventListener(type, this.handle, true);
     this.win?.removeEventListener("selectionchange", this.selected, true);
     for (const type of RELEASES) this.win?.removeEventListener(type, this.released, true);
-    releaseDOMSelection(this.view);
   }
 }
 
