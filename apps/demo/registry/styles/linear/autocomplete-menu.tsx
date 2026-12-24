@@ -340,7 +340,7 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium",
+        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium",
         "border bg-popover text-popover-foreground rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
         className,
       )}

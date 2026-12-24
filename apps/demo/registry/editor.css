@@ -949,6 +949,7 @@
     grid-column: 1 / -1;
   }
   :where([data-slot="editor-content"]) :where([data-slot="code-gutter"]) {
+    display: none;
     grid-area: 1 / 1;
     box-sizing: content-box;
     min-width: 2ch;
@@ -1059,6 +1060,7 @@
   }
   /* Delete, after a 1px rule, hidden unless a look shows it. */
   :where([data-slot="editor-content"]) :where([data-slot="page-code-header-delete"]) {
+    display: none;
     align-items: center;
   }
   :where([data-slot="editor-content"]) :where([data-slot="page-code-header-delete"])::before {

@@ -7,7 +7,7 @@ export default {
   "ai-edit-input": "rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=toolbar]_&]:rounded-[4px] px-2.5",
   "ai-edit-reply": "px-2.5",
   "autocomplete-menu":
-    "w-[min(240px,var(--available-width))] rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium",
+    "max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium",
   "autocomplete-menu-footer": "border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))]",
   "autocomplete-menu-preview":
     "border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] rounded-[10px] [box-shadow:lch(0_0_0_/_0.02)_0_6px_18px,lch(0_0_0_/_0.04)_0_3px_9px,lch(0_0_0_/_0.04)_0_1px_1px] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[8px] [&:where(.style-linear_[data-menu=blocks],_.style-linear_[data-menu=blocks]_*)]:shadow-none dark:[box-shadow:0_3px_8px_lch(0_0_0_/_0.125),0_2px_5px_lch(0_0_0_/_0.125),0_1px_1px_lch(0_0_0_/_0.125)]",
@@ -71,6 +71,7 @@ export default {
     "[border-width:0.5px] h-5.25 min-w-5.25 border-[color:light-dark(lch(91.9_0_282),_lch(20.28_1.93_272))] px-1 text-[color:light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
   "cn-editor-tooltip-popup":
     "[border-width:0.5px] border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] data-[side=top]:mb-2 data-[side=bottom]:mt-2 data-[side=left]:me-2 data-[side=right]:ms-2 [&_b]:text-[color:light-dark(lch(20_1_282),_lch(91.178_1.425_272))]",
+  "cn-emoji-menu-popup": "max-h-[min(var(--available-height),417px)]",
   "cn-emoji-menu-popup-emoji-width": "w-[max-content]",
   "cn-emoji-menu-row": "w-3.75 text-[length:15px]",
   "cn-emoji-picker-icon":

@@ -51,6 +51,10 @@
   :where(.style-notion) :where([data-slot="editor-content"]) > :where(h4) {
     padding-block-start: 8px;
   }
+  /* Notion pads H1 to H4 above; H5 and H6, which it lacks, keep none. */
+  :where(.style-notion) :where([data-slot="editor-content"]) > :where(h5, h6) {
+    padding-block-start: 0;
+  }
   :where(.style-notion) :where([data-slot="editor-content"]) > :where(blockquote, aside) {
     margin-block: calc(var(--editor-block-gap) + 8px) 8px;
   }

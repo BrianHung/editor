@@ -36,7 +36,7 @@ export function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, ra
         <AutocompleteMenu.Popup
           menu="emoji"
           className={cn(
-            "cn-emoji-menu-popup max-h-[min(var(--available-height),18rem)] max-w-(--available-width)",
+            "max-w-(--available-width) max-h-[min(var(--available-height),417px)] cn-emoji-menu-popup",
             columns > 1 ? "w-max" : "w-[max-content] cn-emoji-menu-popup-emoji-width",
             className,
           )}

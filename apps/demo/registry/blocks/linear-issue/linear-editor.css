@@ -501,6 +501,10 @@
       border-radius: 2px;
       background: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
     }
+    /* A heading's next block: 16px under an H1 or H2, 6px under an H3. */
+    :where([data-slot="editor-content"]) > :where(h1, h2) + :where(*) {
+      margin-block-start: 16px;
+    }
     :where([data-slot="editor-content"]) > :where(h3) + :where(*),
     :where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list),
     :where([data-slot="editor-content"]) :where(.list-content > .prosemirror-flat-list) {

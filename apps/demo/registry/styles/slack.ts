@@ -7,7 +7,7 @@ export default {
   "ai-edit-input": "rounded-none placeholder:text-[light-dark(#454447,_#b9babd)] px-4",
   "ai-edit-reply": "px-4",
   "autocomplete-menu":
-    "w-[min(32rem,var(--available-width))] rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)]",
+    "w-[min(32rem,var(--available-width))] rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)]",
   "autocomplete-menu-footer":
     "border-transparent py-2 px-0 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:py-3",
   "autocomplete-menu-preview":
@@ -77,6 +77,7 @@ export default {
   "cn-editor-tooltip-kbd": "h-5 min-w-5 rounded-[4px] bg-[color:#000] px-1 font-normal text-[color:light-dark(#fff,_#f8f8f8)]",
   "cn-editor-tooltip-popup":
     "[transition-timing-function:linear] [flex-direction:column] data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 [&_b]:text-[color:light-dark(#fff,_#f8f8f8)]",
+  "cn-emoji-menu-popup": "max-h-[min(var(--available-height),13.75rem)]",
   "cn-emoji-menu-popup-emoji-width": "w-105",
   "cn-emoji-menu-row": "w-5.5 text-[length:22px]",
   "cn-emoji-picker-icon":

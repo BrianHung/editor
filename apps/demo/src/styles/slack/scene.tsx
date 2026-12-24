@@ -8,7 +8,7 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { cn } from "@/lib/utils";
 import { Message } from "@/components/message";
-import { MessageComposer } from "@/components/message-composer";
+import { MessageComposer } from "@/registry/styles/slack/message-composer";
 import { people } from "@/components/sample-data";
 import { SlackComposer, slackMessage, slackText } from "@/registry/styles/slack/slack-composer";
 import { ld, SceneFrame } from "../kit";
