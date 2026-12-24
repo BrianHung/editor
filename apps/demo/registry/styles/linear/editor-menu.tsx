@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans border bg-popover py-1 px-1 text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium cn-editor-menu-surface";
+  "font-sans border bg-popover py-1 px-1 text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -40,7 +40,7 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-8.5 rounded-[6px] px-2.5 text-[length:13px] leading-[unset] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] data-popup-open:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px] [[data-menu=toolbar]_&]:px-2 [[data-menu=toolbar]_&]:min-h-7 cn-editor-menu-item";
+  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-8.5 rounded-[6px] px-2.5 text-[length:13px] leading-[unset] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] data-popup-open:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:min-h-7 cn-editor-menu-item";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
@@ -135,7 +135,7 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
      * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
      */
     initialFocus?: boolean | (() => boolean) | undefined;
-    /** The menu's name, as `data-menu`, for a style to size it apart: `[[data-menu=color]_&]:w-55`. */
+    /** The menu's name, as `data-menu`, for a style to size it apart: `data-[menu=color]:w-55`. */
     "data-menu"?: string | undefined;
   };
 
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 pb-1 font-medium text-xs leading-[1.2] px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=people]_&]:p-[9px_10px_4.6px] [[data-menu=toolbar]_&]:px-2", className)}
+      className={cn("pt-1.5 pb-1 font-medium text-xs leading-[1.2] px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2", className)}
       {...props}
     />
   );

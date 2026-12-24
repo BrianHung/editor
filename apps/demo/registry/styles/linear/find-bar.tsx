@@ -49,7 +49,7 @@ const textButton =
   "h-7 flex-none gap-0 border-0 px-2 text-sm disabled:opacity-40 disabled:hover:bg-transparent rounded-[9999px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] hover:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] cn-find-bar-text";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
-const field = "h-7 w-auto min-w-0 flex-1 dark:bg-transparent focus-within:border-primary rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] [[data-menu=toolbar]_&]:rounded-[4px] cn-find-bar-field";
+const field = "h-7 w-auto min-w-0 flex-1 dark:bg-transparent focus-within:border-primary rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-find-bar-field";
 
 /** The text in a field, over your `InputGroupInput`. */
 const input = "h-full px-2 py-0 text-base sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-find-bar-input";
@@ -99,7 +99,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
           "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
           className,
         )}
         {...props}

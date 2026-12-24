@@ -161,7 +161,7 @@ export function MenuSkeleton({
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
           key={i}
-          className="flex items-center h-[calc(34px+6px)] px-2.5 [[data-menu=toolbar]_&]:px-2 [[data-menu=toolbar]_&]:h-[calc(28px+6px)] gap-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 cn-autocomplete-row-menu-skeleton"
+          className="flex items-center h-[calc(34px+6px)] px-2.5 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:h-[calc(28px+6px)] gap-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 cn-autocomplete-row-menu-skeleton"
         >
           <span className="flex flex-none justify-center w-5 cn-autocomplete-row-menu-skeleton-icon-size">
             <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-4.5 w-4 rounded-sm bg-muted" />

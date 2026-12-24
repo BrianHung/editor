@@ -150,7 +150,7 @@ function Items({
   );
 }
 
-const sectionLabel = "pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [[data-menu=block]_&]:py-1.75 [[data-menu=color]_&]:p-[6px_8px_9.5px] leading-[calc(1/0.75)] cn-block-menu-section";
+const sectionLabel = "pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[calc(1/0.75)] cn-block-menu-section";
 
 /**
  * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the

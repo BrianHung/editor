@@ -14,7 +14,7 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
-  "flex size-7 flex-none items-center justify-center outline-none rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] focus-visible:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] aria-pressed:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px] cn-emoji-picker-icon";
+  "flex size-7 flex-none items-center justify-center outline-none rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] focus-visible:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] aria-pressed:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-emoji-picker-icon";
 
 /** The search field, with the skin tone menu at its end. */
 function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
@@ -30,7 +30,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
         />
         <EmojiPicker.SearchClear
           data-slot="emoji-picker-search-clear"
-          className="absolute right-0 flex size-6 items-center justify-center rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px]"
+          className="absolute right-0 flex size-6 items-center justify-center rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]"
         >
           <EditorIcons.close aria-hidden className="size-3.5" />
         </EmojiPicker.SearchClear>
@@ -41,7 +41,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
         </EmojiPicker.SkinToneTrigger>
         <EmojiPicker.SkinToneOptions
           data-slot="emoji-picker-skin-tone-options"
-          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex border bg-popover p-0.5 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px]"
+          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex border bg-popover p-0.5 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]"
         >
           {(tone) => (
             <EmojiPicker.SkinToneOption data-slot="emoji-picker-skin-tone-option" tone={tone} className={ICON_BUTTON}>
@@ -87,7 +87,7 @@ function EmojiGrid() {
               {() => (
                 <EmojiPicker.ListCell
                   data-slot="emoji-picker-cell"
-                  className="flex cursor-default items-center justify-center outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary rounded-[6px] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px]"
+                  className="flex cursor-default items-center justify-center outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary rounded-[6px] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]"
                 />
               )}
             </EmojiPicker.ListItems>
@@ -179,7 +179,7 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         className={cn(
           "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
           "border bg-popover ring-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
         )}
       >
         <EmojiPickerPanel

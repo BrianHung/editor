@@ -150,7 +150,7 @@ function Items({
   );
 }
 
-const sectionLabel = "pt-1.5 pb-1 font-medium text-xs leading-[calc(1/0.75)] px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=people]_&]:p-[9px_10px_4.6px] [[data-menu=toolbar]_&]:px-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pt-1.5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pb-1 cn-block-menu-section";
+const sectionLabel = "pt-1.5 pb-1 font-medium text-xs leading-[calc(1/0.75)] px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pt-1.5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pb-1 cn-block-menu-section";
 
 /**
  * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the

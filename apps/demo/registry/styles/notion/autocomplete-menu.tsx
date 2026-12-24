@@ -252,7 +252,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "pt-1.5 px-2 font-medium static top-0 z-1 bg-transparent block pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [[data-menu=block]_&]:py-1.75 [[data-menu=color]_&]:p-[6px_8px_9.5px] leading-[1.2] cn-autocomplete-menu-group";
+const groupLabel = "pt-1.5 px-2 font-medium static top-0 z-1 bg-transparent block pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2] cn-autocomplete-menu-group";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);

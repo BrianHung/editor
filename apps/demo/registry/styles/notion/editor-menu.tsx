@@ -135,7 +135,7 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
      * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
      */
     initialFocus?: boolean | (() => boolean) | undefined;
-    /** The menu's name, as `data-menu`, for a style to size it apart: `[[data-menu=color]_&]:w-55`. */
+    /** The menu's name, as `data-menu`, for a style to size it apart: `data-[menu=color]:w-55`. */
     "data-menu"?: string | undefined;
   };
 
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [[data-menu=block]_&]:py-1.75 [[data-menu=color]_&]:p-[6px_8px_9.5px] leading-[1.2]", className)}
+      className={cn("pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2]", className)}
       {...props}
     />
   );
@@ -269,7 +269,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [[data-menu=color]_&]:size-6.5"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5"
         >
           {icon}
         </span>

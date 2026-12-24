@@ -127,7 +127,7 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [[data-menu=color]_&]:size-6.5 cn-autocomplete-row-menu-row"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5 cn-autocomplete-row-menu-row"
         >
           {icon}
         </span>
@@ -163,7 +163,7 @@ export function MenuSkeleton({
           key={i}
           className="flex items-center gap-2 px-2 h-8.75 cn-autocomplete-row-menu-skeleton"
         >
-          <span className="flex flex-none justify-center w-5 [[data-menu=color]_&]:w-6.5 cn-autocomplete-row-menu-skeleton-icon-size">
+          <span className="flex flex-none justify-center w-5 [:is([data-menu=color],[data-menu=color]_*)&]:w-6.5 cn-autocomplete-row-menu-skeleton-icon-size">
             <span className="h-4.5 w-4 rounded-sm bg-[color:light-dark(rgb(55_53_47_/_0.06),_rgb(255_255_255_/_0.055))] cn-autocomplete-row-menu-skeleton-menu-skeleton" />
           </span>
           <span
