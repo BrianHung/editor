@@ -52,7 +52,7 @@ export function applyDispatch(state: EditorState, tr: Transaction, { view, onCha
       "core/dispatch-in-listener",
       "A change listener dispatched, but the change it hears isn't applied yet. Dispatch after it, from an effect or a microtask.",
     );
-  const during = view && viewEventOf(view);
+  const during = view && viewEventOf(view, tr);
   if (during && tr.getMeta(viewEventKey) === undefined) tr.setMeta(viewEventKey, during);
   const corrected = correctTransaction(state, tr);
   let applied = state.applyTransaction(corrected);

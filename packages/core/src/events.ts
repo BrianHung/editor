@@ -1,4 +1,4 @@
-import { Plugin, type PluginView } from "prosemirror-state";
+import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { ChangeReason, ChangeSource } from "./details";
 import { isDOMNode } from "./dom";
@@ -32,9 +32,12 @@ const SELECTION_ORIGIN = 50;
 class ViewEvents implements PluginView {
   /** The event the view is handling, or null once the task that brought it is over. */
   current: ChangeSource | null = null;
+  /** The key or press whose `selectionchange` the view is handling, for the selection it reads. */
+  selecting: ChangeSource | null = null;
   /** The last key or press, and when, for the `selectionchange` that follows it. */
   private origin: { source: ChangeSource; at: number } | null = null;
   private ending: ReturnType<typeof setTimeout> | undefined;
+  private selectedEnding: ReturnType<typeof setTimeout> | undefined;
   private readonly win: (Window & typeof globalThis) | null;
 
   constructor(private readonly view: EditorView) {
@@ -54,7 +57,12 @@ class ViewEvents implements PluginView {
 
   private readonly selected = (event: Event) => {
     const { origin } = this;
-    if (origin && event.timeStamp - origin.at < SELECTION_ORIGIN && this.view.hasFocus()) this.start(origin.source);
+    if (!origin || event.timeStamp - origin.at >= SELECTION_ORIGIN || !this.view.hasFocus()) return;
+    this.selecting = origin.source;
+    clearTimeout(this.selectedEnding);
+    this.selectedEnding = setTimeout(() => {
+      this.selecting = null;
+    });
   };
 
   /** In flight for the rest of the event's task: its microtasks too, where the view reads the DOM's change. */
@@ -68,6 +76,7 @@ class ViewEvents implements PluginView {
 
   destroy() {
     clearTimeout(this.ending);
+    clearTimeout(this.selectedEnding);
     for (const type of Object.keys(reasons)) this.win?.removeEventListener(type, this.handle, true);
     this.win?.removeEventListener("selectionchange", this.selected, true);
   }
@@ -78,5 +87,13 @@ const events = ViewPlugin.define((view) => new ViewEvents(view), { name: "viewEv
 /** The plugin that follows what each view handles; `resolveExtension` adds it to every editor. */
 export const viewEvents = new Plugin({ view: events.view });
 
-/** @internal The DOM event `view` is handling, as the reason it gives a change, or null when it handles none. */
-export const viewEventOf = (view: EditorView): ChangeSource | null => events.get(view)?.current ?? null;
+/**
+ * @internal The DOM event `view` is handling as it is dispatched `tr`, as the reason it gives a
+ * change, or null when it handles none. A selection the view reads as the browser reports a key's
+ * or a press's move is that key's or press's.
+ */
+export function viewEventOf(view: EditorView, tr: Transaction): ChangeSource | null {
+  const handling = events.get(view);
+  if (!handling) return null;
+  return handling.current ?? (tr.selectionSet && !tr.docChanged ? handling.selecting : null);
+}
