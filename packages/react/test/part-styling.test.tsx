@@ -28,8 +28,9 @@ const Toggle = forwardRef<HTMLButtonElement, PartProps<"button", ToggleState> & 
   });
 });
 
-// Compiled StyleX: what `stylex.create` gives once the compiler has run.
-const compiled = { $$css: true, color: "x1e2nbdu", fontWeight: "x117nqv4" } as const;
+// Compiled StyleX: what `stylex.create` gives once the compiler has run. Its class names are branded
+// strings only the compiler makes, so a literal stands in for them.
+const compiled = { $$css: true, color: "x1e2nbdu", fontWeight: "x117nqv4" } as unknown as stylex.CompiledStyles;
 
 test("a part takes classes, a state function, or stylex.props", () => {
   render(
