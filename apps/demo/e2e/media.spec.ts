@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 // Tall enough that the drags' starts and ends are on screen together.

@@ -14,24 +14,16 @@
 // And when another package's API names one of core's tools for writing a facet (`Facet.ComputeContext`)
 // rather than a contract (`Command.Named`), or a type built of another (`Pick`, `Partial`) but a
 // component's props. And when a `filterTransaction`, or a facet's input that judges a transaction,
-// changes the transaction it judges, and when a facet rewrites one. Each reads the syntax tree
-// (scripts/rules.ts), and test/checks.test.ts holds each to the violations it must fail.
+// changes the transaction it judges, when a facet rewrites one, and when a view's dispatch is
+// replaced. Those two, and the `combine` check, read the type checker (scripts/checked-rules.ts), so
+// an alias, a helper in another file or a method of an `EditorView` is what it is; the rest read the
+// syntax tree (scripts/rules.ts). test/checks.test.ts holds each to the violations it must fail.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  booleanBundles,
-  borrowedHelpers,
-  mutatingFilters,
-  camelCaseValues,
-  citedProducts,
-  facetNameProblems,
-  firstWins,
-  productNames,
-  silentCatches,
-  transactionFacets,
-} from "./rules.ts";
+import { keptInputs, packagesProgram, transactionChanges } from "./checked-rules.ts";
+import { booleanBundles, borrowedHelpers, camelCaseValues, citedProducts, facetNameProblems, productNames, silentCatches } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -73,15 +65,14 @@ const sources = execFileSync("git", ["ls-files", "--", "*/src/*"], { cwd: root, 
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f));
 const texts = sources.map((file) => ({ file: `packages/${file}`, text: readFileSync(join(root, file), "utf8") }));
-const transactions = transactionFacets(texts);
-const byPath = new Map(texts.map(({ file, text }) => [file, text]));
-const load = (file) => byPath.get(file);
+const program = packagesProgram(join(root, ".."), { rootNames: sources.map((file) => join(root, file)) });
 for (const { file, text } of texts) {
+  const path = join(root, "..", file);
   for (const { line, code } of facetNameProblems(file, text)) facets.push(`${file}:${line}: ${code}`);
   if (!file.startsWith("packages/test-utils/")) for (const { line, name } of citedProducts(file, text)) cited.push(`${file}:${line}: ${name}`);
-  for (const { line, code } of firstWins(file, text)) silent.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of keptInputs(program, path)) silent.push(`${file}:${line}: ${code}`);
   for (const { line, code } of silentCatches(file, text)) catches.push(`${file}:${line}: ${code}`);
-  for (const { line, code } of mutatingFilters(file, text, transactions, load)) filters.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of transactionChanges(program, path)) filters.push(`${file}:${line}: ${code}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
@@ -107,7 +98,7 @@ if (catches.length)
   console.error(`Errors dropped without a reason; say in a comment why the fallback is right, or use a lookup that answers null:\n  ${catches.join("\n  ")}`);
 if (filters.length)
   console.error(
-    `Transaction judges that change the transaction they judge, and facets that rewrite one; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
+    `Transaction judges that change the transaction they judge, facets that rewrite one, and views whose dispatch is replaced; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
   );
 if (borrowed.length)
   console.error(

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 /*
  * content.css's tokens for what it once wrote as fixed values: their defaults draw what those values

@@ -247,7 +247,7 @@ test("a view releases the states before the one it shows", async () => {
 });
 
 test("a correction joins its edit and skips a peer's", () => {
-  // Every paragraph ends in "!": the correction adds it inside the edit that typed without it.
+  // Every paragraph ends in "!": the correction adds it after the edit that typed without it, in state.apply.
   const exclaim = correction.of((tr) => {
     if (!tr.docChanged || tr.doc.textContent.endsWith("!")) return;
     tr.insertText("!", tr.doc.content.size - 1);
@@ -262,7 +262,7 @@ test("a correction joins its edit and skips a peer's", () => {
   v.dispatch(StateEffect.add(v.state.tr.insertText("x", 1), remoteEffect.of(true)));
   v.dispatch(StateEffect.add(v.state.tr.delete(8, 9), remoteEffect.of(true)));
   expect(v.state.doc.textContent).toBe("xhelloo");
-  expect(heard).toEqual([1, 1, 1]);
+  expect(heard).toEqual([2, 1, 1]);
   // Applied without the view's dispatch, as a test or a server does: corrected all the same.
   const applied = v.state.apply(v.state.tr.insertText("y", 1));
   expect(applied.doc.textContent).toBe("yxhelloo!");

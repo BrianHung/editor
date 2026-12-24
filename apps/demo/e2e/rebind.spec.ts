@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { focusSettled, lineEnd, selectToLineStart } from "./keys";
 
 // Every package's own shortcut is a named command; the keys example moves each with `bind`. The

@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Each host's box from the same parts, on a desktop and on a 390px phone, light and dark: the box
 // fits its column, its buttons sit inside it in the host's rows, and its keys send.

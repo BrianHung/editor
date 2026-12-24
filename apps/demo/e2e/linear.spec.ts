@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { docEnd, focusSettled, lineEnd, selectToLineStart } from "./keys";
 import { css, inside, listLayout } from "./measured";
 import { positioned, toMiddle } from "./position";

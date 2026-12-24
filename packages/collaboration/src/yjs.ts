@@ -113,18 +113,52 @@ function followingRoots(sync: Plugin): Plugin {
 }
 
 /**
+ * `sync`, y-prosemirror's plugin, keeping what it drew when ProseMirror only makes its view again, as
+ * it makes every plugin's when the plugins change (a compartment reconfigured, going offline). Its view
+ * draws the whole document from the fragment as it starts, putting the selection back as text at its
+ * old ends, which a node selection's aren't. The same view on the document it last drew needs no
+ * drawing (docs/upstream/y-prosemirror-rerender.md).
+ */
+function keptDrawing(sync: Plugin): Plugin {
+  const make = sync.spec.view;
+  if (!make) return sync;
+  // The view and document it last drew: y-prosemirror's binding is one fragment's in one view.
+  let drawn: { view: EditorView; doc: Node } | null = null;
+  return new Plugin({
+    ...sync.spec,
+    view(view) {
+      const binding: ProsemirrorBinding | undefined = ySyncPluginKey.getState(view.state)?.binding;
+      const kept = !!binding && drawn?.view === view && drawn.doc === view.state.doc;
+      const rerender = binding?._forceRerender;
+      if (binding && kept) binding._forceRerender = () => {};
+      const made = make(view);
+      if (binding && kept && rerender) binding._forceRerender = rerender;
+      drawn = { view, doc: view.state.doc };
+      return {
+        update(at, before) {
+          made.update?.(at, before);
+          drawn = { view: at, doc: at.state.doc };
+        },
+        destroy: () => made.destroy?.(),
+      };
+    },
+  });
+}
+
+/**
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
  * theirs (`isRemoteTransaction`). An undo or redo of this editor's own undo manager
  * (`yUndoPlugin`), which it applies as it applies a peer's change, is this editor's
  * (`isHistoryTransaction`); another editor's on the same `Y.Doc` is a peer's. What other plugins
  * append to either goes to the fragment too (`writeAppended`). y-prosemirror writes a node's
  * attributes but not its marks, so they go as an attribute (`nodeMarksAsAttrs`), and a node
- * selection another peer's change took the node from is kept as text (`nodeSelectionGuard`).
+ * selection another peer's change took the node from is kept as text (`nodeSelectionGuard`). Plugins
+ * changing keep what it drew (`keptDrawing`).
  */
 export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
   return union(
     nodeMarksAsAttrs(),
-    plugin.of([nodeSelectionGuard, followingRoots(ySyncPlugin(fragment, options))]),
+    plugin.of([nodeSelectionGuard, keptDrawing(followingRoots(ySyncPlugin(fragment, options)))]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
     plugin.of(
       writeAppended(

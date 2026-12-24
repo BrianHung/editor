@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned, toMiddle } from "./position";
 
 /** A new code block on the page's last line, with the cursor in it. */

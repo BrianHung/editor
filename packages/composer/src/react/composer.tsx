@@ -37,11 +37,15 @@ function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
     view.focus();
     if (!view.hasFocus() && ++frames < FOCUS_FRAMES && win) id = win.requestAnimationFrame(attempt);
   };
-  // From a passive effect, after React's commit, which a dispatch (focusing dispatches too) would
-  // flush in the middle of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
-  const { state } = view;
-  view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
-  attempt();
+  // In a microtask: an effect of a click's render runs inside React's commit, which a dispatch
+  // (focusing dispatches too) would flush in the middle of. Still before any key, so keys typed right
+  // after what opened the box (↑ to edit) land in it.
+  queueMicrotask(() => {
+    if (!live || view.isDestroyed) return;
+    const { state } = view;
+    view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
+    attempt();
+  });
   return () => {
     live = false;
     if (id) win?.cancelAnimationFrame(id);

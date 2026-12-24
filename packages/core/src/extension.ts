@@ -19,16 +19,16 @@ export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructo
 /**
  * @internal What a transaction of the editor's own is recorded as, highest precedence first: `tr`
  * itself, or another transaction from the same state, made without changing `tr` (the suggest mode
- * records an edit as suggestions). Run where corrections are, before them, and the mode's guard
- * judges a transaction as its rewrite: so `state.apply` ends where a view's dispatch does.
+ * records an edit as suggestions). Run by `correctTransaction` before the transaction applies, the
+ * only place it can be replaced; the mode's guard refuses an edit its mode records otherwise.
  */
 export const rewrite = Facet.define<(tr: Transaction, state: EditorState) => Transaction>({ name: "rewrite" });
 
 /**
  * Corrections that keep an invariant inside the transaction that would break it: each adds to `tr`
- * the steps that restore it. A view's dispatch runs them on each of the editor's own transactions
- * before it applies, so the fix is part of the edit and undoes with it; `state.apply` runs them on
- * a copy and appends the steps they add, in the same undo event. A correction that only an edit
+ * the steps that restore it. `state.apply` runs them on a copy of each of the editor's own
+ * transactions and appends the steps they add, in the same undo event, in a view as in a bare
+ * state. A correction that only an edit
  * needs checks `tr.docChanged`. Never on another peer's edit (`isRemoteTransaction`), which its own
  * peer corrected, nor on an undo or redo, which goes back to a document already corrected.
  */

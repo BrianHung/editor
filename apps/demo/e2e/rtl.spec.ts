@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { docEnd } from "./keys";
 import { positioned } from "./position";
 

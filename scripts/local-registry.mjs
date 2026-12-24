@@ -70,7 +70,7 @@ export async function startRegistry(packages, { files = {} } = {}) {
       integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
     });
   }
-  function packument({ manifest, shasum, integrity, published }) {
+  function packument({ manifest, shasum, integrity, published: time }) {
     const { name, version } = manifest;
     const file = `${name.split("/").at(-1)}-${version}.tgz`;
     return {
@@ -78,7 +78,7 @@ export async function startRegistry(packages, { files = {} } = {}) {
       // `latest`, and a prerelease's tag (`alpha`), as `changeset publish` tags it.
       "dist-tags": { latest: version, ...Object.fromEntries((semver.prerelease(version)?.slice(0, 1) ?? []).map((tag) => [tag, version])) },
       versions: { [version]: { ...manifest, _id: `${name}@${version}`, dist: { tarball: `${url}/${name}/-/${file}`, shasum, integrity } } },
-      time: { created: published, modified: published, [version]: published },
+      time: { created: time, modified: time, [version]: time },
     };
   }
   // Package managers keep connections alive, which would hold `close` open.

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // The gallery's Notion scene, wide enough for the page's 708px text column and its 96px gutters.
 const notion = async (page: Page) => {

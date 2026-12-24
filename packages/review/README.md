@@ -144,7 +144,7 @@ const extension = union(basicSetup(), suggestions());
 
 The marks are in the document, so every peer sees the suggestions. Under `automergeSync`, which can't store marks on blocks, an edit that needs them is refused; see the collaboration README. Typing next to your own suggestion extends it.
 
-Each change is recorded as it applies, in `state.apply` as in a view: a bare `EditorState` records it too. Text an IME composes goes in as typed and is recorded when the composition ends. Another peer's edit, undo and redo are not rewritten. `suggestions({ generateId })` sets how ids are made; the default is random. `@editor-components/review/styles.css` draws insertions green and underlined, and deletions red and struck through. Style them by `ins[data-id]` and `del[data-id]`.
+Each change is recorded before it applies, by `correctTransaction` (from `@editor-components/core/binding`), which a view's dispatch and `Editor.Root` run; a bare `EditorState` records it when given that, and refuses the edit as typed. Text an IME composes goes in as typed and is recorded when the composition ends. Another peer's edit, undo and redo are not rewritten. `suggestions({ generateId })` sets how ids are made; the default is random. `@editor-components/review/styles.css` draws insertions green and underlined, and deletions red and struck through. Style them by `ins[data-id]` and `del[data-id]`.
 
 ### How edits are recorded
 

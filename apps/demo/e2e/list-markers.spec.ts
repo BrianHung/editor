@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Every look draws exactly one marker per list item, at every level, in both list models and both
 // color schemes: a bullet, a number, a checkbox or a toggle's arrow, never a look's own marker over

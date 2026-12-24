@@ -29,7 +29,7 @@ function blocks(text) {
 /** What an identifier is made from in render: a `const` inside a function, not through a hook. */
 const HOOKS = /^(React\.)?use(Memo|State|Ref|Callback)$/;
 
-function check(file, code, offset, problems) {
+function check(file, code, offset, found) {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const declarations = new Map();
   const collect = (node) => {
@@ -47,7 +47,7 @@ function check(file, code, offset, problems) {
   };
   const report = (node, why) => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart());
-    problems.push(`${relative(root, file)}:${line + 1 + offset}: ${why}`);
+    found.push(`${relative(root, file)}:${line + 1 + offset}: ${why}`);
   };
   const visit = (node) => {
     if (ts.isJsxAttribute(node) && node.name.getText(source) === "extension" && node.initializer && ts.isJsxExpression(node.initializer)) {

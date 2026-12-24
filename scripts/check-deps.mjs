@@ -131,12 +131,12 @@ const SINGLETONS = ["prosemirror-model", "prosemirror-state", "prosemirror-trans
 for (const name of packages.keys()) {
   const manifest = JSON.parse(readFileSync(join(repo, "packages", name, "package.json"), "utf8"));
   if (manifest.private) continue;
-  for (const dep of SINGLETONS.filter((dep) => dep in (manifest.dependencies ?? {})))
+  for (const dep of SINGLETONS.filter((single) => single in (manifest.dependencies ?? {})))
     problems.push(`packages/${name}/package.json: dependencies has ${dep}; a published package peers on it, so the app has one copy`);
 }
 const resolved = new Map();
 for (const [path, entry] of Object.entries(JSON.parse(readFileSync(join(repo, "package-lock.json"), "utf8")).packages)) {
-  const dep = SINGLETONS.find((dep) => path === `node_modules/${dep}` || path.endsWith(`/node_modules/${dep}`));
+  const dep = SINGLETONS.find((name) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`));
   if (dep && entry.version) resolved.set(dep, (resolved.get(dep) ?? new Set()).add(entry.version));
 }
 for (const [dep, versions] of resolved)

@@ -10,6 +10,7 @@ import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cacheEnv } from "./caches.mjs";
+import { plan } from "./plan.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const release = process.argv.includes("--release");
@@ -48,6 +49,12 @@ const full = [
   [[step("install", "npm run check:install")]],
 ];
 
+const phases = release ? full : landing;
+// Every step, each marked as it passes: a run that passes fewer than it planned fails, naming them.
+const planned = plan(
+  release ? "verify:release" : "verify",
+  phases.flat(2).map(({ name }) => name),
+);
 const times = [];
 const running = new Set();
 let failed = null;
@@ -63,6 +70,7 @@ function run({ name, command, env: extra }) {
       running.delete(child);
       const seconds = (Date.now() - started) / 1000;
       times.push({ name, seconds, ok: code === 0 });
+      if (code === 0) planned.done(name);
       if (code !== 0 && !failed) {
         failed = `${name} (${signal ?? `exit ${code}`})`;
         for (const other of running) {
@@ -93,7 +101,7 @@ for (const signal of ["SIGINT", "SIGTERM"])
     }
     process.exit(130);
   });
-for (const phase of release ? full : landing) {
+for (const phase of phases) {
   if (failed) break;
   await Promise.all(phase.map(lane));
 }
@@ -101,4 +109,5 @@ const total = (Date.now() - started) / 1000;
 const fmt = (s) => (s >= 60 ? `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2, "0")}s` : `${s.toFixed(1)}s`);
 console.log(`\n${release ? "verify:release" : "verify"}: ${failed ? `failed at ${failed}` : "passed"} in ${fmt(total)}`);
 for (const { name, seconds, ok } of times) console.log(`  ${ok ? "✓" : "✗"} ${name.padEnd(12)} ${fmt(seconds)}`);
-process.exit(failed ? 1 : 0);
+if (failed) process.exit(1);
+planned.finish();

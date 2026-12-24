@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ page }) => {
   // modes: viewing and commenting leave the page as it is, commenting adds comments, suggesting keeps edits as suggestions

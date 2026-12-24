@@ -227,6 +227,47 @@ test("combineConfig merges options and flags conflicts", () => {
   expect(Facet.combineConfig<Config>(conflicting, { limit: 10, label: "none" }, { limit: Math.max })).toEqual({ limit: 7, label: "none" });
 });
 
+test("combineConfig keeps each option and throws on conflicts", () => {
+  // Random inputs against the contract read off CodeMirror's loop: per key, the defined values in input order.
+  let seed = 7;
+  const random = (n: number) => {
+    seed = (seed * 16807) % 2147483647;
+    return seed % n;
+  };
+  const keys = ["a", "b", "c", "d"];
+  const merged = new Set(["c"]);
+  for (let run = 0; run < 500; run++) {
+    const inputs = Array.from({ length: random(4) }, () => {
+      const input: Record<string, number | undefined> = {};
+      for (const key of keys) if (random(2)) input[key] = random(3) ? random(3) : undefined;
+      return input;
+    });
+    const defaults: Record<string, number> = {};
+    for (const key of keys) if (random(2)) defaults[key] = 10;
+    const expected: Record<string, number | undefined> = {};
+    const conflicts: string[] = [];
+    for (const key of keys) {
+      const given = inputs.filter((input) => key in input).map((input) => input[key]);
+      const values = given.filter((value) => value !== undefined);
+      let value = values[0];
+      for (const next of values.slice(1))
+        if (next !== value) {
+          if (merged.has(key)) value = Math.max(value as number, next);
+          else conflicts.push(key);
+        }
+      if (value !== undefined) expected[key] = value;
+      else if (key in defaults) expected[key] = defaults[key];
+      else if (given.length) expected[key] = undefined;
+    }
+    const combine = () => Facet.combineConfig<Record<string, number | undefined>>(inputs, defaults, { c: (a, b) => Math.max(a ?? 0, b ?? 0) });
+    if (!conflicts.length) expect(combine()).toEqual(expected);
+    else {
+      expect(combine).toThrow(RangeError);
+      expect(combine).toThrow(new RegExp(`field "(${conflicts.join("|")})"`));
+    }
+  }
+});
+
 test("an input from a plugin's state follows that state", () => {
   const counter = new PluginKey<number>("counter");
   const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });

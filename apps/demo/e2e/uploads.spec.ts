@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./test";
 
 // An upload in one editor, followed from the other through Yjs awareness: Ada pastes a file, Grace
 // sees its name while it uploads and then the file. Whether Ada is still at it travels in her

@@ -4,7 +4,7 @@ import {
   type DiagnosticCode,
   type EditorMode,
   type Extension,
-  parseContent,
+  setContent,
   union,
   changedMapping,
   logWarning,
@@ -12,7 +12,7 @@ import {
 } from "@editor-components/core";
 import { correctTransaction, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
-import { EditorState, type Plugin, type Transaction } from "prosemirror-state";
+import { type EditorState, type Plugin, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { createEditorStore } from "../context";
@@ -125,8 +125,9 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
 
 /**
  * HTML content, which waits for a DOM to parse it in: a server renders the editor empty, and
- * hydrating must render what the server did. Once the editor is on the page it is parsed into a
- * new state, not a transaction: the content is where the editor starts, not an edit to undo.
+ * hydrating must render what the server did. Once the editor is on the page it replaces the empty
+ * document as the app's own write (`mode.markBookkeeping`), from the state the editor has, so its
+ * plugins keep their state: the content is where the editor starts, not an edit to undo or suggest.
  */
 export function useDeferredContent(store: Store, waiting: Content | undefined, onPage: boolean, update: (state: EditorState) => void) {
   const pending = useRef(waiting);
@@ -135,8 +136,8 @@ export function useDeferredContent(store: Store, waiting: Content | undefined, o
     const content = pending.current;
     if (content === undefined || !onPage) return;
     pending.current = undefined;
-    const { schema, plugins } = store.get();
-    update(EditorState.create({ schema, plugins, doc: parseContent(schema, content) }));
+    const state = store.get();
+    setContent(content)(state, (tr) => update(state.apply(mode.markBookkeeping(tr.setSelection(Selection.atStart(tr.doc))))));
   }, [onPage]);
 }
 

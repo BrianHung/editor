@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { plan } from "./plan.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cache = join(root, "node_modules/.cache/tsc");
@@ -29,6 +30,11 @@ const programs = [
 
 const run = promisify(execFile);
 let failed = false;
+// Every program, each marked as it passes: a run that checks fewer than it planned fails, naming them.
+const planned = plan(
+  "types",
+  programs.map(({ name }) => name),
+);
 const queue = [...programs];
 await Promise.all(
   [0, 1].map(async () => {
@@ -37,6 +43,7 @@ await Promise.all(
       try {
         await run(program.command, program.args, { cwd: join(root, program.dir), maxBuffer: 1 << 26 });
         console.log(`types: ${program.name} in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+        planned.done(program.name);
       } catch (error) {
         failed = true;
         console.error(`types: ${program.name} failed\n${error.stdout ?? ""}${error.stderr ?? ""}`);
@@ -44,4 +51,5 @@ await Promise.all(
     }
   }),
 );
-process.exit(failed ? 1 : 0);
+if (failed) process.exit(1);
+planned.finish();

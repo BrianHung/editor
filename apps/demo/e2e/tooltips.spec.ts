@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 test("page: the handle's buttons have tooltips", async ({ page }) => {

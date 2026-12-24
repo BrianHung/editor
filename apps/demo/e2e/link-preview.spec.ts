@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned } from "./position";
 
 test("resting on a page mention shows a preview card", async ({ page }) => {

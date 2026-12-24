@@ -6,6 +6,7 @@ import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { plan } from "./plan.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
@@ -26,6 +27,11 @@ const tested = dirs
   // so they don't end last.
   .sort((a, b) => (b.dir === "test") - (a.dir === "test"));
 
+// Every workspace, each marked as it passes: a run that tests fewer than it planned fails, naming them.
+const planned = plan(
+  "test-all",
+  tested.map(({ dir }) => dir),
+);
 const times = [];
 const failures = [];
 const queue = [...tested];
@@ -45,6 +51,7 @@ await Promise.all(
       times.push({ dir, seconds });
       const failed = result.error;
       if (failed) failures.push(dir);
+      else planned.done(dir);
       // A passing workspace's summary; a failing one's whole output.
       const output = failed
         ? result.output
@@ -67,3 +74,4 @@ if (failures.length) {
   console.error(`failed: ${failures.join(", ")}`);
   process.exit(1);
 }
+planned.finish();

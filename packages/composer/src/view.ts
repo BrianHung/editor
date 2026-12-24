@@ -227,6 +227,7 @@ class ComposerView {
           if (!signal.aborted) progress.set(id, 1);
           settle({ status: "done", src });
         },
+        // The uploader's error is its own to report: the box shows the file failed, and offers it again.
         () => {
           if (!signal.aborted) progress.set(id, null);
           settle({ status: "failed" });
@@ -246,6 +247,7 @@ class ComposerView {
       .then(() => this.handlers?.onSend?.(message))
       .then(
         () => false,
+        // A send that fails is the host's to report: its message comes back into the box.
         () => true,
       );
     deliveries.set(sent, outcome);

@@ -259,9 +259,9 @@ const dateFormatFrom = (f: string) => (f.startsWith("packages/mentions/test/") ?
 
 /** `dateMentions.toISO(d)` is `toISODate(d)`, imported from `/dates/format`. */
 function moveDateHelpers(f: string, text: string): string {
-  const used = DATE_FORMAT.filter(([member]) => new RegExp(`(?<![\\w$.])dateMentions\\.${member}(?![\\w$])`).test(text));
+  const used = DATE_FORMAT.filter(([helper]) => new RegExp(`(?<![\\w$.])dateMentions\\.${helper}(?![\\w$])`).test(text));
   if (!used.length) return text;
-  for (const [member, name] of used) text = text.replace(new RegExp(`(?<![\\w$.])dateMentions\\.${member}(?![\\w$])`, "g"), name);
+  for (const [helper, name] of used) text = text.replace(new RegExp(`(?<![\\w$.])dateMentions\\.${helper}(?![\\w$])`, "g"), name);
   if (!isCode(f) || f.startsWith("packages/mentions/src/dates/")) return text;
   const names = used.map(([, name]) => name).sort();
   const line = `import { ${names.join(", ")} } from "${dateFormatFrom(f)}";`;

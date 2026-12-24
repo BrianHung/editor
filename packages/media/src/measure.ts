@@ -27,6 +27,7 @@ export const measureMedia = transactionListener.of(({ transactions, state, view 
         measuring.delete(src);
         applySize(view, src, size);
       },
+      // A source that can't be measured keeps the box it has until it loads.
       () => {},
     );
   });

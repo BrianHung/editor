@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { focusSettled, lineEnd } from "./keys";
 
 /** The Notion page's text, with the cursor at its end. */

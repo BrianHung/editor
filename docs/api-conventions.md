@@ -532,7 +532,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `composer/no-attachment` | Error | Composer.Attachment: give it an attachment, or put it inside Composer.Attachments. |
 | `composer/no-attachments` | warning | useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }). |
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
-| `core/config-conflict` | Error | Config merge conflict for field "<key>". |
+| `core/config-conflict` | RangeError | Config merge conflict for field "<key>". |
 | `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
 | `core/facet-cycle` | Error | <name> is computed from itself. |
 | `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of(). |

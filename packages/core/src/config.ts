@@ -263,7 +263,7 @@ export function resolveExtension(
     applySwaps,
   );
   // First, so its state, which `facet.get` reads, is applied before the plugins that read it in theirs.
-  const corrects = [correction, rewrite].some((facet) => (groups.get(facet) ?? []).length > 0);
+  const corrects = (groups.get(correction) ?? []).length > 0;
   const out = firstOfEachKey([built.plugin, ...(corrects ? [corrections] : []), ...pluginList]);
   built.plugins = out;
   return { schema, plugins: out, components };

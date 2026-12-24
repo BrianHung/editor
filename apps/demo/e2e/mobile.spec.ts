@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // A phone: 375 CSS pixels wide, where a page wider than the screen zooms out to fit.
 test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });

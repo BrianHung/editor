@@ -429,7 +429,7 @@ function visitIdentifier(checker: ts.TypeChecker, file: string, id: ts.Identifie
     case "define":
     case "member": {
       const binding = entry.kind === "facetOf" ? (entry.facet as string) : entry.kind === "define" ? (entry.class as string) : (entry.feature as string);
-      const written = entry.kind === "facetOf" ? `${binding}.of` : entry.kind === "define" ? `${binding}.define` : `${binding}.${entry.member}`;
+      const spelled = entry.kind === "facetOf" ? `${binding}.of` : entry.kind === "define" ? `${binding}.define` : `${binding}.${entry.member}`;
       if (ts.isImportSpecifier(p)) {
         if (p.propertyName) return (site(p, `aliased import of ${entry.old}: import \`${binding}\` instead`), helpersFullyRewritten.set(entry.old, false));
         const module = checker.getSymbolAtLocation(p.parent.parent.parent.moduleSpecifier);
@@ -458,8 +458,8 @@ function visitIdentifier(checker: ts.TypeChecker, file: string, id: ts.Identifie
         helpersFullyRewritten.set(entry.old, false);
         return site(id, `\`${binding}\` isn't in scope; import it, then run again`);
       }
-      if (!ts.isCallExpression(p) || p.expression !== id) site(id, `${entry.old} used as a value, now \`${written}\`; check \`this\``);
-      edit(file, id.getStart(), id.getEnd(), written);
+      if (!ts.isCallExpression(p) || p.expression !== id) site(id, `${entry.old} used as a value, now \`${spelled}\`; check \`this\``);
+      edit(file, id.getStart(), id.getEnd(), spelled);
       rewritten.add(id);
       introduce(file, binding, undefined, id.getStart());
       return count(entry);
@@ -919,9 +919,9 @@ if (!check && changed.some((f) => /\.(ts|tsx|mts)$/.test(f))) {
   const biome = join(root, "node_modules/.bin/biome");
   if (existsSync(biome)) {
     try {
-      const ts = changed.filter((f) => /\.(ts|tsx|mts)$/.test(f));
+      const code = changed.filter((f) => /\.(ts|tsx|mts)$/.test(f));
       if (pruned.size) execFileSync(biome, ["lint", "--write", "--unsafe", "--only=correctness/noUnusedImports", ...pruned], { cwd: root, stdio: "ignore" });
-      execFileSync(biome, ["format", "--write", ...ts], { cwd: root, stdio: "ignore" });
+      execFileSync(biome, ["format", "--write", ...code], { cwd: root, stdio: "ignore" });
     } catch {
       report.sites.push("biome format failed: run `npm run format`");
     }

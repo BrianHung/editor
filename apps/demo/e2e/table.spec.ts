@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "./test";
 import { positioned, toMiddle } from "./position";
 
 test("a row grip opens its menu; Escape returns to text", async ({ page }) => {

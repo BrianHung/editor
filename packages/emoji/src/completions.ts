@@ -44,7 +44,7 @@ export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: b
  */
 export const emojiCompletionConfig = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({
   name: "emojiCompletionConfig",
-  combine: (inputs) => Facet.combineConfig(inputs, { limit: undefined, minQuery: undefined, matchBy: undefined, rank: undefined, keywords: undefined }),
+  combine: (inputs) => Facet.combineConfig(inputs, {}),
 });
 
 /** Holds a store the React parts supply (emoji-components'), below the one `emoji` was given. */
