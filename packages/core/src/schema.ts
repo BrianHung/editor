@@ -1,5 +1,4 @@
 import {
-  DOMSerializer,
   type DOMOutputSpec,
   type MarkSpec,
   type Node,
@@ -13,7 +12,6 @@ import {
 } from "prosemirror-model";
 import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./extension";
 import { isDOMElement } from "./dom";
-import { markAttributes, nodeAttributes, resolveAttributes } from "./attributes";
 import { Facet, isInput, type Part, type Extension, union } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
@@ -78,46 +76,7 @@ export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
       nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...marked])].join(" ") });
     }
   }
-  return withViewAttributes(nodes, marks, nodeAttributes.combine(valuesOf(groups, nodeAttributes)), markAttributes.combine(valuesOf(groups, markAttributes)));
-}
-
-/**
- * The schema, its nodes and marks drawn with the attributes the view gives them. Those are the view's
- * alone: the schema's serializer, which writes a document's HTML and what is copied, is the specs' own.
- */
-function withViewAttributes(
-  nodes: Map<string, NodeSpec>,
-  marks: Map<string, MarkSpec>,
-  nodeAttrs: ReturnType<typeof nodeAttributes.combine>,
-  markAttrs: ReturnType<typeof markAttributes.combine>,
-): Schema {
-  const plainNodes = new Map(nodes);
-  const plainMarks = new Map(marks);
-  let drawn = false;
-  for (const [name, spec] of nodes) {
-    const own = spec.toDOM;
-    const list = nodeAttrs[name];
-    if (!own || !list) continue;
-    drawn = true;
-    nodes.set(name, { ...spec, toDOM: (node) => addAttrs(own(node), resolveAttributes(list, node)) });
-  }
-  for (const [name, spec] of marks) {
-    const own = spec.toDOM;
-    const list = markAttrs[name];
-    if (!own || !list) continue;
-    drawn = true;
-    marks.set(name, { ...spec, toDOM: (mark, inline) => addAttrs(own(mark, inline), resolveAttributes(list, mark)) });
-  }
-  const schema = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
-  if (drawn) {
-    // DOMSerializer.fromSchema reads this cache, so HTML and the clipboard write what the specs do.
-    const nodeFns = DOMSerializer.nodesFromSchema(schema);
-    for (const [name, spec] of plainNodes) if (spec.toDOM) nodeFns[name] = spec.toDOM;
-    const markFns = DOMSerializer.marksFromSchema(schema);
-    for (const [name, spec] of plainMarks) if (spec.toDOM) markFns[name] = spec.toDOM;
-    schema.cached.domSerializer = new DOMSerializer(nodeFns, markFns);
-  }
-  return schema;
+  return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
 }
 
 /**
