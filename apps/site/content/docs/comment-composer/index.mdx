@@ -4,12 +4,12 @@ description: A comment box for an issue or a page, from the message composer's p
 ---
 
 import * as api from "@/docs/api";
-import { LinearCommentDemo, NotionCommentDemo } from "@/pages/examples/comment-composer/demo";
+import { LinearComment, NotionComment } from "@/styles/comment-composer";
 import demo from "@/pages/examples/comment-composer/demo.tsx?raw";
 import comment from "@/registry/comment-composer.tsx?raw";
 
 <ComponentPreview code={demo}>
-  <LinearCommentDemo />
+  <LinearComment />
 </ComponentPreview>
 
 ## Installation
@@ -93,7 +93,7 @@ const comment = commentComposer();
 A comment that sends with Enter and holds only text, marks and mentions. Your own extension starts with `composer()`:
 
 <ComponentPreview code={demo}>
-  <NotionCommentDemo />
+  <NotionComment />
 </ComponentPreview>
 
 ```tsx

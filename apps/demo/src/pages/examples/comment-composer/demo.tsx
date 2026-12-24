@@ -37,21 +37,18 @@ const notionCommentCommands: BlockType[] = [
   { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: autocompletion.openWith(":") },
   { id: "inline-code", title: "Inline code", group: "Style", icon: "code", shortcut: "Mod-e", keywords: ["code"], insert: code.toggle },
 ];
+/** The comment's text: the message extension, with its look's classes as `shadcn add` installed it. */
+type Text = typeof message;
+
 /** The `/` menu offers only these: a comment's text is a paragraph, so "Text" would turn nothing into anything. */
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
-const linearComment = () => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const linearComment = (text: Text) => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), text());
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
-const notionComment = () =>
-  union(
-    composer(),
-    composer.sendOnEnter(),
-    composer.newLineOnShiftEnter(),
-    message({ blocks: [] }),
-    ...notionCommentCommands.map((type) => blockType.of(type)),
-  );
+const notionComment = (text: Text) =>
+  union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), text({ blocks: [] }), ...notionCommentCommands.map((type) => blockType.of(type)));
 
 interface Comment {
   id: number;
@@ -64,9 +61,9 @@ interface Comment {
 const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
 /** A thread: its comments, each of which can be edited in place, and a box for the next. */
-function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; keys: () => Extension; placeholder: string }) {
+function Thread({ styleId, keys, text, placeholder }: { styleId: "linear" | "notion"; keys: (text: Text) => Extension; text: Text; placeholder: string }) {
   // One host's keys and blocks, made once: each box's editor reads its extension as it mounts.
-  const extension = React.useMemo(keys, [keys]);
+  const extension = React.useMemo(() => keys(text), [keys, text]);
   const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
@@ -114,11 +111,11 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
 }
 
 /** Linear's issue comment: ⌘Enter sends, Enter starts a line. */
-export function LinearCommentDemo() {
-  return <Thread styleId="linear" keys={linearComment} placeholder="Leave a comment…" />;
+export function LinearCommentDemo({ text = message }: { text?: Text }) {
+  return <Thread styleId="linear" keys={linearComment} text={text} placeholder="Leave a comment…" />;
 }
 
 /** Notion's page and block comments: Enter sends, @ mentions a person or a page. */
-export function NotionCommentDemo() {
-  return <Thread styleId="notion" keys={notionComment} placeholder="Add a comment…" />;
+export function NotionCommentDemo({ text = message }: { text?: Text }) {
+  return <Thread styleId="notion" keys={notionComment} text={text} placeholder="Add a comment…" />;
 }
