@@ -48,7 +48,9 @@ const isRTL = (root: HTMLElement) =>
  * `keyboardMoveFocus` moves by: the arrows along its orientation move between its items (the other
  * way in right-to-left text), Home and End go to the ends, and Tab leaves it, so it is one stop in
  * the page; coming back returns to the item last focused. Its items are what can take focus in it,
- * in order, so a button needs no props of its own. Keys typed in a field inside it stay with the field.
+ * in order, so a button needs no props of its own. It answers only to its own items: keys typed in a
+ * field inside it stay with the field, and a popup an item opens in a portal, whose events React
+ * still bubbles through it, keeps its own.
  *
  * ```tsx
  * const { rootProps } = useToolbar({ orientation: "vertical" });
@@ -64,7 +66,8 @@ export function useToolbar({ orientation = "horizontal", loop = true }: UseToolb
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || inField(event.target)) return;
       const root = event.currentTarget;
       const items = itemsOf(root);
-      if (!items.length) return;
+      const at = items.findIndex((item) => isDOMNode(event.target) && item.contains(event.target));
+      if (at < 0) return;
       if (event.key === "Tab") {
         // Focus the end it leaves by, and the browser's own Tab goes on from there, out of the toolbar.
         leaving.current = true;
@@ -72,7 +75,6 @@ export function useToolbar({ orientation = "horizontal", loop = true }: UseToolb
         leaving.current = false;
         return;
       }
-      const at = items.findIndex((item) => isDOMNode(event.target) && item.contains(event.target));
       const back = orientation === "vertical" ? "ArrowUp" : isRTL(root) ? "ArrowRight" : "ArrowLeft";
       const forward = orientation === "vertical" ? "ArrowDown" : isRTL(root) ? "ArrowLeft" : "ArrowRight";
       const step = (delta: number) => {
@@ -86,14 +88,15 @@ export function useToolbar({ orientation = "horizontal", loop = true }: UseToolb
     };
     const onFocus = (event: FocusEvent<HTMLElement>) => {
       const root = event.currentTarget;
-      if (leaving.current || inField(event.target)) return;
+      const item = itemOf(root, event.target);
+      if (leaving.current || !item || inField(event.target)) return;
       const from = event.relatedTarget;
       const entering = !(isDOMElement(from) && root.contains(from));
-      if (entering && last.current && last.current !== event.target && last.current.isConnected && root.contains(last.current)) {
+      if (entering && last.current && last.current !== item && last.current.isConnected && root.contains(last.current)) {
         last.current.focus();
         return;
       }
-      last.current = itemOf(root, event.target) ?? last.current;
+      last.current = item;
     };
     return { orientation, rootProps: { role: "toolbar", "aria-orientation": orientation, "data-orientation": orientation, onKeyDown, onFocus } };
   }, [orientation, loop]);
