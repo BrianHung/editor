@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { EditorState, Transaction } from "prosemirror-state";
@@ -10,9 +10,8 @@ import { Schema, Node } from "prosemirror-model";
 import { Direction } from "@editor-components/core/binding";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
-    unstyled?: boolean | undefined;
 };
-declare function Content({ unstyled, as, ...given }: ContentProps): react.JSX.Element;
+declare function Content({ as, style, ...given }: ContentProps): react.JSX.Element;
 interface ProviderProps {
     view: EditorView | null;
     state: EditorState;
@@ -95,6 +94,10 @@ declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | nul
 declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
 declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
 declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
+type PreventableEvent<E extends SyntheticEvent> = E & {
+    preventEditorHandler(): void;
+};
+declare const preventEditorHandler: (event: SyntheticEvent) => void;
 interface CloseOptions {
     focus?: boolean | undefined;
 }
@@ -111,10 +114,29 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, keepFocus, lineAnchor, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePhrase, usePortalContainer, useTextDirection };
+type AttributeProps = Readonly<{
+    className?: string;
+    style?: CSSProperties;
+} & Record<string, unknown>>;
+declare function useNodeAttributes(name: string, node: Node): AttributeProps;
+declare function joinProps<P extends {
+    className?: string | undefined;
+    style?: CSSProperties | undefined;
+}>(given: P, more: AttributeProps): P;
+declare function useNodeParts(node: Node): (slot: string, style?: CSSProperties) => Record<string, unknown>;
+declare function withStyle(attrs: AttributeProps, style: CSSProperties): AttributeProps;
+type PartState = Readonly<Record<string, unknown>>;
+type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
+type PartProps<E extends ElementType, State extends PartState = PartState> = Omit<ComponentPropsWithRef<E>, "className" | "style" | "children"> & {
+    className?: string | ((state: State) => string | undefined) | undefined;
+    style?: CSSProperties | ((state: State) => CSSProperties | undefined) | undefined;
+    render?: RenderProp<State> | undefined;
+    children?: ReactNode | undefined;
+};
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, withStyle };
 
 // ./utils
-import { SyntheticEvent, RefCallback, useEffect } from "react";
+import { SyntheticEvent, RefCallback, useEffect, ReactElement, Ref, CSSProperties } from "react";
 declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
 declare const useIsomorphicLayoutEffect: typeof useEffect;
 declare function useLatest<T>(value: T): {
@@ -125,7 +147,28 @@ type SetRef<T> = RefCallback<T> | {
     current: T | null;
 } | null | undefined;
 declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
-export { type SetRef, defaultAction, shallowEqual, useIsomorphicLayoutEffect, useLatest, useMergedRef };
+type PartState = Readonly<Record<string, unknown>>;
+type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
+declare function stateAttributes(state: PartState): Record<`data-${string}`, string | undefined>;
+declare function mergePartProps(own: Readonly<Record<string, unknown>>, given: Readonly<Record<string, unknown>>): Record<string, unknown>;
+declare function mergeRefs<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallback<T>;
+interface UsePartParameters<State extends PartState, E extends Element> {
+    render?: RenderProp<State> | undefined;
+    ref?: Ref<E> | readonly (Ref<E> | undefined)[] | undefined;
+    state?: State | undefined;
+    defaultTagName?: keyof React.JSX.IntrinsicElements | undefined;
+    enabled?: boolean | undefined;
+    props?: Readonly<Record<string, unknown>> | undefined;
+    base?: Readonly<{
+        className?: string | undefined;
+        style?: CSSProperties | undefined;
+    } & Record<string, unknown>> | undefined;
+}
+declare function usePart<State extends PartState, E extends Element = HTMLElement>(parameters: UsePartParameters<State, E> & {
+    state: State;
+}): ReactElement | null;
+declare function usePart<E extends Element = HTMLElement>(parameters: UsePartParameters<PartState, E>): ReactElement | null;
+export { type SetRef, type UsePartParameters, defaultAction, mergePartProps, mergeRefs, shallowEqual, stateAttributes, useIsomorphicLayoutEffect, useLatest, useMergedRef, usePart };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

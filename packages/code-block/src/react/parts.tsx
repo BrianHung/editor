@@ -1,7 +1,10 @@
-import { keepFocus, usePhrase, type PartProps } from "@editor-components/react";
+import { keepFocus, usePhrase, type PartProps, useNodeAttributes, withStyle } from "@editor-components/react";
 import { defaultAction, usePart } from "@editor-components/react/utils";
 import { forwardRef } from "react";
 import { useCodeBlock } from "./use-code-block";
+
+/** The header lets presses through to the text under it; its buttons take them, and a tap is never a zoom. */
+const PRESSABLE = { pointerEvents: "auto", touchAction: "manipulation" } as const;
 
 /** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
 export type ButtonProps = Omit<PartProps<"button">, "type">;
@@ -14,7 +17,7 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   const say = usePhrase();
   return usePart({
-    state: {},
+    base: withStyle(useNodeAttributes("code-language", useCodeBlock().node), PRESSABLE),
     render,
     ref,
     defaultTagName: "button",
@@ -41,6 +44,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
   const { copied, copy } = useCodeBlock();
   const say = usePhrase();
   return usePart({
+    base: withStyle(useNodeAttributes("code-copy", useCodeBlock().node), PRESSABLE),
     render,
     ref,
     state: { copied },
@@ -65,7 +69,7 @@ export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function Wr
   const { editable, wrap, toggleWrap } = useCodeBlock();
   const say = usePhrase();
   return usePart({
-    state: {},
+    base: withStyle(useNodeAttributes("code-wrap", useCodeBlock().node), PRESSABLE),
     render,
     ref,
     enabled: editable,

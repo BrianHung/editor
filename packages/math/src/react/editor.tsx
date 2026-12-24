@@ -90,7 +90,6 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
     }
   });
   return usePart({
-    state: {},
     render,
     ref: [ref, forwarded],
     defaultTagName: "textarea",
@@ -120,7 +119,6 @@ export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
   const { close } = useMathEditor();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -140,7 +138,6 @@ export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
 export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
   const { error } = useMathEditor();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: !!error,

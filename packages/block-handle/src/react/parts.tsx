@@ -49,7 +49,6 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
   const say = usePhrase();
   const view = useEditorView();
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "button",

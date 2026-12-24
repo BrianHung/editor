@@ -75,10 +75,9 @@ export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 // ./react
 import { Node } from "prosemirror-model";
 import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
-import { CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { CloseOptions, VirtualAnchor, PartProps } from "@editor-components/react";
 import * as react from "react";
 import { ComponentType } from "react";
-import { useRender } from "@base-ui/react/use-render";
 import * as _editor_components_core from "@editor-components/core";
 interface UseCodeBlock {
     node: Node;
@@ -110,7 +109,7 @@ interface UseCodeLanguageMenuOptions {
     onPick?: ((language: string) => void) | undefined;
 }
 declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
-type ButtonProps = Omit<useRender.ComponentProps<"button">, "type">;
+type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const CopyButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const WrapButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;

@@ -26,6 +26,6 @@ export { type CloseOptions, keepFocus, type PreventableEvent, preventEditorHandl
 export { ariaKeyShortcuts, type FieldKeyEvent, fieldKeyDown, isComposingKey } from "./field-keys";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { type Phrase, usePhrase } from "./hooks";
-export { joinProps, useNodeAttributes, useNodeParts } from "./attributes";
+export { joinProps, useNodeAttributes, useNodeParts, withStyle } from "./attributes";
 export type { PartProps, PartState, RenderProp } from "./part";
 export { useTextDirection } from "./hooks";

@@ -134,7 +134,7 @@ const columnsMarkdown = markdownRule.of({
 
 /**
  * Columns: `column_list`, a row of two or more `column`s of blocks, made by dropping a block past
- * another's side and laid out by `@editor-components/columns/styles.css`.
+ * another's side, `data-width` and `--editor-column-width` on each for a stylesheet to lay them out by.
  */
 export function columns() {
   return union(

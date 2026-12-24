@@ -1,9 +1,9 @@
 /**
- * The cascade layers every stylesheet the packages ship is in, weakest first, in three tiers:
+ * The cascade layers the editor's stylesheets (tokens.css, the registry's) are in, weakest first, in three tiers:
  *
  * - base: the tokens and the text (`tokens`, `base`);
  * - blocks: each package's blocks, then the looks (`styles`). Packages whose rules meet on the same
- *   element are in the order content.css had them in, so the later one still wins: a selected
+ *   element are in the order the registry's editor.css has them in, so the later one still wins: a selected
  *   block's corners (block-selection) give way to a callout's own (extensions), and media's rules
  *   to embed's;
  * - state: what the editor's state says of a block, whatever it looks like: folded away, selected

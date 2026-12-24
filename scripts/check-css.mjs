@@ -2,12 +2,13 @@
 // layers' order, every rule is in its file's layer under `editor-components`, every --editor-* name
 // anything sets or reads is in the token manifest, every token in it is one a part or the registry uses, each read falls back as the
 // manifest declares, its groups' headings and docs say only what is theirs, each token is grouped with
-// tokens the same files use, and content.css is up to date with them; no stylesheet says !important;
+// tokens the same files use; no package ships any other stylesheet; no stylesheet says !important;
 // and the looks and the registry's parts keep to check-css-looks.mjs's rules.
 import { readFileSync } from "node:fs";
+import { cssExports, packageDirs } from "./css.mjs";
 import { relative } from "node:path";
 import { execFileSync } from "node:child_process";
-import { contentCss, isEditorToken, lintStylesheet, root, stylesheets, undeclaredTokens } from "./css.mjs";
+import { isEditorToken, lintStylesheet, root, stylesheets, undeclaredTokens } from "./css.mjs";
 import postcss from "postcss";
 import { tokenGroups } from "../packages/react/src/styles/tokens.ts";
 import { lookProblems } from "./check-css-looks.mjs";
@@ -33,7 +34,7 @@ for (const file of code)
 // them), and each read anywhere falls back to what the manifest declares.
 const declared = new Map(tokenGroups.flatMap((group) => group.tokens.map((token) => [token.name, token])));
 const isLook = (file) =>
-  /^packages\/react\/src\/styles\/(tokens|content)\.css$/.test(file) ||
+  /^packages\/react\/src\/styles\/tokens\.css$/.test(file) ||
   /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)(-editor)?\.css$/.test(file) ||
   file.startsWith("apps/demo/src/");
 // Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it, and
@@ -68,13 +69,18 @@ for (const sheet of stylesheets())
 const manifest = "packages/react/src/styles/tokens.ts";
 for (const problem of tokenDocProblems(tokenGroups)) problems.push(`${manifest}: ${problem}`);
 for (const problem of strayTokens(tokenGroups, usedIn)) problems.push(`${manifest}: ${problem}`);
-if (readFileSync(stylesheets().at(-1).path, "utf8") !== contentCss())
-  problems.push("packages/react/src/styles/content.css is out of date: run `npm run build:css`");
+// The packages ship no CSS but the tokens: what editing needs the editor sets on its elements.
+const shipped = new Set(["@editor-components/react ./tokens.css", "@editor-components/react ./theme.css", "@editor-components/math ./katex.css"]);
+for (const dir of packageDirs()) {
+  const manifest = JSON.parse(readFileSync(`${dir}/package.json`, "utf8"));
+  for (const [subpath] of cssExports(manifest))
+    if (!shipped.has(`${manifest.name} ${subpath}`)) problems.push(`${manifest.name} exports ${subpath}: the packages ship no stylesheet but the tokens`);
+}
 
 if (problems.length) {
   console.error(`The stylesheets break the rules in scripts/css.mjs:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
 console.log(
-  `${stylesheets().length} stylesheets are layered, and content.css is up to date; the looks' editor sheets have ${[...looks.own].map(([look, n]) => `${look} ${n}`).join(", ")} rules of their own.`,
+  `${stylesheets().length} stylesheet is layered, and the packages ship no other; the looks' editor sheets have ${[...looks.own].map(([look, n]) => `${look} ${n}`).join(", ")} rules of their own.`,
 );

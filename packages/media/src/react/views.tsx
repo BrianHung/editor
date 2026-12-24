@@ -1,5 +1,5 @@
 import { usePart } from "@editor-components/react/utils";
-import { type NodeViewComponentProps, usePhrase, type PartProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase, type PartProps, useNodeAttributes, useNodeParts } from "@editor-components/react";
 import { type ComponentType, forwardRef, useState } from "react";
 import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
@@ -121,7 +121,7 @@ export type FileRowProps = PartProps<"div">;
 export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
   const file = useFileBlock();
   return usePart({
-    state: {},
+    base: useNodeAttributes("file-row", useMediaBlock().node),
     render,
     ref,
     props: {
@@ -137,9 +137,13 @@ export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow
   });
 });
 
+/** A file's name and size keep their spaces and never wrap. */
+const PRE = { whiteSpace: "pre" } as const;
+
 function FileLink({ file }: { file: UseFileBlock }) {
   const say = usePhrase();
-  const name = <span data-slot="file-name">{file.name}</span>;
+  const part = useNodeParts(useMediaBlock().node);
+  const name = <span {...part("file-name", PRE)}>{file.name}</span>;
   if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
   if (file.status === "uploading")
     return (
@@ -169,13 +173,13 @@ function FileLink({ file }: { file: UseFileBlock }) {
   return (
     <a data-slot="file-link" href={file.href} download={file.name} target="_blank" rel="noopener noreferrer" draggable={false}>
       {name}
-      {file.sizeLabel && <span data-slot="file-size">{file.sizeLabel}</span>}
+      {file.sizeLabel && <span {...part("file-size", PRE)}>{file.sizeLabel}</span>}
     </a>
   );
 }
 
 /**
- * A file block, on `MediaBlock`'s parts: its `MediaBlock.FileRow` in a frame. Unstyled (`@editor-components/media/styles.css` draws the
+ * A file block, on `MediaBlock`'s parts: its `MediaBlock.FileRow` in a frame. Unstyled (a stylesheet draws the
  * icon before the name); `[data-slot=media-block][data-node=file]` has the `MediaBlock.Root` attributes.
  */
 export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function FileView({ nodeProps: _, children: __, ...props }, ref) {

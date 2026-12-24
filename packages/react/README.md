@@ -55,18 +55,16 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `@editor-components/react/utils` | `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `mergeRefs`, `stateAttributes`, `defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
-| `/base.css` | What the text needs to work: how it wraps and breaks, the selection, the gap cursor, at zero specificity |
-| `/content.css` | `base.css` and every package's `styles.css` in one file (14 KB, about 1.3 KB minified and compressed) |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
 ## Rendering and dispatch
 
-`Editor.Content` renders no styles. It is a `role="textbox"` with `aria-multiline`.
+`Editor.Content` sets only the inline styles editing needs (`white-space`, `overflow-wrap`) and no class. It is a `role="textbox"` with `aria-multiline`.
 
 `Editor.Root` applies each transaction as the editor records it (`correctTransaction`): in the suggest mode as suggestions, with its corrections appended. A plugin's `filterTransaction` that refuses it leaves the state as it was. The state lives in a store outside React, read with `useSyncExternalStore`, so one render sees one state.
 
@@ -90,7 +88,9 @@ Other helpers:
 
 From `@editor-components/react/utils`, React helpers that know nothing of editors, for parts of your own:
 
-- `defaultAction(handler, action)` runs your handler, then the part's `action` unless the handler called `preventDefault()`.
+- `usePart({ render, ref, state, defaultTagName, props, base })` draws a part: `className` and `style` may be functions of `state`, `render` draws it as another element, and the state is written as `data-*` attributes (`""` while a flag is on). `base` goes under the app's props: the style the part needs, and its `nodeAttributes`.
+- `mergePartProps(own, given)` joins classes, puts the given style over the part's, and runs the given handler first; the part's handler is skipped when yours calls `event.preventEditorHandler()` or prevents the default.
+- `defaultAction(handler, action)` runs your handler, then the part's `action` unless your handler skipped it the same way.
 - `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
 - `useLatest(value)` holds the last committed render's value, for a key or listener created once.
 - `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
@@ -115,90 +115,65 @@ The node and mark view props (`NodeViewComponentProps`, `MarkViewComponentProps`
 
 ## Styling
 
-The packages draw nothing of a look: their stylesheets hold what the editor needs to work. How it looks is the registry's: its components' Tailwind classes, and `editor.css` for the text, both reading shadcn/ui's variables and the editor's few (`--editor-*` in `tokens.css`). Set either on the editor or an ancestor to restyle what is inside:
+The packages ship no CSS. What editing needs, such as how text wraps and what a fold hides, the editor sets on its elements itself, so an editor with no stylesheet works. Everything else is yours, through three things:
 
-```css
-.compact {
-  --editor-font-size: 0.875rem;
-  --radius: 4px;
-  --editor-code-keyword: #7c3aed;
-}
-```
+- **Classes on the parts.** Every part takes `className` and `style`, as a value or a function of its state, and a `render` prop. Its state is also on the element as `data-*` attributes (`data-open`, `data-active`).
+- **Classes on the text.** `nodeAttributes` and `markAttributes` (from `@editor-components/core`) give each node and mark's element attributes by name, fixed or read from the node. A node view's own parts are named by their `data-slot`. They are the view's only: the document's HTML and what is copied leave them out.
+- **Tokens.** `tokens.css` sets the editor's few variables (`--editor-font-size`, `--editor-block-gap`, `--editor-selected`) on `:where(:root)`, reading shadcn/ui's for colors. It is optional.
 
-### Stylesheets
-
-Import `tokens.css`, `base.css`, the `styles.css` of each package you use that has one, and the registry's `editor.css` (`@editor/init` installs it):
-
-```css
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/base.css";
-@import "@editor-components/extensions/styles.css";
-@import "@editor-components/mentions/styles.css";
-@import "../components/editor.css";
-```
-
-`autocomplete`, `code-block`, `collaboration`, `columns`, `embed`, `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid` and `table-of-contents` each ship `styles.css`; `content.css` combines them all. With only those, the parts work unstyled.
-
-`<Editor.Content unstyled />` (or `Composer.Content`'s) opts one editor's text out of `editor.css`. It renders `data-unstyled`, which every rule of it excludes. The variables still apply, and menus and toolbars keep their classes.
-
-Every rule is in a cascade layer under `editor-components`, so your unlayered CSS wins at any specificity and in any order. Each file declares the layer order first, so import order doesn't matter:
-
-| Layer | What |
-|---|---|
-| `editor-components.tokens` | `tokens.css` |
-| `editor-components.base` | `base.css` |
-| `editor-components.<package>` | That package's `styles.css`: `editor-components.table`, `editor-components.media`, … |
-| `editor-components.styles` | The styles below |
-| `editor-components.state` | What a block's state says, whatever it looks like: folded away, selected as a block. Last, so no block's or style's own `display` undoes it; restyle a state through its tokens, such as `--editor-selected` |
-
-To restyle a part, write a rule for its `data-node` or `data-slot`, with no `!important` or extra selectors:
-
-```css
-[data-slot="editor-content"] blockquote {
-  border-inline-start-width: 2px;
-}
-```
-
-Your own layer wins only if it comes after the editor's: `@layer editor-components, app;`. With Tailwind, import the editor's CSS after `tailwindcss`, so its base styles stay above Tailwind's preflight. Put a page-wide `::selection` rule in a layer, such as Tailwind's `base`, or it overrides the editor's.
-
-### Looks
-
-The registry's components draw a neutral look in shadcn's variables, so they follow your shadcn theme. Looks measured from Notion, Linear, Slack, Claude and ChatGPT are registry styles (`npx shadcn@latest add @editor/notion-page`): each installs its own copy of the components it changes, its variables on `.style-<name>`, and the text at its sizes.
+The registry's components style everything with Tailwind classes through these; `components/editor-text.ts` holds the text's. Each look is a registry style with its own copies of those files.
 
 ### Tailwind
 
-Import `theme.css` after Tailwind and `tokens.css`. It maps the editor's variables into Tailwind's theme (`bg-editor-selection`, `text-editor`, `max-w-editor-page`) and adds the editor's focus ring and scroll fades. Colors use shadcn's own utilities:
+```ts
+import { markAttributes, nodeAttributes, union } from "@editor-components/core";
 
-```css
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
+export const editorText = union(
+  nodeAttributes.of({
+    heading: (node) => ({ class: node.attrs.level === 1 ? "text-3xl font-bold mt-8" : "text-xl font-semibold mt-6" }),
+    blockquote: { class: "border-s-2 ps-4 text-muted-foreground" },
+    "code-header": { class: "flex items-center gap-1 px-2 text-xs" },
+  }),
+  markAttributes.of({ link: { class: "text-primary underline underline-offset-4" } }),
+);
 ```
 
 ```tsx fragment
-<Editor.Content className="font-sans text-editor text-foreground" />
+<Toolbar.Mark mark="strong" className={(state) => (state.active ? "bg-accent" : "")} />
 ```
+
+### CSS and CSS Modules
+
+```ts fragment
+import { nodeAttributes } from "@editor-components/core";
+import styles from "./editor.module.css";
+
+nodeAttributes.of({ paragraph: { class: styles.paragraph }, heading: { class: styles.heading } });
+```
+
+Plain CSS can select the same elements by their `data-node` and `data-slot` attributes, or by the parts' state: `[data-slot="toolbar-button"][data-active]`.
 
 ### StyleX
 
-`@editor-components/react/tokens.stylex` defines the same variables, with the same defaults, through `stylex.defineVars`. Read a token by its name:
+`stylex.attrs` returns `class` and `style` as attributes, which is the shape `nodeAttributes` takes; parts take `stylex.props`:
 
 ```tsx
+import { nodeAttributes } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import * as stylex from "@stylexjs/stylex";
 import { tokens } from "@editor-components/react/tokens.stylex";
 
 const styles = stylex.create({
-  content: {
-    fontSize: tokens["--editor-font-size"],
-    lineHeight: tokens["--editor-line-height"],
-  },
+  heading: { fontSize: "1.5rem", marginBlock: tokens["--editor-block-gap"] },
+  content: { fontSize: tokens["--editor-font-size"] },
 });
+
+nodeAttributes.of({ heading: stylex.attrs(styles.heading) });
 
 <Editor.Content {...stylex.props(styles.content)} />;
 ```
 
-Override tokens with `stylex.createTheme(tokens, { ... })`. Let your StyleX compiler process `@editor-components/react` (in Next.js, `transpilePackages`). It replaces `tokens.css`.
+`@editor-components/react/tokens.stylex` defines the tokens through `stylex.defineVars`, in place of `tokens.css`. Let your StyleX compiler process `@editor-components/react` (in Next.js, `transpilePackages`).
 
 ## Registry
 

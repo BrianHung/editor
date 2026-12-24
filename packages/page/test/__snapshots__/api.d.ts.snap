@@ -31,17 +31,17 @@ export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAt
 // ./react
 import * as react from "react";
 import { ReactNode } from "react";
-import { useRender } from "@base-ui/react/use-render";
+import { PartProps } from "@editor-components/react";
 import { PageAttrs } from "@editor-components/page";
 declare const isImageIcon: (icon: string) => boolean;
-interface RootProps extends useRender.ComponentProps<"div"> {
+interface RootProps extends PartProps<"div"> {
     value: UsePageHeader;
     children?: ReactNode | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-type CoverProps = Omit<useRender.ComponentProps<"img">, "src">;
+type CoverProps = Omit<PartProps<"img">, "src">;
 declare const Cover: react.ForwardRefExoticComponent<Omit<CoverProps, "ref"> & react.RefAttributes<HTMLImageElement>>;
-type IconProps = useRender.ComponentProps<"span">;
+type IconProps = PartProps<"span">;
 declare const Icon: react.ForwardRefExoticComponent<Omit<IconProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 interface UsePageAttrs extends PageAttrs {
     set: (attrs: Partial<PageAttrs>) => boolean;

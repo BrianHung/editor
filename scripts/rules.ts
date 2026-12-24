@@ -264,7 +264,16 @@ export function strayTokens(
  * Facets whose one input holds several things keyed by name, so their names are plural (docs/naming.md,
  * R12): a record of node specs, of node views, of phrases.
  */
-export const RECORD_FACETS = new Set(["nodeSpecs", "markSpecs", "nodeViews", "nodeComponents", "markComponents", "phrases"]);
+export const RECORD_FACETS = new Set([
+  "nodeSpecs",
+  "markSpecs",
+  "nodeAttributes",
+  "markAttributes",
+  "nodeViews",
+  "nodeComponents",
+  "markComponents",
+  "phrases",
+]);
 
 /**
  * Each `Facet.define` whose `name` isn't its binding (a private `…Facet` binding names the facet

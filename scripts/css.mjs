@@ -1,10 +1,10 @@
-// The editor's stylesheets and their cascade layers. Each package that draws something ships its own
-// `styles.css`; `@editor-components/react` ships the tokens, the text (`base.css`), and
-// `content.css`, which is every package's styles in one file, written from the parts by
-// `npm run build:css`. Every rule is in a layer under `editor-components`, so an app's own unlayered
-// CSS wins over all of them, and every file opens by declaring the layers' order, so the cascade is
-// the same whichever file an app imports first.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// The editor's stylesheets and their cascade layers. The packages ship no CSS but the optional
+// tokens (`@editor-components/react/tokens.css`, and theme.css for Tailwind's \`@theme\`); what
+// editing needs the editor sets on its elements, and the text's look is the registry's. Every rule
+// is in a layer under `editor-components`, so an app's own unlayered CSS wins over all of them, and
+// every file opens by declaring the layers' order, so the cascade is the same whichever file an app
+// imports first.
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LAYERS } from "../packages/react/scripts/layers.ts";
@@ -22,43 +22,15 @@ export const ORDER = `@layer ${LAYERS.map(layerName).join(",\n  ")};`;
 
 const styles = join(root, "packages/react/src/styles");
 
-/** The packages that ship a `styles.css`, in layer order. */
-export const featurePackages = () => LAYERS.filter((layer) => existsSync(join(root, "packages", layer, "src/styles.css")));
-
 /**
- * Every stylesheet the packages ship, with the layer its rules are in (content.css's are in several):
- * `{ path, layer, part }`, where a part is a file content.css is written from.
+ * Every stylesheet the packages ship, with the layer its rules are in: `{ path, layer }`.
  * theme.css is Tailwind's `@theme`, not rules; math's katex.css is KaTeX's own stylesheet.
  */
 export function stylesheets() {
-  return [
-    { path: join(styles, "tokens.css"), layer: "tokens" },
-    { path: join(styles, "base.css"), layer: "base", part: true },
-    ...featurePackages().map((layer) => ({ path: join(root, "packages", layer, "src/styles.css"), layer, part: true })),
-    { path: join(styles, "content.css"), layer: null },
-  ];
+  return [{ path: join(styles, "tokens.css"), layer: "tokens" }];
 }
 
-const CONTENT_HEADER = `/*
- * Every package's styles in one file: @editor-components/react's base.css, then each package's
- * styles.css, each in its own layer under \`editor-components\`. Written by \`npm run build:css\`
- * from those files; edit them, not this one. An app that uses only some packages imports base.css
- * and their styles.css instead. Import after tokens.css.
- */`;
-
-/** content.css: the parts' layers, after the order. */
 export { isEditorToken, undeclaredTokens };
-
-export function contentCss() {
-  const parts = stylesheets().filter((sheet) => sheet.part);
-  const bodies = parts.map(({ path }) => {
-    const text = readFileSync(path, "utf8");
-    const at = text.indexOf(ORDER);
-    if (at < 0) throw new Error(`${path} doesn't open with the layers' order`);
-    return text.slice(at + ORDER.length).trim();
-  });
-  return `${CONTENT_HEADER}\n${ORDER}\n\n${bodies.join("\n\n")}\n`;
-}
 
 /**
  * A stylesheet's tree: `{ type: "comment" | "statement" | "block" | "declaration", prelude, nodes }`.
@@ -140,17 +112,6 @@ export function lintStylesheet(text, { layer }) {
     if (!name) problems.push(`has \`${(node.prelude ?? node.property).slice(0, 60)}\` outside a layer`);
     else if (!allowed.includes(name)) problems.push(`puts rules in ${name}, not ${allowed.join(" or ")}`);
   }
-  // Every selector on the editor's text leaves out an `unstyled` one (`data-unstyled`), so an app can
-  // opt a text out of every stylesheet at once.
-  const unscoped = (list) => {
-    for (const node of list) {
-      if (node.type !== "block") continue;
-      if (!node.prelude.startsWith("@") && /\[data-slot="editor-content"\](?!:not\(\[data-unstyled\]\)|:where\(:not\(\[data-unstyled\]\)\))/.test(node.prelude))
-        problems.push(`selects the text without leaving out [data-unstyled]: \`${node.prelude.replace(/\s+/g, " ").slice(0, 80)}\``);
-      unscoped(node.nodes);
-    }
-  };
-  unscoped(nodes);
   problems.push(
     ...undeclaredTokens(text, isEditorToken).map((name) => `names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`),
   );

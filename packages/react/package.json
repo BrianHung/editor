@@ -43,8 +43,6 @@
     },
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css",
-    "./base.css": "./src/styles/base.css",
-    "./content.css": "./src/styles/content.css",
     "./tokens": {
       "@editor-components/source": "./src/styles/tokens.ts",
       "types": "./dist/tokens.d.ts",

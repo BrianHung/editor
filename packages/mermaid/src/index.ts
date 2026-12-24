@@ -1,5 +1,5 @@
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, nodeAttr, union } from "@editor-components/core";
+import { type Command, nodeAttr, nodeAttributes, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { diagramSize, downloadDiagram, downloads } from "./image";
 
@@ -44,6 +44,11 @@ const preview = nodeAttr.of({
   },
 });
 
+// Showing only the diagram puts the code out of sight; it stays in the document.
+const hideCode = nodeAttributes.of({
+  "code-text": (node) => (codePreviewOf(node) === "preview" ? { hidden: "", style: "display: none" } : null),
+});
+
 /**
  * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
  * the diagram or both (`"split"`, what `null` means), kept in the document as `data-preview`. Draw
@@ -51,7 +56,7 @@ const preview = nodeAttr.of({
  * `codeBlock({ preview })` from `@editor-components/code-block/react`.
  */
 export function mermaid() {
-  return union(preview, downloads);
+  return union(preview, hideCode, downloads);
 }
 
 /** What `renderMermaid` gives: the diagram's SVG, or why it couldn't be drawn. */

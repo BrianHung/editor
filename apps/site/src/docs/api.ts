@@ -58,12 +58,6 @@ export const entryPoints: string[][] = [
     "`@editor-components/react/tokens.css`",
     "The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint",
   ],
-  [
-    "`@editor-components/react/base.css`",
-    "The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity",
-  ],
-  ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file: what the editor needs to work"],
-  ["`@editor-components/<package>/styles.css`", "What that package needs to work, in its own layer (see Styling)"],
   ["`@editor-components/react/theme.css`", "Tailwind v4: the editor's variables as theme values, and its fades and focus ring"],
 ];
 
@@ -796,21 +790,6 @@ export const styleSheets: string[][] = [
   ],
   ["`theme.css`", "Tailwind v4 `@theme inline` entries and utilities", "Nothing until a class such as `bg-editor-selection` is used"],
   ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
-];
-
-export const packageStyleSheets: string[][] = [
-  ["`@editor-components/react/base.css`", "The text: how it wraps and breaks, the selection, the gap cursor"],
-  ["`@editor-components/extensions/styles.css`", "Flat lists' markers, folded toggles, the drop indicator, invisible characters"],
-  ["`@editor-components/code-block/styles.css`", "A code block's line numbers as its lines wrap, and what it draws under its code"],
-  ["`@editor-components/media/styles.css`", "A selected block's tint, a hidden caption, the resize handles"],
-  ["`@editor-components/embed/styles.css`", "Embeds and bookmarks"],
-  ["`@editor-components/math/styles.css`", "Equations (with `katex.css`, KaTeX's own)"],
-  ["`@editor-components/mentions/styles.css`", "A mention, kept whole"],
-  ["`@editor-components/columns/styles.css`", "Rows of columns"],
-  ["`@editor-components/table-of-contents/styles.css`", "The heading it scrolls to"],
-  ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
-  ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
-  ["`@editor-components/collaboration/styles.css`", "Other people's cursors and their names"],
 ];
 
 export const styleLayers: string[][] = [

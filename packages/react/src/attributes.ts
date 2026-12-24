@@ -66,3 +66,8 @@ export function useNodeParts(node: Node): (slot: string, style?: CSSProperties) 
     [all, node],
   );
 }
+
+/** `attrs` with the style a part needs to work under its own: `withStyle(useNodeAttributes("media-resize", node), { touchAction: "none" })`. */
+export function withStyle(attrs: AttributeProps, style: CSSProperties): AttributeProps {
+  return { ...attrs, style: { ...style, ...attrs.style } };
+}

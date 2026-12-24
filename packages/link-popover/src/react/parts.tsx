@@ -87,7 +87,6 @@ export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ chi
   const popover = usePopover("Open");
   const href = popover.link?.href ?? (popover.href ? link.normalizeHref(popover.href) : null);
   return usePart({
-    state: {},
     render,
     ref,
     enabled: !!href && link.isSafeURL(href),
@@ -109,7 +108,6 @@ interface ActionProps extends ButtonProps {
 const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, action, onClick, children, render, ...props }, ref) {
   const name = usePhrase()(label);
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "button",

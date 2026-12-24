@@ -94,7 +94,6 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
       }
     : { onKeyDown };
   return usePart({
-    state: {},
     render,
     ref: [img, forwarded],
     enabled: !!header.cover,

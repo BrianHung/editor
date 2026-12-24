@@ -1,18 +1,27 @@
 import { expect, test } from "./test";
 
-// The parts alone, with only the packages' base sheet (/unstyled/): the editor works without a class
-// or a look of the registry's.
-test("bare parts type, open the / menu, format and undo", { tag: "@landing" }, async ({ page }) => {
+// The parts alone, with no stylesheet at all (/unstyled/): the editor works without a class, a look
+// or a line of CSS, setting what editing needs on its elements itself.
+test("bare parts with no CSS type, use the / menu, fold and undo", { tag: "@landing" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/unstyled/");
   const text = page.getByRole("textbox", { name: "Notes" });
   await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
-  // the base sheet: the text keeps its spaces and wraps, and nothing of Tailwind's is on the page
+  // no CSS on the page, and still the text keeps its spaces and wraps
+  expect(await page.evaluate(() => [...document.styleSheets].reduce((n, s) => n + s.cssRules.length, 0))).toBe(0);
   await expect(text).toHaveCSS("white-space", "pre-wrap");
-  expect(await page.evaluate(() => [...document.styleSheets].some((s) => [...s.cssRules].some((r) => r.cssText.includes("--tw-"))))).toBe(false);
 
-  await text.click();
+  // a toggle folds what it holds away, and opens it again
+  const folded = text.getByText("Folded away");
+  const toggle = text.getByRole("button", { name: "Contents" });
+  await expect(folded).toBeVisible();
+  await toggle.click();
+  await expect(folded).toBeHidden();
+  await toggle.click();
+  await expect(folded).toBeVisible();
+
+  await text.getByText("Type here").click();
   await page.keyboard.press("End");
   await page.keyboard.type(" More");
   await expect(text).toContainText("Type here, or / for a block. More");

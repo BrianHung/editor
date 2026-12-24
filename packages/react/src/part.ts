@@ -85,19 +85,25 @@ export interface UsePartParameters<State extends PartState, E extends Element> {
   render?: RenderProp<State> | undefined;
   /** The part's ref, or several to set together. */
   ref?: Ref<E> | readonly (Ref<E> | undefined)[] | undefined;
-  /** The part's state: what `className`, `style` and `render` are given, and its `data-*` attributes. */
-  state: State;
+  /** The part's state: what `className`, `style` and `render` are given, and its `data-*` attributes. None by default. */
+  state?: State | undefined;
   /** The tag drawn without `render`. Default `div`. */
   defaultTagName?: keyof React.JSX.IntrinsicElements | undefined;
   /** False draws nothing. */
   enabled?: boolean | undefined;
   /** The element's props: the part's own and the app's, whose `className` and `style` may be functions of the state. */
   props?: Readonly<Record<string, unknown>> | undefined;
+  /**
+   * What the part has under the app's props: the style it needs to work, and the attributes the
+   * editor's `nodeAttributes` give it (`useNodeAttributes`). Classes join the app's; its style goes under the app's.
+   */
+  base?: Readonly<{ className?: string | undefined; style?: CSSProperties | undefined } & Record<string, unknown>> | undefined;
 }
 
 const noProps: Readonly<Record<string, unknown>> = {};
 
 const isStateFunction = (value: unknown): value is (state: PartState) => unknown => typeof value === "function";
+const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
 
 const isRefList = <E>(ref: Ref<E> | readonly (Ref<E> | undefined)[] | undefined): ref is readonly (Ref<E> | undefined)[] => Array.isArray(ref);
 
@@ -105,25 +111,34 @@ const isRefList = <E>(ref: Ref<E> | readonly (Ref<E> | undefined)[] | undefined)
  * Draws a part as `defaultTagName`, or as its `render`: `className` and `style` resolved against
  * its state, and the state written as `data-*` attributes, as Base UI's `useRender` does.
  */
-export function usePart<State extends PartState, E extends Element = HTMLElement>({
+export function usePart<State extends PartState, E extends Element = HTMLElement>(
+  parameters: UsePartParameters<State, E> & { state: State },
+): ReactElement | null;
+export function usePart<E extends Element = HTMLElement>(parameters: UsePartParameters<PartState, E>): ReactElement | null;
+export function usePart<E extends Element>({
   render,
   ref,
-  state,
+  state = noProps,
   defaultTagName = "div",
   enabled = true,
   props = noProps,
-}: UsePartParameters<State, E>): ReactElement | null {
+  base = noProps,
+}: UsePartParameters<PartState, E>): ReactElement | null {
   const refs = isRefList(ref) ? ref : [ref];
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs themselves, however many are passed.
   const merged = useMemo(() => (refs.length === 1 ? refs[0] : mergeRefs(...refs)), refs);
   if (!enabled) return null;
   const { className, style, ...rest } = props;
+  const { className: baseClass, style: baseStyle, ...baseRest } = base;
+  const given = isStateFunction(className) ? className(state) : className;
+  const givenStyle = isStateFunction(style) ? style(state) : style;
   const drawn: Record<string, unknown> = {
     ...stateAttributes(state),
+    ...baseRest,
     ...rest,
     ref: merged,
-    className: isStateFunction(className) ? className(state) : className,
-    style: isStateFunction(style) ? style(state) : style,
+    className: [baseClass, given].filter(Boolean).join(" ") || undefined,
+    style: baseStyle || givenStyle ? { ...(isObject(baseStyle) ? baseStyle : {}), ...(isObject(givenStyle) ? givenStyle : {}) } : undefined,
   };
   if (!render) return createElement(defaultTagName, drawn);
   if (typeof render === "function") return render(drawn, state);

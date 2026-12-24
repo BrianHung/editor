@@ -27,27 +27,6 @@ export function tokenTables(): Record<string, string[][]> {
 
 const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
 
-// The package stylesheets a page's component brings, by docs page.
-const PACKAGE_STYLES: Record<string, string[]> = {
-  "autocomplete-menu": ["autocomplete"],
-  "block-handle": ["block-selection"],
-  "code-block": ["code-block"],
-  collaboration: ["collaboration"],
-  columns: ["columns"],
-  "comment-composer": ["comments"],
-  "diagram-viewer": ["mermaid"],
-  embed: ["embed"],
-  file: ["media"],
-  image: ["media"],
-  math: ["math"],
-  "mention-menu": ["mentions"],
-  message: ["message"],
-  "page-header": ["page"],
-  table: ["table"],
-  "table-of-contents": ["table-of-contents"],
-  video: ["media"],
-};
-
 /** Each token's default as the tables show it, for those that have one. */
 function tokenIndex(): Map<string, string | undefined> {
   const index = new Map<string, string | undefined>();
@@ -125,12 +104,5 @@ export function cssVariables(docForItem: Record<string, string>): Record<string,
     const rows = rowsOf(item.files.map((f) => f.content).join("\n"));
     if (rows.length) (pages[page] ??= {})[title] = rows;
   }
-  for (const [page, packages] of Object.entries(PACKAGE_STYLES))
-    for (const pkg of packages) {
-      // a package that draws nothing of a look ships no sheet
-      if (!existsSync(root(`packages/${pkg}/src/styles.css`))) continue;
-      const rows = rowsOf(readFileSync(root(`packages/${pkg}/src/styles.css`), "utf8"));
-      if (rows.length) (pages[page] ??= {})[`@editor-components/${pkg} styles`] = rows;
-    }
   return pages;
 }

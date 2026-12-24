@@ -5,7 +5,6 @@
 @import "tw-animate-css";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-@import "@editor-components/react/content.css";
 /* The looks and the demo scenes' chrome are the layout's imports (layout.tsx). */
 @import "@brianhung/docs-ui/styles.css";
 

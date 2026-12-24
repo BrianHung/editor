@@ -186,7 +186,6 @@ export const ReplaceInput = forwardRef<HTMLInputElement, InputProps>(function Re
   const view = useEditorView();
   const handle = keyHandler({ Enter: find.replace, "Mod-Enter": find.replaceAll });
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "input",

@@ -87,7 +87,7 @@ function drawBand(view: EditorView): HTMLElement {
   const doc = view.dom.ownerDocument;
   const band = doc.createElement("div");
   band.setAttribute("data-slot", "block-selection-band");
-  // Its tint is styles.css's, where a style can change it; where it is, is the drag's.
+  // Its tint is the app's stylesheet's; where it is, is the drag's.
   band.style.cssText = "position:fixed;pointer-events:none;z-index:40";
   (view.dom.parentElement ?? doc.body).append(band);
   view.dispatch(StateEffect.add(view.state.tr, setBefore.of(view.state.selection.getBookmark())));

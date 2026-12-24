@@ -1,5 +1,5 @@
 // .
-import { Schema, Node, AttributeSpec, NodeType, MarkSpec, NodeSpec, Attrs, MarkType } from "prosemirror-model";
+import { Schema, Node, AttributeSpec, NodeType, MarkSpec, NodeSpec, Mark, Attrs, MarkType } from "prosemirror-model";
 import { EditorState, PluginKey, Command as Command$1, Transaction, Plugin, PluginView } from "prosemirror-state";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
 import { Mappable } from "prosemirror-transform";
@@ -102,6 +102,13 @@ declare function setContent(content: Content): Command$1;
 type Phrases = Readonly<Record<string, string>>;
 declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
 declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
+type ViewAttributes = Readonly<Record<string, string | undefined>>;
+type AttributesFor<T> = ViewAttributes | ((value: T) => ViewAttributes | null | undefined);
+declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, Readonly<Record<string, readonly AttributesFor<Node>[]>>>;
+declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, Readonly<Record<string, readonly AttributesFor<Mark>[]>>>;
+declare function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefined, value: T): Record<string, string>;
+declare const attributesOf: (state: EditorState, name: string, node: Node) => Record<string, string>;
+declare function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void;
 interface FilePasteContext {
     view: EditorView;
     event: ClipboardEvent;
@@ -292,7 +299,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttrsOf, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, ViewPlugin, announce, announcement, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markSpecs, mode, modeOf, nodeAttr, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, setBlockType, setContent, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
+export { type AttributesFor, type AttrsOf, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, clearFormatting, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markSpecs, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";

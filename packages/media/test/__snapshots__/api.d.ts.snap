@@ -176,11 +176,9 @@ declare const mediaBlock: {
 export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFigureAttrs, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrs, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
 
 // ./react
-import * as _base_ui_react_types from "@base-ui/react/types";
 import * as react from "react";
 import { PointerEvent, KeyboardEvent, ComponentType } from "react";
-import { useRender } from "@base-ui/react/use-render";
-import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { PartProps, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
@@ -228,25 +226,25 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions &
     "data-placeholder"?: string | undefined;
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
-interface FrameProps extends useRender.ComponentProps<"div"> {
+interface FrameProps extends PartProps<"div"> {
     selectOnPress?: boolean | undefined;
 }
 declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ResizeProps extends useRender.ComponentProps<"div"> {
+interface ResizeProps extends PartProps<"div"> {
     side: MediaResizeSide;
 }
 declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Shield: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Placeholder: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Status: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const LoadError: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"div", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface CaptionProps extends useRender.ComponentProps<"figcaption"> {
+declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const LoadError: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface CaptionProps extends PartProps<"figcaption"> {
     placeholder?: string | undefined;
 }
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-type FileRowProps = useRender.ComponentProps<"div">;
+type FileRowProps = PartProps<"div">;
 declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 interface MediaViewsOptions {

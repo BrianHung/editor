@@ -266,22 +266,22 @@ export function Content({ autoFocus, ...props }: ContentProps) {
 
 /** Above the text: a formatting toolbar, files attached, the message being replied to. */
 export const Header = forwardRef<HTMLDivElement, PartProps<"div">>(function Header({ render, ...props }, ref) {
-  return usePart({ state: {}, render, ref, props: { "data-slot": "composer-header", ...props } });
+  return usePart({ render, ref, props: { "data-slot": "composer-header", ...props } });
 });
 
 /** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
 export const Footer = forwardRef<HTMLDivElement, PartProps<"div">>(function Footer({ render, ...props }, ref) {
-  return usePart({ state: {}, render, ref, props: { "data-slot": "composer-footer", ...props } });
+  return usePart({ render, ref, props: { "data-slot": "composer-footer", ...props } });
 });
 
 /** The buttons at the start: attach, formatting, emoji. */
 export const Start = forwardRef<HTMLDivElement, PartProps<"div">>(function Start({ render, ...props }, ref) {
-  return usePart({ state: {}, render, ref, props: { "data-slot": "composer-start", ...props } });
+  return usePart({ render, ref, props: { "data-slot": "composer-start", ...props } });
 });
 
 /** The buttons at the end: a model picker, then `Send`. */
 export const End = forwardRef<HTMLDivElement, PartProps<"div">>(function End({ render, ...props }, ref) {
-  return usePart({ state: {}, render, ref, props: { "data-slot": "composer-end", ...props } });
+  return usePart({ render, ref, props: { "data-slot": "composer-end", ...props } });
 });
 
 /**
@@ -321,7 +321,6 @@ export const Expand = forwardRef<HTMLButtonElement, PartProps<"button">>(functio
   const say = usePhrase();
   const expanded = context?.expanded ?? false;
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "button",
@@ -345,7 +344,6 @@ export const Stop = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
   const composer = useComposer();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: composer.streaming,
@@ -366,7 +364,6 @@ export const Cancel = forwardRef<HTMLButtonElement, PartProps<"button">>(functio
   const composer = useComposer();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: composer.editing,

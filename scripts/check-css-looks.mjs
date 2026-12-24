@@ -106,10 +106,7 @@ const baseSelectors = (() => {
   return () => {
     if (cached) return cached;
     cached = new Set();
-    const sheets = [join(registry, "editor.css"), join(root, "packages/react/src/styles/base.css")];
-    for (const p of readdirSync(join(root, "packages")))
-      if (existsSync(join(root, "packages", p, "src/styles.css"))) sheets.push(join(root, "packages", p, "src/styles.css"));
-    for (const sheet of sheets)
+    for (const sheet of [join(registry, "editor.css")])
       postcss.parse(readFileSync(sheet, "utf8")).walkRules((r) => {
         for (const s of r.selectors) cached.add(s.replace(/\s+/g, " ").trim());
       });

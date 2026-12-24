@@ -37,14 +37,12 @@ export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, t
 
 // ./react
 import * as react from "react";
-import * as _base_ui_react_types from "@base-ui/react/types";
-import { useRender } from "@base-ui/react/use-render";
+import { PartProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MathExit, MathOptions } from "@editor-components/math";
-import { CloseOptions, VirtualAnchor } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
-declare const Input: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"textarea", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
-declare const Done: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"button", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<useRender.ComponentProps<"p", {}, _base_ui_react_types.HTMLProps>, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
+declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
+declare const Done: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<PartProps<"p">, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
 declare const editor_Done: typeof Done;
 declare const editor_ErrorMessage: typeof ErrorMessage;
 declare const editor_Input: typeof Input;

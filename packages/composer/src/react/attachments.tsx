@@ -87,7 +87,6 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   };
 
   return usePart({
-    state: {},
     render,
     ref: [tray, ref],
     enabled: attachments.length > 0,
@@ -215,7 +214,6 @@ export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> &
 ) {
   const { preview } = useAttachment();
   const element = usePart({
-    state: {},
     render,
     ref,
     enabled: !!preview,
@@ -228,13 +226,13 @@ export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> &
 /** The file's name. */
 export const AttachmentName = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentName({ render, ...props }, ref) {
   const { name } = useAttachment();
-  return usePart({ state: {}, render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-name", ...props, children: name } });
+  return usePart({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-name", ...props, children: name } });
 });
 
 /** The file's size: `24.5 KB`. */
 export const AttachmentSize = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentSize({ render, ...props }, ref) {
   const { size } = useAttachment();
-  return usePart({ state: {}, render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-size", ...props, children: size } });
+  return usePart({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-size", ...props, children: size } });
 });
 
 /** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
@@ -242,7 +240,6 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(fu
   const { lines } = useAttachment();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: lines !== null,
@@ -261,7 +258,6 @@ export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"pro
   const progress = useAttachmentProgress(attachment);
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: attachment.status === "uploading",
@@ -275,7 +271,6 @@ export const AttachmentError = forwardRef<HTMLSpanElement, PartProps<"span">>(fu
   const { attachment } = useAttachment();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: attachment.status === "failed",
@@ -289,7 +284,6 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, PartProps<"button">
   const { attachment, name, retry } = useAttachment();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: attachment.status === "failed",
@@ -313,7 +307,6 @@ export const AttachmentEdit = forwardRef<HTMLButtonElement, PartProps<"button">>
   const { attachment, name, text, edit } = useAttachment();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     enabled: !!attachment.pasted && text !== null,
@@ -338,7 +331,6 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, PartProps<"button"
   const { name, remove } = useAttachment();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "button",

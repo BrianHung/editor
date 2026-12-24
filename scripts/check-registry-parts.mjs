@@ -39,7 +39,8 @@ const files = execFileSync("git", ["ls-files", "apps/demo/registry/**.tsx"], { e
   .filter((f) => f && !/^apps\/demo\/registry\/styles\/[\w-]+\//.test(f));
 // The slots the headless packages render, which a registry part may set on what it renders with one.
 const packageSlots = new Set(
-  execFileSync("git", ["grep", "-ohE", 'data-slot"?[=:] ?"[a-z-]+"', "--", ":(glob)packages/*/src/**"], { encoding: "utf8" })
+  // a node view's parts are named as `part("mention-label")` gives them their slot
+  execFileSync("git", ["grep", "-ohE", '(data-slot"?[=:] ?|[^a-zA-Z]part\\()"[a-z-]+"', "--", ":(glob)packages/*/src/**"], { encoding: "utf8" })
     .split("\n")
     .map((line) => /"([a-z-]+)"/.exec(line)?.[1])
     .filter(Boolean),

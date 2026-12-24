@@ -82,7 +82,7 @@ export type RowProps = PartProps<"div">;
 
 /** One row of a grid's cells (`List`'s `columns`), the `Item`s ↑ and ↓ move between. */
 export const Row = forwardRef<HTMLDivElement, RowProps>(function Row({ render, ...props }, ref) {
-  return usePart({ state: {}, render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
+  return usePart({ render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
 });
 
 /** Props for `Group`. */
@@ -96,7 +96,6 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ ren
   const [labelId, setLabelId] = useState<string | undefined>();
   const grid = useContext(InGrid);
   const element = usePart({
-    state: {},
     render,
     ref,
     props: { "data-slot": "autocomplete-group", role: grid ? "rowgroup" : "group", "aria-labelledby": labelId, ...props },
@@ -116,7 +115,7 @@ export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function G
     name?.(id);
     return () => name?.(undefined);
   }, [name, id]);
-  return usePart({ state: {}, render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
+  return usePart({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
 });
 
 /** Props for `Item`. */
@@ -193,7 +192,6 @@ export const Label = forwardRef<HTMLSpanElement, LabelProps>(function Label({ op
   const { completion, match } = option;
   const plain = completion.displayLabel !== undefined || !match.length;
   return usePart({
-    state: {},
     render,
     ref,
     defaultTagName: "span",

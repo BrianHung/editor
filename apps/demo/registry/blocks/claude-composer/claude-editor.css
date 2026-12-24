@@ -25,16 +25,16 @@
   editor-components.styles,
   editor-components.state;
 @layer editor-components.base {
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(ul, ol) {
     padding-inline-start: 2.5em;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(ul ul ul ul) {
     --list-bullet: square;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(ol ol ol ol) {
     --list-number: lower-roman;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(li, .prosemirror-flat-list > .list-content) {
     --list-bullet-in-1: var(--list-bullet-1);
     --list-bullet-in-2: var(--list-bullet-2);
     --list-bullet-in-3: var(--list-bullet-3);
@@ -42,7 +42,7 @@
     --list-number-in-2: var(--list-number-2);
     --list-number-in-3: var(--list-number-3);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(pre code) {
     border: none;
     box-shadow: none;
     background: none;
@@ -51,20 +51,20 @@
     font-size: 1em;
     line-height: inherit;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(hr) {
     margin-block: 0.75rem;
     border: 0;
     border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(a) {
     color: light-dark(#1757ac, #6aabf1);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(table) {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(td, th) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(td, th) {
     position: relative;
     border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
     padding: 0.25rem 0.5rem;
@@ -73,12 +73,12 @@
     vertical-align: top;
     text-align: start;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(th) {
     background: var(--muted, light-dark(#f5f5f5, #262626));
     color: inherit;
     font-weight: 600;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.column-resize-handle) {
     position: absolute;
     top: -1px;
     bottom: -1px;
@@ -89,36 +89,26 @@
     pointer-events: none;
   }
   /* The text inside this part, at the sizes the look gives it there. */
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(ul, ol) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(ul, ol) {
     padding-inline-start: 32px;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(blockquote) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(blockquote) {
     border-inline-start: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
     padding: 0 0 0 16px;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(code) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(code) {
     border-radius: 4px;
     padding: 1px 4px;
     font-size: 13.5px;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(pre) {
     border-radius: 6px;
     background: rgb(40 44 52);
     color: rgb(171 178 191);
     padding: 8px 8px;
     font-size: 14px;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre code) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(pre code) {
     border: none;
     box-shadow: none;
     background: none;
@@ -127,23 +117,17 @@
     font-size: 1em;
     line-height: inherit;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(hr) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(hr) {
     margin-block: 0.75rem;
     border: 0;
     border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(table) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(table) {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(td, th) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(td, th) {
     position: relative;
     border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
     padding: 0.25rem 0.5rem;
@@ -152,15 +136,13 @@
     vertical-align: top;
     text-align: start;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(th) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(th) {
     background: var(--muted, var(--muted));
     color: inherit;
     font-weight: 600;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.column-resize-handle) {
     position: absolute;
     top: -1px;
@@ -173,14 +155,14 @@
   }
 }
 @layer editor-components.autocomplete {
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-autocomplete-query], .autocomplete-placeholder) {
     margin-inline: calc(-1 * 0px) calc(-1 * 0px);
     padding-inline: 0px 0px;
     border-radius: 0px;
     background: transparent;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
     margin-inline-end: 0;
     padding-inline-end: 0;
@@ -188,7 +170,7 @@
     border-end-end-radius: 0;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
     margin-inline-start: 0;
     padding-inline-start: 0;
@@ -198,18 +180,18 @@
 }
 @layer editor-components.code-block {
   @media (hover: hover) and (pointer: fine) {
-    :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
+    :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
       background: #2476d6;
     }
   }
   /* The text inside this part, at the sizes the look gives it there. */
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(pre:has(> [data-slot="code-header"])) {
     padding-block-start: calc(8px + 0.875rem);
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="code-header"]) {
     position: absolute;
     inset: 0.375rem 0.375rem auto;
@@ -232,62 +214,62 @@
     -webkit-user-select: none;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="code-actions"]) {
     display: flex;
     margin-inline-start: auto;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(pre:hover, pre:focus-within, pre[data-menu-open])
     > :where([data-slot="code-header"]) {
     opacity: 1;
   }
   @media (hover: none) {
     :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       :where([data-slot="code-header"]),
     :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       :where([data-slot="code-header"])
       :where(button) {
       opacity: 1;
     }
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="code-delete"]) {
+    :where([data-slot="editor-content"])
+    :where([data-slot="page-code-header-delete"]) {
     display: none;
     align-items: center;
   }
 }
 @layer editor-components.extensions {
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
     padding-inline-start: 2.5em;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
     width: 2.5em;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
     padding-inline-start: calc(0.625em + 13px + 0.5em);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
     inset-inline-start: 0.625em;
     justify-content: flex-start;
     width: auto;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
     padding-inline-start: 0;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list[data-list-kind="plain"])
     > :where(.list-content)
     > :where(:not(:first-child)) {
     margin-inline-start: 2.5em;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
     > :where(.list-marker) {
     display: list-item;
@@ -296,22 +278,22 @@
     list-style-position: outside;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) {
     --list-bullet: square;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) {
     --list-number: lower-roman;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) {
     padding-inline-start: 1.6em;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]:hover) {
     background: #2476d6;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"]) {
     padding-block: 0.125rem;
     padding-inline: 0;
     color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
@@ -325,26 +307,26 @@
     color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     user-select: none;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(mark) {
     color: inherit;
     border-radius: max(0px, calc(var(--radius, 10px) - 7px));
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(span, mark)[data-background]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where(:not(span, mark)[data-background]) {
     border-radius: max(0px, calc(var(--radius, 10px) - 4px));
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-placeholder])::before {
     color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="checklist_item"]) {
     gap: 0.5em;
     padding-inline-start: 0.625em;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]) {
     padding-inline-start: calc(0px + 0.625em);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="checklist-box"]) {
     position: relative;
     flex: none;
     box-sizing: border-box;
@@ -356,13 +338,13 @@
     cursor: pointer;
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
     border-color: var(--primary, light-dark(#2563eb, #60a5fa));
     background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
     content: "";
     display: block;
@@ -373,11 +355,11 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
       center / 100% no-repeat;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="checklist-text"]) {
     flex: 1;
     min-width: 0;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="callout-icon"]) {
     display: flex;
     flex: none;
     align-self: flex-start;
@@ -388,25 +370,25 @@
     margin-block-start: 0px;
     font-size: inherit;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="callout-body"]) {
     flex: 1;
     min-width: 0;
     padding: 0px;
   }
   /* The text inside this part, at the sizes the look gives it there. */
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list) {
     padding-inline-start: 32px;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list)
     > :where(.list-marker) {
     width: 32px;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list[data-list-kind="task"])
     > :where(.list-marker) {
     inset-inline-start: 0.625em;
@@ -414,19 +396,19 @@
     width: auto;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list[data-list-kind="plain"]) {
     padding-inline-start: 0;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list[data-list-kind="plain"])
     > :where(.list-content)
     > :where(:not(:first-child)) {
     margin-inline-start: 32px;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
     > :where(.list-marker) {
     display: list-item;
@@ -435,12 +417,12 @@
     list-style-position: outside;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-node="toggle_heading"]) {
     padding-inline-start: 1.6em;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="toggle-placeholder"]) {
     padding-block: 0.125rem;
     padding-inline: 0;
@@ -448,21 +430,19 @@
     cursor: pointer;
     user-select: none;
   }
-  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(mark) {
+  :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) :where([data-slot="editor-content"]) :where(mark) {
     color: inherit;
     border-radius: max(0px, calc(var(--radius, 10px) - 7px));
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where(:not(span, mark)[data-background]) {
     border-radius: max(0px, calc(var(--radius, 10px) - 4px));
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="checklist-box"]) {
     position: relative;
     flex: none;
@@ -475,13 +455,13 @@
     cursor: pointer;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
     border-color: var(--primary, light-dark(#2563eb, #60a5fa));
     background: var(--primary, light-dark(#2563eb, #60a5fa));
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
     content: "";
     display: block;
@@ -493,13 +473,13 @@
       center / 100% no-repeat;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="checklist-text"]) {
     flex: 1;
     min-width: 0;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="callout-icon"]) {
     display: flex;
     flex: none;
@@ -512,7 +492,7 @@
     font-size: inherit;
   }
   :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
     :where([data-slot="callout-body"]) {
     flex: 1;
     min-width: 0;
@@ -520,7 +500,7 @@
   }
 }
 @layer editor-components.mentions {
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="mention"]) {
     border-radius: 6px;
     padding: 0 2px;
     background: transparent;
@@ -528,34 +508,32 @@
     font-weight: 400;
     margin-inline: -2px;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="mention-prefix"]) {
     opacity: 0.5;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-slot="mention-identifier"]) {
     color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
   }
-  :where(.style-claude)
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
     background: rgb(37 125 224 / 0.12);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="mention"][data-loading]) {
     color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="mention"][data-kind="page"]) {
     margin-inline: 0;
     color: light-dark(#1757ac, #6aabf1);
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="mention"][data-kind="date"]) {
     color: light-dark(#1757ac, #6aabf1);
     font-weight: 400;
   }
 }
 @layer editor-components.table-of-contents {
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
     background: #2476d6;
   }
-  :where(.style-claude) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+  :where(.style-claude) :where([data-slot="editor-content"]) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
     margin-inline-start: calc(var(--editor-toc-depth, 0) * 1.5rem);
     background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
   }
@@ -572,16 +550,16 @@
  (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
   @scope (.style-claude) {
     /* The text: what the tokens don't reach, as measured. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
+    :where([data-slot="editor-content"]) :where(li:not([data-page] > :is(ul, ol) > li:first-child)),
+    :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
+    :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
+    :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
+    :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
       margin-block-start: 0.25em;
     }
 
     /* The message box: what the tokens don't reach, as measured. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(li:not([data-page] > :is(ul, ol) > li:first-child)):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
@@ -592,143 +570,129 @@
        dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't color code there), in
        14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide and
        faint, its text dimmed, 16px in. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    :where([data-slot="editor-content"]) > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block: 16px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h2):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    :where([data-slot="editor-content"]) :where(h1):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h2):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-end: 0;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    :where([data-slot="editor-content"]) :where(h3):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h4):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h5):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(h6):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-start: 1em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(blockquote):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       color: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
     }
     .ProseMirror-hideselection :where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *)::selection {
       background: transparent;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(td):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(th):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    :where([data-slot="editor-content"]) :where(td):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
+    :where([data-slot="editor-content"]) :where(th):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       border: 1px solid var(--border);
       padding: 0.25rem 0.5rem;
       font-size: inherit;
       line-height: inherit;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(.column-resize-handle):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       background: var(--primary);
     }
     /* Code reaches past the text's 6px on its right, to 8px from the box's edge, and keeps its 16px above it
        at the top of the box, as Claude's does. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
+    :where([data-slot="editor-content"]) > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-inline-end: -6px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(pre:first-child):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-start: 16px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ul):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ol):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-start: 0px;
     }
 
     /* "Type to filter", after a lone `/` */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
+    :where([data-slot="editor-content"]) :where(.autocomplete-placeholder),
+    :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"]),
     :where([data-slot="editor-invisible-character"]) {
       color: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list),
+    :where([data-slot="editor-content"]) :where(.list-content > .prosemirror-flat-list),
+    :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
+    :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
+    :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]),
+    :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
       margin-block-start: 0.25em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
       padding-inline-start: calc(0.625em + 13px + 0.5em);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
+    :where([data-slot="editor-content"]) :where([data-slot="media-retry"]),
+    :where([data-slot="editor-content"]) :where([data-slot="media-remove"]),
+    :where([data-slot="editor-content"]) :where([data-slot="file-retry"]),
+    :where([data-slot="editor-content"]) :where([data-slot="file-remove"]) {
       background: none;
       color: inherit;
     }
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) {
       font-family: "Noto Serif", "Noto Serif Fallback", Georgia, serif;
       font-weight: 380;
       letter-spacing: -0.02em;
     }
 
     /* The message box, again: after the rules between, which it must follow. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(.prosemirror-flat-list + .prosemirror-flat-list):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(.list-content > .prosemirror-flat-list):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(.prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"]):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]):where(
         .style-claude [data-slot="message-composer"],
         .style-claude [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
       > :where(:first-child + *):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-start: 0px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="editor-content"])
       > :where([data-node="toggle_heading"]:first-child)
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])):where(
         .style-claude [data-slot="message-composer"],
@@ -738,43 +702,37 @@
     }
 
     /* The text, again: after the rules between, which it must follow. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(* + *) {
       margin-block-start: 11.25px;
     }
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]),
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="checklist_item"])
-      + :where([data-node="checklist_item"]) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
+    :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
       margin-block-start: 0.25em;
     }
 
     /* The message box, again: after the rules between, which it must follow. */
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ul):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ol):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block-start: 0px;
     }
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       :where(:not(pre) > code):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       border-radius: 4px;
       padding: 1px 4px;
@@ -786,31 +744,30 @@
       border-radius: 9999px;
     }
     /* A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size. */
-    :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
+    :where([data-slot="message"]) :where([data-slot="editor-content"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
       font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
       font-weight: 400;
       letter-spacing: normal;
     }
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(* + *):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
       margin-block-start: var(--editor-block-gap);
     }
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ul):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where(ol):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where(ul, ol, [data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *),
     :where([data-slot="message"])
-      :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="editor-content"])
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
       margin-block-start: 0.25em;

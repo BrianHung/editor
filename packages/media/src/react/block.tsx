@@ -1,6 +1,15 @@
 import { mediaWidthCSS } from "#internal";
 import { blockWidth } from "@editor-components/extensions/block-width";
-import { keepFocus, type NodeViewComponentProps, useNodeProps, usePhrase, type PartProps } from "@editor-components/react";
+import {
+  keepFocus,
+  type NodeViewComponentProps,
+  useNodeProps,
+  usePhrase,
+  type PartProps,
+  useNodeAttributes,
+  withStyle,
+  useNodeParts,
+} from "@editor-components/react";
 import { defaultAction, usePart } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
 
@@ -23,6 +32,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   ref,
 ) {
   const block = useMediaBlockState({ source, fill, minWidth, minHeight });
+  const attrs = useNodeAttributes(block.node.type.name, block.node);
   const style: Record<`--editor-media-${string}`, string> = {};
   const layout = blockWidth.widthOf(block.node);
   const width = mediaWidthCSS(block.width);
@@ -32,7 +42,9 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   return (
     <MediaBlockContext.Provider value={block}>
       <figure
+        {...attrs}
         {...props}
+        className={[attrs.className, props.className].filter(Boolean).join(" ") || undefined}
         ref={ref}
         data-slot="media-block"
         data-node={block.node.type.name}
@@ -45,7 +57,8 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
         data-caption={block.node.content.size || block.inCaption ? undefined : "hidden"}
         data-resizing={block.resizing ? "" : undefined}
         aria-busy={block.status === "uploading" ? true : undefined}
-        style={{ ...props.style, ...style }}
+        // Resizing drags over the text; nothing is selected as it goes.
+        style={{ ...(block.resizing ? { userSelect: "none" } : null), ...attrs.style, ...props.style, ...style }}
       >
         {children}
       </figure>
@@ -67,7 +80,7 @@ export interface FrameProps extends PartProps<"div"> {
 export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    state: {},
+    base: useNodeAttributes("media-frame", block.node),
     render,
     ref: [block.frameRef, ref],
     props: {
@@ -99,6 +112,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
   const say = usePhrase();
   const vertical = side !== "bottom";
   return usePart({
+    base: withStyle(useNodeAttributes("media-resize", block.node), { touchAction: "none" }),
     render,
     ref,
     enabled: block.editable && block.status === "ready" && (side === "bottom" || !block.spans),
@@ -127,7 +141,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
 export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shield({ render, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    state: {},
+    base: useNodeAttributes("media-shield", block.node),
     render,
     ref,
     enabled: !block.selected || block.dragging || block.resizing,
@@ -139,7 +153,7 @@ export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shie
 export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    state: {},
+    base: useNodeAttributes("media-placeholder", block.node),
     render,
     ref,
     defaultTagName: "button",
@@ -166,10 +180,11 @@ export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(fu
  */
 export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Status({ children, render, ...props }, ref) {
   const block = useMediaBlock();
+  const part = useNodeParts(block.node);
   const say = usePhrase();
   const { status } = block;
   const uploading = status === "uploading";
-  const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
+  const name = block.uploadName && <span {...part("media-upload-name", { whiteSpace: "nowrap" })}>{block.uploadName}</span>;
   const content = uploading ? (
     <>
       <span>{say("Uploading…")}</span>
@@ -192,7 +207,7 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
     </>
   );
   return usePart({
-    state: {},
+    base: useNodeAttributes("media-status", block.node),
     render,
     ref,
     enabled: uploading || status === "failed" || status === "stale",
@@ -210,7 +225,7 @@ export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function L
   const say = usePhrase();
   const host = hostOf(block.src);
   return usePart({
-    state: {},
+    base: useNodeAttributes("media-error", block.node),
     render,
     ref,
     props: {
@@ -248,10 +263,11 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
   const { contentDOMRef } = useNodeProps();
   const say = usePhrase();
   return usePart({
-    state: {},
     render,
     ref: [contentDOMRef, ref],
     defaultTagName: "figcaption",
+    // An empty caption is out of the way until the cursor is in it.
+    base: withStyle(useNodeAttributes("media-caption", block.node), block.node.content.size || block.inCaption ? {} : { display: "none" }),
     props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined },
   });
 });

@@ -135,7 +135,7 @@ export type ContentProps = ComponentProps<typeof Editor.Content>;
 
 /**
  * The message's text: an `Editor.Content`, so `[data-slot=editor-content]`, drawn by the same styles
- * as the composer's text (`base.css` and each package's `styles.css`). Its text selects as any page's;
+ * as the composer's text. Its text selects as any page's;
  * copied from inside one block it is that block's text (a code block's code, exactly), and across
  * blocks Markdown, with the HTML for an editor to paste with its marks and mentions.
  */
