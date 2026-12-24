@@ -1,5 +1,5 @@
-import { usePart } from "@editor-components/react/utils";
-import { type NodeViewComponentProps, usePhrase, type PartProps, useNodeAttributes, useNodeParts } from "@editor-components/react";
+import { slotAttribute, usePart } from "@editor-components/react/utils";
+import { type NodeViewComponentProps, type PartDataAttributes, type PartProps, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
 import { type ComponentType, forwardRef, useState } from "react";
 import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
@@ -136,6 +136,8 @@ export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow
     },
   });
 });
+
+export const FileRowDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** A file's name and size keep their spaces and never wrap. */
 const PRE = { whiteSpace: "pre" } as const;

@@ -651,7 +651,9 @@ The box, inside an editor with `composer()`. It connects the box's handlers and 
 
 <PropsTable rows={api.composerRootProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerRootData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerRootData} />
+
+<PartCssVars rows={api.composerRootCssVars} />
 
 #### Header
 
@@ -659,7 +661,9 @@ Above the text: a formatting toolbar, attached files, or the message being repli
 
 <PropsTable rows={api.composerHeaderProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerHeaderData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerHeaderData} />
+
+<PartCssVars rows={api.composerHeaderCssVars} />
 
 #### Content
 
@@ -673,7 +677,9 @@ Below the text, or beside it in a one-line layout: the box's buttons, in `Start`
 
 <PropsTable rows={api.composerFooterProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerFooterData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerFooterData} />
+
+<PartCssVars rows={api.composerFooterCssVars} />
 
 #### Start
 
@@ -681,7 +687,9 @@ The buttons at the start: attach, formatting, emoji.
 
 <PropsTable rows={api.composerStartProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerStartData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerStartData} />
+
+<PartCssVars rows={api.composerStartCssVars} />
 
 #### End
 
@@ -689,7 +697,9 @@ The buttons at the end: a model picker, then `Send`.
 
 <PropsTable rows={api.composerEndProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerEndData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerEndData} />
+
+<PartCssVars rows={api.composerEndCssVars} />
 
 #### Send
 
@@ -697,7 +707,9 @@ Sends the message, or saves the edit. Its name is Send, or Save while editing ([
 
 <PropsTable rows={api.composerSendProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerSendData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerSendData} />
+
+<PartCssVars rows={api.composerSendCssVars} />
 
 #### Cancel
 
@@ -705,7 +717,9 @@ Leaves the edit without saving, calling `onCancel` as Escape does. Renders only 
 
 <PropsTable rows={api.composerCancelProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerCancelData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerCancelData} />
+
+<PartCssVars rows={api.composerCancelCssVars} />
 
 #### Stop
 
@@ -713,7 +727,9 @@ Stops a streaming reply with `onStop`, as `composer.stopReply` does. Renders onl
 
 <PropsTable rows={api.composerStopProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerStopData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerStopData} />
+
+<PartCssVars rows={api.composerStopCssVars} />
 
 #### Expand
 
@@ -721,7 +737,9 @@ A toggle (`aria-pressed`) that sets `data-expanded` on `Composer.Root`, so a sty
 
 <PropsTable rows={api.composerExpandProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerExpandData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerExpandData} />
+
+<PartCssVars rows={api.composerExpandCssVars} />
 
 #### Attachments
 
@@ -729,7 +747,9 @@ The tray of the message's files, rendered only while there are any. From the sta
 
 <PropsTable rows={api.composerAttachmentsProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentsData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentsData} />
+
+<PartCssVars rows={api.composerAttachmentsCssVars} />
 
 #### Attachment
 
@@ -737,7 +757,9 @@ One file in the tray. `data-status` is `uploading`, `failed` or `done`; `data-im
 
 <PropsTable rows={api.composerAttachmentProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentData} />
+
+<PartCssVars rows={api.composerAttachmentCssVars} />
 
 #### AttachmentPreview
 
@@ -745,7 +767,9 @@ An image's thumbnail. For other files it renders its children, such as an icon, 
 
 <PropsTable rows={api.composerAttachmentPreviewProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentPreviewData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentPreviewData} />
+
+<PartCssVars rows={api.composerAttachmentPreviewCssVars} />
 
 #### AttachmentName
 
@@ -753,7 +777,9 @@ The file's name.
 
 <PropsTable rows={api.composerAttachmentNameProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentNameData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentNameData} />
+
+<PartCssVars rows={api.composerAttachmentNameCssVars} />
 
 #### AttachmentSize
 
@@ -761,7 +787,9 @@ The file's size: `24.5 KB`.
 
 <PropsTable rows={api.composerAttachmentSizeProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentSizeData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentSizeData} />
+
+<PartCssVars rows={api.composerAttachmentSizeCssVars} />
 
 #### AttachmentProgress
 
@@ -769,7 +797,9 @@ A `<progress>` while the file uploads. It is indeterminate until the upload repo
 
 <PropsTable rows={api.composerAttachmentProgressProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentProgressData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentProgressData} />
+
+<PartCssVars rows={api.composerAttachmentProgressCssVars} />
 
 #### AttachmentError
 
@@ -777,7 +807,9 @@ An alert that the upload failed. Renders only then.
 
 <PropsTable rows={api.composerAttachmentErrorProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentErrorData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentErrorData} />
+
+<PartCssVars rows={api.composerAttachmentErrorCssVars} />
 
 #### AttachmentRetry
 
@@ -785,7 +817,9 @@ Uploads the file again. Renders only after a failed upload. Its name is "Retry" 
 
 <PropsTable rows={api.composerAttachmentRetryProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentRetryData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentRetryData} />
+
+<PartCssVars rows={api.composerAttachmentRetryCssVars} />
 
 #### AttachmentRemove
 
@@ -793,7 +827,9 @@ Removes the file from the tray and stops its upload. Focus returns to the text. 
 
 <PropsTable rows={api.composerAttachmentRemoveProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentRemoveData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentRemoveData} />
+
+<PartCssVars rows={api.composerAttachmentRemoveCssVars} />
 
 #### AttachmentLines
 
@@ -801,7 +837,9 @@ The line count of a pasted text: "400 lines".
 
 <PropsTable rows={api.composerAttachmentLinesProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentLinesData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentLinesData} />
+
+<PartCssVars rows={api.composerAttachmentLinesCssVars} />
 
 #### AttachmentEdit
 
@@ -809,4 +847,6 @@ Moves a pasted text from the tray back into the box (`composer.convertAttachment
 
 <PropsTable rows={api.composerAttachmentEditProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentEditData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentEditData} />
+
+<PartCssVars rows={api.composerAttachmentEditCssVars} />

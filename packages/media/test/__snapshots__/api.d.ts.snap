@@ -178,7 +178,7 @@ export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type
 // ./react
 import * as react from "react";
 import { PointerEvent, KeyboardEvent, ComponentType } from "react";
-import { PartProps, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
@@ -226,26 +226,72 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions &
     "data-placeholder"?: string | undefined;
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const RootDataAttributes: {
+    readonly node: "data-node";
+    readonly align: "data-align";
+    readonly layout: "data-layout";
+    readonly fill: "data-fill";
+    readonly selected: "data-selected";
+    readonly status: "data-status";
+    readonly empty: "data-empty";
+    readonly caption: "data-caption";
+    readonly resizing: "data-resizing";
+    readonly slot: "data-slot";
+};
+declare const RootCssVars: {
+    readonly width: "--editor-media-width";
+    readonly height: "--editor-media-height";
+    readonly aspect: "--editor-media-aspect";
+};
 interface FrameProps extends PartProps<"div"> {
     selectOnPress?: boolean | undefined;
 }
 declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ResizeProps extends PartProps<"div"> {
+declare const FrameDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface ResizeState extends PartState {
+    side: MediaResizeSide;
+}
+interface ResizeProps extends PartProps<"div", ResizeState> {
     side: MediaResizeSide;
 }
 declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const ResizeDataAttributes: {
+    readonly side: "data-side";
+    readonly slot: "data-slot";
+};
 declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const ShieldDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const PlaceholderDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const StatusDataAttributes: {
+    readonly state: "data-state";
+    readonly slot: "data-slot";
+};
 declare const LoadError: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const LoadErrorDataAttributes: {
+    readonly slot: "data-slot";
+};
 interface CaptionProps extends PartProps<"figcaption"> {
     placeholder?: string | undefined;
 }
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const CaptionDataAttributes: {
+    readonly placeholder: "data-placeholder";
+};
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 type FileRowProps = PartProps<"div">;
 declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const FileRowDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 interface MediaViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
@@ -263,21 +309,32 @@ declare namespace file {
     var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
 }
 declare const parts_Caption: typeof Caption;
+declare const parts_CaptionDataAttributes: typeof CaptionDataAttributes;
 type parts_CaptionProps = CaptionProps;
 declare const parts_FileRow: typeof FileRow;
+declare const parts_FileRowDataAttributes: typeof FileRowDataAttributes;
 type parts_FileRowProps = FileRowProps;
 declare const parts_Frame: typeof Frame;
+declare const parts_FrameDataAttributes: typeof FrameDataAttributes;
 type parts_FrameProps = FrameProps;
 declare const parts_LoadError: typeof LoadError;
+declare const parts_LoadErrorDataAttributes: typeof LoadErrorDataAttributes;
 declare const parts_Placeholder: typeof Placeholder;
+declare const parts_PlaceholderDataAttributes: typeof PlaceholderDataAttributes;
 declare const parts_Resize: typeof Resize;
+declare const parts_ResizeDataAttributes: typeof ResizeDataAttributes;
 type parts_ResizeProps = ResizeProps;
+type parts_ResizeState = ResizeState;
 declare const parts_Root: typeof Root;
+declare const parts_RootCssVars: typeof RootCssVars;
+declare const parts_RootDataAttributes: typeof RootDataAttributes;
 type parts_RootProps = RootProps;
 declare const parts_Shield: typeof Shield;
+declare const parts_ShieldDataAttributes: typeof ShieldDataAttributes;
 declare const parts_Status: typeof Status;
+declare const parts_StatusDataAttributes: typeof StatusDataAttributes;
 declare namespace parts {
-    export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
+    export { parts_Caption as Caption, parts_CaptionDataAttributes as CaptionDataAttributes, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, parts_FileRowDataAttributes as FileRowDataAttributes, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, parts_FrameDataAttributes as FrameDataAttributes, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_LoadErrorDataAttributes as LoadErrorDataAttributes, parts_Placeholder as Placeholder, parts_PlaceholderDataAttributes as PlaceholderDataAttributes, parts_Resize as Resize, parts_ResizeDataAttributes as ResizeDataAttributes, type parts_ResizeProps as ResizeProps, type parts_ResizeState as ResizeState, parts_Root as Root, parts_RootCssVars as RootCssVars, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, parts_Shield as Shield, parts_ShieldDataAttributes as ShieldDataAttributes, parts_Status as Status, parts_StatusDataAttributes as StatusDataAttributes };
 }
 interface UseMediaToolbar {
     open: boolean;

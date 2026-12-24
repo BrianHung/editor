@@ -251,7 +251,9 @@ Closes the equation, as Enter does.
 
 <PropsTable rows={api.mathEditorDoneProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mathEditorDoneData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mathEditorDoneData} />
+
+<PartCssVars rows={api.mathEditorDoneCssVars} />
 
 #### ErrorMessage
 
@@ -259,4 +261,6 @@ KaTeX's message when the TeX doesn't parse, or nothing.
 
 <PropsTable rows={api.mathEditorErrorMessageProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mathEditorErrorMessageData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mathEditorErrorMessageData} />
+
+<PartCssVars rows={api.mathEditorErrorMessageCssVars} />

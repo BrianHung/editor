@@ -2,8 +2,17 @@ import { formatFileSize } from "@editor-components/core";
 import type { Command } from "@editor-components/core";
 
 import { type Attachment as AttachmentValue, composer } from "@editor-components/composer";
-import { keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, usePart, preventable, skipsEditorHandler } from "@editor-components/react/utils";
+import {
+  keepFocus,
+  type PartDataAttributes,
+  type PartProps,
+  type PartState,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  usePhrase,
+} from "@editor-components/react";
+import { defaultAction, preventable, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
@@ -109,6 +118,8 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   });
 });
 
+export const AttachmentsDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 const AttachmentContext = createContext<AttachmentValue | null>(null);
 
 /** What `useAttachment` returns. */
@@ -161,8 +172,18 @@ export function useAttachment(): UseAttachment {
   }, [attachment, view, file]);
 }
 
+/** A file's state in the tray: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface AttachmentState extends PartState {
+  /** Where its upload is. */
+  status: "uploading" | "failed" | "done";
+  /** It is an image. */
+  image: boolean;
+  /** It is text that was pasted. */
+  pasted: boolean;
+}
+
 /** Props for `Composer.Attachment`. */
-export interface AttachmentProps extends PartProps<"div"> {
+export interface AttachmentProps extends PartProps<"div", AttachmentState> {
   /** Its file. Inside `Composer.Attachments`' children function, the file that call was given. */
   attachment?: AttachmentValue | undefined;
 }
@@ -180,7 +201,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
   const element = usePart({
     render,
     ref,
-    state: { status: attachment.status, image: attachment.type.startsWith("image/"), pasted: !!attachment.pasted },
+    state: { status: attachment.status, image: attachment.type.startsWith("image/"), pasted: !!attachment.pasted } satisfies AttachmentState,
     props: {
       role: "listitem",
       tabIndex: -1,
@@ -207,6 +228,18 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
   return <AttachmentContext.Provider value={attachment}>{element}</AttachmentContext.Provider>;
 });
 
+export const AttachmentDataAttributes = {
+  ...slotAttribute,
+  /** Where its upload is. */
+  status: "data-status",
+  /** Present when the file is an image. */
+  image: "data-image",
+  /** Present when the file is text that was pasted. */
+  pasted: "data-pasted",
+  /** The file's id. */
+  id: "data-id",
+} as const satisfies PartDataAttributes<AttachmentState>;
+
 /** An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon). */
 export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> & { children?: ReactNode | undefined }>(function AttachmentPreview(
   { children, render, ...props },
@@ -223,17 +256,23 @@ export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> &
   return element ?? children ?? null;
 });
 
+export const AttachmentPreviewDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** The file's name. */
 export const AttachmentName = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentName({ render, ...props }, ref) {
   const { name } = useAttachment();
   return usePart({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-name", ...props, children: name } });
 });
 
+export const AttachmentNameDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** The file's size: `24.5 KB`. */
 export const AttachmentSize = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentSize({ render, ...props }, ref) {
   const { size } = useAttachment();
   return usePart({ render, ref, defaultTagName: "span", props: { "data-slot": "composer-attachment-size", ...props, children: size } });
 });
+
+export const AttachmentSizeDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
 export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentLines({ render, ...props }, ref) {
@@ -252,6 +291,8 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(fu
   });
 });
 
+export const AttachmentLinesDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** A `<progress>` while it uploads, indeterminate until the upload says how far it has got. */
 export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
   const { attachment, name } = useAttachment();
@@ -266,6 +307,8 @@ export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"pro
   });
 });
 
+export const AttachmentProgressDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** Says the upload failed, as an alert; drawn only then. */
 export const AttachmentError = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentError({ children, render, ...props }, ref) {
   const { attachment } = useAttachment();
@@ -278,6 +321,8 @@ export const AttachmentError = forwardRef<HTMLSpanElement, PartProps<"span">>(fu
     props: { role: "alert", "data-slot": "composer-attachment-error", ...props, children: children ?? say("Upload failed") },
   });
 });
+
+export const AttachmentErrorDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Uploads it again; drawn only once its upload failed. Named "Retry" and the file's name. */
 export const AttachmentRetry = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRetry({ onClick, children, render, ...props }, ref) {
@@ -298,6 +343,8 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, PartProps<"button">
     },
   });
 });
+
+export const AttachmentRetryDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Puts pasted text back in the box as text, taking it out of the tray; drawn only for pasted text. Named "Edit" and its name. */
 export const AttachmentEdit = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentEdit(
@@ -323,6 +370,8 @@ export const AttachmentEdit = forwardRef<HTMLButtonElement, PartProps<"button">>
   });
 });
 
+export const AttachmentEditDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name. */
 export const AttachmentRemove = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRemove(
   { onClick, onMouseDown, children, render, ...props },
@@ -345,3 +394,5 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, PartProps<"button"
     },
   });
 });
+
+export const AttachmentRemoveDataAttributes = slotAttribute satisfies PartDataAttributes;

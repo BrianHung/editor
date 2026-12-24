@@ -268,7 +268,9 @@ The address field, focused and selected on mount. Enter submits, using `enterHre
 
 <PropsTable rows={api.linkPopoverInputProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverInputData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.linkPopoverInputData} />
+
+<PartCssVars rows={api.linkPopoverInputCssVars} />
 
 #### Open
 
@@ -276,7 +278,9 @@ The link, opening in a new tab. Its text is the href unless you give children. I
 
 <PropsTable rows={api.linkPopoverOpenProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverOpenData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.linkPopoverOpenData} />
+
+<PartCssVars rows={api.linkPopoverOpenCssVars} />
 
 #### Edit
 
@@ -296,4 +300,6 @@ Copies the href, then has `data-copied` for two seconds.
 
 <PropsTable rows={api.linkPopoverCopyProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverCopyData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.linkPopoverCopyData} />
+
+<PartCssVars rows={api.linkPopoverCopyCssVars} />

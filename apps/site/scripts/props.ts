@@ -1,8 +1,9 @@
 // Writes src/docs/props.ts, the docs' props and options tables, from the TypeScript types the registry
 // and the packages export: each member's name, its type as written, its default (`@default`, or a
 // closing "Default …." sentence) and its doc comment. A member without a doc comment fails the run.
-// For each set of headless parts (PARTS) it also writes, per part, its props and the `data-*`
-// attributes its element is rendered with (described in DATA), and the list of parts.
+// For each set of headless parts (PARTS) it also writes, per part, its props, its state, the `data-*`
+// attributes and CSS variables its `…DataAttributes` and `…CssVars` list, and the list of parts. A
+// part that renders an attribute or sets a variable its list doesn't name fails the run.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -225,55 +226,8 @@ const PARTS: Record<string, { from: string; namespace: string }> = {
   tableControls: { from: "@editor-components/table/react", namespace: "TableControls" },
   mathEditor: { from: "@editor-components/math/react", namespace: "MathEditor" },
   mediaBlock: { from: "@editor-components/media/react", namespace: "MediaBlock" },
-};
-
-/**
- * What each `data-*` attribute says, by `Namespace.Part.attribute`, `Namespace.attribute` or `attribute`,
- * the most specific first. `data-slot` names the part, so a stylesheet can select it.
- */
-const DATA: Record<string, string> = {
-  "data-slot": "Names the part, for a stylesheet to select.",
-  "data-active": "Present while what it controls is on.",
-  "data-disabled": "Present while it can't be used.",
-  "data-highlighted": "Present while it is the highlighted option.",
-  "data-selected": "Present while it is selected.",
-  "data-pending": "Present while results are on their way.",
-  "data-empty": "Present while it has no text.",
-  "data-focused": "Present while the text has focus.",
-  "data-open": "Present while it is open.",
-  "data-dragging": "Present while it is being dragged.",
-  "data-invalid": "Present while its value can't be used.",
-  "data-streaming": "Present while more text is coming.",
-  "data-copied": "Present for a moment after a copy.",
-  "data-near": "Present while the pointer is near.",
-  "data-submenu": "Present on a submenu's list.",
-  "data-mark": "The mark it toggles.",
-  "data-block": "The node it sets.",
-  "data-axis": "Which way it moves: `row` or `column`.",
-  "data-status": "Where its file is: `empty`, `uploading`, `failed`, `stale` (its uploader went away) or `ready`.",
-  "data-state": "Where its upload is: `uploading`, `failed` or `stale`.",
-  "data-node": "The node it draws: `image`, `video`, `file` or `embed`.",
-  "data-align": "Where the block sits in the column: `start`, `center` or `end`.",
-  "data-layout": "`wide` or `full` when the block spans past the text column.",
-  "data-fill": "Present when the block fills the column's width, as a player or a page does.",
-  "data-caption": "`hidden` while the caption is empty and the cursor isn't in it.",
-  "data-resizing": "Present while it is being resized.",
-  "data-side": "The side it resizes from: `left`, `right` or `bottom`.",
-  "data-placeholder": "The placeholder, while the cursor is in an empty caption.",
-  "data-option": "The option it turns on and off: `caseSensitive`, `wholeWord` or `regex`.",
-  "MediaBlock.Root.data-empty": "Present while the block has no file yet.",
-  "Composer.data-id": "The file's id.",
-  "Composer.data-image": "Present when the file has an image preview.",
-  "Composer.data-pasted": "Present when the file is text that was pasted.",
-  "Composer.data-expanded": "Present while `Composer.Expand` gives the box more room.",
-  "Composer.Attachment.data-status": "Where its upload is: `uploading`, `failed` or `done`.",
-  "data-unstyled": "Present when it draws nothing of its own.",
-  "Composer.data-multiline": "Present while the text runs past one line.",
-  "Composer.data-editing": "Present while editing a sent message.",
-  "Composer.data-sending": "Present while a send is pending.",
-  "Composer.data-refused": "Present while one of the `composer.sendRule` holds the message back. Also on `Send`.",
-  "Composer.data-attachments": "Present while the tray has files.",
-  "Composer.data-menu-anchor": "What the menus open against: `caret`, `box` or `element`.",
+  codeBlock: { from: "@editor-components/code-block/react", namespace: "CodeBlock" },
+  pageHeader: { from: "@editor-components/page/react", namespace: "PageHeader" },
 };
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -281,7 +235,7 @@ const site = fileURLToPath(new URL("..", import.meta.url));
 export type PropRow = { name: string; type: string; default?: string; description?: string };
 
 /** JSDoc tags a description may carry; any other `@word` that starts a line is the text's own. */
-const TAGS = new Set(["default", "deprecated", "example", "param", "returns", "see", "since", "throws", "internal", "remarks"]);
+const TAGS = new Set(["default", "deprecated", "example", "param", "returns", "see", "since", "throws", "internal", "remarks", "type"]);
 
 /**
  * A symbol's doc comment as one line. TypeScript reads a line that starts with `@` as a tag, which cuts
@@ -375,12 +329,102 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
     out[table] = rowsOf(checker.getTypeAtLocation(alias(`T${i}`)), spec);
   });
 
+  const resolved = (symbol: ts.Symbol) => (symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+  const ours = (node: ts.Node | undefined) => !!node && !node.getSourceFile().fileName.includes("/node_modules/");
+  /** A type as a table shows it: its members, without `undefined`; a flag, on or off, is `—`. */
+  const shown = (type: ts.Type) => {
+    const members = (type.isUnion() ? type.types : [type]).filter((t) => !(t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)));
+    const flag = (t: ts.Type) => !!(t.flags & ts.TypeFlags.BooleanLiteral) || (t.isStringLiteral() && t.value === "");
+    return members.every(flag) ? "—" : members.map((t) => checker.typeToString(t)).join(" | ");
+  };
+  /** What a part's state is: the argument its `className` function takes, if it has members of its own. */
+  const stateOf = (props: ts.Type) => {
+    const className = props.getProperty("className");
+    const given = className && checker.getTypeOfSymbol(className);
+    const call = given && (given.isUnion() ? given.types : [given]).flatMap((t) => t.getCallSignatures())[0];
+    const state = call?.getParameters()[0];
+    return state && checker.getTypeOfSymbol(state);
+  };
+  /** The entries of a part's `…DataAttributes` or `…CssVars`: each key, the name it holds, and its doc comment and tags. */
+  const entriesOf = (list: ts.Symbol | undefined) =>
+    list
+      ? checker.getPropertiesOfType(checker.getTypeOfSymbol(list)).map((entry) => {
+          const declaration = entry.declarations?.[0];
+          const value = checker.getTypeOfSymbol(entry);
+          const tag = (name: string) => entry.getJsDocTags(checker).find((t) => t.name === name);
+          const type = declaration && ts.getJSDocTags(declaration).find(ts.isJSDocTypeTag);
+          return {
+            key: entry.name,
+            name: value.isStringLiteral() ? value.value : "",
+            description: docOf(entry, checker),
+            type: type?.typeExpression.type.getText(),
+            default: tag("default")?.text && ts.displayPartsToString(tag("default")?.text),
+          };
+        })
+      : [];
+  /**
+   * The `data-*` attributes a part's code writes, with the type of what it writes, and the CSS
+   * variables it sets: in its props and on the element it returns, in its `state` (Base UI's
+   * `useRender` writes each key as `data-<key>`), then in a component of ours it returns
+   * (`return <Button …/>`), and last on the elements inside, so a `data-slot` is the part's own.
+   */
+  const writtenBy = (declaration: ts.Node) => {
+    const own = new Map<string, string>();
+    const inner = new Map<string, string>();
+    const variables = new Set<string>();
+    const seen = new Set<ts.Node>();
+    const inState = (node: ts.Node) => {
+      let literal = node.parent;
+      if (ts.isSatisfiesExpression(literal.parent)) literal = literal.parent;
+      return ts.isObjectLiteralExpression(node.parent) && ts.isPropertyAssignment(literal.parent) && literal.parent.name.getText() === "state";
+    };
+    const returned = (node: ts.Node): boolean => ts.isReturnStatement(node.parent) || (ts.isParenthesizedExpression(node.parent) && returned(node.parent));
+    const element = (attr: ts.JsxAttribute) => (ts.isJsxOpeningElement(attr.parent.parent) ? attr.parent.parent.parent : attr.parent.parent);
+    const visit = (node: ts.Node): void => {
+      if (ts.isTypeNode(node)) return;
+      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && node.text.startsWith("--")) variables.add(node.text);
+      const attr = ts.isJsxAttribute(node)
+        ? node.name.getText()
+        : (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && inState(node)
+          ? `data-${node.name.getText().replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
+          : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)
+            ? node.name.text
+            : "";
+      const found = ts.isJsxAttribute(node) && !returned(element(node)) ? inner : own;
+      if (attr.startsWith("data-") && !found.has(attr)) {
+        const init =
+          ts.isJsxAttribute(node) || ts.isPropertyAssignment(node) ? node.initializer : ts.isShorthandPropertyAssignment(node) ? node.name : undefined;
+        const value = init && ts.isJsxExpression(init) ? init.expression : init;
+        found.set(attr, !value ? "—" : ts.isStringLiteral(value) ? JSON.stringify(value.text) : shown(checker.getTypeAtLocation(value)));
+      }
+      ts.forEachChild(node, visit);
+      if ((ts.isJsxSelfClosingElement(node) || ts.isJsxElement(node)) && returned(node)) {
+        const tag = ts.isJsxElement(node) ? node.openingElement.tagName : node.tagName;
+        const symbol = checker.getSymbolAtLocation(tag);
+        const component = symbol && resolved(symbol).valueDeclaration;
+        if (component && ours(component) && !seen.has(component)) {
+          seen.add(component);
+          visit(component);
+        }
+      }
+    };
+    visit(declaration);
+    for (const [attr, type] of inner) if (!own.has(attr)) own.set(attr, type);
+    return { data: own, variables };
+  };
+
+  const unlisted: string[] = [];
   Object.entries(PARTS).forEach(([key, { from, namespace }], i) => {
     const parts: string[][] = [];
-    for (const part of checker.getPropertiesOfType(checker.getTypeAtLocation(alias(`N${i}`)))) {
+    const members = checker.getPropertiesOfType(checker.getTypeAtLocation(alias(`N${i}`)));
+    const member = (name: string) => members.find((m) => m.name === name);
+    const query = alias(`N${i}`).parent;
+    const imported = ts.isTypeAliasDeclaration(query) && ts.isTypeQueryNode(query.type) ? checker.getSymbolAtLocation(query.type.exprName) : undefined;
+    const exported = imported ? checker.getExportsOfModule(resolved(imported)) : [];
+    for (const part of members) {
       if (!/^[A-Z]/.test(part.name)) continue;
       // A part the namespace re-exports (`export { Attachment } from "./attachments"`) has its docs and code where it is declared.
-      const own = part.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(part) : part;
+      const own = resolved(part);
       const declaration = own.valueDeclaration ?? own.declarations?.[0];
       if (!declaration) continue;
       const type = checker.getTypeOfSymbolAtLocation(own, declaration);
@@ -390,34 +434,33 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
       const about = docOf(own, checker);
       if (!about) problems.push(`${from} ${name}`);
       parts.push([`\`${name}\``, about]);
-      out[`${key}${part.name}Props`] = rowsOf(checker.getTypeOfSymbolAtLocation(props, declaration), { from, type: name, rest: "its element's" });
-      const data = new Map<string, string>();
-      // Base UI's `useRender` writes each key of `state` as `data-<key>`.
-      const inState = (node: ts.Node) =>
-        ts.isObjectLiteralExpression(node.parent) && ts.isPropertyAssignment(node.parent.parent) && node.parent.parent.name.getText() === "state";
-      const visit = (node: ts.Node) => {
-        const attr = ts.isJsxAttribute(node)
-          ? node.name.getText()
-          : (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && inState(node)
-            ? `data-${node.name.getText().toLowerCase()}`
-            : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)
-              ? node.name.text
-              : "";
-        if (attr.startsWith("data-") && !data.has(attr)) {
-          const init = ts.isJsxAttribute(node) || ts.isPropertyAssignment(node) ? node.initializer : undefined;
-          const literal = init && ts.isStringLiteral(init) ? init.text : undefined;
-          const said = DATA[`${name}.${attr}`] ?? DATA[`${namespace}.${attr}`] ?? DATA[attr];
-          if (attr === "data-slot" && literal) data.set(attr, `\`${literal}\`. ${said}`);
-          else if (said) data.set(attr, said);
-          else problems.push(`${from} ${name} ${attr} (describe it in DATA)`);
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(declaration);
-      out[`${key}${part.name}Data`] = [...data].map(([attr, said]) => [`\`${attr}\``, said]);
+      const propsType = checker.getTypeOfSymbolAtLocation(props, declaration);
+      out[`${key}${part.name}Props`] = rowsOf(propsType, { from, type: name, rest: "its element's" });
+
+      // Its `…State`, or what its `className` is given: `Toolbar.Mark`'s is `Toolbar.ButtonState`.
+      const named = exported.find((e) => e.name === `${part.name}State`);
+      const state = named ? checker.getDeclaredTypeOfSymbol(resolved(named)) : stateOf(propsType);
+      if (state?.getProperties().some((p) => ours(p.declarations?.[0])))
+        out[`${key}${part.name}State`] = rowsOf(state, { from, type: `${name}State`, returned: true });
+      const written = writtenBy(declaration);
+      // `data-slot` first, as it names the part.
+      const attributes = entriesOf(member(`${part.name}DataAttributes`)).sort((a, b) => Number(b.name === "data-slot") - Number(a.name === "data-slot"));
+      const variables = entriesOf(member(`${part.name}CssVars`));
+      for (const attr of written.data.keys())
+        if (!attributes.some((e) => e.name === attr)) unlisted.push(`${from} ${name} writes ${attr}: list it in ${namespace}.${part.name}DataAttributes`);
+      for (const variable of written.variables)
+        if (!variables.some((e) => e.name === variable)) unlisted.push(`${from} ${name} sets ${variable}: list it in ${namespace}.${part.name}CssVars`);
+      for (const e of [...attributes, ...variables]) if (!e.description) problems.push(`${from} ${namespace}.${part.name} ${e.name}`);
+      out[`${key}${part.name}Data`] = attributes.map((e) => {
+        const inState = state?.getProperty(e.key);
+        const type = e.type ?? (inState ? shown(checker.getTypeOfSymbol(inState)) : (written.data.get(e.name) ?? "—"));
+        return [`\`${e.name}\``, type, e.description];
+      });
+      out[`${key}${part.name}CssVars`] = variables.map((e) => [`\`${e.name}\``, e.default ? `\`${e.default}\`` : "—", e.description]);
     }
     out[`${key}Parts`] = parts.sort(([a], [b]) => Number(b?.endsWith(".Root`")) - Number(a?.endsWith(".Root`")));
   });
+  if (unlisted.length) throw new Error(`These parts write what their lists don't name:\n  ${unlisted.join("\n  ")}`);
   if (problems.length) throw new Error(`These members have no doc comment, which their docs table needs:\n  ${problems.join("\n  ")}`);
   return out;
 }
@@ -425,7 +468,10 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const tables = propsTables();
   const body = Object.entries(tables)
-    .map(([name, rows]) => `export const ${name}: ${Array.isArray(rows[0]) ? "string[][]" : "PropRow[]"} = ${JSON.stringify(rows, null, 2)};`)
+    .map(
+      ([name, rows]) =>
+        `export const ${name}: ${Array.isArray(rows[0]) || /(Data|CssVars|Parts)$/.test(name) ? "string[][]" : "PropRow[]"} = ${JSON.stringify(rows, null, 2)};`,
+    )
     .join("\n\n");
   const tokens = `/** The design tokens by group, from the token table (scripts/tokens.ts). */\nexport const tokenTables: Record<string, string[][]> = ${JSON.stringify(tokenTables(), null, 2)};
 

@@ -122,7 +122,7 @@ export { type AutocompletionOptions, type Completion, CompletionContext, type Co
 // ./react
 import * as react from "react";
 import { MouseEvent, ReactNode } from "react";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
 import { Completion, CompletionOption, CompletionSection } from "@editor-components/autocomplete";
 interface CompletionGroup<C extends Completion = Completion> {
     section: CompletionSection | null;
@@ -174,49 +174,99 @@ interface RootProps<C extends Completion = Completion> {
     children?: ReactNode | undefined;
 }
 declare function Root<C extends Completion>({ value, children }: RootProps<C>): react.JSX.Element;
-interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
+interface ListState extends PartState {
+    submenu: boolean;
+    pending: boolean;
+}
+interface ListProps extends Omit<PartProps<"div", ListState>, "id" | "role"> {
     "aria-label": string;
     columns?: number | undefined;
 }
 declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const ListDataAttributes: {
+    readonly submenu: "data-submenu";
+    readonly pending: "data-pending";
+    readonly slot: "data-slot";
+};
 type RowProps = PartProps<"div">;
 declare const Row: react.ForwardRefExoticComponent<Omit<RowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const RowDataAttributes: {
+    readonly slot: "data-slot";
+};
 type GroupProps = PartProps<"div">;
 declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const GroupDataAttributes: {
+    readonly slot: "data-slot";
+};
 type GroupLabelProps = PartProps<"div">;
 declare const GroupLabel: react.ForwardRefExoticComponent<Omit<GroupLabelProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
+declare const GroupLabelDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface ItemState extends PartState {
+    highlighted: boolean;
+}
+interface ItemProps extends Omit<PartProps<"div", ItemState>, "id" | "role"> {
     index: number;
 }
 declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const ItemDataAttributes: {
+    readonly highlighted: "data-highlighted";
+    readonly slot: "data-slot";
+};
 declare const CloseItem: react.ForwardRefExoticComponent<Omit<Omit<ItemProps, "index">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const CloseItemDataAttributes: {
+    readonly highlighted: "data-highlighted";
+    readonly slot: "data-slot";
+};
 interface LabelProps extends PartProps<"span"> {
     option: CompletionOption;
 }
 declare const Label: react.ForwardRefExoticComponent<Omit<LabelProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
-interface StatusProps extends PartProps<"div"> {
+declare const LabelDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface StatusState extends PartState {
+    pending: boolean;
+}
+interface StatusProps extends PartProps<"div", StatusState> {
     pending?: ReactNode | undefined;
     empty?: ReactNode | undefined;
 }
 declare const Status: react.ForwardRefExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const StatusDataAttributes: {
+    readonly pending: "data-pending";
+    readonly slot: "data-slot";
+};
 declare const parts_CloseItem: typeof CloseItem;
+declare const parts_CloseItemDataAttributes: typeof CloseItemDataAttributes;
 declare const parts_Group: typeof Group;
+declare const parts_GroupDataAttributes: typeof GroupDataAttributes;
 declare const parts_GroupLabel: typeof GroupLabel;
+declare const parts_GroupLabelDataAttributes: typeof GroupLabelDataAttributes;
 type parts_GroupLabelProps = GroupLabelProps;
 type parts_GroupProps = GroupProps;
 declare const parts_Item: typeof Item;
+declare const parts_ItemDataAttributes: typeof ItemDataAttributes;
 type parts_ItemProps = ItemProps;
+type parts_ItemState = ItemState;
 declare const parts_Label: typeof Label;
+declare const parts_LabelDataAttributes: typeof LabelDataAttributes;
 type parts_LabelProps = LabelProps;
 declare const parts_List: typeof List;
+declare const parts_ListDataAttributes: typeof ListDataAttributes;
 type parts_ListProps = ListProps;
+type parts_ListState = ListState;
 declare const parts_Root: typeof Root;
 type parts_RootProps<C extends Completion = Completion> = RootProps<C>;
 declare const parts_Row: typeof Row;
+declare const parts_RowDataAttributes: typeof RowDataAttributes;
 type parts_RowProps = RowProps;
 declare const parts_Status: typeof Status;
+declare const parts_StatusDataAttributes: typeof StatusDataAttributes;
 type parts_StatusProps = StatusProps;
+type parts_StatusState = StatusState;
 declare namespace parts {
-    export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, type parts_RowProps as RowProps, parts_Status as Status, type parts_StatusProps as StatusProps };
+    export { parts_CloseItem as CloseItem, parts_CloseItemDataAttributes as CloseItemDataAttributes, parts_Group as Group, parts_GroupDataAttributes as GroupDataAttributes, parts_GroupLabel as GroupLabel, parts_GroupLabelDataAttributes as GroupLabelDataAttributes, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, parts_ItemDataAttributes as ItemDataAttributes, type parts_ItemProps as ItemProps, type parts_ItemState as ItemState, parts_Label as Label, parts_LabelDataAttributes as LabelDataAttributes, type parts_LabelProps as LabelProps, parts_List as List, parts_ListDataAttributes as ListDataAttributes, type parts_ListProps as ListProps, type parts_ListState as ListState, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, parts_RowDataAttributes as RowDataAttributes, type parts_RowProps as RowProps, parts_Status as Status, parts_StatusDataAttributes as StatusDataAttributes, type parts_StatusProps as StatusProps, type parts_StatusState as StatusState };
 }
 export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };

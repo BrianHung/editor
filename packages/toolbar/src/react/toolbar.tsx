@@ -1,7 +1,7 @@
-import { preventable, skipsEditorHandler, stateAttributes, usePart } from "@editor-components/react/utils";
+import { preventable, skipsEditorHandler, slotAttribute, stateAttributes, usePart } from "@editor-components/react/utils";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { type Command, isActive, mode, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
-import { keepFocus, useEditorState, useEditorView, type PartProps, type PartState } from "@editor-components/react";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useEditorState, useEditorView } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { type ComponentProps, createContext, type FocusEvent, forwardRef, type KeyboardEvent, type MouseEvent, useCallback, useContext, useMemo } from "react";
@@ -11,6 +11,15 @@ export type RootProps = ComponentProps<typeof ToolbarPrimitive.Root>;
 
 /** Props for `Toolbar.Group`: Base UI's `Toolbar.Group`. */
 export type GroupProps = ComponentProps<typeof ToolbarPrimitive.Group>;
+
+/** What Base UI's toolbar parts set: the toolbar's direction. */
+const orientationAttribute = {
+  /**
+   * The toolbar's direction (set by Base UI).
+   * @type {"horizontal" | "vertical"}
+   */
+  orientation: "data-orientation",
+} as const;
 
 /** Whether the part is inside a `Toolbar.Root`, whose arrows it joins. */
 const InToolbar = createContext(false);
@@ -45,12 +54,25 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ onKeyD
   );
 });
 
+export const RootDataAttributes = {
+  ...slotAttribute,
+  ...orientationAttribute,
+  /** Present while the toolbar is disabled (set by Base UI). */
+  disabled: "data-disabled",
+} as const satisfies PartDataAttributes;
+
 /** Controls that belong together, inside a `Root`: Base UI's `Toolbar.Group`, `role="group"`, named by its `aria-label`. */
 export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group(props, ref) {
   return <ToolbarPrimitive.Group data-slot="toolbar-group" {...props} ref={ref} />;
 });
 
-/** Props for `Toolbar.Button`. */
+export const GroupDataAttributes = {
+  ...slotAttribute,
+  ...orientationAttribute,
+  /** Present while the group is disabled (set by Base UI). */
+  disabled: "data-disabled",
+} as const satisfies PartDataAttributes;
+
 /** A toolbar button's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
 export interface ButtonState extends PartState {
   /** It shows as on: `data-active`. */
@@ -59,6 +81,7 @@ export interface ButtonState extends PartState {
   disabled: boolean;
 }
 
+/** Props for `Toolbar.Button`. */
 export interface ButtonProps extends Omit<PartProps<"button", ButtonState>, "disabled"> {
   /**
    * Disabled whatever the command says, or a function of the state for where that isn't whenever
@@ -126,6 +149,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return plain ?? <ToolbarPrimitive.Button {...own} ref={ref} render={drawn} disabled={disabled} focusableWhenDisabled />;
 });
 
+export const ButtonDataAttributes = {
+  ...slotAttribute,
+  /** Present while it shows as on. */
+  active: "data-active",
+  /** Present while its command can't apply, or the mode can't edit. */
+  disabled: "data-disabled",
+  ...orientationAttribute,
+  /** Present inside a `Root`, where it stays focusable while disabled (set by Base UI). */
+  focusable: "data-focusable",
+} as const satisfies PartDataAttributes<ButtonState>;
+
 /** Props for `Toolbar.Mark`. */
 export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
   /** The mark's name in the schema: `"strong"`, `"em"`, `"code"`. */
@@ -140,6 +174,12 @@ export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mar
   const command = useMemo(() => toggleMark(mark, attrs), [mark, attrs]);
   return <Button {...props} ref={ref} data-mark={mark} command={command} active={active} />;
 });
+
+export const MarkDataAttributes = {
+  ...ButtonDataAttributes,
+  /** The mark it toggles. */
+  mark: "data-mark",
+} as const satisfies PartDataAttributes<ButtonState>;
 
 /** Props for `Toolbar.Block`. */
 export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
@@ -156,6 +196,12 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
   return <Button {...props} ref={ref} data-block={node} command={command} active={active} />;
 });
 
+export const BlockDataAttributes = {
+  ...ButtonDataAttributes,
+  /** The node it sets. */
+  block: "data-block",
+} as const satisfies PartDataAttributes<ButtonState>;
+
 /** Props for `Toolbar.Separator`: Base UI's `Toolbar.Separator`. */
 export type SeparatorProps = ComponentProps<typeof ToolbarPrimitive.Separator>;
 
@@ -163,3 +209,12 @@ export type SeparatorProps = ComponentProps<typeof ToolbarPrimitive.Separator>;
 export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator(props, ref) {
   return <ToolbarPrimitive.Separator data-slot="toolbar-separator" {...props} ref={ref} />;
 });
+
+export const SeparatorDataAttributes = {
+  ...slotAttribute,
+  /**
+   * The line's direction, across the toolbar's (set by Base UI).
+   * @type {"horizontal" | "vertical"}
+   */
+  orientation: "data-orientation",
+} as const satisfies PartDataAttributes;

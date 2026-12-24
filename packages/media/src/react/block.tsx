@@ -5,12 +5,14 @@ import {
   type NodeViewComponentProps,
   useNodeProps,
   usePhrase,
+  type PartDataAttributes,
   type PartProps,
+  type PartState,
   useNodeAttributes,
   withStyle,
   useNodeParts,
 } from "@editor-components/react";
-import { defaultAction, usePart } from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
@@ -66,6 +68,37 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   );
 });
 
+export const RootDataAttributes = {
+  ...slotAttribute,
+  /** The node it draws: `image`, `video`, `file` or `embed`. */
+  node: "data-node",
+  /** Where the block sits in the column. */
+  align: "data-align",
+  /** How far the block spans past the text column, when it does. */
+  layout: "data-layout",
+  /** Present when the block fills the column's width, as a player or a page does. */
+  fill: "data-fill",
+  /** Present while the block is selected. */
+  selected: "data-selected",
+  /** Where its file is: `stale` when its uploader went away before it finished. */
+  status: "data-status",
+  /** Present while the block has no file yet. */
+  empty: "data-empty",
+  /** `hidden` while the caption is empty and the cursor isn't in it. */
+  caption: "data-caption",
+  /** Present while it is being resized. */
+  resizing: "data-resizing",
+} as const satisfies PartDataAttributes;
+
+export const RootCssVars = {
+  /** The block's width, once it has been resized; unset while it spans past the column. */
+  width: "--editor-media-width",
+  /** The block's height, once it has one. */
+  height: "--editor-media-height",
+  /** The file's aspect ratio, once it is known. */
+  aspect: "--editor-media-aspect",
+} as const;
+
 /** Props for `MediaBlock.Frame`. */
 export interface FrameProps extends PartProps<"div"> {
   /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
@@ -97,8 +130,16 @@ export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockF
   });
 });
 
+export const FrameDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** A resize handle's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ResizeState extends PartState {
+  /** The side it resizes from. */
+  side: MediaResizeSide;
+}
+
 /** Props for `MediaBlock.Resize`. */
-export interface ResizeProps extends PartProps<"div"> {
+export interface ResizeProps extends PartProps<"div", ResizeState> {
   /** The side it resizes from: `left`, `right` or `bottom`. */
   side: MediaResizeSide;
 }
@@ -116,7 +157,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
     render,
     ref,
     enabled: block.editable && block.status === "ready" && (side === "bottom" || !block.spans),
-    state: { side },
+    state: { side } satisfies ResizeState,
     props: {
       role: "separator",
       tabIndex: 0,
@@ -131,6 +172,12 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
     },
   });
 });
+
+export const ResizeDataAttributes = {
+  ...slotAttribute,
+  /** The side it resizes from. */
+  side: "data-side",
+} as const satisfies PartDataAttributes<ResizeState>;
 
 /**
  * Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while the block isn't
@@ -148,6 +195,8 @@ export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shie
     props: { ...props, "data-slot": "media-shield", "aria-hidden": true, onMouseDown: keepFocus(), onClick: block.select },
   });
 });
+
+export const ShieldDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
 export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, ...props }, ref) {
@@ -170,6 +219,8 @@ export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(fu
     },
   });
 });
+
+export const PlaceholderDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /**
  * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
@@ -215,6 +266,12 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
   });
 });
 
+export const StatusDataAttributes = {
+  ...slotAttribute,
+  /** Where the upload is: `uploading`, `failed`, or `stale` when its uploader went away. */
+  state: "data-state",
+} as const satisfies PartDataAttributes;
+
 /**
  * In place of a picture whose source didn't load, `[data-slot=media-error]`: "This image couldn't be
  * loaded.", and the host it was to come from (`[data-slot=media-error-source]`). `children`
@@ -240,6 +297,8 @@ export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function L
     },
   });
 });
+
+export const LoadErrorDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** The host a source is on, or null for one on no host (a `data:` or `blob:` URL). */
 function hostOf(src: string | null | undefined): string | null {
@@ -271,3 +330,8 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
     props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined },
   });
 });
+
+export const CaptionDataAttributes = {
+  /** The placeholder, while the cursor is in an empty caption. */
+  placeholder: "data-placeholder",
+} as const satisfies PartDataAttributes;

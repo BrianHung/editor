@@ -358,7 +358,9 @@ The listbox, named by the text's `aria-controls`. Announcements use its name ("B
 
 <PropsTable rows={api.autocompleteListProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteListData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteListData} />
+
+<PartCssVars rows={api.autocompleteListCssVars} />
 
 #### Group
 
@@ -366,7 +368,9 @@ A section's options under its heading, with `role="group"`.
 
 <PropsTable rows={api.autocompleteGroupProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteGroupData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteGroupData} />
+
+<PartCssVars rows={api.autocompleteGroupCssVars} />
 
 #### Item
 
@@ -374,7 +378,9 @@ One option. Highlighted, it has `data-highlighted` and `aria-selected` and scrol
 
 <PropsTable rows={api.autocompleteItemProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteItemData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteItemData} />
+
+<PartCssVars rows={api.autocompleteItemCssVars} />
 
 #### CloseItem
 
@@ -382,7 +388,9 @@ The option that closes the list, from a source's `closeOption`. It behaves like 
 
 <PropsTable rows={api.autocompleteCloseItemProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteCloseItemData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteCloseItemData} />
+
+<PartCssVars rows={api.autocompleteCloseItemCssVars} />
 
 #### Label
 
@@ -390,7 +398,9 @@ An option's label, with the part the query matched in `<mark>`s.
 
 <PropsTable rows={api.autocompleteLabelProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteLabelData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteLabelData} />
+
+<PartCssVars rows={api.autocompleteLabelCssVars} />
 
 #### Status
 
@@ -398,4 +408,6 @@ Shows `pending` while a source answers, and `empty` when nothing matches. It is 
 
 <PropsTable rows={api.autocompleteStatusProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteStatusData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteStatusData} />
+
+<PartCssVars rows={api.autocompleteStatusCssVars} />

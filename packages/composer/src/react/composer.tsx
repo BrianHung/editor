@@ -10,9 +10,11 @@ import {
   usePhrase,
   type VirtualAnchor,
   useFocusChange,
+  type PartDataAttributes,
   type PartProps,
+  type PartState,
 } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect, useLatest, usePart } from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, useIsomorphicLayoutEffect, useLatest, usePart } from "@editor-components/react/utils";
 import { type EditorState, Selection } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { ComposerContext, isEditing, isStreaming, useComposer } from "./use-composer";
@@ -103,17 +105,29 @@ function useMultiline(view: EditorView | null): boolean {
 
 export {
   Attachment,
+  AttachmentDataAttributes,
   AttachmentEdit,
+  AttachmentEditDataAttributes,
   AttachmentError,
+  AttachmentErrorDataAttributes,
   AttachmentLines,
+  AttachmentLinesDataAttributes,
   AttachmentName,
+  AttachmentNameDataAttributes,
   AttachmentPreview,
+  AttachmentPreviewDataAttributes,
   AttachmentProgress,
+  AttachmentProgressDataAttributes,
   type AttachmentProps,
   AttachmentRemove,
+  AttachmentRemoveDataAttributes,
   AttachmentRetry,
+  AttachmentRetryDataAttributes,
   AttachmentSize,
+  AttachmentSizeDataAttributes,
+  type AttachmentState,
   Attachments,
+  AttachmentsDataAttributes,
   type AttachmentsProps,
 } from "./attachments";
 import { editorError } from "@editor-components/core";
@@ -124,8 +138,32 @@ import { editorError } from "@editor-components/core";
  */
 export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
+/** The box's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface RootState extends PartState {
+  /** The text is empty. */
+  empty: boolean;
+  /** The text runs past one line, until the box is emptied. */
+  multiline: boolean;
+  /** `Composer.Expand` gives the box more room. */
+  expanded: boolean;
+  /** The text has focus; not a button in the box. */
+  focused: boolean;
+  /** The editor can't be changed. */
+  disabled: boolean;
+  /** It edits a message already sent. */
+  editing: boolean;
+  /** A reply is coming in. */
+  streaming: boolean;
+  /** A send is pending. */
+  sending: boolean;
+  /** One of the `composer.sendRule` holds the message back. */
+  refused: boolean;
+  /** How many files the tray holds. */
+  attachments: number;
+}
+
 /** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
-export interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
+export interface RootProps extends Omit<PartProps<"div", RootState>, "autoFocus">, ComposerHandlers {
   /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
   editing?: boolean | undefined;
   /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
@@ -233,11 +271,37 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const element = usePart({
     render,
     ref: [setBox, ref],
-    state: { empty, multiline, expanded, focused, disabled, editing, streaming, sending, refused, attachments: files },
+    state: { empty, multiline, expanded, focused, disabled, editing, streaming, sending, refused, attachments: files } satisfies RootState,
     props: { "data-slot": "composer", "data-menu-anchor": typeof menuAnchor === "string" ? menuAnchor : "element", ...props },
   });
   return <ComposerContext.Provider value={context}>{element}</ComposerContext.Provider>;
 });
+
+export const RootDataAttributes = {
+  ...slotAttribute,
+  /** Present while the text is empty. */
+  empty: "data-empty",
+  /** Present while the text runs past one line. */
+  multiline: "data-multiline",
+  /** Present while `Composer.Expand` gives the box more room. */
+  expanded: "data-expanded",
+  /** Present while the text has focus. */
+  focused: "data-focused",
+  /** Present while the editor can't be changed. */
+  disabled: "data-disabled",
+  /** Present while editing a sent message. */
+  editing: "data-editing",
+  /** Present while a reply is coming in. */
+  streaming: "data-streaming",
+  /** Present while a send is pending. */
+  sending: "data-sending",
+  /** Present while one of the `composer.sendRule` holds the message back. */
+  refused: "data-refused",
+  /** How many files the tray holds; absent while it has none. */
+  attachments: "data-attachments",
+  /** What the menus open against: `element` for an element or anchor of yours. */
+  menuAnchor: "data-menu-anchor",
+} as const satisfies PartDataAttributes<RootState>;
 
 /** Props for `Composer.Content`: `Editor.Content`'s, with `autoFocus` that places the caret. */
 export type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
@@ -264,25 +328,43 @@ export function Content({ autoFocus, ...props }: ContentProps) {
   return <Editor.Content aria-label={placeholder} {...props} />;
 }
 
+export const ContentDataAttributes = Editor.ContentDataAttributes;
+
 /** Above the text: a formatting toolbar, files attached, the message being replied to. */
 export const Header = forwardRef<HTMLDivElement, PartProps<"div">>(function Header({ render, ...props }, ref) {
   return usePart({ render, ref, props: { "data-slot": "composer-header", ...props } });
 });
+
+export const HeaderDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
 export const Footer = forwardRef<HTMLDivElement, PartProps<"div">>(function Footer({ render, ...props }, ref) {
   return usePart({ render, ref, props: { "data-slot": "composer-footer", ...props } });
 });
 
+export const FooterDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** The buttons at the start: attach, formatting, emoji. */
 export const Start = forwardRef<HTMLDivElement, PartProps<"div">>(function Start({ render, ...props }, ref) {
   return usePart({ render, ref, props: { "data-slot": "composer-start", ...props } });
 });
 
+export const StartDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** The buttons at the end: a model picker, then `Send`. */
 export const End = forwardRef<HTMLDivElement, PartProps<"div">>(function End({ render, ...props }, ref) {
   return usePart({ render, ref, props: { "data-slot": "composer-end", ...props } });
 });
+
+export const EndDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** The send button's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface SendState extends PartState {
+  /** A send is pending. */
+  sending: boolean;
+  /** One of the `composer.sendRule` holds the message back. */
+  refused: boolean;
+}
 
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing. It runs
@@ -297,7 +379,7 @@ export const Send = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
   return usePart({
     render,
     ref,
-    state: { sending: composer.sending, refused: composer.refusal !== null },
+    state: { sending: composer.sending, refused: composer.refusal !== null } satisfies SendState,
     defaultTagName: "button",
     props: {
       type: "button",
@@ -310,6 +392,14 @@ export const Send = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
     },
   });
 });
+
+export const SendDataAttributes = {
+  ...slotAttribute,
+  /** Present while a send is pending. */
+  sending: "data-sending",
+  /** Present while one of the `composer.sendRule` holds the message back: pressing it refuses the send. */
+  refused: "data-refused",
+} as const satisfies PartDataAttributes<SendState>;
 
 /**
  * Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets `data-expanded` on
@@ -336,6 +426,8 @@ export const Expand = forwardRef<HTMLButtonElement, PartProps<"button">>(functio
   });
 });
 
+export const ExpandDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /**
  * Stops the reply coming in, `onStop`: drawn only while `Composer.Root` is `streaming`, often in
  * Send's place. Pressing it leaves focus in the text.
@@ -359,6 +451,8 @@ export const Stop = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
   });
 });
 
+export const StopDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
 export const Cancel = forwardRef<HTMLButtonElement, PartProps<"button">>(function Cancel({ onClick, children, render, ...props }, ref) {
   const composer = useComposer();
@@ -377,3 +471,5 @@ export const Cancel = forwardRef<HTMLButtonElement, PartProps<"button">>(functio
     },
   });
 });
+
+export const CancelDataAttributes = slotAttribute satisfies PartDataAttributes;

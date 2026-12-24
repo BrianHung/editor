@@ -1,1 +1,13 @@
-export { Cover, type CoverProps, Icon, type IconProps, Root, type RootProps } from "./header";
+export {
+  Cover,
+  CoverDataAttributes,
+  type CoverProps,
+  Icon,
+  IconDataAttributes,
+  type IconProps,
+  type IconState,
+  Root,
+  RootDataAttributes,
+  type RootProps,
+  type RootState,
+} from "./header";

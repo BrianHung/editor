@@ -11,16 +11,26 @@ import {
   useMemo,
   useState,
 } from "react";
-import { usePhrase, useEditable, useEditorState, useEditorView, type PartProps } from "@editor-components/react";
-import { shallowEqual, usePart, mergePartProps, preventable, skipsEditorHandler } from "@editor-components/react/utils";
+import { type PartDataAttributes, type PartProps, type PartState, useEditable, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { mergePartProps, preventable, shallowEqual, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { editorError } from "@editor-components/core";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
 
+/** The header's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface RootState extends PartState {
+  /** The page has a cover. */
+  cover: boolean;
+  /** The page has an icon. */
+  icon: boolean;
+  /** The cover is being repositioned. */
+  repositioning: boolean;
+}
+
 /** Props for `PageHeader.Root`. */
-export interface RootProps extends PartProps<"div"> {
+export interface RootProps extends PartProps<"div", RootState> {
   /** The header's state, from `usePageHeader()`. */
   value: UsePageHeader;
   /** The cover, the icon and the buttons that add them. */
@@ -43,11 +53,23 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value,
   const element = usePart({
     render,
     ref,
-    state: { cover: !!value.cover, icon: !!value.icon, repositioning: value.repositioning },
+    state: { cover: !!value.cover, icon: !!value.icon, repositioning: value.repositioning } satisfies RootState,
     props: { "data-slot": "page-header", "data-full-width": value.fullWidth ? "" : undefined, ...props, children },
   });
   return <HeaderContext.Provider value={value}>{element}</HeaderContext.Provider>;
 });
+
+export const RootDataAttributes = {
+  ...slotAttribute,
+  /** Present while the page has a cover. */
+  cover: "data-cover",
+  /** Present while the page has an icon. */
+  icon: "data-icon",
+  /** Present while the cover is being repositioned. */
+  repositioning: "data-repositioning",
+  /** Present while the page is set to full width. */
+  fullWidth: "data-full-width",
+} as const satisfies PartDataAttributes<RootState>;
 
 /** Props for `PageHeader.Cover`. */
 export type CoverProps = Omit<PartProps<"img">, "src">;
@@ -109,6 +131,8 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
   });
 });
 
+export const CoverDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** A drag that follows the pointer up and down, captured so it carries on off the element: each move's `deltaY`, in pixels. */
 function useVerticalDrag(onMove: (deltaY: number) => void) {
   const last = useRef<number | null>(null);
@@ -140,8 +164,14 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
   return (el.clientWidth * el.naturalHeight) / el.naturalWidth - el.clientHeight;
 }
 
+/** The icon's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface IconState extends PartState {
+  /** The icon is an image rather than an emoji. */
+  image: boolean;
+}
+
 /** Props for `PageHeader.Icon`. */
-export type IconProps = PartProps<"span">;
+export type IconProps = PartProps<"span", IconState>;
 
 /**
  * The page's icon, an emoji or an image (`data-image`); nothing without one. It and its children are
@@ -154,7 +184,7 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon({ child
     render,
     ref,
     enabled: !!icon,
-    state: { image },
+    state: { image } satisfies IconState,
     defaultTagName: "span",
     props: {
       "aria-hidden": true,
@@ -169,6 +199,12 @@ export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon({ child
     },
   });
 });
+
+export const IconDataAttributes = {
+  ...slotAttribute,
+  /** Present while the icon is an image rather than an emoji. */
+  image: "data-image",
+} as const satisfies PartDataAttributes<IconState>;
 
 /** The page's settings in the nearest `<Editor.Root>`, and a way to change them. */
 export interface UsePageAttrs extends PageAttrs {

@@ -199,7 +199,9 @@ A search landmark that holds the replacement text and announces the count, with 
 
 <PropsTable rows={api.findRootProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.findRootData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findRootData} />
+
+<PartCssVars rows={api.findRootCssVars} />
 
 #### Input
 
@@ -207,7 +209,9 @@ The find field. Enter goes to the next match, Shift-Enter the previous. It takes
 
 <PropsTable rows={api.findInputProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.findInputData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findInputData} />
+
+<PartCssVars rows={api.findInputCssVars} />
 
 #### ReplaceInput
 
@@ -215,7 +219,9 @@ The replace field. Enter replaces the current match, and ⌘Enter replaces all m
 
 <PropsTable rows={api.findReplaceInputProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.findReplaceInputData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findReplaceInputData} />
+
+<PartCssVars rows={api.findReplaceInputCssVars} />
 
 #### Count
 
@@ -223,7 +229,9 @@ The replace field. Enter replaces the current match, and ⌘Enter replaces all m
 
 <PropsTable rows={api.findCountProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.findCountData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findCountData} />
+
+<PartCssVars rows={api.findCountCssVars} />
 
 #### Next
 
@@ -261,4 +269,6 @@ Turns an option on or off: Base UI's `Toggle`, with `aria-pressed`, `data-presse
 
 <PropsTable rows={api.findToggleProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.findToggleData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findToggleData} />
+
+<PartCssVars rows={api.findToggleCssVars} />

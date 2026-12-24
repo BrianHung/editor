@@ -39,6 +39,23 @@ export type PartProps<E extends ElementType, State extends PartState = PartState
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
+/** `kebab` on a type: `menuAnchor` is `menu-anchor`. */
+type Kebab<Key extends string> = Key extends `${infer C}${infer Rest}` ? `${C extends Lowercase<C> ? C : `-${Lowercase<C>}`}${Kebab<Rest>}` : Key;
+
+/**
+ * A part's `data-*` attributes by name, as its `…DataAttributes` lists them: one for each key of its
+ * state, named as `stateAttributes` writes it (`menuAnchor` is `data-menu-anchor`), and any others it sets.
+ */
+export type PartDataAttributes<State extends PartState = PartState> = {
+  readonly [Key in keyof State]: Key extends string ? `data-${Kebab<Key>}` : never;
+};
+
+/** The attribute every part has, for its `…DataAttributes` to start from. */
+export const slotAttribute = {
+  /** Names the part, for a stylesheet to select. */
+  slot: "data-slot",
+} as const;
+
 /**
  * The state as `data-*` attributes, Base UI's way: `""` while a flag is on, a string or number as it
  * is, and nothing for one that is off, empty or zero, so `data-[attachments]` matches only with some.

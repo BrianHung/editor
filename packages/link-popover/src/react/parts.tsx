@@ -1,7 +1,7 @@
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
 import { link } from "@editor-components/extensions/link";
-import { fieldKeyDown, useCopy, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, usePart } from "@editor-components/react/utils";
+import { fieldKeyDown, type PartDataAttributes, type PartProps, type PartState, useCopy, usePhrase } from "@editor-components/react";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import type { UseLinkPopover } from "./use-link-popover";
 import { editorError } from "@editor-components/core";
 
@@ -26,8 +26,14 @@ export function Root({ value, children }: RootProps) {
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 
+/** The href field's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface InputState extends PartState {
+  /** The href submitted isn't a link. */
+  invalid: boolean;
+}
+
 /** Props for `LinkPopover.Input`. */
-export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+export type InputProps = Omit<PartProps<"input", InputState>, "value" | "defaultValue" | "onChange" | "type"> & {
   /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
   enterHref?: (() => string | undefined) | undefined;
 };
@@ -48,7 +54,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ e
   return usePart({
     render,
     ref: [ref, forwarded],
-    state: { invalid: popover.invalid },
+    state: { invalid: popover.invalid } satisfies InputState,
     defaultTagName: "input",
     props: {
       "aria-label": say("Link"),
@@ -76,6 +82,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ e
   });
 });
 
+export const InputDataAttributes = {
+  ...slotAttribute,
+  /** Present after an href that isn't a link. */
+  invalid: "data-invalid",
+} as const satisfies PartDataAttributes<InputState>;
+
 /** Props for `LinkPopover.Open`. */
 export type OpenProps = Omit<PartProps<"a">, "href">;
 
@@ -95,37 +107,43 @@ export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ chi
   });
 });
 
+export const OpenDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** Props for the popover's buttons: `LinkPopover.Edit`, `Remove` and `Copy`. */
 export type ButtonProps = Omit<PartProps<"button">, "type">;
 
 interface ActionProps extends ButtonProps {
-  slot: string;
+  "data-slot": string;
   /** Its name and text, in English: a phrase. */
   label: string;
   action: () => void;
 }
 
-const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, action, onClick, children, render, ...props }, ref) {
+const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ label, action, onClick, children, render, ...props }, ref) {
   const name = usePhrase()(label);
   return usePart({
     render,
     ref,
     defaultTagName: "button",
-    props: { type: "button", "aria-label": name, ...props, "data-slot": slot, onClick: defaultAction(onClick, action), children: children ?? name },
+    props: { type: "button", "aria-label": name, ...props, onClick: defaultAction(onClick, action), children: children ?? name },
   });
 });
 
 /** Switches to edit mode. Disabled in an editor that can't be changed. */
 export const Edit = forwardRef<HTMLButtonElement, ButtonProps>(function Edit({ disabled, ...props }, ref) {
   const popover = usePopover("Edit");
-  return <Action {...props} ref={ref} slot="link-popover-edit" label="Edit link" action={popover.edit} disabled={disabled || !popover.editable} />;
+  return <Action {...props} ref={ref} data-slot="link-popover-edit" label="Edit link" action={popover.edit} disabled={disabled || !popover.editable} />;
 });
+
+export const EditDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Takes the link off, all of it. Disabled in an editor that can't be changed. */
 export const Remove = forwardRef<HTMLButtonElement, ButtonProps>(function Remove({ disabled, ...props }, ref) {
   const popover = usePopover("Remove");
-  return <Action {...props} ref={ref} slot="link-popover-remove" label="Remove link" action={popover.remove} disabled={disabled || !popover.editable} />;
+  return <Action {...props} ref={ref} data-slot="link-popover-remove" label="Remove link" action={popover.remove} disabled={disabled || !popover.editable} />;
 });
+
+export const RemoveDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Copies the href. `data-copied` for two seconds after. */
 export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ disabled, ...props }, ref) {
@@ -136,7 +154,7 @@ export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ d
     <Action
       {...props}
       ref={ref}
-      slot="link-popover-copy"
+      data-slot="link-popover-copy"
       label="Copy link"
       action={() => copy(href)}
       disabled={disabled || !href}
@@ -144,3 +162,9 @@ export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ d
     />
   );
 });
+
+export const CopyDataAttributes = {
+  ...slotAttribute,
+  /** Present for two seconds after a copy. */
+  copied: "data-copied",
+} as const satisfies PartDataAttributes;

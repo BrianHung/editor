@@ -3,8 +3,8 @@ import { createState, type Extension, parseContent, editorError } from "@editor-
 import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
 import { markdownRule } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
-import { Editor, type PartProps } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import { Editor, type PartDataAttributes, type PartProps, type PartState } from "@editor-components/react";
+import { slotAttribute, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
@@ -12,8 +12,14 @@ import { DecorationSet } from "prosemirror-view";
 import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
 
+/** A message's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface RootState extends PartState {
+  /** More text is coming. */
+  streaming: boolean;
+}
+
 /** Props for `Message.Root`: what it shows, `content` or `markdownSource`, and how. */
-export interface RootProps extends Omit<PartProps<"div">, "content"> {
+export interface RootProps extends Omit<PartProps<"div", RootState>, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
    * its node views (`mentions()` and `codeBlock()` from their `/react` entries), whose features
@@ -117,7 +123,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   return usePart({
     render,
     ref,
-    state: { streaming },
+    state: { streaming } satisfies RootState,
     props: {
       "data-slot": "message",
       ...props,
@@ -129,6 +135,12 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
     },
   });
 });
+
+export const RootDataAttributes = {
+  ...slotAttribute,
+  /** Present while more text is coming. */
+  streaming: "data-streaming",
+} as const satisfies PartDataAttributes<RootState>;
 
 /** Props for `Message.Content`: `Editor.Content`'s. */
 export type ContentProps = ComponentProps<typeof Editor.Content>;
@@ -153,3 +165,5 @@ export function Content({ onCopy, ...props }: ContentProps) {
   };
   return <Editor.Content {...props} onCopy={copy} />;
 }
+
+export const ContentDataAttributes = Editor.ContentDataAttributes;

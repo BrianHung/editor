@@ -1,6 +1,6 @@
 import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
-import { keepFocus, type PartProps } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState } from "@editor-components/react";
+import { defaultAction, slotAttribute, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -38,8 +38,16 @@ export function Root<C extends Completion>({ value, children }: RootProps<C>) {
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }
 
+/** A list's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ListState extends PartState {
+  /** It shows an option's submenu. */
+  submenu: boolean;
+  /** A source is answering. */
+  pending: boolean;
+}
+
 /** Props for `List`. */
-export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
+export interface ListProps extends Omit<PartProps<"div", ListState>, "id" | "role"> {
   /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
   /** How many options a row holds, for a grid: ↑ ↓ move a row and ← → an option. 1, a list, by default. */
@@ -61,7 +69,7 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
   const element = usePart({
     render,
     ref,
-    state: { submenu: !!list.parent, pending: list.pending },
+    state: { submenu: !!list.parent, pending: list.pending } satisfies ListState,
     props: {
       "data-slot": "autocomplete-list",
       ...props,
@@ -77,6 +85,14 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
   return <InGrid.Provider value={grid}>{element}</InGrid.Provider>;
 });
 
+export const ListDataAttributes = {
+  ...slotAttribute,
+  /** Present while it shows an option's submenu. */
+  submenu: "data-submenu",
+  /** Present while a source is answering. */
+  pending: "data-pending",
+} as const satisfies PartDataAttributes<ListState>;
+
 /** Props for `Row`. */
 export type RowProps = PartProps<"div">;
 
@@ -84,6 +100,8 @@ export type RowProps = PartProps<"div">;
 export const Row = forwardRef<HTMLDivElement, RowProps>(function Row({ render, ...props }, ref) {
   return usePart({ render, ref, props: { "data-slot": "autocomplete-row", role: "row", ...props } });
 });
+
+export const RowDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** Props for `Group`. */
 export type GroupProps = PartProps<"div">;
@@ -103,6 +121,8 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ ren
   return <GroupContext.Provider value={setLabelId}>{element}</GroupContext.Provider>;
 });
 
+export const GroupDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** Props for `GroupLabel`. */
 export type GroupLabelProps = PartProps<"div">;
 
@@ -118,8 +138,16 @@ export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function G
   return usePart({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
 });
 
+export const GroupLabelDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** An option's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ItemState extends PartState {
+  /** It is the highlighted option, which Enter picks. */
+  highlighted: boolean;
+}
+
 /** Props for `Item`. */
-export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
+export interface ItemProps extends Omit<PartProps<"div", ItemState>, "id" | "role"> {
   /** Its index in the list, from `groups`. */
   index: number;
 }
@@ -144,7 +172,7 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
   return usePart({
     render,
     ref: [ref, forwarded],
-    state: { highlighted },
+    state: { highlighted } satisfies ItemState,
     props: {
       "data-slot": "autocomplete-item",
       ...props,
@@ -160,6 +188,12 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
     },
   });
 });
+
+export const ItemDataAttributes = {
+  ...slotAttribute,
+  /** Present while it is the highlighted option. */
+  highlighted: "data-highlighted",
+} as const satisfies PartDataAttributes<ItemState>;
 
 /**
  * The option that closes the list, after the others (a source's `closeOption`): highlighted and
@@ -180,6 +214,8 @@ export const CloseItem = forwardRef<HTMLDivElement, Omit<ItemProps, "index">>(fu
     />
   );
 });
+
+export const CloseItemDataAttributes = ItemDataAttributes;
 
 /** Props for `Label`. */
 export interface LabelProps extends PartProps<"span"> {
@@ -203,6 +239,8 @@ export const Label = forwardRef<HTMLSpanElement, LabelProps>(function Label({ op
   });
 });
 
+export const LabelDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** `label` with the ranges of `match` marked. */
 function highlighted(label: string, match: CompletionOption["match"]): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -220,8 +258,14 @@ function highlighted(label: string, match: CompletionOption["match"]): ReactNode
   return parts;
 }
 
+/** The status's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface StatusState extends PartState {
+  /** A source is answering. */
+  pending: boolean;
+}
+
 /** Props for `Status`. */
-export interface StatusProps extends PartProps<"div"> {
+export interface StatusProps extends PartProps<"div", StatusState> {
   /** Shown while a source is answering and nothing is listed yet. */
   pending?: ReactNode | undefined;
   /** Shown when nothing matches. */
@@ -237,5 +281,16 @@ export interface StatusProps extends PartProps<"div"> {
 export const Status = forwardRef<HTMLDivElement, StatusProps>(function Status({ pending, empty, render, ...props }, ref) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
-  return usePart({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
+  return usePart({
+    render,
+    ref,
+    state: { pending: list.pending } satisfies StatusState,
+    props: { "data-slot": "autocomplete-status", ...props, children: content },
+  });
 });
+
+export const StatusDataAttributes = {
+  ...slotAttribute,
+  /** Present while a source is answering. */
+  pending: "data-pending",
+} as const satisfies PartDataAttributes<StatusState>;

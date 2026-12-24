@@ -2,6 +2,7 @@ import type { EditorMode } from "@editor-components/core";
 import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps, CSSProperties } from "react";
 import { useMode, usePhrase } from "../hooks";
+import { type PartDataAttributes, slotAttribute } from "../part";
 
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
@@ -52,3 +53,5 @@ export function Content({ as, style, ...given }: ContentProps) {
   if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" {...props} />;
   return <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" {...props} />;
 }
+
+export const ContentDataAttributes = slotAttribute satisfies PartDataAttributes;

@@ -1,6 +1,15 @@
 import { type Command, deleteBackward, redo, undo } from "@editor-components/core";
-import { fieldKeyDown, keepFocus, useEditorState, useEditorView, useEffectListener, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import {
+  fieldKeyDown,
+  keepFocus,
+  type PartDataAttributes,
+  type PartProps,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  usePhrase,
+} from "@editor-components/react";
+import { defaultAction, slotAttribute, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
 import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
@@ -27,6 +36,8 @@ export const Input = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(func
   useEffectListener(math.opened, () => setOpened((n) => n + 1));
   return <Field key={opened} {...props} ref={ref} />;
 });
+
+export const InputDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 type FieldProps = PartProps<"textarea">;
 
@@ -134,6 +145,8 @@ export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
   });
 });
 
+export const DoneDataAttributes = slotAttribute satisfies PartDataAttributes;
+
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
 export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
   const { error } = useMathEditor();
@@ -145,3 +158,5 @@ export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(fun
     props: { role: "status", ...props, "data-slot": "math-editor-error", children: error },
   });
 });
+
+export const ErrorMessageDataAttributes = slotAttribute satisfies PartDataAttributes;

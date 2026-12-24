@@ -115,12 +115,15 @@ import * as react from "react";
 import { ReactNode, ComponentProps } from "react";
 import { Attachment as Attachment$1, ComposerHandlers } from "@editor-components/composer";
 import * as _editor_components_react from "@editor-components/react";
-import { PartProps, Editor, VirtualAnchor } from "@editor-components/react";
+import { PartProps, PartState, Editor, VirtualAnchor } from "@editor-components/react";
 import { Content as Content$1 } from "@editor-components/core";
 interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
     children?: ((attachment: Attachment$1) => ReactNode) | undefined;
 }
 declare const Attachments: react.ForwardRefExoticComponent<Omit<AttachmentsProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const AttachmentsDataAttributes: {
+    readonly slot: "data-slot";
+};
 interface UseAttachment {
     attachment: Attachment$1;
     name: string;
@@ -133,10 +136,22 @@ interface UseAttachment {
     edit(): void;
 }
 declare function useAttachment(): UseAttachment;
-interface AttachmentProps extends PartProps<"div"> {
+interface AttachmentState extends PartState {
+    status: "uploading" | "failed" | "done";
+    image: boolean;
+    pasted: boolean;
+}
+interface AttachmentProps extends PartProps<"div", AttachmentState> {
     attachment?: Attachment$1 | undefined;
 }
 declare const Attachment: react.ForwardRefExoticComponent<Omit<AttachmentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const AttachmentDataAttributes: {
+    readonly status: "data-status";
+    readonly image: "data-image";
+    readonly pasted: "data-pasted";
+    readonly id: "data-id";
+    readonly slot: "data-slot";
+};
 declare const AttachmentPreview: react.ForwardRefExoticComponent<Omit<Omit<react.DetailedHTMLProps<react.ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>, "style" | "className" | "children"> & {
     className?: string | ((state: Readonly<Record<string, unknown>>) => string | undefined) | undefined;
     style?: react.CSSProperties | ((state: Readonly<Record<string, unknown>>) => react.CSSProperties | undefined) | undefined;
@@ -145,62 +160,172 @@ declare const AttachmentPreview: react.ForwardRefExoticComponent<Omit<Omit<react
 } & {
     children?: ReactNode | undefined;
 }, "ref"> & react.RefAttributes<HTMLImageElement>>;
+declare const AttachmentPreviewDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentName: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentNameDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentSize: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentSizeDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentLines: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentLinesDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentProgress: react.ForwardRefExoticComponent<Omit<PartProps<"progress">, "ref"> & react.RefAttributes<HTMLProgressElement>>;
+declare const AttachmentProgressDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentError: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const AttachmentErrorDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentRetry: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentRetryDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentEdit: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentEditDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const AttachmentRemove: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AttachmentRemoveDataAttributes: {
+    readonly slot: "data-slot";
+};
 type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
-interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
+interface RootState extends PartState {
+    empty: boolean;
+    multiline: boolean;
+    expanded: boolean;
+    focused: boolean;
+    disabled: boolean;
+    editing: boolean;
+    streaming: boolean;
+    sending: boolean;
+    refused: boolean;
+    attachments: number;
+}
+interface RootProps extends Omit<PartProps<"div", RootState>, "autoFocus">, ComposerHandlers {
     editing?: boolean | undefined;
     streaming?: boolean | undefined;
     placeholder?: string | null | undefined;
     menuAnchor?: MenuAnchor | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const RootDataAttributes: {
+    readonly empty: "data-empty";
+    readonly multiline: "data-multiline";
+    readonly expanded: "data-expanded";
+    readonly focused: "data-focused";
+    readonly disabled: "data-disabled";
+    readonly editing: "data-editing";
+    readonly streaming: "data-streaming";
+    readonly sending: "data-sending";
+    readonly refused: "data-refused";
+    readonly attachments: "data-attachments";
+    readonly menuAnchor: "data-menu-anchor";
+    readonly slot: "data-slot";
+};
 type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
     autoFocus?: boolean | "start" | "end" | undefined;
 };
 declare function Content({ autoFocus, ...props }: ContentProps): react.JSX.Element;
+declare const ContentDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Header: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const HeaderDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Footer: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const FooterDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Start: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const StartDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const End: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const EndDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface SendState extends PartState {
+    sending: boolean;
+    refused: boolean;
+}
 declare const Send: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const SendDataAttributes: {
+    readonly sending: "data-sending";
+    readonly refused: "data-refused";
+    readonly slot: "data-slot";
+};
 declare const Expand: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ExpandDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Stop: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const StopDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Cancel: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CancelDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const composer_Attachment: typeof Attachment;
+declare const composer_AttachmentDataAttributes: typeof AttachmentDataAttributes;
 declare const composer_AttachmentEdit: typeof AttachmentEdit;
+declare const composer_AttachmentEditDataAttributes: typeof AttachmentEditDataAttributes;
 declare const composer_AttachmentError: typeof AttachmentError;
+declare const composer_AttachmentErrorDataAttributes: typeof AttachmentErrorDataAttributes;
 declare const composer_AttachmentLines: typeof AttachmentLines;
+declare const composer_AttachmentLinesDataAttributes: typeof AttachmentLinesDataAttributes;
 declare const composer_AttachmentName: typeof AttachmentName;
+declare const composer_AttachmentNameDataAttributes: typeof AttachmentNameDataAttributes;
 declare const composer_AttachmentPreview: typeof AttachmentPreview;
+declare const composer_AttachmentPreviewDataAttributes: typeof AttachmentPreviewDataAttributes;
 declare const composer_AttachmentProgress: typeof AttachmentProgress;
+declare const composer_AttachmentProgressDataAttributes: typeof AttachmentProgressDataAttributes;
 type composer_AttachmentProps = AttachmentProps;
 declare const composer_AttachmentRemove: typeof AttachmentRemove;
+declare const composer_AttachmentRemoveDataAttributes: typeof AttachmentRemoveDataAttributes;
 declare const composer_AttachmentRetry: typeof AttachmentRetry;
+declare const composer_AttachmentRetryDataAttributes: typeof AttachmentRetryDataAttributes;
 declare const composer_AttachmentSize: typeof AttachmentSize;
+declare const composer_AttachmentSizeDataAttributes: typeof AttachmentSizeDataAttributes;
+type composer_AttachmentState = AttachmentState;
 declare const composer_Attachments: typeof Attachments;
+declare const composer_AttachmentsDataAttributes: typeof AttachmentsDataAttributes;
 type composer_AttachmentsProps = AttachmentsProps;
 declare const composer_Cancel: typeof Cancel;
+declare const composer_CancelDataAttributes: typeof CancelDataAttributes;
 declare const composer_Content: typeof Content;
+declare const composer_ContentDataAttributes: typeof ContentDataAttributes;
 type composer_ContentProps = ContentProps;
 declare const composer_End: typeof End;
+declare const composer_EndDataAttributes: typeof EndDataAttributes;
 declare const composer_Expand: typeof Expand;
+declare const composer_ExpandDataAttributes: typeof ExpandDataAttributes;
 declare const composer_Footer: typeof Footer;
+declare const composer_FooterDataAttributes: typeof FooterDataAttributes;
 declare const composer_Header: typeof Header;
+declare const composer_HeaderDataAttributes: typeof HeaderDataAttributes;
 type composer_MenuAnchor = MenuAnchor;
 declare const composer_Root: typeof Root;
+declare const composer_RootDataAttributes: typeof RootDataAttributes;
 type composer_RootProps = RootProps;
+type composer_RootState = RootState;
 declare const composer_Send: typeof Send;
+declare const composer_SendDataAttributes: typeof SendDataAttributes;
+type composer_SendState = SendState;
 declare const composer_Start: typeof Start;
+declare const composer_StartDataAttributes: typeof StartDataAttributes;
 declare const composer_Stop: typeof Stop;
+declare const composer_StopDataAttributes: typeof StopDataAttributes;
 declare namespace composer {
-    export { composer_Attachment as Attachment, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentError as AttachmentError, composer_AttachmentLines as AttachmentLines, composer_AttachmentName as AttachmentName, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentProgress as AttachmentProgress, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentSize as AttachmentSize, composer_Attachments as Attachments, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_Content as Content, type composer_ContentProps as ContentProps, composer_End as End, composer_Expand as Expand, composer_Footer as Footer, composer_Header as Header, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, type composer_RootProps as RootProps, composer_Send as Send, composer_Start as Start, composer_Stop as Stop };
+    export { composer_Attachment as Attachment, composer_AttachmentDataAttributes as AttachmentDataAttributes, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentEditDataAttributes as AttachmentEditDataAttributes, composer_AttachmentError as AttachmentError, composer_AttachmentErrorDataAttributes as AttachmentErrorDataAttributes, composer_AttachmentLines as AttachmentLines, composer_AttachmentLinesDataAttributes as AttachmentLinesDataAttributes, composer_AttachmentName as AttachmentName, composer_AttachmentNameDataAttributes as AttachmentNameDataAttributes, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentPreviewDataAttributes as AttachmentPreviewDataAttributes, composer_AttachmentProgress as AttachmentProgress, composer_AttachmentProgressDataAttributes as AttachmentProgressDataAttributes, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRemoveDataAttributes as AttachmentRemoveDataAttributes, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentRetryDataAttributes as AttachmentRetryDataAttributes, composer_AttachmentSize as AttachmentSize, composer_AttachmentSizeDataAttributes as AttachmentSizeDataAttributes, type composer_AttachmentState as AttachmentState, composer_Attachments as Attachments, composer_AttachmentsDataAttributes as AttachmentsDataAttributes, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_CancelDataAttributes as CancelDataAttributes, composer_Content as Content, composer_ContentDataAttributes as ContentDataAttributes, type composer_ContentProps as ContentProps, composer_End as End, composer_EndDataAttributes as EndDataAttributes, composer_Expand as Expand, composer_ExpandDataAttributes as ExpandDataAttributes, composer_Footer as Footer, composer_FooterDataAttributes as FooterDataAttributes, composer_Header as Header, composer_HeaderDataAttributes as HeaderDataAttributes, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, composer_RootDataAttributes as RootDataAttributes, type composer_RootProps as RootProps, type composer_RootState as RootState, composer_Send as Send, composer_SendDataAttributes as SendDataAttributes, type composer_SendState as SendState, composer_Start as Start, composer_StartDataAttributes as StartDataAttributes, composer_Stop as Stop, composer_StopDataAttributes as StopDataAttributes };
 }
 interface UseComposer {
     empty: boolean;

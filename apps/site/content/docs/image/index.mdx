@@ -280,7 +280,9 @@ The block's `<figure>`. It takes the node view's props except `nodeProps`, and s
 
 <PropsTable rows={api.mediaBlockRootProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockRootData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockRootData} />
+
+<PartCssVars rows={api.mediaBlockRootCssVars} />
 
 #### Frame
 
@@ -288,7 +290,9 @@ The picture, player or page, and the handles. A press, or the arrow keys, select
 
 <PropsTable rows={api.mediaBlockFrameProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockFrameData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockFrameData} />
+
+<PartCssVars rows={api.mediaBlockFrameCssVars} />
 
 #### Placeholder
 
@@ -296,7 +300,9 @@ The button an empty block shows. It opens the picker.
 
 <PropsTable rows={api.mediaBlockPlaceholderProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockPlaceholderData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockPlaceholderData} />
+
+<PartCssVars rows={api.mediaBlockPlaceholderCssVars} />
 
 #### Status
 
@@ -310,7 +316,9 @@ The upload status, `[data-state]`, shown only while uploading, after a failure, 
 
 <PropsTable rows={api.mediaBlockStatusProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockStatusData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockStatusData} />
+
+<PartCssVars rows={api.mediaBlockStatusCssVars} />
 
 #### Resize
 
@@ -318,7 +326,9 @@ A handle on one side, `[data-side]`. Hidden while the block can't be edited, isn
 
 <PropsTable rows={api.mediaBlockResizeProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockResizeData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockResizeData} />
+
+<PartCssVars rows={api.mediaBlockResizeCssVars} />
 
 #### Shield
 
@@ -326,7 +336,9 @@ A layer over a player or page. It takes the pointer while the block is unselecte
 
 <PropsTable rows={api.mediaBlockShieldProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockShieldData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockShieldData} />
+
+<PartCssVars rows={api.mediaBlockShieldCssVars} />
 
 #### Caption
 
@@ -334,4 +346,6 @@ A `figcaption` for the node's content. While empty with the cursor in it, it has
 
 <PropsTable rows={api.mediaBlockCaptionProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockCaptionData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockCaptionData} />
+
+<PartCssVars rows={api.mediaBlockCaptionCssVars} />

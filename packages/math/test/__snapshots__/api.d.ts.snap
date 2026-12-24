@@ -41,13 +41,25 @@ import { PartProps, CloseOptions, VirtualAnchor } from "@editor-components/react
 import { MathExit, MathOptions } from "@editor-components/math";
 import * as _editor_components_core from "@editor-components/core";
 declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
+declare const InputDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Done: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const DoneDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<PartProps<"p">, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
+declare const ErrorMessageDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const editor_Done: typeof Done;
+declare const editor_DoneDataAttributes: typeof DoneDataAttributes;
 declare const editor_ErrorMessage: typeof ErrorMessage;
+declare const editor_ErrorMessageDataAttributes: typeof ErrorMessageDataAttributes;
 declare const editor_Input: typeof Input;
+declare const editor_InputDataAttributes: typeof InputDataAttributes;
 declare namespace editor {
-    export { editor_Done as Done, editor_ErrorMessage as ErrorMessage, editor_Input as Input };
+    export { editor_Done as Done, editor_DoneDataAttributes as DoneDataAttributes, editor_ErrorMessage as ErrorMessage, editor_ErrorMessageDataAttributes as ErrorMessageDataAttributes, editor_Input as Input, editor_InputDataAttributes as InputDataAttributes };
 }
 interface MathCloseOptions extends CloseOptions {
     exit?: MathExit | undefined;

@@ -30,7 +30,7 @@ export { type BlockHandleState, type BlockHover, blockHandle, blockHandleOf };
 // ./react
 import * as react from "react";
 import { MouseEvent, DragEvent, ReactNode } from "react";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
 import { BlockRange } from "@editor-components/extensions/block-actions";
 interface UseBlockHandle {
     open: boolean;
@@ -65,15 +65,28 @@ interface AddProps extends PartProps<"button"> {
     insertText?: string | undefined;
 }
 declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-type DragProps = PartProps<"button">;
+declare const AddDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface DragState extends PartState {
+    dragging: boolean;
+}
+type DragProps = PartProps<"button", DragState>;
 declare const Drag: react.ForwardRefExoticComponent<Omit<DragProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const DragDataAttributes: {
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
 declare const parts_Add: typeof Add;
+declare const parts_AddDataAttributes: typeof AddDataAttributes;
 type parts_AddProps = AddProps;
 declare const parts_Drag: typeof Drag;
+declare const parts_DragDataAttributes: typeof DragDataAttributes;
 type parts_DragProps = DragProps;
+type parts_DragState = DragState;
 declare const parts_Root: typeof Root;
 type parts_RootProps = RootProps;
 declare namespace parts {
-    export { parts_Add as Add, type parts_AddProps as AddProps, parts_Drag as Drag, type parts_DragProps as DragProps, parts_Root as Root, type parts_RootProps as RootProps };
+    export { parts_Add as Add, parts_AddDataAttributes as AddDataAttributes, type parts_AddProps as AddProps, parts_Drag as Drag, parts_DragDataAttributes as DragDataAttributes, type parts_DragProps as DragProps, type parts_DragState as DragState, parts_Root as Root, type parts_RootProps as RootProps };
 }
 export { parts as BlockHandle, type UseBlockHandle, useBlockHandle };

@@ -304,7 +304,9 @@ The +. A click adds an empty block below, or another item beside a list item, an
 
 <PropsTable rows={api.blockHandleAddProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleAddData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.blockHandleAddData} />
+
+<PartCssVars rows={api.blockHandleAddCssVars} />
 
 #### Drag
 
@@ -312,4 +314,6 @@ The ⋮⋮. Dragging it moves the block, with `data-dragging` set. A click selec
 
 <PropsTable rows={api.blockHandleDragProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleDragData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.blockHandleDragData} />
+
+<PartCssVars rows={api.blockHandleDragCssVars} />

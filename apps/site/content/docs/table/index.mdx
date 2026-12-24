@@ -282,7 +282,9 @@ The grip of the hovered row (axis "row") or column (axis "column"). Click it to 
 
 <PropsTable rows={api.tableControlsGripProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsGripData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.tableControlsGripData} />
+
+<PartCssVars rows={api.tableControlsGripCssVars} />
 
 #### Add
 
@@ -290,7 +292,9 @@ The "+" bar that adds a row below (axis "row") or a column to the right ("column
 
 <PropsTable rows={api.tableControlsAddProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsAddData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.tableControlsAddData} />
+
+<PartCssVars rows={api.tableControlsAddCssVars} />
 
 #### Drop
 
@@ -298,7 +302,9 @@ The line where a dragged row or column will land. Put it at `controls.moving.anc
 
 <PropsTable rows={api.tableControlsDropProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsDropData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.tableControlsDropData} />
+
+<PartCssVars rows={api.tableControlsDropCssVars} />
 
 #### Corner
 
@@ -306,4 +312,6 @@ The bottom-right corner, dragged to add or remove rows and columns. Put it at `t
 
 <PropsTable rows={api.tableControlsCornerProps} />
 
-<AttrTable head={["Attribute", "Description"]} rows={api.tableControlsCornerData} />
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.tableControlsCornerData} />
+
+<PartCssVars rows={api.tableControlsCornerCssVars} />

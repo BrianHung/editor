@@ -1,6 +1,6 @@
 import type { TableAxis } from "@editor-components/table";
-import { keepFocus, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, usePart, mergePartProps } from "@editor-components/react/utils";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, usePhrase } from "@editor-components/react";
+import { defaultAction, mergePartProps, slotAttribute, usePart } from "@editor-components/react/utils";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import type { UseTableControls } from "./use-table-controls";
 import { editorError } from "@editor-components/core";
@@ -29,8 +29,18 @@ export function Root({ value, children }: RootProps) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
+/** A grip's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface GripState extends PartState {
+  /** Whether it is the row's grip or the column's. */
+  axis: TableAxis;
+  /** Its line's menu is open. */
+  active: boolean;
+  /** It is being dragged. */
+  dragging: boolean;
+}
+
 /** Props for `TableControls.Grip`. */
-export interface GripProps extends PartProps<"button"> {
+export interface GripProps extends PartProps<"button", GripState> {
   /** Whether it is the hovered row's grip or the hovered column's. */
   axis: TableAxis;
 }
@@ -48,7 +58,7 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
     render,
     ref,
     enabled: !!line && !dragging,
-    state: { axis, active, dragging: moving?.axis === axis },
+    state: { axis, active, dragging: moving?.axis === axis } satisfies GripState,
     defaultTagName: "button",
     props: {
       // The caller's handlers run before the drag's, as mergePartProps runs the given props' first.
@@ -70,8 +80,28 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
   });
 });
 
+export const GripDataAttributes = {
+  ...slotAttribute,
+  /** Whether it is the row's grip or the column's. */
+  axis: "data-axis",
+  /** Present while its line's menu is open. */
+  active: "data-active",
+  /** Present while it is being dragged. */
+  dragging: "data-dragging",
+} as const satisfies PartDataAttributes<GripState>;
+
+/** An add bar's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface AddState extends PartState {
+  /** Whether it adds rows or columns. */
+  axis: TableAxis;
+  /** The pointer is in the last line it adds after. */
+  near: boolean;
+  /** It is being dragged. */
+  dragging: boolean;
+}
+
 /** Props for `TableControls.Add`. */
-export interface AddProps extends PartProps<"button"> {
+export interface AddProps extends PartProps<"button", AddState> {
   /** Whether it adds rows under the table (`row`) or columns at its right (`column`). */
   axis: TableAxis;
 }
@@ -90,7 +120,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
     render,
     ref,
     enabled: !!h,
-    state: { axis, near, dragging: !!dragging?.includes(axis) },
+    state: { axis, near, dragging: !!dragging?.includes(axis) } satisfies AddState,
     defaultTagName: "button",
     props: {
       ...mergePartProps({ type: "button", "aria-label": axis === "row" ? say("Add a row") : say("Add a column"), ...getDragProps([axis]) }, props),
@@ -101,35 +131,69 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
   });
 });
 
+export const AddDataAttributes = {
+  ...slotAttribute,
+  /** Whether it adds rows or columns. */
+  axis: "data-axis",
+  /** Present while the pointer is in the last column (or the last row, outside the last column). */
+  near: "data-near",
+  /** Present while it is being dragged. */
+  dragging: "data-dragging",
+} as const satisfies PartDataAttributes<AddState>;
+
+/** The drop line's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface DropState extends PartState {
+  /** Whether a row or a column is dragged. */
+  axis: TableAxis | undefined;
+}
+
 /**
  * The line between rows (or columns) a grip's drag would drop its line on, while one is dragged. Put it
  * at `controls.moving.anchor`; hidden from assistive technology, as the drag is a pointer's.
  */
-export const Drop = forwardRef<HTMLDivElement, PartProps<"div">>(function Drop({ render, ...props }, ref) {
+export const Drop = forwardRef<HTMLDivElement, PartProps<"div", DropState>>(function Drop({ render, ...props }, ref) {
   const { moving } = useControls("Drop");
   return usePart({
     render,
     ref,
     enabled: !!moving && moving.to !== moving.from,
-    state: { axis: moving?.axis },
+    state: { axis: moving?.axis } satisfies DropState,
     props: { "aria-hidden": true, ...props, "data-slot": "table-drop" },
   });
 });
 
+export const DropDataAttributes = {
+  ...slotAttribute,
+  /** Whether a row or a column is dragged. */
+  axis: "data-axis",
+} as const satisfies PartDataAttributes<DropState>;
+
 const BOTH: readonly TableAxis[] = ["row", "column"];
+
+/** The corner's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface CornerState extends PartState {
+  /** It is being dragged. */
+  dragging: boolean;
+}
 
 /**
  * The hovered table's bottom-right corner, to drag out rows and columns at once (or back in, to
  * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the
  * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
  */
-export const Corner = forwardRef<HTMLDivElement, PartProps<"div">>(function Corner({ render, ...props }, ref) {
+export const Corner = forwardRef<HTMLDivElement, PartProps<"div", CornerState>>(function Corner({ render, ...props }, ref) {
   const { hovered, dragging, getDragProps } = useControls("Corner");
   return usePart({
     render,
     ref,
     enabled: !!hovered,
-    state: { dragging: dragging?.length === 2 },
+    state: { dragging: dragging?.length === 2 } satisfies CornerState,
     props: { ...mergePartProps({ "aria-hidden": true, ...getDragProps(BOTH) }, props), "data-slot": "table-corner" },
   });
 });
+
+export const CornerDataAttributes = {
+  ...slotAttribute,
+  /** Present while it is being dragged. */
+  dragging: "data-dragging",
+} as const satisfies PartDataAttributes<CornerState>;

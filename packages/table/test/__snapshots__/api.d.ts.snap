@@ -54,7 +54,7 @@ export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableL
 import * as react from "react";
 import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
 import { TableAxis, TableLine, TableOptions } from "@editor-components/table";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "@editor-components/core";
 interface HoveredTable {
@@ -122,26 +122,70 @@ interface RootProps {
     children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
-interface GripProps extends PartProps<"button"> {
+interface GripState extends PartState {
+    axis: TableAxis;
+    active: boolean;
+    dragging: boolean;
+}
+interface GripProps extends PartProps<"button", GripState> {
     axis: TableAxis;
 }
 declare const Grip: react.ForwardRefExoticComponent<Omit<GripProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-interface AddProps extends PartProps<"button"> {
+declare const GripDataAttributes: {
+    readonly axis: "data-axis";
+    readonly active: "data-active";
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
+interface AddState extends PartState {
+    axis: TableAxis;
+    near: boolean;
+    dragging: boolean;
+}
+interface AddProps extends PartProps<"button", AddState> {
     axis: TableAxis;
 }
 declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const Drop: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare const Corner: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const AddDataAttributes: {
+    readonly axis: "data-axis";
+    readonly near: "data-near";
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
+interface DropState extends PartState {
+    axis: TableAxis | undefined;
+}
+declare const Drop: react.ForwardRefExoticComponent<Omit<PartProps<"div", DropState>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const DropDataAttributes: {
+    readonly axis: "data-axis";
+    readonly slot: "data-slot";
+};
+interface CornerState extends PartState {
+    dragging: boolean;
+}
+declare const Corner: react.ForwardRefExoticComponent<Omit<PartProps<"div", CornerState>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const CornerDataAttributes: {
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
 declare const controls_Add: typeof Add;
+declare const controls_AddDataAttributes: typeof AddDataAttributes;
 type controls_AddProps = AddProps;
+type controls_AddState = AddState;
 declare const controls_Corner: typeof Corner;
+declare const controls_CornerDataAttributes: typeof CornerDataAttributes;
+type controls_CornerState = CornerState;
 declare const controls_Drop: typeof Drop;
+declare const controls_DropDataAttributes: typeof DropDataAttributes;
+type controls_DropState = DropState;
 declare const controls_Grip: typeof Grip;
+declare const controls_GripDataAttributes: typeof GripDataAttributes;
 type controls_GripProps = GripProps;
+type controls_GripState = GripState;
 declare const controls_Root: typeof Root;
 type controls_RootProps = RootProps;
 declare namespace controls {
-    export { controls_Add as Add, type controls_AddProps as AddProps, controls_Corner as Corner, controls_Drop as Drop, controls_Grip as Grip, type controls_GripProps as GripProps, controls_Root as Root, type controls_RootProps as RootProps };
+    export { controls_Add as Add, controls_AddDataAttributes as AddDataAttributes, type controls_AddProps as AddProps, type controls_AddState as AddState, controls_Corner as Corner, controls_CornerDataAttributes as CornerDataAttributes, type controls_CornerState as CornerState, controls_Drop as Drop, controls_DropDataAttributes as DropDataAttributes, type controls_DropState as DropState, controls_Grip as Grip, controls_GripDataAttributes as GripDataAttributes, type controls_GripProps as GripProps, type controls_GripState as GripState, controls_Root as Root, type controls_RootProps as RootProps };
 }
 declare function table(options?: TableOptions): _editor_components_core.Extension;
 declare namespace table {

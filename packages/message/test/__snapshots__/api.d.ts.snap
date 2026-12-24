@@ -17,24 +17,37 @@ export { type Copied, type CopyOptions, copyOf };
 import * as react from "react";
 import { ComponentProps } from "react";
 import { Extension } from "@editor-components/core";
-import { Editor, PartProps } from "@editor-components/react";
+import { Editor, PartProps, PartState } from "@editor-components/react";
 import { Node } from "prosemirror-model";
 import { Markdown } from "@editor-components/markdown";
-interface RootProps extends Omit<PartProps<"div">, "content"> {
+interface RootState extends PartState {
+    streaming: boolean;
+}
+interface RootProps extends Omit<PartProps<"div", RootState>, "content"> {
     extension: Extension;
     content?: Node | Record<string, unknown> | undefined;
     markdownSource?: string | undefined;
     streaming?: boolean | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const RootDataAttributes: {
+    readonly streaming: "data-streaming";
+    readonly slot: "data-slot";
+};
 type ContentProps = ComponentProps<typeof Editor.Content>;
 declare function Content({ onCopy, ...props }: ContentProps): react.JSX.Element;
+declare const ContentDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const message_Content: typeof Content;
+declare const message_ContentDataAttributes: typeof ContentDataAttributes;
 type message_ContentProps = ContentProps;
 declare const message_Root: typeof Root;
+declare const message_RootDataAttributes: typeof RootDataAttributes;
 type message_RootProps = RootProps;
+type message_RootState = RootState;
 declare namespace message {
-    export { message_Content as Content, type message_ContentProps as ContentProps, message_Root as Root, type message_RootProps as RootProps };
+    export { message_Content as Content, message_ContentDataAttributes as ContentDataAttributes, type message_ContentProps as ContentProps, message_Root as Root, message_RootDataAttributes as RootDataAttributes, type message_RootProps as RootProps, type message_RootState as RootState };
 }
 interface UseMessage {
     doc: Node;

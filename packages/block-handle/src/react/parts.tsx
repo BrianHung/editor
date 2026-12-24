@@ -1,6 +1,6 @@
 import { blockActions } from "@editor-components/extensions/block-actions";
-import { keepFocus, useEditorView, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, usePart } from "@editor-components/react/utils";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useEditorView, usePhrase } from "@editor-components/react";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { createContext, forwardRef, type MouseEvent, type ReactNode, useContext, useRef } from "react";
 import type { UseBlockHandle } from "./use-block-handle";
 import { editorError } from "@editor-components/core";
@@ -70,11 +70,19 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
   });
 });
 
+export const AddDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** The drag handle's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface DragState extends PartState {
+  /** A block is being dragged. */
+  dragging: boolean;
+}
+
 /**
  * Props for `BlockHandle.Drag`. Its `render` takes the trigger of the block's menu
  * (`<Menu.Trigger />`), so the same button drags and opens it.
  */
-export type DragProps = PartProps<"button">;
+export type DragProps = PartProps<"button", DragState>;
 
 /**
  * The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may
@@ -90,7 +98,7 @@ export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onM
   return usePart({
     render,
     ref,
-    state: { dragging: handle.dragging },
+    state: { dragging: handle.dragging } satisfies DragState,
     defaultTagName: "button",
     props: {
       type: "button",
@@ -111,3 +119,9 @@ export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onM
     },
   });
 });
+
+export const DragDataAttributes = {
+  ...slotAttribute,
+  /** Present while a block is being dragged. */
+  dragging: "data-dragging",
+} as const satisfies PartDataAttributes<DragState>;

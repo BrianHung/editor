@@ -43,7 +43,7 @@ export { type LinkEditorHost, type LinkPopoverOptions, type LinkPopoverState, ty
 // ./react
 import * as react from "react";
 import { FocusEvent, PointerEvent, ReactNode } from "react";
-import { VirtualAnchor, CloseOptions, PartProps } from "@editor-components/react";
+import { VirtualAnchor, CloseOptions, PartProps, PartState } from "@editor-components/react";
 import { LinkPreviewTarget } from "@editor-components/link-popover";
 interface UseLinkPopover {
     open: boolean;
@@ -92,27 +92,53 @@ interface RootProps {
     children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
-type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+interface InputState extends PartState {
+    invalid: boolean;
+}
+type InputProps = Omit<PartProps<"input", InputState>, "value" | "defaultValue" | "onChange" | "type"> & {
     enterHref?: (() => string | undefined) | undefined;
 };
 declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const InputDataAttributes: {
+    readonly invalid: "data-invalid";
+    readonly slot: "data-slot";
+};
 type OpenProps = Omit<PartProps<"a">, "href">;
 declare const Open: react.ForwardRefExoticComponent<Omit<OpenProps, "ref"> & react.RefAttributes<HTMLAnchorElement>>;
+declare const OpenDataAttributes: {
+    readonly slot: "data-slot";
+};
 type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const Edit: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const EditDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Remove: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const RemoveDataAttributes: {
+    readonly slot: "data-slot";
+};
 declare const Copy: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CopyDataAttributes: {
+    readonly copied: "data-copied";
+    readonly slot: "data-slot";
+};
 type parts_ButtonProps = ButtonProps;
 declare const parts_Copy: typeof Copy;
+declare const parts_CopyDataAttributes: typeof CopyDataAttributes;
 declare const parts_Edit: typeof Edit;
+declare const parts_EditDataAttributes: typeof EditDataAttributes;
 declare const parts_Input: typeof Input;
+declare const parts_InputDataAttributes: typeof InputDataAttributes;
 type parts_InputProps = InputProps;
+type parts_InputState = InputState;
 declare const parts_Open: typeof Open;
+declare const parts_OpenDataAttributes: typeof OpenDataAttributes;
 type parts_OpenProps = OpenProps;
 declare const parts_Remove: typeof Remove;
+declare const parts_RemoveDataAttributes: typeof RemoveDataAttributes;
 declare const parts_Root: typeof Root;
 type parts_RootProps = RootProps;
 declare namespace parts {
-    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root, type parts_RootProps as RootProps };
+    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_CopyDataAttributes as CopyDataAttributes, parts_Edit as Edit, parts_EditDataAttributes as EditDataAttributes, parts_Input as Input, parts_InputDataAttributes as InputDataAttributes, type parts_InputProps as InputProps, type parts_InputState as InputState, parts_Open as Open, parts_OpenDataAttributes as OpenDataAttributes, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_RemoveDataAttributes as RemoveDataAttributes, parts_Root as Root, type parts_RootProps as RootProps };
 }
 export { parts as LinkPopover, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };

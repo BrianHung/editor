@@ -1090,7 +1090,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 336 values and 345 types.
+107 entries: 337 values and 346 types.
 
 | Entry | Names |
 |---|---|
@@ -1189,8 +1189,8 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/message/react` | `message as Message`, `useMessage`, `UseMessage` (type) |
 | `@editor-components/page` | `pageAttrs`, `pageAttrsOf`, `pageTitle`, `pageTitleOf`, `PageAttrs` (type), `PageFont` (type), `PageTitleOptions` (type) |
 | `@editor-components/page/react` | `parts as PageHeader`, `isImageIcon`, `usePageAttrs`, `usePageHeader`, `UsePageAttrs` (type), `UsePageHeader` (type) |
-| `@editor-components/react` | `index_parts as Editor`, `PortalContainerProvider`, `ariaKeyShortcuts`, `elementAnchor`, `fieldKeyDown`, `isComposingKey`, `joinProps`, `keepFocus`, `lineAnchor`, `preventEditorHandler`, `rangeAnchor`, `rectOf`, `useCommand`, `useCommandEffect`, `useCompartment`, `useCopy`, `useEditable`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `useMode`, `useNodeAttributes`, `useNodeParts`, `useNodeProps`, `usePhrase`, `usePortalContainer`, `useTextDirection`, `withStyle`, `CloseOptions` (type), `DocRange` (type), `FieldKeyEvent` (type), `NodeProps` (type), `PartProps` (type), `PartState` (type), `Phrase` (type), `PortalContainerProviderProps` (type), `PreventableEvent` (type), `RenderProp` (type), `UseCopy` (type), `UseCopyOptions` (type), `UseKeymapOptions` (type), `VirtualAnchor` (type) |
-| `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `mergeRefs`, `preventable`, `shallowEqual`, `skipsEditorHandler`, `stateAttributes`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `usePart`, `SetRef` (type), `UsePartParameters` (type) |
+| `@editor-components/react` | `index_parts as Editor`, `PortalContainerProvider`, `ariaKeyShortcuts`, `elementAnchor`, `fieldKeyDown`, `isComposingKey`, `joinProps`, `keepFocus`, `lineAnchor`, `preventEditorHandler`, `rangeAnchor`, `rectOf`, `useCommand`, `useCommandEffect`, `useCompartment`, `useCopy`, `useEditable`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `useMode`, `useNodeAttributes`, `useNodeParts`, `useNodeProps`, `usePhrase`, `usePortalContainer`, `useTextDirection`, `withStyle`, `CloseOptions` (type), `DocRange` (type), `FieldKeyEvent` (type), `NodeProps` (type), `PartDataAttributes` (type), `PartProps` (type), `PartState` (type), `Phrase` (type), `PortalContainerProviderProps` (type), `PreventableEvent` (type), `RenderProp` (type), `UseCopy` (type), `UseCopyOptions` (type), `UseKeymapOptions` (type), `VirtualAnchor` (type) |
+| `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `mergeRefs`, `preventable`, `shallowEqual`, `skipsEditorHandler`, `slotAttribute`, `stateAttributes`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `usePart`, `SetRef` (type), `UsePartParameters` (type) |
 | `@editor-components/react/tokens` | `editorTokens`, `isEditorToken`, `tokenGroups`, `EditorToken` (type), `TokenGroup` (type), `TokenName` (type), `TokenSpec` (type) |
 | `@editor-components/react/tokens.stylex` | `tokens` |
 | `@editor-components/review` | `review`, `suggestions`, `BlocksReplacedReason` (type), `Change` (type), `ReplacedBlocks` (type), `SuggestionsOptions` (type) |

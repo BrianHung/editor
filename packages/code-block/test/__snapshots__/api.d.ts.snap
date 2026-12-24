@@ -75,7 +75,7 @@ export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 // ./react
 import { Node } from "prosemirror-model";
 import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
-import { CloseOptions, VirtualAnchor, PartProps } from "@editor-components/react";
+import { CloseOptions, VirtualAnchor, PartProps, PartState } from "@editor-components/react";
 import * as react from "react";
 import { ComponentType } from "react";
 import * as _editor_components_core from "@editor-components/core";
@@ -111,14 +111,33 @@ interface UseCodeLanguageMenuOptions {
 declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
 type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare const CopyButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const LanguageButtonDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface CopyButtonState extends PartState {
+    copied: boolean;
+}
+type CopyButtonProps = Omit<PartProps<"button", CopyButtonState>, "type">;
+declare const CopyButton: react.ForwardRefExoticComponent<Omit<CopyButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CopyButtonDataAttributes: {
+    readonly copied: "data-copied";
+    readonly slot: "data-slot";
+};
 declare const WrapButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const WrapButtonDataAttributes: {
+    readonly slot: "data-slot";
+};
 type parts_ButtonProps = ButtonProps;
 declare const parts_CopyButton: typeof CopyButton;
+declare const parts_CopyButtonDataAttributes: typeof CopyButtonDataAttributes;
+type parts_CopyButtonProps = CopyButtonProps;
+type parts_CopyButtonState = CopyButtonState;
 declare const parts_LanguageButton: typeof LanguageButton;
+declare const parts_LanguageButtonDataAttributes: typeof LanguageButtonDataAttributes;
 declare const parts_WrapButton: typeof WrapButton;
+declare const parts_WrapButtonDataAttributes: typeof WrapButtonDataAttributes;
 declare namespace parts {
-    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_LanguageButton as LanguageButton, parts_WrapButton as WrapButton };
+    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_CopyButtonDataAttributes as CopyButtonDataAttributes, type parts_CopyButtonProps as CopyButtonProps, type parts_CopyButtonState as CopyButtonState, parts_LanguageButton as LanguageButton, parts_LanguageButtonDataAttributes as LanguageButtonDataAttributes, parts_WrapButton as WrapButton, parts_WrapButtonDataAttributes as WrapButtonDataAttributes };
 }
 declare function CodeBlockHeader(): react.JSX.Element;
 interface CodeBlockViewsOptions {

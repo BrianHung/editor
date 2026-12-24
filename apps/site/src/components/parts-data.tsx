@@ -8,7 +8,7 @@ export function PartsData({ parts }: { parts: string }) {
       {partsData(parts).map(([part, rows]) => (
         <div key={part} className="flex flex-col gap-2">
           <p className="font-medium font-mono text-sm">{part}</p>
-          <AttrTable head={["Attribute", "Description"]} rows={rows} />
+          <AttrTable head={["Attribute", "Type", "Description"]} type rows={rows} />
         </div>
       ))}
     </div>

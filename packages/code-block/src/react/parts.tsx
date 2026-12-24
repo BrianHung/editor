@@ -1,12 +1,12 @@
-import { keepFocus, usePhrase, type PartProps, useNodeAttributes, withStyle } from "@editor-components/react";
-import { defaultAction, usePart } from "@editor-components/react/utils";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useNodeAttributes, usePhrase, withStyle } from "@editor-components/react";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { forwardRef } from "react";
 import { useCodeBlock } from "./use-code-block";
 
 /** The header lets presses through to the text under it; its buttons take them, and a tap is never a zoom. */
 const PRESSABLE = { pointerEvents: "auto", touchAction: "manipulation" } as const;
 
-/** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
+/** Props for `CodeBlock.LanguageButton` and `CodeBlock.WrapButton`. */
 export type ButtonProps = Omit<PartProps<"button">, "type">;
 
 /**
@@ -36,18 +36,29 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
   });
 });
 
+export const LanguageButtonDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** The copy button's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface CopyButtonState extends PartState {
+  /** The text was copied a moment ago. */
+  copied: boolean;
+}
+
+/** Props for `CodeBlock.CopyButton`. */
+export type CopyButtonProps = Omit<PartProps<"button", CopyButtonState>, "type">;
+
 /**
  * Copy (`[data-slot=code-copy]`): the block's text to the clipboard, `data-copied` for a moment
  * after. Children replace its icon, a copy icon that turns to a check.
  */
-export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
+export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(function CopyButton({ children, onMouseDown, onClick, render, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
   const say = usePhrase();
   return usePart({
     base: withStyle(useNodeAttributes("code-copy", useCodeBlock().node), PRESSABLE),
     render,
     ref,
-    state: { copied },
+    state: { copied } satisfies CopyButtonState,
     defaultTagName: "button",
     props: {
       type: "button",
@@ -60,6 +71,12 @@ export const CopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function Co
     },
   });
 });
+
+export const CopyButtonDataAttributes = {
+  ...slotAttribute,
+  /** Present for a moment after a copy. */
+  copied: "data-copied",
+} as const satisfies PartDataAttributes<CopyButtonState>;
 
 /**
  * Wrap (`[data-slot=code-wrap]`), pressed while long lines wrap; none in a read-only editor.
@@ -86,6 +103,8 @@ export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function Wr
     },
   });
 });
+
+export const WrapButtonDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 const COPY =
   "M5.5 5.5V3.75c0-.69.56-1.25 1.25-1.25h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25H10.5M3.75 5.5h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25h-5.5c-.69 0-1.25-.56-1.25-1.25v-5.5c0-.69.56-1.25 1.25-1.25Z";

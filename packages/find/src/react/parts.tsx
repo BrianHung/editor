@@ -2,8 +2,17 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { announce, type Command, StateEffect, keymap, Prec, editorError, skipHistory } from "@editor-components/core";
 
 import { type FindQuery, find as search } from "@editor-components/find";
-import { fieldKeyDown, type Phrase, useEditorView, useExtension, usePhrase, type PartProps } from "@editor-components/react";
-import { defaultAction, useMergedRef, usePart } from "@editor-components/react/utils";
+import {
+  fieldKeyDown,
+  type PartDataAttributes,
+  type PartProps,
+  type PartState,
+  type Phrase,
+  useEditorView,
+  useExtension,
+  usePhrase,
+} from "@editor-components/react";
+import { defaultAction, slotAttribute, useMergedRef, usePart } from "@editor-components/react/utils";
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
@@ -58,8 +67,18 @@ function countText({ query, current, total }: UseFind, say: Phrase) {
   return total ? say("$1 of $2", current + 1, total) : say("No results");
 }
 
+/** The find bar's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface RootState extends PartState {
+  /** Find is open. */
+  open: boolean;
+  /** The query has no matches. */
+  empty: boolean;
+  /** The query can't be searched for: a regular expression that doesn't parse. */
+  invalid: boolean;
+}
+
 /** Props for `Find.Root`. */
-export interface RootProps extends PartProps<"div"> {
+export interface RootProps extends PartProps<"div", RootState> {
   /** Find in the editor, from `useFind()`. */
   value: UseFind;
   /** The find bar's fields and buttons. */
@@ -121,7 +140,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   const element = usePart({
     render,
     ref,
-    state: { open: find.open, empty: !!find.query && !find.total, invalid: !!find.error },
+    state: { open: find.open, empty: !!find.query && !find.total, invalid: !!find.error } satisfies RootState,
     props: {
       role: "search",
       "aria-label": say("Find"),
@@ -136,8 +155,24 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   return <FindContext.Provider value={context}>{element}</FindContext.Provider>;
 });
 
-/** Props for `Find.Input` and `Find.ReplaceInput`. */
-export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
+export const RootDataAttributes = {
+  ...slotAttribute,
+  /** Present while find is open. */
+  open: "data-open",
+  /** Present while the query has no matches. */
+  empty: "data-empty",
+  /** Present while the query can't be searched for. */
+  invalid: "data-invalid",
+} as const satisfies PartDataAttributes<RootState>;
+
+/** The find field's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface InputState extends PartState {
+  /** The query can't be searched for. */
+  invalid: boolean;
+}
+
+/** Props for `Find.Input`. */
+export type InputProps = Omit<PartProps<"input", InputState>, "value" | "defaultValue" | "onChange">;
 
 /**
  * The find field. Enter goes to the next match and Shift-Enter to the previous. It takes focus,
@@ -160,7 +195,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ o
   return usePart({
     render,
     ref: merged,
-    state: { invalid: !!find.error },
+    state: { invalid: !!find.error } satisfies InputState,
     defaultTagName: "input",
     props: {
       type: "search",
@@ -179,8 +214,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ o
   });
 });
 
+export const InputDataAttributes = {
+  ...slotAttribute,
+  /** Present while the query can't be searched for. */
+  invalid: "data-invalid",
+} as const satisfies PartDataAttributes<InputState>;
+
+/** Props for `Find.ReplaceInput`. */
+export type ReplaceInputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
+
 /** The replacement field. Enter replaces the current match; ⌘Enter replaces them all. */
-export const ReplaceInput = forwardRef<HTMLInputElement, InputProps>(function ReplaceInput({ onKeyDown, render, ...props }, ref) {
+export const ReplaceInput = forwardRef<HTMLInputElement, ReplaceInputProps>(function ReplaceInput({ onKeyDown, render, ...props }, ref) {
   const { find } = useFindContext("ReplaceInput");
   const say = usePhrase();
   const view = useEditorView();
@@ -205,73 +249,110 @@ export const ReplaceInput = forwardRef<HTMLInputElement, InputProps>(function Re
   });
 });
 
+export const ReplaceInputDataAttributes = slotAttribute satisfies PartDataAttributes;
+
+/** The count's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface CountState extends PartState {
+  /** The query has no matches. */
+  empty: boolean;
+}
+
 /**
  * Where the current match is among them: "3 of 12", "No results", or nothing without a query.
  * `data-empty` while a query has no matches. The Root announces the same text.
  */
-export const Count = forwardRef<HTMLSpanElement, PartProps<"span">>(function Count({ render, ...props }, ref) {
+export const Count = forwardRef<HTMLSpanElement, PartProps<"span", CountState>>(function Count({ render, ...props }, ref) {
   const { find } = useFindContext("Count");
   const say = usePhrase();
   return usePart({
     render,
     ref,
-    state: { empty: !!find.query && !find.total },
+    state: { empty: !!find.query && !find.total } satisfies CountState,
     defaultTagName: "span",
     props: { "data-slot": "find-count", ...props, children: countText(find, say) },
   });
 });
 
+export const CountDataAttributes = {
+  ...slotAttribute,
+  /** Present while the query has no matches. */
+  empty: "data-empty",
+} as const satisfies PartDataAttributes<CountState>;
+
+/** A find button's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
+export interface ButtonState extends PartState {
+  /** It has nothing to act on. */
+  disabled: boolean;
+}
+
 /** Props for find's buttons: `Find.Next`, `Find.Close` and the rest. */
-export type ButtonProps = Omit<PartProps<"button">, "disabled" | "type">;
+export type ButtonProps = Omit<PartProps<"button", ButtonState>, "disabled" | "type">;
 
 interface ActionProps extends ButtonProps {
-  slot: string;
+  "data-slot": string;
   /** Its name, in English: a phrase. */
   label: string;
   disabled: boolean;
   action: () => void;
 }
 
-const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ slot, label, disabled, action, onClick, render, ...props }, ref) {
+const Action = forwardRef<HTMLButtonElement, ActionProps>(function Action({ label, disabled, action, onClick, render, ...props }, ref) {
   const say = usePhrase();
   return usePart({
     render,
     ref,
-    state: { disabled },
+    state: { disabled } satisfies ButtonState,
     defaultTagName: "button",
-    props: { type: "button", "aria-label": say(label), ...props, "data-slot": slot, disabled, onClick: defaultAction(onClick, action) },
+    props: { type: "button", "aria-label": say(label), ...props, disabled, onClick: defaultAction(onClick, action) },
   });
 });
+
+/** What each of find's buttons sets. */
+const buttonAttributes = {
+  ...slotAttribute,
+  /** Present while it has nothing to act on. */
+  disabled: "data-disabled",
+} as const satisfies PartDataAttributes<ButtonState>;
 
 /** Goes to the next match, wrapping around. Disabled while there are none. */
 export const Next = forwardRef<HTMLButtonElement, ButtonProps>(function Next(props, ref) {
   const { find } = useFindContext("Next");
-  return <Action {...props} ref={ref} slot="find-next" label="Next match" disabled={!find.total} action={find.next} />;
+  return <Action {...props} ref={ref} data-slot="find-next" label="Next match" disabled={!find.total} action={find.next} />;
 });
+
+export const NextDataAttributes = buttonAttributes;
 
 /** Goes to the previous match, wrapping around. Disabled while there are none. */
 export const Previous = forwardRef<HTMLButtonElement, ButtonProps>(function Previous(props, ref) {
   const { find } = useFindContext("Previous");
-  return <Action {...props} ref={ref} slot="find-previous" label="Previous match" disabled={!find.total} action={find.previous} />;
+  return <Action {...props} ref={ref} data-slot="find-previous" label="Previous match" disabled={!find.total} action={find.previous} />;
 });
+
+export const PreviousDataAttributes = buttonAttributes;
 
 /** Replaces the current match with the replacement text. Disabled while there are no matches, or the mode can't edit. */
 export const Replace = forwardRef<HTMLButtonElement, ButtonProps>(function Replace(props, ref) {
   const { find } = useFindContext("Replace");
-  return <Action {...props} ref={ref} slot="find-replace" label="Replace" disabled={!find.replaceable} action={find.replace} />;
+  return <Action {...props} ref={ref} data-slot="find-replace" label="Replace" disabled={!find.replaceable} action={find.replace} />;
 });
+
+export const ReplaceDataAttributes = buttonAttributes;
 
 /** Replaces every match, as one undoable change. Disabled while there are no matches, or the mode can't edit. */
 export const ReplaceAll = forwardRef<HTMLButtonElement, ButtonProps>(function ReplaceAll(props, ref) {
   const { find } = useFindContext("ReplaceAll");
-  return <Action {...props} ref={ref} slot="find-replace-all" label="Replace all" disabled={!find.replaceable} action={find.replaceAll} />;
+  return <Action {...props} ref={ref} data-slot="find-replace-all" label="Replace all" disabled={!find.replaceable} action={find.replaceAll} />;
 });
+
+export const ReplaceAllDataAttributes = buttonAttributes;
 
 /** Closes find and gives the text its focus back, with the current match selected. */
 export const Close = forwardRef<HTMLButtonElement, ButtonProps>(function Close(props, ref) {
   const { find } = useFindContext("Close");
-  return <Action {...props} ref={ref} slot="find-close" label="Close" disabled={false} action={() => find.close()} />;
+  return <Action {...props} ref={ref} data-slot="find-close" label="Close" disabled={false} action={() => find.close()} />;
 });
+
+export const CloseDataAttributes = buttonAttributes;
 
 /** Props for `Find.Toggle`. */
 export interface ToggleProps extends Omit<ComponentProps<typeof TogglePrimitive>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
@@ -300,3 +381,15 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle
     />
   );
 });
+
+export const ToggleDataAttributes = {
+  ...slotAttribute,
+  /** The option it turns on and off. */
+  option: "data-option",
+  /** Present while the option is on. */
+  selected: "data-selected",
+  /** Present while the option is on (set by Base UI). */
+  pressed: "data-pressed",
+  /** Present while it is disabled (set by Base UI). */
+  disabled: "data-disabled",
+} as const satisfies PartDataAttributes;
