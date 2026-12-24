@@ -50,6 +50,24 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 
 const noReason: ChangeReason = "imperative";
 
+const TABBABLE = "a[href], button, input, select, textarea, [contenteditable=true], [tabindex]";
+
+/**
+ * The first stop after the editor in the page's tab order, outside `popup`: where Tab goes from a
+ * toolbar that floats over the editor, as if it sat just after it. Positive tabindexes aren't
+ * ordered; nothing in the editor's own parts uses them.
+ */
+function stopAfter(view: EditorView, popup: HTMLElement): HTMLElement | null {
+  for (const el of view.dom.ownerDocument.querySelectorAll<HTMLElement>(TABBABLE)) {
+    const after = view.dom.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (!after || view.dom.contains(el) || popup.contains(el) || el.tabIndex < 0 || el.matches(":disabled")) continue;
+    // Hidden from assistive technology is no stop, as a popup's focus guards aren't.
+    if (el.closest("[hidden], [inert], [aria-hidden=true]") || !el.getClientRects().length) continue;
+    return el;
+  }
+  return null;
+}
+
 /**
  * When and where a toolbar over the selected text shows, read from `bubbleMenu`'s state: while text
  * is selected and the editor or the toolbar has focus, not while the pointer drags, and never in
@@ -92,12 +110,22 @@ export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMen
   useEffectListener(bubbleMenu.focusRequested, () => {
     element.current?.querySelector<HTMLElement>("button:not([aria-disabled=true]):not(:disabled)")?.focus();
   });
+  // Escape goes back to the text, and so does Shift+Tab; Tab goes on to the page's next stop after
+  // the editor, or back to the text where there is none. The toolbar is portaled to the end of the
+  // page, so the browser's own Tab would leave focus nowhere.
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
-      // Only from the toolbar itself: a popup it opened (a menu) closes on Escape first.
-      if (e.key !== "Escape" || e.defaultPrevented || !(isDOMNode(e.target) && e.currentTarget.contains(e.target))) return;
-      e.preventDefault();
-      view?.focus();
+      // Only from the toolbar itself: a popup it opened (a menu) has its own keys.
+      if (!view || e.defaultPrevented || !(isDOMNode(e.target) && e.currentTarget.contains(e.target))) return;
+      if (e.key === "Escape" || (e.key === "Tab" && e.shiftKey)) {
+        e.preventDefault();
+        view.focus();
+      } else if (e.key === "Tab" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        const next = stopAfter(view, e.currentTarget);
+        if (next) next.focus();
+        else view.focus();
+      }
     },
     [view],
   );
