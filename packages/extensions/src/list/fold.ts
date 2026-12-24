@@ -15,6 +15,8 @@ import {
   changedMapping,
   changedRanges,
   insertParagraph,
+  attributesOf,
+  setAttributes,
 } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, Selection, NodeSelection, TextSelection, type Transaction, Plugin } from "prosemirror-state";
@@ -299,6 +301,8 @@ function arrow(folded: boolean, empty: boolean) {
     const button = view.dom.ownerDocument.createElement("span");
     button.dataset.slot = "toggle-button";
     button.contentEditable = "false";
+    button.style.userSelect = "none";
+    setAttributes(button, attributesOf(view.state, "toggle-button", view.state.doc));
     button.setAttribute("role", "button");
     button.setAttribute("aria-label", phrase(view.state, "Contents"));
     button.setAttribute("aria-expanded", String(!folded));
@@ -326,6 +330,8 @@ function emptyLine(view: EditorView, getPos: () => number | undefined) {
   const line = view.dom.ownerDocument.createElement("div");
   line.dataset.slot = "toggle-placeholder";
   line.contentEditable = "false";
+  line.style.userSelect = "none";
+  setAttributes(line, attributesOf(view.state, "toggle-placeholder", view.state.doc));
   line.setAttribute("aria-hidden", "true");
   line.addEventListener("mousedown", (event) => {
     const at = getPos();
@@ -337,6 +343,9 @@ function emptyLine(view: EditorView, getPos: () => number | undefined) {
   return line;
 }
 
+/** A folded block's: out of the page and of what is read, whatever display a style gives it. */
+const HIDDEN = { hidden: "", style: "display: none" };
+
 /** The decorations of the toggles from `from` to `to`: the arrows, `data-folded`, and the line in an empty open one. */
 function decorationsBetween(doc: Node, from: number, to: number, folded: ReadonlySet<number>): Decoration[] {
   const decorations: Decoration[] = [];
@@ -345,7 +354,13 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
     if (isToggleNode(node, parent) && node.firstChild?.isTextblock) {
       const closed = folded.has(pos);
       const empty = node.childCount === 1;
-      if (closed) decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-folded": "" }));
+      if (closed) {
+        decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-folded": "" }));
+        // What a folded toggle holds past its summary is hidden by the editor, not a stylesheet.
+        node.forEach((child, offset, index) => {
+          if (index > 0) decorations.push(Decoration.node(pos + 1 + offset, pos + 1 + offset + child.nodeSize, HIDDEN));
+        });
+      }
       const key = `toggle-${closed ? "closed" : "open"}${empty ? "-empty" : ""}`;
       decorations.push(Decoration.widget(pos + 2, arrow(closed, empty), { side: -1, key, ignoreSelection: true }));
       if (!closed && empty) decorations.push(Decoration.widget(pos + node.nodeSize - 1, emptyLine, { side: 1, key: "toggle-empty", ignoreSelection: true }));

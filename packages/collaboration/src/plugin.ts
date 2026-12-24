@@ -50,9 +50,14 @@ function createCaret(
   caret.setAttribute("data-collaborator", id);
   caret.setAttribute("aria-hidden", "true");
   caret.style.setProperty("--editor-collab-color", color);
+  // Drawn over the text, never part of it: a press reaches the text, and the line never breaks a word.
+  caret.style.pointerEvents = "none";
+  caret.style.wordBreak = "normal";
   if (idle) caret.setAttribute("data-idle", "");
   const label = ownerDocument.createElement("span");
   label.setAttribute("data-slot", "collaborator-label");
+  label.style.whiteSpace = "nowrap";
+  label.style.userSelect = "none";
   label.textContent = name;
   // Word joiners keep the caret on the line of the text beside it.
   caret.append("⁠", label, "⁠");

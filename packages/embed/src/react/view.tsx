@@ -1,7 +1,7 @@
 import { embedProvider, embed } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed, resolveIn } from "#internal";
 import { MediaBlock, useMediaBlock, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
-import { type NodeViewComponentProps, useEditorState, useEditorView, usePhrase, useCommand } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState, useEditorView, useNodeParts, usePhrase, useCommand } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { type CSSProperties, forwardRef, useMemo, useState, useSyncExternalStore, useCallback } from "react";
 
@@ -18,14 +18,16 @@ const unchanging = () => () => {};
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
   const block = useMediaBlock();
   const say = usePhrase();
+  const part = useNodeParts(block.node);
   const url = block.src;
   if (!frame) {
     const href = parseEmbedURL(url)?.href;
     return (
-      <div data-slot="embed-unsupported">
+      <div {...part("embed-unsupported")}>
         <span>{say("This link can't be embedded")}</span>
         {href ? (
-          <a href={href} target="_blank" rel="noopener noreferrer">
+          // A long address breaks anywhere rather than widen the block.
+          <a href={href} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: "anywhere" }}>
             {url}
           </a>
         ) : (
@@ -132,9 +134,11 @@ function Card() {
   const fail = (src: string) => setBroken((prev) => new Set(prev).add(src));
   // A picture from a document or a peer is drawn only from an `https:` address, as `toDOM` draws it.
   const shown = (src: string | null): src is string => !!src && isSafeEmbedSrc(src) && !broken.has(src);
+  const part = useNodeParts(block.node);
   return (
     <a
-      data-slot="bookmark-card"
+      // A card to press, not text to select.
+      {...part("bookmark-card", { userSelect: "none" })}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -146,18 +150,21 @@ function Card() {
         block.select();
       }}
     >
-      <span data-slot="bookmark-text">
-        <span data-slot="bookmark-title">{title || host}</span>
-        {description && <span data-slot="bookmark-description">{description}</span>}
-        <span data-slot="bookmark-url">
-          {shown(icon) && <img data-slot="bookmark-icon" src={icon} alt="" onError={() => fail(icon)} />}
+      <span {...part("bookmark-text")}>
+        <span {...part("bookmark-title", NOWRAP)}>{title || host}</span>
+        {description && <span {...part("bookmark-description")}>{description}</span>}
+        <span {...part("bookmark-url", NOWRAP)}>
+          {shown(icon) && <img {...part("bookmark-icon")} src={icon} alt="" onError={() => fail(icon)} />}
           <span>{href ?? url}</span>
         </span>
       </span>
-      {shown(image) && <img data-slot="bookmark-image" src={image} alt="" loading="lazy" onError={() => fail(image)} />}
+      {shown(image) && <img {...part("bookmark-image")} src={image} alt="" loading="lazy" onError={() => fail(image)} />}
     </a>
   );
 }
+
+/** A card's title and address stay on one line each. */
+const NOWRAP = { whiteSpace: "nowrap" } as const;
 
 const EMBED = ["embed"] as const;
 const BLOCKS = ["embed", "bookmark"] as const;

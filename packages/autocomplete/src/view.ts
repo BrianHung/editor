@@ -1,5 +1,7 @@
 import {
   announcement,
+  attributesOf,
+  setAttributes,
   StateEffect,
   phrase,
   ViewPlugin,
@@ -528,8 +530,13 @@ export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocom
         // Only where nothing follows in the block, or the hint would sit against the text after it.
         if (open.placeholder && open.queryFrom === pos && endsBlock(state, pos)) {
           const hint = phrase(state, open.placeholder);
-          const widget = (view: EditorView) =>
-            Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: hint, className: "autocomplete-placeholder" });
+          // A hint, not text: a press goes through it to the text, and it is never selected.
+          const widget = (view: EditorView) => {
+            const span = Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: hint, className: "autocomplete-placeholder" });
+            span.style.cssText = "pointer-events: none; user-select: none";
+            setAttributes(span, attributesOf(view.state, "autocomplete-placeholder", view.state.doc));
+            return span;
+          };
           decorations.push(Decoration.widget(pos, widget, { side: 1, key: `placeholder-${hint}`, ignoreSelection: true }));
         }
         return DecorationSet.create(state.doc, decorations);

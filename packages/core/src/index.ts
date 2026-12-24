@@ -23,6 +23,16 @@ export {
   nodeViews,
   plugin,
 } from "./extension";
+// What the view draws each node and mark with: classes, styles and other attributes, never the document's.
+export {
+  type AttributesFor,
+  attributesOf,
+  markAttributes,
+  nodeAttributes,
+  resolveAttributes,
+  setAttributes,
+  type ViewAttributes,
+} from "./attributes";
 export { type FileDropContext, type FileHandler, type FilePasteContext, fileDropHandler, filePasteHandler } from "./files";
 
 // Commands: named ones every editor has, which extensions add handlers to, commands over types, and

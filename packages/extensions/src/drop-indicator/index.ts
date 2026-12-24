@@ -1,4 +1,4 @@
-import { plugin, ViewPlugin, type Extension } from "@editor-components/core";
+import { attributesOf, plugin, setAttributes, ViewPlugin, type Extension } from "@editor-components/core";
 import { Fragment, type Node, Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
@@ -129,6 +129,8 @@ class DropIndicator implements PluginView {
       this.line?.remove();
       this.line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
       this.line.setAttribute("data-slot", "editor-drop-indicator");
+      this.line.style.pointerEvents = "none";
+      setAttributes(this.line, attributesOf(view.state, "editor-drop-indicator", view.state.doc));
     }
     place(this.line, parent, at);
   }

@@ -1,4 +1,4 @@
-import { type Command, StateEffect, plugin, requestMeasure, changedMapping, changedRanges, skipHistory } from "@editor-components/core";
+import { attributesOf, type Command, StateEffect, plugin, requestMeasure, changedMapping, changedRanges, setAttributes, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -66,11 +66,13 @@ const glyph = (kind: InvisibleCharacter) => (view: EditorView) => {
   span.dataset.slot = "editor-invisible-character";
   span.dataset.kind = kind;
   span.setAttribute("aria-hidden", "true");
+  span.style.cssText = "pointer-events: none; user-select: none";
+  setAttributes(span, attributesOf(view.state, "editor-invisible-character", view.state.doc));
   return span;
 };
 const breakGlyph = glyph("break");
 const paragraphGlyph = glyph("paragraph");
-const space = { "data-slot": "editor-invisible-character", "data-kind": "space" };
+const space = { "data-slot": "editor-invisible-character", "data-kind": "space", style: "pointer-events: none; user-select: none" };
 
 /** The decorations for one textblock at `pos`: each space, each line break, and its end. */
 function decorate(block: Node, pos: number): Decoration[] {

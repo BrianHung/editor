@@ -1,4 +1,4 @@
-import { plugin, changedMapping, changedRanges } from "@editor-components/core";
+import { attributesOf, plugin, changedMapping, changedRanges, setAttributes } from "@editor-components/core";
 
 import type { Mark, Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -28,6 +28,8 @@ const delimiter = (text: string, edge: "open" | "close") => (view: EditorView) =
   span.dataset.slot = "editor-markdown-mark";
   span.dataset.edge = edge;
   span.setAttribute("aria-hidden", "true");
+  span.style.userSelect = "none";
+  setAttributes(span, attributesOf(view.state, "editor-markdown-mark", view.state.doc));
   span.textContent = text;
   return span;
 };

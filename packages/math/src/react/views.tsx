@@ -1,4 +1,4 @@
-import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { joinProps, type NodeViewComponentProps, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
 import { forwardRef, type ReactNode, useMemo } from "react";
 import { type MathEditMode, math as baseMath, type MathOptions } from "@editor-components/math";
 import { renderMath, useKatex } from "./render";
@@ -21,18 +21,21 @@ function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolea
   const inPlace = props["data-editing"] === "in-place";
   const ready = useKatex();
   const empty = !latex.trim();
+  const part = useNodeParts(nodeProps.node);
+  const own = useNodeAttributes(block ? "math_block" : "math_inline", nodeProps.node);
   const rendered = useMemo(() => (ready && !empty ? renderMath(latex, block) : null), [ready, empty, latex, block]);
   let content: ReactNode = null;
   let html: string | undefined;
-  if (empty) content = <span data-slot="math-placeholder">{block ? say("Add a TeX equation") : say("New equation")}</span>;
+  if (empty) content = <span {...part("math-placeholder")}>{block ? say("Add a TeX equation") : say("New equation")}</span>;
   // Until KaTeX is here, the source stands in.
   else if (!rendered) content = latex;
-  else if (rendered.error) content = <span data-slot="math-placeholder">{block ? rendered.error : say("Invalid equation")}</span>;
+  else if (rendered.error) content = <span {...part("math-placeholder")}>{block ? rendered.error : say("Invalid equation")}</span>;
   else html = rendered.html;
   const Tag = block ? "div" : "span";
   return {
     props: {
-      ...props,
+      // An equation that can't be drawn shows its source, which breaks anywhere rather than widen the block.
+      ...joinProps({ ...props, style: rendered?.error && block ? { ...props.style, overflowWrap: "anywhere" } : props.style }, own),
       // Closed, the equation is one unit the cursor can't enter, so the browser never types into its
       // hidden source from beside it.
       contentEditable: inPlace ? undefined : false,
@@ -43,12 +46,12 @@ function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolea
     },
     source: (
       <Tag
-        data-slot="math-source"
+        // TeX keeps its spaces and line breaks. In a line, its own box keeps the browser's cursor
+        // inside the source at either end.
+        {...part("math-source", { whiteSpace: "pre-wrap", ...(inPlace && !block ? { display: "inline-block" } : {}) })}
         ref={nodeProps.contentDOMRef}
         hidden={!inPlace}
         spellCheck={false}
-        // In a line, its own box keeps the browser's cursor inside the source at either end.
-        style={inPlace && !block ? { display: "inline-block" } : undefined}
       >
         {children}
       </Tag>
@@ -56,7 +59,8 @@ function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolea
     // KaTeX's markup carries MathML, the equation's accessible name.
     render: (
       <Tag
-        data-slot="math-render"
+        // KaTeX lays out its own spacing; the text's kept spaces would add to it.
+        {...part("math-render", { whiteSpace: "normal" })}
         // Closed, it inherits the equation's uneditability. Its own `false` would make it an
         // uneditable part with no view of its own, which prosemirror-view, since 1.43, steps the
         // browser's cursor past: ⌘→ just before the equation would put the cursor inside it.

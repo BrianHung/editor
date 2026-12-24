@@ -1,19 +1,20 @@
 import type { EditorMode } from "@editor-components/core";
 import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { useMode, usePhrase } from "../hooks";
 
-/** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
+/** Props for `Editor.Content`: `ProseMirrorDoc`'s. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
   /** The element the text is rendered as. Default a `div`. */
   as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
-  /**
-   * Take none of the library's CSS (base.css, content.css, a package's styles.css, a look), though the
-   * page imports it for other editors: for text that a style of yours draws whole, as a message box
-   * styled like the app's messages. Renders `data-unstyled`, which every library rule leaves out.
-   */
-  unstyled?: boolean | undefined;
 };
+
+/**
+ * What ProseMirror needs of the text's element to edit it, as prosemirror-view's own stylesheet
+ * has it: spaces and line breaks kept, long words broken, and no ligatures, which would join two
+ * characters the caret must stand between. A style you pass goes over these.
+ */
+const EDITABLE: CSSProperties = { whiteSpace: "pre-wrap", overflowWrap: "break-word", fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0' };
 
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
 const descriptions: Record<EditorMode, string> = {
@@ -40,17 +41,15 @@ function useDescribedDoc() {
 
 /**
  * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
- * read-only in the `"comment"` and `"view"` modes.
+ * read-only in the `"comment"` and `"view"` modes. It draws nothing of its own: its look, and the
+ * text's, are the classes you give it and the ones `nodeAttributes` gives each node.
  */
-export function Content({ unstyled, as, ...given }: ContentProps) {
-  const props = as ? { as, ...given } : given;
+export function Content({ as, style, ...given }: ContentProps) {
+  const props = { ...(as ? { as } : {}), ...given, style: { ...EDITABLE, ...style } };
   const mode = useMode();
   const say = usePhrase();
   const description = descriptions[mode] ? say(descriptions[mode]) : undefined;
-  const unstyledAttr = unstyled || undefined;
   useDescribedDoc();
-  if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
-  return (
-    <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />
-  );
+  if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" {...props} />;
+  return <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" {...props} />;
 }

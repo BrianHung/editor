@@ -1,17 +1,27 @@
 import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, usePhrase } from "@editor-components/react";
+import {
+  joinProps,
+  type NodeViewComponentProps,
+  useCopy,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useNodeAttributes,
+  useNodeProps,
+  usePhrase,
+} from "@editor-components/react";
 import { useMergedRef } from "@editor-components/react/utils";
 import { useNodePos } from "@handlewithcare/react-prosemirror";
-import { type ComponentType, forwardRef, useCallback } from "react";
+import { type ComponentType, type CSSProperties, forwardRef, useCallback } from "react";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 import { CopyButton, LanguageButton, WrapButton } from "./parts";
 
 /**
  * The header `codeBlock.views` draws by default: the language at the start, which opens the
- * language menu, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`). Unstyled but for
- * this package's `styles.css`: compose the parts, `CodeBlock.LanguageButton`, `CodeBlock.CopyButton`
- * and `CodeBlock.WrapButton`, for your own.
+ * language menu, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`). Unstyled: give
+ * them classes through `nodeAttributes` (`"code-header"`), or compose the parts,
+ * `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`, for your own.
  */
 export function CodeBlockHeader() {
   return (
@@ -94,33 +104,39 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const value = useCodeBlockState();
     const { node, language, wrap, menuOpen } = value;
+    const header = useNodeAttributes("code-header", node);
+    const gutter = useNodeAttributes("code-gutter", node);
+    const code = useNodeAttributes("code-text", node);
+    const preview = useNodeAttributes("code-preview", node);
     return (
       <pre
-        {...props}
+        {...joinProps(props, useNodeAttributes("code_block", node))}
         ref={ref}
         data-language={language || undefined}
         data-wrap={wrap ? "" : undefined}
         data-menu-open={menuOpen ? "" : undefined}
         data-line-numbers={numbered ? "" : undefined}
       >
-        {/* Outside the code, so it is never copied or edited with it. */}
-        <div data-slot="code-header" contentEditable={false}>
+        {/* Outside the code, so it is never copied or edited with it; a press on it reaches the text
+            under it, all but its buttons'. */}
+        <div {...joinProps({ style: HEADER }, header)} data-slot="code-header" contentEditable={false}>
           <CodeBlockContext.Provider value={value}>
             <Header />
           </CodeBlockContext.Provider>
         </div>
-        {/* Drawn for the eye: the numbers are never read, copied or edited. */}
-        {numbered && (
-          <div data-slot="code-gutter" aria-hidden contentEditable={false}>
+        {/* Drawn for the eye: the numbers are never read, copied or edited; wrapped lines have none. */}
+        {numbered && !wrap && (
+          <div {...joinProps({ style: GUTTER }, gutter)} data-slot="code-gutter" aria-hidden contentEditable={false}>
             {lineNumbers(node.textContent)}
           </div>
         )}
-        {/* Code isn't prose: no squiggles under its names, as in an editor of code. */}
-        <code ref={nodeProps.contentDOMRef} spellCheck={false}>
+        {/* Code isn't prose: no squiggles under its names, as in an editor of code. Unwrapped, a line
+            runs on, and a long name breaks anywhere rather than widen the block when it wraps. */}
+        <code {...joinProps({ style: wrap ? undefined : UNWRAPPED }, code)} ref={nodeProps.contentDOMRef} spellCheck={false}>
           {children}
         </code>
         {Preview && (
-          <div data-slot="code-preview" contentEditable={false}>
+          <div {...joinProps({ style: CHROME }, preview)} data-slot="code-preview" contentEditable={false}>
             <CodeBlockContext.Provider value={value}>
               <Preview />
             </CodeBlockContext.Provider>
@@ -130,6 +146,12 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     );
   });
 }
+
+/** What a block draws besides its code: text that wraps, and is never selected with the code. */
+const CHROME: CSSProperties = { whiteSpace: "normal", userSelect: "none", WebkitUserSelect: "none" };
+const HEADER: CSSProperties = { ...CHROME, pointerEvents: "none" };
+const GUTTER: CSSProperties = { whiteSpace: "pre", userSelect: "none", WebkitUserSelect: "none" };
+const UNWRAPPED: CSSProperties = { whiteSpace: "pre", overflowWrap: "anywhere" };
 
 /**
  * A code block's caption, the `figcaption` under its code: the document's text, edited as any text
