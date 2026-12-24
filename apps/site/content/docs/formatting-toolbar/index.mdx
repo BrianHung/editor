@@ -81,7 +81,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 </Editor.Root>;
 ```
 
-The arrow keys move between buttons, and Tab leaves. Alt+F10 in the text focuses the bubble toolbar, and Escape returns. Alt+F10 is the named command `bubbleMenu.focus`, rebound with `bubbleMenu.focus.keys(keys)`. It sends the event `bubbleMenu.focusRequested`; a toolbar of your own listens with `useEffectListener(bubbleMenu.focusRequested, …)`. A second Escape selects the block. Buttons for marks the schema lacks are left out.
+The arrow keys move between buttons, and a menu a button opens has its own arrow keys. Alt+F10 in the text focuses the bubble toolbar. Escape and Shift+Tab return to the text, and Tab goes on to the page's next stop after the editor. Alt+F10 is the named command `bubbleMenu.focus`, rebound with `bubbleMenu.focus.keys(keys)`. It sends the event `bubbleMenu.focusRequested`; a toolbar of your own listens with `useEffectListener(bubbleMenu.focusRequested, …)`. A second Escape in the text puts the toolbar away (`bubbleMenu.closeOnEscape`), unless another extension takes it first, as block selection does to select the block. Buttons for marks the schema lacks are left out.
 
 ## Composition
 

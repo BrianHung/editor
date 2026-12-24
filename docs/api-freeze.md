@@ -1123,6 +1123,9 @@ never the schema's; and every binding applies a dispatch with one function.
 | composer | a failed `onSend` was silent | `onSendError(error, message)`; without it, a development warning (`composer/send-failed`) | The host says why the message came back. |
 | toolbar | `useBubbleMenu` threw without `bubbleMenu()` (`toolbar/missing-extension`) | adds `bubbleMenu()` under `Editor.Root`, closed until the editor has it; `bubbleMenu()` is one extension | A selection toolbar is one component, with no gate around it. |
 | react | 21 cascade layers, one per package | `tokens`, `base`, `styles`, `state` | The packages ship no CSS; the registry's rules for each package are in `base`, in source order. |
+| toolbar | Escape put the toolbar away only where another extension's Escape (a block selection) took the selection off text | `bubbleMenu.closeOnEscape`, Escape bound at the lowest precedence by `bubbleMenu()` | Putting the toolbar away is the toolbar's own behaviour, in every editor. |
+| toolbar/react | `useToolbar` took every key and focus that React bubbled to it, a portaled menu's too; Tab from a floating toolbar was the browser's | `useToolbar` answers only to its own items; `useBubbleMenu`'s popup sends Tab to the page's next stop after the editor (or back to the text), and Shift+Tab to the text | A menu a toolbar button opens walks by its own keys, and Tab never leaves focus on the page. |
+| core | a key on a node view's button ran the editor's keymap (Enter split the block and cancelled the press) | a key whose target is a control in the text (focusable and not editable) is the control's | One rule for every node view's control, rather than a `stopEvent` on each. |
 
 ## Frozen surface
 
