@@ -64,7 +64,7 @@ import { fileBlock } from "@/components/ui/file-block";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { flatList } from "@editor-components/extensions/flat-list";
 import { CodeHeader } from "./page-code-header";
-import { editorText } from "./editor-text";
+import { editorText } from "@/components/editor-text";
 
 export interface PageOptions {
   /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */

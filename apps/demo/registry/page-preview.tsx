@@ -5,7 +5,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { editorText } from "./editor-text";
+import { editorText } from "@/components/editor-text";
 
 const basic = union(basicSetup(), editorText);
 
