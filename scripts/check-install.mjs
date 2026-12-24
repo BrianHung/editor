@@ -18,10 +18,10 @@
 //   shadcn CLI adds the Installation page's item (the page editor), the Message Composer's and the
 //   Link Popover's, and the Recipes page's block, then a page renders the page editor, the message
 //   composer and the block, and the app's own `build` type-checks and builds it. No file the CLI
-//   wrote is edited. The Vite app with npm is first served and screenshotted, light and under shadcn's
-//   own `.dark` with no `color-scheme`, and fails unless the page editor and the Notion block are dark
-//   there (`parity`). It then adds every other item, so each one's imports
-//   type-check against what the rest installed. Each Vite app is then installed afresh from its
+//   wrote is edited. The Vite app with npm then adds every other item, so each one's imports
+//   type-check against what the rest installed, and is served showing the page editor and the Notion
+//   block, screenshotted light and under shadcn's own `.dark` with no `color-scheme`: it fails unless
+//   both are dark there (`parity`). Each Vite app is then installed afresh from its
 //   package.json alone, without the lockfile. Any install that fails to resolve fails the check, as
 //   does prosemirror-view or react-prosemirror saved at another version than the registry's, a
 //   second prosemirror-view after any install or `shadcn add` (in every check, `--quick` too), or
@@ -414,7 +414,7 @@ try {
    * stays white there. The screenshots are left in `<work>/parity` (and copied beside the round's
    * visual audit when its folder is there).
    */
-  async function parity(dir, name, block) {
+  async function parity(dir, name) {
     const { chromium } = await import("playwright");
     const port = 4800 + Math.floor(Math.random() * 400);
     const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "pipe", detached: true });
@@ -438,7 +438,7 @@ try {
         await page.screenshot({ path: join(out, `${name}-${scheme}.png`), fullPage: true });
         for (const [part, selector] of [
           ["page-editor", '[aria-label="Page text"]'],
-          [block, ".style-notion"],
+          ["notion-page", ".style-notion"],
         ]) {
           const target = page.locator(selector).first();
           await target.screenshot({ path: join(out, `${name}-${part}-${scheme}.png`) });
@@ -580,6 +580,7 @@ try {
       const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
       const appSource = (clientOnly) =>
         `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
+      const paritySource = `import { NotionPage } from "@/components/notion-page";\n${pageEditor}\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      <div className="flex h-dvh">\n        <NotionPage />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
       await settled(
         REGISTRY_APPS.map(({ pm, template }) =>
           slot(async () => {
@@ -600,9 +601,14 @@ try {
             };
             await built();
             if (template === "vite" && pm === "npm") {
-              if (block === "notion-page") await parity(dir, name, block);
               await shadcn(all);
               await built();
+              // the looks in the stock app: the page editor and the Notion block, which every item brought
+              const app = join(dir, "src/App.tsx");
+              write(app, paritySource);
+              await runScript(dir, pm, "build");
+              await parity(dir, name);
+              write(app, appSource(false));
             }
             const saved = json(join(dir, "package.json")).dependencies;
             // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
