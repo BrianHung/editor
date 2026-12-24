@@ -5,14 +5,15 @@ import {
   plugin,
   Prec,
   union,
+  type Extension,
   ariaKeyShortcuts,
   changedMapping,
+  flushDOM,
   markSource,
   modeOf,
   skipHistory,
   sourceOf,
 } from "@editor-components/core";
-import { readDOMSelection } from "@editor-components/core/binding";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -102,6 +103,12 @@ const openBubbleMenu: Command = (state, dispatch) => {
 
 const focusToolbar = Command.define({ name: "focusToolbar", keys: ["Alt-F10"], prec: Prec.high, fallback: focusBubbleMenu });
 
+/** Put away the toolbar showing over the selection. */
+const putAway: Command = (state, dispatch, view) => bubbleMenuShows(state, { show: (s) => !s.selection.empty }) && closeBubbleMenu(state, dispatch, view);
+
+// Lowest, so whatever else takes Escape in the text (a menu, find, a block selection) has it first.
+const closeToolbar = Command.define({ name: "closeToolbar", keys: ["Escape"], prec: Prec.lowest, fallback: putAway });
+
 /** The editable's `aria-keyshortcuts` while something is selected: the keys `bubbleMenu.focus` is bound to. */
 function shortcuts(state: EditorState): Record<string, string> {
   const keys = state.selection.empty ? [] : Command.keysOf(state, focusToolbar);
@@ -163,7 +170,7 @@ class BubbleMenuView {
   // the state's is the one to keep, as prosemirror-view puts it back itself.
   private readonly release = (event: Event) => {
     if (!this.menu?.pressed) return;
-    readDOMSelection(this.view);
+    flushDOM(this.view);
     change(this.view, { pressed: false }, { reason: "pointer", event });
   };
 
@@ -183,10 +190,11 @@ const RELEASES = ["pointerup", "pointercancel", "dragend"] as const;
  * The toolbar over the selected text: whether it shows (`bubbleMenuShows`) and why it last changed,
  * as editor state, so a toolbar in any framework reads the same answer. From the keyboard, Alt+F10
  * (`bubbleMenu.focus`) moves focus into it, as the editable's `aria-keyshortcuts` says while
- * something is selected. `useBubbleMenu` in `/react` reads it.
+ * something is selected. `useBubbleMenu` in `/react` reads it, and adds it under `Editor.Root`.
+ * The same extension for every call, so adding it twice adds it once.
  */
-export function bubbleMenu() {
-  return union(
+export function bubbleMenu(): Extension {
+  bubbleMenuExtension ??= union(
     plugin.of(
       new Plugin<BubbleMenuState>({
         key,
@@ -199,15 +207,22 @@ export function bubbleMenu() {
       }),
     ),
     focusToolbar.keyBinding,
+    closeToolbar.keyBinding,
   );
+  return bubbleMenuExtension;
 }
 
+let bubbleMenuExtension: Extension | undefined;
+
 /**
- * Put the toolbar away for the selection as it is, until it changes: Escape in the toolbar, or for a
- * selection the person didn't make, as find leaves its match selected when it closes. Applies while
- * something is selected.
+ * Put the toolbar away for the selection as it is, until it changes: Escape in the text when nothing
+ * else takes it (`bubbleMenu.closeOnEscape`), or for a selection the person didn't make, as find
+ * leaves its match selected when it closes. Applies while something is selected.
  */
 bubbleMenu.close = closeBubbleMenu;
+
+/** Escape in the text puts the toolbar away, after anything else that takes Escape. Rebind it with `bubbleMenu.closeOnEscape.keys(keys)`. */
+bubbleMenu.closeOnEscape = closeToolbar;
 
 /** Bring back a toolbar put away with `bubbleMenu.close`, for the same selection. Applies while it is put away. */
 bubbleMenu.open = openBubbleMenu;

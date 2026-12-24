@@ -271,6 +271,47 @@ test("a toolbar menu returns focus to the text", async ({ page }) => {
   await expect(line).toHaveText(/^Type/);
 });
 
+test("a toolbar's menu walks by keys; Tab goes on after the text", async ({ page }) => {
+  // the arrows, Home and End stay in a menu the toolbar opened; Tab out of a floating toolbar goes back to the text
+  await page.goto("/gallery/#notion");
+  const text = page.getByLabel("Notion page editor", { exact: true });
+  await text
+    .locator(":scope > p")
+    .first()
+    .dblclick({ position: { x: 8, y: 8 } }); // "Type"
+  const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar");
+  await page.keyboard.press("Alt+F10");
+  await expect(toolbar.getByRole("button", { name: /^Turn into/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const items = page.getByRole("menu", { name: "Turn into" }).getByRole("menuitemradio");
+  const focused = () => page.evaluate(() => document.activeElement?.closest("[role^=menuitem]")?.textContent?.trim() ?? null);
+  const names = await items.allTextContents();
+  const walked: (string | null)[] = [];
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press("ArrowDown");
+    walked.push(await focused());
+  }
+  expect(new Set(walked).size).toBe(3);
+  expect(walked.every((name) => name !== null)).toBe(true);
+  await page.keyboard.press("End");
+  await expect.poll(focused).toBe(names.at(-1)?.trim());
+  await page.keyboard.press("Home");
+  await expect.poll(focused).toBe(names[0]?.trim());
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+
+  // Shift+Tab goes back to the text; Tab on to the page's next stop after the editor, never to the page itself.
+  await page.keyboard.press("Alt+F10");
+  await page.keyboard.press("Shift+Tab");
+  await expect(text).toBeFocused();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("Type");
+  await expect(toolbar).toBeVisible();
+  await page.keyboard.press("Alt+F10");
+  await page.keyboard.press("Tab");
+  // The gallery's next stop after the page is its View Code button.
+  await expect(page.locator(":focus")).toHaveAccessibleName("View Code");
+});
+
 test("a toolbar under a resting pointer opens no menu", async ({ page }) => {
   // a toolbar coming up under a resting pointer opens no menu; moving onto Turn into opens it, and the text keeps focus
   const text = await atEnd(page);

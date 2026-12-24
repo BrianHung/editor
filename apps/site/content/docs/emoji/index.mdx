@@ -56,7 +56,7 @@ Add `emoji-picker` (the picker) the same way.
 
 <PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
 
-`useEmojiCompletions(options?)` from `/react` gives your own menu the `:` completions from the first `:xx`. It loads the emoji data on mount, even with `emoji({ lazy: true })`, and sets how many emoji show and how they match. Under `Editor.Root`, it adds the completions to `@editor-components/autocomplete`. For your own view under `Editor.Provider`, add `emojiCompletions()` to its state and call the hook. Typing a `:shortcode:` counts as a use, as a pick does. The package also has the `EmojiPicker` parts from [emoji-components](https://emoji.brianhung.me).
+`useEmojiCompletions(options?)` from `/react` gives your own menu the `:` completions from the first `:xx`. It loads the emoji data on mount, even with `emoji({ lazy: true })`, and sets how many emoji show and how they match. Under `Editor.Root`, it adds the completions to `@editor-components/autocomplete`. For a `<ProseMirror>` whose state you keep, add `emojiCompletions()` to its state and call the hook. Typing a `:shortcode:` counts as a use, as a pick does. The package also has the `EmojiPicker` parts from [emoji-components](https://emoji.brianhung.me).
 
 </TabPanel>
 

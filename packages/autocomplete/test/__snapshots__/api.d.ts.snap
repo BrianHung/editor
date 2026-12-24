@@ -1,6 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { ChangeDetails, ChangeReason, ChangeSource, Command, Extension, Facet } from "@editor-components/core";
+import { ChangeDetails, ChangeReason, Extension, ChangeSource, Command, Facet } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 type LabelMatchRanges = readonly (readonly [
@@ -90,6 +90,7 @@ interface AutocompletionListeners {
     onQueryChange?: ((query: string, details: ChangeDetails) => void) | undefined;
     onHighlightChange?: ((index: number, details: ChangeDetails) => void) | undefined;
 }
+declare function autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }: AutocompletionListeners): Extension;
 declare function autocompletionOf(state: EditorState): CompletionState | null;
 interface AutocompletionOptions extends AutocompletionListeners {
     sources?: readonly CompletionSource[] | undefined;
@@ -115,7 +116,7 @@ declare namespace autocompletion {
     var close: _editor_components_core.Command.Named;
     var highlight: typeof highlightCompletion;
     var queryOf: typeof queryOf;
-    var listener: Facet<AutocompletionListeners, readonly AutocompletionListeners[]>;
+    var listener: typeof autocompleteListener;
     var setList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => _editor_components_core.Command;
     var open: _editor_components_core.Command.Named;
     var next: _editor_components_core.Command.Named;

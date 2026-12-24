@@ -32,9 +32,12 @@ export interface DiagnosticCodes {
   "composer/no-attachment": "composer";
   "composer/no-attachments": "composer";
   "composer/outside-attachment": "composer";
+  "composer/send-failed": "composer";
   "core/config-conflict": "core";
+  "core/dispatch-in-listener": "core";
   "core/duplicate-name": "core";
   "core/facet-cycle": "core";
+  "core/menu-item-threw": "core";
   "core/no-doc-node": "core";
   "core/no-dom": "core";
   "core/no-empty-doc": "core";
@@ -72,5 +75,4 @@ export interface DiagnosticCodes {
   "table-of-contents/component-with-filter": "table-of-contents";
   "table/invalid-colwidth": "table";
   "table/outside-root": "table";
-  "toolbar/missing-extension": "toolbar";
 }

@@ -24,8 +24,8 @@ const rewrittenKey = new PluginKey<true>("rewritten");
 
 /**
  * What to apply in place of `tr`, dispatched to `state`: its rewrites in turn (the suggest mode's
- * record of an edit as suggestions), or `tr` itself where none applies. Every dispatch applies it,
- * as core's `dispatchTransaction` and `Editor.Root` do. The mode's guard refuses an edit its mode
+ * record of an edit as suggestions), or `tr` itself where none applies. Every dispatch applies it
+ * (`applyDispatch`). The mode's guard refuses an edit its mode
  * records otherwise, so `tr` applied as it is changes nothing rather than something else.
  */
 export function correctTransaction(state: EditorState, tr: Transaction): Transaction {

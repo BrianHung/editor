@@ -2,7 +2,9 @@ import {
   type ChangeListener,
   type ChangeSource,
   Command,
-  Facet,
+  type Extension,
+  changeListener,
+  isChangeCanceled,
   markSource,
   plugin,
   Prec,
@@ -10,8 +12,6 @@ import {
   StateEffect,
   mode,
   requestMeasure,
-  sourceOf,
-  tellChange,
   transactionListener,
   skipHistory,
   scrollerOf,
@@ -63,24 +63,18 @@ interface PluginState {
   replacement: string;
 }
 
-/** Find with what last changed it, for its listeners. */
-interface Kept extends PluginState {
-  source: ChangeSource;
-}
-
-const key = new PluginKey<Kept>("find");
+const key = new PluginKey<PluginState>("find");
 const setFind = StateEffect.define<PluginState>({ name: "setFind" });
 
-const initial: Kept = {
+const initial: PluginState = {
   open: false,
   query: "",
   options: { caseSensitive: false, wholeWord: false, regexp: false },
   error: null,
   replacement: "",
-  source: { reason: "imperative" },
 };
 
-/** What find's listeners hear, each value as it changes, with why. `details.cancel()` keeps it as it was. */
+/** What find's listeners hear, each value as it changes, with why, before it is kept. `details.cancel()` refuses it. */
 export interface FindListeners {
   /** Find opened (⌘F, `"keyboard"`) or closed (Escape). */
   onOpenChange?: ChangeListener<boolean> | undefined;
@@ -88,11 +82,12 @@ export interface FindListeners {
   onQueryChange?: ChangeListener<string> | undefined;
 }
 
-/** The listeners `find({ onOpenChange, … })` gives: every one is told. */
-const findListener = Facet.define<FindListeners>({ name: "findListener" });
-
-/** What a canceled change's undoing is marked with, so the listeners don't hear it as one of its own. */
-const canceled: ChangeSource = { reason: "cancel" };
+/** The change listeners for `listeners`, as `find({ onOpenChange, … })` gives them. */
+const findListener = ({ onOpenChange, onQueryChange }: FindListeners): Extension =>
+  union(
+    changeListener(key, (state) => key.getState(state)?.open, onOpenChange),
+    changeListener(key, (state) => key.getState(state)?.query, onQueryChange),
+  );
 
 /** What prosemirror-search looks for while find is closed: nothing. */
 const nothing = new SearchQuery({ search: "" });
@@ -184,39 +179,16 @@ const reveal = (view: EditorView) =>
  * padding: while the bar has focus, ProseMirror doesn't scroll to the selection, so this does, and
  * while the text has it (⌘G), this scrolls in ProseMirror's place, which knows no scroll padding.
  */
-function findPlugin(): Plugin<Kept> {
-  return new Plugin<Kept>({
+function findPlugin(): Plugin<PluginState> {
+  return new Plugin<PluginState>({
     key,
     state: {
       init: () => initial,
-      apply: (tr, prev, before) => {
+      apply: (tr, prev) => {
         const next = StateEffect.valuesOf(tr, setFind).at(-1);
-        return next ? { ...next, source: sourceOf(tr, before) } : prev;
+        return next && !isChangeCanceled(tr, key) ? next : prev;
       },
     },
-    view: () => ({
-      update(view, before) {
-        const listeners = findListener.get(view.state);
-        const was = key.getState(before);
-        const now = key.getState(view.state);
-        if (!listeners.length || !was || !now || was === now || now.source.reason === canceled.reason) return;
-        let cancel =
-          was.open !== now.open &&
-          tellChange(
-            listeners.map((each) => each.onOpenChange),
-            now.open,
-            now.source,
-          );
-        if (was.query !== now.query)
-          cancel =
-            tellChange(
-              listeners.map((each) => each.onQueryChange),
-              now.query,
-              now.source,
-            ) || cancel;
-        if (cancel) view.dispatch(markSource(update(view.state, now, { open: was.open, query: was.query }), canceled));
-      },
-    }),
     props: {
       handleScrollToSelection(view) {
         if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
@@ -359,7 +331,7 @@ const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g
 export function find(listeners: FindListeners = {}) {
   return union(
     plugin.compute([], () => [findPlugin(), search()]),
-    listeners.onOpenChange || listeners.onQueryChange ? findListener.of(listeners) : union(),
+    findListener(listeners),
     revealSelectedMatch,
     openFind.keyBinding,
     findNextMatch.keyBinding,
@@ -383,7 +355,7 @@ find.previous = findPrevMatch;
 /** Open find looking for `query`, as `find.open` does the selected text; `source` says why. */
 find.openWith = openFindWith;
 
-/** Listeners every change to find is told of, as `find({ onOpenChange, … })` gives them. */
+/** Listeners for find's changes, as `find({ onOpenChange, … })` gives them, for a part to add while it is mounted. */
 find.listener = findListener;
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */

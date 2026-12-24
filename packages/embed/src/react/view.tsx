@@ -76,7 +76,10 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
     () => (view?.dom.ownerDocument.defaultView ?? globalThis).location.origin,
     () => null,
   );
-  const frame = useMemo(() => resolved && embedFrameAttrs(resolved, origin), [resolved, origin]);
+  const frame = useMemo(
+    () => resolved && embedFrameAttrs(resolved, origin, origin === null ? null : (view?.dom.ownerDocument ?? null)),
+    [resolved, origin, view],
+  );
   const [loaded, setLoaded] = useState<string | null>(null);
   const loading = !!frame && loaded !== frame.src;
   const aspect = aspectRatio ?? resolved?.aspectRatio ?? null;

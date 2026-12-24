@@ -388,6 +388,27 @@ const reads = (body: ts.Node, name: string): boolean => {
 };
 
 /**
+ * Each public way out of core's view-internals module, the one place that reaches into
+ * prosemirror-view's private parts: a re-export of it anywhere but core's index, one there
+ * without `@internal`, and a declaration of its own without `@internal` in its doc comment.
+ */
+export function publicInternals(file: string, text: string): Found[] {
+  const found: Found[] = [];
+  const lines = text.split("\n");
+  const internalsFile = /packages\/core\/src\/view-internals\.ts$/.test(file);
+  lines.forEach((line, i) => {
+    const before = lines.slice(Math.max(0, i - 12), i).join("\n");
+    const docOf = before.slice(before.lastIndexOf("/**"));
+    if (internalsFile && /^export (?:function|const|class|interface|type) /.test(line) && !(before.trimEnd().endsWith("*/") && /@internal\b/.test(docOf)))
+      found.push({ line: i + 1, code: line.trim().slice(0, 80) });
+    if (!/^export\b.*\bfrom "[^"]*view-internals"/.test(line)) return;
+    if (!/packages\/core\/src\/index\.ts$/.test(file) || !/\/\*\* @internal \*\/\s*$/.test(lines[i - 1] ?? ""))
+      found.push({ line: i + 1, code: line.trim().slice(0, 80) });
+  });
+  return found;
+}
+
+/**
  * Each `catch` that drops its error (with no binding, or one it never reads, and no `throw`) without a
  * comment saying why that is right: within the clause, or above or within a promise's `.catch(…)`; and each `try`
  * around a view lookup that throws (`posAtDOM`, `coordsAtPos`), which core's `posAtDOMOrNull` and

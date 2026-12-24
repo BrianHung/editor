@@ -1,5 +1,6 @@
 import {
   StateEffect,
+  logWarning,
   transactionListener,
   type TransactionUpdate,
   ViewPlugin,
@@ -247,8 +248,13 @@ class ComposerView {
       .then(() => this.handlers?.onSend?.(message))
       .then(
         () => false,
-        // A send that fails is the host's to report: its message comes back into the box.
-        () => true,
+        (error: unknown) => {
+          const report = this.handlers?.onSendError;
+          if (report) report(error, message);
+          else if (process.env.NODE_ENV !== "production")
+            logWarning("composer/send-failed", `onSend failed, and the message came back into the box: ${String(error)}. Give onSendError to say so.`);
+          return true;
+        },
       );
     deliveries.set(sent, outcome);
     void outcome.then((failed) => this.settle(sent, failed));

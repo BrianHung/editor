@@ -532,9 +532,12 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `composer/no-attachment` | Error | Composer.Attachment: give it an attachment, or put it inside Composer.Attachments. |
 | `composer/no-attachments` | warning | useComposer().addAttachments: the box takes no files. Make its extension with composer({ attachments: true }). |
 | `composer/outside-attachment` | Error | useAttachment: call it inside a Composer.Attachment. |
+| `composer/send-failed` | warning | onSend failed, and the message came back into the box: <…>. Give onSendError to say so. |
 | `core/config-conflict` | RangeError | Config merge conflict for field "<key>". |
+| `core/dispatch-in-listener` | Error | A change listener dispatched, but the change it hears isn't applied yet. Dispatch after it, from an effect or a microtask. |
 | `core/duplicate-name` | RangeError | Two different values for "<name>" in <facet>: give each name once. |
 | `core/facet-cycle` | Error | <name> is computed from itself. |
+| `core/menu-item-threw` | Error | The menu item <…> threw when asked whether it applies. A command asked without a dispatch returns false where it can't run. |
 | `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of(). |
 | `core/no-dom` | Error | <what> needs a DOM. On the server, pass the document as JSON instead. |
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
@@ -567,12 +570,11 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state. |
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>. |
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
-| `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
+| `react/transaction-dropped` | warning | The editor dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table-of-contents/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
 | `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
-| `toolbar/missing-extension` | Error | useBubbleMenu needs bubbleMenu() in the editor's extension. |
 <!-- diagnostics:end -->
 
 ## Dependencies

@@ -1,11 +1,8 @@
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, union } from "@editor-components/core";
-import { recordTransactions, settle } from "@editor-components/core/binding";
-
-import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
-import type { Transaction } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import * as React from "react";
 import { message } from "@/components/message-composer";
 
@@ -20,31 +17,20 @@ function Sent({ messages }: { messages: string[] }) {
 }
 
 /** An issue's description: ⌘Enter saves, Enter starts a line; lists, quotes and code. */
-const description = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const description = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message(), ownedView());
 
 /**
  * An editor whose state the app keeps, as an app keeps an issue's description with its other
  * fields: react-prosemirror's controlled `ProseMirror`, with the composer's parts inside it.
  */
 export function OwnedViewDemo() {
-  const [initial] = React.useState(() => {
-    const made = createState(description);
-    return made.reconfigure({ plugins: [...made.plugins, reactKeys()] });
-  });
-  const [state, setState] = React.useState(initial);
-  const latest = React.useRef(initial);
+  const [state, setState] = React.useState(() => createState(description));
   const [sent, setSent] = React.useState<string[]>([]);
-  const dispatch = React.useCallback(function dispatch(this: EditorView, tr: Transaction) {
-    // Recorded for the parts' listeners (the composer's events), and settled for the compartments
-    // the parts swap (the placeholder's), as Editor.Root's dispatch does.
-    const applied = latest.current.applyTransaction(tr);
-    recordTransactions(this, latest.current, applied);
-    latest.current = settle(applied.state);
-    setState(latest.current);
-  }, []);
+  // Applies each transaction as Editor.Root does, then hands the new state to setState.
+  const dispatchTransaction = useEditorDispatch(setState);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <ProseMirror state={state} dispatchTransaction={dispatch}>
+      <ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
         <Composer.Root
           placeholder="Describe the issue"
           onSend={({ text }: SentMessage) => setSent((s) => [...s, text])}

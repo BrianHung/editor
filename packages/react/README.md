@@ -33,7 +33,28 @@ export default function Page() {
 
 `usePhrase()` returns `say(english, ...args)`, which translates a phrase through the editor's `phrases` facet (see core's [Phrases](../core/README.md#phrases)). Every part uses it. Outside an editor it returns the English. `useTextDirection()` returns the editor's text direction, for a part beside the text or a popup in a portal (`dir={useTextDirection()}`).
 
-The hooks and parts read react-prosemirror's contexts, so they also work inside a `<ProseMirror state={state} dispatchTransaction={dispatch}>` of your own, whose state you keep. Make the state with `createState` and add react-prosemirror's `reactKeys()` plugin. In `dispatch`, apply the transaction, pass the result to `recordTransactions(view, before, applied)` so `useEffectListener` hears it, and `settle` the new state so a compartment's plugins take effect (both from `@editor-components/core/binding`). `useExtension` isn't available there; put the extension in your state. `useCompartment` swaps the compartment with a transaction, and swaps it in again when you set a new state.
+The hooks and parts read react-prosemirror's contexts, so they also work inside a `<ProseMirror>` of your own, whose state you keep. Make the state with `createState` and `ownedView()`, which adds react-prosemirror's `reactKeys()`. Give the view `viewComponentsOf(state)`, the components that draw the editor's nodes and marks, and dispatch with `useEditorDispatch(setState)`, which applies each transaction as `Editor.Root` does: its corrections and change listeners, what `useEffectListener` hears, and a compartment's plugins.
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { createState, union } from "@editor-components/core";
+import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
+import { useState } from "react";
+
+const extension = union(basicSetup(), ownedView());
+
+export function OwnEditor() {
+  const [state, setState] = useState(() => createState(extension));
+  return (
+    <ProseMirror state={state} dispatchTransaction={useEditorDispatch(setState)} {...viewComponentsOf(state)}>
+      <ProseMirrorDoc />
+    </ProseMirror>
+  );
+}
+```
+
+`useExtension` isn't available there; put the extension in your state. `useCompartment` swaps the compartment with a transaction, and swaps it in again when you set a new state.
 
 `extension`, `schema` and `defaultContent` are read on mount. `schema` replaces the schema made from the extension, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
@@ -55,7 +76,7 @@ The hooks and parts read react-prosemirror's contexts, so they also work inside 
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `PartDataAttributes`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `useEditorDispatch`, `ownedView`, `viewComponentsOf`, `ViewComponents`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `PartDataAttributes`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
 | `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `stateAttributes`, `slotAttribute`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`, `useValueStore`, `useStoreSlice`, `ValueStore` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |

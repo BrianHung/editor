@@ -17,7 +17,7 @@ export interface UseFind extends FindState {
   /** Look for this instead; `source` says why (`{ reason: "input", event }` from a field). */
   setQuery: (query: string, source?: ChangeSource) => void;
   /** Turn an option on or off. */
-  setOption: (option: keyof FindQuery, on: boolean) => void;
+  setOption: (option: keyof FindQuery, on: boolean, source?: ChangeSource) => void;
   /** Open find, keeping the query, and focus the find field with its text selected. */
   show: () => void;
   /** Select the next match, wrapping to the first. */
@@ -66,7 +66,7 @@ export function useFind(listeners: FindListeners = {}): UseFind {
     const query = () => (view ? findOf(view.state).query : "");
     return {
       setQuery: (next: string, source?: ChangeSource) => void run(search.setQuery(next), source),
-      setOption: (option: keyof FindQuery, on: boolean) => void run(search.setQuery(query(), { [option]: on })),
+      setOption: (option: keyof FindQuery, on: boolean, source?: ChangeSource) => void run(search.setQuery(query(), { [option]: on }), source),
       show: () => {
         if (run(search.openWith(query()))) focusField(inputRef.current);
       },
@@ -89,16 +89,18 @@ export function useFind(listeners: FindListeners = {}): UseFind {
 /** `listeners`, given to the editor while the component is mounted, each calling the latest render's. */
 function useListeners({ onOpenChange, onQueryChange }: FindListeners) {
   const latest = useLatest({ onOpenChange, onQueryChange });
-  const listening = !!(onOpenChange || onQueryChange);
+  // Only the ones given: each is consulted on every transaction.
+  const open = !!onOpenChange;
+  const query = !!onQueryChange;
   const extension = useMemo(
     () =>
-      listening
-        ? search.listener.of({
-            onOpenChange: (open, details) => latest.current.onOpenChange?.(open, details),
-            onQueryChange: (query, details) => latest.current.onQueryChange?.(query, details),
+      open || query
+        ? search.listener({
+            onOpenChange: open ? (value, details) => latest.current.onOpenChange?.(value, details) : undefined,
+            onQueryChange: query ? (value, details) => latest.current.onQueryChange?.(value, details) : undefined,
           })
         : null,
-    [listening],
+    [open, query],
   );
   useExtension(extension);
 }

@@ -48,7 +48,7 @@ Commands: `embed.insert(url)`, `embed.insertBookmark(url)`, `embed.setAttrs(attr
 
 `embed()` from `@editor-components/embed/react` adds React views: the frame, resize handles, card and caption placeholder. From the root entry, the nodes render as HTML. `embed({ component, bookmark })`, or `embed.views({ component, bookmark })`, takes your own views.
 
-The views are unstyled. `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`. It also has `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/embed/styles.css`, with `@editor-components/media/styles.css`, styles them with shadcn/ui's variables. A bookmark is `data-loading` while `fetchBookmark` runs, and shows its host until it has a title. The text is phrases, translated with core's `phrases` facet.
+The views are unstyled. `[data-node=embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`. It also has `data-slot="media-block"` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. The registry styles them with shadcn/ui's variables. A bookmark is `data-loading` while `fetchBookmark` runs, and shows its host until it has a title. The text is phrases, translated with core's `phrases` facet.
 
 ## Providers
 

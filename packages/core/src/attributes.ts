@@ -1,6 +1,10 @@
-import type { Mark, Node } from "prosemirror-model";
-import type { EditorState } from "prosemirror-state";
-import { Facet } from "./facet";
+import { DOMSerializer, type Mark, type Node } from "prosemirror-model";
+import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { Decoration, DecorationSet, type MarkViewConstructor } from "prosemirror-view";
+import { changedMapping, changedRanges } from "./change";
+import { plugin } from "./extension";
+import { type Extension, Facet, sameItems } from "./facet";
+import { addAttrs } from "./schema";
 
 /** Attributes for an element the view draws: `class` and `style` join with others'; any other is the first given. */
 export type ViewAttributes = Readonly<Record<string, string | undefined>>;
@@ -16,25 +20,198 @@ const gather = <T>(inputs: readonly Readonly<Record<string, AttributesFor<T>>>[]
   return out;
 };
 
+const sameByName = <T>(a: ByName<T>, b: ByName<T>) => {
+  const names = Object.keys(a);
+  return names.length === Object.keys(b).length && names.every((name) => b[name] && sameItems(a[name] ?? [], b[name] ?? []));
+};
+
+/** The plugin that draws the attributes, one for every facet that asks for it. */
+const drawing = (): Extension =>
+  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, hasMarkComponents], (ctx) =>
+    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(hasMarkComponents) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
+  ));
+let drawingPlugin: Extension | undefined;
+
+/**
+ * For a UI framework's binding that draws marks with its own components, which add the marks'
+ * attributes (`markAttributesOf`): the view then gets no mark views from `markAttributes`.
+ * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
+ */
+export const hasMarkComponents: Facet<boolean, boolean> = Facet.define({
+  name: "hasMarkComponents",
+  combine: (values) => values.some(Boolean),
+  enables: drawing,
+});
+
 /**
  * Attributes the view gives each node's element, by node name, as a function of the node or fixed:
  * `nodeAttributes.of({ heading: (node) => ({ class: node.attrs.level === 1 ? "text-3xl" : "text-xl" }) })`.
- * A node view's own parts are named by their `data-slot` (`"code-header"`). They are the view's: the
- * HTML a document is written as, and what is copied, leaves them out. Classes from several extensions
- * join, so a style adds to a node's classes rather than replacing them.
+ * A node view's own parts are named by their `data-slot` (`"code-header"`). They are the view's,
+ * drawn as node decorations: the HTML a document is written as, and what is copied, leaves them out.
+ * Classes from several extensions join, so a style adds to a node's classes rather than replacing
+ * them, and a compartment can swap them while the editor runs.
  */
-export const nodeAttributes = Facet.define<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>>({
+export const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>> = Facet.define({
   name: "nodeAttributes",
   combine: gather,
-  static: true,
+  compare: sameByName,
+  enables: drawing,
 });
 
-/** Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes': `markAttributes.of({ link: { class: "underline" } })`. */
-export const markAttributes = Facet.define<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>>({
+/**
+ * Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes':
+ * `markAttributes.of({ link: { class: "underline" } })`. A mark given some is drawn by a mark view
+ * of the view's own, its `toDOM` with them added, or, where a UI framework draws marks
+ * (`hasMarkComponents`), by the framework's component.
+ */
+export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>> = Facet.define({
   name: "markAttributes",
   combine: gather,
-  static: true,
+  compare: sameByName,
+  enables: drawing,
 });
+
+const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", combine: (inputs) => inputs.length > 0, enables: drawing });
+
+/**
+ * Where each block sits, on its element as `data-*` attributes for a style to select by, the
+ * view's alone as `nodeAttributes` are:
+ * - `data-in`: the names of the nodes it is in, nearest first (`"list_item bullet_list"`); none at the top;
+ * - `data-depth`: how many of those are of its own type, for a list in a list; none when it is 0;
+ * - `data-first` and `data-last`: on its parent's first and last child;
+ * - `data-after`: the name of the block before it.
+ */
+export const nodeContext = (): Extension => nodeContextInput;
+const nodeContextInput = nodeContextFacet.of(true);
+
+/** The attributes the editor's `markAttributes` give `mark`, for a mark view or component of a framework's own. */
+export const markAttributesOf = (state: EditorState, mark: Mark): Record<string, string> => resolveAttributes(markAttributes.get(state)[mark.type.name], mark);
+
+/** The decorations drawn: those on the document's own children, and those deeper. */
+interface Drawn {
+  readonly top: DecorationSet;
+  readonly nested: DecorationSet;
+}
+
+function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boolean): Plugin[] {
+  // A key of its own, so a look swapped in draws afresh: a state keeps the field of a key it had.
+  const key = new PluginKey<Drawn>("viewAttributes");
+  const markViews: Record<string, MarkViewConstructor> = {};
+  for (const [name, list] of Object.entries(marks))
+    markViews[name] = (mark, view, inline) => {
+      // prosemirror-view needs a mark's toDOM to draw it at all.
+      const spec = mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0];
+      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, addAttrs(spec, resolveAttributes(list, mark)));
+      return { dom, contentDOM: contentDOM ?? dom };
+    };
+  const drawsNodes = context || Object.keys(nodes).length > 0;
+  /** Each node from `from` to `to`, and each around them, with the attributes it is given: the document's children's apart. */
+  const draw = (doc: Node, from: number, to: number) => {
+    const top: Decoration[] = [];
+    const nested: Decoration[] = [];
+    doc.nodesBetween(from, to, (node, pos, parent, index) => {
+      if (node.isText) return false;
+      const attrs = resolveAttributes(nodes[node.type.name], node);
+      if (context && node.isBlock && parent) Object.assign(attrs, contextOf(doc, pos, node, parent, index));
+      if (Object.keys(attrs).length) (parent === doc ? top : nested).push(Decoration.node(pos, pos + node.nodeSize, attrs));
+      return true;
+    });
+    return { top, nested };
+  };
+  const drawing = new Plugin<Drawn>({
+    key,
+    state: {
+      init: (_, { doc }) => {
+        if (!drawsNodes) return { top: DecorationSet.empty, nested: DecorationSet.empty };
+        const { top, nested } = draw(doc, 0, doc.content.size);
+        return { top: DecorationSet.create(doc, top), nested: DecorationSet.create(doc, nested) };
+      },
+      apply: (tr, drawn) => {
+        if (!tr.docChanged || !drawsNodes) return drawn;
+        const mapping = changedMapping(tr);
+        let top = drawn.top.map(mapping, tr.doc);
+        let nested = drawn.nested.map(mapping, tr.doc);
+        for (const range of changedRanges([tr])) {
+          const [from, to] = drawnAgain(tr.doc, range, context);
+          // The nodes in the range and those around it, which hold what changed.
+          const stale = (set: DecorationSet) =>
+            set.find(from, to).filter((deco) => (deco.from >= from && deco.to <= to) || (deco.from <= from && deco.to >= to));
+          const fresh = draw(tr.doc, from, to);
+          top = top.remove(stale(top)).add(tr.doc, fresh.top);
+          nested = nested.remove(stale(nested)).add(tr.doc, fresh.nested);
+        }
+        return { top, nested };
+      },
+    },
+    props: {
+      decorations: (state) => key.getState(state)?.nested,
+      ...(Object.keys(markViews).length ? { markViews } : {}),
+    },
+  });
+  // The document's children's decorations are a set of their own, which holds nothing for any child
+  // to draw inside it. Its `forChild` says so at once: prosemirror-view asks it for each child, and
+  // the set's own answer reads every decoration it holds to find none, a document's length squared.
+  const children = new Plugin({ props: { decorations: (state) => onlyOwn(key.getState(state)?.top) } });
+  return [drawing, children];
+}
+
+const owned = new WeakMap<DecorationSet, DecorationSet>();
+
+/** `set`, which holds only decorations on the document's own children, answering that it has none inside any. */
+function onlyOwn(set: DecorationSet | undefined): DecorationSet | undefined {
+  if (!set || set === DecorationSet.empty) return set;
+  let own = owned.get(set);
+  if (!own) {
+    const answering: DecorationSet = Object.create(set, { forChild: { value: () => DecorationSet.empty } });
+    owned.set(set, answering);
+    own = answering;
+  }
+  return own;
+}
+
+/**
+ * The nodes whose attributes a change from `from` to `to` can change: those it is in, and inside
+ * the innermost node holding it whole, the children it touches. Where blocks know where they sit
+ * (`nodeContext`), the child either side too, whose `data-after`, `data-first` or `data-last` it
+ * can change; a change in a textblock's text changes none.
+ */
+function drawnAgain(doc: Node, { from, to }: { from: number; to: number }, context: boolean): [number, number] {
+  const $from = doc.resolve(from);
+  const $to = doc.resolve(to);
+  const depth = $from.sharedDepth(to);
+  const parent = $from.node(depth);
+  if (depth && (parent.inlineContent || !context)) return [$from.before(depth), $from.after(depth)];
+  if (!parent.childCount) return [from, to];
+  let first = Math.min($from.index(depth), parent.childCount - 1);
+  let last = Math.min(Math.max(first, $to.indexAfter(depth) - 1), parent.childCount - 1);
+  if (context) {
+    first = Math.max(0, first - 1);
+    last = Math.min(parent.childCount - 1, last + 1);
+  }
+  let start = $from.start(depth);
+  for (let i = 0; i < first; i++) start += parent.child(i).nodeSize;
+  let end = start;
+  for (let i = first; i <= last; i++) end += parent.child(i).nodeSize;
+  return [start, end];
+}
+
+function contextOf(doc: Node, pos: number, node: Node, parent: Node, index: number): Record<string, string> {
+  const out: Record<string, string> = {};
+  const $pos = doc.resolve(pos);
+  const names: string[] = [];
+  let same = 0;
+  for (let d = $pos.depth; d > 0; d--) {
+    const name = $pos.node(d).type.name;
+    names.push(name);
+    if (name === node.type.name) same++;
+  }
+  if (names.length) out["data-in"] = names.join(" ");
+  if (same) out["data-depth"] = String(same);
+  if (index === 0) out["data-first"] = "";
+  if (index === parent.childCount - 1) out["data-last"] = "";
+  if (index > 0) out["data-after"] = parent.child(index - 1).type.name;
+  return out;
+}
 
 /** `attrs` with `more` added: classes and styles join, and any other attribute keeps the first value. */
 export function joinAttributes(attrs: Record<string, string>, more: ViewAttributes | null | undefined): Record<string, string> {

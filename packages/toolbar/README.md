@@ -32,11 +32,11 @@ export function App() {
 }
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are drawn from the hooks below. Arrow keys move between buttons, Home and End go to the ends, and Tab leaves. `orientation="vertical"` makes a column, for a popover of options; the root has `data-orientation`. `Toolbar.Button` takes any ProseMirror `command`. An active button has `aria-pressed` and `data-active`. A button whose command doesn't apply is `aria-disabled` but reachable. In `"comment"` and `"view"` modes every button is, unless it is `keepsDocument`, like Comment. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are drawn from the hooks below. Arrow keys move between buttons, Home and End go to the ends, and Tab leaves. Keys and focus from a popup a button opens in a portal stay with the popup. `orientation="vertical"` makes a column, for a popover of options; the root has `data-orientation`. `Toolbar.Button` takes any ProseMirror `command`. An active button has `aria-pressed` and `data-active`. A button whose command doesn't apply is `aria-disabled` but reachable. In `"comment"` and `"view"` modes every button is, unless it is `keepsDocument`, like Comment. The parts render no styles.
 
 ## Over the selection
 
-Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether to show a toolbar over the selected text. It returns an `anchor` for your popover, and `endAnchor` for the selection's end.
+Call `useBubbleMenu()`. It says whether to show a toolbar over the selected text, and returns an `anchor` for your popover and `endAnchor` for the selection's end. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself, and is closed until the editor has it; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. `useBubblePlacement(menu)` places the popover after, above or beside the selection.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover"; // or any popover
@@ -62,7 +62,7 @@ function Bubble() {
 
 The toolbar shows when text outside code is selected, the editor or toolbar has focus, and the pointer is up; `show(state)` overrides this. It shows in `"comment"` mode but never in `"view"`. Spread `popupProps` on the popover. Spread `partProps` on any popup the toolbar opens in its own portal, so moving focus there doesn't close the toolbar.
 
-Alt+F10 in the text moves focus into the toolbar, and Escape returns it. It is the named command `bubbleMenu.focus`. Rebind it with `bubbleMenu.focus.keys(["Mod-Shift-y"])`, or remove it with `bubbleMenu.focus.keys([])`. The command sends the event `bubbleMenu.focusRequested`, which `useBubbleMenu` handles. Your own toolbar listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While text is selected, the editable's `aria-keyshortcuts` names the bound keys (`Command.keysOf(state, bubbleMenu.focus)`) for screen readers.
+Alt+F10 in the text moves focus into the toolbar. Escape and Shift+Tab return it to the text, and Tab goes on to the page's next stop after the editor. A second Escape in the text puts the toolbar away (`bubbleMenu.closeOnEscape`). It is the named command `bubbleMenu.focus`. Rebind it with `bubbleMenu.focus.keys(["Mod-Shift-y"])`, or remove it with `bubbleMenu.focus.keys([])`. The command sends the event `bubbleMenu.focusRequested`, which `useBubbleMenu` handles. Your own toolbar listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While text is selected, the editable's `aria-keyshortcuts` names the bound keys (`Command.keysOf(state, bubbleMenu.focus)`) for screen readers.
 
 `useBubblePlacement(menu, { placement, offset, dock })` returns positioner props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`). `placement` is `"after"` the selection (the default), `"above"` it, or `"beside"` the text column. `"beside"` falls back to `"after"` when the scroll container is too narrow for the popup. Where the `dock` media query matches, `"(max-width: 639px)"` by default, the toolbar docks at the bottom of the visual viewport, above the keyboard. `hidesWithAnchor` says whether to hide it once the selection scrolls away. Spread `ref` on the popup.
 

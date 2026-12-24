@@ -26,7 +26,7 @@ export function comments(options?: CommentsOptions) {
   return union(
     plugin.compute([], () => commentsPlugin()),
     commentsListener(options),
-    options?.onActiveChange ? activeListener.of(options.onActiveChange) : union(),
+    activeListener(options?.onActiveChange),
     keptEnds,
   );
 }

@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState, SelectionBookmark } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { ChangeSource, Command, StateEffect } from "@editor-components/core";
+import { ChangeSource, Extension, Command, StateEffect } from "@editor-components/core";
 interface BubbleMenuState {
     dismissed: SelectionBookmark | null;
     focused: boolean;
@@ -16,9 +15,10 @@ interface BubbleMenuShowsOptions {
     toolbarFocused?: boolean | undefined;
 }
 declare function bubbleMenuShows(state: EditorState, { show, toolbarFocused }?: BubbleMenuShowsOptions): boolean;
-declare function bubbleMenu(): _editor_components_core.Extension;
+declare function bubbleMenu(): Extension;
 declare namespace bubbleMenu {
     var close: prosemirror_state.Command;
+    var closeOnEscape: Command.Named;
     var open: prosemirror_state.Command;
     var focus: Command.Named;
     var focusRequested: StateEffect.Type<null>;

@@ -3,30 +3,10 @@
  * blocks and widgets, from shadcn's variables and the editor's own (--editor-font-size, --editor-block-gap,
  * --editor-selected). It is yours: change any rule. The packages ship no CSS: what editing needs, the
  * editor sets on its elements itself, so without this file the editor works, unstyled.
- * Each package's rules are in its cascade layer, under Tailwind's utilities, so a class on a part wins.
+ * The rules are in the editor's cascade layers, under Tailwind's utilities, so a class on a part wins.
  */
 
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
 
 /* The text: @editor-components/react */
 @layer editor-components.base {
@@ -69,7 +49,7 @@
 /* @editor-components/table-of-contents */
 
 /* @editor-components/block-selection */
-@layer editor-components.block-selection {
+@layer editor-components.base {
   /* Blocks selected as blocks (`blockSelection`): the tint's corners, which a block's own give way to. */
 
   /* The box a drag across the margin draws: a fainter tint of the same color. */
@@ -81,7 +61,7 @@
 /* @editor-components/autocomplete */
 
 /* @editor-components/extensions */
-@layer editor-components.extensions {
+@layer editor-components.base {
   /*
    * Flat lists, from flatList: an item is its marker and its blocks, its text as far in as a
    * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
@@ -128,7 +108,7 @@
 /* @editor-components/mentions */
 
 /* @editor-components/page */
-@layer editor-components.page {
+@layer editor-components.base {
   /*
    * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
    * column (content) with room either side of it (wide), then the gutters to the page's edges (full).
@@ -187,7 +167,7 @@
 /* @editor-components/media */
 
 /* @editor-components/embed */
-@layer editor-components.embed {
+@layer editor-components.base {
   /* Embeds: a frame of the provider's height, or its shape. */
   /* A frame whose page names no color scheme, as most don't, is drawn on the browser's opaque white
      when the editor's scheme is dark, until the page paints over it. In light, the schemes agree and
@@ -209,7 +189,7 @@
 /* @editor-components/review */
 
 /* @editor-components/message */
-@layer editor-components.message {
+@layer editor-components.base {
   /* A message box's list items keep a little air, though its blocks have none between them. */
   /* A box (code, a quote, a callout) keeps its room past the gap, as it does on a page. */
 

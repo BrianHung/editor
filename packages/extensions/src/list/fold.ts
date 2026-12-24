@@ -328,14 +328,23 @@ function arrow(folded: boolean, empty: boolean) {
     button.tabIndex = -1;
     const keys = Command.keysOf(view.state, toggleFold);
     if (keys.length) button.setAttribute("aria-keyshortcuts", ariaKeyShortcuts(keys));
-    button.addEventListener("mousedown", (event) => {
-      if (event.button !== 0) return;
-      // The text keeps its focus and its cursor.
-      event.preventDefault();
+    const press = () => {
       const at = getPos();
       if (at === undefined) return;
       const $at = view.state.doc.resolve(at);
       toggleFoldAt($at.before($at.depth - 1))(view.state, view.dispatch);
+    };
+    button.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      // The text keeps its focus and its cursor.
+      event.preventDefault();
+      press();
+    });
+    // Focused, it presses as a button does.
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      press();
     });
     return button;
   };

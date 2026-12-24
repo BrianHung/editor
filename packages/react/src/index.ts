@@ -13,6 +13,8 @@ export {
   useKeymap,
   useMode,
 } from "./hooks";
+export { useEditorDispatch } from "./dispatcher";
+export { ownedView, type ViewComponents, viewComponentsOf } from "./views";
 export {
   type MarkViewComponentProps,
   type NodeProps,

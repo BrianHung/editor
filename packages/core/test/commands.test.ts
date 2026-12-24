@@ -3,7 +3,23 @@ import { closeHistory, history, undoDepth } from "prosemirror-history";
 import { NodeSelection, TextSelection, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi, describe } from "vitest";
-import { Command, insertNode, keymap, nodeSpecs, plugin, Prec, setContent, transactionListener, union, clearFormatting, createState, markSpecs } from "../src";
+import {
+  Command,
+  insertNode,
+  keymap,
+  nodeSpecs,
+  plugin,
+  Prec,
+  setContent,
+  transactionListener,
+  union,
+  clearFormatting,
+  createState,
+  markSpecs,
+  menuItemState,
+  setBlockType,
+  toggleBlockType,
+} from "../src";
 import { dispatchTransaction } from "../src/binding";
 import { htmlOf } from "../src/serialize";
 
@@ -154,4 +170,24 @@ describe("clearFormatting", () => {
     expect(clearFormatting(view.state)).toBe(false);
     view.destroy();
   });
+});
+
+test("setBlockType answers false for a type that isn't a textblock", () => {
+  // a menu asks setBlockType("horizontal_rule") whether it applies: false, not prosemirror-commands' throw
+  const state = stateOf(nodes, ({ doc, p }) => doc(p("abc")));
+  expect(setBlockType("horizontal_rule")(state)).toBe(false);
+  expect(toggleBlockType("horizontal_rule")(state)).toBe(false);
+});
+
+test("a menu item that throws when asked is named in development", () => {
+  // menuItemState reports the item whose command threw on a dry run, with the cause
+  const state = stateOf(nodes, ({ doc, p }) => doc(p("abc")));
+  const item = {
+    name: "broken",
+    label: "Broken",
+    run: () => {
+      throw new RangeError("no");
+    },
+  };
+  expect(() => menuItemState(state, item)).toThrow(expect.objectContaining({ code: "core/menu-item-threw", cause: expect.any(RangeError) }));
 });

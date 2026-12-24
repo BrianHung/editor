@@ -43,6 +43,7 @@ interface ComposerOptions extends ComposerSettings {
 }
 interface ComposerHandlers {
     onSend?: ((message: SentMessage) => unknown) | undefined;
+    onSendError?: ((error: unknown, message: SentMessage) => void) | undefined;
     onRefused?: ((reason: string) => void) | undefined;
     onCancel?: (() => void) | undefined;
     onEditLast?: (() => void) | undefined;

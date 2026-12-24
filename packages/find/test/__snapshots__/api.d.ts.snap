@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { ChangeListener, Command, ChangeSource, Facet } from "@editor-components/core";
+import { ChangeListener, Extension, Command, ChangeSource } from "@editor-components/core";
 interface FindQuery {
     caseSensitive: boolean;
     wholeWord: boolean;
@@ -26,13 +25,13 @@ interface FindListeners {
     onQueryChange?: ChangeListener<string> | undefined;
 }
 declare function findOf(state: EditorState): FindState;
-declare function find(listeners?: FindListeners): _editor_components_core.Extension;
+declare function find(listeners?: FindListeners): Extension;
 declare namespace find {
     var open: Command.Named;
     var next: Command.Named;
     var previous: Command.Named;
     var openWith: (query: string, source?: ChangeSource) => Command;
-    var listener: Facet<FindListeners, readonly FindListeners[]>;
+    var listener: ({ onOpenChange, onQueryChange }: FindListeners) => Extension;
     var close: Command.Named;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
@@ -43,8 +42,7 @@ export { type FindListeners, type FindMatch, type FindQuery, type FindState, fin
 
 // ./react
 import * as react from "react";
-import { RefObject, ReactNode, ComponentProps } from "react";
-import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
+import { RefObject, ReactNode } from "react";
 import { FindState, FindQuery, FindListeners } from "@editor-components/find";
 import { VirtualAnchor, CloseOptions, PartProps, PartState } from "@editor-components/react";
 import { ChangeSource } from "@editor-components/core";
@@ -53,7 +51,7 @@ interface UseFind extends FindState {
     total: number;
     replaceable: boolean;
     setQuery: (query: string, source?: ChangeSource) => void;
-    setOption: (option: keyof FindQuery, on: boolean) => void;
+    setOption: (option: keyof FindQuery, on: boolean, source?: ChangeSource) => void;
     show: () => void;
     next: () => void;
     previous: () => void;
@@ -133,7 +131,10 @@ declare const CloseDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
-interface ToggleProps extends Omit<ComponentProps<typeof Toggle$1>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
+interface ToggleState extends PartState {
+    pressed: boolean;
+}
+interface ToggleProps extends Omit<PartProps<"button", ToggleState>, "type"> {
     option: keyof FindQuery;
 }
 declare const Toggle: react.NamedExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
@@ -141,7 +142,6 @@ declare const ToggleDataAttributes: {
     readonly option: "data-option";
     readonly selected: "data-selected";
     readonly pressed: "data-pressed";
-    readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
 type parts_ButtonProps = ButtonProps;
@@ -173,7 +173,8 @@ type parts_RootState = RootState;
 declare const parts_Toggle: typeof Toggle;
 declare const parts_ToggleDataAttributes: typeof ToggleDataAttributes;
 type parts_ToggleProps = ToggleProps;
+type parts_ToggleState = ToggleState;
 declare namespace parts {
-    export { type parts_ButtonProps as ButtonProps, type parts_ButtonState as ButtonState, parts_Close as Close, parts_CloseDataAttributes as CloseDataAttributes, parts_Count as Count, parts_CountDataAttributes as CountDataAttributes, type parts_CountState as CountState, parts_Input as Input, parts_InputDataAttributes as InputDataAttributes, type parts_InputProps as InputProps, type parts_InputState as InputState, parts_Next as Next, parts_NextDataAttributes as NextDataAttributes, parts_Previous as Previous, parts_PreviousDataAttributes as PreviousDataAttributes, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceAllDataAttributes as ReplaceAllDataAttributes, parts_ReplaceDataAttributes as ReplaceDataAttributes, parts_ReplaceInput as ReplaceInput, parts_ReplaceInputDataAttributes as ReplaceInputDataAttributes, type parts_ReplaceInputProps as ReplaceInputProps, parts_Root as Root, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, type parts_RootState as RootState, parts_Toggle as Toggle, parts_ToggleDataAttributes as ToggleDataAttributes, type parts_ToggleProps as ToggleProps };
+    export { type parts_ButtonProps as ButtonProps, type parts_ButtonState as ButtonState, parts_Close as Close, parts_CloseDataAttributes as CloseDataAttributes, parts_Count as Count, parts_CountDataAttributes as CountDataAttributes, type parts_CountState as CountState, parts_Input as Input, parts_InputDataAttributes as InputDataAttributes, type parts_InputProps as InputProps, type parts_InputState as InputState, parts_Next as Next, parts_NextDataAttributes as NextDataAttributes, parts_Previous as Previous, parts_PreviousDataAttributes as PreviousDataAttributes, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceAllDataAttributes as ReplaceAllDataAttributes, parts_ReplaceDataAttributes as ReplaceDataAttributes, parts_ReplaceInput as ReplaceInput, parts_ReplaceInputDataAttributes as ReplaceInputDataAttributes, type parts_ReplaceInputProps as ReplaceInputProps, parts_Root as Root, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, type parts_RootState as RootState, parts_Toggle as Toggle, parts_ToggleDataAttributes as ToggleDataAttributes, type parts_ToggleProps as ToggleProps, type parts_ToggleState as ToggleState };
 }
 export { parts as Find, type UseFind, useFind };

@@ -242,6 +242,11 @@ export interface ComposerHandlers {
    */
   onSend?: ((message: SentMessage) => unknown) | undefined;
   /**
+   * Called with what `onSend` threw or rejected with, and the message, which comes back into the box
+   * as `onSend` says. Say so here (a toast). Without it, the error is logged in development.
+   */
+  onSendError?: ((error: unknown, message: SentMessage) => void) | undefined;
+  /**
    * Called with the reason when a send is refused (`composer.sendRule`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
    * only answers.

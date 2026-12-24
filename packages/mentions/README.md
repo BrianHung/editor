@@ -161,7 +161,7 @@ For an editor not built with `@editor-components/core`, `mentions.spec({ kinds, 
 
 ## React
 
-`mentions()` from `/react` draws each mention with `MentionView` (`mentions.views` alone). It is a `[data-node=mention]` span with `data-kind`, `data-id`, `data-status`, `data-selected` and `data-loading`. Inside are `[data-slot=mention-prefix]`, `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. It has no classes; style these attributes over `@editor-components/mentions/styles.css`. `dateMentions()` uses `DateMentionView` instead (see Dates).
+`mentions()` from `/react` draws each mention with `MentionView` (`mentions.views` alone). It is a `[data-node=mention]` span with `data-kind`, `data-id`, `data-status`, `data-selected` and `data-loading`. Inside are `[data-slot=mention-prefix]`, `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. It has no classes; style these attributes, as the registry does. `dateMentions()` uses `DateMentionView` instead (see Dates).
 
 ## Markdown
 

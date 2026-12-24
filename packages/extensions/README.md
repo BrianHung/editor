@@ -97,7 +97,7 @@ These are off unless `rules` includes them:
 
 ### Invisible characters
 
-`invisibleCharacters({ visible? })` shows each space as ·, each line break (`hard_break`, or the schema's `linebreakReplacement`) as ¬, and the end of each text block as ¶. They are decorations, so the document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`, drawn by `@editor-components/extensions/styles.css`.
+`invisibleCharacters({ visible? })` shows each space as ·, each line break (`hard_break`, or the schema's `linebreakReplacement`) as ¬, and the end of each text block as ¶. They are decorations, so the document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`, drawn by the registry's styles.
 
 In a long document (past about 10,000 positions), they are drawn only near the visible area, so a keystroke on a 100,000-word document costs 0.05 ms rather than 0.48 ms. Without layout, as in a test's DOM, the whole document is drawn.
 

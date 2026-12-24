@@ -1,4 +1,4 @@
-import type { EditorMode } from "@editor-components/core";
+import { type EditorMode, redescribeDoc } from "@editor-components/core";
 import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps, CSSProperties } from "react";
 import { useMode, usePhrase } from "../hooks";
@@ -33,10 +33,7 @@ const descriptions: Record<EditorMode, string> = {
  * break) throws. Runs after the view's document is drawn, for each view.
  */
 function useDescribedDoc() {
-  useEditorEffect((view) => {
-    const described = Reflect.get(view, "docView");
-    if (described && Reflect.get(view.dom, "pmViewDesc") !== described) Reflect.set(view.dom, "pmViewDesc", described);
-  });
+  useEditorEffect(redescribeDoc);
 }
 
 /**

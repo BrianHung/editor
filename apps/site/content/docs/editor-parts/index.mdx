@@ -1,6 +1,6 @@
 ---
 title: Editor
-description: The editor's root, its text, a read-only rendering and a provider for a view of your own.
+description: The editor's root, its text and a read-only rendering.
 ---
 
 import * as api from "@/docs/api";
@@ -32,7 +32,7 @@ const basic = basicSetup();
 </Editor.Root>;
 ```
 
-`Editor.Static` renders a document without a view, for a page that only displays it. The parts also work inside a react-prosemirror `<ProseMirror>` whose state you keep.
+`Editor.Static` renders a document without a view, for a page that only displays it. The parts also work inside a react-prosemirror `<ProseMirror>` whose state you keep: add `ownedView()` to the state, and give the view `viewComponentsOf(state)` and `dispatchTransaction={useEditorDispatch(setState)}`, which applies each transaction as `Editor.Root` does.
 
 ## Hook
 

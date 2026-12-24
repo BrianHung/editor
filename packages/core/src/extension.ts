@@ -154,8 +154,8 @@ export class Compartment {
    * An effect that makes the compartment hold `extension`:
    * add it to any transaction (`StateEffect.add(tr, compartment.reconfigure(extension))`). Facet values
    * change as the transaction applies. Plugins, keys, rules and views change once the view's dispatch
-   * settles the state (`dispatchTransaction`, `Editor.Root`; a view whose state you keep calls
-   * `settle` from `@editor-components/core/binding`). Nodes and marks can't change: the schema is
+   * settles the state (`applyDispatch`, which every binding's dispatch calls: core's
+   * `dispatchTransaction`, `Editor.Root`'s and `useEditorDispatch`'s). Nodes and marks can't change: the schema is
    * fixed when the state is made. In a state without the compartment, the effect does nothing.
    */
   reconfigure(extension: Extension): StateEffect<unknown> {

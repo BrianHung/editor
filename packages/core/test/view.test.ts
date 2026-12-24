@@ -4,7 +4,7 @@ import { expect, test, afterEach, describe } from "vitest";
 import { createState, nodeSpecs, plugin, requestMeasure, union, ViewPlugin, isComposingKey, watchCompositions } from "../src";
 import { stateOf } from "@editor-components/test-utils";
 import { Schema } from "prosemirror-model";
-import { readMutations } from "../src/binding";
+import { readMutations } from "../src/view-internals";
 
 const nodes = nodeSpecs.of({
   doc: { content: "paragraph+" },

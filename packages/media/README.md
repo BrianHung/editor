@@ -219,7 +219,7 @@ The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shi
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` shows progress and the file name, or Retry and Remove after a failure. For your own status, `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove`. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`). `useFileBlock()` returns its state and actions: `download`, `rename`, `replace`, `retry`, `remove`. `@editor-components/media/styles.css` styles every part with shadcn's variables. The text is phrases, translated with core's `phrases` facet.
+`Status` shows progress and the file name, or Retry and Remove after a failure. For your own status, `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove`. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`). `useFileBlock()` returns its state and actions: `download`, `rename`, `replace`, `retry`, `remove`. The registry styles every part with shadcn's variables. The text is phrases, translated with core's `phrases` facet.
 
 Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 

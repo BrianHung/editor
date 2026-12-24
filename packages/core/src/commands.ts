@@ -30,12 +30,12 @@ export const toggleMark =
     return !!mark && pmToggleMark(mark, attrs, { removeWhenPresent: false, ...options })(state, dispatch);
   };
 
-/** prosemirror-commands' `setBlockType`, for a node type or its name. */
+/** prosemirror-commands' `setBlockType`, for a node type or its name. False for a type that isn't a textblock, which it can't set. */
 export const setBlockType =
   (type: NodeType | string, attrs?: Attrs | null): PMCommand =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
-    return !!node && pmSetBlockType(node, attrs)(state, dispatch);
+    return !!node?.isTextblock && pmSetBlockType(node, attrs)(state, dispatch);
   };
 
 /** The schema's plain block: `paragraph`, or its first textblock that isn't code. */
@@ -46,7 +46,7 @@ export const toggleBlockType =
   (type: NodeType | string, attrs?: Attrs | null): PMCommand =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
-    if (!node) return false;
+    if (!node?.isTextblock) return false;
     const plain = plainBlock(state.schema);
     if (isBlockActive(state, node, attrs ?? undefined)) return !!plain && pmSetBlockType(plain)(state, dispatch);
     return pmSetBlockType(node, attrs)(state, dispatch);

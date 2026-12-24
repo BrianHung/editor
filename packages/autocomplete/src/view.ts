@@ -16,7 +16,6 @@ import {
   union,
   type ChangeSource,
   markSource,
-  tellChange,
 } from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
@@ -42,9 +41,6 @@ import {
   submenuEffect,
   type ResolvedAutocompletionOptions,
   autocompleteConfig,
-  autocompleteListener,
-  queryOf,
-  restoreEffect,
 } from "./state";
 
 /** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
@@ -299,8 +295,7 @@ export class CompletionView implements PluginView {
     this.update();
   }
 
-  update(_view?: EditorView, before?: EditorState) {
-    if (before) this.tell(before);
+  update() {
     this.drop();
     const value = key.getState(this.view.state);
     if (!this.due && value?.active.some((a) => a.state === PENDING && a.request && !this.asked.has(a.request))) {
@@ -310,48 +305,6 @@ export class CompletionView implements PluginView {
         if (!this.view.isDestroyed) this.ask();
       });
     }
-  }
-
-  /**
-   * Tell the listeners what changed since `before`: whether the list is open, its query, its
-   * highlight, each with why. When one cancels, the list goes back: to what it was, where the
-   * document is as it was, or closed for the word, as Escape closes it, where typing changed it.
-   */
-  private tell(before: EditorState) {
-    const { view } = this;
-    const listeners = autocompleteListener.get(view.state);
-    const was = key.getState(before);
-    const now = key.getState(view.state);
-    if (!listeners.length || !was || !now || was.open === now.open || now.source.reason === canceled.reason) return;
-    const { source } = now;
-    let cancel = false;
-    // Opening or closing is one change: the query and the highlight it brings or drops are part of it.
-    if (!was.open !== !now.open)
-      cancel = tellChange(
-        listeners.map((each) => each.onOpenChange),
-        !!now.open,
-        source,
-      );
-    else if (was.open && now.open) {
-      const query = queryOf(view.state);
-      if (query !== queryOf(before))
-        cancel = tellChange(
-          listeners.map((each) => each.onQueryChange),
-          query,
-          source,
-        );
-      if (now.open.highlighted !== was.open.highlighted)
-        cancel =
-          tellChange(
-            listeners.map((each) => each.onHighlightChange),
-            now.open.highlighted,
-            source,
-          ) || cancel;
-    }
-    if (!cancel) return;
-    const { active, open, outer, dismissed } = was;
-    const back = before.doc === view.state.doc ? ui(view.state, restoreEffect.of({ active, open, outer, dismissed })) : ui(view.state, closeEffect.of(true));
-    view.dispatch(markSource(back, canceled));
   }
 
   /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
@@ -454,9 +407,6 @@ export class CompletionView implements PluginView {
     else view.someProp("handleKeyDown", (f) => f(view, event));
   }
 }
-
-/** What a canceled change's undoing is marked with, so the listeners don't hear it as a change of its own. */
-const canceled: ChangeSource = { reason: "cancel" };
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";

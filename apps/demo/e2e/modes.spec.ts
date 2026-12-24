@@ -63,6 +63,39 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await expect(text.locator("h2")).toHaveText("Launch plan soon");
 });
 
+test("commenting: a double-click after a click away selects it", async ({ page }) => {
+  // the selection a click outside leaves behind is never drawn back over the next double-click, and Comment lands on it
+  await page.goto("/examples/modes/");
+  const text = page.getByLabel("Page in modes");
+  await page.locator("label", { hasText: "Commenting" }).click();
+  const paragraph = text.locator(":scope > p").first();
+  const box = (await paragraph.boundingBox())!;
+  await page.mouse.move(box.x + 2, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 100, box.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString().length ?? 0)).toBeGreaterThan(0);
+  const viewport = page.viewportSize()!;
+  await page.mouse.click(viewport.width - 5, viewport.height - 5);
+  const word = await text.evaluate((root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const at = node.textContent?.indexOf("reads") ?? -1;
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, at + 1);
+      range.setEnd(node, at + 2);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    }
+    return null;
+  });
+  await page.mouse.dblclick(word!.x, word!.y);
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString().trim())).toBe("reads");
+  await page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" }).click();
+  await expect(text.locator("[data-comment]")).toHaveText(["reads"]);
+});
+
 test("Suggest edits in the block menu toggles suggesting", async ({ page }) => {
   // the block menu's Suggest edits switches the page to suggesting and back, as its mode picker shows
   await page.goto("/examples/modes/");

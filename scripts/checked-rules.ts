@@ -430,6 +430,58 @@ export function transactionChanges(program: ts.Program, file: string): Found[] {
   return found.sort((a, b) => a.line - b.line);
 }
 
+/**
+ * Each view `update` in `file`, a plugin view's or a node view's, that dispatches to the view as it
+ * runs: directly, or through a function of the repository's it calls (a callback it makes, such
+ * as a timer's, runs later and is left alone). The view runs `update` once a state is applied, so
+ * such a dispatch answers a change that already happened, and every listener heard it first: the
+ * compensating dispatch. Decide in the transaction instead: a change listener's `cancel()`
+ * (`changeListener`), a correction, or an appended transaction.
+ */
+export function updateDispatches(program: ts.Program, file: string): Found[] {
+  const source = program.getSourceFile(file);
+  if (!source) throw new Error(`updateDispatches: ${file} isn't in the program`);
+  const types = new Types(program.getTypeChecker());
+  const { checker } = types;
+  const found: Found[] = [];
+  /** A call in `fn`'s own body (not a function within it) that reaches the view's dispatch. */
+  const dispatchIn = (fn: ts.Node, seen: Set<ts.Node>): ts.Node | null => {
+    if (seen.has(fn)) return null;
+    seen.add(fn);
+    let at: ts.Node | null = null;
+    const visit = (node: ts.Node) => {
+      if (at || (node !== fn && ts.isFunctionLike(node))) return;
+      if (ts.isCallExpression(node)) {
+        const callee = unwrap(node.expression);
+        if (ts.isPropertyAccessExpression(callee) && callee.name.text === "dispatch" && types.isEditorView(checker.getTypeAtLocation(callee.expression)))
+          at = node;
+        else {
+          const declaration = checker.getResolvedSignature(node)?.declaration;
+          if (declaration && !ts.isJSDocSignature(declaration) && !declaration.getSourceFile().isDeclarationFile && "body" in declaration && declaration.body)
+            if (dispatchIn(declaration, seen)) at = node;
+        }
+      }
+      if (!at) ts.forEachChild(node, visit);
+    };
+    ts.forEachChild(fn, visit);
+    return at;
+  };
+  walk(source, (node) => {
+    const isUpdate =
+      (ts.isMethodDeclaration(node) && node.name.getText() === "update") ||
+      (ts.isPropertyAssignment(node) && node.name.getText() === "update" && ts.isFunctionLike(unwrap(node.initializer)));
+    if (!isUpdate || !(ts.isClassLike(node.parent) || ts.isObjectLiteralExpression(node.parent))) return;
+    const fn = ts.isMethodDeclaration(node) ? node : unwrap((node as ts.PropertyAssignment).initializer);
+    const dispatch = dispatchIn(fn, new Set());
+    if (dispatch)
+      found.push({
+        line: lineOf(dispatch),
+        code: `${snippet(dispatch)}: a view's update dispatching to undo or answer what was just applied; decide in the transaction (changeListener, a correction or an appended transaction)`,
+      });
+  });
+  return found;
+}
+
 /** Whether `fn`, a facet's `combine`, gives back one of its inputs, or merges them so a later one overwrites an earlier. */
 function keepsOneInput(types: Types, fn: ts.SignatureDeclaration): ts.Node | null {
   const param = fn.parameters[0];

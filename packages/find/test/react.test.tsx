@@ -58,6 +58,7 @@ test("the find bar's keys, options and Escape", async () => {
   const toggle = screen.getByRole("button", { name: "Match case" });
   await act(async () => void fireEvent.click(toggle));
   expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  expect(toggle.hasAttribute("data-pressed")).toBe(true);
   expect(screen.getByTestId("count").textContent).toBe("1 of 1");
 
   await act(async () => void fireEvent.change(screen.getByRole("textbox", { name: "Replace" }), { target: { value: "coffee" } }));

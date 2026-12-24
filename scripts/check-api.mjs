@@ -15,15 +15,15 @@
 // rather than a contract (`Command.Named`), or a type built of another (`Pick`, `Partial`) but a
 // component's props. And when a `filterTransaction`, or a facet's input that judges a transaction,
 // changes the transaction it judges, when a facet rewrites one, and when a view's dispatch is
-// replaced. Those two, and the `combine` check, read the type checker (scripts/checked-rules.ts), so
+// replaced, and when a view dispatches as it updates. Those, and the `combine` check, read the type checker (scripts/checked-rules.ts), so
 // an alias, a helper in another file or a method of an `EditorView` is what it is; the rest read the
 // syntax tree (scripts/rules.ts). test/checks.test.ts holds each to the violations it must fail.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { keptInputs, packagesProgram, transactionChanges } from "./checked-rules.ts";
-import { booleanBundles, borrowedHelpers, camelCaseValues, citedProducts, facetNameProblems, productNames, silentCatches } from "./rules.ts";
+import { keptInputs, packagesProgram, transactionChanges, updateDispatches } from "./checked-rules.ts";
+import { booleanBundles, borrowedHelpers, camelCaseValues, citedProducts, facetNameProblems, productNames, publicInternals, silentCatches } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: an `Extension` with a `string`
@@ -43,6 +43,8 @@ const silent = [];
 const catches = [];
 const borrowed = [];
 const filters = [];
+const compensating = [];
+const internals = [];
 for (const dir of readdirSync(root)) {
   const file = join(root, dir, "package.json");
   if (!existsSync(file) || JSON.parse(readFileSync(file, "utf8")).private) continue;
@@ -73,6 +75,8 @@ for (const { file, text } of texts) {
   for (const { line, code } of keptInputs(program, path)) silent.push(`${file}:${line}: ${code}`);
   for (const { line, code } of silentCatches(file, text)) catches.push(`${file}:${line}: ${code}`);
   for (const { line, code } of transactionChanges(program, path)) filters.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of updateDispatches(program, path)) compensating.push(`${file}:${line}: ${code}`);
+  for (const { line, code } of publicInternals(file, text)) internals.push(`${file}:${line}: ${code}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);
@@ -100,12 +104,19 @@ if (filters.length)
   console.error(
     `Transaction judges that change the transaction they judge, facets that rewrite one, and views whose dispatch is replaced; answer only, and make the change a correction or an appended transaction:\n  ${filters.join("\n  ")}`,
   );
+if (compensating.length) console.error(`Views that dispatch as they update, answering a change every listener already heard:\n  ${compensating.join("\n  ")}`);
+if (internals.length)
+  console.error(
+    `prosemirror-view's private parts exported in public; core/src/view-internals.ts is exported only in index.ts's @internal block:\n  ${internals.join("\n  ")}`,
+  );
 if (borrowed.length)
   console.error(
     `Types in another package's API that say how they were built (core's facet-writing tools, or Pick, Omit, Partial and Required of anything but a component's props); name the shape the signature means (core's contracts: scripts/rules.ts's CONTRACTS):\n  ${borrowed.join("\n  ")}`,
   );
 if (
   filters.length ||
+  compensating.length ||
+  internals.length ||
   borrowed.length ||
   missing.length ||
   wide.length ||

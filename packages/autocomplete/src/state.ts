@@ -1,4 +1,17 @@
-import { type ChangeDetails, type ChangeReason, type ChangeSource, StateEffect, Facet, changedMapping, effectsIn, sourceOf } from "@editor-components/core";
+import {
+  type ChangeDetails,
+  type ChangeReason,
+  type ChangeSource,
+  type Extension,
+  StateEffect,
+  Facet,
+  changedMapping,
+  changeListener,
+  effectsIn,
+  isChangeCanceled,
+  sourceOf,
+  union,
+} from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
@@ -107,8 +120,6 @@ export const startEffect = StateEffect.define<null>({ name: "startEffect" });
 export const closeEffect = StateEffect.define<boolean>({ name: "closeEffect" });
 /** Highlight the option at an index; why is the transaction's (`markSource`). */
 export const highlightEffect = StateEffect.define<number>({ name: "highlightEffect" });
-/** A listener canceled a change: the list as it was before it. */
-export const restoreEffect = StateEffect.define<Pick<PluginState, "active" | "open" | "outer" | "dismissed">>({ name: "restoreAutocomplete" });
 /** Show the submenu of the option at an index, or go back from one (null). */
 export const submenuEffect = StateEffect.define<number | null>({ name: "submenuEffect" });
 /** Name the list on screen. */
@@ -369,7 +380,6 @@ export function applyAutocomplete(
   const marked = sourceOf(tr, before);
   // Typing carries no mark of its own: an edit the list follows as typed is input.
   const source = marked.reason === "imperative" && (kind === "typing" || kind === "backspace") ? { reason: "input" } : marked;
-  const restored = StateEffect.valuesOf(tr, restoreEffect).at(-1);
   let changed = settings.active.some((a, i) => a !== value.active[i]);
   let { open, outer } = value;
   if (changed || (open && tr.docChanged)) {
@@ -377,10 +387,14 @@ export function applyAutocomplete(
     if (open && !value.open) open = { ...open, highlightReason: source.reason };
   }
   ({ open, outer } = navigate(tr, open, outer, source.reason));
-  if (restored) {
-    ({ open, outer } = restored);
-    settings.active = restored.active;
-    settings.dismissed = restored.dismissed;
+  // A listener canceled what an edit did to the list: closed for the word, as Escape closes it.
+  if (isChangeCanceled(tr, key) && (open || value.open)) {
+    const was = value.open?.from ?? null;
+    settings.dismissed = open?.from ?? (was === null ? settings.dismissed : changedMapping(tr).map(was, -1));
+    settings.active = settings.active.map(() => inactive);
+    settings.held = false;
+    open = null;
+    outer = [];
     changed = true;
   }
   const { active, dismissed, held, list, under } = settings;
@@ -407,7 +421,7 @@ export function queryOf(state: EditorState): string {
   return at == null || at > to ? "" : state.doc.textBetween(at, to, "\n", "\ufffc");
 }
 
-/** What `autocompletion`'s listeners hear: each value as it changes, with why, before it shows. `details.cancel()` keeps it as it was. */
+/** What `autocompletion`'s listeners hear: each value as it changes, with why, before it is kept. `details.cancel()` refuses it. */
 export interface AutocompletionListeners {
   /**
    * The list opened (typing a trigger, ⌃Space) or closed (Escape, a pick, the text losing focus,
@@ -420,8 +434,21 @@ export interface AutocompletionListeners {
   onHighlightChange?: ((index: number, details: ChangeDetails) => void) | undefined;
 }
 
-/** The listeners `autocompletion({ onOpenChange, … })` and the React hook give: every one is told. */
-export const autocompleteListener = Facet.define<AutocompletionListeners>({ name: "autocompleteListener" });
+/** Why the list changed, as the plugin worked it out: a list an answer opened says what asked. */
+const listSource = (_tr: Transaction, _before: EditorState, after: EditorState): ChangeSource => key.getState(after)?.source ?? { reason: "imperative" };
+
+/**
+ * The change listeners for `listeners`, as `autocompletion({ onOpenChange, … })` gives them. Opening
+ * or closing is one change: the query and the highlight it brings or drops aren't heard apart.
+ */
+export function autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }: AutocompletionListeners): Extension {
+  const options = { source: listSource };
+  return union(
+    changeListener(key, (state) => !!key.getState(state)?.open, onOpenChange, options),
+    changeListener(key, (state) => (key.getState(state)?.open ? queryOf(state) : undefined), onQueryChange, options),
+    changeListener(key, (state) => key.getState(state)?.open?.highlighted, onHighlightChange, options),
+  );
+}
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
 export function autocompletionOf(state: EditorState): CompletionState | null {

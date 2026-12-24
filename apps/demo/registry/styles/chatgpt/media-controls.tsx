@@ -6,8 +6,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
 import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
-import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
-import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
+import { usePhrase } from "@editor-components/react";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type ComponentProps, type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,18 +38,14 @@ import { cn } from "@/lib/utils";
 export const mediaButton =
   "h-6 min-w-6 gap-1 border-0 px-1 text-[length:inherit] hover:text-popover-foreground aria-pressed:text-primary dark:hover:bg-accent rounded-[9999px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/60 dark:aria-expanded:text-muted-foreground data-popup-open:bg-muted/67.5 cn-media-controls";
 
-const extension = bubbleMenu();
-
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, in shadcn's popover colors. Adds
- * `bubbleMenu` while mounted.
+ * Escape goes back. A Base UI toolbar in `EditorPopoverContent`, in shadcn's popover colors.
+ * `useBubbleMenu` adds `bubbleMenu` while mounted.
  */
 export function MediaToolbar(props: MediaToolbarProps) {
-  useExtension(extension);
-  const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
-  return ready ? <MediaToolbarPopup {...props} /> : null;
+  return <MediaToolbarPopup {...props} />;
 }
 
 export interface MediaToolbarProps extends Omit<Toolbar.Root.Props, "children"> {

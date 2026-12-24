@@ -104,8 +104,11 @@ declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly
 declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
 type ViewAttributes = Readonly<Record<string, string | undefined>>;
 type AttributesFor<T> = ViewAttributes | ((value: T) => ViewAttributes | null | undefined);
-declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, Readonly<Record<string, readonly AttributesFor<Node>[]>>>;
-declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, Readonly<Record<string, readonly AttributesFor<Mark>[]>>>;
+type ByName<T> = Readonly<Record<string, readonly AttributesFor<T>[]>>;
+declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>>;
+declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>>;
+declare const nodeContext: () => Extension;
+declare const markAttributesOf: (state: EditorState, mark: Mark) => Record<string, string>;
 declare function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefined, value: T): Record<string, string>;
 declare const attributesOf: (state: EditorState, name: string, node: Node) => Record<string, string>;
 declare function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void;
@@ -199,12 +202,14 @@ interface ChangeDetails<Reason extends string = ChangeReason> {
     cancel(): void;
     readonly isCanceled: boolean;
 }
-declare function changeDetails<Reason extends string>({ reason, event }: ChangeSource<Reason>): ChangeDetails<Reason>;
 declare const markSource: (tr: Transaction, source: ChangeSource) => Transaction;
-declare function reasonOf(tr: Transaction, state: EditorState): ChangeReason;
-declare const sourceOf: (tr: Transaction, state: EditorState) => ChangeSource;
+declare function sourceOf(tr: Transaction, state: EditorState): ChangeSource;
 type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
-declare function tellChange<T, Reason extends string>(listeners: readonly (ChangeListener<T, Reason> | undefined)[], value: T, source: ChangeSource<Reason>): boolean;
+interface ChangeListenerOptions {
+    source?: ((tr: Transaction, before: EditorState, after: EditorState) => ChangeSource) | undefined;
+}
+declare function changeListener<T>(field: PluginKey, select: (state: EditorState) => T | undefined, listener: ChangeListener<T> | undefined, { source }?: ChangeListenerOptions): Extension;
+declare const isChangeCanceled: (tr: Transaction, field: PluginKey) => boolean;
 declare class ViewPlugin<V extends PluginView> implements Extension {
     readonly extension?: never;
     static define<V extends PluginView>(create: (view: EditorView) => V, spec: ViewPlugin.Spec): ViewPlugin<V>;
@@ -294,9 +299,12 @@ interface DiagnosticCodes {
     "composer/no-attachment": "composer";
     "composer/no-attachments": "composer";
     "composer/outside-attachment": "composer";
+    "composer/send-failed": "composer";
     "core/config-conflict": "core";
+    "core/dispatch-in-listener": "core";
     "core/duplicate-name": "core";
     "core/facet-cycle": "core";
+    "core/menu-item-threw": "core";
     "core/no-doc-node": "core";
     "core/no-dom": "core";
     "core/no-empty-doc": "core";
@@ -334,7 +342,6 @@ interface DiagnosticCodes {
     "table-of-contents/component-with-filter": "table-of-contents";
     "table/invalid-colwidth": "table";
     "table/outside-root": "table";
-    "toolbar/missing-extension": "toolbar";
 }
 type DiagnosticCode = keyof DiagnosticCodes;
 interface EditorDiagnostic {
@@ -342,7 +349,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeDetails, clearFormatting, commandItem, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, keymap, markAttributes, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, reasonOf, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, tellChange, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, wrapItem };
+export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, correction, createState, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, wrapItem };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -403,6 +410,7 @@ interface ResolveExtensionOptions {
     state?: EditorState | undefined;
 }
 declare function resolveExtension(extension: Extension, { schema: existing, compartments, state }?: ResolveExtensionOptions): ResolvedExtension;
+declare const componentsOf: (state: EditorState) => Components;
 declare function settle(state: EditorState): EditorState;
 interface ExtensionContext {
     schema: Schema;
@@ -454,6 +462,22 @@ declare function recordTransactions(view: EditorView, startState: EditorState, a
     transactions: readonly Transaction[];
 }): void;
 declare function addTransactionListener(view: EditorView, listener: TransactionListener): () => void;
+type ChangeReason = "keyboard" | "pointer" | "input" | "paste" | "drop" | "cut" | "remote" | "imperative" | (string & {});
+interface ChangeDetails<Reason extends string = ChangeReason> {
+    readonly reason: Reason;
+    readonly event: Event | undefined;
+    cancel(): void;
+    readonly isCanceled: boolean;
+}
+interface AppliedDispatch {
+    readonly state: EditorState;
+    readonly transactions: readonly Transaction[];
+}
+interface ApplyDispatchOptions {
+    view?: EditorView | null | undefined;
+    onChange?: ((applied: AppliedDispatch, details: ChangeDetails) => void) | undefined;
+}
+declare function applyDispatch(state: EditorState, tr: Transaction, { view, onChange }?: ApplyDispatchOptions): AppliedDispatch | null;
 declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
 declare function correctTransaction(state: EditorState, tr: Transaction): Transaction;
 declare const remoteEffect: StateEffect.Type<true>;
@@ -469,18 +493,17 @@ declare const ownUndoEvent: Facet<(tr: Transaction, state: EditorState) => boole
 declare const isOwnUndoEvent: (tr: Transaction, state: EditorState) => boolean;
 declare const historyTransaction: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isHistoryTransaction(tr: Transaction, state: EditorState): boolean;
-declare function readDOMSelection(view: EditorView): void;
-declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
+declare const keepsBlockMarks: Facet<boolean, boolean>;
+declare function nodeMarksAsAttrs(): Extension;
+declare function withNodeMarks(doc: Node): Node;
 type Direction = "ltr" | "rtl";
 declare function textDirection(view: EditorView): Direction;
 declare namespace textDirection {
     var at: typeof textDirectionAt;
 }
 declare function textDirectionAt(view: EditorView, pos: number): Direction;
-declare const keepsBlockMarks: Facet<boolean, boolean>;
-declare function nodeMarksAsAttrs(): Extension;
-declare function withNodeMarks(doc: Node): Node;
-export { type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, carryOver, copyMeta, correctTransaction, dispatchTransaction, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, readDOMSelection, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+declare const hasMarkComponents: Facet<boolean, boolean>;
+export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, hasMarkComponents, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

@@ -110,12 +110,12 @@ export function addEffects(tr: Transaction, ...effects: StateEffect<unknown>[]):
  * private, so a key no module here knows (a plugin's, an app's) isn't kept; what this library marks
  * rides on effects, which are.
  */
-const KEPT_META = ["addToHistory", "closeHistory$", "composition", "editorSource", "paste", "pointer", "uiEvent"] as const;
+const KEPT_META = ["addToHistory", "closeHistory$", "composition", "editorSource", "editorViewEvent", "paste", "pointer", "uiEvent"] as const;
 
 /**
  * Copy `from`'s meta to `to`, for a transaction made in place of another (a rebase, a suggestion's
  * record): each key ProseMirror's modules set (`addToHistory`, `closeHistory`'s, `composition`,
- * `paste`, `pointer`, `uiEvent`) and what made it (`markSource`) that `from` has, but those in `skip`. Returns `to`.
+ * `paste`, `pointer`, `uiEvent`) and what made it (`markSource`, the view's event) that `from` has, but those in `skip`. Returns `to`.
  */
 export function copyMeta(from: Transaction, to: Transaction, skip: readonly string[] = []): Transaction {
   for (const key of KEPT_META) {

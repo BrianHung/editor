@@ -3,27 +3,7 @@
    ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has
    them, and otherwise follow the light or dark color scheme. Every token is in the
    `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.table-of-contents,
-  editor-components.block-selection,
-  editor-components.autocomplete,
-  editor-components.extensions,
-  editor-components.code-block,
-  editor-components.mermaid,
-  editor-components.collaboration,
-  editor-components.mentions,
-  editor-components.page,
-  editor-components.table,
-  editor-components.math,
-  editor-components.media,
-  editor-components.embed,
-  editor-components.columns,
-  editor-components.comments,
-  editor-components.review,
-  editor-components.message,
-  editor-components.styles,
-  editor-components.state;
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
 
 @layer editor-components.tokens {
   :where(:root) {

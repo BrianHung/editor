@@ -1,4 +1,5 @@
 import { type Compartment, type Extension, StateEffect } from "@editor-components/core";
+import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /**
@@ -28,28 +29,36 @@ export function withoutAsk(asks: Asks, compartment: Compartment, extension: Exte
 export const latestAsk = (asks: Asks, compartment: Compartment): Extension | undefined => asks.get(compartment)?.at(-1);
 
 /**
- * The compartments of a view whose state the app keeps (its own `<ProseMirror state>`), swapped in a
- * transaction (`compartment.reconfigure`) as each part asks, and given back to the one before when
- * a part lets go, or to what the tree held once none is left. Plugins and keys in a compartment
- * change once the app's dispatch settles the state (`settle`, from `@editor-components/core/binding`).
- * The parts ask from their effects and let go in cleanups, where react-prosemirror's dispatch can't
- * flush a render, so it dispatches in a microtask.
+ * The compartments the parts ask to hold something else (`useCompartment`), swapped in a transaction
+ * (`compartment.reconfigure`) through the editor's own dispatch as each part asks, and given back to
+ * the one before when a part lets go, or to what the tree held once none is left. Plugins and keys
+ * in a compartment change as the dispatch settles the state (`applyDispatch`). `Editor.Root`
+ * dispatches at once, before paint; under a `<ProseMirror>` of the app's own the parts ask from its
+ * effects and let go in cleanups, where react-prosemirror's dispatch can't flush a render, so the
+ * swap is dispatched in a microtask.
  */
 export class Swaps {
   private asks: Asks = noAsks;
   /** What each compartment held before its first ask, given back once none is left. */
   private readonly trees = new Map<Compartment, Extension>();
-  /** What each compartment is to hold once the microtask runs: the last asked wins. */
+  /** What each compartment is to hold once the swaps are dispatched: the last asked wins. */
   private readonly pending = new Map<Compartment, Extension>();
 
-  constructor(private readonly view: EditorView) {}
+  constructor(
+    /** The editor's newest state. */
+    private readonly state: () => EditorState | null,
+    private readonly dispatch: (tr: Transaction) => void,
+    /** When to dispatch what is pending: now, or in a microtask. */
+    private readonly schedule: (flush: () => void) => void,
+  ) {}
 
   /** Have `compartment` hold `extension`; returns how to let go. */
   ask(compartment: Compartment, extension: Extension): () => void {
     if (!this.asks.has(compartment)) {
       // A tree given back but not yet shown is still the tree.
-      const tree = this.pending.get(compartment) ?? compartment.get(this.view.state);
-      if (tree === undefined) return () => {};
+      const state = this.state();
+      const tree = this.pending.get(compartment) ?? (state && compartment.get(state));
+      if (tree === undefined || tree === null) return () => {};
       this.trees.set(compartment, tree);
     }
     this.asks = withAsk(this.asks, compartment, extension);
@@ -70,8 +79,9 @@ export class Swaps {
    * empty box), which holds none of the swaps. What it holds is the tree's now, and the ask goes in again.
    */
   restore(compartment: Compartment) {
-    const holds = compartment.get(this.view.state);
-    if (!this.asks.has(compartment) || holds === undefined || this.pending.has(compartment) || holds === latestAsk(this.asks, compartment)) return;
+    const state = this.state();
+    const holds = state && compartment.get(state);
+    if (!this.asks.has(compartment) || !holds || this.pending.has(compartment) || holds === latestAsk(this.asks, compartment)) return;
     this.trees.set(compartment, holds);
     this.show(compartment);
   }
@@ -79,24 +89,33 @@ export class Swaps {
   private show(compartment: Compartment) {
     const extension = latestAsk(this.asks, compartment) ?? this.trees.get(compartment);
     if (extension === undefined) return;
-    if (!this.pending.size) queueMicrotask(() => this.flush());
+    const due = !this.pending.size;
     this.pending.set(compartment, extension);
+    if (due) this.schedule(() => this.flush());
   }
 
+  /** One transaction for every swap pending. */
   private flush() {
-    const { view } = this;
-    for (const [compartment, extension] of this.pending) {
-      this.pending.delete(compartment);
-      if (!view.isDestroyed && compartment.get(view.state) !== extension) view.dispatch(StateEffect.add(view.state.tr, compartment.reconfigure(extension)));
-    }
+    const state = this.state();
+    const effects = state ? [...this.pending].filter(([compartment, extension]) => compartment.get(state) !== extension) : [];
+    this.pending.clear();
+    if (state && effects.length) this.dispatch(StateEffect.add(state.tr, ...effects.map(([compartment, extension]) => compartment.reconfigure(extension))));
   }
 }
 
 const swaps = new WeakMap<EditorView, Swaps>();
 
-/** The compartment swaps of a view whose state the app keeps. */
+/** The compartment swaps of a view whose state the app keeps, dispatched to the view in a microtask. */
 export function swapsOf(view: EditorView): Swaps {
   let found = swaps.get(view);
-  if (!found) swaps.set(view, (found = new Swaps(view)));
+  if (!found)
+    swaps.set(
+      view,
+      (found = new Swaps(
+        () => (view.isDestroyed ? null : view.state),
+        (tr) => view.dispatch(tr),
+        (flush) => queueMicrotask(flush),
+      )),
+    );
   return found;
 }

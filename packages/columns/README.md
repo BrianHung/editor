@@ -41,7 +41,7 @@ After each edit, the editor repairs rows. A row with one column becomes its bloc
 
 ## React
 
-`useColumnResize()` from `@editor-components/columns/react` gives the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). While the handle is dragged, the widths show in `--editor-column-preview-width` (`columns.previewWidths`, a decoration). They are stored as one change when the drag ends. `@editor-components/columns/styles.css` lays out columns from both variables. The registry's `column-controls` builds the handle on Base UI.
+`useColumnResize()` from `@editor-components/columns/react` gives the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). While the handle is dragged, the widths show in `--editor-column-preview-width` (`columns.previewWidths`, a decoration). They are stored as one change when the drag ends. The registry lays out columns from both variables. The registry's `column-controls` builds the handle on Base UI.
 
 Commands: `columns.insert(count)`, `columns.wrap(count)`, `columns.placeBeside({ from, to, target, side })` and `columns.setWidths(widths, pos?)` (the selection's row by default).
 

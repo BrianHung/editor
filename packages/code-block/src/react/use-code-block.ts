@@ -3,7 +3,7 @@ import { createContext, useContext, useCallback, useMemo } from "react";
 import { type CodeLanguage, codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type ChangeListener, type ChangeSource, editorError, isDOMElement, markSource, tellChange } from "@editor-components/core";
+import { type ChangeListener, type ChangeSource, changeDetails, editorError, isDOMElement, markSource } from "@editor-components/core";
 import type { Transaction } from "prosemirror-state";
 
 /** A code block, as its header and preview read it. */
@@ -102,7 +102,10 @@ export function useCodeLanguageMenu({ languages = codeBlock.languages, onPick }:
   );
   const pick = useCallback(
     (id: string, source: ChangeSource = { reason: "imperative" }) => {
-      if (!view || pos === null || tellChange([onPick], id, source)) return;
+      if (!view || pos === null) return;
+      const details = changeDetails(source);
+      onPick?.(id, details);
+      if (details.isCanceled) return;
       const dispatch = (tr: Transaction) => view.dispatch(markSource(tr, source));
       codeBlock.setLanguage(id, pos)(view.state, dispatch);
       codeBlock.closeLanguageMenu(view.state, dispatch);

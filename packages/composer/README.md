@@ -89,10 +89,10 @@ Every `Composer.Root` prop can change without a new editor. The editor's props s
 
 ### A view you own
 
-The box also works inside react-prosemirror's `<ProseMirror>` when your app keeps the state, as it keeps an issue's other fields. Put `composer()` in that state, and record and settle each transaction as `@editor-components/react` describes.
+The box also works inside react-prosemirror's `<ProseMirror>` when your app keeps the state, as it keeps an issue's other fields. Put `composer()` and `ownedView()` in that state, give the view `viewComponentsOf(state)`, and dispatch with `useEditorDispatch(setState)`, all from `@editor-components/react`.
 
 ```tsx fragment
-<ProseMirror state={state} dispatchTransaction={dispatch}>
+<ProseMirror state={state} dispatchTransaction={useEditorDispatch(setState)} {...viewComponentsOf(state)}>
   <Composer.Root placeholder="Add a description" onSend={save}>
     <Composer.Content />
     <Composer.Send>Save</Composer.Send>
@@ -207,7 +207,7 @@ With `composer({ attachments: true })`, pasted or dropped files go to the tray, 
 
 In the tray, the arrow keys, Home and End move between files, and Backspace or Delete removes one. → past the last file, or Escape, returns to the text.
 
-The placeholder is the text's `aria-placeholder`. By default it is also `data-placeholder` on the empty block, which `base.css` draws. `composer({ markEmptyBlock: false })` turns that off.
+The placeholder is the text's `aria-placeholder`. By default it is also `data-placeholder` on the empty block, which the registry's styles draw. `composer({ markEmptyBlock: false })` turns that off.
 
 Without React, use `composer({ attachments: true })` and `composer.connect(view, { onSend, onRefused, upload })` for the handlers; `Composer.Root` calls it from its props. Then `composer.addAttachments(files)`, `composer.convertAttachmentToText(id)`, `composer.removeAttachment(id)`, `composer.retryAttachment(id)` and `composer.attachmentsOf(state)`. Upload progress is kept outside the editor's state, so it never redraws the editor. `composer.uploadProgressOf(view)` returns a store to subscribe to (`get(id)`, `subscribe(listener)`), or null without a composer.
 

@@ -1,33 +1,29 @@
 import {
   type ChangeDetails,
-  changeDetails,
-  sourceOf,
   type Compartment,
   type Content,
   type DiagnosticCode,
   type EditorMode,
   type Extension,
   setContent,
+  StateEffect,
   union,
-  changedMapping,
   logWarning,
   mode,
 } from "@editor-components/core";
-import { correctTransaction, rebaseTransaction, recordTransactions, resolveExtension, settle } from "@editor-components/core/binding";
+import type { AppliedDispatch } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
-import { type EditorState, type Plugin, Selection, type Transaction } from "prosemirror-state";
+import { type EditorState, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { type Asks, latestAsk, noAsks, withAsk, withoutAsk } from "../compartments";
+import { useCallback, useRef, useState } from "react";
+import { Swaps } from "../compartments";
+import type { Dispatcher } from "../dispatcher";
 import { useIsomorphicLayoutEffect, useLatest } from "../hooks";
-
-/** The newest state the Root applied, which can be ahead of the one React last drew (a plugin view dispatching as the view updates). */
-export type Latest = { current: EditorState };
 
 /**
  * What `Editor.Root`'s `onStateChange` and `onDocChange` hear with the new value: why it changed
- * (`reasonOf` the dispatched transaction), the key behind it, the transactions that made it and the
- * state they made, and `cancel()`, which refuses them, as a filter would.
+ * (`sourceOf` the dispatched transaction), the key behind it, the transactions that made it and the
+ * state they made, and `cancel()`, which refuses them, as a change listener's does.
  */
 export interface EditorChangeDetails extends ChangeDetails {
   /** The dispatched transaction first, then those plugins appended to it, as `EditorState.applyTransaction` returns them. */
@@ -42,79 +38,29 @@ export interface ChangeListeners {
 }
 
 /**
- * The view's `dispatchTransaction` for the state the Root keeps, `latest` its newest: each transaction applied to the
- * newest state, through the extensions' and the mode's filters, and the app told. A transaction is
- * made from the state the view last drew, which can be older than the newest (a plugin view
- * dispatching as the view updates, before React draws the one before it), so one made from an
- * older document is rebased over what was applied since, as prosemirror-collab rebases a peer's.
+ * The Root's dispatch, for the view and for its own writes (a new mode, the parts' extensions and
+ * compartments): `dispatcher`'s, with the app's listeners last among the change listeners, so a
+ * `cancel()` there refuses the change before anything keeps it.
  */
-export function useRebasingDispatch(latestState: Latest, setState: (state: EditorState) => void, state: EditorState, listeners: ChangeListeners) {
-  // What was applied since the state the view last drew, oldest first.
-  const applied = useRef<readonly Transaction[]>([]);
-  const update = useCallback(
-    (next: EditorState, transactions: readonly Transaction[] = []) => {
-      // A state made afresh (content in place of the empty document) has nothing to rebase over.
-      applied.current = transactions.length || next.doc === latestState.current.doc ? [...applied.current, ...transactions] : [];
-      latestState.current = next;
-      setState(next);
-    },
-    [latestState, setState],
-  );
-  // Drawn: nothing is made from a state before this one any more.
-  useIsomorphicLayoutEffect(() => {
-    const from = applied.current.findIndex((tr) => tr.before === state.doc);
-    applied.current = from < 0 ? [] : applied.current.slice(from);
-  }, [state]);
+export function useRootDispatch(dispatcher: Dispatcher, view: { readonly current: EditorView | null }, listeners: ChangeListeners) {
   const latest = useLatest(listeners);
-  const commit = useCallback(
-    (view: EditorView | null, prev: EditorState, tr: Transaction) => {
-      const result = prev.applyTransaction(tr);
-      // Refused (by the mode, or another filter): nothing happened.
-      if (result.state === prev) return;
-      // A compartment reconfigured past facet values gets its plugins now.
-      const state = settle(result.state);
-      const details: EditorChangeDetails = Object.assign(changeDetails(sourceOf(tr, prev)), {
-        transactions: result.transactions,
-        state,
-      });
-      latest.current.onStateChange?.(state, details);
-      if (state.doc !== prev.doc) latest.current.onDocChange?.(state.doc, details);
-      if (details.isCanceled) return;
-      if (view) recordTransactions(view, prev, result);
-      update(state, result.transactions);
-    },
-    [update],
-  );
+  const onChange = useCallback((applied: AppliedDispatch, details: ChangeDetails) => {
+    const { onStateChange, onDocChange } = latest.current;
+    if (!onStateChange && !onDocChange) return;
+    const told: EditorChangeDetails = Object.assign(details, applied);
+    const before = applied.transactions[0]?.before;
+    onStateChange?.(applied.state, told);
+    if (!told.isCanceled && applied.state.doc !== before) onDocChange?.(applied.state.doc, told);
+  }, []);
+  // The view's: `this` is the view a transaction was dispatched to. The Root's own writes are made from the newest state.
   const dispatchTransaction = useCallback(
-    function dispatchTransaction(this: EditorView, dispatched: Transaction) {
-      const prev = latestState.current;
-      const current = dispatched.before === prev.doc ? dispatched : rebaseTransaction(dispatched, applied.current, prev);
-      if (!current) {
-        if (process.env.NODE_ENV !== "production")
-          logWarning(
-            "react/transaction-dropped",
-            "Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows.",
-          );
-        return;
-      }
-      // As the editor records it (an edit as suggestions), applied in its place; the state's own
-      // filters then refuse what the mode doesn't allow.
-      const tr = correctTransaction(prev, current);
-      // A transaction made from the view's state, which can be older than the newest, carries that
-      // state's selection and stored marks. One that leaves the selection alone keeps the newest
-      // instead, so a caret the arrows just moved doesn't go back, and the newest stored marks, as it
-      // would have, unless it set its own or changed the text: ⌘B on a caret stays on.
-      if (!tr.selectionSet) {
-        const selection = prev.selection.map(tr.doc, changedMapping(tr));
-        const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
-        if (!selection.eq(tr.selection)) tr.setSelection(selection).setStoredMarks(marks);
-        else if (marks !== tr.storedMarks) tr.setStoredMarks(marks);
-      }
-      commit(this, prev, tr);
+    function dispatchTransaction(this: EditorView, tr: Transaction) {
+      dispatcher.dispatch(this, tr, onChange);
     },
-    [latestState, commit],
+    [dispatcher, onChange],
   );
-  return { update, commit, dispatchTransaction };
+  const dispatch = useCallback((tr: Transaction) => dispatcher.dispatch(view.current, tr, onChange), [dispatcher, view, onChange]);
+  return { dispatchTransaction, dispatch };
 }
 
 /**
@@ -123,25 +69,26 @@ export function useRebasingDispatch(latestState: Latest, setState: (state: Edito
  * document as the app's own write (`mode.markBookkeeping`), from the state the editor has, so its
  * plugins keep their state: the content is where the editor starts, not an edit to undo or suggest.
  */
-export function useDeferredContent(latestState: Latest, waiting: Content | undefined, onPage: boolean, update: (state: EditorState) => void) {
+export function useDeferredContent(dispatcher: Dispatcher, waiting: Content | undefined, onPage: boolean) {
   const pending = useRef(waiting);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the editor is first on the page.
   useIsomorphicLayoutEffect(() => {
     const content = pending.current;
     if (content === undefined || !onPage) return;
     pending.current = undefined;
-    const state = latestState.current;
-    setContent(content)(state, (tr) => update(state.apply(mode.markBookkeeping(tr.setSelection(Selection.atStart(tr.doc))))));
+    const state = dispatcher.newest();
+    setContent(content)(state, (tr) => dispatcher.keep(state.apply(mode.markBookkeeping(tr.setSelection(Selection.atStart(tr.doc))))));
   }, [onPage]);
 }
 
 /**
- * Extensions added while the editor runs (a menu's keys, from `useExtension`) and compartments
- * asked to hold something else (`useCompartment`). Their plugins are resolved against the state's
- * schema with the base, so every plugin keeps its state, and are in the state before paint, so a
- * menu's keys are there before a key can come. `own` are the Root's plugins, kept last.
+ * Extensions added while the editor runs (a menu's keys, from `useExtension`), held in a
+ * compartment of the Root's own, and the compartments the parts ask to hold something else
+ * (`useCompartment`). Each change is a `compartment.reconfigure` the Root dispatches, before paint,
+ * so a menu's keys are there before a key can come, and `onStateChange` hears it: every plugin
+ * keeps its state, and the schema stays as it is.
  */
-export function useAddedExtensions(latestState: Latest, base: Extension, own: readonly Plugin[], update: (state: EditorState) => void) {
+export function useAddedExtensions(extras: Compartment, dispatcher: Dispatcher, dispatch: (tr: Transaction) => void) {
   const [added, setAdded] = useState<readonly Extension[]>(NONE);
   const addExtension = useCallback((more: Extension) => {
     setAdded((list) => [...list, more]);
@@ -152,51 +99,33 @@ export function useAddedExtensions(latestState: Latest, base: Extension, own: re
         return at < 0 ? list : [...list.slice(0, at), ...list.slice(at + 1)];
       });
   }, []);
-  const [asks, setAsks] = useState<Asks>(noAsks);
-  const reconfigure = useCallback((compartment: Compartment, more: Extension) => {
-    setAsks((map) => withAsk(map, compartment, more));
-    return () => setAsks((map) => withoutAsk(map, compartment, more));
-  }, []);
-  const contents = useMemo(() => {
-    const top = new Map<Compartment, Extension>();
-    for (const compartment of asks.keys()) {
-      const latest = latestAsk(asks, compartment);
-      if (latest) top.set(compartment, latest);
-    }
-    return top;
-  }, [asks]);
-  const schema = latestState.current.schema;
-  // Reusing the editor's plugins and components until an extension comes or goes.
-  const resolved = useMemo(
-    () => resolveExtension(union(base, ...added), { schema, compartments: contents, state: latestState.current }),
-    [base, added, contents, schema, latestState],
+  const [swaps] = useState(
+    () =>
+      new Swaps(
+        () => dispatcher.newest(),
+        dispatch,
+        (flush) => flush(),
+      ),
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the state is the Root's for its life, read as it stands now.
   useIsomorphicLayoutEffect(() => {
-    // Nothing added or swapped yet: the state already has the base's plugins.
-    if (added === NONE && asks === noAsks) return;
-    update(latestState.current.reconfigure({ plugins: [...resolved.plugins, ...own] }));
-  }, [added, asks, resolved, own, update]);
-  return { resolved, addExtension, reconfigure };
+    // Nothing added yet: the compartment already holds none.
+    if (added === NONE) return;
+    dispatch(StateEffect.add(dispatcher.newest().tr, extras.reconfigure(union(...added))));
+  }, [added, dispatcher, dispatch, extras]);
+  return { addExtension, swaps };
 }
 
 const NONE: readonly Extension[] = [];
 
 /**
  * A new `mode` prop, set as a part would set it, with `mode.set`: one way to write the mode, so the
- * prop and a part that switched it never hold it apart. Applied as every transaction is, so
+ * prop and a part that switched it never hold it apart. Dispatched as every transaction is, so
  * `onStateChange` hears it.
  */
-export function useModeProp(
-  editorMode: EditorMode,
-  latestState: Latest,
-  view: { readonly current: EditorView | null },
-  commit: (view: EditorView | null, prev: EditorState, tr: Transaction) => void,
-) {
+export function useModeProp(editorMode: EditorMode, dispatcher: Dispatcher, dispatch: (tr: Transaction) => void) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new mode sets it.
   useIsomorphicLayoutEffect(() => {
-    const prev = latestState.current;
-    mode.set(editorMode)(prev, (tr) => commit(view.current, prev, tr));
+    mode.set(editorMode)(dispatcher.newest(), dispatch);
   }, [editorMode]);
 }
 

@@ -29,6 +29,7 @@ import type { EditorView } from "prosemirror-view";
 import { type DependencyList, type RefCallback, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { swapsOf } from "./compartments";
 import { EditorContext } from "./context";
+import { useInProseMirror } from "./rpm";
 
 /** `useLayoutEffect` in a browser, `useEffect` on a server, where React 18 warns about a layout effect it can't run. */
 export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
@@ -95,16 +96,8 @@ function useSelected<T>(select: (state: EditorState) => T, equal: (a: T, b: T) =
       return last.value;
     };
   }, [select, equal]);
-  let value: T;
-  let selected = false;
-  try {
-    // biome-ignore lint/correctness/useHookAtTopLevel: outside a <ProseMirror> it throws before it keeps any hook state, and a component is inside one or not for its whole life.
-    value = useEditorStateSelector((state) => ((selected = true), selector(state)));
-  } catch (error) {
-    // react-prosemirror's store is private, and null outside a <ProseMirror>, where its hook throws before it selects.
-    if (selected) throw error;
-    value = outside();
-  }
+  // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
+  const value = useInProseMirror() ? useEditorStateSelector(selector) : outside();
   useIsomorphicLayoutEffect(() => {
     committed.current = { value };
   });
@@ -118,16 +111,12 @@ function useSelected<T>(select: (state: EditorState) => T, equal: (a: T, b: T) =
  */
 export function useEditorView(): EditorView | null {
   const [view, setView] = useState<EditorView | null>(null);
-  try {
-    // biome-ignore lint/correctness/useHookAtTopLevel: outside a <ProseMirror> it throws before it keeps any hook state, and a component is inside one or not for its whole life.
+  if (useInProseMirror())
+    // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
     useEditorEffect((mounted) => {
       setView(mounted);
       return () => setView(null);
     }, []);
-  } catch (error) {
-    // react-prosemirror's context is private: outside a <ProseMirror> its effect throws a TypeError reading it.
-    if (!(error instanceof TypeError)) throw error;
-  }
   return view;
 }
 
@@ -229,16 +218,16 @@ export function useKeymap(keys: KeyBindings, { prec = Prec.default }: UseKeymapO
 
 /**
  * Hold `extension` in `compartment` while the component is mounted, giving the compartment back
- * what the tree put in it when it unmounts. Under a `<ProseMirror>` whose state is the app's, the
- * compartment is swapped in a transaction (`compartment.reconfigure`), its facet values at once and
- * its plugins once the app's dispatch settles the state (`settle`, from
- * `@editor-components/core/binding`), and swapped in again when the app sets a state of its own.
- * Pass a stable extension (memoized), as to `useExtension`.
+ * what the tree put in it when it unmounts. The compartment is swapped in a transaction
+ * (`compartment.reconfigure`) through the editor's dispatch, its facet values at once and its
+ * plugins as the dispatch settles the state (`applyDispatch`): `Editor.Root` dispatches it before
+ * paint, and under a `<ProseMirror>` whose state is the app's it is dispatched in a microtask, and
+ * again when the app sets a state of its own. Pass a stable extension (memoized), as to `useExtension`.
  */
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const context = useContext(EditorContext);
   const drawnOnly = useIsEditorStatic();
-  useIsomorphicLayoutEffect(() => context?.reconfigure(compartment, extension), [context, compartment, extension]);
+  useIsomorphicLayoutEffect(() => context?.swaps.ask(compartment, extension), [context, compartment, extension]);
   const owned = !context && !drawnOnly;
   const holds = useEditorState((state) => compartment.get(state));
   useEditorEffect((view) => (owned ? swapsOf(view).ask(compartment, extension) : undefined), [owned, compartment, extension]);
@@ -295,13 +284,8 @@ const phrasesOf = (state: EditorState) => phrases.get(state);
 
 /** The nearest editor's translations, and none outside one. */
 function useTranslations(): readonly Phrases[] {
-  try {
-    // biome-ignore lint/correctness/useHookAtTopLevel: as in useEditorState, it throws only outside a <ProseMirror>, before it keeps any hook state.
-    return useEditorStateSelector(phrasesOf);
-  } catch {
-    // react-prosemirror's store is private, and its hook throws outside a <ProseMirror>, before it selects.
-    return none;
-  }
+  // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
+  return useInProseMirror() ? useEditorStateSelector(phrasesOf) : none;
 }
 
 /**
