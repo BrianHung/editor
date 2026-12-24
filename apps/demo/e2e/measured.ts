@@ -96,3 +96,37 @@ export function visibleShadows(locator: Locator): Promise<string[]> {
     return layers.filter((layer) => !transparent(layer));
   });
 }
+
+/**
+ * A color as it is painted: `prop` of the element drawn over the backgrounds under it, up to the
+ * first opaque one, as `rgb(r, g, b)`. A look names its colors by variables at an alpha
+ * (`bg-muted/16`), so a measured color is compared as it shows, not as it is written.
+ */
+export function painted(locator: Locator, prop = "background-color"): Promise<string> {
+  return locator.evaluate((el, prop) => {
+    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgba = (css: string) => {
+      if (!canvas) return [0, 0, 0, 0];
+      canvas.clearRect(0, 0, 1, 1);
+      canvas.fillStyle = "#0000";
+      canvas.fillStyle = css;
+      canvas.fillRect(0, 0, 1, 1);
+      return [...canvas.getImageData(0, 0, 1, 1).data];
+    };
+    const layers = [rgba(getComputedStyle(el).getPropertyValue(prop))];
+    for (let up = el.parentElement; up && (layers.at(-1)?.[3] ?? 0) < 255; up = up.parentElement) layers.push(rgba(getComputedStyle(up).backgroundColor));
+    let [r, g, b] = rgba(getComputedStyle(document.body).backgroundColor);
+    for (const [lr = 0, lg = 0, lb = 0, la = 0] of layers.reverse()) {
+      const a = la / 255;
+      [r, g, b] = [lr * a + r! * (1 - a), lg * a + g! * (1 - a), lb * a + b! * (1 - a)];
+    }
+    return `rgb(${Math.round(r!)}, ${Math.round(g!)}, ${Math.round(b!)})`;
+  }, prop);
+}
+
+/** Whether two `rgb()` colors are within `tolerance` of each other on every channel. */
+export function near(a: string, b: string, tolerance = 2): boolean {
+  const channels = (c: string) => (c.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+  const [x, y] = [channels(a), channels(b)];
+  return x.length === 3 && y.length === 3 && x.every((v, i) => Math.abs(v - (y[i] ?? 0)) <= tolerance);
+}

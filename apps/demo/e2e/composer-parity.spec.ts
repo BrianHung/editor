@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { near, painted } from "./measured";
 import { expect, test } from "./test";
 
 // The Claude and ChatGPT composers' behaviour against the apps', as measured on claude.ai and
@@ -273,7 +274,8 @@ test("chat box: one-line code takes its own row", { tag: "@landing" }, async ({ 
   expect(await token("const")).toEqual(["rgb(171, 79, 122)", "normal"]);
   expect(await token('"x"')).toEqual(["rgb(58, 132, 63)", "normal"]);
   expect(await token("// hi")).toEqual(["rgb(79, 79, 79)", "italic"]);
-  expect(await code.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(252, 252, 252)");
+  const fill = await painted(code);
+  expect(near(fill, "rgb(252, 252, 252)"), fill).toBe(true);
 });
 
 for (const style of ["Claude", "ChatGPT"] as const) {

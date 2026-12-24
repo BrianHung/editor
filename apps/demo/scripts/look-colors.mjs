@@ -47,6 +47,15 @@ const NAMED = [
   .split(" ");
 const UTILITY = new Map([...NAMED.map((n) => [`--${n}`, n]), ["--editor-selected", "editor-selection"]]);
 
+/** The colors Tailwind's theme names: shadcn's, the editor's (theme.css) and Tailwind's palette. */
+const THEME_COLORS = new Set([
+  ...UTILITY.values(),
+  ...[...readFileSync(fileURLToPath(new URL("../../../packages/react/src/styles/theme.css", import.meta.url)), "utf8").matchAll(/--color-([a-z0-9-]+):/g)].map(
+    (m) => m[1],
+  ),
+  ...[...readFileSync(createRequire(import.meta.url).resolve("tailwindcss/theme.css"), "utf8").matchAll(/--color-([a-z0-9-]+):/g)].map((m) => m[1]),
+]);
+
 const DARK_ROOT = (look) => new RegExp(`^(?:\\.style-${look}:where\\(\\.dark,\\s*\\.dark \\*\\)|:where\\(\\.dark\\)\\s+\\.style-${look})$`);
 
 /** `light-dark(a, b)`'s two halves, or null. */
@@ -402,7 +411,9 @@ function plain(c) {
   const mix = /^color-mix\(in_(?:srgb|oklab),_?currentColor_(\d+(?:\.\d+)?)%,_?transparent\)$/i.exec(m[2]);
   if (mix) return `${variants}${m[1]}-current/${mix[1]}`;
   const v = /^var\(--(?:color-)?([a-z0-9-]+)\)$/.exec(m[2]) ?? /^--alpha\(var\(--(?:color-)?([a-z0-9-]+)\)\/([\d.]+)%\)$/.exec(m[2]);
-  return v ? `${variants}${m[1]}-${v[1] === "editor-selected" ? "editor-selection" : v[1]}${v[2] ? `/${v[2]}` : ""}` : c;
+  const name = v && (v[1] === "editor-selected" ? "editor-selection" : v[1]);
+  // only a color Tailwind's theme has makes a utility: `bg-editor-collab-color` would draw nothing
+  return name && THEME_COLORS.has(name) ? `${variants}${m[1]}-${name}${v[2] ? `/${v[2]}` : ""}` : c;
 }
 
 /** The look's colors and what they are drawn over. */
