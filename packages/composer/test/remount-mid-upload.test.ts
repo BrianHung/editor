@@ -22,7 +22,7 @@ const mount = (state: EditorView["state"]) => {
   return view;
 };
 
-// A box remounted (popover closed and reopened under one Editor.Provider) while a file uploads:
+// A box remounted (popover closed and reopened over one state the app keeps) while a file uploads:
 // the old view aborts the upload on destroy, and the new one adopts the file but never starts it
 // again, so the attachment stays "uploading" and the message can never be sent.
 test("a box remounted mid-upload finishes (or restarts) the upload", async () => {

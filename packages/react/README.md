@@ -33,18 +33,18 @@ export default function Page() {
 
 `usePhrase()` returns `say(english, ...args)`, which translates a phrase through the editor's `phrases` facet (see core's [Phrases](../core/README.md#phrases)). Every part uses it. Outside an editor it returns the English. `useTextDirection()` returns the editor's text direction, for a part beside the text or a popup in a portal (`dir={useTextDirection()}`).
 
-`<Editor.Provider view={view} state={state}>` connects the hooks and parts to a view you create. Render it with `view.state` after every `updateState`. `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`mode`, `mode.set`).
+The hooks and parts read react-prosemirror's contexts, so they also work inside a `<ProseMirror state={state} dispatchTransaction={dispatch}>` of your own, whose state you keep. Make the state with `createState` and add react-prosemirror's `reactKeys()` plugin. In `dispatch`, apply the transaction, pass the result to `recordTransactions(view, before, applied)` so `useEffectListener` hears it, and `settle` the new state so a compartment's plugins take effect (both from `@editor-components/core/binding`). `useExtension` isn't available there; put the extension in your state. `useCompartment` swaps the compartment with a transaction, and swaps it in again when you set a new state.
 
 `extension`, `schema` and `defaultContent` are read on mount. `schema` replaces the schema made from the extension, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
 ### Hooks
 
-- `useEditorState(select, equal?)` re-renders a component only when its selected value changes.
+- `useEditorState(select, equal?)` re-renders a component only when its selected value changes. It is react-prosemirror's `useEditorStateSelector`, which keeps every part of one render on one state, plus `equal`: a new value equal to the last keeps the last one's identity.
 - `useCommand()` runs a command and returns focus to the text.
 - `useCommandEffect(make, deps)` runs a command after commit and when `deps` change, without taking focus: `useCommandEffect(() => setPeople(people), [people])`. `make` is memoized on `deps`; a null command does nothing. Biome's exhaustive-deps rule can check `deps` (see this repo's `biome.jsonc`).
 - `useExtension(extension)` adds plugins and keys while a component is mounted. An extension added by two components stays until both unmount.
 - `useKeymap(keys, { prec })` binds keys while mounted, at `Prec.default` unless set: `useKeymap({ "Mod-m": openModelPicker })`. `null` unbinds a key below it.
-- `useEffectListener(effect, fn)` runs `fn` for each effect of that kind, such as `bubbleMenu.focusRequested`, while mounted. It works under `Editor.Provider`.
+- `useEffectListener(effect, fn)` runs `fn` for each effect of that kind, such as `bubbleMenu.focusRequested`, while mounted. It works inside your own `<ProseMirror>` too.
 - `useFocusChange(fn)` calls `fn(focused, event)` when the text gains or loses focus, and once with `view.hasFocus()` for a new view.
 
 `<Editor.Static extension={extension} content={doc}>` renders a document with the extension's node views but no `EditorView`, for a server or a long list of messages. Under it, `useEditable()` is false, `useMode()` is `"view"`, `useEditorView()` is null, and `Editor.Content` is `contenteditable="false"` with no textbox role. Unchanged blocks keep their elements when `content` changes.
@@ -55,8 +55,8 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `mergeRefs`, `stateAttributes`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
+| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `stateAttributes`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |

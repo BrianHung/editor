@@ -1,4 +1,5 @@
 import { keydownHandler } from "prosemirror-keymap";
+import { markSource } from "./details";
 import { type Command, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -68,10 +69,29 @@ export const isComposingKey = (event: KeyboardEvent): boolean => imeKey(event) |
  */
 export const isComposing = (view: EditorView, event: KeyboardEvent): boolean => view.composing || imeKey(event);
 
-/** prosemirror-keymap's plugin, leaving the keys of a composition to the IME. */
+/**
+ * prosemirror-keymap's plugin, leaving the keys of a composition to the IME. What a key's command
+ * dispatches is marked with the key (`markSource`), so its listeners hear `"keyboard"` (`reasonOf`).
+ */
 export function composingKeymap(bindings: Readonly<Record<string, Command>>): Plugin {
-  const handle = keydownHandler(bindings);
-  return new Plugin({ props: { handleKeyDown: (view, event) => !isComposing(view, event) && handle(view, event) } });
+  let pressed: KeyboardEvent | null = null;
+  const marked: Record<string, Command> = {};
+  for (const [key, command] of Object.entries(bindings))
+    marked[key] = (state, dispatch, view) => command(state, dispatch && ((tr) => dispatch(pressed ? markSource(tr, { reason: "keyboard", event: pressed }) : tr)), view);
+  const handle = keydownHandler(marked);
+  return new Plugin({
+    props: {
+      handleKeyDown: (view, event) => {
+        if (isComposing(view, event)) return false;
+        pressed = event;
+        try {
+          return handle(view, event);
+        } finally {
+          pressed = null;
+        }
+      },
+    },
+  });
 }
 
 // The prosemirror-view internals the editor drives, in one place, each checked before it is used: a

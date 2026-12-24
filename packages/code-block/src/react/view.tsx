@@ -11,7 +11,7 @@ import {
   useNodeProps,
   usePhrase,
 } from "@editor-components/react";
-import { useMergedRef } from "@editor-components/react/utils";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import { useNodePos } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, type CSSProperties, forwardRef, useCallback } from "react";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
@@ -162,7 +162,7 @@ export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(f
   const empty = !nodeProps.node.content.size;
   const { contentDOMRef } = nodeProps;
   // The figcaption is both the node's element and the one that holds its text.
-  const element = useMergedRef(contentDOMRef, ref);
+  const element = useMergedDOMRefs(contentDOMRef, ref);
   return (
     <figcaption {...props} ref={element} data-placeholder={empty ? say("Write a caption…") : undefined}>
       {children}

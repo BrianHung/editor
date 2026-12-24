@@ -197,7 +197,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
   const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
   useIsomorphicLayoutEffect(() => (view ? composer.connect(view, latestHandlers(handlers)) : undefined), [view]);
-  // The props given win over `composer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
+  // The props given win over `composer`'s options: swapped in under a `<ProseMirror>` of the app's, as under `Editor.Root`.
   useCompartment(
     rootSettings,
     useMemo(

@@ -23,8 +23,8 @@ const mount = (state: EditorView["state"]) => {
   return view;
 };
 
-// A box remounted on its state (Editor.Content in a popover that closes and opens under one
-// Editor.Provider) takes the files its tray shows, though an upload's news has replaced each
+// A box remounted on its state (Editor.Content in a popover that closes and opens over one state
+// the app keeps) takes the files its tray shows, though an upload's news has replaced each
 // attachment since it was attached.
 test("a remounted box keeps and sends its tray's files", async () => {
   const first = mount(createState(union(composer({ attachments: true }), basicSetup())));

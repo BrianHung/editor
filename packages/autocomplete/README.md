@@ -117,7 +117,7 @@ The trigger and query sit in a `[data-autocomplete-query="@"]` span, and the pla
 
 The parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row), `Label` (the match in `<mark>`s) and `Status` (shown while no options are). Mark an option's hints, such as a key, `aria-hidden`, so its name is its label.
 
-The hook and parts read the nearest `Editor.Root`. For a view you own, put `autocompletion({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>`.
+The hook and parts read the nearest `Editor.Root`. They also work inside your own `<ProseMirror>`: put `autocompletion({ sources })` in its state and render the menu inside it.
 
 ```tsx fragment
 const list = useAutocomplete<Block>();

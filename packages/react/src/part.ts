@@ -8,10 +8,9 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-  type RefCallback,
   type SyntheticEvent,
-  useMemo,
 } from "react";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import { preventable, skipsEditorHandler } from "./keep-focus";
 
 /** A part's state, which its `className`, `style` and `render` are given and its `data-*` attributes say. */
@@ -74,16 +73,6 @@ export function mergePartProps(own: Readonly<Record<string, unknown>>, given: Re
   return out;
 }
 
-/** One ref from several, each set to the element. */
-export function mergeRefs<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallback<T> {
-  return (value) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") ref(value);
-      else if (ref) Reflect.set(ref, "current", value);
-    }
-  };
-}
-
 /** What `usePart` draws, as Base UI's `useRender` takes it. */
 export interface UsePartParameters<State extends PartState, E extends Element> {
   /** The app's `render`, if any. */
@@ -129,9 +118,7 @@ export function usePart<E extends Element>({
   props = noProps,
   base = noProps,
 }: UsePartParameters<PartState, E>): ReactElement | null {
-  const refs = isRefList(ref) ? ref : [ref];
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the refs themselves, however many are passed.
-  const merged = useMemo(() => (refs.length === 1 ? refs[0] : mergeRefs(...refs)), refs);
+  const merged = useMergedDOMRefs(...(isRefList(ref) ? ref : [ref]).map((each) => each ?? null));
   if (!enabled) return null;
   const { className, style, ...rest } = props;
   const { className: baseClass, style: baseStyle, ...baseRest } = base;

@@ -1,4 +1,5 @@
 import { docOf, stateOf } from "@editor-components/test-utils";
+import { useOwnedState } from "@editor-components/test-utils/react";
 import {
   Command,
   Compartment,
@@ -19,14 +20,14 @@ import { history } from "@editor-components/extensions/history";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { basicSetup } from "@editor-components/basic";
-import { StrictMode, startTransition, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { StrictMode, startTransition, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { useNodePos } from "@handlewithcare/react-prosemirror";
+import { ProseMirror, useNodePos } from "@handlewithcare/react-prosemirror";
 import { type EditorState, Plugin, TextSelection, type Transaction } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   Editor,
@@ -379,33 +380,18 @@ test("useCompartment swaps and restores a compartment", async () => {
 
 function Owned({ show, value }: { show: boolean; value: string }) {
   const [initial] = useState(() => stateOf(union(extension, mode.of(label.of("tree"))), ({ doc, p }) => doc(p("hi"))));
-  const [state, setState] = useState(initial);
-  const [owned, setOwned] = useState<EditorView | null>(null);
-  const mount = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const made: EditorView = new EditorView(mount.current, {
-      state: initial,
-      dispatchTransaction: (tr) => {
-        made.updateState(made.state.apply(tr));
-        setState(made.state);
-      },
-    });
-    view = made;
-    setOwned(made);
-    return () => made.destroy();
-  }, [initial]);
+  const { state, dispatchTransaction } = useOwnedState(initial);
   return (
-    <>
-      <div ref={mount} />
-      <Editor.Provider view={owned} state={state}>
-        {show && <Mode value={value} />}
-      </Editor.Provider>
-    </>
+    <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
+      <Probe />
+      <Editor.Content />
+      {show && <Mode value={value} />}
+    </ProseMirror>
   );
 }
 
-test("useCompartment swaps facet values under Provider", async () => {
-  // under Editor.Provider, useCompartment swaps a compartment's facet values in a transaction and gives them back
+test("useCompartment swaps facet values under an app's ProseMirror", async () => {
+  // under a <ProseMirror> whose state is the app's, useCompartment swaps a compartment's facet values in a transaction and gives them back
   const { rerender } = render(<Owned show value="view" />);
   await act(async () => {});
   expect(label.get(view.state)).toBe("view");
@@ -555,7 +541,7 @@ test("a stale change keeps selection, effects and meta", async () => {
     <Editor.Root
       extension={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
-      onStateChange={(_state, transactions) =>
+      onStateChange={(_state, { transactions }) =>
         seen.push(
           transactions
             .slice(0, 1)
@@ -673,6 +659,30 @@ function Labelled({ text, heard }: { text: string; heard: string[] }) {
   return null;
 }
 
+test("onDocChange hears why, and cancel refuses the change", async () => {
+  // a change the app cancels is not kept; one a key made says "keyboard"
+  const heard: string[] = [];
+  render(
+    <Editor.Root
+      extension={extension}
+      defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}
+      onDocChange={(doc, details) => {
+        heard.push(details.reason);
+        if (doc.textContent.includes("x")) details.cancel();
+      }}
+    >
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => void view.dispatch(view.state.tr.insertText("x", 1)));
+  expect(view.state.doc.textContent).toBe("hi");
+  await act(async () => void fireEvent.keyDown(view.dom, { key: "Enter" }));
+  expect(heard).toEqual(["imperative", "keyboard"]);
+  expect(view.state.doc.childCount).toBe(2);
+});
+
 test("useCommandEffect runs after commit and on deps change", async () => {
   // useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is
   const heard: string[] = [];
@@ -703,7 +713,7 @@ function Runs({ on, run }: { on: boolean; run: () => boolean }) {
   return null;
 }
 
-test("useCommandEffect skips null and a gone editor", async () => {
+test("useCommandEffect skips null, and runs once the view draws", async () => {
   const run = vi.fn(() => true);
   const { rerender, unmount } = render(
     <Editor.Root extension={extension}>
@@ -719,9 +729,10 @@ test("useCommandEffect skips null and a gone editor", async () => {
       <Editor.Content />
     </Editor.Root>,
   );
+  expect(run).toHaveBeenCalledTimes(1);
   unmount();
   await act(async () => {});
-  expect(run).not.toHaveBeenCalled();
+  expect(run).toHaveBeenCalledTimes(1);
 });
 
 test("Content draws what editing needs, with no stylesheet", async () => {

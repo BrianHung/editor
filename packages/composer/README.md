@@ -15,7 +15,7 @@ npm install @editor-components/composer @editor-components/core @editor-componen
 The composer is an extension and a set of parts.
 
 - `composer()` goes in the editor's extension, beside the text's nodes and marks. It adds the send keys, a pending send, an edit mode, a placeholder and the attachment tray.
-- `Composer.Root` goes inside an `Editor.Root`, or an `Editor.Provider` for a view you own. It passes the box its handlers (`onSend`, `upload`, …) and lays it out.
+- `Composer.Root` goes inside an `Editor.Root`, or inside your own `<ProseMirror>` whose state you keep. It passes the box its handlers (`onSend`, `upload`, …) and lays it out.
 - `Composer.Content` is the editable text.
 
 Your own controls, such as a model select, go anywhere in the editor. They use `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part.
@@ -89,15 +89,15 @@ Every `Composer.Root` prop can change without a new editor. The editor's props s
 
 ### A view you own
 
-Under `Editor.Provider`, the box works with a view your app creates. Put `composer()` in that view's state. You mount and focus the view yourself, so leave out `Composer.Content`.
+The box also works inside react-prosemirror's `<ProseMirror>` when your app keeps the state, as it keeps an issue's other fields. Put `composer()` in that state, and record and settle each transaction as `@editor-components/react` describes.
 
 ```tsx fragment
-<Editor.Provider view={view} state={state}>
+<ProseMirror state={state} dispatchTransaction={dispatch}>
   <Composer.Root placeholder="Add a description" onSend={save}>
-    <div ref={mount} />
+    <Composer.Content />
     <Composer.Send>Save</Composer.Send>
   </Composer.Root>
-</Editor.Provider>
+</ProseMirror>
 ```
 
 | Part | Renders | Props and state |
@@ -211,7 +211,7 @@ The placeholder is the text's `aria-placeholder`. By default it is also `data-pl
 
 Without React, use `composer({ attachments: true })` and `composer.connect(view, { onSend, onRefused, upload })` for the handlers; `Composer.Root` calls it from its props. Then `composer.addAttachments(files)`, `composer.convertAttachmentToText(id)`, `composer.removeAttachment(id)`, `composer.retryAttachment(id)` and `composer.attachmentsOf(state)`. Upload progress is kept outside the editor's state, so it never redraws the editor. `composer.uploadProgressOf(view)` returns a store to subscribe to (`get(id)`, `subscribe(listener)`), or null without a composer.
 
-The `composer.settings` facet holds how the box displays. `composer({ editing, placeholder, streaming })` sets the starting values. To change them while the editor runs, hold `composer.settings.of({ … })` in a compartment and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. `Composer.Root`'s `editing`, `placeholder` and `streaming` props override both, and work under `Editor.Provider` too. `composerOf(state)` reads the current values, every one filled in (`ResolvedComposerSettings`).
+The `composer.settings` facet holds how the box displays. `composer({ editing, placeholder, streaming })` sets the starting values. To change them while the editor runs, hold `composer.settings.of({ … })` in a compartment and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. `Composer.Root`'s `editing`, `placeholder` and `streaming` props override both, and work inside your own `<ProseMirror>` too. `composerOf(state)` reads the current values, every one filled in (`ResolvedComposerSettings`).
 
 ### On a phone
 

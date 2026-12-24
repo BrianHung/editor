@@ -1,4 +1,7 @@
 import {
+  type ChangeDetails,
+  changeDetails,
+  sourceOf,
   type Compartment,
   type Content,
   type DiagnosticCode,
@@ -15,61 +18,47 @@ import type { Node } from "prosemirror-model";
 import { type EditorState, type Plugin, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { createEditorStore } from "../context";
+import { type Asks, latestAsk, noAsks, withAsk, withoutAsk } from "../compartments";
 import { useIsomorphicLayoutEffect, useLatest } from "../hooks";
 
+/** The newest state the Root applied, which can be ahead of the one React last drew (a plugin view dispatching as the view updates). */
+export type Latest = { current: EditorState };
+
 /**
- * What each compartment is asked to hold where it isn't what the tree gives it (`useCompartment`),
- * latest last: when the latest asker goes, the one before it holds it again. `Editor.Root` and
- * `Editor.Provider` keep the same stack.
+ * What `Editor.Root`'s `onStateChange` and `onDocChange` hear with the new value: why it changed
+ * (`reasonOf` the dispatched transaction), the key behind it, the transactions that made it and the
+ * state they made, and `cancel()`, which refuses them, as a filter would.
  */
-export type Asks = ReadonlyMap<Compartment, readonly Extension[]>;
-
-export const noAsks: Asks = new Map();
-
-/** `asks` with `extension` asked of `compartment`, latest. */
-export const withAsk = (asks: Asks, compartment: Compartment, extension: Extension): Asks =>
-  new Map(asks).set(compartment, [...(asks.get(compartment) ?? []), extension]);
-
-/** `asks` without the latest ask of `extension` of `compartment`; the same map when there is none. */
-export function withoutAsk(asks: Asks, compartment: Compartment, extension: Extension): Asks {
-  const list = asks.get(compartment) ?? [];
-  const at = list.lastIndexOf(extension);
-  if (at < 0) return asks;
-  const next = new Map(asks);
-  if (list.length > 1) next.set(compartment, [...list.slice(0, at), ...list.slice(at + 1)]);
-  else next.delete(compartment);
-  return next;
+export interface EditorChangeDetails extends ChangeDetails {
+  /** The dispatched transaction first, then those plugins appended to it, as `EditorState.applyTransaction` returns them. */
+  readonly transactions: readonly Transaction[];
+  readonly state: EditorState;
 }
-
-/** What `compartment` is asked to hold now, if anything. */
-export const latestAsk = (asks: Asks, compartment: Compartment): Extension | undefined => asks.get(compartment)?.at(-1);
-
-type Store = ReturnType<typeof createEditorStore>;
 
 /** What the app hears of each change: `Editor.Root`'s `onDocChange` and `onStateChange`. */
 export interface ChangeListeners {
-  onDocChange?: ((doc: Node, state: EditorState) => void) | undefined;
-  onStateChange?: ((state: EditorState, transactions: readonly Transaction[]) => void) | undefined;
+  onDocChange?: ((doc: Node, details: EditorChangeDetails) => void) | undefined;
+  onStateChange?: ((state: EditorState, details: EditorChangeDetails) => void) | undefined;
 }
 
 /**
- * The view's `dispatchTransaction` for a state kept in `store`: each transaction applied to the
+ * The view's `dispatchTransaction` for the state the Root keeps, `latest` its newest: each transaction applied to the
  * newest state, through the extensions' and the mode's filters, and the app told. A transaction is
  * made from the state the view last drew, which can be older than the newest (a plugin view
  * dispatching as the view updates, before React draws the one before it), so one made from an
  * older document is rebased over what was applied since, as prosemirror-collab rebases a peer's.
  */
-export function useRebasingDispatch(store: Store, state: EditorState, listeners: ChangeListeners) {
+export function useRebasingDispatch(latestState: Latest, setState: (state: EditorState) => void, state: EditorState, listeners: ChangeListeners) {
   // What was applied since the state the view last drew, oldest first.
   const applied = useRef<readonly Transaction[]>([]);
   const update = useCallback(
     (next: EditorState, transactions: readonly Transaction[] = []) => {
       // A state made afresh (content in place of the empty document) has nothing to rebase over.
-      applied.current = transactions.length || next.doc === store.get().doc ? [...applied.current, ...transactions] : [];
-      store.set(next);
+      applied.current = transactions.length || next.doc === latestState.current.doc ? [...applied.current, ...transactions] : [];
+      latestState.current = next;
+      setState(next);
     },
-    [store],
+    [latestState, setState],
   );
   // Drawn: nothing is made from a state before this one any more.
   useIsomorphicLayoutEffect(() => {
@@ -82,18 +71,23 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
       const result = prev.applyTransaction(tr);
       // Refused (by the mode, or another filter): nothing happened.
       if (result.state === prev) return;
-      if (view) recordTransactions(view, prev, result);
       // A compartment reconfigured past facet values gets its plugins now.
       const state = settle(result.state);
+      const details: EditorChangeDetails = Object.assign(changeDetails(sourceOf(tr, prev)), {
+        transactions: result.transactions,
+        state,
+      });
+      latest.current.onStateChange?.(state, details);
+      if (state.doc !== prev.doc) latest.current.onDocChange?.(state.doc, details);
+      if (details.isCanceled) return;
+      if (view) recordTransactions(view, prev, result);
       update(state, result.transactions);
-      latest.current.onStateChange?.(state, result.transactions);
-      if (state.doc !== prev.doc) latest.current.onDocChange?.(state.doc, state);
     },
     [update],
   );
   const dispatchTransaction = useCallback(
     function dispatchTransaction(this: EditorView, dispatched: Transaction) {
-      const prev = store.get();
+      const prev = latestState.current;
       const current = dispatched.before === prev.doc ? dispatched : rebaseTransaction(dispatched, applied.current, prev);
       if (!current) {
         if (process.env.NODE_ENV !== "production")
@@ -118,7 +112,7 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
       }
       commit(this, prev, tr);
     },
-    [store, commit],
+    [latestState, commit],
   );
   return { update, commit, dispatchTransaction };
 }
@@ -129,14 +123,14 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
  * document as the app's own write (`mode.markBookkeeping`), from the state the editor has, so its
  * plugins keep their state: the content is where the editor starts, not an edit to undo or suggest.
  */
-export function useDeferredContent(store: Store, waiting: Content | undefined, onPage: boolean, update: (state: EditorState) => void) {
+export function useDeferredContent(latestState: Latest, waiting: Content | undefined, onPage: boolean, update: (state: EditorState) => void) {
   const pending = useRef(waiting);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the editor is first on the page.
   useIsomorphicLayoutEffect(() => {
     const content = pending.current;
     if (content === undefined || !onPage) return;
     pending.current = undefined;
-    const state = store.get();
+    const state = latestState.current;
     setContent(content)(state, (tr) => update(state.apply(mode.markBookkeeping(tr.setSelection(Selection.atStart(tr.doc))))));
   }, [onPage]);
 }
@@ -147,7 +141,7 @@ export function useDeferredContent(store: Store, waiting: Content | undefined, o
  * schema with the base, so every plugin keeps its state, and are in the state before paint, so a
  * menu's keys are there before a key can come. `own` are the Root's plugins, kept last.
  */
-export function useAddedExtensions(store: Store, base: Extension, own: readonly Plugin[], update: (state: EditorState) => void) {
+export function useAddedExtensions(latestState: Latest, base: Extension, own: readonly Plugin[], update: (state: EditorState) => void) {
   const [added, setAdded] = useState<readonly Extension[]>(NONE);
   const addExtension = useCallback((more: Extension) => {
     setAdded((list) => [...list, more]);
@@ -171,17 +165,17 @@ export function useAddedExtensions(store: Store, base: Extension, own: readonly 
     }
     return top;
   }, [asks]);
-  const schema = store.get().schema;
+  const schema = latestState.current.schema;
   // Reusing the editor's plugins and components until an extension comes or goes.
   const resolved = useMemo(
-    () => resolveExtension(union(base, ...added), { schema, compartments: contents, state: store.get() }),
-    [base, added, contents, schema, store],
+    () => resolveExtension(union(base, ...added), { schema, compartments: contents, state: latestState.current }),
+    [base, added, contents, schema, latestState],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the store is the Root's for its life, read as it stands now.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the state is the Root's for its life, read as it stands now.
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && asks === noAsks) return;
-    update(store.get().reconfigure({ plugins: [...resolved.plugins, ...own] }));
+    update(latestState.current.reconfigure({ plugins: [...resolved.plugins, ...own] }));
   }, [added, asks, resolved, own, update]);
   return { resolved, addExtension, reconfigure };
 }
@@ -195,14 +189,14 @@ const NONE: readonly Extension[] = [];
  */
 export function useModeProp(
   editorMode: EditorMode,
-  store: Store,
-  view: EditorView | null,
+  latestState: Latest,
+  view: { readonly current: EditorView | null },
   commit: (view: EditorView | null, prev: EditorState, tr: Transaction) => void,
 ) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new mode sets it.
   useIsomorphicLayoutEffect(() => {
-    const prev = store.get();
-    mode.set(editorMode)(prev, (tr) => commit(view, prev, tr));
+    const prev = latestState.current;
+    mode.set(editorMode)(prev, (tr) => commit(view.current, prev, tr));
   }, [editorMode]);
 }
 

@@ -1,6 +1,7 @@
 import { stateOf } from "@editor-components/test-utils";
 import { type EditorMode, type Extension, union } from "@editor-components/core";
-import { dispatchTransaction } from "@editor-components/core/binding";
+import { useOwnedState } from "@editor-components/test-utils/react";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
@@ -8,9 +9,9 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Schema } from "prosemirror-model";
-import { Profiler, useLayoutEffect, useRef, useState } from "react";
+import { Profiler, useState } from "react";
 import { Selection } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { composer, type SentMessage } from "../src";
 import { attachText } from "../src/view";
@@ -672,29 +673,16 @@ test("the box takes an app's schema with the message's nodes", async () => {
   expect(onSend.mock.calls[0]?.[0].text).toBe("in my schema");
 });
 
-/** A view the app makes and owns, its state in React: the box's parts serve it through Editor.Provider. */
+/** An editor whose state the app keeps, in its own `<ProseMirror>`, with the box's parts inside. */
 function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void; editing?: boolean }) {
   const [initial] = useState(() => stateOf(union(composer({ attachments: true }), extension), ({ doc, p }) => doc(p())));
-  const [current, setCurrent] = useState(initial);
-  const [owned, setOwned] = useState<EditorView | null>(null);
-  const mount = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const made: EditorView = new EditorView(mount.current, {
-      state: initial,
-      dispatchTransaction(tr) {
-        dispatchTransaction.call(made, tr);
-        setCurrent(made.state);
-      },
-    });
-    view = made;
-    setOwned(made);
-    return () => made.destroy();
-  }, [initial]);
+  const { state, dispatchTransaction } = useOwnedState(initial);
   return (
-    <Editor.Provider view={owned} state={current}>
+    <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
+      <Probe />
       <Composer.Root onSend={onSend} editing={editing} placeholder="Describe the issue">
         <Composer.Attachments />
-        <div ref={mount} />
+        <Composer.Content />
         <Composer.Footer>
           <Composer.Start>
             <State />
@@ -705,12 +693,12 @@ function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void;
           </Composer.End>
         </Composer.Footer>
       </Composer.Root>
-    </Editor.Provider>
+    </ProseMirror>
   );
 }
 
-test("under Editor.Provider the box serves an app-owned view", async () => {
-  // under Editor.Provider, the box serves a view the app owns: its placeholder, keys, Send, editing and tray
+test("under an app's own ProseMirror the box serves its view", async () => {
+  // under a <ProseMirror> whose state is the app's, the box serves its view: its placeholder, keys, Send, editing and tray
   const onSend = vi.fn();
   const { rerender } = render(<OwnedBox onSend={onSend} />);
   await commit();
@@ -735,7 +723,7 @@ test("under Editor.Provider the box serves an app-owned view", async () => {
   });
   await settle();
   expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("log.txt");
-  // ← from the start of the text goes into the tray: no extension added under the Provider.
+  // ← from the start of the text goes into the tray: no extension added to a state the app keeps.
   act(() => view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc))));
   fireEvent.keyDown(view.dom, { key: "ArrowLeft" });
   await settle();

@@ -93,7 +93,7 @@ Until the data has loaded, shortcodes stay as text and searches return nothing.
 
 Turns on the `:` list. On mount it supplies emoji-components' store to the editor, so the list opens even with `emoji({ lazy: true })`. `options` (`limit`, `minQuery`, `matchBy`, `rank`, `keywords`) override `emojiCompletions`' options, and update live when they change.
 
-Under `Editor.Root`, it adds the `:` completions while mounted. Under `Editor.Provider`, put `emojiCompletions()` in the view's state and still call the hook; it sets the store and options there without adding a second source. Mount it where it stays mounted, beside the box rather than inside the menu. Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`, or `useEmojiMenu()`.
+Under `Editor.Root`, it adds the `:` completions while mounted. Inside your own `<ProseMirror>`, put `emojiCompletions()` in its state and still call the hook; it sets the store and options there without adding a second source. Mount it where it stays mounted, beside the box rather than inside the menu. Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`, or `useEmojiMenu()`.
 
 ```tsx fragment
 // A view you own: the source in its state, the store and the look's options from the hook.
@@ -107,7 +107,7 @@ function EmojiCompletions({ look }: { look: "list" | "grid" }) {
 
 ### `useEmojiMenu({ ownKeys? })`
 
-Returns the open `:` list in the shape emoji-components' suggestion menus take. `EmojiSuggestionsValue` matches emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `VirtualAnchor` at the `:`), and prop getters that merge your props. Highlighting, picking and dismissing go to the autocomplete; keys stay with the editor. Call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` with `emoji()` and `emojiCompletions()` in the view's state:
+Returns the open `:` list in the shape emoji-components' suggestion menus take. `EmojiSuggestionsValue` matches emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `VirtualAnchor` at the `:`), and prop getters that merge your props. Highlighting, picking and dismissing go to the autocomplete; keys stay with the editor. Call `useEmojiCompletions()` beside it. Inside your own `<ProseMirror>`, render the menu inside it with `emoji()` and `emojiCompletions()` in its state:
 
 ```tsx fragment
 function ComposerEmojiMenu() {
@@ -115,10 +115,11 @@ function ComposerEmojiMenu() {
   return <EmojiSuggestions {...menu} />;
 }
 
-<Editor.Provider view={view} state={state}>
+<ProseMirror state={state} dispatchTransaction={dispatch}>
+  <ProseMirrorDoc />
   <EmojiCompletions look="list" />
   <ComposerEmojiMenu />
-</Editor.Provider>;
+</ProseMirror>;
 ```
 
 A menu that handles its own keys, such as emoji-components' picker grid with `keyboardTarget`, passes `ownKeys: true`. The autocomplete then leaves it the arrows, Enter and Tab, and keeps Escape (see `autocompletion.setList`). The grid picks with `insert`. For a grid that finds emoji by name, give the view `emojiCompletions({ matchBy: "search", limit: 200 })`:
