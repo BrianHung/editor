@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
 /*
- * content.css's tokens for what it once wrote as fixed values: their defaults draw what those values
- * drew, and setting one restyles its part with no rule of your own. Measured on blocks as the
- * editor renders them, in a page with content.css and no style around them.
+ * The text's tokens for what it once wrote as fixed values: their defaults draw what those values
+ * drew, and setting one restyles its part with no rule of your own. Measured on blocks pasted into
+ * an editor with the registry's text classes, sized as a page with no style around it.
  */
 const BLOCKS = `
   <h2>Heading</h2>
@@ -22,19 +22,22 @@ const BLOCKS = `
 
 async function blocks(page: Page, tokens: Record<string, string> = {}) {
   await page.goto("/examples/markdown/");
-  await page.evaluate(
-    ([html, tokens]) => {
-      const root = document.createElement("div");
-      root.dataset.slot = "editor-content";
-      root.dataset.testBlocks = "";
-      root.style.cssText = "width: 400px; font-size: 16px; line-height: 24px";
+  const editor = page.getByLabel("Markdown demo");
+  await editor.getByRole("heading", { name: "Release notes" }).click();
+  // Pasted before the page's own text, so each block measured is the first of its kind.
+  await editor.evaluate(
+    (root, [html, tokens]) => {
+      root.style.cssText += "; width: 400px; font-size: 16px; line-height: 24px";
       for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
-      root.innerHTML = html;
-      document.body.prepend(root);
+      root.dataset.testBlocks = "";
+      const data = new DataTransfer();
+      data.setData("text/html", html);
+      root.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
     },
     [BLOCKS, tokens] as const,
   );
-  return page.locator("[data-test-blocks]");
+  await expect(editor.getByRole("heading", { name: "Heading", exact: true })).toBeVisible();
+  return editor;
 }
 
 const measure = (page: Page) =>
@@ -67,7 +70,7 @@ const measure = (page: Page) =>
     };
   });
 
-test("content.css's new tokens default to what it drew before", { tag: "@landing" }, async ({ page }) => {
+test("the text's tokens default to what it drew before", { tag: "@landing" }, async ({ page }) => {
   await blocks(page);
   expect(await measure(page)).toEqual({
     // 1.5px, which Chrome computes as a whole pixel; the colors are the page's shadcn --foreground and --border.
@@ -97,14 +100,23 @@ const phoneCode = (page: Page) =>
   page.evaluate(() => {
     const column = document.createElement("div");
     column.style.cssText = "display: grid; width: 358px";
-    column.innerHTML = `<div data-slot="editor-content"><p>Text</p><pre><code>const ${"aVeryLongIdentifier".repeat(8)} = 1;</code></pre></div>`;
-    const editor = column.firstElementChild as HTMLElement;
+    // The editor's own elements, emptied, so each keeps the classes the editor gave it.
+    const source = document.querySelector<HTMLElement>("[aria-label='Markdown demo']")!;
+    const copy = <E extends Element>(element: E) => element.cloneNode(false) as E;
+    const editor = copy(source);
+    const pre = copy(source.querySelector("pre")!);
+    const code = copy(source.querySelector("pre code")!);
+    code.textContent = `const ${"aVeryLongIdentifier".repeat(8)} = 1;`;
+    pre.append(code);
+    editor.append(Object.assign(copy(source.querySelector("p")!), { textContent: "Text" }), pre);
+    column.append(editor);
     document.body.prepend(column);
-    const pre = column.querySelector("pre")!;
-    const code = pre.querySelector("code")!;
     const widths = {
       editor: editor.getBoundingClientRect().width,
-      pre: pre.getBoundingClientRect().width,
+      // The editor's width less its own padding: the block fills the text's column and no more.
+      fills:
+        pre.getBoundingClientRect().width ===
+        editor.clientWidth - Number.parseFloat(getComputedStyle(editor).paddingLeft) - Number.parseFloat(getComputedStyle(editor).paddingRight),
       scrolls: pre.scrollWidth > pre.clientWidth,
       lines: Math.round(code.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(code).lineHeight)),
     };
@@ -115,7 +127,8 @@ const phoneCode = (page: Page) =>
 test("a long code line scrolls inside a content-sized column", async ({ page }) => {
   // a long line of code stays in its column where the editor is sized by its content, and scrolls there
   await page.goto("/examples/markdown/");
-  expect(await phoneCode(page)).toEqual({ editor: 358, pre: 358, scrolls: true, lines: 1 });
+  await expect(page.getByLabel("Markdown demo").locator("pre")).toBeVisible();
+  expect(await phoneCode(page)).toEqual({ editor: 358, fills: true, scrolls: true, lines: 1 });
 });
 
 test("a heading inherits the text's letter-spacing", async ({ page }) => {

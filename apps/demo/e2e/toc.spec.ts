@@ -32,27 +32,20 @@ test("a contents link jumps to its heading", async ({ page }) => {
 });
 
 test("the table of contents draws from shadcn's variables alone", async ({ page }) => {
-  // the table of contents is drawn by the registry's editor.css from shadcn's variables alone
-  await page.goto("/examples/markdown/");
-  // TableOfContentsView's markup, its inline style included, in an editor's content with no class of the registry's.
+  // the table of contents is drawn by the registry's text classes from shadcn's variables alone
+  await page.goto("/examples/table-of-contents/");
+  const contents = page.getByLabel("Table of contents demo").getByRole("navigation", { name: "Table of contents" });
+  await expect(contents).toBeVisible();
+  // The variables on the editor, a block's own color on the block, each undone after measuring.
   const measure = (variables: Record<string, string>, color?: string) =>
-    page.evaluate(
-      ([variables, color]) => {
-        const root = document.createElement("div");
-        root.dataset.slot = "editor-content";
-        root.style.cssText = "width: 400px; font-size: 16px";
+    contents.evaluate(
+      (block, [variables, color]) => {
+        const root = block.closest<HTMLElement>("[contenteditable=true]")!;
         for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
-        root.innerHTML = `
-          <nav data-node="table_of_contents"${color ? ` style="color: ${color}"` : ""}>
-            <div data-slot="toc-list">
-              <a href="#a" data-slot="toc-link" data-level="1" style="--editor-toc-depth: 0; white-space: nowrap"><span data-slot="toc-link-text">Plan</span></a>
-              <a href="#b" data-slot="toc-link" data-level="2" style="--editor-toc-depth: 1; white-space: nowrap"><span data-slot="toc-link-text">Goals</span></a>
-            </div>
-          </nav>`;
-        document.body.prepend(root);
-        const nav = getComputedStyle(root.querySelector("nav")!);
-        const link = getComputedStyle(root.querySelector("[data-slot=toc-link]")!);
-        const [top, nested] = [...root.querySelectorAll("[data-slot=toc-link-text]")].map((el) => getComputedStyle(el));
+        if (color) (block as HTMLElement).style.color = color;
+        const nav = getComputedStyle(block);
+        const link = getComputedStyle(block.querySelector("[data-slot=toc-link]")!);
+        const [top, nested] = [...block.querySelectorAll("[data-slot=toc-link-text]")].map((el) => getComputedStyle(el));
         const result = {
           nav: `${nav.fontSize} ${nav.color} ${nav.paddingTop}`,
           link: `${link.display} ${link.padding} ${link.textDecorationLine} ${link.whiteSpace} ${link.textOverflow}`,
@@ -60,7 +53,8 @@ test("the table of contents draws from shadcn's variables alone", async ({ page 
           underline: `${nested!.backgroundSize} ${nested!.backgroundRepeat}`,
           line: nested!.backgroundImage,
         };
-        root.remove();
+        for (const name of Object.keys(variables)) root.style.removeProperty(name);
+        (block as HTMLElement).style.color = "";
         return result;
       },
       [variables, color] as const,
