@@ -17,7 +17,7 @@ import {
 } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
-import { EditorState, type Transaction, Plugin, PluginKey, Selection } from "prosemirror-state";
+import { type EditorState, type Transaction, Plugin, PluginKey, Selection } from "prosemirror-state";
 import { storedId, suggestionsIn, suggestionsPlugin, first, KINDS, modificationSpec } from "./suggest/marks";
 import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionId, blocksReplacedReasons, settle } from "./suggest/record";
 import { history } from "@editor-components/extensions/history";
@@ -38,7 +38,7 @@ const compositionRecorded = StateEffect.define<true>({ name: "compositionRecorde
 
 /**
  * @internal Mark `tr`, an empty transaction, as the end of the composition the suggest mode let
- * through: it is recorded as a suggestion in its place, in `state.apply` as in a view. The plugin's
+ * through: it is recorded as a suggestion in its place, by `correctTransaction`. The plugin's
  * view dispatches one once the view stops composing. Returns `tr`.
  */
 export const endComposition = (tr: Transaction): Transaction => StateEffect.add(tr, compositionEnd.of(true));
@@ -94,7 +94,13 @@ function recordComposition(state: EditorState, { steps, composition }: Composing
     inverses.set(i, mapping.maps.length - 1);
   }
   if (!inverses.size) return null;
-  const base = EditorState.create({ doc: tr.doc, selection: state.selection.map(tr.doc, mapping.slice(n)), plugins: state.plugins });
+  // What the composition is recorded against: this state with what it composed taken back, as the
+  // app's own write, which nothing records again. A plugin appending to that would leave the record
+  // apart from `tr`'s document, so it is left as typed.
+  const back = state.tr;
+  for (const step of tr.steps) back.step(step);
+  const base = state.apply(mode.markBookkeeping(back));
+  if (!base.doc.eq(tr.doc)) return null;
   const edit = base.tr;
   const final = steps.reduce((found, { composed }, i) => (composed ? i : found), -1);
   for (const [i, { step }] of steps.entries()) {

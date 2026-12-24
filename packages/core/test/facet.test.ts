@@ -259,7 +259,7 @@ test("combineConfig keeps each option and throws on conflicts", () => {
       else if (key in defaults) expected[key] = defaults[key];
       else if (given.length) expected[key] = undefined;
     }
-    const combine = () => Facet.combineConfig<Record<string, number | undefined>>(inputs, defaults, { c: Math.max });
+    const combine = () => Facet.combineConfig<Record<string, number | undefined>>(inputs, defaults, { c: (a, b) => Math.max(a ?? 0, b ?? 0) });
     if (!conflicts.length) expect(combine()).toEqual(expected);
     else {
       expect(combine).toThrow(RangeError);

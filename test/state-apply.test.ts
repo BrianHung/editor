@@ -2,11 +2,12 @@ import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { BlockSelection } from "@editor-components/block-selection";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { createState, markSpecs, mode, nodeSpecs, StateEffect, undo, union } from "@editor-components/core";
-import { dispatchTransaction, remoteEffect, settle } from "@editor-components/core/binding";
+import { createState, markSpecs, mode, nodeSpecs, redo, StateEffect, undo, union } from "@editor-components/core";
+import { correctTransaction, dispatchTransaction, remoteEffect, settle } from "@editor-components/core/binding";
 import { focusMode } from "@editor-components/extensions/focus-mode";
 import { history } from "@editor-components/extensions/history";
 import { setup } from "@editor-components/test-utils";
+import { redoDepth, undoDepth } from "prosemirror-history";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -51,31 +52,54 @@ const STEPS: Step[] = [
   commandStep(mode.set("suggest")),
   (state) => state.tr.insertText(" maybe", textEnd(state)),
   (state) => state.tr.delete(textStart(state), textStart(state) + "Ship ".length),
+  // Bold over the struck text changes nothing; over "it", it is a format suggestion, an undo event of its own.
+  (state) => state.tr.addMark(textStart(state), textStart(state) + 4, state.schema.marks.strong!.create()),
+  (state) => history.isolate(state.tr.addMark(textStart(state) + 5, textStart(state) + 7, state.schema.marks.strong!.create())),
+  commandStep((state, dispatch) => undo(state, dispatch)),
 ];
 
+/** What a side ends in: its document, selection, plugins and history. */
+const ending = (state: EditorState) => ({
+  doc: state.doc.toString(),
+  selection: state.selection.toJSON(),
+  plugins: state.plugins.length,
+  undo: undoDepth(state),
+  redo: redoDepth(state),
+});
+
 test("transactions applied to a bare state end as a view's do", () => {
-  // the same transactions, applied with state.apply and dispatched to a view, end in the same document, selection, plugins and history
+  // after each step, in each mode, and after an undo and a redo of it, a bare state and a view agree on document, selection, plugins and history; applied uncorrected, a step ends there too or changes nothing
   const content = "<h1>Plan</h1><p>Ship it</p>";
   let bare = createState(pageExtension, { content });
   const editor = setup(pageExtension, content);
+  const both = (step: Step, label: string) => {
+    const a = step(bare);
+    const b = step(editor.view.state);
+    expect(!!a, label).toBe(!!b);
+    if (!a || !b) return false;
+    const corrected = settle(bare.apply(correctTransaction(bare, a)));
+    // The mode's guard refuses an edit its mode records otherwise, rather than apply it as something else.
+    const raw = settle(bare.apply(a));
+    expect([corrected.doc.toString(), bare.doc.toString()], label).toContain(raw.doc.toString());
+    bare = corrected;
+    editor.view.dispatch(b);
+    expect(ending(bare), label).toEqual(ending(editor.view.state));
+    return true;
+  };
   try {
     for (const [i, step] of STEPS.entries()) {
-      const a = step(bare);
-      const b = step(editor.view.state);
-      expect(!!a, `step ${i}`).toBe(!!b);
-      if (!a || !b) continue;
-      bare = settle(bare.apply(a));
-      editor.view.dispatch(b);
-      const live = editor.view.state;
-      expect(bare.doc.toString(), `step ${i}`).toBe(live.doc.toString());
-      expect(bare.selection.toJSON(), `step ${i}`).toEqual(live.selection.toJSON());
-      expect(bare.plugins.length, `step ${i}`).toBe(live.plugins.length);
+      both(step, `step ${i}`);
+      const after = bare.doc.toString();
+      // A redo right after an undo ends where the undo began.
+      if (both(commandStep(undo), `undo after step ${i}`) && both(commandStep(redo), `redo after step ${i}`))
+        expect(bare.doc.toString(), `redo after step ${i}`).toBe(after);
     }
     // The peer's "!" stays: undo took back only this editor's own typing.
     expect(bare.doc.textContent).toContain("Ship it!");
     expect(bare.doc.textContent).not.toContain("soon");
     expect(bare.doc.toString()).toContain('insertion(" maybe")');
     expect(bare.doc.toString()).toContain('deletion("Ship ")');
+    expect(bare.doc.toString()).not.toContain("strong");
   } finally {
     editor.destroy();
   }
@@ -125,10 +149,23 @@ test("an Automerge peer's change ends a bare state as a view's", () => {
       ({ peer }) => peer((d) => A.splice(d, path, 0, 0, "Oh, ")),
       ({ view }) => undo(view.state, view.dispatch, view),
     ];
+    const probes: [string, (side: typeof bare) => void][] = [
+      ["undo", ({ view }) => undo(view.state, view.dispatch, view)],
+      ["redo", ({ view }) => redo(view.state, view.dispatch, view)],
+    ];
     for (const [i, step] of steps.entries()) {
       step(bare);
       step(live);
-      expect(bare.view.state.doc.toString(), `step ${i}`).toBe(live.view.state.doc.toString());
+      expect(ending(bare.view.state), `step ${i}`).toEqual(ending(live.view.state));
+      if (i === steps.length - 1) break;
+      // An undo and a redo after each step, which end where they began.
+      const after = bare.view.state.doc.toString();
+      for (const [name, probe] of probes) {
+        probe(bare);
+        probe(live);
+        expect(ending(bare.view.state), `${name} after step ${i}`).toEqual(ending(live.view.state));
+      }
+      expect(bare.view.state.doc.toString(), `redo after step ${i}`).toBe(after);
     }
     // The peer's text stays: undo took back only this editor's own typing.
     expect(bare.view.state.doc.textContent).toBe("Oh, Hello");

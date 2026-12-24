@@ -1,5 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { createState, mode, undo, union } from "@editor-components/core";
+import { correctTransaction } from "@editor-components/core/binding";
 import { history } from "@editor-components/extensions/history";
 import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
@@ -38,18 +39,18 @@ test("suggest mode never refuses composition transactions", () => {
 });
 
 test("IME text is recorded as a suggestion on composition end", async () => {
-  // text an IME composed goes in as typed and is recorded once the composition ends, in a bare state as in a view
+  // text an IME composed goes in as typed and is recorded once the composition ends, in a bare state given correctTransaction as in a view
   const extension = union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: "suggest" }));
   current = setup(extension, b.doc(b.p("hello")));
   const { view } = current;
   let bare = createState(extension, { content: b.doc(b.p("hello")) });
   view.dispatch(view.state.tr.insertText("你", 6).setMeta("composition", 1));
-  bare = bare.apply(bare.tr.insertText("你", 6).setMeta("composition", 1));
+  bare = bare.apply(correctTransaction(bare, bare.tr.insertText("你", 6).setMeta("composition", 1)));
   expect(view.state.doc.textContent).toBe("hello你");
   expect(bare.doc.toString()).toBe(view.state.doc.toString());
   // The view ends it once it stops composing; a bare state, when given the end.
   await Promise.resolve();
-  bare = bare.apply(endComposition(bare.tr));
+  bare = bare.apply(correctTransaction(bare, endComposition(bare.tr)));
   const composed = view.state.doc.firstChild!.lastChild!;
   expect({ text: composed.text, marks: composed.marks.map((m) => m.type.name) }).toEqual({ text: "你", marks: ["insertion"] });
   expect(bare.doc.toString()).toBe(view.state.doc.toString());

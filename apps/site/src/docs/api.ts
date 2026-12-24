@@ -986,7 +986,7 @@ export const modeApi: string[][] = [
   ["`mode.markBookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
   [
     "`correctTransaction(state, tr)`",
-    "What a view applies in place of `tr`: recorded as suggestions in the suggest mode, with its corrections; `state.apply` ends the same. From `@editor-components/core/binding`.",
+    "What a dispatch applies in place of `tr`: recorded as suggestions in the suggest mode. The mode's guard refuses the edit as it is, so a bare state applies this too. From `@editor-components/core/binding`.",
   ],
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
