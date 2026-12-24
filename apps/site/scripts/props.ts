@@ -235,6 +235,7 @@ const DATA: Record<string, string> = {
   "data-slot": "Names the part, for a stylesheet to select.",
   "data-active": "Present while what it controls is on.",
   "data-disabled": "Present while it can't be used.",
+  "data-orientation": "Which way it runs: `horizontal` or `vertical`.",
   "data-highlighted": "Present while it is the highlighted option.",
   "data-selected": "Present while it is selected.",
   "data-pending": "Present while results are on their way.",
