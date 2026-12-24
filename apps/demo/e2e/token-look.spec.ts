@@ -9,7 +9,7 @@ import { expect, test } from "./test";
 const look = readFileSync(new URL("../src/pages/examples/token-look/look.css", import.meta.url), "utf8");
 const published = readFileSync(new URL("../../../packages/react/src/styles/tokens.css", import.meta.url), "utf8");
 
-const SHADCN = /^--(foreground|muted-foreground|primary|border|radius|muted|popover|popover-foreground|accent|accent-foreground)$/;
+const SHADCN = /^--(foreground|muted-foreground|primary|border|radius|muted|popover|popover-foreground|accent|accent-foreground|font-sans|font-mono)$/;
 
 test("the token look sets variables alone, on its own root", () => {
   const rules = look.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+\{[^}]*\}/g) ?? [];

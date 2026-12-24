@@ -31,7 +31,7 @@ export const menuSurface =
  * nothing changes as it ends. `cn-editor-menu-enter` is the hook a style times its fade on.
  */
 export const menuEnter =
-  "transition-[opacity,scale] origin-(--transform-origin) data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none duration-200 ease-[ease] data-starting-style:scale-96 [[data-menu=block]_&]:origin-[center] cn-editor-menu-enter";
+  "transition-[opacity,scale] origin-(--transform-origin) data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center cn-editor-menu-enter";
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up: the one row style every

@@ -66,7 +66,7 @@ export default {
   "cn-editor-calendar-outside": "text-[light-dark(#716f6b,_#999793)]",
   "cn-editor-calendar-weekday": "text-[light-dark(#716f6b,_#999793)]",
   "cn-editor-menu-checkbox-item": "bg-primary-foreground",
-  "cn-editor-menu-enter": "duration-200 ease-[ease] data-starting-style:scale-96 [[data-menu=block]_&]:origin-[center]",
+  "cn-editor-menu-enter": "duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center",
   "cn-editor-menu-highlighted-muted":
     "group-focus-visible/item:text-[light-dark(#716f6b,_#999793)] group-data-focus-visible/item:text-[light-dark(#716f6b,_#999793)] in-data-keys:group-data-highlighted/item:text-[light-dark(#716f6b,_#999793)]",
   "cn-editor-menu-item":

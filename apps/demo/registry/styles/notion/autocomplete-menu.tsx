@@ -264,7 +264,7 @@ const Columns = createContext(1);
  * what a fade changes, so a duration never slides the list as it is placed.
  */
 const typedOpen =
-  "[transition-property:opacity,scale] origin-(--transform-origin) data-starting-style:opacity-0 motion-reduce:transition-none duration-200 ease-[ease] data-starting-style:scale-96 [[data-menu=block]_&]:origin-[center] cn-editor-menu-enter";
+  "[transition-property:opacity,scale] origin-(--transform-origin) data-starting-style:opacity-0 motion-reduce:transition-none duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center cn-editor-menu-enter";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
