@@ -234,6 +234,8 @@ test("the selection panel opens after the selection's end", async ({ page }) => 
     "More formatting",
     "Comment",
   ]);
+  // Notion's panel names a paragraph "Normal Text"; its menu calls the same block "Text"
+  await expect(bar.getByRole("button", { name: "Turn into: Text" })).toHaveText("Normal Text");
   const end = await page.evaluate(() => {
     const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
     return { right: r.right, bottom: r.bottom };

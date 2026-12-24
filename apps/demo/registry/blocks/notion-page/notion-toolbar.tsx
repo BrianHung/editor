@@ -368,7 +368,8 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
             <>
               {/* The block's own icon, as its row in the menu has it; the T for text. */}
               <span className={glyph}>{current?.icon && current.type.id !== "text" ? <current.icon aria-hidden className="size-5" /> : <TextGlyph />}</span>
-              <span className="min-w-0 flex-1 truncate text-left">{current?.label ?? say("Text")}</span>
+              {/* Notion names a paragraph "Normal Text" here, and "Text" in the menu. */}
+              <span className="min-w-0 flex-1 truncate text-start">{current && current.type.id !== "text" ? current.label : say("Normal Text")}</span>
             </>
           )}
         />
