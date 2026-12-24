@@ -355,7 +355,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
         data-arrowed={(arrowed && !pointer) || undefined}
         onMouseMove={onMouseMove}
         className={cn(
-          "editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:p-0 editor-menu-scroll-fade-8 cn-autocomplete-menu-list",
+          "editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 px-1 empty:p-0 pe-0 editor-menu-scroll-fade-8 [scrollbar-width:auto] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/20 cn-autocomplete-menu-list",
           className,
         )}
         {...props}

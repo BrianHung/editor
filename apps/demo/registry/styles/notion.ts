@@ -27,7 +27,7 @@ export default {
     "pb-2 text-[length:12px] text-foreground/66 [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
   "cn-autocomplete-menu-group-2": "gap-px",
   "cn-autocomplete-menu-group-item-spacing": "gap-px",
-  "cn-autocomplete-menu-list": "editor-menu-scroll-fade-8",
+  "cn-autocomplete-menu-list": "pe-0 editor-menu-scroll-fade-8 [scrollbar-width:auto] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/20",
   "cn-autocomplete-menu-status": "min-h-8 text-foreground/68 dark:text-foreground/59",
   "cn-autocomplete-row-menu-row": "size-5 text-foreground/95 [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5",
   "cn-autocomplete-row-menu-row-detail-size": "text-foreground/68 dark:text-foreground/59 text-[length:12px]",
@@ -77,7 +77,7 @@ export default {
     "data-[side=left]:data-[align=start]:-mt-[calc(--spacing(1)+0px)] data-[side=right]:data-[align=start]:-mt-[calc(--spacing(1)+0px)] data-[side=left]:data-[align=end]:-mb-[calc(--spacing(1)+0px)] data-[side=right]:data-[align=end]:-mb-[calc(--spacing(1)+0px)]",
   "cn-editor-menu-submenu-trigger-icon": "text-foreground/68 dark:text-foreground/59",
   "cn-editor-menu-surface":
-    "rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
+    "rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] [scrollbar-width:auto] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/20",
   "cn-editor-tooltip-kbd": "text-muted-foreground/85 dark:text-foreground/67.5",
   "cn-editor-tooltip-popup": "[&_b]:text-border/61.5 dark:[&_b]:text-foreground",
   "cn-emoji-menu-item": "w-8 h-8 text-[length:24px]",

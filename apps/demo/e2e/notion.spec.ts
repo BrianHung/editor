@@ -507,3 +507,26 @@ test("copied blocks paste back via their own clipboard data", async ({ page }) =
   const toggle = text.locator('[data-list-kind="toggle"]', { hasText: "Pasted toggle" });
   await expect(toggle.locator("p")).toHaveText(["Pasted toggle", "Its body"]);
 });
+
+test("a long menu keeps its scrollbar thumb, as Notion's does", async ({ page }) => {
+  // the slash menu scrolls with a thumb it draws itself, so it shows while the list is still, not only while it scrolls
+  const text = await atEnd(page);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  const list = page.getByRole("listbox", { name: "Blocks" });
+  await expect(list).toBeVisible();
+  const scroller = await list.evaluate((node) => {
+    let el: Element | null = node;
+    while (el && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+    if (!el) return null;
+    return {
+      overflows: el.scrollHeight > el.clientHeight,
+      width: getComputedStyle(el, "::-webkit-scrollbar").width,
+      thumb: getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor,
+    };
+  });
+  expect(scroller?.overflows).toBe(true);
+  expect(scroller?.width).toBe("6px");
+  expect(scroller?.thumb).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/);
+  await expect(text.locator("[data-autocomplete-query]")).toHaveCount(1);
+});
