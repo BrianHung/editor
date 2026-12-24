@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, isDOMNode } from "@editor-components/core";
 import { type FocusEvent, type KeyboardEvent, useMemo, useRef } from "react";
 
 /** Which way a toolbar's items run: a row, or a column (a menu-like popover). */
@@ -35,7 +35,7 @@ const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabi
 /** The toolbar's items in order: what can take focus in it and not in a toolbar inside it, disabled ones too, as they stay focusable. */
 const itemsOf = (root: HTMLElement): HTMLElement[] =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) => el.closest("[role=toolbar]") === root && !(el as HTMLButtonElement).disabled && !el.closest("[hidden], [inert]"),
+    (el) => el.closest("[role=toolbar]") === root && !el.matches(":disabled") && !el.closest("[hidden], [inert]"),
   );
 
 const itemOf = (root: HTMLElement, target: EventTarget | null) => (isDOMElement(target) ? itemsOf(root).find((item) => item.contains(target)) : undefined);
@@ -72,7 +72,7 @@ export function useToolbar({ orientation = "horizontal", loop = true }: UseToolb
         leaving.current = false;
         return;
       }
-      const at = items.findIndex((item) => item.contains(event.target as Node));
+      const at = items.findIndex((item) => isDOMNode(event.target) && item.contains(event.target));
       const back = orientation === "vertical" ? "ArrowUp" : isRTL(root) ? "ArrowRight" : "ArrowLeft";
       const forward = orientation === "vertical" ? "ArrowDown" : isRTL(root) ? "ArrowLeft" : "ArrowRight";
       const step = (delta: number) => {

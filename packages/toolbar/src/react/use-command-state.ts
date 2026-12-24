@@ -9,7 +9,7 @@ import {
   menuItemState,
 } from "@editor-components/core";
 import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
-import { shallowEqual, stateAttributes } from "@editor-components/react/utils";
+import { shallowEqual } from "@editor-components/react/utils";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, type MouseEventHandler, useMemo } from "react";
@@ -65,7 +65,8 @@ function commandState(view: EditorView | null, item: MenuItem, { keys, toggles, 
       // Disabled but still focusable, so the arrow keys reach it, as WAI-ARIA's toolbar pattern recommends.
       "aria-disabled": flags.enabled ? undefined : true,
       "aria-keyshortcuts": keys,
-      ...(stateAttributes({ active: flags.active, disabled: !flags.enabled }) as { "data-active": string | undefined; "data-disabled": string | undefined }),
+      "data-active": flags.active ? "" : undefined,
+      "data-disabled": flags.enabled ? undefined : "",
       onMouseDown: keepTextFocus,
       // A click from Enter or Space has no pointer behind it.
       onClick: (event) => void press({ reason: event.detail === 0 ? "keyboard" : "pointer", event: event.nativeEvent }),
