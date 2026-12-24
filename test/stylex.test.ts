@@ -43,7 +43,7 @@ async function install() {
   return join(pkg, entry);
 }
 
-test("tokens.stylex compiles to the editor's variables, with no defineVars left to run", async () => {
+test("tokens.stylex compiles to the editor's variables", async () => {
   const file = await install();
   const { code, css } = await compile(readFileSync(file, "utf8"), file);
   expect(code).not.toMatch(/defineVars\(/);
@@ -52,7 +52,7 @@ test("tokens.stylex compiles to the editor's variables, with no defineVars left 
   expect(css).toMatch(/--editor-block-gap:0\.125rem/);
 });
 
-test("the Styling page's StyleX sample compiles against tokens.stylex in node_modules", async () => {
+test("the Styling page's StyleX sample compiles", async () => {
   await install();
   const page = readFileSync(join(root, "apps/site/content/docs/styling/index.mdx"), "utf8");
   const sample = /^## StyleX$[\s\S]*?^```tsx[^\n]*\n([\s\S]*?)^```$/m.exec(page)?.[1];
