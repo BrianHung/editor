@@ -14,11 +14,12 @@ import {
   facetNameProblems,
   misreadFallbacks,
   productNames,
+  publicInternals,
   silentCatches,
   undeclaredTokens,
   usedTokens,
 } from "../scripts/rules";
-import { keptInputs, packagesProgram, transactionChanges } from "../scripts/checked-rules";
+import { keptInputs, packagesProgram, transactionChanges, updateDispatches } from "../scripts/checked-rules";
 
 test("an options interface over the boolean budget fails", () => {
   // an options interface over the boolean budget fails, however its booleans are written
@@ -152,6 +153,7 @@ function typed(files: Record<string, string>) {
   return {
     filters: (name: string) => transactionChanges(program, `${fixtures}${name}.ts`),
     combines: (name: string) => keptInputs(program, `${fixtures}${name}.ts`),
+    updates: (name: string) => updateDispatches(program, `${fixtures}${name}.ts`),
   };
 }
 
@@ -347,4 +349,27 @@ test("a check that runs fewer units than it planned fails", async () => {
   planned.done("vite-npm");
   expect(() => planned.finish()).toThrow("1 of 2 planned never ran: next-npm");
   await expect(settled(["a page's source, not a task"])).rejects.toThrow(TypeError);
+});
+
+test("a view that dispatches as it updates fails, however it reaches the dispatch", () => {
+  // the compensating dispatch: a plugin view's or node view's update that answers what was just applied; a timer's callback runs later and passes
+  const { updates } = typed({
+    compensating: `const tell = (view: EditorView) => view.dispatch(view.state.tr.setMeta("told", true));
+class Told { constructor(readonly view: EditorView) {} update(view: EditorView) { view.dispatch(view.state.tr); } }
+class Helped { constructor(readonly view: EditorView) {} update() { this.again(); } again() { tell(this.view); } }
+export const literal = new Plugin({ view: (view) => ({ update: () => tell(view) }) });
+class Later { constructor(readonly view: EditorView) {} update() { setTimeout(() => this.view.dispatch(this.view.state.tr)); } }
+class Reads { constructor(readonly view: EditorView) {} update(view: EditorView, prev: EditorState) { return view.state.doc.eq(prev.doc); } }
+export const views = [Told, Helped, Later, Reads];`,
+  });
+  expect(updates("compensating").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([2, 3, 4]);
+}, 30_000);
+
+test("prosemirror-view's private parts are exported only as internal", () => {
+  // core's view-internals module: its own declarations say @internal, and only core's index re-exports it, marked so
+  const own = `/**\n * @internal Read it.\n */\nexport function flushDOM() {}\n/** Not marked. */\nexport function leaked() {}`;
+  expect(publicInternals("packages/core/src/view-internals.ts", own).map(({ line }) => line)).toEqual([6]);
+  const index = `/** @internal */\nexport { flushDOM } from "./view-internals";\nexport { leaked } from "./view-internals";`;
+  expect(publicInternals("packages/core/src/index.ts", index).map(({ line }) => line)).toEqual([3]);
+  expect(publicInternals("packages/core/src/binding.ts", `/** @internal */\nexport { flushDOM } from "./view-internals";`)).toHaveLength(1);
 });
