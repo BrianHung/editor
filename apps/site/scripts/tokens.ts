@@ -127,6 +127,8 @@ export function cssVariables(docForItem: Record<string, string>): Record<string,
   }
   for (const [page, packages] of Object.entries(PACKAGE_STYLES))
     for (const pkg of packages) {
+      // a package that draws nothing of a look ships no sheet
+      if (!existsSync(root(`packages/${pkg}/src/styles.css`))) continue;
       const rows = rowsOf(readFileSync(root(`packages/${pkg}/src/styles.css`), "utf8"));
       if (rows.length) (pages[page] ??= {})[`@editor-components/${pkg} styles`] = rows;
     }
