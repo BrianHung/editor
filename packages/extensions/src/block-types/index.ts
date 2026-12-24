@@ -1,6 +1,8 @@
 export {
   activeBlockTypeOf,
   type BlockType,
+  blockItemOf,
+  blockItemsOf,
   blockType,
   blockTypesOf,
   hasTitle,

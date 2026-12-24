@@ -4,8 +4,10 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Plugin, TextSelection, type Transaction } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
-import { useLayoutEffect, useRef, useState } from "react";
+import type { EditorView } from "prosemirror-view";
+import { useState } from "react";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
+import { useOwnedState } from "@editor-components/test-utils/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { type CompletionSource, autocompletion } from "../src";
 import { Autocomplete, useAutocomplete } from "../src/react";
@@ -101,7 +103,7 @@ test("typing a trigger under Editor.Root opens the list", async () => {
     <Editor.Root
       extension={union(basicSetup(), mark(true), autocompletion({ sources: [people] }), mark(false))}
       defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p()))}
-      onStateChange={(_, transactions) => void (updating && inUpdate.push(...transactions))}
+      onStateChange={(_, { transactions }) => void (updating && inUpdate.push(...transactions))}
     >
       <Menu />
       <Editor.Content />
@@ -115,37 +117,20 @@ test("typing a trigger under Editor.Root opens the list", async () => {
   expect(errors.filter((e) => e.includes("flushSync"))).toEqual([]);
 });
 
-/** A view the app makes and owns (a composer's), its state in React. */
+/** An editor whose state the app keeps itself (a composer's), in its own `<ProseMirror>`. */
 function Composer() {
   const [initial] = useState(() => createState(union(basicSetup(), autocompletion({ sources: [people] }))));
-  const [state, setState] = useState(initial);
-  const [owned, setOwned] = useState<EditorView | null>(null);
-  const mount = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const made: EditorView = new EditorView(mount.current, {
-      state: initial,
-      dispatchTransaction: (tr) => {
-        const next = made.state.apply(tr);
-        made.updateState(next);
-        // The view's state, not `next`: a plugin view may have dispatched while it updated.
-        setState(made.state);
-      },
-    });
-    setOwned(made);
-    return () => made.destroy();
-  }, [initial]);
+  const { state, dispatchTransaction } = useOwnedState(initial);
   return (
-    <>
-      <div ref={mount} />
-      <Editor.Provider view={owned} state={state}>
-        <Menu />
-      </Editor.Provider>
-    </>
+    <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
+      <Editor.Content />
+      <Menu />
+    </ProseMirror>
   );
 }
 
-test("under Editor.Provider the parts serve an app's view", async () => {
-  // under Editor.Provider, the parts serve a view the app owns: @ lists people, and a click picks one
+test("under an app's own ProseMirror the parts serve its view", async () => {
+  // under a <ProseMirror> whose state is the app's, the parts serve its view: @ lists people, and a click picks one
   render(<Composer />);
   await act(async () => {});
   for (const ch of "hi @al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));

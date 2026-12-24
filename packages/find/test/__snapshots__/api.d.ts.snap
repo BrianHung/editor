@@ -2,7 +2,7 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { ChangeListener, Command, ChangeSource, Facet } from "@editor-components/core";
 interface FindQuery {
     caseSensitive: boolean;
     wholeWord: boolean;
@@ -21,32 +21,38 @@ interface FindState {
     error: string | null;
     replacement: string;
 }
+interface FindListeners {
+    onOpenChange?: ChangeListener<boolean> | undefined;
+    onQueryChange?: ChangeListener<string> | undefined;
+}
 declare function findOf(state: EditorState): FindState;
-declare function find(): _editor_components_core.Extension;
+declare function find(listeners?: FindListeners): _editor_components_core.Extension;
 declare namespace find {
     var open: Command.Named;
     var next: Command.Named;
     var previous: Command.Named;
-    var openWith: (query: string) => Command;
+    var openWith: (query: string, source?: ChangeSource) => Command;
+    var listener: Facet<FindListeners, readonly FindListeners[]>;
     var close: Command.Named;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
     var setQuery: (query: string, options?: Partial<FindQuery>) => Command;
     var setReplacement: (replacement: string) => Command;
 }
-export { type FindMatch, type FindQuery, type FindState, find, findOf };
+export { type FindListeners, type FindMatch, type FindQuery, type FindState, find, findOf };
 
 // ./react
 import * as react from "react";
 import { RefObject, ReactNode, ComponentProps } from "react";
 import { Toggle as Toggle$1 } from "@base-ui/react/toggle";
-import { FindState, FindQuery } from "@editor-components/find";
+import { FindState, FindQuery, FindListeners } from "@editor-components/find";
 import { VirtualAnchor, CloseOptions, PartProps, PartState } from "@editor-components/react";
+import { ChangeSource } from "@editor-components/core";
 interface UseFind extends FindState {
     anchor: VirtualAnchor | null;
     total: number;
     replaceable: boolean;
-    setQuery: (query: string) => void;
+    setQuery: (query: string, source?: ChangeSource) => void;
     setOption: (option: keyof FindQuery, on: boolean) => void;
     show: () => void;
     next: () => void;
@@ -54,10 +60,12 @@ interface UseFind extends FindState {
     setReplacement: (replacement: string) => void;
     replace: () => void;
     replaceAll: () => void;
-    close: (options?: CloseOptions) => void;
+    close: (options?: CloseOptions & {
+        source?: ChangeSource | undefined;
+    }) => void;
     inputRef: RefObject<HTMLInputElement | null>;
 }
-declare function useFind(): UseFind;
+declare function useFind(listeners?: FindListeners): UseFind;
 interface RootState extends PartState {
     open: boolean;
     empty: boolean;
@@ -91,7 +99,7 @@ declare const ReplaceInputDataAttributes: {
 interface CountState extends PartState {
     empty: boolean;
 }
-declare const Count: react.ForwardRefExoticComponent<Omit<PartProps<"span", CountState>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const Count: react.NamedExoticComponent<Omit<PartProps<"span", CountState>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const CountDataAttributes: {
     readonly empty: "data-empty";
     readonly slot: "data-slot";
@@ -100,27 +108,27 @@ interface ButtonState extends PartState {
     disabled: boolean;
 }
 type ButtonProps = Omit<PartProps<"button", ButtonState>, "disabled" | "type">;
-declare const Next: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Next: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const NextDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
-declare const Previous: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Previous: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const PreviousDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
-declare const Replace: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Replace: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const ReplaceDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
-declare const ReplaceAll: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ReplaceAll: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const ReplaceAllDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
 };
-declare const Close: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Close: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const CloseDataAttributes: {
     readonly disabled: "data-disabled";
     readonly slot: "data-slot";
@@ -128,7 +136,7 @@ declare const CloseDataAttributes: {
 interface ToggleProps extends Omit<ComponentProps<typeof Toggle$1>, "pressed" | "defaultPressed" | "onPressedChange" | "value"> {
     option: keyof FindQuery;
 }
-declare const Toggle: react.ForwardRefExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Toggle: react.NamedExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const ToggleDataAttributes: {
     readonly option: "data-option";
     readonly selected: "data-selected";

@@ -359,8 +359,19 @@ function step(state: Cards, action: Action): Cards {
   }
 }
 
-/** The preview a still-connected source has: a card whose link or mention an edit removed has none. */
-const live = (preview: Preview | null) => (preview && (preview.source === SELECTION || preview.source.isConnected) ? preview : null);
+/**
+ * The preview with the element that draws its target now: a decoration over part of a link (an
+ * inactive selection) draws it again in a new element, and a card whose link or mention an edit
+ * removed has none.
+ */
+function live(view: EditorView | null, preview: Preview | null): Preview | null {
+  if (!preview || preview.source === SELECTION || preview.source.isConnected) return preview;
+  if (!view) return null;
+  const key = keyOf(preview.target);
+  for (const element of view.dom.querySelectorAll("a[href], [data-node=mention]"))
+    if (keyOf(linkPopover.previewTargetAt(view, element)) === key) return { ...preview, source: element };
+  return null;
+}
 
 /** The timers between the reducer's states: resting long enough opens the card, leaving long enough closes it. */
 function usePreviewTimers(state: PreviewState, dispatch: Dispatch<Action>, delay: number, closeDelay: number) {
@@ -453,7 +464,7 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   if (keyOf(selection) !== state.selected) dispatch({ type: "select", target: selection });
 
   const uncovered = useUncovered(focused);
-  const shown = uncovered(live(state.shown));
+  const shown = uncovered(live(view, state.shown));
   const anchor = useMemo(() => {
     if (!view || !shown) return null;
     const { source, target } = shown;
@@ -476,5 +487,5 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     [view],
   );
   const close = useCallback(() => dispatch({ type: "close" }), []);
-  return { open: !!shown, target: shown?.target ?? null, pending: uncovered(live(state.resting))?.target ?? null, anchor, popupProps, close };
+  return { open: !!shown, target: shown?.target ?? null, pending: uncovered(live(view, state.resting))?.target ?? null, anchor, popupProps, close };
 }

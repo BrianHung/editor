@@ -14,8 +14,11 @@ import {
   isComposing,
   type Extension,
   union,
+  type ChangeSource,
+  markSource,
+  tellChange,
 } from "@editor-components/core";
-import { type PluginView, type EditorState, Plugin } from "prosemirror-state";
+import { type PluginView, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
 import { CompletionContext, type CompletionOption } from "./completion";
 import {
@@ -39,6 +42,9 @@ import {
   submenuEffect,
   type ResolvedAutocompletionOptions,
   autocompleteConfig,
+  autocompleteListener,
+  queryOf,
+  restoreEffect,
 } from "./state";
 
 /** What a screen reader hears as a list opens, and as typing changes how many options it has: "Blocks, 12 results", "No results". */
@@ -150,12 +156,19 @@ function moveCompletionHighlight(dir: -1 | 1, by: "option" | "row" | "page" = "o
   };
 }
 
-/** Highlight the option at `index`, as the pointer does. */
-export function highlightCompletion(index: number): Command {
+/** `tr`, marked as made from `source` where there is one. */
+const from = (tr: Transaction, source: ChangeSource | undefined) => (source ? markSource(tr, source) : tr);
+
+/**
+ * Highlight the option at `index`, as the pointer does; `source` says why. A person's move onto the
+ * option already highlighted still counts as moving it (`moved`), for a preview that waits for one.
+ */
+export function highlightCompletion(index: number, source?: ChangeSource): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
-    if (index !== open.highlighted) dispatch?.(ui(state, highlightEffect.of(index)));
+    const person = source?.reason === "pointer" || source?.reason === "keyboard";
+    if (index !== open.highlighted || (person && !open.moved)) dispatch?.(from(ui(state, highlightEffect.of(index)), source));
     return true;
   };
 }
@@ -166,8 +179,11 @@ export function highlightCompletion(index: number): Command {
  */
 export const acceptCompletion: Command = pick(null);
 
-/** Pick the option at `index`, as a click does. */
-export const acceptCompletionAt = (index: number): Command => pick(index);
+/** Pick the option at `index`, as a click does; `source` says why. */
+export const acceptCompletionAt = (index: number, source?: ChangeSource): Command => {
+  const command = pick(index);
+  return source ? (state, dispatch, view) => command(state, dispatch && ((tr) => dispatch(markSource(tr, source))), view) : command;
+};
 
 function pick(index: number | null): Command {
   return (state, dispatch, view) => {
@@ -283,7 +299,8 @@ export class CompletionView implements PluginView {
     this.update();
   }
 
-  update() {
+  update(_view?: EditorView, before?: EditorState) {
+    if (before) this.tell(before);
     this.drop();
     const value = key.getState(this.view.state);
     if (!this.due && value?.active.some((a) => a.state === PENDING && a.request && !this.asked.has(a.request))) {
@@ -295,13 +312,55 @@ export class CompletionView implements PluginView {
     }
   }
 
+  /**
+   * Tell the listeners what changed since `before`: whether the list is open, its query, its
+   * highlight, each with why. When one cancels, the list goes back: to what it was, where the
+   * document is as it was, or closed for the word, as Escape closes it, where typing changed it.
+   */
+  private tell(before: EditorState) {
+    const { view } = this;
+    const listeners = autocompleteListener.get(view.state);
+    const was = key.getState(before);
+    const now = key.getState(view.state);
+    if (!listeners.length || !was || !now || was.open === now.open || now.source.reason === canceled.reason) return;
+    const { source } = now;
+    let cancel = false;
+    // Opening or closing is one change: the query and the highlight it brings or drops are part of it.
+    if (!was.open !== !now.open)
+      cancel = tellChange(
+        listeners.map((each) => each.onOpenChange),
+        !!now.open,
+        source,
+      );
+    else if (was.open && now.open) {
+      const query = queryOf(view.state);
+      if (query !== queryOf(before))
+        cancel = tellChange(
+          listeners.map((each) => each.onQueryChange),
+          query,
+          source,
+        );
+      if (now.open.highlighted !== was.open.highlighted)
+        cancel =
+          tellChange(
+            listeners.map((each) => each.onHighlightChange),
+            now.open.highlighted,
+            source,
+          ) || cancel;
+    }
+    if (!cancel) return;
+    const { active, open, outer, dismissed } = was;
+    const back = before.doc === view.state.doc ? ui(view.state, restoreEffect.of({ active, open, outer, dismissed })) : ui(view.state, closeEffect.of(true));
+    view.dispatch(markSource(back, canceled));
+  }
+
   /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
   blurred() {
     clearTimeout(this.blurTimer);
     this.blurTimer = setTimeout(() => {
       const { view } = this;
       if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
-        view.dispatch(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))));
+        view.dispatch(markSource(skipHistory(StateEffect.add(view.state.tr, closeEffect.of(false))), { reason: "focus-out" }));
     }, 10);
   }
 
@@ -365,7 +424,9 @@ export class CompletionView implements PluginView {
       if (view.isDestroyed || query.context.aborted || !this.queries.has(query)) return;
       this.queries.delete(query);
     }
-    view.dispatch(skipHistory(StateEffect.add(view.state.tr, answerEffect.of(answers))));
+    const asked = key.getState(view.state)?.asked;
+    const tr = skipHistory(StateEffect.add(view.state.tr, answerEffect.of(answers)));
+    view.dispatch(asked ? markSource(tr, asked) : tr);
     this.release();
   }
 
@@ -393,6 +454,9 @@ export class CompletionView implements PluginView {
     else view.someProp("handleKeyDown", (f) => f(view, event));
   }
 }
+
+/** What a canceled change's undoing is marked with, so the listeners don't hear it as a change of its own. */
+const canceled: ChangeSource = { reason: "cancel" };
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";

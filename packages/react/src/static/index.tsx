@@ -7,7 +7,6 @@ import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSource } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
-import { createEditorStore, EditorContext } from "../context";
 
 /** Props for `Editor.Static`. */
 export interface StaticProps {
@@ -38,8 +37,6 @@ function schemaFor(extension: Extension): Schema {
   if (!schema) schemas.set(extension, (schema = resolveExtension(extension).schema));
   return schema;
 }
-
-const noPlugins = () => () => {};
 
 /** Text that is read, not edited, can be translated by the browser, unlike an editor's. */
 const TRANSLATABLE = { translate: "yes" };
@@ -89,24 +86,18 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
     state = replaced(state, parseContent(schema, content));
     setDrawn({ content, state });
   }
-  // A store for each document, rather than one set while rendering: the node views drawn for a new
-  // document read it, and documents change seldom.
-  const store = useMemo(() => createEditorStore(state), [state]);
   const resolved = useMemo(() => resolveExtension(extension, { schema }), [extension, schema]);
-  // Nothing edits it: `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
-  const context = useMemo(() => ({ store, view: null, addExtension: noPlugins, reconfigure: noPlugins, drawnOnly: true }), [store]);
+  // Nothing edits it: drawn `static`, `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
   return (
-    <EditorContext.Provider value={context}>
-      <ProseMirror
-        static
-        state={state}
-        attributes={TRANSLATABLE}
-        {...(decorations && { decorations })}
-        nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
-        markViewComponents={resolved.components.marks}
-      >
-        {children}
-      </ProseMirror>
-    </EditorContext.Provider>
+    <ProseMirror
+      static
+      state={state}
+      attributes={TRANSLATABLE}
+      {...(decorations && { decorations })}
+      nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
+      markViewComponents={resolved.components.marks}
+    >
+      {children}
+    </ProseMirror>
   );
 }

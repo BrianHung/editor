@@ -5,8 +5,10 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { EditorView } from "prosemirror-view";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import type { EditorView } from "prosemirror-view";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
+import { useOwnedState } from "@editor-components/test-utils/react";
+import { type ReactNode, useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { emoji, emojiCompletions, type EmojiCompletion } from "../src";
 import { EmojiPicker as Parts, EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
@@ -112,33 +114,16 @@ test("arrows move through the grid; picking inserts", async () => {
   expect(view.state.doc.textContent).toBe("😃");
 });
 
-/** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
+/** An editor whose state the app keeps, as a composer's is, in its own `<ProseMirror>`. */
 function OwnedView({ children, completions = emojiCompletions({ limit: 3 }), lazy }: { children: ReactNode; completions?: Extension; lazy?: boolean }) {
   const [initial] = useState(() => createState(union(basicSetup(), emoji({ lazy }), completions)));
-  const [state, setState] = useState(initial);
-  const [owned, setOwned] = useState<EditorView | null>(null);
-  const mount = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const made: EditorView = new EditorView(mount.current, {
-      state: initial,
-      dispatchTransaction: (tr) => {
-        const next = made.state.apply(tr);
-        made.updateState(next);
-        // The view's state, not `next`: a plugin view may have dispatched while it updated.
-        setState(made.state);
-      },
-    });
-    view = made;
-    setOwned(made);
-    return () => made.destroy();
-  }, [initial]);
+  const { state, dispatchTransaction } = useOwnedState(initial);
   return (
-    <>
-      <div ref={mount} />
-      <Editor.Provider view={owned} state={state}>
-        {children}
-      </Editor.Provider>
-    </>
+    <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
+      <Probe />
+      <Editor.Content />
+      {children}
+    </ProseMirror>
   );
 }
 
@@ -365,7 +350,7 @@ function Completions({ limit, matchBy }: { limit?: number; matchBy?: "shortcode"
 }
 
 test("useEmojiCompletions readies a lazy list as it mounts", async () => {
-  // useEmojiCompletions readies a lazy editor's : list under Editor.Provider as it mounts, and its options follow its props
+  // useEmojiCompletions readies a lazy editor's : list under an app's own ProseMirror as it mounts, and its options follow its props
   const box = (limit: number) => (
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <OwnedView lazy completions={emojiCompletions()}>

@@ -64,7 +64,7 @@ export interface DiagnosticCodes {
   "page/invalid-attr": "page";
   "page/outside-root": "page";
   "react/extension-changed": "react";
-  "react/extension-under-provider": "react";
+  "react/extension-outside-root": "react";
   "react/outside-editor": "react";
   "react/outside-node-view": "react";
   "react/transaction-dropped": "react";

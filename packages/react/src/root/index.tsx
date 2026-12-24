@@ -2,12 +2,14 @@ import { nodeViewsOf } from "../components";
 import { type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
-import type { EditorState, Transaction } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo, useState, useSyncExternalStore } from "react";
-import { EditorContext, createEditorStore } from "../context";
+import { type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { EditorContext } from "../context";
 import { untrackedInput } from "../untracked-input";
-import { useAddedExtensions, useDeferredContent, useModeProp, useReadOnce, useRebasingDispatch } from "./hooks";
+import { type EditorChangeDetails, useAddedExtensions, useDeferredContent, useModeProp, useReadOnce, useRebasingDispatch } from "./hooks";
+
+export type { EditorChangeDetails } from "./hooks";
 
 /** Props for `Editor.Root`. */
 export interface RootProps {
@@ -29,15 +31,18 @@ export interface RootProps {
    * to render the content on the server too.
    */
   defaultContent?: Content | undefined;
-  /** Called after every change to the document (not on selection moves). */
-  onDocChange?: ((doc: Node, state: EditorState) => void) | undefined;
   /**
-   * Called after every dispatch the editor applies, with the new state and the transactions that
-   * made it: the dispatched one first, then those plugins appended to it (a block's id, a trailing
-   * paragraph), as `EditorState.applyTransaction` returns them. A dispatch a filter refused calls
-   * nothing.
+   * Called for every change to the document (not on selection moves), before the editor keeps it,
+   * with `onStateChange`'s details: `details.cancel()` refuses it.
    */
-  onStateChange?: ((state: EditorState, transactions: readonly Transaction[]) => void) | undefined;
+  onDocChange?: ((doc: Node, details: EditorChangeDetails) => void) | undefined;
+  /**
+   * Called for every dispatch the editor applies, before it keeps the new state, with why it
+   * changed (`details.reason`), the transactions that made it (`details.transactions`: the
+   * dispatched one first, then those plugins appended to it, a block's id or a trailing paragraph)
+   * and `details.cancel()`, which refuses them, as a filter would. A dispatch a filter refused calls nothing.
+   */
+  onStateChange?: ((state: EditorState, details: EditorChangeDetails) => void) | undefined;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
    * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
@@ -52,11 +57,13 @@ const subscribeNever = () => () => {};
 const onClient = () => true;
 const onServer = () => false;
 
-/** Hands the mounted view up to the Root. */
-function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
-  useEditorEffect((view) => {
-    onView(view);
-    return () => onView(null);
+/** Hands the mounted view up to the Root, which is outside the `<ProseMirror>` it renders. */
+function ViewBridge({ view }: { view: { current: EditorView | null } }) {
+  useEditorEffect((mounted) => {
+    view.current = mounted;
+    return () => {
+      view.current = null;
+    };
   }, []);
   return null;
 }
@@ -77,27 +84,27 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
   const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
-  // The editor's state lives in this store rather than in React's: a transaction sets it where it is
-  // applied, never while rendering, and the Root, the parts and the node views all read it with
-  // useSyncExternalStore, so one render reads one state throughout (a node view drawn for a pasted
-  // block reads the document it is in).
-  const [store] = useState(() => {
-    const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
-    return createEditorStore(made.reconfigure({ plugins: [...made.plugins, ...own] }));
+  // The parts read the state react-prosemirror renders, which keeps one render reading one state
+  // throughout (a node view drawn for a pasted block reads the document it is in). The newest state
+  // applied can be ahead of it, for a dispatch made before React draws the one before.
+  const [made] = useState(() => {
+    const state = createState(extension, { schema, content: waiting ? undefined : defaultContent });
+    return state.reconfigure({ plugins: [...state.plugins, ...own] });
   });
-  const state = useSyncExternalStore(store.subscribe, store.get, store.get);
-  const [view, setView] = useState<EditorView | null>(null);
-  const { update, commit, dispatchTransaction } = useRebasingDispatch(store, state, { onDocChange, onStateChange });
-  useDeferredContent(store, waiting ? defaultContent : undefined, onPage, update);
-  const { resolved, addExtension, reconfigure } = useAddedExtensions(store, extension, own, update);
-  useModeProp(editorMode, store, view, commit);
+  const [state, setState] = useState(made);
+  const latest = useRef(made);
+  const view = useRef<EditorView | null>(null);
+  const { update, commit, dispatchTransaction } = useRebasingDispatch(latest, setState, state, { onDocChange, onStateChange });
+  useDeferredContent(latest, waiting ? defaultContent : undefined, onPage, update);
+  const { resolved, addExtension, reconfigure } = useAddedExtensions(latest, extension, own, update);
+  useModeProp(editorMode, latest, view, commit);
   useReadOnce(
     { initial, schema },
     "react/extension-changed",
     "Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another.",
   );
 
-  const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
+  const context = useMemo(() => ({ addExtension, reconfigure }), [addExtension, reconfigure]);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror
@@ -106,7 +113,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
         nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
         markViewComponents={resolved.components.marks}
       >
-        <ViewBridge onView={setView} />
+        <ViewBridge view={view} />
         {children}
       </ProseMirror>
     </EditorContext.Provider>

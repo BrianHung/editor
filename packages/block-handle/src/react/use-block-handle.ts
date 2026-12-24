@@ -1,12 +1,13 @@
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
-import { Command, editorError, isDOMElement, isDOMNode } from "@editor-components/core";
+import { type ChangeSource, Command, editorError, isDOMElement, isDOMNode, markSource } from "@editor-components/core";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEditorEventListener } from "@handlewithcare/react-prosemirror";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useMemo, useSyncExternalStore } from "react";
 
 /**
  * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
@@ -79,10 +80,10 @@ export interface UseBlockHandle {
   /** Whether the block's menu is open. */
   menuOpen: boolean;
   /**
-   * Open or close the menu: Base UI's `onOpenChange`. Opening selects the handle's blocks too, as
-   * the menu acts on the selection, in one transaction.
+   * Open or close the menu: a menu's `onOpenChange`, whose details are the `source`, which says why.
+   * Opening selects the handle's blocks too, as the menu acts on the selection, in one transaction.
    */
-  setMenuOpen: (open: boolean) => void;
+  setMenuOpen: (open: boolean, source?: ChangeSource) => void;
   /** The menu was opened from the keyboard (`blockHandle.openMenu`): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu and a drag act on the selection. Returns whether it could. */
@@ -127,14 +128,14 @@ export function useBlockHandle(): UseBlockHandle {
   });
 
   const setMenuOpen = useCallback(
-    (open: boolean) => {
+    (open: boolean, source?: ChangeSource) => {
       if (!view) return;
       const command = !open
         ? blockHandle.closeMenu
         : block
           ? Command.sequence(selectHandleBlock(block), blockHandle.openMenuAtPointer)
           : blockHandle.openMenuAtPointer;
-      command(view.state, view.dispatch);
+      command(view.state, source ? (tr) => view.dispatch(markSource(tr, source)) : view.dispatch);
     },
     [view, block],
   );
@@ -160,12 +161,7 @@ export function useBlockHandle(): UseBlockHandle {
     },
     [view],
   );
-  useEffect(() => {
-    const dom = view?.dom;
-    if (!dom) return;
-    dom.addEventListener("mouseleave", leave);
-    return () => dom.removeEventListener("mouseleave", leave);
-  }, [view, leave]);
+  useEditorEventListener("mouseleave", (_view, event) => void leave(event));
 
   const partProps = useMemo(() => ({ "data-block-handle-part": "" as const, onPointerLeave: leave }), [leave]);
   return {

@@ -384,7 +384,7 @@ A rule is checked often, but `onRefused` runs only when a send is refused. While
 
 ### In an editor of yours
 
-The box works in any editor with `composer()`: one with your own schema that has a message's nodes, or a ProseMirror view you own under `Editor.Provider`. The parts from `@editor-components/composer/react` take the same props:
+The box works in any editor with `composer()`: one with your own schema that has a message's nodes, or a react-prosemirror `<ProseMirror>` whose state you keep. The parts from `@editor-components/composer/react` take the same props:
 
 <ComponentPreview code={ownedView}>
   <OwnedViewDemo />
@@ -396,15 +396,16 @@ The box works in any editor with `composer()`: one with your own schema that has
 
 ```tsx
 import { Composer } from "@editor-components/composer/react";
-import { Editor } from "@editor-components/react";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
 
-// `view` is the app's own, its state made with `createState(union(composer(), …))`.
-<Editor.Provider view={view} state={state}>
+// `state` is the app's own, made with `createState(union(composer(), …))` and `reactKeys()`;
+// `dispatch` records the transactions (`recordTransactions`) and keeps `settle(next)`.
+<ProseMirror state={state} dispatchTransaction={dispatch}>
   <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
     <Composer.Content />
     <Composer.Send />
   </Composer.Root>
-</Editor.Provider>
+</ProseMirror>
 ```
 
 Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composer.settings.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. This is not an edit.

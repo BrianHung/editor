@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
@@ -50,3 +50,6 @@ italic.markdown = markdownRule.of({
 
 /** Toggle italic on the selection: ⌘I. Move it with `italic.toggle.keys(keys)`. */
 italic.toggle = toggleItalic;
+
+/** Italic as a menu item (`markItem`): what a toolbar, a menu or a palette offers for it, on while the selection is italic. */
+italic.item = markItem("em", { name: "italic", label: "Italic", icon: "italic", run: toggleItalic, keys: toggleItalic });

@@ -33,5 +33,10 @@
     "file": "packages/mermaid/src/index.ts",
     "name": "document",
     "why": "Mermaid renders in the page's document, whatever the editor's, and leaves its measuring element there when a diagram fails."
+  },
+  {
+    "file": "packages/react/src/compartments.ts",
+    "name": "WeakMap",
+    "why": "`swapsOf`: under the app's own `<ProseMirror>` the state is the app's, so no plugin of ours is there to keep a view's compartment swaps; the parts that ask share them by the view."
   }
 ]

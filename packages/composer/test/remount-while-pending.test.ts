@@ -18,7 +18,7 @@ const mount = (state: EditorView["state"]) => {
   return view;
 };
 
-// A box in a popover that closes as it sends (an "Ask AI" box), its state kept by Editor.Provider:
+// A box in a popover that closes as it sends (an "Ask AI" box), its state kept by the app:
 // the first view is destroyed before onSend settles, so its settle is dropped (`view.isDestroyed`),
 // and the view mounted next on the same state never hears that the send settled. `pending` stays
 // set for good: nothing can be sent from the box again.

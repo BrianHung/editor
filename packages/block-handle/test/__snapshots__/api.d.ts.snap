@@ -31,13 +31,14 @@ export { type BlockHandleState, type BlockHover, blockHandle, blockHandleOf };
 import * as react from "react";
 import { MouseEvent, DragEvent, ReactNode } from "react";
 import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
+import { ChangeSource } from "@editor-components/core";
 import { BlockRange } from "@editor-components/extensions/block-actions";
 interface UseBlockHandle {
     open: boolean;
     block: BlockRange | null;
     anchor: VirtualAnchor | null;
     menuOpen: boolean;
-    setMenuOpen: (open: boolean) => void;
+    setMenuOpen: (open: boolean, source?: ChangeSource) => void;
     openedFromKeyboard: boolean;
     select: () => boolean;
     dragging: boolean;

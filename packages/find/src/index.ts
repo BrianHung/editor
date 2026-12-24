@@ -1,4 +1,21 @@
-import { Command, plugin, Prec, union, StateEffect, mode, requestMeasure, transactionListener, skipHistory, scrollerOf } from "@editor-components/core";
+import {
+  type ChangeListener,
+  type ChangeSource,
+  Command,
+  Facet,
+  markSource,
+  plugin,
+  Prec,
+  union,
+  StateEffect,
+  mode,
+  requestMeasure,
+  sourceOf,
+  tellChange,
+  transactionListener,
+  skipHistory,
+  scrollerOf,
+} from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -46,10 +63,36 @@ interface PluginState {
   replacement: string;
 }
 
-const key = new PluginKey<PluginState>("find");
+/** Find with what last changed it, for its listeners. */
+interface Kept extends PluginState {
+  source: ChangeSource;
+}
+
+const key = new PluginKey<Kept>("find");
 const setFind = StateEffect.define<PluginState>({ name: "setFind" });
 
-const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regexp: false }, error: null, replacement: "" };
+const initial: Kept = {
+  open: false,
+  query: "",
+  options: { caseSensitive: false, wholeWord: false, regexp: false },
+  error: null,
+  replacement: "",
+  source: { reason: "imperative" },
+};
+
+/** What find's listeners hear, each value as it changes, with why. `details.cancel()` keeps it as it was. */
+export interface FindListeners {
+  /** Find opened (⌘F, `"keyboard"`) or closed (Escape). */
+  onOpenChange?: ChangeListener<boolean> | undefined;
+  /** What is looked for changed: typed in a find bar (`"input"`), or opened with the selected text. */
+  onQueryChange?: ChangeListener<string> | undefined;
+}
+
+/** The listeners `find({ onOpenChange, … })` gives: every one is told. */
+const findListener = Facet.define<FindListeners>({ name: "findListener" });
+
+/** What a canceled change's undoing is marked with, so the listeners don't hear it as one of its own. */
+const canceled: ChangeSource = { reason: "cancel" };
 
 /** What prosemirror-search looks for while find is closed: nothing. */
 const nothing = new SearchQuery({ search: "" });
@@ -141,10 +184,39 @@ const reveal = (view: EditorView) =>
  * padding: while the bar has focus, ProseMirror doesn't scroll to the selection, so this does, and
  * while the text has it (⌘G), this scrolls in ProseMirror's place, which knows no scroll padding.
  */
-function findPlugin(): Plugin<PluginState> {
-  return new Plugin<PluginState>({
+function findPlugin(): Plugin<Kept> {
+  return new Plugin<Kept>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => StateEffect.valuesOf(tr, setFind).at(-1) ?? prev },
+    state: {
+      init: () => initial,
+      apply: (tr, prev, before) => {
+        const next = StateEffect.valuesOf(tr, setFind).at(-1);
+        return next ? { ...next, source: sourceOf(tr, before) } : prev;
+      },
+    },
+    view: () => ({
+      update(view, before) {
+        const listeners = findListener.get(view.state);
+        const was = key.getState(before);
+        const now = key.getState(view.state);
+        if (!listeners.length || !was || !now || was === now || now.source.reason === canceled.reason) return;
+        let cancel =
+          was.open !== now.open &&
+          tellChange(
+            listeners.map((each) => each.onOpenChange),
+            now.open,
+            now.source,
+          );
+        if (was.query !== now.query)
+          cancel =
+            tellChange(
+              listeners.map((each) => each.onQueryChange),
+              now.query,
+              now.source,
+            ) || cancel;
+        if (cancel) view.dispatch(markSource(update(view.state, now, { open: was.open, query: was.query }), canceled));
+      },
+    }),
     props: {
       handleScrollToSelection(view) {
         if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
@@ -211,13 +283,16 @@ const openFind = Command.define({
   },
 });
 
-/** Open find looking for `query`, as `openFind` does the selected text. */
+/** `tr`, marked as made from `source` where there is one. */
+const from = (tr: Transaction, source: ChangeSource | undefined) => (source ? markSource(tr, source) : tr);
+
+/** Open find looking for `query`, as `openFind` does the selected text; `source` says why. */
 const openFindWith =
-  (query: string): Command =>
+  (query: string, source?: ChangeSource): Command =>
   (state, dispatch) => {
     const find = key.getState(state);
     if (!find) return false;
-    dispatch?.(update(state, find, { open: true, query }));
+    dispatch?.(from(update(state, find, { open: true, query }), source));
     return true;
   };
 
@@ -278,11 +353,13 @@ const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g
  * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
  * (`.ProseMirror-search-match`, and `.ProseMirror-active-search-match` on the selected one), and
  * its keys: ⌘F opens find, ⌘G and ⇧⌘G select the next and previous match, and Escape closes it.
- * Each is a named command: `find.open.keys(["Mod-Shift-f"])` moves one.
+ * Each is a named command: `find.open.keys(["Mod-Shift-f"])` moves one. `listeners` hear find
+ * open, close and change its query, with why, and can cancel it.
  */
-export function find() {
+export function find(listeners: FindListeners = {}) {
   return union(
     plugin.compute([], () => [findPlugin(), search()]),
+    listeners.onOpenChange || listeners.onQueryChange ? findListener.of(listeners) : union(),
     revealSelectedMatch,
     openFind.keyBinding,
     findNextMatch.keyBinding,
@@ -303,8 +380,11 @@ find.next = findNextMatch;
 /** Select the previous match, wrapping from the first to the last (⇧⌘G): prosemirror-search's `findPrev`. */
 find.previous = findPrevMatch;
 
-/** Open find looking for `query`, as `find.open` does the selected text. */
+/** Open find looking for `query`, as `find.open` does the selected text; `source` says why. */
 find.openWith = openFindWith;
+
+/** Listeners every change to find is told of, as `find({ onOpenChange, … })` gives them. */
+find.listener = findListener;
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 find.close = closeFind;
@@ -318,7 +398,10 @@ find.replace = replaceMatch;
 /** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
 find.replaceAll = replaceAllMatches;
 
-/** Look for `query`, with `options` changed as given, and select the first match from the selection on. */
+/**
+ * Look for `query`, with `options` changed as given, and select the first match from the selection
+ * on. Mark the transaction with why (`markSource`) for the listeners.
+ */
 find.setQuery = setFindQuery;
 
 /**

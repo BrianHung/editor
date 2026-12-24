@@ -3,7 +3,7 @@ import { useEditorView, useEditorState, useCompartment, useExtension, type Virtu
 import { type EmojiPickerRootProps, EmojiPicker as Parts, useEmojiLabels, useEmojiStore } from "emoji-components";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef, type MouseEvent, type PointerEvent, useCallback, useId, useMemo, useEffect, useSyncExternalStore } from "react";
-import { mergeProps } from "@base-ui/react/merge-props";
+import { mergePartProps } from "@editor-components/react/utils";
 import { CompletionContext, autocompletion, completionSource } from "@editor-components/autocomplete";
 import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import type { EmojiSelection, KeyLike, ShortcodeCompletion, EmojiStore } from "@emoji-components/core";
@@ -40,13 +40,10 @@ const nowhere: VirtualAnchor = { getBoundingClientRect: () => new DOMRect(), con
 const noRef = () => {};
 
 /**
- * `props` with `own` over them, as Base UI merges them: where both have a handler, both run. A ref
- * isn't merged, so the caller's stays over `own`'s placeholder.
+ * `own` with the caller's `props` over them, as a part merges them: the caller's handler first, then
+ * the getter's unless it called `event.preventEditorHandler()`. The caller's ref replaces `own`'s placeholder.
  */
-const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => {
-  const merged = mergeProps(props ?? {}, own) as P & O;
-  return props && "ref" in props ? { ...merged, ref: props.ref } : merged;
-};
+const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => mergePartProps(own, props ?? {}) as P & O;
 
 /** Options for `useEmojiMenu`. */
 export interface UseEmojiMenuOptions {

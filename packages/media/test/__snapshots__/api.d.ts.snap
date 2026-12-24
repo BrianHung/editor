@@ -182,6 +182,7 @@ import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnch
 import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
+import { ChangeSource } from "@editor-components/core";
 import { BlockWidth } from "@editor-components/extensions/block-width";
 type MediaResizeSide = "left" | "right" | "bottom";
 type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
@@ -214,7 +215,7 @@ interface UseMediaBlock {
     resizing: boolean;
     dragging: boolean;
     select: () => void;
-    setPickerOpen: (open: boolean) => void;
+    setPickerOpen: (open: boolean, source?: ChangeSource) => void;
     retry: () => void;
     remove: () => void;
     startResize: (side: MediaResizeSide) => (event: PointerEvent<HTMLElement>) => void;

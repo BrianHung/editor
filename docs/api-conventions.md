@@ -306,7 +306,7 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   fn)` is a listener for one kind of effect, and `useEffectListener(type, fn)` in
   `@editor-components/react` is the same for a component. `addTransactionListener(view, fn)` adds
   one to a running view, which is how the hook works without reconfiguring the editor (so it works
-  under `Editor.Provider` too).
+  under a `<ProseMirror>` whose state the app keeps too).
 - **Why not a counter.** A counter makes state of something that isn't, every hook that reads it
   keeps a ref of the last value it saw, and a dry run of a command must not bump it. A listener hears
   the transaction itself, so it fires once per transaction, and never for a command asked without
@@ -564,8 +564,8 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `page/invalid-attr` | RangeError | A page's <attr> can't be <…> |
 | `page/outside-root` | Error | <PageHeader.<part>> must be inside <PageHeader.Root>. |
 | `react/extension-changed` | warning | Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another. |
-| `react/extension-under-provider` | Error | Under <Editor.Provider>, the view's owner makes its plugins: put the extension in its state rather than adding it with useExtension. |
-| `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or <Editor.Provider>. |
+| `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state. |
+| `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>. |
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
 | `react/transaction-dropped` | warning | Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |

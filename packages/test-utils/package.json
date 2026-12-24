@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
-    "./flat-list-setup": "./src/flat-list-setup.ts"
+    "./flat-list-setup": "./src/flat-list-setup.ts",
+    "./react": "./src/react.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -19,9 +20,11 @@
     "@editor-components/code-block": "^1.0.0-alpha.1",
     "@editor-components/core": "^1.0.0-alpha.1",
     "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@handlewithcare/react-prosemirror": "^4.0.2",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.45.0"
+    "prosemirror-view": "^1.45.0",
+    "react": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
     "prosemirror-state": "^1.4.4",

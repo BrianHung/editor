@@ -263,3 +263,22 @@ test("text typed at a nested comment's start is the outer's", () => {
     ["Yrld", "b"],
   ]);
 });
+
+test("onActiveChange hears why, and cancel keeps the active one", () => {
+  const heard: string[] = [];
+  const extension = union(
+    basicSetup(),
+    comments({
+      onActiveChange: (id, details) => {
+        heard.push(`${id} ${details.reason}`);
+        if (id === null) details.cancel();
+      },
+    }),
+  );
+  view = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("hello world"))), dispatchTransaction });
+  comments.set([{ id: "a", from: 7, to: 12 }])(view.state, view.dispatch);
+  view.someProp("handleClick", (f) => f(view, 8, new MouseEvent("click")));
+  comments.setActive(null)(view.state, view.dispatch);
+  expect(commentsOf(view.state).active).toBe("a");
+  expect(heard).toEqual(["a pointer", "null imperative"]);
+});

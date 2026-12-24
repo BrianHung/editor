@@ -1,32 +1,20 @@
-import { bubbleMenuOf, bubbleMenu } from "@editor-components/toolbar";
-import { type EditorState, TextSelection } from "prosemirror-state";
+import { bubbleMenuOf, bubbleMenu, bubbleMenuShows } from "@editor-components/toolbar";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useMode, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, useEditorState, useEditorView, useEffectListener, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { editorError, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
+import { type ChangeReason, editorError, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
-  /** Whether to show for this selection. By default: some text is selected, outside code. */
+  /** Whether to show for this selection. By default: some text is selected, outside code (`textSelected`). */
   show?: ((state: EditorState) => boolean) | undefined;
 }
 
-const textSelected = (state: EditorState) => {
-  const { selection } = state;
-  if (selection.empty || !(selection instanceof TextSelection)) return false;
-  // Words selected outside code: of the text nodes themselves, not the textblocks the selection only touches.
-  let prose = false;
-  state.doc.nodesBetween(selection.from, selection.to, (node, pos, parent) => {
-    if (node.isText && !parent?.type.spec.code && node.text?.slice(Math.max(0, selection.from - pos), selection.to - pos).trim()) prose = true;
-    return !prose;
-  });
-  return prose;
-};
-
 /** Where a bubble menu shows, and whether it does: what `useBubblePlacement` places it by. */
 export interface BubbleAnchors {
-  /** Whether it shows: text is selected and the editor has focus. */
+  /** Whether it shows (`bubbleMenuShows`): text is selected and the editor or the toolbar has focus. */
   open: boolean;
   /** The selection's box. */
   anchor: VirtualAnchor | null;
@@ -36,6 +24,8 @@ export interface BubbleAnchors {
 
 /** What `useBubbleMenu` returns. */
 export interface UseBubbleMenu extends BubbleAnchors {
+  /** Why it last changed (`BubbleMenuState.source`): `"pointer"`, `"keyboard"`, `"focus"`, `"focus-out"`. */
+  reason: ChangeReason;
   /** Spread on the toolbar's popup. */
   popupProps: {
     "data-slot": "bubble-menu";
@@ -59,60 +49,31 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 });
 
 /**
- * When and where a toolbar over the selected text shows: while text is selected and the editor or
- * the menu has focus, not while the pointer drags, and never in `"view"`.
+ * When and where a toolbar over the selected text shows, read from `bubbleMenu`'s state: while text
+ * is selected and the editor or the toolbar has focus, not while the pointer drags, and never in
+ * `"view"`. Focus in the toolbar is the one thing it keeps itself: the editor knows only its own.
  */
-export function useBubbleMenu({ show: shows = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
+export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
-  const mode = useMode();
-  const { show, from, to } = useEditorState((state) => {
+  // Focus in the toolbar or a part. Moving between them blurs one and focuses the next in the same
+  // task, so a blur waits a moment for the focus that follows it.
+  const [toolbarFocused, setToolbarFocused] = useState(false);
+  const { open, from, to, reason } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
     if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs bubbleMenu() in the editor's extension.");
-    return { show: shows(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
+    return { open: bubbleMenuShows(state, { show, toolbarFocused }), from: state.selection.from, to: state.selection.to, reason: menu.source.reason };
   }, shallowEqual);
 
-  // Focus in the text, the toolbar or a part. Moving between them blurs one and focuses the next in
-  // the same task, so a blur waits a moment for the focus that follows it.
-  const [focused, setFocused] = useState(false);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const onFocus = useCallback(() => {
     clearTimeout(leaving.current);
-    setFocused(true);
+    setToolbarFocused(true);
   }, []);
   const onBlur = useCallback(() => {
     clearTimeout(leaving.current);
-    leaving.current = setTimeout(() => setFocused(false));
+    leaving.current = setTimeout(() => setToolbarFocused(false));
   }, []);
-  useEffect(() => {
-    const dom = view?.dom;
-    if (!dom) return;
-    setFocused(view.hasFocus());
-    dom.addEventListener("focus", onFocus);
-    dom.addEventListener("blur", onBlur);
-    return () => {
-      dom.removeEventListener("focus", onFocus);
-      dom.removeEventListener("blur", onBlur);
-      clearTimeout(leaving.current);
-    };
-  }, [view, onFocus, onBlur]);
-
-  // While the pointer drags out a selection, which the toolbar waits for the release of.
-  const [dragging, setDragging] = useState(false);
-  useEffect(() => {
-    const dom = view?.dom;
-    if (!dom) return;
-    const down = () => setDragging(true);
-    const up = () => setDragging(false);
-    // The release can land anywhere in the editor's own document, which may be a frame's.
-    const doc = dom.ownerDocument;
-    dom.addEventListener("pointerdown", down);
-    const ends = ["pointerup", "pointercancel", "dragend"] as const;
-    for (const type of ends) doc.addEventListener(type, up);
-    return () => {
-      dom.removeEventListener("pointerdown", down);
-      for (const type of ends) doc.removeEventListener(type, up);
-    };
-  }, [view]);
+  useEffect(() => () => clearTimeout(leaving.current), []);
 
   // Into the toolbar when asked (`bubbleMenu.focus`); Escape back out.
   const element = useRef<HTMLElement | null>(null);
@@ -132,7 +93,8 @@ export function useBubbleMenu({ show: shows = textSelected }: UseBubbleMenuOptio
     [view],
   );
   return {
-    open: !!view && focused && !dragging && mode !== "view" && show,
+    open: !!view && open,
+    reason,
     anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
     popupProps: { "data-slot": "bubble-menu", ref, onFocus, onBlur, onKeyDown },

@@ -1,4 +1,4 @@
-import { Command, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
 import { markRule, markType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
 import type { Node, MarkSpec } from "prosemirror-model";
@@ -55,3 +55,6 @@ code.markdown = markdownRule.of({
 
 /** Toggle inline code on the selection: ⌘E. Move it with `code.toggle.keys(keys)`. */
 code.toggle = toggleCode;
+
+/** Code as a menu item (`markItem`): what a toolbar, a menu or a palette offers for it, on while the selection is code. */
+code.item = markItem("code", { name: "code", label: "Code", icon: "code", run: toggleCode, keys: toggleCode });

@@ -1,4 +1,4 @@
-import { StateEffect, Facet, changedMapping, effectsIn } from "@editor-components/core";
+import { type ChangeDetails, type ChangeReason, type ChangeSource, StateEffect, Facet, changedMapping, effectsIn, sourceOf } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { anchoredAtEnd, lineText, type CompletionResult, type CompletionSource, type CompletionOption } from "./completion";
@@ -46,6 +46,10 @@ export interface CompletionState {
   parent: CompletionOption | null;
   /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
   path: readonly number[];
+  /** Why the highlight is where it is: `"keyboard"` or `"pointer"` once a person moved it, `"input"` as typing narrows the list. */
+  highlightReason: ChangeReason;
+  /** Whether a person has moved the highlight, by a key or the pointer, since the list opened: a preview beside it waits for that. */
+  moved: boolean;
 }
 
 /*
@@ -84,6 +88,10 @@ export interface PluginState {
   under: readonly List[];
   /** The lists the open submenus opened from, outermost first. */
   outer: readonly CompletionState[];
+  /** What last opened, closed or moved the list, for its listeners (`autocompletion`'s `onOpenChange`, …). */
+  source: ChangeSource;
+  /** What last asked the sources: the answers are marked with it, so a list typing opened says `"input"`. */
+  asked: ChangeSource;
 }
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
@@ -97,8 +105,10 @@ export interface Answer {
 export const startEffect = StateEffect.define<null>({ name: "startEffect" });
 /** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
 export const closeEffect = StateEffect.define<boolean>({ name: "closeEffect" });
-/** Highlight the option at an index. */
+/** Highlight the option at an index; why is the transaction's (`markSource`). */
 export const highlightEffect = StateEffect.define<number>({ name: "highlightEffect" });
+/** A listener canceled a change: the list as it was before it. */
+export const restoreEffect = StateEffect.define<Pick<PluginState, "active" | "open" | "outer" | "dismissed">>({ name: "restoreAutocomplete" });
 /** Show the submenu of the option at an index, or go back from one (null). */
 export const submenuEffect = StateEffect.define<number | null>({ name: "submenuEffect" });
 /** Name the list on screen. */
@@ -246,6 +256,8 @@ export const initAutocomplete = (state: EditorState, read: (state: EditorState) 
   list: null,
   under: [],
   outer: [],
+  source: { reason: "imperative" },
+  asked: { reason: "imperative" },
 });
 
 /** What a transaction's effects change besides the list itself. */
@@ -284,12 +296,16 @@ function takeEffects(tr: Transaction, settings: Settings, open: CompletionState 
   return { active, dismissed, held, list, under };
 }
 
-/** The highlight and the open submenus after `tr`'s effects on the list. */
-function navigate(tr: Transaction, open: CompletionState | null, outer: readonly CompletionState[]) {
+/** Whether a person moved the highlight: by a key or the pointer, not by code or by typing. */
+const byPerson = (reason: ChangeReason) => reason === "keyboard" || reason === "pointer";
+
+/** The highlight and the open submenus after `tr`'s effects on the list, which `reason` made. */
+function navigate(tr: Transaction, open: CompletionState | null, outer: readonly CompletionState[], reason: ChangeReason) {
   for (const effect of effectsIn(tr)) {
     if (!open) break;
     if (effect.is(highlightEffect)) {
-      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted: effect.value };
+      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0))
+        open = { ...open, highlighted: effect.value, highlightReason: reason, moved: open.moved || byPerson(reason) };
     } else if (effect.is(submenuEffect) && effect.value !== null) {
       const sub = submenuOf(open, effect.value);
       if (!sub) continue;
@@ -350,10 +366,23 @@ export function applyAutocomplete(
     value.open,
     state,
   );
-  const changed = settings.active.some((a, i) => a !== value.active[i]);
+  const marked = sourceOf(tr, before);
+  // Typing carries no mark of its own: an edit the list follows as typed is input.
+  const source = marked.reason === "imperative" && (kind === "typing" || kind === "backspace") ? { reason: "input" } : marked;
+  const restored = StateEffect.valuesOf(tr, restoreEffect).at(-1);
+  let changed = settings.active.some((a, i) => a !== value.active[i]);
   let { open, outer } = value;
-  if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
-  ({ open, outer } = navigate(tr, open, outer));
+  if (changed || (open && tr.docChanged)) {
+    ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
+    if (open && !value.open) open = { ...open, highlightReason: source.reason };
+  }
+  ({ open, outer } = navigate(tr, open, outer, source.reason));
+  if (restored) {
+    ({ open, outer } = restored);
+    settings.active = restored.active;
+    settings.dismissed = restored.dismissed;
+    changed = true;
+  }
   const { active, dismissed, held, list, under } = settings;
   if (
     !changed &&
@@ -366,8 +395,33 @@ export function applyAutocomplete(
     under === value.under
   )
     return value;
-  return { ...value, active, open, outer, dismissed, held, picked, list, under };
+  const moved = open !== value.open || outer !== value.outer;
+  const asked = changed && !StateEffect.valuesOf(tr, answerEffect).length ? source : value.asked;
+  return { ...value, active, open, outer, dismissed, held, picked, list, under, source: moved ? source : value.source, asked };
 }
+
+/** What has been typed after the open list's trigger: `ad` in `@ad`; empty while it is closed. */
+export function queryOf(state: EditorState): string {
+  const at = key.getState(state)?.open?.queryFrom;
+  const to = state.selection.from;
+  return at == null || at > to ? "" : state.doc.textBetween(at, to, "\n", "\ufffc");
+}
+
+/** What `autocompletion`'s listeners hear: each value as it changes, with why, before it shows. `details.cancel()` keeps it as it was. */
+export interface AutocompletionListeners {
+  /**
+   * The list opened (typing a trigger, ⌃Space) or closed (Escape, a pick, the text losing focus,
+   * `"focus-out"`). Canceling an open closes it for the rest of the word, as Escape does.
+   */
+  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined;
+  /** What has been typed after the trigger changed (`"input"`). Canceling it closes the list for the rest of the word. */
+  onQueryChange?: ((query: string, details: ChangeDetails) => void) | undefined;
+  /** The highlight moved: by a key (`"keyboard"`), the pointer (`"pointer"`), or typing that narrowed the list (`"input"`). */
+  onHighlightChange?: ((index: number, details: ChangeDetails) => void) | undefined;
+}
+
+/** The listeners `autocompletion({ onOpenChange, … })` and the React hook give: every one is told. */
+export const autocompleteListener = Facet.define<AutocompletionListeners>({ name: "autocompleteListener" });
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
 export function autocompletionOf(state: EditorState): CompletionState | null {
@@ -375,7 +429,7 @@ export function autocompletionOf(state: EditorState): CompletionState | null {
 }
 
 /** Options for `autocompletion`. */
-export interface AutocompletionOptions {
+export interface AutocompletionOptions extends AutocompletionListeners {
   /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
   sources?: readonly CompletionSource[] | undefined;
   /** Ask the sources as you type. Otherwise only ⌃Space (or `autocompletion.open`) does. Default true. */
@@ -393,13 +447,16 @@ export interface AutocompletionOptions {
 /** The options besides the sources, each set. */
 type Config = Omit<ResolvedAutocompletionOptions, "sources">;
 
-/** `AutocompletionOptions` with each option set, from the inputs or the defaults. */
-export type ResolvedAutocompletionOptions = { [K in keyof AutocompletionOptions]-?: Exclude<AutocompletionOptions[K], undefined> };
+/** The options that configure the list, besides its listeners. */
+type Settings_ = Omit<AutocompletionOptions, keyof AutocompletionListeners>;
+
+/** `AutocompletionOptions` with each option set, from the inputs or the defaults; the listeners are `autocompleteListener`'s. */
+export type ResolvedAutocompletionOptions = { [K in keyof Settings_]-?: Exclude<Settings_[K], undefined> };
 
 const first = <T>(higher: T): T => higher;
 
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
-export const autocompleteConfig = Facet.define<Omit<AutocompletionOptions, "sources">, Config>({
+export const autocompleteConfig = Facet.define<Omit<Settings_, "sources">, Config>({
   name: "autocompleteConfig",
   // `autocompletion` is given by each menu that needs it, and an app overrides a menu's options with a higher one.
   combine: (inputs) =>

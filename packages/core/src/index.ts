@@ -55,6 +55,32 @@ export {
   undo,
 } from "./commands";
 
+// What menus offer, as data: prosemirror-menu's items, drawn by the app.
+export {
+  blockTypeItem,
+  commandItem,
+  markItem,
+  type MenuItem,
+  menuItemKeys,
+  type MenuItemOptions,
+  type MenuItemState,
+  menuItemState,
+  wrapItem,
+} from "./menu";
+
+// Why a change happened, for listeners that can refuse it.
+export {
+  type ChangeDetails,
+  type ChangeListener,
+  type ChangeReason,
+  type ChangeSource,
+  changeDetails,
+  markSource,
+  reasonOf,
+  sourceOf,
+  tellChange,
+} from "./details";
+
 // Views: plugins that live as long as a view, its measuring, and what listens to its transactions.
 export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
 export { effectListener, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";

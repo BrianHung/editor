@@ -1,6 +1,6 @@
 import { type Extension, Facet, plugin, Prec, union } from "@editor-components/core";
 import { ownUndoEvent } from "@editor-components/core/binding";
-import { type AutocompletionOptions, autocompleteConfig, isPick } from "./state";
+import { type AutocompletionOptions, autocompleteConfig, autocompleteListener, isPick, queryOf } from "./state";
 import {
   completionKeys,
   completionKeyHandlers,
@@ -18,7 +18,7 @@ import { matchLabel, matchKeyword } from "./list";
 export { CompletionContext } from "./completion";
 export type { LabelMatch, LabelMatchRanges } from "./list";
 export type { CompletionListOptions } from "./view";
-export type { AutocompletionOptions } from "./state";
+export type { AutocompletionListeners, AutocompletionOptions } from "./state";
 export type { CompletionState } from "./state";
 export { autocompletionOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./completion";
@@ -52,8 +52,14 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
  * and ⌃Space asks for completions where the cursor is: each a named command among its members
  * (`autocompletion.accept.keys(["Tab"])`).
  */
-export function autocompletion({ sources = [], ...options }: AutocompletionOptions = {}): Extension {
-  return union(autocompleteConfig.of(options), completing, ...sources.map((source) => completionSource.of(source)));
+export function autocompletion({ sources = [], onOpenChange, onQueryChange, onHighlightChange, ...options }: AutocompletionOptions = {}): Extension {
+  const listening = onOpenChange || onQueryChange || onHighlightChange;
+  return union(
+    autocompleteConfig.of(options),
+    completing,
+    ...sources.map((source) => completionSource.of(source)),
+    listening ? autocompleteListener.of({ onOpenChange, onQueryChange, onHighlightChange }) : union(),
+  );
 }
 
 /**
@@ -81,14 +87,20 @@ autocompletion.optionId = completionOptionId;
  */
 autocompletion.accept = completionKeys.accept;
 
-/** Pick the option at `index`, as a click does. */
+/** Pick the option at `index`, as a click does; `source` says why. */
 autocompletion.acceptAt = acceptCompletionAt;
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape, a named command. */
 autocompletion.close = completionKeys.close;
 
-/** Highlight the option at `index`, as the pointer does. */
+/** Highlight the option at `index`, as the pointer does; `source` says why (`{ reason: "pointer", event }`). */
 autocompletion.highlight = highlightCompletion;
+
+/** What has been typed after the open list's trigger: `ad` in `@ad`; empty while it is closed. */
+autocompletion.queryOf = queryOf;
+
+/** Listeners every change to the list is told of, as `autocompletion({ onOpenChange, … })` gives them. */
+autocompletion.listener = autocompleteListener;
 
 /**
  * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`

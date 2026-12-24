@@ -2,6 +2,7 @@ import { plugin, union } from "@editor-components/core";
 
 import {
   type CommentsOptions,
+  activeListener,
   commentsListener,
   commentsPlugin,
   keptEnds,
@@ -25,6 +26,7 @@ export function comments(options?: CommentsOptions) {
   return union(
     plugin.compute([], () => commentsPlugin()),
     commentsListener(options),
+    options?.onActiveChange ? activeListener.of(options.onActiveChange) : union(),
     keptEnds,
   );
 }
@@ -38,7 +40,7 @@ comments.add = addComment;
 /** Remove a comment's anchor. */
 comments.remove = removeComment;
 
-/** Make a comment active (its text gets `data-active`), or none with null. */
+/** Make a comment active (its text gets `data-active`), or none with null; `source` says why, for `onActiveChange`. */
 comments.setActive = setActiveComment;
 
 /**

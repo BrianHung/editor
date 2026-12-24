@@ -5,10 +5,8 @@ Toolbars for an `@editor-components/react` editor. The parts' buttons run comman
 ## Installation
 
 ```bash
-npm install @editor-components/toolbar @editor-components/react @editor-components/core @base-ui/react
+npm install @editor-components/toolbar @editor-components/react @editor-components/core
 ```
-
-`@base-ui/react` is a peer dependency.
 
 ## Usage
 
@@ -34,14 +32,14 @@ export function App() {
 }
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are Base UI `Toolbar` parts. Arrow keys move between buttons and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. An active button has `aria-pressed` and `data-active`. A button whose command doesn't apply is `aria-disabled` but reachable. In `"comment"` and `"view"` modes every button is, unless it is `keepsDocument`, like Comment. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are drawn from the hooks below. Arrow keys move between buttons, Home and End go to the ends, and Tab leaves. `orientation="vertical"` makes a column, for a popover of options; the root has `data-orientation`. `Toolbar.Button` takes any ProseMirror `command`. An active button has `aria-pressed` and `data-active`. A button whose command doesn't apply is `aria-disabled` but reachable. In `"comment"` and `"view"` modes every button is, unless it is `keepsDocument`, like Comment. The parts render no styles.
 
 ## Over the selection
 
 Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether to show a toolbar over the selected text. It returns an `anchor` for your popover, and `endAnchor` for the selection's end.
 
 ```tsx
-import { Popover } from "@base-ui/react/popover";
+import { Popover } from "@base-ui/react/popover"; // or any popover
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 
 function Bubble() {
@@ -73,12 +71,62 @@ const menu = useBubbleMenu();
 const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placement: "beside" });
 ```
 
+## Items
+
+What a toolbar offers is data: a `MenuItem` from `@editor-components/core`, which follows prosemirror-menu's `MenuItemSpec`. `run` is a command. `select(state)` says whether it is offered, `enable(state)` whether it applies (by default, `run`'s dry run), and `active(state)` whether it is on. `label` and `title` are phrases, `icon` names one of your icons, and `keys` names its keys or the named command they run. Unlike prosemirror-menu, an item draws nothing.
+
+`markItem`, `blockTypeItem`, `wrapItem` and `commandItem` make them, as prosemirror-menu's helpers do. Each mark extension has one (`bold.item`, `italic.item`), and `blockItemsOf(state)` gives the editor's block types as items. The `/` menu and "Turn into" read the same list. `menuItemState(state, item)` answers all three questions at once, with no framework.
+
+## Build your own selection toolbar
+
+`useCommandState(item)` gives one button its state and `buttonProps`: `aria-pressed`, `aria-disabled`, `aria-keyshortcuts`, `data-active` and `data-disabled`. A press keeps focus in the text. A button re-renders only when its own state flips. `useMenuItems(items)` does the same for a list. `useToolbar({ orientation })` gives the root its keys.
+
+```tsx
+import { bold } from "@editor-components/extensions/bold";
+import { italic } from "@editor-components/extensions/italic";
+import { type MenuItem } from "@editor-components/core";
+import { useBubbleMenu, useCommandState, useToolbar } from "@editor-components/toolbar/react";
+
+const items = [bold.item, italic.item];
+
+function ItemButton({ item }: { item: MenuItem }) {
+  const { buttonProps } = useCommandState(item);
+  return (
+    <button {...buttonProps} aria-label={item.label}>
+      {item.label}
+    </button>
+  );
+}
+
+export function SelectionToolbar() {
+  const menu = useBubbleMenu();
+  const { rootProps } = useToolbar();
+  if (!menu.open) return null;
+  return (
+    <div {...menu.popupProps} style={{ position: "fixed", ...placeAbove(menu.anchor) }}>
+      <div {...rootProps} role="toolbar" aria-label="Formatting">
+        {items.map((item) => (
+          <ItemButton key={item.name} item={item} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function placeAbove(anchor: ReturnType<typeof useBubbleMenu>["anchor"]) {
+  const box = anchor?.getBoundingClientRect();
+  return box ? { left: box.left, top: box.top - 40 } : {};
+}
+```
+
+The plugin keeps whether the toolbar shows and why it last changed (`bubbleMenuShows(state)`, `bubbleMenuOf(state).source`): the selection, focus, a pointer press, `bubbleMenu.close` and `bubbleMenu.open`. The hook keeps only whether focus is in the toolbar, which the editor can't see.
+
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenu.focus`, `bubbleMenu.focusRequested`, `bubbleMenu.close`, `BubbleMenuState` |
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
+| `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `bubbleMenu.focus`, `bubbleMenu.focusRequested`, `bubbleMenu.close`, `bubbleMenu.open`, `BubbleMenuState`, `BubbleMenuShowsOptions` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useCommandState`, `useMenuItems`, `useToolbar`, `CommandState`, `CommandButtonProps`, `MenuItemWithState`, `ToolbarOrientation`, `UseToolbar`, `UseToolbarOptions`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
 
 ## License
 
