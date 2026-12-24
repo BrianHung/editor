@@ -32,7 +32,7 @@ test("a contents link jumps to its heading", async ({ page }) => {
 });
 
 test("the table of contents draws from shadcn's variables alone", async ({ page }) => {
-  // the package's table of contents is drawn by its styles.css from shadcn's variables, with no CSS of the app's
+  // the table of contents is drawn by the registry's editor.css from shadcn's variables alone
   await page.goto("/examples/markdown/");
   // TableOfContentsView's markup, in an editor's content with no class of the registry's.
   const measure = (variables: Record<string, string>, color?: string) =>

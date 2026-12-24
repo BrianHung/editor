@@ -588,7 +588,7 @@
     width: 0;
     list-style-position: outside;
   }
-  /* Each flat list's level, rotated as nested lists' are (react's base.css). */
+  /* Each flat list's level, rotated as nested lists' are. */
   :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
     --list-bullet-1: var(--list-bullet-in-2, disc);
     --list-bullet-2: var(--list-bullet-in-3, circle);

@@ -815,7 +815,7 @@ export const tocFunctions: [string, string][] = [
 export const tocReact: [string, string][] = [
   [
     "tableOfContents({ component?, filter? })",
-    "The block, drawn with React: `TableOfContentsView`, which `styles.css` draws, listing the headings `filter` keeps, or your own.",
+    "The block, drawn with React: `TableOfContentsView`, which the registry's `editor.css` draws, listing the headings `filter` keeps, or your own.",
   ],
   [
     "useTableOfContents({ filter?, behavior? })",
