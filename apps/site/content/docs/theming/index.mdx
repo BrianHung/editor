@@ -47,13 +47,11 @@ The editor adds a few variables of its own, for what shadcn has none for: the te
 
 ## Dark mode
 
-The variables use `light-dark()` where they have a default, so they follow the element's `color-scheme`. With shadcn/ui, nothing more is needed: its `.dark` class sets its variables, and the components read them.
+The components follow shadcn/ui's `.dark` class. Your theme sets its dark variables under `.dark`, and each [style](#styles) sets its own under `.style-<name>:where(.dark, .dark *)`, along with `color-scheme: dark`, so the class alone switches the components, the text and every style.
 
-```css
-:root {
-  color-scheme: light dark;
-}
+The defaults in `tokens.css`, such as the code colors, use `light-dark()`, which follows `color-scheme` instead. If your app's `.dark` doesn't set `color-scheme`, as a stock shadcn/ui app's doesn't, add it so these defaults switch too:
 
+```css title="app/globals.css"
 .dark {
   color-scheme: dark;
 }

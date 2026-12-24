@@ -29,7 +29,7 @@ Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-The first item also brings `@editor/init`. It installs the core packages and ProseMirror, imports the editor's stylesheets in your CSS file, and adds `components/editor-text.ts`, the text's classes, and `components/editor.css`, the few rules a class can't write; both are yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
+The first item also brings `@editor/init`. It installs the core packages and ProseMirror, adds the imports below to your CSS file, and adds `components/editor-text.ts`, the text's classes, and `components/editor.css`, the few rules a class can't write; both are yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
 
 ```css title="app/globals.css"
 @layer theme, base, components, editor-components, utilities;
@@ -40,7 +40,14 @@ The first item also brings `@editor/init`. It installs the core packages and Pro
 @import "../components/editor.css";
 ```
 
-Add the last line yourself, with the path from your CSS file to `components/editor.css`. The editor reads your shadcn/ui theme, so it follows your light and dark colors. The packages need no stylesheet of their own. `katex.css` is for equations.
+Add the last line yourself, with the path from your CSS file to `components/editor.css`. The editor reads your shadcn/ui theme, so it follows your light and dark colors.
+
+The editor itself needs none of these files: it sets what editing needs on its elements. Each one adds a look, and each is optional:
+
+- `tokens.css` sets the defaults of the editor's own variables, such as `--editor-font-size`.
+- `theme.css` makes those variables Tailwind classes and defines the `editor:` variant that `editor-text.ts` uses.
+- `katex.css` is KaTeX's stylesheet, for equations.
+- `editor.css` is the registry's, copied into your project.
 
 Without the CLI, copy these lines yourself, with the `@layer` line first. [Styling](/docs/styling/) describes each file, and plain CSS or StyleX setups.
 
