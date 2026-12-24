@@ -37,7 +37,7 @@ export function ModelOptionLabel({ option, className, ...props }: Omit<Component
         {option.aside}
       </span>
       {option.description && (
-        <span data-slot="model-menu-option-description" className="text-xs text-editor-menu-muted group-data-highlighted/item:focus-visible:text-inherit">
+        <span data-slot="model-menu-option-description" className="text-xs text-muted-foreground group-data-highlighted/item:focus-visible:text-inherit">
           {option.description}
         </span>
       )}
@@ -97,7 +97,7 @@ export function ModelList({
         <Radio.Root key={option.id} value={option.id} className={cn("flex items-center gap-2 text-left", itemClassName)}>
           <ModelOptionLabel option={option} />
           <Radio.Indicator className="flex size-4 items-center justify-center">
-            <EditorIcons.check className="size-(--editor-icon-size-sm)" />
+            <EditorIcons.check className="size-3.5" />
           </Radio.Indicator>
         </Radio.Root>
       ))}

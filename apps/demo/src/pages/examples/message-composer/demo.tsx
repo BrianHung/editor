@@ -34,7 +34,7 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
         className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-muted-foreground text-sm hover:bg-muted"
       >
         {value}
-        <EditorIcons.chevronDown aria-hidden className="size-(--editor-icon-size-sm)" />
+        <EditorIcons.chevronDown aria-hidden className="size-3.5" />
       </EditorMenuTrigger>
       <EditorMenuContent side="top" align="end" className="w-40">
         <EditorMenuRadioGroup value={value} onValueChange={(model) => onChange(model as string)}>
@@ -60,7 +60,7 @@ function SlashButton() {
       onClick={() => run(autocompletion.openWith("/"))}
       className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
     >
-      <EditorIcons.shortcuts className="size-(--editor-icon-size)" />
+      <EditorIcons.shortcuts className="size-4" />
     </button>
   );
 }

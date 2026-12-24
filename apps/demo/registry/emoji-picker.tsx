@@ -13,28 +13,25 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
-  "cn-emoji-picker-icon flex size-7 flex-none items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none hover:bg-editor-menu-highlight focus-visible:bg-editor-menu-highlight aria-pressed:bg-editor-menu-highlight";
+  "cn-emoji-picker-icon flex size-7 flex-none items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent aria-pressed:bg-accent";
 
 /** The search field, with the skin tone menu at its end. */
 function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
   return (
-    <div data-slot="emoji-picker-header" className="flex h-10 flex-none items-center gap-1 border-editor-popup-border border-b pr-1.5 pl-3">
+    <div data-slot="emoji-picker-header" className="flex h-10 flex-none items-center gap-1 border-border border-b pr-1.5 pl-3">
       <EmojiPicker.Search data-slot="emoji-picker-search" className="relative flex h-full min-w-0 flex-1 items-center">
-        <EditorIcons.search
-          aria-hidden
-          className="cn-emoji-picker-search-icon pointer-events-none absolute left-0 size-(--editor-icon-size) text-editor-menu-muted"
-        />
+        <EditorIcons.search aria-hidden className="cn-emoji-picker-search-icon pointer-events-none absolute left-0 size-4 text-muted-foreground" />
         <EmojiPicker.SearchInput
           data-slot="emoji-picker-search-input"
           // A popover's first focus, so typing searches at once.
           autoFocus={autoFocus}
-          className="h-full w-full bg-transparent pr-7 pl-6 outline-none placeholder:text-editor-menu-muted [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-full w-full bg-transparent pr-7 pl-6 outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
         />
         <EmojiPicker.SearchClear
           data-slot="emoji-picker-search-clear"
-          className="absolute right-0 flex size-6 items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] text-editor-menu-muted hover:bg-editor-menu-highlight"
+          className="absolute right-0 flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
         >
-          <EditorIcons.close aria-hidden className="size-(--editor-icon-size-sm)" />
+          <EditorIcons.close aria-hidden className="size-3.5" />
         </EmojiPicker.SearchClear>
       </EmojiPicker.Search>
       <EmojiPicker.SkinTone data-slot="emoji-picker-skin-tone" className="relative inline-flex">
@@ -43,7 +40,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
         </EmojiPicker.SkinToneTrigger>
         <EmojiPicker.SkinToneOptions
           data-slot="emoji-picker-skin-tone-options"
-          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup p-0.5 shadow-editor-popup"
+          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex rounded-lg border border-border bg-popover p-0.5 shadow-md"
         >
           {(tone) => (
             <EmojiPicker.SkinToneOption data-slot="emoji-picker-skin-tone-option" tone={tone} className={ICON_BUTTON}>
@@ -66,7 +63,7 @@ function EmojiGrid() {
         data-slot="emoji-picker-list"
         className="outline-none"
         renderEmptyState={({ status, retry }) => (
-          <div data-slot="emoji-picker-empty" className="py-6 text-center text-editor-menu-muted">
+          <div data-slot="emoji-picker-empty" className="py-6 text-center text-muted-foreground">
             {status === "loading" ? (
               say("Loading…")
             ) : status === "error" ? (
@@ -83,13 +80,13 @@ function EmojiGrid() {
           <EmojiPicker.ListSection data-slot="emoji-picker-section">
             <EmojiPicker.ListSectionTitle
               data-slot="emoji-picker-section-title"
-              className="flex items-center bg-popover px-1.5 pt-2 pb-1 font-medium text-editor-menu-muted text-xs"
+              className="flex items-center bg-popover px-1.5 pt-2 pb-1 font-medium text-muted-foreground text-xs"
             />
             <EmojiPicker.ListItems>
               {() => (
                 <EmojiPicker.ListCell
                   data-slot="emoji-picker-cell"
-                  className="flex cursor-default items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary data-highlighted:bg-editor-menu-highlight"
+                  className="flex cursor-default items-center justify-center rounded-md outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary data-highlighted:bg-accent"
                 />
               )}
             </EmojiPicker.ListItems>
@@ -120,12 +117,12 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
       <EmojiSearch autoFocus={autoFocus} />
       <EmojiPicker.CategoryNav
         data-slot="emoji-picker-categories"
-        className="flex flex-none justify-between border-editor-popup-border border-b px-1.5 py-1 data-disabled:opacity-50"
+        className="flex flex-none justify-between border-border border-b px-1.5 py-1 data-disabled:opacity-50"
       >
         {() => (
           <EmojiPicker.CategoryNavTab
             data-slot="emoji-picker-category"
-            className={cn(ICON_BUTTON, "text-editor-menu-muted data-active:text-popover-foreground [&_svg]:size-(--editor-icon-size)")}
+            className={cn(ICON_BUTTON, "text-muted-foreground data-active:text-popover-foreground [&_svg]:size-4")}
           />
         )}
       </EmojiPicker.CategoryNav>
@@ -180,7 +177,7 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         finalFocus={focus.finalFocus}
         className={cn(
           "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
-          "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup shadow-editor-popup ring-0",
+          "rounded-lg border border-border bg-popover shadow-md ring-0",
           "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
         )}
       >

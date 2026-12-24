@@ -54,7 +54,7 @@
     border-radius: 3px 3px 3px 0;
     background: var(--editor-collab-color);
     color: #ffffff;
-    font-family: var(--editor-font);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: 11px;
     font-style: normal;
     font-weight: 500;

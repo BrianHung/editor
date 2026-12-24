@@ -21,7 +21,7 @@ function TurnInto() {
           onClick={() => view && type.turnInto?.(view.state, view.dispatch, view)}
           className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-popover-foreground text-sm aria-pressed:bg-accent disabled:opacity-50"
         >
-          {Icon && <Icon className="size-(--editor-icon-size) text-muted-foreground" />}
+          {Icon && <Icon className="size-4 text-muted-foreground" />}
           {label}
         </button>
       ))}

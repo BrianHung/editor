@@ -31,13 +31,13 @@ function CodePreviewMenu() {
     <EditorMenu>
       <EditorTooltip label={say("Code, preview or both")}>
         <EditorMenuTrigger aria-label={say("Show: $1", say(current.label))} className={codeHeaderButton} onMouseDown={keepFocus()}>
-          <current.icon aria-hidden className="size-(--editor-icon-size)" />
+          <current.icon aria-hidden className="size-4" />
         </EditorMenuTrigger>
       </EditorTooltip>
       <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
         <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && mermaid.setCodePreview(next, getPos())(view.state, view.dispatch)}>
           {PREVIEW_MODES.map((m) => (
-            <EditorMenuRadioItem key={m.mode} value={m.mode} icon={<m.icon className="size-(--editor-icon-size)" />}>
+            <EditorMenuRadioItem key={m.mode} value={m.mode} icon={<m.icon className="size-4" />}>
               {say(m.label)}
             </EditorMenuRadioItem>
           ))}
@@ -72,7 +72,7 @@ export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">,
             <span data-slot="code-delete">
               <EditorTooltip label={say("Delete")}>
                 <button type="button" aria-label={say("Delete code block")} className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
-                  <EditorIcons.trash aria-hidden className="size-(--editor-icon-size)" />
+                  <EditorIcons.trash aria-hidden className="size-4" />
                 </button>
               </EditorTooltip>
             </span>

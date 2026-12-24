@@ -112,7 +112,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           {...preview.popupProps}
           className={cn(
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
-            "cn-link-preview-popup-preview-radius rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup p-3 text-popover-foreground shadow-editor-popup",
+            "cn-link-preview-popup-preview-radius rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md",
             "cn-link-preview-popup-font-size text-sm leading-5",
             "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
             className,
@@ -139,5 +139,5 @@ function Pending({ promise, fallback }: { promise: Promise<ReactNode>; fallback:
     };
   }, [promise]);
   if (resolved) return <>{resolved.node}</>;
-  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-editor-menu-highlight" />}</>;
+  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-accent" />}</>;
 }

@@ -21,16 +21,16 @@ function ShortMenu() {
   return (
     <Menu.List aria-label="Block" className="flex flex-col gap-0 outline-none">
       <EditorMenuItem
-        icon={<EditorIcons.text className="size-(--editor-icon-size)" />}
+        icon={<EditorIcons.text className="size-4" />}
         onClick={() => run(onBlock(block, setBlockType("paragraph"), { text: true }))}
       >
         Make plain text
       </EditorMenuItem>
-      <EditorMenuItem icon={<EditorIcons.copy className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, blockActions.duplicate))}>
+      <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} onClick={() => run(onBlock(block, blockActions.duplicate))}>
         Duplicate
       </EditorMenuItem>
       <EditorMenuSeparator />
-      <EditorMenuItem icon={<EditorIcons.trash className="size-(--editor-icon-size)" />} onClick={() => run(onBlock(block, blockActions.remove))}>
+      <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={() => run(onBlock(block, blockActions.remove))}>
         Delete
       </EditorMenuItem>
     </Menu.List>

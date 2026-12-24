@@ -32,7 +32,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       aria-hidden
       dir="ltr"
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex flex-none gap-0 font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-(--editor-menu-shortcut-tracking) text-editor-menu-shortcut hidden"
+      className="ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-widest text-muted-foreground hidden"
     >
       {typeof keys === "string"
         ? keys
@@ -126,15 +126,15 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="cn-autocomplete-row-menu-row flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center text-editor-menu-icon group-data-highlighted/item:text-inherit"
+          className="cn-autocomplete-row-menu-row flex size-4 flex-none items-center justify-center text-muted-foreground group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
       )}
       <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-editor-menu-muted"> · {action}</span>}
-        {detail && <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-editor-menu-muted inline">{detail}</span>}
+        {action && <span className="cn-autocomplete-row-menu-row-menu-muted flex-none text-muted-foreground"> · {action}</span>}
+        {detail && <span className="cn-autocomplete-row-menu-row-detail-size flex-none text-[length:inherit] text-muted-foreground inline">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}
@@ -160,9 +160,9 @@ export function MenuSkeleton({
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
           key={i}
-          className="cn-autocomplete-row-menu-skeleton flex h-[calc(var(--editor-menu-item-height)+6px)] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding)"
+          className="cn-autocomplete-row-menu-skeleton flex h-[calc(--spacing(7)+6px)] items-center gap-2 px-2"
         >
-          <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none justify-center">
+          <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-4 flex-none justify-center">
             <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-4.5 w-4 rounded-sm bg-muted" />
           </span>
           <span

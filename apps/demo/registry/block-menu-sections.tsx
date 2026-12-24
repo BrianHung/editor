@@ -293,7 +293,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
  */
 
 /** A row's icon, --editor-icon-size square. */
-export const rowIcon = "cn-block-menu-sections-row-icon size-(--editor-icon-size)";
+export const rowIcon = "cn-block-menu-sections-row-icon size-4";
 /** A block menu's popup and its submenus': as wide as its rows, which touch. */
 export const blockMenuSurface = "cn-block-menu-sections-surface w-auto flex flex-col gap-0";
 /** A block menu's list of rows, under its search field. */
@@ -364,7 +364,7 @@ export function BlockMenuFooter({
 }) {
   const say = usePhrase();
   return (
-    <div data-slot="block-menu-footer" className={cn("flex flex-col p-[0.25rem_0.5rem] text-xs text-editor-menu-muted leading-4", className)} {...props}>
+    <div data-slot="block-menu-footer" className={cn("flex flex-col p-[0.25rem_0.5rem] text-xs text-muted-foreground leading-4", className)} {...props}>
       {edited && (
         <>
           <span className="cn-block-menu-sections-footer font-medium">{say("Last edited")}</span>

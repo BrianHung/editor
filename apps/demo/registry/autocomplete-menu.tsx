@@ -74,7 +74,7 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
  * The gap to what a menu opens against, and its shift along the line: the popup's margins, so a
  * style sets them in CSS (--editor-menu-trigger-gap, --editor-menu-trigger-shift) and a prop over it.
  */
-export const menuGap = "data-[side=bottom]:mt-(--editor-menu-trigger-gap) data-[side=top]:mb-(--editor-menu-trigger-gap) ms-(--editor-menu-trigger-shift)";
+export const menuGap = "data-[side=bottom]:mt-1 data-[side=top]:mb-1 ms-0";
 
 /**
  * Where a menu at the query's `chip` opens, by its own `props` over the nearest `MenuPlacement`'s:
@@ -246,8 +246,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel =
-  "cn-autocomplete-menu-group p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) text-editor-menu-label leading-(--editor-menu-label-line-height) static top-0 z-1 bg-transparent block";
+const groupLabel = "cn-autocomplete-menu-group pt-1.5 px-2 pb-1 font-medium text-xs text-muted-foreground leading-[1.2] static top-0 z-1 bg-transparent block";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -259,7 +258,7 @@ const Columns = createContext(1);
  * fade changes, so a duration never slides the list as it is placed.
  */
 const typedOpen =
-  "cn-editor-menu-enter [transition-property:opacity,scale] origin-[var(--editor-menu-origin,var(--transform-origin))] duration-(--editor-menu-typed-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-enter-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
+  "cn-editor-menu-enter [transition-property:opacity,scale] origin-(--transform-origin) duration-0 ease-out data-starting-style:scale-100 data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
@@ -334,8 +333,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-        "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup font-(--editor-menu-font-weight) text-popover-foreground shadow-editor-popup",
+        "relative flex max-h-[min(var(--available-height),22rem)] w-[min(20rem,var(--available-width))] flex-col overflow-hidden",
+        "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
         className,
       )}
       {...props}
@@ -371,7 +370,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
           onMouseMove?.(e);
         }}
         className={cn(
-          "cn-autocomplete-menu-list editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] [scrollbar-width:thin] empty:p-0",
+          "cn-autocomplete-menu-list editor-menu-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:p-0",
           className,
         )}
         {...props}
@@ -435,13 +434,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && (
-        <div
-          aria-hidden
-          data-slot="autocomplete-menu-separator"
-          className="mx-(--editor-menu-separator-inset) my-1 h-(--editor-menu-separator-width) bg-editor-menu-separator block"
-        />
-      )}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="-mx-1 my-1 h-px bg-border block" />}
       <Autocomplete.Group
         className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
@@ -481,8 +474,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
   );
 }
 
-const status =
-  "cn-autocomplete-menu-status my-1 mx-1 flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-2 text-sm text-editor-menu-muted empty:hidden";
+const status = "cn-autocomplete-menu-status my-1 mx-1 flex min-h-7 flex-none flex-col justify-center px-2 text-sm text-muted-foreground empty:hidden";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {
@@ -520,11 +512,7 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="autocomplete-menu-footer"
-      className={cn(
-        "flex-none border-editor-menu-separator border-t py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] empty:hidden",
-        bare && "border-t-0",
-        className,
-      )}
+      className={cn("flex-none border-border border-t py-1 px-1 empty:hidden", bare && "border-t-0", className)}
       {...props}
     />
   );
@@ -555,7 +543,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
-        <kbd aria-hidden className="cn-autocomplete-menu-close-item-kbd ml-auto flex-none font-sans text-xs text-editor-menu-muted">
+        <kbd aria-hidden className="cn-autocomplete-menu-close-item-kbd ml-auto flex-none font-sans text-xs text-muted-foreground">
           {hint}
         </kbd>
       )}
@@ -578,7 +566,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 rounded-lg border border-editor-popup-border bg-popover p-2 text-popover-foreground [box-shadow:var(--shadow-md)] hidden",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 rounded-lg border border-border bg-popover p-2 text-popover-foreground [box-shadow:var(--shadow-md)] hidden",
         className,
       )}
       style={{ ...style, top }}

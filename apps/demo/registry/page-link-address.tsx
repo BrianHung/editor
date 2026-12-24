@@ -30,7 +30,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
 
 /** A small button over your ghost `Button`, in the toolbar's hover color. */
 const button =
-  "cn-page-link-address h-6 flex-none gap-1 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-1 font-normal text-[length:inherit] text-editor-menu-muted hover:bg-editor-button-hover hover:text-popover-foreground dark:hover:bg-editor-button-hover";
+  "cn-page-link-address h-6 flex-none gap-1 rounded-md border-0 px-1 font-normal text-[length:inherit] text-muted-foreground hover:bg-accent hover:text-popover-foreground dark:hover:bg-accent";
 
 /** The address, Copy and Edit, which puts the cursor in the link and opens its field (⌘K's). */
 function LinkAddress({ href, from }: { href: string; from: number }) {
@@ -46,7 +46,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
   };
   return (
     <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-muted-foreground">
-      <EditorIcons.open aria-hidden className="size-(--editor-icon-size-sm) flex-none" />
+      <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button
         variant="ghost"
@@ -55,11 +55,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
         onClick={() => void navigator.clipboard?.writeText(href).then(() => setCopied(true))}
         className={button}
       >
-        {copied ? (
-          <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" />
-        ) : (
-          <EditorIcons.copy aria-hidden className="size-(--editor-icon-size-sm)" />
-        )}
+        {copied ? <EditorIcons.check aria-hidden className="size-3.5" /> : <EditorIcons.copy aria-hidden className="size-3.5" />}
       </Button>
       <Button
         variant="ghost"

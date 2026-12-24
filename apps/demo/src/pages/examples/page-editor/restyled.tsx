@@ -4,9 +4,9 @@ import { pageSetup, PageEditor } from "@/components/page-editor";
 const setup = pageSetup();
 
 // Variables set on an element apply inside it only; the rest of the app keeps the defaults: the
-// editor's type tokens, and shadcn's --primary and --radius for the accent and the corners.
+// typeface (--font-sans), the editor's text size, and shadcn's --primary and --radius.
 const look = {
-  "--editor-font": "ui-serif, Georgia, serif",
+  "--font-sans": "ui-serif, Georgia, serif",
   "--editor-font-size": "1.0625rem",
   "--editor-line-height": "1.7",
   "--primary": "#c2410c",

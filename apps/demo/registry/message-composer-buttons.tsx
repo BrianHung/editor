@@ -16,10 +16,10 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
 /** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
-const SEND = `${OWN_ICON_SIZE} h-(--editor-composer-button-size) min-w-(--editor-composer-button-size) flex-none rounded-[var(--editor-composer-send-radius,var(--editor-composer-button-radius,calc(infinity*1px)))] border-0 bg-editor-composer-send text-editor-composer-send-foreground transition-transform duration-100 ease-out hover:bg-editor-composer-send active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 cn-message-composer-buttons-send`;
+const SEND = `${OWN_ICON_SIZE} h-8 min-w-8 flex-none rounded-full border-0 bg-primary text-primary-foreground transition-transform duration-100 ease-out hover:bg-primary active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "cn-message-composer-buttons-quiet text-muted-foreground hover:bg-editor-button-hover hover:text-foreground dark:hover:bg-editor-button-hover";
+const QUIET = "cn-message-composer-buttons-quiet text-muted-foreground hover:bg-accent hover:text-foreground dark:hover:bg-accent";
 
 /**
  * Send: an arrow in a circle, off while there's nothing to send.
@@ -38,12 +38,12 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       className={cn(
         SEND,
         "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:[display:inline-flex]",
-        "px-3 font-medium text-sm has-[>svg:only-child]:w-(--editor-composer-button-size) has-[>svg:only-child]:px-0",
+        "px-3 font-medium text-sm has-[>svg:only-child]:w-8 has-[>svg:only-child]:px-0",
         className,
       )}
       {...props}
     >
-      {children ?? <EditorIcons.send className="cn-message-composer-buttons-send-icon size-(--editor-icon-size)" />}
+      {children ?? <EditorIcons.send className="cn-message-composer-buttons-send-icon size-4" />}
     </ComposerPrimitive.Send>
   );
 }
@@ -51,13 +51,8 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
 /** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
 export function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
   return (
-    <ComposerPrimitive.Stop
-      data-slot="message-composer-stop"
-      render={<Button />}
-      className={cn(SEND, "w-(--editor-composer-button-size) px-0", className)}
-      {...props}
-    >
-      {children ?? <span aria-hidden className="cn-message-composer-buttons-stop size-[calc(var(--editor-icon-size)*0.75)] rounded-xs bg-current" />}
+    <ComposerPrimitive.Stop data-slot="message-composer-stop" render={<Button />} className={cn(SEND, "w-8 px-0", className)} {...props}>
+      {children ?? <span aria-hidden className="cn-message-composer-buttons-stop size-[calc(--spacing(4)*0.75)] rounded-xs bg-current" />}
     </ComposerPrimitive.Stop>
   );
 }
@@ -68,11 +63,7 @@ export function Cancel({ className, ...props }: ComponentProps<typeof ComposerPr
     <ComposerPrimitive.Cancel
       data-slot="message-composer-cancel"
       render={<Button variant="ghost" />}
-      className={cn(
-        "h-(--editor-composer-button-size) rounded-[var(--editor-composer-button-radius,calc(infinity*1px))] border-0 px-2.5 font-medium text-sm",
-        QUIET,
-        className,
-      )}
+      className={cn("h-8 rounded-full border-0 px-2.5 font-medium text-sm", QUIET, className)}
       {...props}
     />
   );
@@ -120,7 +111,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "size-(--editor-composer-button-size) flex-none rounded-[var(--editor-composer-button-radius,calc(infinity*1px))] border-0 bg-transparent hover:bg-editor-button-hover dark:hover:bg-editor-button-hover",
+          "size-8 flex-none rounded-full border-0 bg-transparent hover:bg-accent dark:hover:bg-accent",
           "text-muted-foreground hover:text-foreground",
           className,
         )}
@@ -131,7 +122,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
           if (!event.defaultPrevented) pick();
         }}
       >
-        {children ?? <EditorIcons.plus className="size-(--editor-icon-size-lg)" />}
+        {children ?? <EditorIcons.plus className="size-5" />}
       </Button>
       {input}
     </>

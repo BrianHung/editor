@@ -81,7 +81,7 @@ interface Command extends MenuCompletion {
   skill?: boolean | undefined;
 }
 
-const ICON = "size-(--editor-icon-size)";
+const ICON = "size-4";
 const COMMANDS: Command[] = [
   { label: "research", detail: "Search the web and cite sources", icon: <EditorIcons.search className={ICON} /> },
   { label: "image", detail: "Make an image", icon: <EditorIcons.image className={ICON} /> },
@@ -134,10 +134,10 @@ function AddMenu({ onCommand }: { onCommand: (command: Command) => void }) {
   return (
     <EditorMenu>
       <EditorMenuTrigger render={<Button variant="ghost" size="icon" />} aria-label="Add files and more" className="size-8 rounded-md">
-        <EditorIcons.plus className="size-(--editor-icon-size)" />
+        <EditorIcons.plus className="size-4" />
       </EditorMenuTrigger>
       <EditorMenuContent side="bottom" align="start" className="w-60">
-        <EditorMenuItem icon={<EditorIcons.attach className="size-(--editor-icon-size)" />} onClick={pickFiles}>
+        <EditorMenuItem icon={<EditorIcons.attach className="size-4" />} onClick={pickFiles}>
           Add files or photos
         </EditorMenuItem>
         {TOOLS.map((tool) => (

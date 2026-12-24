@@ -20,7 +20,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
         </button>
         <span data-slot="code-actions">
           <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label={say("Copy code")} onClick={() => copy(code)}>
-            {copied ? <EditorIcons.check className="size-(--editor-icon-size)" /> : <EditorIcons.copy className="size-(--editor-icon-size)" />}
+            {copied ? <EditorIcons.check className="size-4" /> : <EditorIcons.copy className="size-4" />}
           </button>
         </span>
       </div>

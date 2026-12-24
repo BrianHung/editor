@@ -44,7 +44,7 @@
     /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
     --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
     /* A page's blocks have more room between them than a message's lines. */
-    --editor-block-gap: var(--editor-page-block-gap);
+    --editor-block-gap: 0.375rem;
     display: grid;
     grid-template-columns:
       [full-start] minmax(var(--editor-page-gutter), 1fr)
@@ -91,7 +91,7 @@
     --editor-font: ui-serif, Georgia, Cambria, serif;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
-    --editor-font: var(--editor-font-mono);
+    --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
     --editor-font-size: 0.875rem;

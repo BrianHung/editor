@@ -41,18 +41,17 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
 
 /** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
 const iconButton =
-  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-editor-toolbar-button hover:bg-editor-button-hover hover:text-editor-toolbar-button dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-icon size-7 flex-none rounded-md border-0 p-0 text-current hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-2 text-editor-toolbar-button text-sm hover:bg-editor-button-hover hover:text-editor-toolbar-button dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-text h-7 flex-none gap-0 rounded-md border-0 px-2 text-current text-sm hover:bg-accent hover:text-current dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
-const field =
-  "cn-find-bar-field h-(--editor-toolbar-button-size) w-auto min-w-0 flex-1 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-editor-popup-border dark:bg-transparent focus-within:border-primary";
+const field = "cn-find-bar-field h-7 w-auto min-w-0 flex-1 rounded-md border-border dark:bg-transparent focus-within:border-primary";
 
 /** The text in a field, over your `InputGroupInput`. */
-const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-editor-menu-muted sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
+const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-muted-foreground sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
 
 /**
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
@@ -98,16 +97,13 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-2*8px),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
-          "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup text-popover-foreground shadow-editor-popup ring-0",
+          "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
           "animate-none! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
           className,
         )}
         {...props}
       >
-        <Find.Root
-          value={find}
-          className="cn-find-bar-root flex flex-col gap-1 py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))]"
-        >
+        <Find.Root value={find} className="cn-find-bar-root flex flex-col gap-1 py-1 px-1">
           <FindRow />
           {replace && <ReplaceRow />}
         </Find.Root>
@@ -206,9 +202,9 @@ function FindQuery() {
         title={say("Options")}
         aria-label={on.length ? `${say("Options")}: ${on.map(({ label }) => say(label)).join(", ")}` : say("Options")}
         data-active={on.length ? "" : undefined}
-        className="cn-find-bar-toggle rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] text-editor-menu-muted hover:bg-editor-button-hover hover:text-editor-menu-muted dark:hover:bg-editor-button-hover data-active:bg-editor-menu-highlight data-active:text-accent-foreground data-popup-open:bg-editor-button-hover"
+        className="cn-find-bar-toggle rounded-md text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent data-active:bg-accent data-active:text-accent-foreground data-popup-open:bg-accent"
       >
-        <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-(--editor-icon-size)" />
+        <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-4" />
       </EditorMenuTrigger>
       <EditorMenuContent align="end" aria-label={say("Options")}>
         {OPTIONS.map(({ option, label, icon: Icon }) => (
@@ -236,15 +232,15 @@ function FindRow() {
         <Find.Input render={<InputGroupInput />} className={input} />
         <FindQuery />
       </InputGroup>
-      <Find.Count className="cn-find-bar-count min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
+      <Find.Count className="cn-find-bar-count min-w-16 flex-none text-center text-muted-foreground text-xs tabular-nums data-empty:text-destructive/80" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronUp aria-hidden className="cn-find-bar-row-icon size-(--editor-icon-size)" />
+        <EditorIcons.chevronUp aria-hidden className="cn-find-bar-row-icon size-4" />
       </Find.Previous>
       <Find.Next title={`${say("Next match")} ⌘G`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.chevronDown aria-hidden className="cn-find-bar-row-icon-icon-size size-(--editor-icon-size)" />
+        <EditorIcons.chevronDown aria-hidden className="cn-find-bar-row-icon-icon-size size-4" />
       </Find.Next>
       <Find.Close title={`${say("Close")} Esc`} render={<Button variant="ghost" />} className={iconButton}>
-        <EditorIcons.close aria-hidden className="cn-find-bar-row-icon-2 size-(--editor-icon-size)" />
+        <EditorIcons.close aria-hidden className="cn-find-bar-row-icon-2 size-4" />
       </Find.Close>
     </div>
   );

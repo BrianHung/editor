@@ -104,7 +104,7 @@ type Glyph = typeof SFBold;
  * grey beside text), outlined 0.25px to embolden it, or by the symbol's own `--sf-weight`.
  */
 const ink =
-  "size-(--editor-icon-size) shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,0.25px)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
+  "size-4 shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight,0.25px)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
 
 /** Each symbol's artwork, in its own units: the box it is cropped to. */
 const ARTWORK: Record<string, [width: number, height: number]> = {
@@ -257,7 +257,7 @@ function Heading({ level, toggle = false, className, "aria-hidden": hidden = tru
   const shift = toggle ? 3 : 0;
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
-    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-4 shrink-0", className)}>
       {toggle && <path d="M-11.5 -3.5 L-7 0 L-11.5 3.5 Z" fill="currentColor" stroke="none" />}
       <path d={`M${-8 + shift} -7 V7 M${1 + shift} -7 V7 M${-8 + shift} 0 H${1 + shift}`} strokeWidth={1.9} strokeLinecap="round" />
       <path d={DIGITS[level]} transform={`translate(${shift} 0)`} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
@@ -268,7 +268,7 @@ function Heading({ level, toggle = false, className, "aria-hidden": hidden = tru
 function Text({ className, "aria-hidden": hidden = true }: EditorIconProps) {
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
-    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-4 shrink-0", className)}>
       <path d="M-6.5 -7 H6.5 M0 -7 V7" strokeWidth={1.9} strokeLinecap="round" />
     </svg>
   );
@@ -280,7 +280,7 @@ function Text({ className, "aria-hidden": hidden = true }: EditorIconProps) {
 function ToggleList({ className, "aria-hidden": hidden = true }: EditorIconProps) {
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled row, hidden from assistive tech by default
-    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-(--editor-icon-size) shrink-0", className)}>
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="none" stroke="currentColor" className={cn("size-4 shrink-0", className)}>
       <path d="M-10 -9.5 L-5 -6 L-10 -2.5 Z" fill="currentColor" stroke="none" />
       <path d="M-1 -6 H10 M-1 1 H10 M-1 8 H6" strokeWidth={1.9} strokeLinecap="round" />
     </svg>
@@ -297,7 +297,7 @@ const ToggleHeading4 = (props: EditorIconProps) => <Heading level={4} toggle {..
 
 const ChevronDown = sf(SFChevronDown);
 /** A dropdown button's chevron: smaller and quieter than the button's own icon. */
-const Dropdown = ({ className, ...props }: EditorIconProps) => <ChevronDown className={cn("size-(--editor-icon-size-xs) opacity-60", className)} {...props} />;
+const Dropdown = ({ className, ...props }: EditorIconProps) => <ChevronDown className={cn("size-2.5 opacity-60", className)} {...props} />;
 const GripVertical = (props: EditorIconProps) => <Grip vertical {...props} />;
 const GripHorizontal = (props: EditorIconProps) => <Grip vertical={false} {...props} />;
 

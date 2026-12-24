@@ -63,7 +63,7 @@
   /* A code block with a caption (`figure[data-node=code_figure]`): spaced as the code alone is, the code
      in it with no margin of its own, and the caption (its `figcaption`) under it, in the text's font. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="code_figure"]) {
-    margin-block: calc(var(--editor-block-gap) + var(--editor-box-space)) var(--editor-box-space);
+    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > pre) {
     margin: 0;
@@ -71,7 +71,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
     padding: 0.375rem 0 0.375rem 0.125rem;
     color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-family: var(--editor-font);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: 0.875em;
     line-height: 1.4;
   }
@@ -81,7 +81,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]) {
     position: sticky;
     inset-inline-start: 0;
-    font-family: var(--editor-font);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
@@ -99,7 +99,7 @@
      line. Its text is --muted-foreground, its buttons' corners 4px. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
     position: relative;
-    padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space));
+    padding-block-start: calc(1rem + 0.875rem);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
     position: absolute;
@@ -115,7 +115,7 @@
     opacity: 1;
     transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     pointer-events: none;
-    font-family: var(--editor-font);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: 0.75rem;
     line-height: 1.5rem;
     white-space: normal;
@@ -136,7 +136,7 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: var(--editor-code-button-color, var(--muted-foreground, light-dark(#737373, #a3a3a3)));
+    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     font: inherit;
     cursor: pointer;
     opacity: 0;
@@ -155,7 +155,7 @@
     opacity: 1;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-    color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
+    color: var(--foreground, light-dark(#171717, #fafafa));
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(pre:hover, pre:focus-within, pre[data-menu-open])
@@ -172,11 +172,11 @@
   }
   @media (hover: hover) and (pointer: fine) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-      background: var(--editor-control-hover, var(--accent, light-dark(#f5f5f5, #2a2a2a)));
-      color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
+      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
+      color: var(--foreground, light-dark(#171717, #fafafa));
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-      color: var(--editor-code-button-active-color, var(--foreground, light-dark(#171717, #fafafa)));
+      color: var(--foreground, light-dark(#171717, #fafafa));
     }
   }
   /* Delete, after a 1px rule, hidden unless a look shows it. */

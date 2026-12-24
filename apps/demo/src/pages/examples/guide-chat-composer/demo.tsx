@@ -121,7 +121,7 @@ function Box({ sent, onSend }: { sent: readonly SentMessage[]; onSend: (message:
         <MessageComposer.Start>
           <MessageComposer.Attach aria-label="Attach" />
           <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
-            <EditorIcons.emoji className="size-(--editor-icon-size-lg)" />
+            <EditorIcons.emoji className="size-5" />
           </EmojiPickerButton>
           <Formatting />
         </MessageComposer.Start>

@@ -30,9 +30,9 @@ const LOCAL = "local";
 const timeZones = (say: Phrase): Record<string, string> =>
   Object.fromEntries([[LOCAL, say("Local time")], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
 
-const field = "cn-date-picker-field flex h-7 items-center gap-2 rounded-md border border-editor-popup-border px-2 text-sm";
+const field = "cn-date-picker-field flex h-7 items-center gap-2 rounded-md border border-border px-2 text-sm";
 const control =
-  "cn-date-picker-control rounded px-1 outline-none hover:bg-editor-menu-highlight hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50";
+  "cn-date-picker-control rounded px-1 outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50";
 
 /** A day of the value, written out, and its time in a field of its own (named `timeLabel`) while it has one. */
 function DateField({
@@ -83,7 +83,7 @@ function ToggleRow({ label, checked, onCheckedChange }: { label: string; checked
         aria-labelledby={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="cn-date-picker-root flex h-4.5 w-7.5 flex-none rounded-full bg-[var(--editor-switch-track,var(--border))] p-0.5 outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 data-checked:bg-[var(--editor-switch-checked,var(--primary))]"
+        className="cn-date-picker-root flex h-4.5 w-7.5 flex-none rounded-full bg-border p-0.5 outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 data-checked:bg-primary"
       >
         <Switch.Thumb className="cn-date-picker-thumb aspect-square h-full rounded-full bg-background transition-transform duration-200 ease-out data-checked:translate-x-3 motion-reduce:transition-none" />
       </Switch.Root>
@@ -111,7 +111,7 @@ function SelectRow({
     <div className="flex h-7 items-center justify-between gap-4 px-1 text-sm">
       <span id={id}>{label}</span>
       <Select.Root items={items} value={value} onValueChange={(next) => next !== null && onValueChange(next)} modal={false}>
-        <Select.Trigger aria-labelledby={id} className={cn(control, "cn-date-picker-trigger flex min-w-0 items-center gap-1 text-editor-menu-muted")}>
+        <Select.Trigger aria-labelledby={id} className={cn(control, "cn-date-picker-trigger flex min-w-0 items-center gap-1 text-muted-foreground")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
             <EditorIcons.dropdown aria-hidden />
@@ -119,12 +119,12 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="cn-date-picker-popup max-h-(--available-height) min-w-36 overflow-y-auto rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup p-1 text-popover-foreground text-sm shadow-editor-popup outline-none">
+            <Select.Popup className="cn-date-picker-popup max-h-(--available-height) min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground text-sm shadow-md outline-none">
               {Object.entries(items).map(([item, text]) => (
                 <Select.Item key={item} value={item} className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}>
                   <Select.ItemText>{text}</Select.ItemText>
                   <Select.ItemIndicator>
-                    <EditorIcons.check aria-hidden className="size-(--editor-icon-size-sm)" />
+                    <EditorIcons.check aria-hidden className="size-3.5" />
                   </Select.ItemIndicator>
                 </Select.Item>
               ))}
@@ -177,7 +177,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "cn-date-picker-editor-popover-content animate-none! rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup text-popover-foreground shadow-editor-popup ring-0",
+          "cn-date-picker-editor-popover-content animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -215,7 +215,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
         {!ranged && start.time === null && (
           <button
             type="button"
-            className={cn(control, "cn-date-picker-fields font-medium text-editor-menu-muted text-xs")}
+            className={cn(control, "cn-date-picker-fields font-medium text-muted-foreground text-xs")}
             onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}
@@ -285,7 +285,7 @@ function DateFormatOptions({ picker, timed, ranged }: { picker: UseDatePicker; t
   const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, say(FORMAT_LABELS[format])])), [say]);
   const zones = useMemo(() => (timed ? timeZones(say) : {}), [timed, say]);
   return (
-    <div className="cn-date-picker-options -mx-1 flex flex-col border-editor-popup-border border-t pt-1.5">
+    <div className="cn-date-picker-options -mx-1 flex flex-col border-border border-t pt-1.5">
       <ToggleRow label={say("End date")} checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
       <ToggleRow label={say("Include time")} checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
       <SelectRow

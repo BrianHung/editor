@@ -95,27 +95,24 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
             "me-1 opacity-0 transition-opacity duration-100 focus-visible:opacity-100 data-popup-open:opacity-100 [[data-slot=media-frame]:hover_&]:opacity-100",
           )}
         >
-          <EditorIcons.more className="size-(--editor-icon-size-sm)" />
+          <EditorIcons.more className="size-3.5" />
         </EditorMenuTrigger>
         <EditorMenuContent align="end">
           <EditorMenuGroup>
-            <EditorMenuItem icon={<EditorIcons.download className="size-(--editor-icon-size)" />} onClick={file.download}>
+            <EditorMenuItem icon={<EditorIcons.download className="size-4" />} onClick={file.download}>
               {say("Download")}
             </EditorMenuItem>
             {external && (
-              <EditorMenuItem
-                icon={<EditorIcons.viewOriginal className="size-(--editor-icon-size)" />}
-                onClick={() => window.open(file.href, "_blank", "noopener,noreferrer")}
-              >
+              <EditorMenuItem icon={<EditorIcons.viewOriginal className="size-4" />} onClick={() => window.open(file.href, "_blank", "noopener,noreferrer")}>
                 {say("View original")}
               </EditorMenuItem>
             )}
             {file.editable && (
               <>
-                <EditorMenuItem icon={<EditorIcons.edit className="size-(--editor-icon-size)" />} onClick={() => setRenaming(true)}>
+                <EditorMenuItem icon={<EditorIcons.edit className="size-4" />} onClick={() => setRenaming(true)}>
                   {say("Rename")}
                 </EditorMenuItem>
-                <EditorMenuItem icon={<EditorIcons.replace className="size-(--editor-icon-size)" />} onClick={file.replace}>
+                <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={file.replace}>
                   {say("Replace")}
                 </EditorMenuItem>
               </>
@@ -124,7 +121,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
           {file.editable && (
             <>
               <EditorMenuSeparator />
-              <EditorMenuItem icon={<EditorIcons.trash className="size-(--editor-icon-size)" />} onClick={file.remove}>
+              <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={file.remove}>
                 {say("Delete")}
               </EditorMenuItem>
             </>

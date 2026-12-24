@@ -54,7 +54,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           onMouseDown={keepFocus()}
           onClick={() => setOpen(diagram())}
         >
-          <EditorIcons.expand aria-hidden className="size-(--editor-icon-size)" />
+          <EditorIcons.expand aria-hidden className="size-4" />
         </button>
       </EditorTooltip>
       <EditorTooltip label={say("Download")}>
@@ -69,7 +69,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
             if (view && svg) void mermaid.download(view, svg, { type: "image/jpeg", background: groundOf(svg) });
           }}
         >
-          <EditorIcons.download aria-hidden className="size-(--editor-icon-size)" />
+          <EditorIcons.download aria-hidden className="size-4" />
         </button>
       </EditorTooltip>
       <DiagramViewer diagram={open} onClose={() => setOpen(null)} />
@@ -105,7 +105,7 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         disabled={zoom <= mermaid.diagramZoom.min}
         onClick={() => zoomTo(mermaid.zoom(zoom, -1))}
       >
-        <EditorIcons.zoomOut aria-hidden className="size-(--editor-icon-size)" />
+        <EditorIcons.zoomOut aria-hidden className="size-4" />
       </Toolbar.Button>
       <Toolbar.Button
         render={<Button variant="ghost" />}
@@ -122,14 +122,14 @@ function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => voi
         disabled={zoom >= mermaid.diagramZoom.max}
         onClick={() => zoomTo(mermaid.zoom(zoom, 1))}
       >
-        <EditorIcons.zoomIn aria-hidden className="size-(--editor-icon-size)" />
+        <EditorIcons.zoomIn aria-hidden className="size-4" />
       </Toolbar.Button>
       <Toolbar.Separator
         render={<Separator orientation="vertical" />}
         className="mx-0.5 h-4 w-px bg-[rgb(255_255_255_/_0.5)] opacity-40 data-vertical:self-center"
       />
       <DialogPrimitive.Close render={<Toolbar.Button render={<Button variant="ghost" />} aria-label={say("Close")} className={bar} />}>
-        <EditorIcons.collapse aria-hidden className="size-(--editor-icon-size)" />
+        <EditorIcons.collapse aria-hidden className="size-4" />
       </DialogPrimitive.Close>
     </Toolbar.Root>
   );
@@ -199,7 +199,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
         >
           {/* Focused on opening, so the arrow keys scroll a zoomed diagram. */}
           <div ref={scroller} tabIndex={-1} data-slot="diagram-viewer-scroller" className="size-full overflow-auto outline-none">
-            <div className="grid min-h-full w-max min-w-full place-items-center p-(--editor-diagram-inset)">
+            <div className="grid min-h-full w-max min-w-full place-items-center p-8">
               <div
                 ref={shown}
                 role="img"

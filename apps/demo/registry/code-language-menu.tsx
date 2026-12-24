@@ -32,11 +32,7 @@ export function CodeHeaderCopy({ className, ...props }: Omit<ComponentProps<type
   return (
     <EditorTooltip label={say(copied ? "Copied" : "Copy code")}>
       <CodeBlock.CopyButton data-slot="code-copy" className={cn(codeHeaderButton, className)} {...props}>
-        {copied ? (
-          <EditorIcons.check aria-hidden className="size-(--editor-icon-size)" />
-        ) : (
-          <EditorIcons.copy aria-hidden className="size-(--editor-icon-size)" />
-        )}
+        {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
       </CodeBlock.CopyButton>
     </EditorTooltip>
   );
@@ -50,7 +46,7 @@ export function CodeHeaderWrap({ className, ...props }: Omit<ComponentProps<type
   return (
     <EditorTooltip label={say("Wrap code")}>
       <CodeBlock.WrapButton data-slot="code-wrap" className={cn(codeHeaderButton, className)} {...props}>
-        <EditorIcons.wrap aria-hidden className="size-(--editor-icon-size)" />
+        <EditorIcons.wrap aria-hidden className="size-4" />
       </CodeBlock.WrapButton>
     </EditorTooltip>
   );
@@ -154,7 +150,7 @@ export function CodeLanguageMenu({
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
             "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-editor outline-none",
-            "rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup font-(--editor-menu-font-weight) text-popover-foreground shadow-editor-popup",
+            "rounded-lg border border-border bg-popover font-normal text-popover-foreground shadow-md",
             menuEnter,
             className,
           )}
@@ -166,10 +162,10 @@ export function CodeLanguageMenu({
             data-slot="code-language-menu-search"
             className="m-1 h-7 flex-none rounded-md bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm outline-none placeholder:text-muted-foreground"
           />
-          <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-editor-menu-muted empty:hidden">
+          <Combobox.Empty className="cn-code-language-menu-empty flex min-h-7 items-center px-3 text-sm text-muted-foreground empty:hidden">
             {say("No languages")}
           </Combobox.Empty>
-          <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-[var(--editor-menu-padding-block,var(--editor-menu-padding))] px-[var(--editor-menu-padding-inline,var(--editor-menu-padding))] [scrollbar-width:thin] empty:hidden">
+          <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">
             {(l: CodeLanguage) => <LanguageItem key={l.id || "plain"} language={l} />}
           </Combobox.List>
         </Combobox.Popup>
@@ -184,7 +180,7 @@ function LanguageItem({ language }: { language: CodeLanguage }) {
     <Combobox.Item data-slot="code-language-menu-item" value={language} className={cn(menuItem, "min-h-7 flex-none")}>
       <span className="flex-1 truncate">{language.label}</span>
       <Combobox.ItemIndicator>
-        <EditorIcons.check aria-hidden className="cn-code-language-menu-item-icon size-(--editor-icon-size-sm) flex-none" />
+        <EditorIcons.check aria-hidden className="cn-code-language-menu-item-icon size-3.5 flex-none" />
       </Combobox.ItemIndicator>
     </Combobox.Item>
   );

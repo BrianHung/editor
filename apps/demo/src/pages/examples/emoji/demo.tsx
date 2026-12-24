@@ -17,7 +17,7 @@ export function EmojiDemo() {
           side="bottom"
           className="inline-flex size-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-accent"
         >
-          <EditorIcons.emoji className="size-(--editor-icon-size)" />
+          <EditorIcons.emoji className="size-4" />
         </EmojiPickerButton>
       </div>
       <EmojiMenu />

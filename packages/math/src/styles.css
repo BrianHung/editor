@@ -37,7 +37,7 @@
   /* The source, edited in place: TeX in the code font, a block's on its own lines over its preview. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
     cursor: text;
-    font-family: var(--editor-font-mono);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.875em;
     white-space: pre-wrap;
   }
@@ -71,7 +71,7 @@
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading])
     :where([data-slot="math-render"]) {
-    font-family: var(--editor-font-mono);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.875em;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -123,7 +123,7 @@
       center / contain no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-    background: var(--editor-error-background);
+    background: light-dark(rgb(253 235 236), rgb(80 44 41));
     color: light-dark(rgb(212 76 71), rgb(229 100 88));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {

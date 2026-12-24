@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 
 /** How each choice reads, in the menu's order: what extensions offer, then keeping the link. */
 const CHOICES: Record<string, { label: string; icon: ReactNode }> = {
-  mention: { label: "Mention", icon: <EditorIcons.at className="size-(--editor-icon-size-sm)" /> },
-  link: { label: "URL", icon: <EditorIcons.link className="size-(--editor-icon-size-sm)" /> },
-  bookmark: { label: "Bookmark", icon: <EditorIcons.bookmark className="size-(--editor-icon-size-sm)" /> },
-  embed: { label: "Embed", icon: <EditorIcons.videoEmbed className="size-(--editor-icon-size-sm)" /> },
+  mention: { label: "Mention", icon: <EditorIcons.at className="size-3.5" /> },
+  link: { label: "URL", icon: <EditorIcons.link className="size-3.5" /> },
+  bookmark: { label: "Bookmark", icon: <EditorIcons.bookmark className="size-3.5" /> },
+  embed: { label: "Embed", icon: <EditorIcons.videoEmbed className="size-3.5" /> },
 };
 const ORDER = Object.keys(CHOICES);
 const rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length);

@@ -92,11 +92,7 @@ export function EmbedToolbar({
       <MediaViewOriginal href={toolbar.url} label={original} />
       {toolbar.convertible && (
         <MediaToolbarButton label={say(toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed")} onClick={toolbar.convert}>
-          {toolbar.kind === "embed" ? (
-            <EditorIcons.convert className="size-(--editor-icon-size-sm)" />
-          ) : (
-            <EditorIcons.videoEmbed className="size-(--editor-icon-size-sm)" />
-          )}
+          {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
         </MediaToolbarButton>
       )}
       {toolbar.kind === "embed" && <MediaReplaceButton toolbar={toolbar} />}

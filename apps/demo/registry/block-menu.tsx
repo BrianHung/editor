@@ -149,8 +149,7 @@ function Items({
   );
 }
 
-const sectionLabel =
-  "cn-block-menu-section p-(--editor-menu-label-padding) font-(--editor-menu-label-font-weight) text-(length:--editor-menu-label-font-size) leading-[calc(1/0.75)] text-editor-menu-label";
+const sectionLabel = "cn-block-menu-section pt-1.5 px-2 pb-1 font-medium text-xs leading-[calc(1/0.75)] text-muted-foreground";
 
 /**
  * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the
@@ -186,7 +185,7 @@ export function BlockActionsButton({
           onMouseDown={keepFocus(onMouseDown)}
           {...props}
         >
-          <EditorIcons.more aria-hidden className="size-(--editor-icon-size)" />
+          <EditorIcons.more aria-hidden className="size-4" />
         </EditorMenuTrigger>
         <BlockMenuProvider value={state}>
           <BlockMenuContent filter={filter} align="end">

@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 /** A 24px toolbar button over your ghost `Button`. */
 export const mediaButton =
-  "cn-media-controls h-6 min-w-6 gap-1 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-1 text-[length:inherit] text-editor-menu-muted hover:bg-editor-button-hover hover:text-popover-foreground aria-expanded:bg-editor-button-hover aria-expanded:text-editor-menu-muted aria-pressed:text-primary data-popup-open:bg-editor-button-hover dark:hover:bg-editor-button-hover";
+  "cn-media-controls h-6 min-w-6 gap-1 rounded-md border-0 px-1 text-[length:inherit] text-muted-foreground hover:bg-accent hover:text-popover-foreground aria-expanded:bg-accent aria-expanded:text-muted-foreground aria-pressed:text-primary data-popup-open:bg-accent dark:hover:bg-accent";
 
 const extension = bubbleMenu();
 
@@ -83,10 +83,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn(
-            "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-popover p-0.5 text-popover-foreground shadow-editor-toolbar",
-            className,
-          )}
+          className={cn("flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 text-popover-foreground shadow-md", className)}
           {...props}
         >
           {children}
@@ -131,17 +128,17 @@ interface PlacementOption {
   icon: ReactNode;
 }
 
-const CENTER: PlacementOption = { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-(--editor-icon-size-sm)" /> };
+const CENTER: PlacementOption = { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> };
 const ALIGNS: PlacementOption[] = [
-  { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-(--editor-icon-size-sm)" /> },
+  { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-3.5" /> },
   CENTER,
-  { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-(--editor-icon-size-sm)" /> },
-  { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-(--editor-icon-size-sm)" /> },
+  { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-3.5" /> },
+  { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
 /** Past the text column, on a page (the block's `layout`): wider than the text, or across the page. */
 const BREAKOUTS: PlacementOption[] = [
-  { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-(--editor-icon-size-sm)" /> },
-  { value: "full", label: "Full width", icon: <EditorIcons.page className="size-(--editor-icon-size-sm)" /> },
+  { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
+  { value: "full", label: "Full width", icon: <EditorIcons.page className="size-3.5" /> },
 ];
 
 const placementOf = (toolbar: UseMediaToolbar): Placement => toolbar.blockWidth ?? (toolbar.width === "100%" ? "column" : toolbar.align);
@@ -247,7 +244,7 @@ export function MediaCaptionButton({
       onClick={toolbar.toggleCaption}
       {...props}
     >
-      <EditorIcons.caption className="size-(--editor-icon-size-sm)" />
+      <EditorIcons.caption className="size-3.5" />
     </MediaToolbarButton>
   );
 }
@@ -276,7 +273,7 @@ export function MediaViewOriginal({
         className={cn(mediaButton, className)}
         {...props}
       >
-        <EditorIcons.viewOriginal className="size-(--editor-icon-size-sm)" />
+        <EditorIcons.viewOriginal className="size-3.5" />
       </Toolbar.Link>
     </EditorTooltip>
   );
@@ -293,7 +290,7 @@ export function MediaReplaceButton({
   const say = usePhrase();
   return (
     <MediaToolbarButton data-slot="media-replace-button" label={say("Replace")} onClick={toolbar.replace} {...props}>
-      <EditorIcons.replace className="size-(--editor-icon-size-sm)" />
+      <EditorIcons.replace className="size-3.5" />
     </MediaToolbarButton>
   );
 }
@@ -309,20 +306,20 @@ export function MediaDeleteButton({
   const say = usePhrase();
   return (
     <MediaToolbarButton data-slot="media-delete-button" label={say("Delete")} onClick={toolbar.remove} {...props}>
-      <EditorIcons.trash className="size-(--editor-icon-size-sm)" />
+      <EditorIcons.trash className="size-3.5" />
     </MediaToolbarButton>
   );
 }
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "cn-media-controls-surface animate-none! rounded-editor-popup border-(length:--editor-popup-border-width) border-editor-popup-border bg-editor-popup text-popover-foreground shadow-editor-popup ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "cn-media-controls-surface animate-none! rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
-  "cn-media-controls-field h-7 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-editor-menu-muted focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]";
+  "cn-media-controls-field h-7 rounded-md border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]";
 /** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
-  "cn-media-controls-primary h-7 gap-0 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40";
+  "cn-media-controls-primary h-7 gap-0 rounded-md border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40";
 
 /** A tab of a media picker: what it is called, and what it shows. */
 export interface MediaPickerTab {
@@ -416,7 +413,7 @@ export function MediaPickerTabs({
   actions?: ReactNode | undefined;
 }) {
   const tab =
-    "cn-media-controls-tab relative h-7 rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] px-2 text-editor-menu-muted text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-highlight focus-visible:editor-focus-ring data-active:text-popover-foreground";
+    "cn-media-controls-tab relative h-7 rounded-md px-2 text-muted-foreground text-sm outline-none transition-colors duration-100 hover:bg-accent focus-visible:editor-focus-ring data-active:text-popover-foreground";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
       <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)]">
@@ -542,7 +539,7 @@ export function MediaUploadButton({
     <div data-slot="media-upload-button" className={cn("p-0", className)} {...props}>
       <Button
         variant="outline"
-        className="cn-media-controls-button-radius h-8 w-full rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border-editor-popup-border bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:bg-editor-menu-highlight hover:text-popover-foreground dark:border-editor-popup-border dark:bg-transparent dark:hover:bg-editor-menu-highlight"
+        className="cn-media-controls-button-radius h-8 w-full rounded-md border-border bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:bg-accent hover:text-popover-foreground dark:border-border dark:bg-transparent dark:hover:bg-accent"
         onClick={() => input.current?.click()}
       >
         {label}

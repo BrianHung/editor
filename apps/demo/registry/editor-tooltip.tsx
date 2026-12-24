@@ -149,12 +149,12 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "cn-editor-tooltip-popup flex w-fit max-w-xs items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-editor-tooltip bg-editor-tooltip px-(--editor-tooltip-padding-inline) py-(--editor-tooltip-padding-block) text-center font-(--editor-tooltip-font-weight) font-editor text-editor-tooltip-foreground text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) shadow-editor-tooltip",
-            "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-(--editor-tooltip-offset) data-[side=bottom]:mt-(--editor-tooltip-offset) data-[side=left]:me-(--editor-tooltip-offset) data-[side=right]:ms-(--editor-tooltip-offset)",
-            "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-editor-tooltip-foreground",
+            "cn-editor-tooltip-popup flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line rounded-md bg-foreground px-3 py-1.5 text-center font-normal font-sans text-background text-xs leading-[calc(1_/_0.75)] shadow-none",
+            "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-1.5 data-[side=bottom]:mt-1.5 data-[side=left]:me-1.5 data-[side=right]:ms-1.5",
+            "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
             // Fades in over 150ms; goes at once, as nothing changes as it ends.
-            "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-(--editor-tooltip-duration) ease-out data-starting-style:opacity-0 motion-reduce:transition-none",
+            "cn-editor-tooltip-popup-tooltip-duration transition-opacity duration-150 ease-out data-starting-style:opacity-0 motion-reduce:transition-none",
             className,
           )}
           {...props}
@@ -166,7 +166,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
                 <Kbd
                   // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                   key={i}
-                  className="cn-editor-tooltip-kbd h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-editor text-[length:inherit] text-background"
+                  className="cn-editor-tooltip-kbd h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-sans text-[length:inherit] text-background"
                 >
                   {key}
                 </Kbd>

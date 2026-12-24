@@ -114,7 +114,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     label: type.title,
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[slashGroupOf(type)] ?? type.group,
-    icon: Icon && <Icon className="cn-slash-menu-icon size-(--editor-icon-size)" />,
+    icon: Icon && <Icon className="cn-slash-menu-icon size-4" />,
     shortcut: type.shortcut && keyLabels(type.shortcut),
     description: type.description,
     markdown: type.markdown,
@@ -263,17 +263,17 @@ export function BlockRow({
   const { icon, description, shortcut, markdown, action } = option.completion;
   return (
     <span data-slot="slash-menu-row" className={cn("contents", className)} {...props}>
-      <span className="cn-slash-menu-block-row flex size-(--editor-icon-size) flex-none items-center justify-center rounded-md border border-transparent bg-transparent text-muted-foreground">
+      <span className="cn-slash-menu-block-row flex size-4 flex-none items-center justify-center rounded-md border border-transparent bg-transparent text-muted-foreground">
         {icon}
       </span>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {action && <span className="cn-slash-menu-block-row-menu-muted text-editor-menu-muted"> · {action}</span>}
+        {action && <span className="cn-slash-menu-block-row-menu-muted text-muted-foreground"> · {action}</span>}
         {description && (
           <>
             {" "}
-            <span className="cn-slash-menu-block-row-description-display truncate text-editor-menu-muted text-xs hidden">{description}</span>
+            <span className="cn-slash-menu-block-row-description-display truncate text-muted-foreground text-xs hidden">{description}</span>
           </>
         )}
       </span>
@@ -285,7 +285,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-markdown"
-              className="font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) text-editor-menu-shortcut block"
+              className="font-sans text-xs leading-(--text-xs--line-height) text-muted-foreground block"
             >
               {markdown}
             </kbd>
@@ -295,7 +295,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-shortcut"
-              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-font-size) leading-(--text-xs--line-height) tracking-(--editor-menu-shortcut-tracking) text-editor-menu-shortcut hidden"
+              className="font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-widest text-muted-foreground hidden"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>
@@ -333,14 +333,14 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette |
       {
         id: "duplicate",
         label: phrase(state, "Duplicate"),
-        icon: <EditorIcons.copy className="cn-slash-menu-actions-icon size-(--editor-icon-size)" />,
+        icon: <EditorIcons.copy className="cn-slash-menu-actions-icon size-4" />,
         shortcut: keyLabels("Mod-d"),
         apply: runBlock(blockActions.duplicate),
       },
       {
         id: "delete",
         label: phrase(state, "Delete"),
-        icon: <EditorIcons.trash className="cn-slash-menu-actions-icon-glyph-size size-(--editor-icon-size)" />,
+        icon: <EditorIcons.trash className="cn-slash-menu-actions-icon-glyph-size size-4" />,
         apply: runBlock(blockActions.remove),
       },
     ]);

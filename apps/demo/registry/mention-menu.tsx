@@ -200,7 +200,7 @@ function Avatar({ item }: { item: Mentionable }) {
 function KindIcon({ item }: { item: Mentionable }) {
   if (item.icon != null) return typeof item.icon === "string" ? <span className="text-[1.05em] leading-none">{item.icon}</span> : item.icon;
   const Icon = KIND_ICONS[item.kind] ?? EditorIcons.page;
-  return <Icon className="size-(--editor-icon-size)" />;
+  return <Icon className="size-4" />;
 }
 
 /**
@@ -224,7 +224,7 @@ export function MentionRow({
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="cn-mention-menu truncate font-medium" />
         {item.detail && (
-          <span className="cn-mention-menu-row truncate text-editor-menu-muted group-data-highlighted/item:text-editor-menu-muted">{item.detail}</span>
+          <span className="cn-mention-menu-row truncate text-muted-foreground group-data-highlighted/item:text-muted-foreground">{item.detail}</span>
         )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
@@ -234,13 +234,10 @@ export function MentionRow({
   if (item?.identifier) {
     return (
       <span {...row}>
-        <span
-          aria-hidden
-          className="cn-mention-menu-row-icon-size flex size-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none items-center justify-center"
-        >
+        <span aria-hidden className="cn-mention-menu-row-icon-size flex size-4 flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
-        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-editor-menu-muted">
+        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-muted-foreground">
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />

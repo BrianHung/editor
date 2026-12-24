@@ -64,7 +64,7 @@
     cursor: pointer;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
-    background: var(--editor-control-hover, var(--accent, light-dark(#f5f5f5, #2a2a2a)));
+    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
     margin-inline-start: calc(var(--editor-toc-depth, 0) * 1.5rem);

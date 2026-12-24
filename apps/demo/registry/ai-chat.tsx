@@ -111,7 +111,7 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
                 key={i}
                 className="cn-ai-chat-user-turn flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-muted-foreground text-xs"
               >
-                <EditorIcons.file className="size-(--editor-icon-size-sm)" />
+                <EditorIcons.file className="size-3.5" />
                 {file.filename}
               </span>
             ),

@@ -14,7 +14,7 @@ function PinItem({ onPin }: { onPin: (text: string) => void }) {
   if (!block || !view) return null;
   return (
     <EditorMenuItem
-      icon={<EditorIcons.moveUp className="size-(--editor-icon-size)" />}
+      icon={<EditorIcons.moveUp className="size-4" />}
       onClick={() => onPin(view.state.doc.textBetween(block.from, block.to, " "))}
     >
       Pin to the top
@@ -23,8 +23,8 @@ function PinItem({ onPin }: { onPin: (text: string) => void }) {
 }
 
 const PLACES: MoveDestination[] = [
-  { id: "roadmap", label: "Roadmap", icon: <EditorIcons.page className="size-(--editor-icon-size)" /> },
-  { id: "archive", label: "Archive", icon: <EditorIcons.page className="size-(--editor-icon-size)" /> },
+  { id: "roadmap", label: "Roadmap", icon: <EditorIcons.page className="size-4" /> },
+  { id: "archive", label: "Archive", icon: <EditorIcons.page className="size-4" /> },
 ];
 
 export function BlockHandleAppActions() {

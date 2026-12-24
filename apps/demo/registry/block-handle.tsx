@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 const extension = blockHandle();
 
 const handleButton =
-  "cn-block-handle flex h-6 items-center justify-center rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-button-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-button-hover";
+  "cn-block-handle flex h-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 
@@ -180,7 +180,7 @@ function Add({
       }
     >
       <Headless.Add data-slot="block-handle-add" insertText={slash ? "/" : undefined} className={cn(handleButton, "w-5", className)} {...props}>
-        <EditorIcons.plus aria-hidden className="cn-block-handle-add-icon size-(--editor-icon-size) flex-none" />
+        <EditorIcons.plus aria-hidden className="cn-block-handle-add-icon size-4 flex-none" />
       </Headless.Add>
     </EditorTooltip>
   );
@@ -245,7 +245,7 @@ function Drag({ className, ...props }: Omit<ComponentProps<typeof Headless.Drag>
         render={<EditorMenuTrigger className={cn(handleButton, "cn-block-handle-editor-menu-trigger w-5 cursor-grab", className)} />}
         {...props}
       >
-        <EditorIcons.gripVertical aria-hidden className="cn-block-handle-drag-icon size-(--editor-icon-size) flex-none" />
+        <EditorIcons.gripVertical aria-hidden className="cn-block-handle-drag-icon size-4 flex-none" />
       </Headless.Drag>
     </EditorTooltip>
   );

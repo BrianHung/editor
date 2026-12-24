@@ -30,21 +30,21 @@ function MoreMenu() {
   return (
     <EditorMenu>
       <EditorMenuTrigger aria-label="More" className="flex size-8 items-center justify-center rounded-md hover:bg-accent">
-        <EditorIcons.more className="size-(--editor-icon-size)" />
+        <EditorIcons.more className="size-4" />
       </EditorMenuTrigger>
       <EditorMenuContent>
         <EditorMenuGroup>
           <EditorMenuLabel>Format</EditorMenuLabel>
-          <EditorMenuItem icon={<EditorIcons.bold className="size-(--editor-icon-size)" />} shortcut="⌘B" onClick={() => run(bold.toggle)}>
+          <EditorMenuItem icon={<EditorIcons.bold className="size-4" />} shortcut="⌘B" onClick={() => run(bold.toggle)}>
             Bold
           </EditorMenuItem>
-          <EditorMenuItem icon={<EditorIcons.italic className="size-(--editor-icon-size)" />} shortcut="⌘I" onClick={() => run(italic.toggle)}>
+          <EditorMenuItem icon={<EditorIcons.italic className="size-4" />} shortcut="⌘I" onClick={() => run(italic.toggle)}>
             Italic
           </EditorMenuItem>
         </EditorMenuGroup>
         <EditorMenuSeparator />
         <EditorSubmenu>
-          <EditorSubmenuTrigger icon={<EditorIcons.plus className="size-(--editor-icon-size)" />}>Insert</EditorSubmenuTrigger>
+          <EditorSubmenuTrigger icon={<EditorIcons.plus className="size-4" />}>Insert</EditorSubmenuTrigger>
           <EditorMenuContent side="right" align="start">
             <EditorMenuItem description="As you'd write it" onClick={() => insert(new Date().toLocaleDateString(undefined, { dateStyle: "long" }))}>
               Today's date
