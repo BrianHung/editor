@@ -84,10 +84,10 @@ const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", comb
 export const nodeContext = (): Extension => nodeContextInput;
 const nodeContextInput = nodeContextFacet.of(true);
 
-/** The decorations drawn: those on the document's own children, and those deeper. */
 /** The attributes the editor's `markAttributes` give `mark`, for a mark view or component of a framework's own. */
 export const markAttributesOf = (state: EditorState, mark: Mark): Record<string, string> => resolveAttributes(markAttributes.get(state)[mark.type.name], mark);
 
+/** The decorations drawn: those on the document's own children, and those deeper. */
 interface Drawn {
   readonly top: DecorationSet;
   readonly nested: DecorationSet;
