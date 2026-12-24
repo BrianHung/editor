@@ -32,6 +32,7 @@ export type PartProps<E extends ElementType, State extends PartState = PartState
   style?: CSSProperties | ((state: State) => CSSProperties | undefined) | undefined;
   /** An element to draw the part as, or a function of its props and state that returns one. */
   render?: RenderProp<State> | undefined;
+  /** What the part holds. */
   children?: ReactNode | undefined;
 };
 
