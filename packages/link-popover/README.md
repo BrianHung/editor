@@ -5,10 +5,10 @@ The link interface for an `@editor-components/react` editor. A popover opens, co
 ## Installation
 
 ```bash
-npm install @editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions @base-ui/react
+npm install @editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions
 ```
 
-`@base-ui/react` is a peer dependency.
+The sample below puts the popover in Base UI's; any popover will do.
 
 ## Usage
 

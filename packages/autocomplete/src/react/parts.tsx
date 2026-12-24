@@ -1,6 +1,6 @@
-import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
+import { createContext, forwardRef, memo, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
 import { keepFocus, type PartProps } from "@editor-components/react";
-import { defaultAction, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import { defaultAction, shallowEqual, useIsomorphicLayoutEffect, usePart, useStoreSlice, useValueStore, type ValueStore } from "@editor-components/react/utils";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -8,7 +8,8 @@ import { useCompletionList } from "./use-autocomplete";
 import { editorError } from "@editor-components/core";
 
 interface Value {
-  list: UseAutocomplete;
+  /** The list, for each part to select its slice of, so it draws again only when that changes. */
+  list: ValueStore<UseAutocomplete>;
   /** The listbox's id; `${id}-${index}` names each option. */
   id: string;
 }
@@ -23,6 +24,12 @@ function useList(part: string): Value {
   return value;
 }
 
+/** The part's slice of the list, compared shallowly. */
+function useSlice<S>(part: string, select: (list: UseAutocomplete, id: string) => S): S {
+  const { list, id } = useList(part);
+  return useStoreSlice(list, (value) => select(value, id), shallowEqual);
+}
+
 /** Props for `Autocomplete.Root`. */
 export interface RootProps<C extends Completion = Completion> {
   /** What `useAutocomplete()` returns, for the parts inside. */
@@ -34,7 +41,8 @@ export interface RootProps<C extends Completion = Completion> {
 /** Gives the parts the list from `useAutocomplete`. */
 export function Root<C extends Completion>({ value, children }: RootProps<C>) {
   const id = useId();
-  const context = useMemo((): Value => ({ list: value, id }), [value, id]);
+  const list = useValueStore(value as UseAutocomplete);
+  const context = useMemo((): Value => ({ list, id }), [list, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }
 
@@ -54,8 +62,15 @@ export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
  * and selection.
  */
 export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMouseDown, children, render, columns, ...props }, ref) {
-  const { list, id } = useList("List");
-  const label = list.parent ? list.parent.completion.label : props["aria-label"];
+  const list = useSlice("List", (list, id) => ({
+    id,
+    parent: list.parent?.completion.label,
+    pending: list.pending,
+    closeOption: list.closeOption,
+    closeId: completionOptionId(id, list.path, list.options.length),
+  }));
+  const { id } = list;
+  const label = list.parent ?? props["aria-label"];
   useCompletionList({ id, label, columns });
   const grid = (columns ?? 1) > 1;
   const element = usePart({
@@ -68,7 +83,7 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
       "aria-label": label,
       id,
       role: grid ? "grid" : "listbox",
-      "aria-owns": list.closeOption ? completionOptionId(id, list.path, list.options.length) : undefined,
+      "aria-owns": list.closeOption ? list.closeId : undefined,
       "aria-busy": list.pending || undefined,
       onMouseDown: keepFocus(onMouseDown),
       children,
@@ -107,16 +122,18 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ ren
 export type GroupLabelProps = PartProps<"div">;
 
 /** A section's heading, which names its `Group`. */
-export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function GroupLabel({ render, id: given, ...props }, ref) {
-  const own = useId();
-  const id = given ?? own;
-  const name = useContext(GroupContext);
-  useIsomorphicLayoutEffect(() => {
-    name?.(id);
-    return () => name?.(undefined);
-  }, [name, id]);
-  return usePart({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
-});
+export const GroupLabel = memo(
+  forwardRef<HTMLDivElement, GroupLabelProps>(function GroupLabel({ render, id: given, ...props }, ref) {
+    const own = useId();
+    const id = given ?? own;
+    const name = useContext(GroupContext);
+    useIsomorphicLayoutEffect(() => {
+      name?.(id);
+      return () => name?.(undefined);
+    }, [name, id]);
+    return usePart({ render, ref, props: { "data-slot": "autocomplete-group-label", role: "presentation", id, ...props } });
+  }),
+);
 
 /** Props for `Item`. */
 export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
@@ -132,34 +149,43 @@ export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
  * `aria-activedescendant` follows into it. Mark hints in it (a shortcut, "Enter") `aria-hidden`,
  * so its name is its label.
  */
-export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index, onMouseMove, onClick, render, ...props }, forwarded) {
-  const { list, id } = useList("Item");
-  const ref = useRef<HTMLDivElement | null>(null);
-  const highlighted = list.highlighted === index;
-  const submenu = !!list.options[index]?.completion.submenu?.length;
-  const grid = useContext(InGrid);
-  useIsomorphicLayoutEffect(() => {
-    if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
-  }, [highlighted]);
-  return usePart({
-    render,
-    ref: [ref, forwarded],
-    state: { highlighted },
-    props: {
-      "data-slot": "autocomplete-item",
-      ...props,
+export const Item = memo(
+  forwardRef<HTMLDivElement, ItemProps>(function Item({ index, onMouseMove, onClick, render, ...props }, forwarded) {
+    const list = useSlice("Item", (list, id) => ({
       id: completionOptionId(id, list.path, index),
-      role: grid ? "gridcell" : "option",
-      "aria-selected": highlighted,
-      "aria-haspopup": submenu ? "listbox" : undefined,
-      onMouseMove: defaultAction(onMouseMove, (e) => {
-        // A real move, not the list scrolling under a still pointer.
-        if (!highlighted && (e.movementX || e.movementY)) list.highlight(index);
-      }),
-      onClick: defaultAction(onClick, () => list.accept(index)),
-    },
-  });
-});
+      highlighted: list.highlighted === index,
+      // A person's first move onto the highlighted option still counts (`moved`).
+      moved: list.moved,
+      submenu: !!list.options[index]?.completion.submenu?.length,
+      highlight: list.highlight,
+      accept: list.accept,
+    }));
+    const ref = useRef<HTMLDivElement | null>(null);
+    const { highlighted, submenu } = list;
+    const grid = useContext(InGrid);
+    useIsomorphicLayoutEffect(() => {
+      if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
+    }, [highlighted]);
+    return usePart({
+      render,
+      ref: [ref, forwarded],
+      state: { highlighted },
+      props: {
+        "data-slot": "autocomplete-item",
+        ...props,
+        id: list.id,
+        role: grid ? "gridcell" : "option",
+        "aria-selected": highlighted,
+        "aria-haspopup": submenu ? "listbox" : undefined,
+        onMouseMove: defaultAction(onMouseMove, (e) => {
+          // A real move, not the list scrolling under a still pointer.
+          if ((!highlighted || !list.moved) && (e.movementX || e.movementY)) list.highlight(index, { reason: "pointer", event: e.nativeEvent });
+        }),
+        onClick: defaultAction(onClick, (e) => list.accept(index, { reason: "pointer", event: e.nativeEvent })),
+      },
+    });
+  }),
+);
 
 /**
  * The option that closes the list, after the others (a source's `closeOption`): highlighted and
@@ -167,14 +193,14 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
  * list has one. It goes after the `List`, outside its scroll, and the `List` owns it (`aria-owns`).
  */
 export const CloseItem = forwardRef<HTMLDivElement, Omit<ItemProps, "index">>(function CloseItem({ onMouseDown, ...props }, ref) {
-  const { list } = useList("CloseItem");
+  const list = useSlice("CloseItem", (list) => ({ closeOption: list.closeOption, at: list.options.length }));
   if (!list.closeOption) return null;
   return (
     <Item
       data-slot="autocomplete-close"
       {...props}
       ref={ref}
-      index={list.options.length}
+      index={list.at}
       // Outside the list, a press keeps the text's focus all the same.
       onMouseDown={keepFocus(onMouseDown)}
     />
@@ -234,8 +260,10 @@ export interface StatusProps extends PartProps<"div"> {
  * says the count ("No results"). Render it beside the `List`, not in it: a listbox holds only
  * options and groups.
  */
-export const Status = forwardRef<HTMLDivElement, StatusProps>(function Status({ pending, empty, render, ...props }, ref) {
-  const { list } = useList("Status");
-  const content = list.options.length ? null : list.pending ? pending : empty;
-  return usePart({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
-});
+export const Status = memo(
+  forwardRef<HTMLDivElement, StatusProps>(function Status({ pending, empty, render, ...props }, ref) {
+    const list = useSlice("Status", (list) => ({ some: list.options.length > 0, pending: list.pending }));
+    const content = list.some ? null : list.pending ? pending : empty;
+    return usePart({ render, ref, state: { pending: list.pending }, props: { "data-slot": "autocomplete-status", ...props, children: content } });
+  }),
+);

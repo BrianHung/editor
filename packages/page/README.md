@@ -8,7 +8,7 @@ Lays the editor out as a page. It adds room past the text column, page settings 
 npm install @editor-components/page
 ```
 
-The `/react` entry also needs `@base-ui/react`, as a peer dependency.
+The `/react` entry also needs `@editor-components/react`.
 
 ## Usage
 

@@ -77,7 +77,8 @@ export function composingKeymap(bindings: Readonly<Record<string, Command>>): Pl
   let pressed: KeyboardEvent | null = null;
   const marked: Record<string, Command> = {};
   for (const [key, command] of Object.entries(bindings))
-    marked[key] = (state, dispatch, view) => command(state, dispatch && ((tr) => dispatch(pressed ? markSource(tr, { reason: "keyboard", event: pressed }) : tr)), view);
+    marked[key] = (state, dispatch, view) =>
+      command(state, dispatch && ((tr) => dispatch(pressed ? markSource(tr, { reason: "keyboard", event: pressed }) : tr)), view);
   const handle = keydownHandler(marked);
   return new Plugin({
     props: {

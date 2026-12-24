@@ -56,7 +56,17 @@ export {
 } from "./commands";
 
 // Why a change happened, for listeners that can refuse it.
-export { type ChangeDetails, type ChangeReason, type ChangeSource, changeDetails, markSource, reasonOf, sourceOf } from "./details";
+export {
+  type ChangeDetails,
+  type ChangeListener,
+  type ChangeReason,
+  type ChangeSource,
+  changeDetails,
+  markSource,
+  reasonOf,
+  sourceOf,
+  tellChange,
+} from "./details";
 
 // Views: plugins that live as long as a view, its measuring, and what listens to its transactions.
 export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";

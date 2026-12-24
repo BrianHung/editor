@@ -78,3 +78,20 @@ export const sourceOf = (tr: Transaction, state: EditorState): ChangeSource => (
   reason: reasonOf(tr, state),
   event: marked(tr)?.event,
 });
+
+/** What a feature's listener is: told a value as it changes, with why, and able to cancel it. */
+export type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
+
+/**
+ * Tell each of `listeners` that the value is now `value`, with one details made from `source`
+ * that they share, so one listener's `cancel()` is the others' too. Whether one canceled.
+ */
+export function tellChange<T, Reason extends string>(
+  listeners: readonly (ChangeListener<T, Reason> | undefined)[],
+  value: T,
+  source: ChangeSource<Reason>,
+): boolean {
+  const details = changeDetails(source);
+  for (const listener of listeners) listener?.(value, details);
+  return details.isCanceled;
+}

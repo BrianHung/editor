@@ -152,6 +152,8 @@ export function buildOpen(active: readonly Active[], state: EditorState, previou
     matched,
     parent: null,
     path: [],
+    highlightReason: previous?.highlightReason ?? "input",
+    moved: previous?.moved ?? false,
   };
 }
 

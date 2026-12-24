@@ -8,7 +8,7 @@ Tables for `@editor-components/core`, built on [prosemirror-tables](https://gith
 npm install @editor-components/table
 ```
 
-The `/react` entry also needs `@base-ui/react`, as a peer dependency.
+The `/react` entry also needs `@editor-components/react`.
 
 ## Usage
 

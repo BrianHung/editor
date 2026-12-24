@@ -1,9 +1,12 @@
-import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useCommandEffect } from "@editor-components/react";
-import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { type ChangeReason, type ChangeSource, markSource } from "@editor-components/core";
+import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useCommandEffect, useExtension } from "@editor-components/react";
+import { shallowEqual, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
+import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type MouseEvent, useCallback, useMemo, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useMemo, useState } from "react";
 import {
   autocompletion,
+  type AutocompletionListeners,
   type CompletionState,
   autocompletionOf,
   type Completion,
@@ -60,25 +63,30 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   parent: CompletionOption<C> | null;
   /** The index of each open submenu's option in the list it opened from, outermost first. */
   path: readonly number[];
-  /** Highlight an option. */
-  highlight: (index: number) => void;
+  /** Why the highlight is where it is: `"keyboard"`, `"pointer"`, or `"input"` as typing narrows the list. */
+  highlightReason: ChangeReason;
+  /** Whether a person has moved the highlight since the list opened. */
+  moved: boolean;
+  /** Highlight an option; `source` says why (`{ reason: "pointer", event }`). */
+  highlight: (index: number, source?: ChangeSource) => void;
   /** Pick an option, and put focus back in the text. */
-  accept: (index: number) => void;
+  accept: (index: number, source?: ChangeSource) => void;
   /** Close the list, leaving the text as typed. */
-  close: () => void;
+  close: (source?: ChangeSource) => void;
 }
+
+/** Options for `useAutocomplete`: listeners told of each change to the list, with why, while the component is mounted (`autocompletion`'s). */
+export type UseAutocompleteOptions = AutocompletionListeners;
 
 /**
  * The open completion list, for a popover of your own: whether it is open, its options grouped by
  * section, the highlighted one, and an `anchor` at the trigger. The list's keys stay in the text.
  */
-export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
+export function useAutocomplete<C extends Completion = Completion>(listeners: UseAutocompleteOptions = {}): UseAutocomplete<C> {
   const view = useEditorView();
+  useListeners(listeners);
   const list = useEditorState<CompletionState | null>(autocompletionOf, shallowEqual);
-  const query = useEditorState((state) => {
-    const at = autocompletionOf(state)?.queryFrom;
-    return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");
-  });
+  const query = useEditorState(autocompletion.queryOf);
   const options = optionsAs<C>(list?.options ?? []);
   const groups = useMemo(() => {
     const groups: CompletionGroup<C>[] = [];
@@ -91,16 +99,22 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
   }, [options]);
   const from = list?.from ?? null;
   const anchor = useMemo(() => (view && from !== null ? queryAnchor(view, from) : null), [view, from]);
-  const highlight = useCallback((index: number) => void (view && autocompletion.highlight(index)(view.state, view.dispatch, view)), [view]);
+  const highlight = useCallback(
+    (index: number, source?: ChangeSource) => void (view && autocompletion.highlight(index, source)(view.state, view.dispatch, view)),
+    [view],
+  );
   const accept = useCallback(
-    (index: number) => {
+    (index: number, source?: ChangeSource) => {
       if (!view) return;
-      autocompletion.acceptAt(index)(view.state, view.dispatch, view);
+      autocompletion.acceptAt(index, source)(view.state, view.dispatch, view);
       view.focus();
     },
     [view],
   );
-  const close = useCallback(() => void (view && autocompletion.close(view.state, view.dispatch, view)), [view]);
+  const close = useCallback(
+    (source?: ChangeSource) => void (view && autocompletion.close(view.state, source ? (tr) => view.dispatch(markSource(tr, source)) : view.dispatch, view)),
+    [view],
+  );
   const highlighted = list?.highlighted ?? -1;
   return {
     open: !!list,
@@ -115,6 +129,8 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
     highlightedOption: highlighted >= 0 ? (options[highlighted] ?? null) : null,
     parent: list?.parent ? (optionsAs<C>([list.parent])[0] ?? null) : null,
     path: list?.path ?? noPath,
+    highlightReason: list?.highlightReason ?? "imperative",
+    moved: list?.moved ?? false,
     highlight,
     accept,
     close,
@@ -122,6 +138,24 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
 }
 
 const noPath: readonly number[] = [];
+
+/** `listeners`, given to the editor while the component is mounted, each calling the latest render's. */
+function useListeners({ onOpenChange, onQueryChange, onHighlightChange }: UseAutocompleteOptions) {
+  const latest = useLatest({ onOpenChange, onQueryChange, onHighlightChange });
+  const listening = !!(onOpenChange || onQueryChange || onHighlightChange);
+  const extension = useMemo(
+    () =>
+      listening
+        ? autocompletion.listener.of({
+            onOpenChange: (open, details) => latest.current.onOpenChange?.(open, details),
+            onQueryChange: (query, details) => latest.current.onQueryChange?.(query, details),
+            onHighlightChange: (index, details) => latest.current.onHighlightChange?.(index, details),
+          })
+        : null,
+    [listening],
+  );
+  useExtension(extension);
+}
 const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus() } as const;
 
 /** Options for `useCompletionPreview`. */
@@ -142,27 +176,15 @@ export interface CompletionPreview<T> {
   top: number | null;
 }
 
+const movedOf = (state: EditorState) => autocompletionOf(state)?.moved ?? false;
+
 /**
  * A preview beside a completion list's popup: the highlighted option's, and where its row's middle
- * is, measured again as the highlight moves and the list scrolls. It waits for the first move through
- * the rows, by the keys or the pointer over `popup`: a list just opened shows only its rows.
+ * is, measured again as the highlight moves and the list scrolls. It waits for a person to move the
+ * highlight, by the keys or the pointer (the list's `moved`): a list just opened shows only its rows.
  */
 export function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T> {
-  const [moved, setMoved] = useState(false);
-  const openedAt = useRef<number | null>(null);
-  useEffect(() => {
-    if (!open) {
-      openedAt.current = null;
-      setMoved(false);
-    } else if (openedAt.current === null) openedAt.current = highlighted;
-    else if (highlighted !== openedAt.current) setMoved(true);
-  }, [open, highlighted]);
-  useEffect(() => {
-    if (!open || !popup) return;
-    const move = () => setMoved(true);
-    popup.addEventListener("pointermove", move, { once: true });
-    return () => popup.removeEventListener("pointermove", move);
-  }, [open, popup]);
+  const moved = useEditorState(movedOf);
   const shown = open && moved ? preview : undefined;
   const [top, setTop] = useState<number | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.

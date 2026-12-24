@@ -150,7 +150,7 @@ export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shie
 });
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
-export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, ...props }, ref) {
+export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, onClick, onMouseDown, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
     base: useNodeAttributes("media-placeholder", block.node),
@@ -165,8 +165,8 @@ export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(fu
       "aria-expanded": block.pickerOpen,
       disabled: !block.editable,
       // Keep the text's focus: the picker takes it.
-      onMouseDown: keepFocus(),
-      onClick: () => block.setPickerOpen(true),
+      onMouseDown: keepFocus(onMouseDown),
+      onClick: defaultAction(onClick, (e) => block.setPickerOpen(true, { reason: "pointer", event: e.nativeEvent })),
     },
   });
 });

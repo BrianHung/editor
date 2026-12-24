@@ -56,7 +56,6 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@base-ui/react": "^1.9.0",
     "@editor-components/core": "^1.0.0-alpha.1",
     "@editor-components/extensions": "^1.0.0-alpha.1",
     "@editor-components/media": "^1.0.0-alpha.1",
@@ -68,9 +67,6 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@base-ui/react": {
-      "optional": true
-    },
     "@editor-components/media": {
       "optional": true
     },
@@ -85,7 +81,6 @@
     }
   },
   "devDependencies": {
-    "@base-ui/react": "^1.9.0",
     "@editor-components/autocomplete": "^1.0.0-alpha.1",
     "@editor-components/basic": "^1.0.0-alpha.1",
     "@editor-components/core": "^1.0.0-alpha.1",

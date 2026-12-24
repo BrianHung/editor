@@ -1090,12 +1090,12 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 339 values and 348 types.
+107 entries: 339 values and 351 types.
 
 | Entry | Names |
 |---|---|
-| `@editor-components/autocomplete` | `CompletionContext`, `autocompletion`, `autocompletionOf`, `completionSource`, `AutocompletionOptions` (type), `Completion` (type), `CompletionListOptions` (type), `CompletionOption` (type), `CompletionResult` (type), `CompletionSection` (type), `CompletionSource` (type), `CompletionState` (type), `LabelMatch` (type), `LabelMatchRanges` (type) |
-| `@editor-components/autocomplete/react` | `parts as Autocomplete`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup` (type), `CompletionPreview` (type), `UseAutocomplete` (type), `UseCompletionListOptions` (type), `UseCompletionPreviewOptions` (type) |
+| `@editor-components/autocomplete` | `CompletionContext`, `autocompletion`, `autocompletionOf`, `completionSource`, `AutocompletionListeners` (type), `AutocompletionOptions` (type), `Completion` (type), `CompletionListOptions` (type), `CompletionOption` (type), `CompletionResult` (type), `CompletionSection` (type), `CompletionSource` (type), `CompletionState` (type), `LabelMatch` (type), `LabelMatchRanges` (type) |
+| `@editor-components/autocomplete/react` | `parts as Autocomplete`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup` (type), `CompletionPreview` (type), `UseAutocomplete` (type), `UseAutocompleteOptions` (type), `UseCompletionListOptions` (type), `UseCompletionPreviewOptions` (type) |
 | `@editor-components/basic` | `basicSetup` |
 | `@editor-components/block-handle` | `blockHandle`, `blockHandleOf`, `BlockHandleState` (type), `BlockHover` (type) |
 | `@editor-components/block-handle/react` | `parts as BlockHandle`, `useBlockHandle`, `UseBlockHandle` (type) |
@@ -1169,7 +1169,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/trailing-node` | `trailingNode`, `TrailingNodeOptions` (type) |
 | `@editor-components/extensions/typography` | `typography`, `TypographyOptions` (type), `TypographyRule` (type) |
 | `@editor-components/extensions/underline` | `underline` |
-| `@editor-components/find` | `find`, `findOf`, `FindMatch` (type), `FindQuery` (type), `FindState` (type) |
+| `@editor-components/find` | `find`, `findOf`, `FindListeners` (type), `FindMatch` (type), `FindQuery` (type), `FindState` (type) |
 | `@editor-components/find/react` | `parts as Find`, `useFind`, `UseFind` (type) |
 | `@editor-components/link-popover` | `linkPopover`, `linkPopoverOf`, `LinkEditorHost` (type), `LinkPopoverOptions` (type), `LinkPopoverState` (type), `LinkPreviewTarget` (type) |
 | `@editor-components/link-popover/react` | `parts as LinkPopover`, `useLinkPopover`, `useLinkPreview`, `UseLinkPopover` (type), `UseLinkPreview` (type), `UseLinkPreviewOptions` (type) |

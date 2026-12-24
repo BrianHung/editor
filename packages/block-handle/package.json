@@ -48,20 +48,20 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@base-ui/react": "^1.9.0",
     "@editor-components/core": "^1.0.0-alpha.1",
     "@editor-components/extensions": "^1.0.0-alpha.1",
     "@editor-components/react": "^1.0.0-alpha.1",
+    "@handlewithcare/react-prosemirror": "^4.0.2",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.45.0",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@base-ui/react": {
+    "@editor-components/react": {
       "optional": true
     },
-    "@editor-components/react": {
+    "@handlewithcare/react-prosemirror": {
       "optional": true
     },
     "react": {
@@ -72,13 +72,13 @@
     }
   },
   "devDependencies": {
-    "@base-ui/react": "^1.9.0",
     "@editor-components/basic": "^1.0.0-alpha.1",
     "@editor-components/block-selection": "^1.0.0-alpha.1",
     "@editor-components/core": "^1.0.0-alpha.1",
     "@editor-components/extensions": "^1.0.0-alpha.1",
     "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
+    "@handlewithcare/react-prosemirror": "4.0.2",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

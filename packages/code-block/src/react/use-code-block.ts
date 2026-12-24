@@ -3,7 +3,8 @@ import { createContext, useContext, useCallback, useMemo } from "react";
 import { type CodeLanguage, codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { editorError, isDOMElement } from "@editor-components/core";
+import { type ChangeListener, type ChangeSource, editorError, isDOMElement, markSource, tellChange } from "@editor-components/core";
+import type { Transaction } from "prosemirror-state";
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {
@@ -54,8 +55,11 @@ export interface UseCodeLanguageMenu {
   language: string;
   /** What can be picked: the given list, with the block's own first if the list lacks it. */
   languages: readonly CodeLanguage[];
-  /** Set the block's language, remember it for `onPick`, close, and give the text its focus back. */
-  pick: (language: string) => void;
+  /**
+   * Set the block's language, tell `onPick`, close, and give the text its focus back; `source` says
+   * why (a combobox's change details). `onPick` canceling it leaves the block and the menu as they were.
+   */
+  pick: (language: string, source?: ChangeSource) => void;
   /** Close. The text gets focus back unless `focus` is false (a click went elsewhere). */
   close: (options?: CloseOptions) => void;
   /** The open block's language button, to position the menu against. */
@@ -66,8 +70,8 @@ export interface UseCodeLanguageMenu {
 export interface UseCodeLanguageMenuOptions {
   /** What the menu offers. Default `codeBlock.languages`. */
   languages?: readonly CodeLanguage[] | undefined;
-  /** Hears each choice, to start the next block in it. */
-  onPick?: ((language: string) => void) | undefined;
+  /** Hears each choice, before it is set, to start the next block in it; `details.cancel()` refuses it. */
+  onPick?: ChangeListener<string> | undefined;
 }
 
 /** The language menu open in the nearest `<Editor.Root>`. */
@@ -97,11 +101,11 @@ export function useCodeLanguageMenu({ languages = codeBlock.languages, onPick }:
     [view],
   );
   const pick = useCallback(
-    (id: string) => {
-      if (!view || pos === null) return;
-      codeBlock.setLanguage(id, pos)(view.state, view.dispatch);
-      codeBlock.closeLanguageMenu(view.state, view.dispatch);
-      onPick?.(id);
+    (id: string, source: ChangeSource = { reason: "imperative" }) => {
+      if (!view || pos === null || tellChange([onPick], id, source)) return;
+      const dispatch = (tr: Transaction) => view.dispatch(markSource(tr, source));
+      codeBlock.setLanguage(id, pos)(view.state, dispatch);
+      codeBlock.closeLanguageMenu(view.state, dispatch);
       view.focus();
     },
     [view, pos, onPick],

@@ -2,7 +2,8 @@ import { toISODate } from "@editor-components/mentions/dates/format";
 import { dateMentions, type DateChange, type DatePicker, type DateValue, type ResolvedDateValue } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type FocusEvent, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEditorEventListener } from "@handlewithcare/react-prosemirror";
+import { type FocusEvent, useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { editorError, isDOMElement } from "@editor-components/core";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
@@ -89,11 +90,7 @@ export function useDatePicker(): UseDatePicker {
   }, [view, close]);
 
   const open = pos !== null;
-  useEffect(() => {
-    if (!open || !view) return;
-    view.dom.addEventListener("focusout", focusMoved);
-    return () => view.dom.removeEventListener("focusout", focusMoved);
-  }, [open, view, focusMoved]);
+  useEditorEventListener("focusout", () => void (open && focusMoved()));
 
   const anchor = useMemo(() => {
     if (!view || pos === null) return null;

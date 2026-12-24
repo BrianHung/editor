@@ -18,7 +18,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { editorError, isDOMNode } from "@editor-components/core";
+import { type ChangeSource, editorError, isDOMNode, markSource } from "@editor-components/core";
 
 /** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
 class Dragging {
@@ -156,7 +156,7 @@ export interface UseMediaBlock {
   /** Select the block whole. */
   select: () => void;
   /** Open or close its picker. */
-  setPickerOpen: (open: boolean) => void;
+  setPickerOpen: (open: boolean, source?: ChangeSource) => void;
   /** Upload the file that failed again. */
   retry: () => void;
   /** Delete the block: a failed or unfinished upload's way out. */
@@ -259,9 +259,9 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
     view.focus();
   }, [view, getPos]);
   const setPickerOpen = useCallback(
-    (open: boolean) => {
+    (open: boolean, source?: ChangeSource) => {
       if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
-      (open ? mediaBlock.openPickerAt(getPos()) : mediaBlock.closePicker)(view.state, view.dispatch);
+      (open ? mediaBlock.openPickerAt(getPos()) : mediaBlock.closePicker)(view.state, source ? (tr) => view.dispatch(markSource(tr, source)) : view.dispatch);
     },
     [view, getPos],
   );

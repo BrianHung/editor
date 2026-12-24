@@ -1,5 +1,11 @@
 import {
+  type ChangeListener,
+  type ChangeSource,
   type Command,
+  Facet,
+  markSource,
+  sourceOf,
+  tellChange,
   StateEffect,
   transactionListener,
   type TransactionUpdate,
@@ -300,6 +306,8 @@ export interface CommentsState {
 }
 
 interface PluginState extends CommentsState {
+  /** What last made a comment active or none, for `onActiveChange`. */
+  source: ChangeSource;
   decorations: DecorationSet;
   /** The anchors at each document this peer's edits went through, for undo and redo to put back. */
   journal: Journal;
@@ -382,7 +390,18 @@ export interface CommentsOptions {
    * too but is that peer's to report, and never for `comments.set`, which loads what the app has.
    */
   onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
+  /**
+   * Called as a comment becomes active, or none (null): a click in commented text (`"pointer"`),
+   * `comments.setActive`, or its comment's removal. `details.cancel()` keeps the one before.
+   */
+  onActiveChange?: ChangeListener<string | null> | undefined;
 }
+
+/** The `onActiveChange` listeners `comments(…)` gives. */
+export const activeListener = Facet.define<ChangeListener<string | null>>({ name: "commentsActiveListener" });
+
+/** What a canceled change's undoing is marked with, so the listeners don't hear it as one of its own. */
+const canceled: ChangeSource = { reason: "cancel" };
 
 /** What `tr`'s effects make of the comments, in order: `sequence(comments.add(a), comments.add(b))` adds both. `told` says whether any did. */
 function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
@@ -427,8 +446,8 @@ export function commentsPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, journal: emptyJournal }),
-      apply(tr, prev, _old, state) {
+      init: () => ({ comments: [], active: null, source: { reason: "imperative" }, decorations: DecorationSet.empty, journal: emptyJournal }),
+      apply(tr, prev, before, state) {
         const history = isHistoryTransaction(tr, state);
         let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
         let restored = false;
@@ -465,16 +484,25 @@ export function commentsPlugin(): Plugin<PluginState> {
           !told && tr.docChanged && !restored && !wroteAtInnerEdge(tr, prev.comments)
             ? prev.decorations.map(changedMapping(tr), tr.doc)
             : decorate(state.doc, comments, active);
-        return { comments, active, decorations, journal };
+        return { comments, active, source: active === prev.active ? prev.source : sourceOf(tr, before), decorations, journal };
       },
     },
+    view: () => ({
+      update(view, before) {
+        const was = key.getState(before);
+        const now = key.getState(view.state);
+        if (!was || !now || was.active === now.active || now.source.reason === canceled.reason) return;
+        if (tellChange(activeListener.get(view.state), now.active, now.source))
+          view.dispatch(markSource(skipHistory(StateEffect.add(view.state.tr, activeEffect.of(was.active))), canceled));
+      },
+    }),
     props: {
       decorations: (state) => key.getState(state)?.decorations,
-      handleClick(view, pos) {
+      handleClick(view, pos, event) {
         const under = commentsAt(view.state, pos);
         const shortest = under.reduce<CommentRange | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null);
         const id = shortest?.id ?? null;
-        if (id !== commentsOf(view.state).active) setActiveComment(id)(view.state, view.dispatch);
+        if (id !== commentsOf(view.state).active) setActiveComment(id, { reason: "pointer", event })(view.state, view.dispatch);
         // The click still places the cursor.
         return false;
       },
@@ -529,6 +557,7 @@ export const setComments =
   };
 
 export const setActiveComment =
-  (id: string | null): Command =>
+  (id: string | null, source?: ChangeSource): Command =>
   (state, dispatch) =>
-    (id === null || commentsOf(state).comments.some((c) => c.id === id)) && run(state, dispatch, activeEffect.of(id));
+    (id === null || commentsOf(state).comments.some((c) => c.id === id)) &&
+    run(state, dispatch && source ? (tr) => dispatch(markSource(tr, source)) : dispatch, activeEffect.of(id));

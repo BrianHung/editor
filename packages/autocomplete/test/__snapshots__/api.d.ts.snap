@@ -1,6 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, Extension, Facet } from "@editor-components/core";
+import { ChangeDetails, ChangeReason, ChangeSource, Command, Extension, Facet } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 type LabelMatchRanges = readonly (readonly [
@@ -81,15 +81,23 @@ interface CompletionState {
     closeOption: boolean;
     parent: CompletionOption | null;
     path: readonly number[];
+    highlightReason: ChangeReason;
+    moved: boolean;
+}
+declare function queryOf(state: EditorState): string;
+interface AutocompletionListeners {
+    onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined;
+    onQueryChange?: ((query: string, details: ChangeDetails) => void) | undefined;
+    onHighlightChange?: ((index: number, details: ChangeDetails) => void) | undefined;
 }
 declare function autocompletionOf(state: EditorState): CompletionState | null;
-interface AutocompletionOptions {
+interface AutocompletionOptions extends AutocompletionListeners {
     sources?: readonly CompletionSource[] | undefined;
     activateOnTyping?: boolean | undefined;
     closeOnBlur?: boolean | undefined;
     submenuKeys?: boolean | undefined;
 }
-declare function highlightCompletion(index: number): Command;
+declare function highlightCompletion(index: number, source?: ChangeSource): Command;
 interface CompletionListOptions {
     ifCurrent?: string | undefined;
     ownKeys?: boolean | undefined;
@@ -97,15 +105,17 @@ interface CompletionListOptions {
     columns?: number | undefined;
 }
 declare const completionSource: Facet<CompletionSource, readonly CompletionSource[]>;
-declare function autocompletion({ sources, ...options }?: AutocompletionOptions): Extension;
+declare function autocompletion({ sources, onOpenChange, onQueryChange, onHighlightChange, ...options }?: AutocompletionOptions): Extension;
 declare namespace autocompletion {
     var matchLabel: typeof matchLabel;
     var matchKeyword: typeof matchKeyword;
     var optionId: (id: string, path: readonly number[], index: number) => string;
     var accept: _editor_components_core.Command.Named;
-    var acceptAt: (index: number) => _editor_components_core.Command;
+    var acceptAt: (index: number, source?: _editor_components_core.ChangeSource) => _editor_components_core.Command;
     var close: _editor_components_core.Command.Named;
     var highlight: typeof highlightCompletion;
+    var queryOf: typeof queryOf;
+    var listener: Facet<AutocompletionListeners, readonly AutocompletionListeners[]>;
     var setList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => _editor_components_core.Command;
     var open: _editor_components_core.Command.Named;
     var next: _editor_components_core.Command.Named;
@@ -117,13 +127,14 @@ declare namespace autocompletion {
     var keepCaret: _editor_components_core.Command.Named;
     var openWith: (trigger: string) => _editor_components_core.Command;
 }
-export { type AutocompletionOptions, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type CompletionState, type LabelMatch, type LabelMatchRanges, autocompletion, autocompletionOf, completionSource };
+export { type AutocompletionListeners, type AutocompletionOptions, type Completion, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type CompletionState, type LabelMatch, type LabelMatchRanges, autocompletion, autocompletionOf, completionSource };
 
 // ./react
 import * as react from "react";
 import { MouseEvent, ReactNode } from "react";
 import { VirtualAnchor, PartProps } from "@editor-components/react";
-import { Completion, CompletionOption, CompletionSection } from "@editor-components/autocomplete";
+import { Completion, CompletionOption, CompletionSection, AutocompletionListeners } from "@editor-components/autocomplete";
+import { ChangeReason, ChangeSource } from "@editor-components/core";
 interface CompletionGroup<C extends Completion = Completion> {
     section: CompletionSection | null;
     options: {
@@ -147,11 +158,14 @@ interface UseAutocomplete<C extends Completion = Completion> {
     highlightedOption: CompletionOption<C> | null;
     parent: CompletionOption<C> | null;
     path: readonly number[];
-    highlight: (index: number) => void;
-    accept: (index: number) => void;
-    close: () => void;
+    highlightReason: ChangeReason;
+    moved: boolean;
+    highlight: (index: number, source?: ChangeSource) => void;
+    accept: (index: number, source?: ChangeSource) => void;
+    close: (source?: ChangeSource) => void;
 }
-declare function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C>;
+type UseAutocompleteOptions = AutocompletionListeners;
+declare function useAutocomplete<C extends Completion = Completion>(listeners?: UseAutocompleteOptions): UseAutocomplete<C>;
 interface UseCompletionPreviewOptions<T> {
     open: boolean;
     highlighted: number;
@@ -184,11 +198,11 @@ declare const Row: react.ForwardRefExoticComponent<Omit<RowProps, "ref"> & react
 type GroupProps = PartProps<"div">;
 declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type GroupLabelProps = PartProps<"div">;
-declare const GroupLabel: react.ForwardRefExoticComponent<Omit<GroupLabelProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const GroupLabel: react.NamedExoticComponent<Omit<GroupLabelProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
     index: number;
 }
-declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Item: react.NamedExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const CloseItem: react.ForwardRefExoticComponent<Omit<Omit<ItemProps, "index">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface LabelProps extends PartProps<"span"> {
     option: CompletionOption;
@@ -198,7 +212,7 @@ interface StatusProps extends PartProps<"div"> {
     pending?: ReactNode | undefined;
     empty?: ReactNode | undefined;
 }
-declare const Status: react.ForwardRefExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Status: react.NamedExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const parts_CloseItem: typeof CloseItem;
 declare const parts_Group: typeof Group;
 declare const parts_GroupLabel: typeof GroupLabel;
@@ -219,4 +233,4 @@ type parts_StatusProps = StatusProps;
 declare namespace parts {
     export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, type parts_RowProps as RowProps, parts_Status as Status, type parts_StatusProps as StatusProps };
 }
-export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };
+export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseAutocompleteOptions, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };
