@@ -1,8 +1,7 @@
 // The checks that read TypeScript, by its syntax tree rather than by line, so a form written across
 // lines or spelled another way (`boolean | undefined`, a destructure) can't slip past them.
 // scripts/check-api.mjs and scripts/check-helpers.mjs run them (those that need types are in
-// scripts/checked-rules.ts); test/checks.test.ts holds each to a
-// fixture it must fail.
+// scripts/checked-rules.ts); test/checks.test.ts holds each to a fixture it must fail.
 import ts from "typescript";
 
 const parse = (file: string, text: string) =>
