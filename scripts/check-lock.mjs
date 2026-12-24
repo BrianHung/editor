@@ -21,7 +21,7 @@ const declared = json("package.json").workspaces.flatMap((glob) =>
 );
 const stale = declared.filter((path) => existsSync(join(root, path, "package.json")) && !lock[path]).map((path) => `${path}: not in the lock`);
 stale.push(...workspaces.filter((path) => !existsSync(join(root, path, "package.json"))).map((path) => `${path}: no such workspace`));
-for (const path of workspaces.filter((path) => existsSync(join(root, path, "package.json")))) {
+for (const path of workspaces.filter((workspace) => existsSync(join(root, workspace, "package.json")))) {
   const manifest = json(join(path, "package.json"));
   for (const field of FIELDS) {
     if (!same(sorted(lock[path][field]), sorted(manifest[field]))) stale.push(`${path || "."}: ${field}`);

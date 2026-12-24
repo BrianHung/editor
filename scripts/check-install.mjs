@@ -44,6 +44,7 @@ import { unresolvable } from "./check-registry-versions.mjs";
 import { startRegistry } from "./local-registry.mjs";
 import { cacheEnv } from "./caches.mjs";
 import { publicPackages, publishedManifest, root } from "./manifest.mjs";
+import { plan, settled } from "./plan.ts";
 
 Object.assign(process.env, cacheEnv());
 
@@ -77,12 +78,8 @@ const limit = (n) => {
       next();
     });
 };
-const app = limit(jobs);
-/** Waits for every task, then fails with the first that failed: none is left running as the apps go. */
-const settled = async (tasks) => {
-  const failed = (await Promise.allSettled(tasks)).find((result) => result.status === "rejected");
-  if (failed) throw failed.reason;
-};
+/** Runs a task when a slot is free. */
+const slot = limit(jobs);
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const write = (file, text) => {
   mkdirSync(dirname(file), { recursive: true });
@@ -125,17 +122,19 @@ const PACKAGE_MANAGERS = (option("--pm") ?? "npm,pnpm,bun").split(",").filter((p
   }
 });
 const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "bun.lock", "bun.lockb"];
+/** The registry check's apps: each package manager with each template. */
+const REGISTRY_APPS = PACKAGE_MANAGERS.flatMap((pm) => (option("--template") ?? "vite,next").split(",").map((template) => ({ pm, template })));
 
 /** Each recipe, and a page that renders its component as its docs page does. */
-const page = (block, component, props = "") =>
+const renderPage = (block, component, props = "") =>
   `import { ${component} } from "@/components/${block}";\n\nexport default function Page() {\n  return <${component}${props} />;\n}\n`;
 const onSend = " onSend={(message) => console.log(message.text)}";
 const RECIPES = {
-  "notion-page": page("notion-page", "NotionPage"),
-  "linear-issue": page("linear-issue", "LinearIssue"),
-  "slack-composer": page("slack-composer", "SlackComposer", onSend),
-  "chatgpt-composer": page("chatgpt-composer", "ChatGPTComposer", onSend),
-  "claude-composer": page("claude-composer", "ClaudeComposer", onSend),
+  "notion-page": renderPage("notion-page", "NotionPage"),
+  "linear-issue": renderPage("linear-issue", "LinearIssue"),
+  "slack-composer": renderPage("slack-composer", "SlackComposer", onSend),
+  "chatgpt-composer": renderPage("chatgpt-composer", "ChatGPTComposer", onSend),
+  "claude-composer": renderPage("claude-composer", "ClaudeComposer", onSend),
 };
 
 /** The versions of `name` installed anywhere under `modules`, nested and in pnpm's store included. */
@@ -360,7 +359,7 @@ try {
       {
         tailwindcss: "^4.0.0",
         "@tailwindcss/vite": "^4.0.0",
-        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, installed(name)])),
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((dep) => [dep, installed(dep)])),
       },
       {
         "vite.config.ts": VITE_TAILWIND,
@@ -465,7 +464,7 @@ try {
         "tailwind-merge": "^3.0.0",
         tailwindcss: "^4.0.0",
         "@tailwindcss/vite": "^4.0.0",
-        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((name) => [name, installed(name)])),
+        ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((dep) => [dep, installed(dep)])),
       };
       for (const name of needed) {
         const item = json(join(registry, `${name}.json`));
@@ -501,12 +500,11 @@ try {
       // The Installation page's page, and beside it the Message Composer page's box and the block.
       const pageEditor = sample("installation", "## Components", "app/page.tsx").replace("export default function Page", "function PageEditorPage");
       const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
-      const app = (clientOnly) =>
+      const appSource = (clientOnly) =>
         `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
-      const apps = PACKAGE_MANAGERS.flatMap((pm) => (option("--template") ?? "vite,next").split(",").map((template) => ({ pm, template })));
       await settled(
-        apps.map(({ pm, template }) =>
-          app(async () => {
+        REGISTRY_APPS.map(({ pm, template }) =>
+          slot(async () => {
             const name = `${template}-${pm}`;
             const dir = await initApp(name, template, pm);
             const shadcn = async (items) => {
@@ -515,7 +513,7 @@ try {
             };
             for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
             await shadcn(addArgs("recipes"));
-            write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), app(template === "next"));
+            write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), appSource(template === "next"));
             const built = async () => {
               await runScript(dir, pm, "build");
               // Next.js's build type-checks only what its routes import.
@@ -529,11 +527,11 @@ try {
             }
             const saved = json(join(dir, "package.json")).dependencies;
             // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
-            for (const [dep, version] of [
+            for (const [dep, expected] of [
               ["prosemirror-view", view],
               [reactPm.name, reactPm.version],
             ])
-              if (saved[dep] !== (pm === "npm" ? `^${version}` : version)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${version}`);
+              if (saved[dep] !== (pm === "npm" ? `^${expected}` : expected)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${expected}`);
             if (template === "vite") {
               // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
               console.log(`\n${name}: installing afresh, without the lockfile`);
@@ -544,6 +542,7 @@ try {
             }
             // Six apps' node_modules at once would fill the disk; each goes once it has built.
             tidy(dir);
+            planned.done(`registry ${name}`);
           }),
         ),
       );
@@ -558,13 +557,14 @@ try {
       if (unlisted.length) throw new Error(`recipes: RECIPES and the registry's blocks differ on ${unlisted.join(", ")}`);
       await settled(
         Object.entries(RECIPES).map(([block, recipePage]) =>
-          app(async () => {
+          slot(async () => {
             const dir = shadcnApp(`recipe-${block}`, recipePage);
             await install(dir);
             await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
             await build(dir);
             layered(dir);
             tidy(dir);
+            planned.done(`recipe ${block}`);
           }),
         ),
       );
@@ -573,11 +573,29 @@ try {
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
   // The registry's and the recipes' apps each take a slot of their own; the other checks are an app each.
   const ownSlots = new Set(["registry", "recipes"]);
-  await settled(
-    Object.entries(checks)
-      .filter(([name]) => !only || only === name)
-      .map(([name, check]) => (ownSlots.has(name) ? check() : app(check))),
+  const selected = Object.entries(checks).filter(([name]) => !only || only === name);
+  // Every app this run builds, each marked as it builds: a run that builds fewer fails, naming them.
+  const planned = plan(
+    "check-install",
+    selected.flatMap(([name]) =>
+      name === "registry"
+        ? REGISTRY_APPS.map(({ pm, template }) => `registry ${template}-${pm}`)
+        : name === "recipes"
+          ? Object.keys(RECIPES).map((block) => `recipe ${block}`)
+          : [name],
+    ),
   );
+  await settled(
+    selected.map(([name, check]) =>
+      ownSlots.has(name)
+        ? check()
+        : slot(async () => {
+            await check();
+            planned.done(name);
+          }),
+    ),
+  );
+  planned.finish();
   if (quick) console.log(`\nThe Components app installs ${version} with npm and type-checks.`);
   else console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
 } finally {

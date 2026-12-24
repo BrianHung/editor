@@ -38,6 +38,12 @@
   "overrides": [
     { "includes": ["**/*.md"], "formatter": { "enabled": false } },
     {
+      // A check's helpers live at the top of a long file; a local of the same name shadowed one (a job
+      // limiter) and the check ran nothing.
+      "includes": ["scripts/**", "!scripts/check-css*"],
+      "linter": { "rules": { "suspicious": { "noShadow": "error" } } }
+    },
+    {
       // A product look restyles the packages' rules in their own order, so a later rule can be the less specific one, as it is in the packages.
       "includes": ["apps/demo/registry/blocks/*/{notion,linear,slack,claude,chatgpt}.css"],
       "linter": { "rules": { "style": { "noDescendingSpecificity": "off" }, "suspicious": { "noShorthandPropertyOverrides": "off" } } }

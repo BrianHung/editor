@@ -280,3 +280,12 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps">;`;
     [4, "Facet.ComputeContext"],
   ]);
 });
+
+test("a check that runs fewer units than it planned fails", async () => {
+  // a planned unit that never ran fails the check, naming it, and a task that isn't a promise is refused
+  const { plan, settled } = await import("../scripts/plan");
+  const planned = plan("install", ["vite-npm", "next-npm"]);
+  planned.done("vite-npm");
+  expect(() => planned.finish()).toThrow("1 of 2 planned never ran: next-npm");
+  await expect(settled(["a page's source, not a task"])).rejects.toThrow(TypeError);
+});
