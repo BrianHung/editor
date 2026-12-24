@@ -33,47 +33,14 @@
    * pointer only in a narrow band around its line.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"]) {
-    position: relative;
-    margin-inline: calc(2px / -2);
-    border-inline-start: 2px solid var(--editor-collab-color);
     word-break: normal;
     pointer-events: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"])::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: -4px;
     pointer-events: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: calc(2px * -1);
-    padding: 0 4px;
-    border-radius: 3px 3px 3px 0;
-    background: var(--editor-collab-color);
-    color: #ffffff;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 16px;
     white-space: nowrap;
     user-select: none;
-    transition: opacity 150ms ease;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="collaborator-caret"][data-idle]:not(:hover))
-    :where([data-slot="collaborator-label"]) {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
-      transition: none;
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-collaborator-selection]) {
-    background: color-mix(in srgb, var(--editor-collab-color) 25%, transparent);
   }
 }

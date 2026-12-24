@@ -9,22 +9,18 @@
 /* The text, then each package's styles: what an app that installs them all imports. */
 @import "@editor-components/react/base.css";
 @import "@editor-components/autocomplete/styles.css";
-@import "@editor-components/block-selection/styles.css";
 @import "@editor-components/code-block/styles.css";
 @import "@editor-components/collaboration/styles.css";
 @import "@editor-components/columns/styles.css";
-@import "@editor-components/comments/styles.css";
 @import "@editor-components/embed/styles.css";
 @import "@editor-components/extensions/styles.css";
 @import "@editor-components/math/styles.css";
 @import "@editor-components/media/styles.css";
 @import "@editor-components/mentions/styles.css";
 @import "@editor-components/mermaid/styles.css";
-@import "@editor-components/message/styles.css";
-@import "@editor-components/page/styles.css";
-@import "@editor-components/review/styles.css";
-@import "@editor-components/table/styles.css";
 @import "@editor-components/table-of-contents/styles.css";
+/* How it looks: the registry's stylesheet, which an app owns. */
+@import "../registry/editor.css";
 @import "../registry/blocks/notion-page/notion.css";
 @import "../registry/blocks/linear-issue/linear.css";
 @import "../registry/blocks/slack-composer/slack.css";

@@ -29,44 +29,9 @@
   editor-components.state;
 
 @layer editor-components.extensions {
-  /*
-   * Flat lists, from flatList: an item is its marker and its blocks, its text as far in as a
-   * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
-   * bullet in the style of its level, a number counting a run of numbered items from the first one's.
-   * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
-    position: relative;
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
-    margin-block-start: var(--editor-block-gap);
-  }
   /* Flat items of another kind start a list of their own, as the next item would. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(
-      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
-      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
-      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
-      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
-    ) {
-    margin-block-start: var(--editor-block-gap);
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
-    position: absolute;
-    inset-inline-start: 0;
-    display: flex;
-    justify-content: center;
-    width: 1.6em;
     user-select: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-    padding-inline-start: calc(0px + 1em + 0.5rem);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-    inset-inline-start: 0px;
-    justify-content: flex-start;
-    width: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
   :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -74,278 +39,13 @@
     > :where(.list-marker) {
     display: none;
   }
-  /* A plain item, a block with blocks under it: its line where the blocks beside it are, the blocks under it in by a list's indent. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
-    padding-inline-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="plain"])
-    > :where(.list-content)
-    > :where(:not(:first-child)) {
-    margin-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-    > :where(.list-marker) {
-    display: list-item;
-    inset-inline-start: 1.6em;
-    width: 0;
-    list-style-position: outside;
-  }
-  /* Each flat list's level, rotated as nested lists' are (react's base.css). */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-    --list-bullet-1: var(--list-bullet-in-2, disc);
-    --list-bullet-2: var(--list-bullet-in-3, circle);
-    --list-bullet-3: var(--list-bullet-in-1, square);
-    --list-bullet: var(--list-bullet-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
-    --list-number-1: var(--list-number-in-2, decimal);
-    --list-number-2: var(--list-number-in-3, lower-alpha);
-    --list-number-3: var(--list-number-in-1, lower-roman);
-    --list-number: var(--list-number-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) {
-    --list-bullet: var(--list-bullet-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) {
-    --list-number: var(--list-number-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-    list-style-type: var(--list-bullet);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::marker {
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
-    counter-increment: editor-list;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
-      :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
-    ) {
-    counter-reset: editor-list;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      :is(
-        .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
-        :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
-      )[data-list-order]
-    ) {
-    counter-set: editor-list var(--prosemirror-flat-list-order);
-  }
-  /* Each item's blocks count their own lists. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
-    contain: style;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
-    content: counter(editor-list, var(--list-number)) ". ";
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  /* Boxed markers, as nested lists' are (react's base.css): the marker drawn centred in its box. */
-  @container style(--editor-bullet-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      content: counter(list-item, var(--list-bullet));
-      display: block;
-      margin-block-start: 0px;
-      text-align: center;
-      font: inherit;
-    }
-  }
-  @container style(--editor-number-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
-      content: counter(editor-list, var(--list-number)) ".";
-      display: block;
-      text-align: center;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-      inset-inline-start: 0px;
-      justify-content: center;
-      width: 1.6em;
-    }
-  }
-  /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-decoration: line-through;
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"])
-    > :where(.list-content)
-    > :where(:first-child) {
-    position: relative;
-  }
-  /* A list item's lines, and a flat item's marker, pad above and below. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
-    padding-block: 0px;
-  }
-  /* The lines inside a toggle, under its summary, are the page's blocks rather than an item's lines:
-   * they stand in from the side as a top-level block does. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
-    padding-block: 0px;
-    padding-inline-start: 0px;
-  }
-  /* The body's first block, as far from the summary as their padding sets. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(:first-child + *) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-    padding-block: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"]:first-child, :not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
-    padding-block-start: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
-    padding-block-end: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
-    padding-block-end: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
-    list-style: none;
-  }
-  /* A toggle heading's blocks sit under its text, as a toggle list item's do; its heading pads below
-     its text as a line block does. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
-    margin-inline-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
-    padding-block-end: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-    margin-block-start: 1.4em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-    margin-block-start: 1.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
-    margin-block-start: 0;
-  }
   /* The arrow sits just before the summary's text, centered on its first line. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"] > li, [data-node="toggle_heading"]) > :where(:first-child) {
-    position: relative;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
-    position: absolute;
-    inset-inline-end: calc(100% + 0.125rem);
-    top: calc((1lh - 1.25rem) / 2 + 0px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    color: currentColor;
-    cursor: pointer;
     user-select: none;
-    transition: background 20ms ease-in;
-  }
-  /* In a list, on its summary's line, past the line's padding, and its own room before the text. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
-    > :where(:first-child)
-    :where([data-slot="toggle-button"]) {
-    inset-inline-end: calc(100% + 0.125rem);
-    top: calc((1lh - 1.25rem) / 2 + 0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
-    color: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
-      no-repeat;
-    rotate: 90deg;
-    transition: rotate 150ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
-    rotate: 0deg;
   }
   /* A widget may come wrapped in an inline span; the line is a block of its own. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(span:has(> [data-slot="toggle-placeholder"])) {
-    display: contents;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-    padding-block: 0.125rem;
-    padding-inline: 0;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    cursor: pointer;
     user-select: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
-    content: "Empty toggle. Click or drop blocks inside.";
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      transition: none;
-    }
-  }
-  /* Selected text while focus is elsewhere (`inactiveSelection`) */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
-    background: var(--editor-selected);
-  }
-  /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
-    background: var(--editor-selected);
-    border-bottom: none;
-    padding-bottom: 0;
   }
 
   /*
@@ -370,11 +70,6 @@
     border-top: 1px solid currentColor;
     animation: editor-gap-cursor-blink 1.1s steps(2, start) infinite;
   }
-  @keyframes editor-gap-cursor-blink {
-    to {
-      visibility: hidden;
-    }
-  }
 
   /*
    * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
@@ -383,169 +78,27 @@
    * selection's tint (--editor-selected) at three times its alpha, so they follow the theme with it.
    */
   :where([data-slot="editor-drop-indicator"]) {
-    position: absolute;
-    z-index: 50;
-    height: 4px;
-    margin-top: calc(4px / -2);
-    border-radius: 9999px;
-    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
     pointer-events: none;
-  }
-  :where(.editor-drop-cursor) {
-    border-radius: 9999px;
-    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
   }
   :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
     display: none;
   }
 
-  /* Focus mode (`focusMode`): every block but the one being written in fades. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
-    opacity: 0.3;
-    transition: opacity 150ms ease;
-  }
-
   /* Invisible characters (`invisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
      drawn by CSS so they are never text to select or copy */
   :where([data-slot="editor-invisible-character"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     pointer-events: none;
     user-select: none;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"]) {
-    position: relative;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
-    content: "·";
-    position: absolute;
-    inset: 0;
-    text-align: center;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
-    content: "¬";
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
-    content: "¶";
   }
 
   /* Markdown marks (`markdownMarks`): the delimiters around marked text, never text to select */
   :where([data-slot="editor-markdown-mark"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     user-select: none;
-  }
-
-  /* Text colors and backgrounds (`color`) draw from their own inline style; a background's box, and sub- and superscript */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
-    color: inherit;
-    border-radius: max(0px, calc(var(--radius, 10px) - 7px));
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(span, mark)[data-background]) {
-    border-radius: max(0px, calc(var(--radius, 10px) - 4px));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(sub, sup) {
-    font-size: 0.75em;
-    line-height: 0;
   }
 
   /* The empty block's hint, from placeholder */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-    content: attr(data-placeholder);
-    float: left;
-    height: 0;
     pointer-events: none;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-
-  /* To-dos, from checklist */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding-inline-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-    padding-inline-start: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-    position: relative;
-    flex: none;
-    box-sizing: border-box;
-    margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
-    width: 1em;
-    height: 1em;
-    border: 1.5px solid currentColor;
-    border-radius: 0.2em;
-    cursor: pointer;
-  }
-  /* A to-do's box in a boxed marker's place: centred in the marker's box, its text at the indent. */
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 0;
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
-      margin-inline: calc((1.6em - 1em) / 2 + 0px - 0px) calc(1.6em - 0px - (1.6em + 1em) / 2);
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-    border-color: var(--primary, light-dark(#2563eb, #60a5fa));
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-    content: "";
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: var(--primary-foreground, #fff);
-    mask: var(
-      --editor-checkbox-mark,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
-        center /
-      100% no-repeat
-    );
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
-    flex: 1;
-    min-width: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-decoration: line-through;
-    opacity: 1;
-  }
-
-  /* Callouts, from callout: the icon at the top, its glyph centered in its box, then the text in
-     the rest of the row. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-    display: flex;
-    gap: 0.5rem;
-    border: none;
-    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    padding: 1rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-    display: flex;
-    flex: none;
-    align-self: flex-start;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    margin-block-start: 0px;
-    font-size: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-    flex: 1;
-    min-width: 0;
-    padding: 0px;
   }
 }
 

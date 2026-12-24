@@ -27,58 +27,9 @@
   editor-components.state;
 
 @layer editor-components.columns {
-  /* Columns, from @editor-components/columns: shares of the row in --editor-column-width (or, while a
-     resize moves, --editor-column-preview-width), the gaps between. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
-    display: flex;
-    gap: 46px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
-    flex: var(--editor-column-preview-width, var(--editor-column-width, 1)) 1 0;
-    min-width: 0;
-    padding-block: 12px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) > :where(* + *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  /* Narrow, the columns stand one under another. */
-  @media (max-width: 40rem) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
-      flex-direction: column;
-      gap: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
-      flex: none;
-      padding-block: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"] + [data-node="column"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-  }
   /* Where a dragged block will go beside another: a line down that side. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop]) {
-    position: relative;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    width: 2px;
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
     pointer-events: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="left"])::after {
-    inset-inline-start: calc(-2 * 2px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="right"])::after {
-    inset-inline-end: calc(-2 * 2px);
-  }
-  /* Beside a column, in the middle of the gap. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="left"])::after {
-    inset-inline-start: calc((46px + 2px) / -2);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="right"])::after {
-    inset-inline-end: calc((46px + 2px) / -2);
   }
   /* A drop beside a block takes the place of the line between blocks, which the drag would show. */
   :where(:has([data-column-drop]) > [data-slot="editor-drop-indicator"]) {

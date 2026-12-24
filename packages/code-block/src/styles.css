@@ -27,32 +27,10 @@
   editor-components.state;
 
 @layer editor-components.code-block {
-  /* Code reads left to right in right-to-left text too, its punctuation where it was typed. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
-    direction: ltr;
-    unicode-bidi: isolate;
-  }
-
   /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
      hidden unless a style shows it, and while lines wrap. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > code) {
-    grid-area: 1 / 2;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
-    grid-column: 1 / -1;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-gutter"]) {
     display: none;
-    grid-area: 1 / 1;
-    box-sizing: content-box;
-    min-width: 2ch;
-    padding-inline-end: 1rem;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-align: end;
     white-space: pre;
     user-select: none;
     -webkit-user-select: none;
@@ -60,28 +38,10 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
     display: none;
   }
-  /* A code block with a caption (`figure[data-node=code_figure]`): spaced as the code alone is, the code
-     in it with no margin of its own, and the caption (its `figcaption`) under it, in the text's font. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="code_figure"]) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > pre) {
-    margin: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
-    padding: 0.375rem 0 0.375rem 0.125rem;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.875em;
-    line-height: 1.4;
-  }
 
   /* What a code block draws under its code (`codeBlock({ preview })` from `/react`): a Mermaid diagram, in
      the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]) {
-    position: sticky;
-    inset-inline-start: 0;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
@@ -97,103 +57,18 @@
      its actions (Copy, Wrap) grouped at the end as square icon buttons, quiet until the block is
      hovered or focused, and always reachable by Tab. The block leaves room for it above the first
      line. Its text is --muted-foreground, its buttons' corners 4px. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
-    position: relative;
-    padding-block-start: calc(1rem + 0.875rem);
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
-    position: absolute;
-    inset: 0.375rem 0.375rem auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    opacity: 1;
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     pointer-events: none;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.75rem;
-    line-height: 1.5rem;
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) {
-    display: flex;
-    margin-inline-start: auto;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
     pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 1.5rem;
-    padding: 0 0.375rem;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font: inherit;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     touch-action: manipulation;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
-    width: 1.5rem;
-    padding: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
-    padding-inline: 0.375rem;
-  }
-  /* A header a look quiets at rest shows while the block is hovered or focused. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) {
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-    color: var(--foreground, light-dark(#171717, #fafafa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre:hover, pre:focus-within, pre[data-menu-open])
-    > :where([data-slot="code-header"])
-    :where(button),
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
-    opacity: 1;
-  }
-  @media (hover: none) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      opacity: 1;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-      color: var(--foreground, light-dark(#171717, #fafafa));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-      color: var(--foreground, light-dark(#171717, #fafafa));
-    }
   }
   /* Delete, after a 1px rule, hidden unless a look shows it. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
     display: none;
-    align-items: center;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
-    content: "";
-    width: 1px;
-    height: 1rem;
-    margin-inline: 2px;
-    background: var(--border, light-dark(#e5e5e5, #2e2e2e));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      transition: none;
-    }
   }
 }

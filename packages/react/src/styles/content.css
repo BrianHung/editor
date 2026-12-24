@@ -28,348 +28,19 @@
 
 @layer editor-components.base {
   /* A bullet a style can name in `list-style-type`: a small square, smaller than `square`. */
-  @counter-style editor-small-square {
-    system: cyclic;
-    symbols: "▪";
-    suffix: "";
-  }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) {
-    min-height: 1lh;
-    outline: none;
     white-space: pre-wrap;
     overflow-wrap: break-word;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: var(--editor-font-size);
-    line-height: var(--editor-line-height);
-    font-weight: 400;
-    letter-spacing: normal;
-    color: var(--foreground, light-dark(#171717, #fafafa));
   }
-
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(*) {
-    margin: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  /*
-   * Top-level blocks reach the sides, each as what it is: a line of text (a paragraph, a heading, a
-   * list) with no padding, a box that draws its own edges (code, a quote, a callout, a divider, a
-   * picture, an embed) with no margin, and a table or a display equation with neither, since each pads
-   * or centres itself.
-   * A look sets the room on these: a block from another package is told by its element too.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table), [data-node="math_block"])) {
-    padding-inline: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr, aside, figure) {
-    margin-inline: 0px;
-  }
-  /* A list's lines run to the column's end, as Notion's do: its inset is only the room before its markers. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
-    padding-inline-end: 0;
-  }
-  /* Line blocks at the top level pad their text above and below; a heading by its level above it. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p, h1, h2, h3, h4, h5, h6) {
-    padding-block: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) {
-    padding-block-start: 0px;
-  }
-
-  /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
-     text is, past the gap between blocks. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote, aside) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
-    margin-block-end: 0;
-    font-weight: 600;
-    line-height: 1.3;
-    /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
-    letter-spacing: inherit;
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
-    font-size: 1.875em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1.4em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
-    font-size: 1.5em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
-    font-size: 1.25em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
-    font-size: 1.125em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
-    font-size: 1em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
-    font-size: 0.875em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    color: inherit;
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
-    margin-block-start: 0;
-  }
-  /* Code first in the text has no room above it. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
-    margin-block-start: 0;
-  }
-  /* A list or a to-do right after another is the gap between blocks on. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul, ol, [data-node="checklist_item"]) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
-    margin-block-start: var(--editor-block-gap);
-  }
-
-  /*
-   * Nested lists. Each list takes its level's marker from the three bullet or number tokens, rotated
-   * one place per list of its kind it is in: a list reads the level after its parent item's, so the
-   * three repeat at any depth, and past the third level the deep token, where set, holds instead.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-    --list-bullet-1: var(--list-bullet-in-2, disc);
-    --list-bullet-2: var(--list-bullet-in-3, circle);
-    --list-bullet-3: var(--list-bullet-in-1, square);
-    --list-bullet: var(--list-bullet-1);
-    list-style-type: var(--list-bullet);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-    --list-number-1: var(--list-number-in-2, decimal);
-    --list-number-2: var(--list-number-in-3, lower-alpha);
-    --list-number-3: var(--list-number-in-1, lower-roman);
-    --list-number: var(--list-number-1);
-    list-style-type: var(--list-number);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
-    --list-bullet: var(--list-bullet-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
-    --list-number: var(--list-number-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) {
-    --list-bullet-in-1: var(--list-bullet-1);
-    --list-bullet-in-2: var(--list-bullet-2);
-    --list-bullet-in-3: var(--list-bullet-3);
-    --list-number-in-1: var(--list-number-1);
-    --list-number-in-2: var(--list-number-2);
-    --list-number-in-3: var(--list-number-3);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul > li)::marker {
-    font: inherit;
-    /* The font shorthand resets the browser's own tabular figures; they come back. */
-    font-variant-numeric: tabular-nums;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  /*
-   * Boxed markers: each drawn by the item's ::before, centred in a box the marker width wide, the
-   * marker inset from the list's start, level with the item's first line.
-   */
-  @container style(--editor-bullet-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
-      padding-inline-start: calc(1.6em - 1.6em);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"])) > :where(li) {
-      position: relative;
-      list-style-type: none;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      content: counter(list-item, var(--list-bullet));
-      position: absolute;
-      inset-inline-start: calc(0px - 1.6em);
-      width: 1.6em;
-      margin-block-start: calc(0px + 0px);
-      text-align: center;
-      font: inherit;
-    }
-  }
-  @container style(--editor-number-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
-      position: relative;
-      list-style-type: none;
-      padding-inline-start: calc(1.6em - 1.6em);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
-      content: counter(list-item, var(--list-number)) ".";
-      position: absolute;
-      inset-inline-start: calc(0px - 1.6em);
-      width: 1.6em;
-      margin-block-start: 0px;
-      text-align: center;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
-    margin: 0;
-  }
-  /* A run of lists, of any kind, and to-dos at the top level reads as one list, with no room at its
-     ends. A flat list's run is its items. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
-    > :where(li:first-child) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"]))))
-    > :where(li:last-child) {
-    padding-block-end: 0px;
-  }
-
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-    border-inline-start: 3px solid currentColor;
-    padding: 0 0 0 0.9em;
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
-    font-weight: bolder;
-  }
-
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
-    border: none;
-    border-radius: 0.25em;
-    box-shadow: none;
-    box-decoration-break: slice;
-    -webkit-box-decoration-break: slice;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: currentColor;
-    padding: 0.1em 0.3em;
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.85em;
-    line-height: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
-    border: none;
-    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: inherit;
-    padding: 1rem 1rem;
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.85em;
-    line-height: inherit;
-    tab-size: inherit;
-    /* Its lines don't size the column: where the editor is sized by its content (a flex or grid item, as
-       on a phone), a long line would widen the column past the screen. The block takes the column's
-       width and scrolls, or wraps, inside it. */
-    contain: inline-size;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
-    border: none;
-    box-shadow: none;
-    background: none;
-    color: inherit;
-    padding: 0;
-    font-size: 1em;
-    line-height: inherit;
-  }
-  /* Code's own line height under the block's: the first line keeps the block's, so the code is a block
-     at least that tall, and the block's line height doesn't hold up every line after. */
 
   /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap])) {
-    overflow-x: auto;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
-    display: block;
     /* As wide as its longest line when lines don't break (pre), else as the block: a word may break
        anywhere, so a name longer than the block wraps rather than widening the code past it. */
-    width: fit-content;
-    min-width: 100%;
     white-space: pre;
     overflow-wrap: anywhere;
   }
-
-  /* A divider; at the top level, a box (above). */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
-    margin-block: 0.5rem;
-    border: 0;
-    border-block-start: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-  }
-
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
-    color: currentColor;
-    opacity: 1;
-    font-weight: inherit;
-    text-decoration-line: underline;
-    text-decoration-color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-decoration-thickness: auto;
-    text-underline-offset: 3px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
-    text-decoration-line: underline;
-  }
-
-  /* Selected text keeps the page's highlight, or the browser's: a look sets its own ::selection. */
 
   /* While a node is selected the browser's selection is hidden, unless an unlayered ::selection of
      yours says otherwise. */
@@ -388,233 +59,37 @@
     border: none;
     margin: 0;
   }
-
-  /*
-   * Tables, as prosemirror-tables' schema has them (`table`, `table_row`, `table_cell`, `table_header`),
-   * with or without @editor-components/table, which adds the scroll area and the sticky header row:
-   * as wide as --editor-table-width, each column --editor-table-column-width until dragged, and
-   * prosemirror-tables' column resize handle.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
-    width: 100px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(td, th) {
-    position: relative;
-    border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    padding: 0.25rem 0.5rem;
-    font-size: inherit;
-    line-height: inherit;
-    vertical-align: top;
-    text-align: start;
-  }
-  /* Header cells (prosemirror-tables' table_header): the header row and the header column. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: inherit;
-    font-weight: 600;
-  }
   /* Cells in a cell, row or column selection (prosemirror-tables' .selectedCell), tinted as selected blocks are. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
     pointer-events: none;
-    background: var(--editor-selected);
-    border: 0 solid transparent;
-  }
-  /* The selected range's outline, on the cells along its edges (data-selection-edge): none by default. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="top"])::after {
-    border-top-width: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="bottom"])::after {
-    border-bottom-width: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="left"])::after {
-    border-left-width: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell[data-selection-edge~="right"])::after {
-    border-right-width: 2px;
   }
   /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
-    position: absolute;
-    top: -1px;
-    bottom: -1px;
-    right: calc(2px / -2 - 0.5px);
-    z-index: 1;
-    width: 2px;
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
     pointer-events: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]).resize-cursor) {
-    cursor: col-resize;
-  }
-}
-
-@layer editor-components.base {
-  /*
-   * A floating part portalled out of the editor carries the text's `dir` on its popup (your
-   * PopoverContent's); its positioner follows, so `align="start"` places it from the line's start.
-   */
-  :where([data-side]:has(> [dir="rtl"])) {
-    direction: rtl;
-  }
-
-  :where([data-side]:has(> [dir="ltr"])) {
-    direction: ltr;
   }
 }
 
 @layer editor-components.table-of-contents {
   /*
-   * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
-   * edit or selection. Only it: other headings scroll as the page's own CSS says.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
-    scroll-margin-top: 4rem;
-    border-radius: 4px;
-    background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
-  }
-
-  /*
    * The table of contents block (`TableOfContentsView`): a link to each heading, indented by its depth,
    * its words underlined. Its text is --muted-foreground, unless the block has a color of its own.
    */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
-    margin-block: 4px;
-    border-radius: 4px;
-    padding-block: 4px;
-    font-size: 0.875em;
-    line-height: 1.3;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"].ProseMirror-selectednode) {
-    background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]) {
-    display: block;
-    overflow: hidden;
-    padding: 6px 2px;
-    color: inherit;
-    opacity: 1;
-    text-decoration: none;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    cursor: pointer;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
-    margin-inline-start: calc(var(--editor-toc-depth, 0) * 1.5rem);
-    background: linear-gradient(var(--border, light-dark(#e5e5e5, #2e2e2e)), var(--border, light-dark(#e5e5e5, #2e2e2e))) bottom / 100% 1px repeat-x;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-empty"]) {
-    padding: 3px 2px;
-  }
-}
-
-@layer editor-components.block-selection {
-  /* Blocks selected as blocks (`blockSelection`): the tint's corners, which a block's own give way to. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-  }
-
-  /* The box a drag across the margin draws: a fainter tint of the same color. */
-  [data-slot="block-selection-band"] {
-    background: color-mix(in oklab, var(--primary, #2563eb) 8%, transparent);
-  }
-}
-
-@layer editor-components.state {
-  /* A tint over each block selected as a block, under its text, whatever its own background or clip. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
-    box-shadow:
-      inset 0 0 0 0px transparent,
-      inset 0 0 0 100vmax var(--editor-selected),
-      0 0 0 0px var(--editor-selected);
-    clip-path: none;
   }
 }
 
 @layer editor-components.autocomplete {
-  /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
-     reaching past the text by its padding at the sides, where the negative margins keep the text
-     where it was. Padding above and below would reach past the line, and scroll a one-line box. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
-    margin-inline: calc(-1 * 0.25rem) calc(-1 * 0.25rem);
-    padding-block: 0px;
-    padding-inline: 0.25rem 0.25rem;
-    border: none;
-    border-radius: 0.375rem;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    box-decoration-break: clone;
-  }
   /* The hint is a widget, which a React view draws inside a span of its own. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-autocomplete-query]:has(+ .autocomplete-placeholder, + * > .autocomplete-placeholder)) {
-    margin-inline-end: 0;
-    padding-inline-end: 0;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-autocomplete-query] + .autocomplete-placeholder, [data-autocomplete-query] + * > .autocomplete-placeholder) {
-    margin-inline-start: 0;
-    padding-inline-start: 0;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     pointer-events: none;
   }
 }
 
 @layer editor-components.extensions {
-  /*
-   * Flat lists, from flatList: an item is its marker and its blocks, its text as far in as a
-   * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
-   * bullet in the style of its level, a number counting a run of numbered items from the first one's.
-   * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
-    position: relative;
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
-    margin-block-start: var(--editor-block-gap);
-  }
   /* Flat items of another kind start a list of their own, as the next item would. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(
-      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
-      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
-      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
-      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
-    ) {
-    margin-block-start: var(--editor-block-gap);
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
-    position: absolute;
-    inset-inline-start: 0;
-    display: flex;
-    justify-content: center;
-    width: 1.6em;
     user-select: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-    padding-inline-start: calc(0px + 1em + 0.5rem);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-    inset-inline-start: 0px;
-    justify-content: flex-start;
-    width: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
   :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -622,278 +97,13 @@
     > :where(.list-marker) {
     display: none;
   }
-  /* A plain item, a block with blocks under it: its line where the blocks beside it are, the blocks under it in by a list's indent. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
-    padding-inline-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="plain"])
-    > :where(.list-content)
-    > :where(:not(:first-child)) {
-    margin-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-    > :where(.list-marker) {
-    display: list-item;
-    inset-inline-start: 1.6em;
-    width: 0;
-    list-style-position: outside;
-  }
-  /* Each flat list's level, rotated as nested lists' are (react's base.css). */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
-    --list-bullet-1: var(--list-bullet-in-2, disc);
-    --list-bullet-2: var(--list-bullet-in-3, circle);
-    --list-bullet-3: var(--list-bullet-in-1, square);
-    --list-bullet: var(--list-bullet-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
-    --list-number-1: var(--list-number-in-2, decimal);
-    --list-number-2: var(--list-number-in-3, lower-alpha);
-    --list-number-3: var(--list-number-in-1, lower-roman);
-    --list-number: var(--list-number-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) {
-    --list-bullet: var(--list-bullet-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) {
-    --list-number: var(--list-number-1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-    list-style-type: var(--list-bullet);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::marker {
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
-    counter-increment: editor-list;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
-      :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
-    ) {
-    counter-reset: editor-list;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(
-      :is(
-        .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
-        :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
-      )[data-list-order]
-    ) {
-    counter-set: editor-list var(--prosemirror-flat-list-order);
-  }
-  /* Each item's blocks count their own lists. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
-    contain: style;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
-    content: counter(editor-list, var(--list-number)) ". ";
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  /* Boxed markers, as nested lists' are (react's base.css): the marker drawn centred in its box. */
-  @container style(--editor-bullet-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
-      content: counter(list-item, var(--list-bullet));
-      display: block;
-      margin-block-start: 0px;
-      text-align: center;
-      font: inherit;
-    }
-  }
-  @container style(--editor-number-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker) {
-      display: block;
-      list-style-type: none;
-      inset-inline-start: 0px;
-      width: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
-      content: counter(editor-list, var(--list-number)) ".";
-      display: block;
-      text-align: center;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: 1.6em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
-      inset-inline-start: 0px;
-      justify-content: center;
-      width: 1.6em;
-    }
-  }
-  /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-decoration: line-through;
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"])
-    > :where(.list-content)
-    > :where(:first-child) {
-    position: relative;
-  }
-  /* A list item's lines, and a flat item's marker, pad above and below. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
-    padding-block: 0px;
-  }
-  /* The lines inside a toggle, under its summary, are the page's blocks rather than an item's lines:
-   * they stand in from the side as a top-level block does. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
-    padding-block: 0px;
-    padding-inline-start: 0px;
-  }
-  /* The body's first block, as far from the summary as their padding sets. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-    > :where(:first-child + *) {
-    margin-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-    padding-block: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"]:first-child, :not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
-    padding-block-start: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
-    padding-block-end: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
-    padding-block-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
-    padding-block-end: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
-    list-style: none;
-  }
-  /* A toggle heading's blocks sit under its text, as a toggle list item's do; its heading pads below
-     its text as a line block does. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
-    padding-inline-start: 1.6em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
-    margin-inline-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
-    padding-block-end: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
-    margin-block-start: 1.4em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
-    margin-block-start: 1.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
-    margin-block-start: 1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
-    margin-block-start: 0;
-  }
   /* The arrow sits just before the summary's text, centered on its first line. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"] > li, [data-node="toggle_heading"]) > :where(:first-child) {
-    position: relative;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
-    position: absolute;
-    inset-inline-end: calc(100% + 0.125rem);
-    top: calc((1lh - 1.25rem) / 2 + 0px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    color: currentColor;
-    cursor: pointer;
     user-select: none;
-    transition: background 20ms ease-in;
-  }
-  /* In a list, on its summary's line, past the line's padding, and its own room before the text. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
-    > :where(:first-child)
-    :where([data-slot="toggle-button"]) {
-    inset-inline-end: calc(100% + 0.125rem);
-    top: calc((1lh - 1.25rem) / 2 + 0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
-    color: currentColor;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
-      no-repeat;
-    rotate: 90deg;
-    transition: rotate 150ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
-    rotate: 0deg;
   }
   /* A widget may come wrapped in an inline span; the line is a block of its own. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(span:has(> [data-slot="toggle-placeholder"])) {
-    display: contents;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
-    padding-block: 0.125rem;
-    padding-inline: 0;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    cursor: pointer;
     user-select: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
-    content: "Empty toggle. Click or drop blocks inside.";
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
-      transition: none;
-    }
-  }
-  /* Selected text while focus is elsewhere (`inactiveSelection`) */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
-    background: var(--editor-selected);
-  }
-  /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
-    background: var(--editor-selected);
-    border-bottom: none;
-    padding-bottom: 0;
   }
 
   /*
@@ -918,11 +128,6 @@
     border-top: 1px solid currentColor;
     animation: editor-gap-cursor-blink 1.1s steps(2, start) infinite;
   }
-  @keyframes editor-gap-cursor-blink {
-    to {
-      visibility: hidden;
-    }
-  }
 
   /*
    * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
@@ -931,169 +136,27 @@
    * selection's tint (--editor-selected) at three times its alpha, so they follow the theme with it.
    */
   :where([data-slot="editor-drop-indicator"]) {
-    position: absolute;
-    z-index: 50;
-    height: 4px;
-    margin-top: calc(4px / -2);
-    border-radius: 9999px;
-    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
     pointer-events: none;
-  }
-  :where(.editor-drop-cursor) {
-    border-radius: 9999px;
-    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
   }
   :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
     display: none;
   }
 
-  /* Focus mode (`focusMode`): every block but the one being written in fades. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
-    opacity: 0.3;
-    transition: opacity 150ms ease;
-  }
-
   /* Invisible characters (`invisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
      drawn by CSS so they are never text to select or copy */
   :where([data-slot="editor-invisible-character"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     pointer-events: none;
     user-select: none;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"]) {
-    position: relative;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
-    content: "·";
-    position: absolute;
-    inset: 0;
-    text-align: center;
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
-    content: "¬";
-  }
-  :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
-    content: "¶";
   }
 
   /* Markdown marks (`markdownMarks`): the delimiters around marked text, never text to select */
   :where([data-slot="editor-markdown-mark"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
     user-select: none;
-  }
-
-  /* Text colors and backgrounds (`color`) draw from their own inline style; a background's box, and sub- and superscript */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
-    color: inherit;
-    border-radius: max(0px, calc(var(--radius, 10px) - 7px));
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(span, mark)[data-background]) {
-    border-radius: max(0px, calc(var(--radius, 10px) - 4px));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(sub, sup) {
-    font-size: 0.75em;
-    line-height: 0;
   }
 
   /* The empty block's hint, from placeholder */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
-    content: attr(data-placeholder);
-    float: left;
-    height: 0;
     pointer-events: none;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-
-  /* To-dos, from checklist */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding-inline-start: 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-    padding-inline-start: calc(0px + 0px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-    position: relative;
-    flex: none;
-    box-sizing: border-box;
-    margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
-    width: 1em;
-    height: 1em;
-    border: 1.5px solid currentColor;
-    border-radius: 0.2em;
-    cursor: pointer;
-  }
-  /* A to-do's box in a boxed marker's place: centred in the marker's box, its text at the indent. */
-  @container style(--editor-checkbox-layout: box) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
-      gap: 0;
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
-      padding-inline-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
-      margin-inline: calc((1.6em - 1em) / 2 + 0px - 0px) calc(1.6em - 0px - (1.6em + 1em) / 2);
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
-    border-color: var(--primary, light-dark(#2563eb, #60a5fa));
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-    content: "";
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: var(--primary-foreground, #fff);
-    mask: var(
-      --editor-checkbox-mark,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
-        center /
-      100% no-repeat
-    );
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
-    flex: 1;
-    min-width: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-decoration: line-through;
-    opacity: 1;
-  }
-
-  /* Callouts, from callout: the icon at the top, its glyph centered in its box, then the text in
-     the rest of the row. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
-    display: flex;
-    gap: 0.5rem;
-    border: none;
-    border-radius: max(0px, calc(var(--radius, 8px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    padding: 1rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-    display: flex;
-    flex: none;
-    align-self: flex-start;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    margin-block-start: 0px;
-    font-size: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
-    flex: 1;
-    min-width: 0;
-    padding: 0px;
   }
 }
 
@@ -1106,32 +169,10 @@
 }
 
 @layer editor-components.code-block {
-  /* Code reads left to right in right-to-left text too, its punctuation where it was typed. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
-    direction: ltr;
-    unicode-bidi: isolate;
-  }
-
   /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
      hidden unless a style shows it, and while lines wrap. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > code) {
-    grid-area: 1 / 2;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
-    grid-column: 1 / -1;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-gutter"]) {
     display: none;
-    grid-area: 1 / 1;
-    box-sizing: content-box;
-    min-width: 2ch;
-    padding-inline-end: 1rem;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    text-align: end;
     white-space: pre;
     user-select: none;
     -webkit-user-select: none;
@@ -1139,28 +180,10 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
     display: none;
   }
-  /* A code block with a caption (`figure[data-node=code_figure]`): spaced as the code alone is, the code
-     in it with no margin of its own, and the caption (its `figcaption`) under it, in the text's font. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="code_figure"]) {
-    margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > pre) {
-    margin: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
-    padding: 0.375rem 0 0.375rem 0.125rem;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.875em;
-    line-height: 1.4;
-  }
 
   /* What a code block draws under its code (`codeBlock({ preview })` from `/react`): a Mermaid diagram, in
      the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]) {
-    position: sticky;
-    inset-inline-start: 0;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
@@ -1176,127 +199,24 @@
      its actions (Copy, Wrap) grouped at the end as square icon buttons, quiet until the block is
      hovered or focused, and always reachable by Tab. The block leaves room for it above the first
      line. Its text is --muted-foreground, its buttons' corners 4px. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
-    position: relative;
-    padding-block-start: calc(1rem + 0.875rem);
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
-    position: absolute;
-    inset: 0.375rem 0.375rem auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    opacity: 1;
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     pointer-events: none;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.75rem;
-    line-height: 1.5rem;
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) {
-    display: flex;
-    margin-inline-start: auto;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
     pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 1.5rem;
-    padding: 0 0.375rem;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font: inherit;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     touch-action: manipulation;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
-    width: 1.5rem;
-    padding: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
-    padding-inline: 0.375rem;
-  }
-  /* A header a look quiets at rest shows while the block is hovered or focused. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) {
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-    color: var(--foreground, light-dark(#171717, #fafafa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(pre:hover, pre:focus-within, pre[data-menu-open])
-    > :where([data-slot="code-header"])
-    :where(button),
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
-    opacity: 1;
-  }
-  @media (hover: none) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      opacity: 1;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-      color: var(--foreground, light-dark(#171717, #fafafa));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-      color: var(--foreground, light-dark(#171717, #fafafa));
-    }
   }
   /* Delete, after a 1px rule, hidden unless a look shows it. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
     display: none;
-    align-items: center;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
-    content: "";
-    width: 1px;
-    height: 1rem;
-    margin-inline: 2px;
-    background: var(--border, light-dark(#e5e5e5, #2e2e2e));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      transition: none;
-    }
   }
 }
 
 @layer editor-components.mermaid {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {
-    display: flex;
-    justify-content: center;
-    min-height: 2rem;
-    padding-block-start: 1rem;
-    overflow-x: auto;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"][data-mode="preview"]) {
-    padding-block-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-diagram"] > svg) {
-    display: block;
-    max-width: 100%;
-    height: auto;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-error"]) {
-    margin: 0;
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
-    font-size: 0.875em;
     white-space: pre-wrap;
   }
 }
@@ -1308,1078 +228,97 @@
    * pointer only in a narrow band around its line.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"]) {
-    position: relative;
-    margin-inline: calc(2px / -2);
-    border-inline-start: 2px solid var(--editor-collab-color);
     word-break: normal;
     pointer-events: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"])::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: -4px;
     pointer-events: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: calc(2px * -1);
-    padding: 0 4px;
-    border-radius: 3px 3px 3px 0;
-    background: var(--editor-collab-color);
-    color: #ffffff;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 16px;
     white-space: nowrap;
     user-select: none;
-    transition: opacity 150ms ease;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="collaborator-caret"][data-idle]:not(:hover))
-    :where([data-slot="collaborator-label"]) {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
-      transition: none;
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-collaborator-selection]) {
-    background: color-mix(in srgb, var(--editor-collab-color) 25%, transparent);
   }
 }
 
 @layer editor-components.mentions {
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    padding: 0 0.125em;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: inherit;
-    font-weight: 500;
-    margin-inline: 0px;
     white-space: nowrap;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  /* A chip never runs past its line: one longer than the text is wide is cut short, with an ellipsis.
-     The box keeps its line (bottom), as an inline-block's clipped baseline would lift it. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: bottom;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"]) {
-    display: inline-block;
-    width: 1.1em;
-    margin-right: 0.2em;
-    line-height: 1;
-    text-align: center;
-    vertical-align: -0.125em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
-    width: 1.1em;
-    height: 1.1em;
-    border-radius: 9999px;
-    object-fit: cover;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
-    background: color-mix(in oklab, var(--primary, #2563eb) 12%, transparent);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
-    cursor: pointer;
-  }
-
-  /*
-   * A page's mention: the room at its sides, its icon's size and gap, and its title underlined. A
-   * page's and a date's mention take a mention's color and weight, as a person's does.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
-    margin-inline: 0;
-    color: inherit;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"]) {
-    width: 1.1em;
-    margin-right: 0.2em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"] img) {
-    width: 1.1em;
-    height: 1.1em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
-    text-decoration-line: none;
-    text-decoration-color: currentColor;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-    color: inherit;
-    font-weight: 500;
-  }
-}
-
-@layer editor-components.page {
-  /*
-   * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
-   * column (content) with room either side of it (wide), then the gutters to the page's edges (full).
-   *
-   *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
-   *
-   * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`blockWidth`:
-   * code blocks, rows of columns, media) spans to those lines. The tracks are the --editor-page-* tokens; their
-   * defaults make the text column the whole element, so a page is laid out as before until a style
-   * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
-   * (`data-slot="page-header"`, from @editor-components/page/react), just before the editor, is laid out on
-   * the same lines.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) {
-    /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
-    --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
-    /* A page's blocks have more room between them than a message's lines. */
-    --editor-block-gap: 0.375rem;
-    display: grid;
-    grid-template-columns:
-      [full-start] minmax(var(--editor-page-gutter), 1fr)
-      [wide-start] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
-      [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))
-      [content-end] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
-      [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
-    align-content: start;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
-    --editor-page-content-width: 100%;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where(*) {
-    grid-column: content;
-    min-width: 0;
-  }
-  /* A grid's blocks keep their children's margins inside them, where a page laid out in a column let the
-     two meet: a list's first item adds no gap to the list's own, so a list starts where a flat one does. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(ul, ol) > :where(li:first-child) {
-    margin-block-start: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
-    grid-column: wide;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
-    grid-column: full;
-  }
-  /* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
-  :where([data-slot="page-cover"]) {
-    object-fit: cover;
-  }
-  :where([data-slot="page-icon"]) > :where(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /*
-   * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
-   * small text (`data-small-text`). The title (`pageTitle`, `[data-node="title"]`) keeps its size,
-   * whatever the text's.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
-    --editor-font: ui-serif, Georgia, Cambria, serif;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
-    --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
-    --editor-font-size: 0.875rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
-    padding-block-start: 0;
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-}
-
-@layer editor-components.table {
-  /*
-   * Tables, from table: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
-   * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
-   * On a page the area spans the text column; a look that lets tables reach the page's edges spans
-   * them full-start to full-end, padded by --editor-page-inset so the first column stays under the text.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table"]) {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-color: auto;
-  }
-  /* A table's block is as far from the blocks around it as their text is. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="table"], :has(> [data-node="table"])) {
-    padding-block: 0px;
-  }
-  /* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"], :has(> [data-node="table"])) {
-    grid-column: content-start / content-end;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(*) > :where([data-node="table"]),
-  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
-    padding-inline: 0;
-  }
-  /*
-   * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds
-   * are widgets, which a React editor wraps in an element of its own, so the wrapper lets them be the
-   * table's own rows and cells.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(tbody, tr) > :where(:not(tr, td, th):has(> [data-table-preview])) {
-    display: contents;
-  }
-  /*
-   * A header row stays in view while a long table scrolls under it: the table's view moves it down by
-   * --editor-table-header-offset (the scroll area clips sideways, so position: sticky can't), with
-   * data-stuck on the table while it does.
-   */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
-    z-index: 2;
-    transform: translateY(var(--editor-table-header-offset, 0px));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
-    box-shadow: 0 1px 0 var(--border, light-dark(#e5e5e5, #2e2e2e));
   }
 }
 
 @layer editor-components.math {
   /* Equations, from @editor-components/math's views */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) {
-    cursor: pointer;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-render"]) {
     white-space: normal;
   }
   /* The source, edited in place: TeX in the code font, a block's on its own lines over its preview. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
-    cursor: text;
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.875em;
     white-space: pre-wrap;
   }
-  /* An empty source still has room for the cursor. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) :where([data-slot="math-source"]:empty:not([hidden])) {
-    display: inline-block;
-    min-width: 1ch;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) :where([data-slot="math-source"]:not([hidden])) {
-    display: block;
-    padding: 0.25rem 0;
-    text-align: start;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
-    margin-top: 0.25rem;
-    border-top: 1px solid var(--muted, light-dark(#f5f5f5, #262626));
-    padding-top: 0.25rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) {
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    padding-inline: 0.25em;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
-    margin-block: 0.5rem;
-    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    padding: 0.25rem 0.5rem;
-    overflow-x: auto;
-    text-align: center;
-  }
-  /* Its source, while KaTeX loads. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading])
-    :where([data-slot="math-render"]) {
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.875em;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):hover {
-      background: var(--muted, light-dark(#f5f5f5, #262626));
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
-    background: var(--editor-selected);
-  }
   /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
-    display: inline-flex;
-    align-items: center;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
-    content: "";
-    width: 1.1em;
-    height: 1.1em;
-    margin-inline-end: 0.2em;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-    display: flex;
-    align-items: center;
-    padding: 0.75rem 2.25rem 0.75rem 0.75rem;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.875rem;
-    text-align: start;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
-    content: "";
-    flex: none;
-    width: 25px;
-    height: 25px;
-    margin-inline-end: 0.75rem;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
-    background: light-dark(rgb(253 235 236), rgb(80 44 41));
-    color: light-dark(rgb(212 76 71), rgb(229 100 88));
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {
-    text-align: start;
     overflow-wrap: anywhere;
   }
 }
 
 @layer editor-components.media {
-  /* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]) {
-    display: grid;
-    /* One column as wide as the block, so the caption under it is too. */
-    grid-template-columns: minmax(0, var(--editor-media-width, max-content));
-    justify-content: center;
-    margin-block: 0.25rem;
-  }
-  /* A player or a page is as wide as the column until it is given a width. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-fill]) {
-    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
-  }
-  /* Narrower than its column: centered (`data-align="center"`, as above), or at its start or end
-     (logical sides, mirrored right to left). */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-align="start"]) {
-    justify-content: start;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-align="end"]) {
-    justify-content: end;
-  }
-  /* Past the text column on a page (`layout`), or empty: as wide as the space it has. `width: 100%` fills the column through --editor-media-width. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]):where([data-layout], [data-empty]) {
-    grid-template-columns: 100%;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) {
-    position: relative;
-    min-width: 0;
-    cursor: default;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(img, video) {
-    display: block;
-    width: 100%;
-    height: auto;
-    /* Its shape, kept before the file loads, so nothing below it moves when it does. */
-    aspect-ratio: var(--editor-media-aspect, auto);
-    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-  }
-  /* Without the views, as the HTML has it. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="image"] > img, [data-node="video"] > video) {
-    display: block;
-    max-width: 100%;
-    margin-inline: auto;
-    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video) {
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    object-fit: contain;
-  }
   /* Selected whole: a tint over it, reaching a little past its edges. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-slot="media-block"][data-selected]:not([data-empty]))
     :where([data-slot="media-frame"])::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: -6px;
-    border-radius: 4px;
-    background: var(--editor-selected);
     pointer-events: none;
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) [data-slot="media-block"][data-selected] ::selection,
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-selected] [data-inactive-selection]) {
-    /* Selected whole, the block shows it; its caption's text isn't highlighted too. */
-    background: transparent;
-  }
   /* A caption: muted, as wide as the block, and gone while it is empty and the cursor is elsewhere. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"] figcaption) {
-    width: 0;
-    min-width: 100%;
-    padding: 6px 0 6px 2px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.875em;
-    line-height: 1.4;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-caption="hidden"] figcaption) {
     display: none;
   }
-  /* Over a player or a page until the block is selected, so a click selects it and a drop lands in the text. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-shield"]) {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    cursor: default;
-  }
   /* The handles: a zone along each side, with a pill that shows while the pointer is on the block. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]) {
-    position: absolute;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     touch-action: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
-    inset-block: 0;
-    width: 15px;
-    cursor: col-resize;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="left"]) {
-    left: 3px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="right"]) {
-    right: 3px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"]) {
-    inset-inline: 0;
-    bottom: 0;
-    height: 15px;
-    cursor: row-resize;
   }
   /* Notion's: a dark pill a little inside the edge, centred on it, ringed in white. It sits on the
      picture, not the page, so its colors are the picture's contrast in either theme, not the theme's. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
-    content: "";
-    width: 6px;
-    height: 48px;
-    max-height: 50%;
-    border: 1px solid rgb(255 255 255 / 0.9);
-    border-radius: 9999px;
-    background: rgb(15 15 15 / 0.6);
-    box-shadow: 0 0 0 1px rgb(15 15 15 / 0.1);
-    opacity: 0;
-    transition: opacity 150ms ease-out;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"])::after {
-    width: 48px;
-    max-width: 50%;
-    height: 6px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-block"]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after,
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible)::after {
-    opacity: 1;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible) {
-    outline: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible)::after {
-    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
-    outline-offset: 2px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
-      opacity: 1;
-    }
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-resizing]) {
     user-select: none;
   }
-  /* Uploading: the file itself, dimmed, here; where another peer uploads it, or did and left (stale), a box of its shape. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-block"][data-status="uploading"])
-    :where([data-slot="media-frame"])
-    > :where(img, video) {
-    opacity: 0.5;
-  }
-  /* With nothing to show yet: its width, else the column's. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"])):not(
-      :has([data-slot="media-frame"] > :is(img, video))
-    ) {
-    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
-    :where([data-slot="media-frame"]):not(:has(> img, > video)) {
-    display: grid;
-    place-items: center;
-    min-height: 4rem;
-    aspect-ratio: var(--editor-media-aspect, 16 / 9);
-    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  /* An image whose source didn't load: why, in its place, as wide as the column unless it has a width. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]:has([data-slot="media-error"])) {
-    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-height: 10rem;
-    aspect-ratio: var(--editor-media-aspect, auto);
-    padding: 1rem;
-    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.875rem;
-    line-height: 1.5;
-    text-align: center;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
-    content: "";
-    width: 32px;
-    height: 32px;
-    margin-block-end: 4px;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3Cpath d='M19 16v3'/%3E%3Cpath d='M19 22h.01'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error-source"]) {
-    color: inherit;
-    font-size: 0.75rem;
-  }
   /* How far it has got, over the file; when it failed, why, and Retry. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.875rem;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 8px;
-    justify-content: center;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
-    width: 96px;
-    height: 4px;
-    overflow: hidden;
-    border: 0;
-    border-radius: 2px;
-    appearance: none;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
-    background: transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value {
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--foreground, light-dark(#171717, #fafafa));
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
-    padding: 0 4px;
-    border: 0;
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
-    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  /* No source yet: a wide button, with the kind's icon, that opens the picker. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 12px 36px 12px 12px;
-    border: 0;
-    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    text-align: start;
-    cursor: pointer;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
-    background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):focus-visible {
-    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
-    outline-offset: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
-    content: "";
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-inline-end: 12px;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="video"] [data-slot="media-placeholder"])::before {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m10 8.5 5 3.5-5 3.5z'/%3E%3C/svg%3E");
-  }
   /* Files: a row with the file's icon, name and size, that downloads it on click. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-node="file"]) {
-    margin-block: 1px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-node="file"]:not([data-empty])) {
-    padding: 6px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"] [data-slot="media-placeholder"])::before {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]) :where([data-slot="media-frame"]) {
-    display: flex;
-    align-items: center;
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    transition: background-color 20ms ease-in;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-row"]) {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    min-width: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 3px;
-    min-width: 0;
-    min-height: 28px;
-    padding: 2px;
-    color: inherit;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
-    content: "";
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    background: currentColor;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
-      center / 80% no-repeat;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-name"]) {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: pre;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
-    flex: none;
-    margin-inline-start: 3px;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 12px;
-    line-height: 16px;
     white-space: pre;
-  }
-  /* Uploading: the name, dimmed, and how far it has got. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-link"]) {
-    cursor: default;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-name"]) {
-    opacity: 0.6;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
-    flex: none;
-    width: 64px;
-    height: 4px;
-    margin-inline-start: 6px;
-    overflow: hidden;
-    border: 0;
-    border-radius: 2px;
-    appearance: none;
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
-    background: transparent;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value {
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  /* Failed or unfinished: says so, with Retry or Remove. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
-    flex: none;
-    margin-inline-start: 6px;
-    color: var(--destructive, light-dark(#b91c1c, #f87171));
-    font-size: 12px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
-    flex: none;
-    margin-inline-start: 4px;
-    padding: 0 4px;
-    border: 0;
-    border-radius: max(0px, calc(var(--radius, 10px) - 6px));
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: 12px;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
-    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
-  }
-  /* In a line: as tall as the text. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"]) {
-    display: inline;
-    height: 1.2em;
-    width: auto;
-    vertical-align: -0.2em;
-    border-radius: 2px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"].ProseMirror-selectednode) {
-    outline: 2px solid var(--primary, light-dark(#2563eb, #60a5fa));
   }
 }
 
 @layer editor-components.embed {
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"] [data-slot="media-placeholder"])::before {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
-  }
-
-  /* Embeds: a frame of the provider's height, or its shape. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"]) :where([data-slot="media-frame"]) {
-    height: var(--editor-media-height, auto);
-    aspect-ratio: var(--editor-media-aspect, auto);
-    border-radius: max(0px, calc(var(--radius, 10px) - 8px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="embed"][data-empty], [data-node="embed"][data-unsupported])
-    :where([data-slot="media-frame"]) {
-    height: auto;
-    aspect-ratio: auto;
-    background: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"]) :where(iframe) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: inherit;
-  }
-  /* A frame whose page names no color scheme, as most don't, is drawn on the browser's opaque white
-     when the editor's scheme is dark, until the page paints over it. In light, the schemes agree and
-     the frame stays clear over its background. A provider's page paints its own player or card, so it
-     stays light; any other page (the generic provider's) does only while it loads, then takes the
-     editor's scheme, so a page with no background of its own keeps the white under its dark text. */
-  :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where([data-node="embed"]:not([data-provider="iframe"]), [data-node="embed"][data-loading])
-    :where(iframe) {
-    color-scheme: light;
-  }
-  /* Loading: a spinner in the middle of the frame until it has loaded. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 1rem;
-    height: 1rem;
-    margin: -0.5rem;
-    border: 2px solid var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: editor-embed-spin 0.8s linear infinite;
-  }
-  @keyframes editor-embed-spin {
-    to {
-      rotate: 1turn;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
-      animation-duration: 2.4s;
-    }
-  }
   /* A link no provider takes: the link, muted. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="embed-unsupported"]) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.125rem;
-    min-height: 3rem;
-    padding: 0.75rem 0.875rem;
-    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    background: var(--muted, light-dark(#f5f5f5, #262626));
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.875rem;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="embed-unsupported"]) :where(a) {
-    color: var(--foreground, light-dark(#171717, #fafafa));
     overflow-wrap: anywhere;
   }
   /* A bookmark's card: the page's words on the left, its picture on the right. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]) {
-    display: flex;
-    min-height: 6.75rem;
-    overflow: hidden;
-    border: 1px solid var(--border, light-dark(#e5e5e5, #2e2e2e));
-    border-radius: max(0px, calc(var(--radius, 10px) - 2px));
-    color: inherit;
-    text-decoration: none;
     user-select: none;
   }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]):hover {
-      background: var(--accent, light-dark(#f5f5f5, #2a2a2a));
-    }
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-text"]) {
-    display: flex;
-    flex: 4 1 180px;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-    padding: 0.75rem 0.875rem 0.875rem;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-title"]) {
-    overflow: hidden;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
   /* While fetchBookmark looks it up, the host stands in for its title, muted. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="bookmark"][data-loading]) :where([data-slot="bookmark-title"]) {
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-description"]) {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: var(--muted-foreground, light-dark(#737373, #a3a3a3));
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-url"]) {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    margin-top: auto;
-    overflow: hidden;
-    font-size: 0.75rem;
-    line-height: 1rem;
     white-space: nowrap;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-url"]) > :where(span) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-icon"]) {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-image"]) {
-    flex: 1 1 180px;
-    max-width: 250px;
-    min-height: 100%;
-    margin: 0;
-    object-fit: cover;
   }
 }
 
 @layer editor-components.columns {
-  /* Columns, from @editor-components/columns: shares of the row in --editor-column-width (or, while a
-     resize moves, --editor-column-preview-width), the gaps between. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
-    display: flex;
-    gap: 46px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
-    flex: var(--editor-column-preview-width, var(--editor-column-width, 1)) 1 0;
-    min-width: 0;
-    padding-block: 12px;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) > :where(* + *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  /* Narrow, the columns stand one under another. */
-  @media (max-width: 40rem) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
-      flex-direction: column;
-      gap: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
-      flex: none;
-      padding-block: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"] + [data-node="column"]) {
-      margin-block-start: var(--editor-block-gap);
-    }
-  }
   /* Where a dragged block will go beside another: a line down that side. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop]) {
-    position: relative;
-  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    width: 2px;
-    background: var(--primary, light-dark(#2563eb, #60a5fa));
     pointer-events: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="left"])::after {
-    inset-inline-start: calc(-2 * 2px);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="right"])::after {
-    inset-inline-end: calc(-2 * 2px);
-  }
-  /* Beside a column, in the middle of the gap. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="left"])::after {
-    inset-inline-start: calc((46px + 2px) / -2);
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="right"])::after {
-    inset-inline-end: calc((46px + 2px) / -2);
   }
   /* A drop beside a block takes the place of the line between blocks, which the drag would show. */
   :where(:has([data-column-drop]) > [data-slot="editor-drop-indicator"]) {
     display: none;
-  }
-}
-
-@layer editor-components.comments {
-  /* Commented text, from @editor-components/comments, and the comment that is open. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
-    background: light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16));
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
-    background: light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34));
-  }
-}
-
-@layer editor-components.review {
-  /* Suggested edits, from @editor-components/review's suggestions: inserted text underlined in
-     one color, deleted text struck through in another, and a whole block the same. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
-    color: light-dark(#15803d, #4ade80);
-    background: light-dark(rgb(22 163 74 / 0.1), rgb(74 222 128 / 0.12));
-    text-decoration: underline;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(del[data-id]) {
-    color: light-dark(#b91c1c, #f87171);
-    text-decoration: line-through;
-  }
-}
-
-@layer editor-components.message {
-  /* A message box's list items keep a little air, though its blocks have none between them. */
-  :where([data-slot="message-composer"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(li),
-  :where([data-slot="message-composer"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
-    margin-block-start: 0.125rem;
-  }
-
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: var(--editor-font-size);
-    line-height: var(--editor-line-height);
-    font-weight: 400;
-    letter-spacing: normal;
-  }
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  /* A box (code, a quote, a callout) keeps its room past the gap, as it does on a page. */
-  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + :is(pre, blockquote, aside)) {
-    margin-block-start: calc(var(--editor-block-gap) + 0px);
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where(ul, ol, [data-node="checklist_item"])
-    + :where(ul, ol, [data-node="checklist_item"]) {
-    margin-block-start: var(--editor-block-gap);
-  }
-  :where([data-slot="message"])
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-    > :where([data-node="checklist_item"])
-    + :where([data-node="checklist_item"]) {
-    margin-block-start: var(--editor-block-gap);
-  }
-
-  /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
-  :where([data-slot="message-caret"]) {
-    display: inline-block;
-    inline-size: 0.625em;
-    block-size: 0.625em;
-    margin-inline-start: 0.25em;
-    border-radius: 9999px;
-    background: currentColor;
-    vertical-align: baseline;
-    animation: editor-message-caret 1.2s ease-in-out infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="message-caret"]) {
-      animation: none;
-    }
-  }
-  @keyframes editor-message-caret {
-    50% {
-      opacity: 0.25;
-    }
   }
 }

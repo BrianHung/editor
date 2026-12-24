@@ -17,15 +17,12 @@
     "url": "git+https://github.com/BrianHung/editor.git",
     "directory": "packages/table"
   },
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "engines": {
     "node": ">=20"
   },
   "files": [
-    "dist",
-    "src/styles.css"
+    "dist"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -40,7 +37,6 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
-    "./styles.css": "./src/styles.css",
     "./package.json": "./package.json"
   },
   "imports": {
