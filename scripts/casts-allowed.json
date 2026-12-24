@@ -51,8 +51,8 @@
   },
   {
     "file": "packages/emoji/src/react/picker.tsx",
-    "code": "mergeProps(props ?? {}, own) as P & O",
-    "why": "`merge`: react-aria's `mergeProps` types its result from a tuple of known props, which a getter's generic `P` can't be shown to be."
+    "code": "mergePartProps(own, props ?? {}) as P & O",
+    "why": "`merge`: `mergePartProps` returns a record of whatever props it was given, which a getter's generic `P` and `O` can't be shown to be."
   },
   {
     "file": "packages/markdown/src/markdown.ts",

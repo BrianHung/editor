@@ -55,7 +55,7 @@ function Menu() {
   );
 }
 
-test("typing and moving the highlight render only the parts whose slice changed", async () => {
+test("typing and keys redraw only the parts whose slice changed", async () => {
   render(
     <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi</p>">
       <Menu />

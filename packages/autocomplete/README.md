@@ -111,9 +111,11 @@ The trigger and query sit in a `[data-autocomplete-query="@"]` span, and the pla
 - `open` and `anchor`, a `VirtualAnchor` at the query's chip, for a popover.
 - `popupProps`, to spread on the popover's popup, so a press in it keeps the text's focus.
 - `options`, the same in `groups` by section, `pending`, and the `query` typed after the trigger.
-- `highlighted` and `highlightedOption`, for a preview beside the list. `useCompletionPreview(popup, { open, highlighted, preview })` gives the preview once the highlight moves, and the row's middle (`top`) to center it on.
+- `highlighted` and `highlightedOption`, for a preview beside the list, with `highlightReason` and `moved`, whether a person has moved it. `useCompletionPreview(popup, { open, highlighted, preview })` gives the preview once one has, and the row's middle (`top`) to center it on.
 - `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
-- `highlight(index)`, `accept(index)` and `close()`.
+- `highlight(index, source)`, `accept(index, source)` and `close(source)`, where `source` says why (`{ reason: "pointer", event }`).
+
+`useAutocomplete({ onOpenChange, onQueryChange, onHighlightChange })`, like `autocompletion`'s options of the same names, hears each change with its details: `details.reason` (`"input"` for typing, `"keyboard"`, `"pointer"`, `"focus-out"`) and `details.cancel()`, which keeps the list as it was.
 
 The parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row), `Label` (the match in `<mark>`s) and `Status` (shown while no options are). Mark an option's hints, such as a key, `aria-hidden`, so its name is its label.
 
@@ -149,5 +151,5 @@ const list = useAutocomplete<Block>();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `CompletionContext`, `autocompletion.open`, `autocompletion.openWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompletionOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `AutocompletionOptions`, `CompletionState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
-| `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |
+| `@editor-components/autocomplete` | `autocompletion`, `completionSource`, `CompletionContext`, `autocompletion.open`, `autocompletion.openWith`, `autocompletion.close`, `autocompletion.accept`, `autocompletion.acceptAt`, `autocompletion.highlight`, `autocompletion.setList`, `autocompletion.optionId`, `autocompletionOf`, `autocompletion.matchLabel`, `autocompletion.matchKeyword`, `autocompletion.queryOf`, `autocompletion.listener`, `AutocompletionOptions`, `AutocompletionListeners`, `CompletionState`, `Completion`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseAutocompleteOptions`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

@@ -41,7 +41,7 @@ export interface RootProps<C extends Completion = Completion> {
 /** Gives the parts the list from `useAutocomplete`. */
 export function Root<C extends Completion>({ value, children }: RootProps<C>) {
   const id = useId();
-  const list = useValueStore(value as UseAutocomplete);
+  const list = useValueStore<UseAutocomplete>(value);
   const context = useMemo((): Value => ({ list, id }), [list, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }

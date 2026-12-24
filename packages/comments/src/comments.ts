@@ -398,7 +398,7 @@ export interface CommentsOptions {
 }
 
 /** The `onActiveChange` listeners `comments(…)` gives. */
-export const activeListener = Facet.define<ChangeListener<string | null>>({ name: "commentsActiveListener" });
+export const activeListener = Facet.define<ChangeListener<string | null>>({ name: "activeListener" });
 
 /** What a canceled change's undoing is marked with, so the listeners don't hear it as one of its own. */
 const canceled: ChangeSource = { reason: "cancel" };

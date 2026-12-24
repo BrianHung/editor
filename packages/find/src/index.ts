@@ -296,16 +296,13 @@ const openFindWith =
     return true;
   };
 
-/**
- * Look for `query`, with `options` changed as given, and select the first match from the selection
- * on; `source` says why (`{ reason: "input", event }` from a field).
- */
+/** Look for `query`, with `options` changed as given, and select the first match from the selection on. */
 const setFindQuery =
-  (query: string, options?: Partial<FindQuery>, source?: ChangeSource): Command =>
+  (query: string, options?: Partial<FindQuery>): Command =>
   (state, dispatch) => {
     const find = key.getState(state);
     if (!find) return false;
-    dispatch?.(from(update(state, find, { query, options }), source));
+    dispatch?.(update(state, find, { query, options }));
     return true;
   };
 
@@ -401,7 +398,10 @@ find.replace = replaceMatch;
 /** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
 find.replaceAll = replaceAllMatches;
 
-/** Look for `query`, with `options` changed as given, and select the first match from the selection on; `source` says why. */
+/**
+ * Look for `query`, with `options` changed as given, and select the first match from the selection
+ * on. Mark the transaction with why (`markSource`) for the listeners.
+ */
 find.setQuery = setFindQuery;
 
 /**

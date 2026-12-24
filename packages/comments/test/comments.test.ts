@@ -264,7 +264,7 @@ test("text typed at a nested comment's start is the outer's", () => {
   ]);
 });
 
-test("onActiveChange hears why a comment became active, and cancel keeps the one before", () => {
+test("onActiveChange hears why, and cancel keeps the active one", () => {
   const heard: string[] = [];
   const extension = union(
     basicSetup(),

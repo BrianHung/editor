@@ -56,7 +56,7 @@ The hooks and parts read react-prosemirror's contexts, so they also work inside 
 | Import | Contents |
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `stateAttributes`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef` |
+| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `stateAttributes`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`, `useValueStore`, `useStoreSlice`, `ValueStore` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |
@@ -94,6 +94,7 @@ From `@editor-components/react/utils`, React helpers that know nothing of editor
 - `preventable(event)` gives an event `preventEditorHandler()` before your handler sees it, and `skipsEditorHandler(event)` says whether the handler called it, for a part that runs its own handler after yours.
 - `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
 - `useLatest(value)` holds the last committed render's value, for a key or listener created once.
+- `useValueStore(value)` gives a Root's value to its parts as a store that stays the same object, and `useStoreSlice(store, select, equal)` reads a part's slice of it: a part whose slice is equal doesn't draw again.
 - `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
 - `shallowEqual(a, b)` compares two objects' own fields, for `useEditorState`'s `equal`.
 

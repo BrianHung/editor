@@ -43,8 +43,7 @@ const noRef = () => {};
  * `own` with the caller's `props` over them, as a part merges them: the caller's handler first, then
  * the getter's unless it called `event.preventEditorHandler()`. The caller's ref replaces `own`'s placeholder.
  */
-const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O =>
-  mergePartProps(own as Record<string, unknown>, (props ?? {}) as Record<string, unknown>) as P & O;
+const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => mergePartProps(own, props ?? {}) as P & O;
 
 /** Options for `useEmojiMenu`. */
 export interface UseEmojiMenuOptions {

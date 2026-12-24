@@ -56,11 +56,11 @@ const isHandler = (key: string, value: unknown): value is (event: SyntheticEvent
  * unless it called `event.preventEditorHandler()`; classes joined; the given style over the part's;
  * any other given prop in place of the part's.
  */
-export function mergePartProps(own: Readonly<Record<string, unknown>>, given: Readonly<Record<string, unknown>>): Record<string, unknown> {
+export function mergePartProps(own: object, given: object): Record<string, unknown> {
   const out: Record<string, unknown> = { ...own };
   for (const [key, value] of Object.entries(given)) {
     if (value === undefined) continue;
-    const mine = own[key];
+    const mine = out[key];
     if (isHandler(key, value) && isHandler(key, mine))
       out[key] = (event: SyntheticEvent) => {
         value(preventable(event));

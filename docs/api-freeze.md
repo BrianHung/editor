@@ -1071,6 +1071,31 @@ editor needs to work; how the text looks is the registry's `editor.css`, which t
 | toolbar | `Toolbar.Button` wrote `data-active`, `data-disabled` | its state `{ active, disabled }` (`ButtonState`), written as `data-*` and given to `className`, `style` and `render` | A state-function class, as every part takes. |
 | mermaid | `pre:has(> [data-slot=code-preview] > [data-mode=preview]) > code { display: none }` in `styles.css` | `nodeAttributes` for `code-text`: `hidden` while the block shows only its diagram | The package's own state, set by the package. |
 
+### Separation round: react-prosemirror's state, change details, parts that select
+
+React is glue over react-prosemirror (4.0.2): its contexts, state store and hooks are the ones the
+parts read, and a feature's state, with why it changed, is its plugin's.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react | `EditorStore`, `createEditorStore`, the store and `drawnOnly` in `EditorContext` | removed; `useEditorState(select, equal)` is react-prosemirror's `useEditorStateSelector` with equality kept, `useMode` and `useEditable` read `useIsEditorStatic()` | react-prosemirror keeps the state for the render it is in and throws away a torn render; a second store kept the committed one beside it. `EditorContext` keeps only what react-prosemirror has no word for: `addExtension` and `reconfigure`, for `Editor.Root`. |
+| react | `Editor.Provider`, `ProviderProps` | removed | The parts work in any react-prosemirror `<ProseMirror>`, the app's own controlled one included: it adds `reactKeys()`, and its dispatch records the transactions (`recordTransactions`) and `settle`s the state. A view the app made without react-prosemirror was Provider's only other use, and no example needed it. |
+| react | `useEditorView()` outside an editor returned null; `useEditorState()` returned the selector of nothing | both throw `react/outside-editor` | react-prosemirror's hooks have no editor to read outside a `<ProseMirror>`. `usePhrase` still says English there. |
+| react | `useExtension` under an app's own view threw `react/extension-under-provider` | `react/extension-outside-root`, and nothing under a drawn-only view | The code names where it is called, not a removed part. A compartment (`useCompartment`) still swaps under the app's own view, by `compartment.reconfigure` effects. |
+| react | `useCommandEffect` ran its command in a microtask after mount; `useFocusChange`, `useEffectListener` kept a view and listeners of their own | they run in react-prosemirror's `useEditorEffect`, `useEditorEventCallback` and `useEditorEventListener` | Its effects run once the view has the state the render drew, and its callbacks read the view as it is. |
+| react | `mergeRefs` | removed; `useMergedRef(own, passed)` wraps react-prosemirror's `useMergedDOMRefs` | One merge, react-prosemirror's; the wrapper takes the unset refs its types refuse. |
+| react | `onStateChange(state, transactions)`, `onDocChange(doc)` | `onStateChange(state, details)`, `onDocChange(doc, details)`; `details` is an `EditorChangeDetails` (`reason`, `event`, `transactions`, `state`, `cancel()`) | Every change callback is `onXChange(value, details)`; canceling keeps the state as it was. |
+| react/utils | (none) | `useValueStore`, `useStoreSlice`, `ValueStore` | A Root's value as a store, for each part to select its slice: a part whose slice is equal doesn't draw again. |
+| core | (none) | `ChangeDetails`, `ChangeReason`, `ChangeSource`, `ChangeListener`, `changeDetails`, `markSource`, `reasonOf`, `sourceOf`, `tellChange`; the keymaps mark what their commands dispatch with the key (`"editorSource"`, a kept meta) | Why a change happened, read from the transaction: the key, the pointer, a paste, a drop, a cut, typing, another peer, or code. |
+| autocomplete | `highlight(index)`, `acceptAt(index)`; the hook's `close()` | each takes a `source`; `autocompletion({ onOpenChange, onQueryChange, onHighlightChange })`, `useAutocomplete(listeners)`, `autocompletion.listener`, `autocompletion.queryOf`; a list's `highlightReason` and `moved` | The query, its highlight and why it moved are the plugin's; a listener's `cancel()` puts the list back, or closes it for the word where typing changed it. `useCompletionPreview` reads `moved` from the plugin. |
+| find | `find()`, `find.openWith(query)`; `useFind()` | `find({ onOpenChange, onQueryChange })`, `find.listener`; `find.openWith(query, source)`; `useFind(listeners)`, its `setQuery` and `close` a `source` | The same shape as autocomplete's. |
+| comments | `comments.setActive(id)` | `comments.setActive(id, source)`; `comments({ onActiveChange })` | A click in commented text says `"pointer"`; cancel keeps the comment that was active. |
+| code-block/react | `onPick(language)`, after the change | `onPick(language, details)`, before it; `pick(language, source)` | A listener can refuse a pick. |
+| block-handle/react, media/react | `setMenuOpen(open)`, `setPickerOpen(open)` | each takes a `source`, a menu's `onOpenChange` details | The transaction says why the menu opened. |
+| media/react | `Placeholder`'s `onClick` and `onMouseDown` replaced the app's | the app's run first, and `preventEditorHandler()` skips the part's | Every part's handler order. |
+| emoji/react | the prop getters merged with Base UI's `mergeProps`, the getter's handler running whatever the app's did | `mergePartProps` | The same order. |
+| autocomplete, block-handle, code-block, composer, emoji, link-popover, math, media, message, page, table | `@base-ui/react` as an optional peer | removed | None of them imports it. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked
@@ -1090,7 +1115,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 339 values and 351 types.
+107 entries: 341 values and 352 types.
 
 | Entry | Names |
 |---|---|
@@ -1190,7 +1215,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/page` | `pageAttrs`, `pageAttrsOf`, `pageTitle`, `pageTitleOf`, `PageAttrs` (type), `PageFont` (type), `PageTitleOptions` (type) |
 | `@editor-components/page/react` | `parts as PageHeader`, `isImageIcon`, `usePageAttrs`, `usePageHeader`, `UsePageAttrs` (type), `UsePageHeader` (type) |
 | `@editor-components/react` | `index_parts as Editor`, `PortalContainerProvider`, `ariaKeyShortcuts`, `elementAnchor`, `fieldKeyDown`, `isComposingKey`, `joinProps`, `keepFocus`, `lineAnchor`, `preventEditorHandler`, `rangeAnchor`, `rectOf`, `useCommand`, `useCommandEffect`, `useCompartment`, `useCopy`, `useEditable`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `useMode`, `useNodeAttributes`, `useNodeParts`, `useNodeProps`, `usePhrase`, `usePortalContainer`, `useTextDirection`, `withStyle`, `CloseOptions` (type), `DocRange` (type), `FieldKeyEvent` (type), `NodeProps` (type), `PartProps` (type), `PartState` (type), `Phrase` (type), `PortalContainerProviderProps` (type), `PreventableEvent` (type), `RenderProp` (type), `UseCopy` (type), `UseCopyOptions` (type), `UseKeymapOptions` (type), `VirtualAnchor` (type) |
-| `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `preventable`, `shallowEqual`, `skipsEditorHandler`, `stateAttributes`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `usePart`, `SetRef` (type), `UsePartParameters` (type) |
+| `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `preventable`, `shallowEqual`, `skipsEditorHandler`, `stateAttributes`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `usePart`, `useStoreSlice`, `useValueStore`, `SetRef` (type), `UsePartParameters` (type), `ValueStore` (type) |
 | `@editor-components/react/tokens` | `editorTokens`, `isEditorToken`, `tokenGroups`, `EditorToken` (type), `TokenGroup` (type), `TokenName` (type), `TokenSpec` (type) |
 | `@editor-components/react/tokens.stylex` | `tokens` |
 | `@editor-components/review` | `review`, `suggestions`, `BlocksReplacedReason` (type), `Change` (type), `ReplacedBlocks` (type), `SuggestionsOptions` (type) |

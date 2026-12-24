@@ -36,7 +36,7 @@ declare namespace find {
     var close: Command.Named;
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
-    var setQuery: (query: string, options?: Partial<FindQuery>, source?: ChangeSource) => Command;
+    var setQuery: (query: string, options?: Partial<FindQuery>) => Command;
     var setReplacement: (replacement: string) => Command;
 }
 export { type FindListeners, type FindMatch, type FindQuery, type FindState, find, findOf };

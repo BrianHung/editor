@@ -76,7 +76,7 @@ const type = async (view: EditorView, text: string) => {
   await settle();
 };
 
-test("a / menu in plain DOM: typing, keys and the pointer drive it, each with why", async () => {
+test("a plain DOM / menu hears typing, keys and the pointer", async () => {
   const view = mount();
   await type(view, " /");
   expect(rows().map((row) => row.textContent)).toEqual(["Heading", "Quote", "Divider"]);

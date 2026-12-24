@@ -1,4 +1,4 @@
-import { createState, union } from "@editor-components/core";
+import { createState, markSource, union } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
@@ -8,7 +8,7 @@ import { find, findOf } from "../src";
 const press = (view: EditorView, key: string, ctrlKey = false) =>
   view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, ctrlKey, cancelable: true })));
 
-test("find's listeners hear why it opens and what it looks for, and cancel keeps it", () => {
+test("find's listeners hear why, and cancel keeps it open", () => {
   const heard: string[] = [];
   let refuse = false;
   const state = createState(
@@ -26,7 +26,7 @@ test("find's listeners hear why it opens and what it looks for, and cancel keeps
   );
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
   press(view, "f", true);
-  find.setQuery("one", undefined, { reason: "input" })(view.state, view.dispatch);
+  find.setQuery("one")(view.state, (tr) => view.dispatch(markSource(tr, { reason: "input" })));
   refuse = true;
   press(view, "Escape");
   expect(findOf(view.state)).toMatchObject({ open: true, query: "one" });

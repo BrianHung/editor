@@ -54,7 +54,7 @@ function Preview() {
   return null;
 }
 
-test("the preview waits for a person to move the highlight, then centers on it", async () => {
+test("the preview waits for a person's move, then centers on it", async () => {
   popup = popupWith();
   render(
     <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi</p>">
