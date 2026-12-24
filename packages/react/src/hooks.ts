@@ -104,15 +104,22 @@ export function useEditorState(select: (state: EditorState) => unknown = same, e
 }
 
 /**
- * ProseMirror's `EditorView`, or null before it mounts and under `Editor.Static`. Use it in effects
- * and event handlers; one that only runs a command on it is `useEditorEventCallback`'s.
+ * ProseMirror's `EditorView`, or null before it mounts, under `Editor.Static` and outside an editor
+ * (a menu that also serves fields of its own). Use it in effects and event handlers; one that only
+ * runs a command on it is `useEditorEventCallback`'s.
  */
 export function useEditorView(): EditorView | null {
   const [view, setView] = useState<EditorView | null>(null);
-  useEditorEffect((mounted) => {
-    setView(mounted);
-    return () => setView(null);
-  }, []);
+  try {
+    // biome-ignore lint/correctness/useHookAtTopLevel: outside a <ProseMirror> it throws before it keeps any hook state, and a component is inside one or not for its whole life.
+    useEditorEffect((mounted) => {
+      setView(mounted);
+      return () => setView(null);
+    }, []);
+  } catch (error) {
+    // react-prosemirror's context is private: outside a <ProseMirror> its effect throws a TypeError reading it.
+    if (!(error instanceof TypeError)) throw error;
+  }
   return view;
 }
 
