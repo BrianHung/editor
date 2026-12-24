@@ -20,16 +20,19 @@ import * as react from "react";
 import { ComponentProps, RefCallback, KeyboardEvent } from "react";
 import * as _base_ui_react_toolbar from "@base-ui/react/toolbar";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { useRender } from "@base-ui/react/use-render";
 import { Command } from "@editor-components/core";
+import { PartProps, PartState, VirtualAnchor } from "@editor-components/react";
 import { Attrs } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
-import { VirtualAnchor } from "@editor-components/react";
 type RootProps = ComponentProps<typeof Toolbar.Root>;
 type GroupProps = ComponentProps<typeof Toolbar.Group>;
 declare const Root: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarRootProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Group: react.ForwardRefExoticComponent<Omit<Omit<_base_ui_react_toolbar.ToolbarGroupProps, "ref"> & react.RefAttributes<HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
-interface ButtonProps extends Omit<useRender.ComponentProps<"button">, "disabled"> {
+interface ButtonState extends PartState {
+    active: boolean;
+    disabled: boolean;
+}
+interface ButtonProps extends Omit<PartProps<"button", ButtonState>, "disabled"> {
     disabled?: boolean | ((state: EditorState) => boolean) | undefined;
     command?: Command | undefined;
     active?: boolean | undefined;
@@ -52,6 +55,7 @@ declare const toolbar_Block: typeof Block;
 type toolbar_BlockProps = BlockProps;
 declare const toolbar_Button: typeof Button;
 type toolbar_ButtonProps = ButtonProps;
+type toolbar_ButtonState = ButtonState;
 declare const toolbar_Group: typeof Group;
 type toolbar_GroupProps = GroupProps;
 declare const toolbar_Mark: typeof Mark;
@@ -61,7 +65,7 @@ type toolbar_RootProps = RootProps;
 declare const toolbar_Separator: typeof Separator;
 type toolbar_SeparatorProps = SeparatorProps;
 declare namespace toolbar {
-    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
+    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, type toolbar_ButtonState as ButtonState, toolbar_Group as Group, type toolbar_GroupProps as GroupProps, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
 }
 interface UseBubbleMenuOptions {
     show?: ((state: EditorState) => boolean) | undefined;
