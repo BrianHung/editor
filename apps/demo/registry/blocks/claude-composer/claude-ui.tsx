@@ -3,7 +3,7 @@ import type { ComponentProps, ComponentType } from "react";
 
 export type Icon = ComponentType<SFIconProps>;
 
-/** The box's text, and its quieter labels (claude-composer.css). */
+/** The box's text, and its quieter labels. */
 export const TEXT = "text-[color:light-dark(rgb(0_0_0_/_0.9),_rgb(255_255_255_/_0.93))]";
 export const MUTED = "text-[color:light-dark(rgb(0_0_0_/_0.6),_rgb(255_255_255_/_0.57))]";
 export const HOVER = "hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))]";
@@ -52,5 +52,5 @@ export const VoiceGlyph = (props: ComponentProps<"svg">) => (
   </Glyph>
 );
 
-/** A button's hint (`EditorTooltip`): near-black in both modes, then the key that does the same, dimmed (claude-composer.css). */
+/** A button's hint (`EditorTooltip`): near-black in both modes, then the key that does the same, dimmed. */
 export const TIP = "claude-tip max-w-[232px] text-left";
