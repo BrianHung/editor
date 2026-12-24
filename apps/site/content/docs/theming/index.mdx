@@ -71,7 +71,9 @@ export const menuItem =
 Every menu row in every menu follows, as each composes `menuItem`. Each part also takes a `className`, merged with its own by `cn()`, and names itself in `data-slot`, with its state in `data-*` attributes:
 
 ```tsx
-<SlashMenu className="w-80" />
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+<SlashMenu className="w-80" />;
 ```
 
 ```css

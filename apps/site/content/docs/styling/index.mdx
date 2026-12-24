@@ -110,7 +110,9 @@ The parts read shadcn/ui's variables directly: menus read `--popover`, `--accent
 To change one part only, give it a class, or set a variable on it by its `data-slot`:
 
 ```tsx
-<MentionMenu className="w-88" />
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+<MentionMenu className="w-88" />;
 ```
 
 ```css title="app/globals.css"
