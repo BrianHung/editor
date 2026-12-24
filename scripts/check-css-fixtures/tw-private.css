@@ -1,0 +1,8 @@
+/* A look reaching into Tailwind's private variables for a part's shadow. */
+@layer utilities {
+  @scope (.style-notion) {
+    /* r */ [data-slot="media-toolbar-bar"] {
+      --tw-shadow: var(--notion-shadow) 0 4px 12px;
+    }
+  }
+}

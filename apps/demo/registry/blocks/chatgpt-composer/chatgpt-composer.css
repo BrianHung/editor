@@ -21,7 +21,8 @@
   editor-components.styles,
   editor-components.state;
 @layer editor-components.styles {
-  /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
+  /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted
+     text */
   .style-chatgpt {
     --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
     --chatgpt-panel-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
@@ -71,7 +72,8 @@
       height: 16px;
     }
 
-    /* A pasted link's: in the text's color, as ChatGPT's box sets its links (the globe too), the address breaking anywhere at the box's edge while the globe stays with its first character. */
+    /* A pasted link's: in the text's color, as ChatGPT's box sets its links (the globe too), the address
+       breaking anywhere at the box's edge while the globe stays with its first character. */
     .style-chatgpt [data-node="mention"][data-kind="link"] {
       color: inherit;
     }
@@ -101,7 +103,8 @@
 }
 @layer utilities {
   @scope (.style-chatgpt) {
-    /* The box's icon buttons (your ghost Button): a faint fill under the pointer, no press, each icon its own size. */
+    /* The box's icon buttons (your ghost Button): a faint fill under the pointer, no press, each icon its own
+       size. */
     @media (hover: hover) {
       :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer:hover,
       :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer:where(.dark, .dark *):hover {
@@ -112,7 +115,7 @@
       background-color: var(--chatgpt-menu-item-fill);
     }
     :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer:active:not([aria-haspopup]) {
-      --tw-translate-y: 0px;
+      translate: none;
     }
 
     /* The box's buttons' hints: a dark capsule under the button, its keys in a lighter one. */
@@ -124,7 +127,6 @@
       font-weight: 600;
       color: var(--chatgpt-tooltip-popup-text);
       font-size: 14px;
-      --tw-leading: 18px;
       line-height: 18px;
       box-shadow: 0 8px 18px var(--chatgpt-tooltip-popup-shadow);
     }

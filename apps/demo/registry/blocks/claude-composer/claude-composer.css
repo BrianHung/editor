@@ -65,7 +65,8 @@
 }
 @layer utilities {
   @scope (.style-claude) {
-    /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph its own size */
+    /* The box's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each glyph
+       its own size */
     @media (hover: hover) {
       :where(.style-claude, .style-claude *).cn-claude-composer-icon:hover,
       :where(.style-claude, .style-claude *).cn-claude-composer-icon:where(.dark, .dark *):hover {
@@ -76,7 +77,7 @@
       background-color: var(--claude-button-hover);
     }
     :where(.style-claude, .style-claude *).cn-claude-composer-icon:active:not([aria-haspopup]) {
-      --tw-translate-y: 0px;
+      translate: none;
     }
 
     /* The box's buttons' hints: near-black in both modes, the keys after the label, dimmed. */
@@ -88,7 +89,6 @@
       padding-block: 3px;
       color: var(--claude-menu-highlighted-muted-text);
       font-size: 13px;
-      --tw-leading: 18px;
       line-height: 18px;
       box-shadow: var(--claude-tip-shadow);
     }

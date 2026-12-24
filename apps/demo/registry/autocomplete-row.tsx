@@ -160,9 +160,9 @@ export function MenuSkeleton({
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
           key={i}
-          className="cn-autocomplete-row-menu-skeleton flex h-[calc(var(--editor-menu-item-height)+6px)] items-center gap-2 px-2"
+          className="cn-autocomplete-row-menu-skeleton flex h-[calc(var(--editor-menu-item-height)+6px)] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding)"
         >
-          <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-(--editor-icon-size) flex-none justify-center">
+          <span className="cn-autocomplete-row-menu-skeleton-icon-size flex w-[var(--editor-menu-icon-size,var(--editor-icon-size))] flex-none justify-center">
             <span className="cn-autocomplete-row-menu-skeleton-menu-skeleton h-4.5 w-4 rounded-sm bg-muted" />
           </span>
           <span

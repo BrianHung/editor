@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
           data-slot="media-toolbar-bar"
           aria-label={label}
           className={cn(
-            "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-popover p-0.5 text-popover-foreground shadow-md",
+            "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-popover p-0.5 text-popover-foreground shadow-editor-toolbar",
             className,
           )}
           {...props}

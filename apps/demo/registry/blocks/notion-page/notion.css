@@ -196,7 +196,7 @@
     --editor-tooltip-line-height: 1.4;
     --editor-tooltip-shadow: var(--notion-shadow) 0 4px 12px -2px, var(--notion-shadow-dark) 0 0 0 1px inset;
     --editor-toolbar-border-width: 0px;
-    --editor-toolbar-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    --editor-toolbar-shadow: var(--notion-popup-shadow);
     --editor-tooltip-duration: 50ms;
     --editor-bullet-layout: box;
     --editor-number-layout: box;
@@ -225,7 +225,13 @@
     --editor-toolbar-separator: var(--notion-menu-separator);
     --editor-popup-radius: 10px;
     --editor-menu-label-padding: 6px 8px 8px;
-    --editor-popup-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    /* Popups, the toolbar and the box a comment is written in lift on one shadow, and in dark on a
+       ring of the border's color. The fields have a hairline ring, and the media picker's tabs a rule. */
+    --notion-popup-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    --editor-popup-shadow: var(--notion-popup-shadow);
+    --notion-field-ring: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --notion-tab-rule: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+    --notion-outline-glow: light-dark(transparent, #d3d3d3);
     --editor-button-hover: var(--muted);
     --editor-menu-item-highlight: var(--accent);
     --editor-menu-item-radius: 6px;
@@ -261,7 +267,9 @@
     --editor-menu-shortcut-tracking: normal;
     --editor-outline-line: var(--notion-rule-strong);
     --editor-outline-line-active: var(--notion-outline-active);
-    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
+    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and go at
+       once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and goes at once; a
+       tooltip fades in over 50ms; the handle fades in and out over 200ms. */
     --editor-menu-duration: 200ms;
     --editor-menu-typed-duration: 200ms;
     --editor-menu-easing: ease;
@@ -269,65 +277,48 @@
     /* Set here, not left to the default, so a Notion box inside another look keeps Notion's fill. */
     --editor-composer-background: var(--background);
   }
+  .style-notion:where(.dark, .dark *) {
+    --editor-popup-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+    --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+  }
   @scope (.style-notion) {
-    /* .style-notion [data-slot="comment-popover"]: measured apart from the look's text. */
-    .style-notion [data-slot="comment-popover"] {
-      --editor-h2-padding: 28px;
-      --editor-h3-padding: 24px;
-      --editor-quote-padding: 0 0 0 22px;
-      --editor-code-padding: 0.2em 0.4em;
-      --editor-divider-space: 6px;
-      --editor-callout-padding: 12px;
+    /* The comment box sets its own measurements, apart from the page's text: a popup's fill, no room around
+       its lines and lists, 20px buttons. */
+    [data-slot="comment-popover"] {
+      --editor-composer-button-size: 20px;
+      --editor-composer-background: var(--popover);
+      --editor-composer-padding: 9px 10px;
+      --editor-composer-focus-border: var(--notion-border-popover);
+      --editor-composer-focus-shadow: var(--notion-popup-shadow);
+      --editor-composer-content-padding: 0;
+      --editor-list-padding: 0px;
+      --editor-list-marker-inset: 0px;
+      --editor-block-padding: 0px;
+      --editor-text-padding: 0px;
     }
+
     /* The block menu, measured apart from the look's other menus: its labels' room, and it grows from its
        middle where the others grow from the side they open from. */
     [data-menu="block"] {
       --editor-menu-label-padding: 7px 8px 7px;
       --editor-menu-origin: center;
     }
-    /* [data-slot="comment-popover"]: measured apart from the look's other menus. */
-    [data-slot="comment-popover"] {
-      --editor-composer-button-size: 20px;
-      --editor-composer-background: var(--popover);
-      --editor-composer-padding: 9px 10px;
-      --editor-composer-focus-border: var(--notion-border-popover);
-      --editor-composer-focus-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-      --editor-composer-content-padding: 0;
-      --editor-list-padding: 0px;
-      --editor-list-marker-inset: 0px;
-      --editor-block-padding: 0px;
-    }
-    /* [data-menu="color"]: measured apart from the look's other menus. */
+
+    /* The color menu: 26px swatches, and more room under its headings. */
     [data-menu="color"] {
       --editor-menu-icon-size: 26px;
       --editor-menu-label-padding: 6px 8px 9.5px;
     }
-    /* Notion's measured greys, blue and corners, where the defaults now follow the shadcn theme. */
+
+    /* The text: what the tokens don't reach, as measured. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
       right: calc(3px / -2 - 0.5px);
       width: 3px;
     }
-
-    /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
-      background: transparent;
-      border-color: var(--primary);
-    }
-
-    /* * The page's blocks, measured in Notion. Every block is 2px in from the text column's sides. A line * of text is 8px over and under its text, so lines are 40px apart; a heading has 32, 28 or 24px * above it, on lines 1.3 times its size. A box (code, a quote, a callout) stands where the text * would, 8px from the blocks around it. * * A list's lines are 3px over and under their text, so they are 30px apart at every level, and a run * of lists of any kind (bullets, numbers, to-dos, toggles) is one list, 8px from the blocks around * it. Each level's text is 32px in; a nested list is 2px in from its parent's text. * * A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text, * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is * 16px text 8px from the blocks around it. A toggle heading's text is 28px in, the button before it. * * Code: inline, 0.2em 0.4em in a 4px radius on normal lines. A block, 22px in and 36px from its top * and bottom, its header in that room: 6px in from the top right, the language (12px) then, 9px on, * Copy, Wrap and ⋯, each 24px with a 4px radius, all #8e8b86. Its caption: 14px, in the text's * quietest grey, right under the box. * * A callout: 12px inside a 1px clear border, a 24px icon box 8px down holding a 21.6px glyph, and * its text 8px in. A divider: a 1px line, 6px over and under it. A link: the text's color, faded, * with a hairline underline. * * The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and * 6.5px below it. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list) {
-      padding-inline-end: 0;
-    }
-
-    /* A toggle with nothing inside has a faint arrow, the placeholder's grey. */
+    /* A numbered list has no inset of its own: its numbers take the markers' room. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
       padding-inline-start: 0;
     }
-
     /* Selected text, in Notion's blue: in the editor alone, so the page around it keeps its own. */
     [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
       background: var(--notion-blue-strong);
@@ -336,152 +327,10 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
     }
-
-    /* The comment box's text is a line, not a page's block: none of the page's room around it. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(pre):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(blockquote):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(hr):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(aside):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(figure):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-inline: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(.prosemirror-flat-list):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-inline-end: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(p):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-end: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(p):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h1:not([data-node="title"])):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h1:not([data-node="title"])):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 32px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(blockquote):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(aside):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(pre):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-end: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: 1em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where(ul):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol, [data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="checklist_item"])
-      + :where([data-node="checklist_item"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block-start: var(--editor-block-gap);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(ul):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
-      > :where(li:first-child):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-start: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"]))))
-      > :where(li:last-child):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-end: 5px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(ul):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(ol):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-inline-start: 0;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(td):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(th):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding: 7px 9px;
-    }
-
-    /* The table of contents and the outline at the page's right edge, measured in Notion: 14px * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline: * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a * 232px card, 13px rows 12px a level. */
+    /* The table of contents and the outline at the page's right edge, measured in Notion: 14px rows 30px
+       tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline: lines 2px
+       tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a * 232px card,
+       13px rows 12px a level. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
       scroll-margin-top: 64px;
       background: var(--editor-selected);
@@ -489,8 +338,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"].ProseMirror-selectednode) {
       background: var(--editor-selected);
     }
-
-    /* Notion's measured text. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
       border-radius: 4px;
       box-shadow:
@@ -499,43 +346,44 @@
         0 0 0 4px var(--editor-selected);
       clip-path: inset(2px -4px round 4px);
     }
-
-    /* A phone has no room beside the menu, and no pointer to show a preview for. */
-    :where(.style-notion) [data-slot="block-selection-band"] {
-      background: var(--notion-blue-faint);
-    }
-
     /* The `/` hint, measured in Notion: fainter than a placeholder. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
       color: var(--notion-text-faint);
     }
 
-    /* Notion's measured toggle heading. */
+    /* The box dragged to select blocks is a faint blue; the drop line is 3px; a space's dot fills its cell. */
+    :where(.style-notion) [data-slot="block-selection-band"] {
+      background: var(--notion-blue-faint);
+    }
+    :where([data-slot="editor-drop-indicator"]) {
+      height: 3px;
+    }
+    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+      inset: 0;
+    }
+
+    /* The text, again: after the rules between, which it must follow. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
       padding-inline-start: 28px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
       margin-block-start: 24px;
     }
-
-    /* Notion's measured callout icon. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
       margin-block-start: 8px;
+      width: 24px;
+      height: 24px;
+      font-size: 21.6px;
     }
-
-    /* Notion's measured callout body. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
       padding: 8px;
     }
-
-    /* Notion's measured toggle button. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
       inset-inline-end: calc(100% + 0px);
       top: calc((1lh - 24px) / 2 + 0px);
       width: 24px;
       height: 24px;
     }
-
     /* A toggle's body lines keep the page's 40px rhythm (8/8); only its summary is a 30px item line. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2),
@@ -590,20 +438,14 @@
       padding-block-start: 8px;
       padding-inline-start: 2px;
     }
-
-    /* Notion's measured toggle list. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
       > :where(:first-child + *) {
       margin-block-start: -1px;
     }
-
-    /* Notion's measured toggle heading. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
       margin-inline-start: 6px;
     }
-
-    /* Notion's measured toggle button. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
       > :where(:first-child)
@@ -615,166 +457,44 @@
       width: 12.8px;
       height: 12.8px;
     }
-
-    /* Notion's measured drop indicator. */
-    :where([data-slot="editor-drop-indicator"]) {
-      height: 3px;
-    }
-
-    /* Notion's measured callout icon. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
-      width: 24px;
-      height: 24px;
-      font-size: 21.6px;
-    }
-
-    /* Notion's measured invisible character, checklist box. */
-    :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
-      inset: 0;
-    }
-
-    /* Notion's measured mark. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(span, mark)[data-background]) {
       border-radius: 6px;
     }
-
-    /* Notion's measured toggle placeholder: a line of text's room above and below, 8px in. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
       padding-block: 8px;
       padding-inline: 8px 2px;
     }
-
-    /* Notion's measured toggle button. */
-
     /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
       margin-block-start: 32px;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="toggle_heading"]:first-child)
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
-      margin-block-start: 0;
-    }
-
-    /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]),
     :where([data-slot="editor-invisible-character"]) {
       color: var(--notion-placeholder);
     }
 
-    /* While a comment is written, the text it is on is drawn as commented text, as it will be once sent. */
-    :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
-      background: var(--notion-comment);
-      border-bottom: 2px solid var(--notion-comment-underline);
-      padding-bottom: 1px;
-    }
-
-    /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(p):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h1):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h2):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h3):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h4):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h5):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
-      > :where(h6):where(:not(:first-child)):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
+    /* A to-do has no inset: its checkbox sits where a list's marker does. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
       padding-inline-start: 0px;
     }
 
-    /* Notion's measured comment popover. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-inline-start: 28px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h1):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h2):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h3):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h4):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h5):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="toggle_heading"])
-      > :where(h6):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block-end: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-slot="toggle-placeholder"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding-block: 8px;
-      padding-inline: 8px 2px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="bullet"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list:not([data-list-kind="plain"])):where(
-        .style-notion [data-slot="comment-popover"],
-        .style-notion [data-slot="comment-popover"] *
-      ) {
-      padding-inline-start: var(--editor-list-indent);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-slot="callout-body"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      padding: 8px;
-    }
-
-    /* Notion's measured code figure. */
+    /* The text, again: after the rules between, which it must follow. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
       padding: 0.375rem 0 0.375rem 2px;
       color: var(--notion-code-caption);
     }
-
-    /* Notion's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
-      inset: 6px 6px auto auto;
-      gap: 9px;
-    }
-
-    /* Notion's measured code header, as it answers the pointer. */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
         background: var(--muted);
         color: var(--notion-gray-quiet);
       }
     }
-
-    /* Notion's measured code actions, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-        color: var(--notion-gray-quiet);
-      }
-    }
-
-    /* Notion's measured comment popover. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="code_figure"]):where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *) {
-      margin-block: calc(var(--editor-block-gap) + 0px) 0px;
-    }
-
     /* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]),
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-slot="embed-unsupported"])
+      :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
       color: var(--foreground);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"]) {
@@ -785,17 +505,9 @@
       width: 1.2em;
       height: 1.2em;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
-      text-decoration-line: underline;
-      text-decoration-color: var(--notion-mention-underline);
-      text-decoration-thickness: 0.8px;
-      text-underline-offset: 0.1em;
-    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
-      color: var(--notion-text-mention);
       font-weight: 400;
     }
-
     /* A page's title, Small text, and the Serif and Mono faces (see the page, below). */
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
       --editor-font: Lyon-Text, Georgia, ui-serif, serif;
@@ -803,13 +515,14 @@
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
       --editor-font: iawriter-mono, Nitti, Menlo, Courier, monospace;
     }
-
-    /* Notion's measured table. */
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="table"], :has(> [data-node="table"])) {
       padding-block: 8px;
     }
-
-    /* * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the * page from edge to edge, its first column 8px in from the text and the page's gutter after its * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is. */
+    /* Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells * 7px
+       9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the page from
+       edge to edge, its first column 8px in from the text and the page's gutter after its last, so a table
+       wider than the text reaches toward the page's right edge, and past it scrolls under a thin grey bar
+       (measured in dark). It is 8px from the blocks around it, as a paragraph is. */
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"], :has(> [data-node="table"])) {
       grid-column: full-start / full-end;
     }
@@ -817,163 +530,97 @@
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
       padding-inline: calc(1 * var(--editor-page-inset) + 8px) calc(1 * var(--editor-page-inset) + 0px);
     }
-
-    /* Notion's measured comment popover. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="table"], :has(> [data-node="table"])):where(
-        .style-notion [data-slot="comment-popover"],
-        .style-notion [data-slot="comment-popover"] *
-      ) {
-      padding-block: 0px;
-    }
-
-    /* Notion's measured math render. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
       border-top: 1px solid var(--notion-code);
     }
-
-    /* Notion's measured math block. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
       border-radius: 10px;
     }
-
-    /* Notion's measured math inline, math block. */
+    /* An equation, empty or invalid: muted on the code's fill, or red; under the pointer, the hover fill. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-      background: var(--notion-code);
       color: var(--notion-text-secondary);
+      background: var(--notion-code);
     }
-
-    /* Notion's measured math block. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
       color: var(--notion-red);
     }
-
-    /* The page's header: see "The page" below. */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]):hover,
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]):hover {
         background: var(--muted);
       }
     }
-
-    /* An image that didn't load, measured in Notion (dark): a grey panel, the words #bdbdbd, the host and icon #8b8b8b. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
-      background: var(--notion-code);
-    }
-
-    /* Notion's measured media resize. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
-      background: color-mix(in oklab, var(--background, var(--primary-foreground)) 90%, transparent);
-    }
-
-    /* Notion's measured media frame. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
       :where([data-slot="media-frame"]):not(:has(> img, > video)) {
       border-radius: 2px;
     }
-
-    /* Notion's measured media error. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
       background: var(--notion-media-error);
     }
-
-    /* Notion's measured media error source. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error-source"]) {
       color: var(--notion-media-error);
     }
-
-    /* Notion's measured media retry, media remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
       border-radius: 4px;
+      background: none;
+      color: inherit;
     }
-
-    /* Notion's measured media placeholder. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
       background: var(--notion-icon-quiet);
     }
-
-    /* Notion's measured media error. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
       min-height: 240px;
       color: var(--notion-media-error-text);
     }
-
-    /* Notion's measured media retry, media remove. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]) {
-      background: none;
-      color: inherit;
-    }
-
-    /* Notion's measured media frame, as it answers the pointer. */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
         background: var(--notion-fill);
       }
     }
-
-    /* Notion's measured file retry, file remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
       background: none;
       color: inherit;
     }
-
-    /* An empty image, video or embed and its picker, measured in Notion: a 49px bar (12px in, a 25px * icon 12px from 14px text) with no hover change; under it a 540px card, centred and flush, with * 28px tabs in a 40px row over a hairline, the active one underlined 2px under its text; Upload a * 32px outlined button 16px in, Link a 28px field 8px in, a 300px blue button and a 12px note, * 12px apart. The card is the menus' surface, radius and shadow. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where([data-slot="embed-unsupported"])
-      :where(a:not([data-slot="toc-link"], [data-slot="bookmark-card"], [data-slot="file-link"])) {
-      color: var(--foreground);
-    }
+    /* An empty image, video or embed and its picker, measured in Notion: a 49px bar (12px in, a 25px icon
+       12px from 14px text) with no hover change; under it a 540px card, centred and flush, with * 28px tabs
+       in a 40px row over a hairline, the active one underlined 2px under its text; Upload a * 32px outlined
+       button 16px in, Link a 28px field 8px in, a 300px blue button and a 12px note, * 12px apart. The card
+       is the menus' surface, radius and shadow. */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]):hover {
         background: var(--notion-hover-faint);
       }
     }
 
-    /* Commented text, measured in Notion (dark): a faint yellow with a 2px line 1px under it; the open comment's stronger. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
+    /* A code block's header sits 6px in from its top right corner, its buttons 9px apart. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
+      inset: 6px 6px auto auto;
+      gap: 9px;
+    }
+
+    /* A page mention's title is underlined in a faint line. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
+      text-decoration-line: underline;
+      text-decoration-color: var(--notion-mention-underline);
+      text-decoration-thickness: 0.8px;
+      text-underline-offset: 0.1em;
+    }
+
+    /* Commented text, measured in Notion (dark): a faint yellow with a 2px line 1px under it; the open
+       comment's stronger. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]),
+    :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
       background: var(--notion-comment);
       border-bottom: 2px solid var(--notion-comment-underline);
       padding-bottom: 1px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
       background: var(--notion-comment-active);
-    }
-
-    /* Notion's measured color menu swatch. */
-    :scope [data-slot="color-menu-swatch"][data-tint="gray"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-gray);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="brown"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-brown);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="orange"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-orange);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="yellow"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-yellow);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="green"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-green);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="blue"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-blue);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="purple"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-purple);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="pink"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-pink);
-    }
-    :scope [data-slot="color-menu-swatch"][data-tint="red"] {
-      box-shadow: inset 0 0 0 1px var(--notion-swatch-ring-red);
     }
   }
 }
@@ -985,36 +632,49 @@
       border-radius: 14px;
       background-color: var(--background);
     }
+    /* The line of the heading you are reading, measured in Notion: in dark, a soft glow around it. */
+    [data-slot="page-outline-line"][data-active] {
+      box-shadow: 0 0 3px var(--notion-outline-glow);
+    }
+    /* Its entries are 13px, in the icons' grey. */
+    [data-slot="page-outline-link"] {
+      color: var(--notion-icon);
+      font-size: 13px;
+    }
 
-    /* Notion's measured autocomplete row enter. */
+    /* Suggestion rows: what the tokens don't reach, as measured. */
     [data-slot="autocomplete-row-enter-hint"] {
       background-color: var(--notion-kbd);
     }
+    /* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
+    [data-slot="autocomplete-row-badge"] {
+      background-color: var(--notion-badge);
+      color: var(--notion-blue);
+    }
 
-    /* Notion's measured column controls line. */
+    /* Column controls: what the tokens don't reach, as measured. */
     [data-slot="column-controls-line"] {
       background-color: var(--notion-rule);
     }
 
-    /* Notion's measured date picker thumb, menu checkbox item. */
+    /* The date picker: what the tokens don't reach, as measured. */
     .cn-date-picker-thumb,
     .cn-editor-menu-checkbox-item {
       background-color: var(--primary-foreground);
     }
-
-    /* Notion's measured kbd, tooltip kbd. */
-    :is(:where(.style-notion, .style-notion *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"],
-    .cn-editor-tooltip-kbd {
-      border-radius: 3px;
+    /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
+    .cn-date-picker-root {
+      height: 18px;
+      width: 30px;
     }
 
-    /* Notion's measured mention menu avatar. */
+    /* The `@` menu: what the tokens don't reach, as measured. */
     .cn-mention-menu-avatar,
     .cn-mention-menu-avatar-avatar-size {
       border-radius: 4px;
     }
 
-    /* Notion's measured message composer attachments. */
+    /* Attachments: what the tokens don't reach, as measured. */
     .cn-message-composer-attachments-file-tile {
       border-radius: calc(0.625rem - 4px);
     }
@@ -1024,40 +684,24 @@
       background-color: var(--muted);
     }
 
-    /* Notion's measured page header serif. */
+    /* The page's header: what the tokens don't reach, as measured. */
     .cn-page-header-serif {
       font-family: Lyon-Text, Georgia, ui-serif, serif;
     }
-
-    /* Notion's measured page header mono. */
     .cn-page-header-mono {
       font-family: iawriter-mono, Nitti, Menlo, Courier, monospace;
     }
-
-    /* Notion's measured page header body. */
     .cn-page-header-body {
       margin-top: calc(42px * -1);
     }
 
-    /* Notion's measured link popover open. */
-    .cn-link-popover-open {
-      color: inherit;
-    }
-
-    /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and * a 1px rule, a 12px "+", the menus' hover; light measured too. */
+    /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and a 1px
+       rule, a 12px "+", the menus' hover; light measured too. */
     .cn-table-controls-add {
-      border-radius: 4px;
       border-color: var(--border);
       color: var(--notion-icon-quiet);
+      border-radius: 4px;
     }
-
-    /* Notion's measured table controls add. */
-    :where(.style-notion, .style-notion *).cn-table-controls-add svg {
-      width: 12px;
-      height: 12px;
-    }
-
-    /* Notion's measured table controls editor. */
     .cn-table-controls-editor-popover-content {
       padding-top: 8px;
     }
@@ -1065,281 +709,25 @@
       padding-left: 8px;
     }
 
-    /* Notion's measured autocomplete menu. */
-    [data-slot="autocomplete-menu"] {
-      max-height: min(var(--available-height), min(40vh, 448px));
+    /* Odds and ends: what the tokens don't reach, as measured. */
+    :where(.style-notion, .style-notion *).cn-editor-tooltip-popup b {
+      color: var(--notion-tooltip-foreground);
     }
 
-    /* Notion's measured autocomplete menu preview. */
-    [data-slot="autocomplete-menu-preview"] {
-      border-radius: 6px;
-      border-width: 0px;
-    }
-
-    /* Notion's measured autocomplete row badge. */
-    [data-slot="autocomplete-row-badge"] {
-      background-color: var(--notion-badge);
-    }
-
-    /* Notion's measured block menu search. */
-    [data-slot="block-menu-search"] {
-      background-color: var(--notion-field);
-    }
-
-    /* Notion's measured page rule. */
-    .cn-notion-page-rule {
-      background-color: var(--notion-menu-separator);
-    }
-
-    /* Notion's measured page cell, as it answers the pointer. */
-    .cn-notion-page-cell[data-highlighted] {
-      background-color: var(--accent);
-    }
-
-    /* Notion's measured code language menu. */
-    [data-slot="code-language-menu-search"] {
-      background-color: var(--notion-field);
-    }
-
-    /* Notion's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
-    [data-slot="math-editor-source"] {
-      background-color: var(--accent);
-    }
-
-    /* Notion's measured media controls field. */
-    .cn-media-controls-field {
-      background-color: var(--notion-field);
-      --tw-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
-    }
-
-    /* Notion's measured media picker tab. */
-    [data-slot="media-picker-tab-list"] {
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082)));
-    }
-
-    /* Notion's measured media controls button. */
-    .cn-media-controls-button-radius {
-      border-color: var(--notion-rule);
-    }
-
-    /* Notion's measured page header settings, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="page-header-settings-menu"]:hover,
-      [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
-        background-color: var(--accent);
-      }
-    }
-
-    /* The line of the heading you are reading, measured in Notion: in dark, a soft glow around it. */
-    [data-slot="page-outline-line"][data-active] {
-      --tw-shadow: 0 0 3px light-dark(transparent, #d3d3d3);
-    }
-
-    /* Notion's measured page outline link. */
-    [data-slot="page-outline-link"] {
-      color: var(--notion-icon);
-    }
-
-    /* Notion's measured page outline link, as it answers the pointer. */
-    @media (hover: hover) {
-      [data-slot="page-outline-link"]:hover {
-        background-color: var(--notion-menu-separator);
-      }
-    }
-
-    /* Notion's measured page outline link. */
-    [data-slot="page-outline-link"][aria-current="location"] {
-      color: var(--notion-blue);
-    }
-
-    /* Notion's measured table of contents. */
-    .cn-table-of-contents-nav {
-      color: var(--notion-gray);
-    }
-    [data-slot="table-of-contents"].ProseMirror-selectednode {
-      background-color: var(--editor-selected);
-    }
-
-    /* Notion's measured toc link. */
-    [data-slot="toc-link-text"] {
-      background-image: linear-gradient(var(--notion-rule), var(--notion-rule));
-    }
-
-    /* Notion's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-skeleton-icon-size {
-      width: 20px;
-    }
-
-    /* Notion's measured block menu search. */
-    [data-slot="block-menu-search"] {
-      margin: 8px 8px 9px;
-    }
-
-    /* Notion's measured block menu section. */
-    .cn-block-menu-section {
-      color: var(--notion-text-heading);
-    }
-
-    /* Notion's measured chatgpt composer search. */
-    [data-slot="chatgpt-composer-search-hint"] {
-      color: var(--notion-text-menu);
-    }
-
-    /* Notion's measured code language menu. */
-    [data-slot="code-language-menu-search"] {
-      margin: 12px 12px 8px;
-      font-size: 14px;
-    }
-    .cn-code-language-menu-empty {
-      padding-inline: calc(4px + 8px);
-      font-size: 14px;
-    }
-
-    /* Notion's measured code language menu. */
-    [data-slot="code-language-menu-item"] {
-      font-size: 14px;
-      --tw-leading: 1.2;
-      line-height: 1.2;
-    }
-
-    /* Notion's measured menu row. */
-    .cn-editor-menu-row,
-    .cn-slash-menu-block-row-description-display {
-      display: block;
-    }
-
-    /* Notion's measured media controls tab. */
-    .cn-media-controls-tab {
-      color: var(--notion-gray-quiet);
-    }
-
-    /* Notion's measured mention menu row, mention identifier, model menu option, as it answers the pointer. */
-    :is(:where(.group\/item)[data-highlighted] :where(.style-notion, .style-notion *).cn-mention-menu-row) {
-      color: var(--notion-text-menu);
-    }
-
-    /* Notion's measured slash menu icon. */
-    .cn-slash-menu-icon {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
-
-    /* Notion's measured slash menu block. */
-    .cn-slash-menu-block-row {
-      width: 2.875rem;
-      height: 2.875rem;
-      border-radius: 4px;
-      border-color: var(--notion-border-row);
-      background-color: var(--background);
-      color: var(--notion-icon-strong);
-    }
-
-    /* Notion's measured slash menu actions. */
-    .cn-slash-menu-actions-icon,
-    .cn-slash-menu-actions-icon-glyph-size {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
-
-    /* Notion's measured table controls add. */
-    .cn-table-controls-add {
-      color: var(--notion-icon-quiet);
-    }
-
-    /* The `:` grid, twelve emoji to a row */
-    [data-slot="ai-edit-reply"],
-    [data-slot="ai-edit-error"],
-    [data-slot="ai-edit-input"] {
-      padding-inline: 8px;
-    }
-
-    /* Notion's measured autocomplete menu group. */
-    :where([data-slot="autocomplete-group"]:first-child) .cn-autocomplete-menu-group {
-      padding: 6px 8px 8px;
-    }
-
-    /* Notion's measured autocomplete menu group, autocomplete row skeleton. */
+    /* Suggestion menus (`/`, `@`, `:`): what the tokens don't reach, as measured. */
     .cn-autocomplete-menu-group-item-spacing,
     .cn-autocomplete-menu-group-2,
-    [data-slot="autocomplete-row-skeleton"] {
-      gap: 1px;
-    }
-
-    /* Notion's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-skeleton {
-      gap: 8px;
-      padding-inline: 8px;
-    }
-
-    /* Notion's measured block menu sections, code language menu. */
+    [data-slot="autocomplete-row-skeleton"],
     .cn-block-menu-sections-surface,
     .cn-block-menu-sections-list,
     .cn-code-language-menu-list {
       gap: 1px;
     }
-
-    /* Notion's measured block menu search, code language menu. */
-    [data-slot="block-menu-search"],
-    [data-slot="code-language-menu-search"] {
-      border-radius: 6px;
-    }
-
-    /* Notion's measured block menu footer. */
-    [data-slot="block-menu-footer"] {
-      padding: 8px;
-    }
-
-    /* Notion's measured emoji menu item. */
-    .cn-emoji-menu-item {
-      width: 32px;
-      height: 32px;
-      font-size: 24px;
-    }
-
-    /* Notion's measured table controls add. */
-    .cn-table-controls-add {
-      border-radius: 4px;
-    }
-
-    /* The `/` and `@` menus stop at 40% of the window's height, as Notion's do (343px in an 857px window). */
-    .cn-link-popover-edit-with-suggestions-label-color,
-    .cn-notion-page-group {
-      color: var(--notion-text-heading);
-    }
-
-    /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
+    /* A rule between a menu's groups, 9px under one and 7px over the next. */
     [data-slot="autocomplete-menu-separator"] {
       margin-top: 9px;
       margin-bottom: 7px;
     }
-
-    /* Notion's measured autocomplete row shortcut. */
-    [data-slot="autocomplete-row-shortcut"] {
-      display: flex;
-    }
-
-    /* Notion's measured slash menu shortcut. */
-    [data-slot="slash-menu-shortcut"] {
-      display: flex;
-    }
-
-    /* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
-    [data-slot="autocomplete-row-badge"] {
-      color: var(--notion-blue);
-    }
-
-    /* Notion's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-row-detail-size {
-      font-size: 12px;
-    }
-    .cn-autocomplete-row-menu-skeleton {
-      height: 35px;
-    }
-    .cn-autocomplete-row-menu-skeleton-menu-skeleton,
-    .cn-autocomplete-row-menu-skeleton-2 {
-      background-color: var(--notion-fill);
-    }
-
     /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
     [data-slot="autocomplete-menu-preview"] {
       left: calc(100% + -13px);
@@ -1349,396 +737,113 @@
       background-color: var(--notion-tooltip);
       padding: 9px 8px;
       color: var(--notion-tooltip-foreground);
+      display: block;
       box-shadow:
         var(--notion-shadow) 0 4px 12px -2px,
         var(--notion-shadow-dark) 0 0 0 1px inset;
-      display: block;
     }
 
-    /* Notion's measured tooltip popup tooltip. */
-    :where(.style-notion, .style-notion *).cn-editor-tooltip-popup-tooltip-foreground b {
-      color: var(--notion-tooltip-foreground);
+    /* The block menu: what the tokens don't reach, as measured. */
+    [data-slot="block-menu-search"] {
+      margin: 8px 8px 9px;
     }
-
-    /* Notion's measured kbd. */
-    .cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
+    [data-slot="code-language-menu-search"] {
+      margin: 12px 12px 8px;
     }
-
-    /* Notion's measured tooltip kbd. */
-    .cn-editor-tooltip-kbd {
-      color: var(--notion-tooltip-muted);
-    }
-
-    /* Notion's measured tooltip arrow. */
-    [data-slot="editor-tooltip-arrow"] {
-      background-color: var(--notion-tooltip);
-      fill: var(--notion-tooltip);
-      display: none;
-    }
-
-    /* Notion's measured block handle. */
-    .cn-block-handle {
-      color: var(--notion-handle);
-      border-radius: 4px;
-    }
-
-    /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
-    [data-slot="block-handle"] {
-      padding-inline-end: 16px;
-    }
-
-    /* Notion's measured block handle add. */
-    [data-slot="block-handle-add"] {
-      width: 24px;
-    }
-    .cn-block-handle-add-icon {
-      width: 15.25px;
-      height: 15.25px;
-    }
-
-    /* Notion's measured block handle editor. */
-    .cn-block-handle-editor-menu-trigger {
-      width: 18px;
-    }
-
-    /* Notion's measured block handle drag. */
-    .cn-block-handle-drag-icon {
-      width: 24px;
-      height: 24px;
-    }
-
-    /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
-    [data-slot="link-popover-field"] {
-      width: min(330px, var(--available-width));
-    }
-
-    /* Notion's measured link popover editor. */
-    .cn-link-popover-editor-popover-content[data-side="bottom"] {
-      margin-top: 8px;
-    }
-    .cn-link-popover-editor-popover-content[data-side="top"] {
-      margin-bottom: 8px;
-    }
-    .cn-link-popover-editor-popover-content-popover-width {
-      width: min(var(--available-width), 330px);
-    }
-
-    /* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by 32px) */
-    .cn-link-preview-popup {
-      width: max-content;
-    }
-
-    /* Notion's measured link preview popup. */
-    .cn-link-preview-popup-preview-radius {
-      padding: 4px;
-    }
-    .cn-link-preview-popup-font-size {
-      font-size: 12px;
-      --tw-leading: 16px;
-      line-height: 16px;
-    }
-
-    /* Its address, lighter than the menus' muted text in dark, as Notion's #ada9a3 */
-    .cn-link-popover-field {
+    .cn-link-popover-field,
+    .cn-media-controls-field,
+    [data-slot="block-menu-search"],
+    [data-slot="code-language-menu-search"] {
       border-radius: 6px;
       background-color: var(--notion-field);
-    }
-
-    /* Notion's measured link popover field, block menu search, as it answers the pointer. */
-    .cn-link-popover-field:focus,
-    [data-slot="block-menu-search"]:focus {
-      --tw-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-    }
-
-    /* Notion's measured link popover field. */
-    .cn-link-popover-field:where(.dark, .dark *) {
-      background-color: var(--notion-field);
-    }
-
-    /* Notion's measured page link address. */
-    [data-slot="page-link-address"] {
-      color: var(--notion-text-address);
-    }
-
-    /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
-    .cn-link-popover-suggestion-row {
-      color: var(--notion-text-suggestion);
-    }
-
-    /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
-    .cn-date-picker-root {
-      height: 18px;
-      width: 30px;
-    }
-
-    /* Notion's measured date picker thumb, menu checkbox item. */
-    .cn-date-picker-thumb[data-checked],
-    :is(:where(.group\/item)[data-checked] :where(.style-notion, .style-notion *).cn-editor-menu-checkbox-item) {
-      --tw-translate-x: calc(30px - 18px);
-    }
-
-    /* Notion's measured block menu search. */
-    [data-slot="block-menu-search"] {
       padding-inline: 6px;
+    }
+    [data-slot="block-menu-footer"] {
+      padding: 8px;
+    }
+    [data-slot="block-menu-search"]::placeholder,
+    [data-slot="code-language-menu-search"]::placeholder {
+      color: var(--notion-search-placeholder);
+    }
+    /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px apart, a
+       section heading per block type (its text 58.5px and the first row 88px from the menu's top), rules with
+       4px either side; it grows from its middle. */
+    .cn-block-menu-sections-row-icon,
+    .cn-code-language-menu-item-icon,
+    .cn-slash-menu-icon,
+    .cn-slash-menu-actions-icon,
+    .cn-slash-menu-actions-icon-glyph-size {
+      width: 20px;
+      height: 20px;
+    }
+    .cn-block-menu-sections-surface {
+      width: 265px;
+    }
+
+    /* The page's toolbar: what the tokens don't reach, as measured. */
+    .cn-notion-page-rule {
+      background-color: var(--notion-menu-separator);
+    }
+    .cn-notion-page-cell[data-highlighted],
+    [data-slot="math-editor-source"] {
+      background-color: var(--accent);
     }
 
     /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
-    [data-slot="code-language-menu"][data-side="bottom"] {
+    [data-slot="code-language-menu"][data-side="bottom"],
+    .cn-link-popover-editor-popover-content[data-side="bottom"] {
       margin-top: 8px;
     }
-
-    /* Notion's measured code language menu. */
-    [data-slot="code-language-menu"][data-side="top"] {
+    [data-slot="code-language-menu"][data-side="top"],
+    .cn-link-popover-editor-popover-content[data-side="top"] {
       margin-bottom: 8px;
     }
     [data-slot="code-language-menu"] {
       max-height: min(var(--available-height), 20rem);
       width: min(240px, var(--available-width));
     }
-    [data-slot="code-language-menu-search"] {
-      margin: 12px 12px 8px;
-      height: 28px;
-      border-radius: 6px;
-      background-color: var(--notion-field);
-      padding-inline: 6px;
-      font-size: 14px;
-    }
 
-    /* Notion's measured block menu search, code language menu. */
-    [data-slot="block-menu-search"]::placeholder,
-    [data-slot="code-language-menu-search"]::placeholder {
-      color: var(--notion-search-placeholder);
-    }
-
-    /* Notion's is 37.5% of the text; these are the least for 4.5:1 */
-    [data-slot="code-language-menu-search"]:focus {
-      box-shadow:
-        var(--primary) 0 0 0 1px inset,
-        var(--primary) 0 0 0 1px;
-    }
-
-    /* Notion's measured code language menu. */
-    .cn-code-language-menu-empty {
-      min-height: 28px;
-      padding-inline: calc(4px + 8px);
-    }
-    [data-slot="code-language-menu-item"] {
-      min-height: 28px;
-      padding-inline: 8px;
-    }
-    .cn-code-language-menu-item-icon {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* Notion's measured page icon, page, as it answers the pointer. */
+    /* The page's header, again: after the rules between, which it must follow. */
     @media (hover: hover) {
-      .cn-notion-page-icon:hover,
-      .cn-notion-page:hover {
-        background-color: var(--muted);
+      [data-slot="page-header-settings-menu"]:hover,
+      [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
+        background-color: var(--accent);
       }
     }
-
-    /* Notion's measured page. */
-    .cn-notion-page {
-      color: var(--notion-icon-strong);
-    }
-    .cn-notion-page[data-active] {
-      color: var(--notion-blue);
-    }
-    .cn-notion-page[data-popup-open] {
-      background-color: var(--muted);
-    }
-
-    /* Notion's measured page row, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-notion-page-row:hover {
-        background-color: var(--muted);
-      }
-    }
-
-    /* Notion's measured page row. */
-    .cn-notion-page-row[data-popup-open] {
-      background-color: var(--muted);
-    }
-
-    /* Notion's measured find bar icon. */
-    .cn-find-bar-icon {
-      color: var(--notion-icon-strong);
-    }
-
-    /* Notion's measured find bar icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-icon:hover {
-        color: var(--notion-icon-strong);
-      }
-    }
-
-    /* Notion's measured find bar. */
-    .cn-find-bar-text {
-      color: var(--notion-icon-strong);
-    }
-
-    /* Notion's measured find bar, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:hover {
-        color: var(--notion-icon-strong);
-      }
-    }
-
-    /* Notion's measured find bar toggle. */
-    .cn-find-bar-toggle[data-pressed] {
-      color: var(--notion-blue);
-    }
-
-    /* Notion's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle[data-pressed]:hover {
-        color: var(--notion-blue);
-      }
-    }
-
-    /* Notion's measured link dialog close, link popover field. */
-    .cn-link-popover-field {
-      border-radius: 6px;
-    }
-
-    /* Notion's measured link popover. */
-    .cn-link-popover {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-
-    /* Notion's measured link popover editor, link popover edit. */
-    .cn-link-popover-editor-popover-content-menu-radius,
-    .cn-link-popover-edit-with-suggestions {
-      padding: 14px 12px;
-    }
-
-    /* Notion's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-    }
-
-    /* Notion's measured media controls field. */
-    .cn-media-controls-field {
-      background-color: var(--notion-field);
-      --tw-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
-    }
-    .cn-media-controls-field::placeholder {
-      color: color-mix(in srgb, currentColor 37.5%, transparent);
-    }
-
-    /* Notion's measured media controls field, as it answers the pointer. */
-    .cn-media-controls-field:focus {
-      --tw-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-    }
-
-    /* Notion's measured media controls field. */
-    .cn-media-controls-field:where(.dark, .dark *) {
-      background-color: var(--notion-field);
-    }
-
-    /* Notion's measured media controls primary. */
-    .cn-media-controls-primary {
-      background-color: var(--notion-blue);
-      color: var(--notion-on-blue);
-    }
-
-    /* Notion's measured media controls primary, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-media-controls-primary:hover {
-        background-color: var(--notion-blue-pressed);
-      }
-    }
-    @media (hover: hover) {
-      @supports (color: color-mix(in lab, red, red)) {
-        .cn-media-controls-primary:hover {
-          background-color: var(--notion-blue-pressed);
-        }
-      }
-    }
-
-    /* Notion's measured media controls tab. */
-    .cn-media-controls-tab {
-      color: var(--notion-gray-quiet);
-    }
-
-    /* Notion's measured media picker tab. */
-    [data-slot="media-picker-tab-list"] {
-      gap: 0px;
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082)));
-    }
-    [data-slot="media-picker-tab-indicator"] {
-      left: calc(var(--active-tab-left) + 8px);
-      width: calc(var(--active-tab-width) - 2 * 8px);
-    }
-
-    /* Notion's measured media picker panel. */
-    [data-slot="media-picker-panel"] {
-      padding: 12px 8px 8px;
-    }
-
-    /* Notion's measured media link form. */
-    [data-slot="media-link-form"] {
-      gap: 12px;
-    }
-
-    /* Notion's measured media controls primary. */
-    .cn-media-controls-primary-width {
-      width: 300px;
-    }
-
-    /* Notion's measured media link form. */
-    [data-slot="media-link-form-hint"] {
-      color: var(--notion-icon);
-    }
-
-    /* Notion's measured media upload button. */
-    [data-slot="media-upload-button"] {
-      padding: 4px 8px;
-    }
-
-    /* Notion's measured media controls button. */
-    .cn-media-controls-button-radius,
-    .cn-media-controls-button-radius:where(.dark, .dark *) {
-      border-color: var(--notion-rule);
-    }
-
-    /* Notion's measured page header emoji. */
     .cn-page-header-emoji-picker-panel {
       margin: calc(12px 8px 8px * -1);
     }
 
-    /* Notion's measured autocomplete menu, code language menu, comment threads. */
-    [data-slot="media-toolbar-bar"],
-    .cn-table-controls-grip {
-      --tw-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    /* The page's outline: what the tokens don't reach, as measured. */
+    @media (hover: hover) {
+      [data-slot="page-outline-link"]:hover {
+        background-color: var(--notion-menu-separator);
+      }
+    }
+    [data-slot="page-outline-link"][aria-current="location"],
+    .cn-notion-page[data-active],
+    .cn-find-bar-toggle[data-pressed],
+    .cn-find-bar-toggle[data-pressed]:hover {
+      color: var(--notion-blue);
     }
 
-    /* Notion's measured autocomplete menu preview. */
-    [data-slot="autocomplete-menu-preview"] {
-      box-shadow:
-        var(--notion-shadow) 0 4px 12px -2px,
-        var(--notion-shadow-dark) 0 0 0 1px inset;
+    /* The table of contents: what the tokens don't reach, as measured. */
+    .cn-table-of-contents-nav {
+      color: var(--notion-gray);
+    }
+    [data-slot="table-of-contents"].ProseMirror-selectednode {
+      background-color: var(--editor-selected);
+    }
+    [data-slot="toc-link-text"] {
+      background-image: linear-gradient(var(--notion-rule), var(--notion-rule));
     }
 
-    /* The handle fades in and out over 200ms in Notion. */
-    [data-slot="block-handle"] {
-      transition-duration: 200ms;
+    /* Menus: what the tokens don't reach, as measured. */
+    .cn-editor-menu-row,
+    .cn-slash-menu-block-row-description-display {
+      display: block;
     }
-
-    /* Notion's measured formatting toolbar popup. */
-    .cn-formatting-toolbar-popup {
-      transition-delay: 30ms;
-      transition-duration: 100ms;
-    }
-    .cn-formatting-toolbar-popup[data-starting-style] {
-      scale: 0.98;
-    }
-
-    /* A selected block's tint reaches 4px past its sides, 6px out from the text, at radius 4, and stops 2px inside * it above and below, so selected blocks keep 4px gaps between them. Measured in Notion (dark). */
+    /* The row the keys moved to has a ring: the page's background, then 2px of blue. */
     .cn-editor-menu-item[data-highlighted]:focus-visible,
     :where([data-arrowed]) .cn-editor-menu-item[data-highlighted][data-focus-visible],
     :where([data-arrowed]) .cn-editor-menu-item[data-highlighted] {
@@ -1748,63 +853,239 @@
         var(--background) 0 0 0 6px;
     }
 
+    /* The media popovers and toolbar, again: after the rules between, which it must follow. */
+    .cn-media-controls-tab {
+      color: var(--notion-gray-quiet);
+    }
+
+    /* The `/` menu: what the tokens don't reach, as measured. */
+    .cn-slash-menu-block-row {
+      width: 2.875rem;
+      height: 2.875rem;
+      border-radius: 4px;
+      border-color: var(--notion-border-row);
+      background-color: var(--background);
+      color: var(--notion-icon-strong);
+    }
+    [data-slot="slash-menu-shortcut"],
+    [data-slot="autocomplete-row-shortcut"] {
+      display: flex;
+    }
+
+    /* The AI edit box's reply, error and field line up with the menu rows, 8px in. */
+    [data-slot="ai-edit-reply"],
+    [data-slot="ai-edit-error"],
+    [data-slot="ai-edit-input"] {
+      padding-inline: 8px;
+    }
+
+    /* Suggestion rows, again: after the rules between, which it must follow. */
+    .cn-autocomplete-row-menu-skeleton {
+      gap: 8px;
+      padding-inline: 8px;
+      height: 35px;
+    }
+    .cn-autocomplete-row-menu-row-detail-size {
+      font-size: 12px;
+    }
+    .cn-autocomplete-row-menu-skeleton-menu-skeleton,
+    .cn-autocomplete-row-menu-skeleton-2 {
+      background-color: var(--notion-fill);
+    }
+
+    /* The `:` menu: what the tokens don't reach, as measured. */
+    .cn-emoji-menu-item {
+      width: 32px;
+      height: 32px;
+      font-size: 24px;
+    }
+
+    /* Group headings in the link popover and the page's toolbar menus are the headings' grey. */
+    .cn-link-popover-edit-with-suggestions-label-color,
+    .cn-notion-page-group {
+      color: var(--notion-text-heading);
+    }
+    /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field * 12px in
+       from the sides and 14px from the top, drawn like the language menu's search. */
+    [data-slot="link-popover-field"] {
+      width: min(330px, var(--available-width));
+    }
+    .cn-link-popover-editor-popover-content {
+      width: min(var(--available-width), 330px);
+    }
+    /* A field in focus has a blue ring, 1px inside and 1px out. */
+    .cn-link-popover-field:focus,
+    [data-slot="block-menu-search"]:focus,
+    [data-slot="code-language-menu-search"]:focus,
+    .cn-media-controls-field:focus {
+      box-shadow:
+        var(--primary) 0 0 0 1px inset,
+        var(--primary) 0 0 0 1px;
+    }
+
+    /* Tooltips: what the tokens don't reach, as measured. */
+    .cn-editor-tooltip-kbd {
+      color: var(--notion-tooltip-muted);
+    }
+    [data-slot="editor-tooltip-arrow"] {
+      display: none;
+    }
+
+    /* The block handle: what the tokens don't reach, as measured. */
+    .cn-block-handle {
+      color: var(--notion-handle);
+      border-radius: 4px;
+    }
+    /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
+    /* The handle fades in and out over 200ms in Notion. */
+    [data-slot="block-handle"] {
+      padding-inline-end: 16px;
+      transition-duration: 200ms;
+    }
+    [data-slot="block-handle-add"] {
+      width: 24px;
+    }
+    .cn-block-handle-add-icon {
+      width: 15.25px;
+      height: 15.25px;
+    }
+    .cn-block-handle-editor-menu-trigger {
+      width: 18px;
+    }
+    .cn-block-handle-drag-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by
+       32px) */
+    .cn-link-preview-popup {
+      width: max-content;
+      padding: 4px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    /* The link popover: what the tokens don't reach, as measured. */
+    .cn-link-popover-field:where(.dark, .dark *),
+    .cn-media-controls-field:where(.dark, .dark *) {
+      background-color: var(--notion-field);
+    }
+    /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
+    .cn-link-popover-suggestion-row {
+      color: var(--notion-text-suggestion);
+    }
+    .cn-link-popover-editor-popover-content,
+    .cn-link-popover-edit-with-suggestions {
+      padding: 14px 12px;
+    }
+
+    /* A page link's address: what the tokens don't reach, as measured. */
+    [data-slot="page-link-address"] {
+      color: var(--notion-text-address);
+    }
+
+    /* The page's toolbar, again: after the rules between, which it must follow. */
+    @media (hover: hover) {
+      .cn-notion-page-icon:hover,
+      .cn-notion-page:hover,
+      .cn-notion-page-row:hover {
+        background-color: var(--muted);
+      }
+    }
+    .cn-notion-page {
+      color: var(--notion-icon-strong);
+    }
+    .cn-notion-page[data-popup-open],
+    .cn-notion-page-row[data-popup-open] {
+      background-color: var(--muted);
+    }
+
     /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
     [data-slot="find-bar"] {
       margin-inline: 16px;
       margin-top: 16px;
-      width: min(calc(var(--available-width) - 2 * 16px), 24rem);
     }
 
-    /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px * apart, a section heading per block type (its text 58.5px and the first row 88px from the menu's * top), rules with 4px either side; it grows from its middle. */
-    .cn-block-menu-sections-row-icon {
-      width: 20px;
-      height: 20px;
+    /* A media field's placeholder is 37.5% of its text's color. */
+    .cn-media-controls-field::placeholder {
+      color: color-mix(in srgb, currentColor 37.5%, transparent);
+    }
+    .cn-media-controls-primary {
+      background-color: var(--notion-blue);
+      color: var(--notion-on-blue);
+    }
+    @media (hover: hover) {
+      .cn-media-controls-primary:hover {
+        background-color: var(--notion-blue-pressed);
+      }
+    }
+    /* The field's hairline ring, and the tabs' rule under them. */
+    .cn-media-controls-field:not(:focus, [data-invalid]) {
+      box-shadow: 0 0 0 1px var(--notion-field-ring);
+    }
+    [data-slot="media-picker-tab-list"] {
+      gap: 0px;
+      box-shadow: inset 0 -1px 0 var(--notion-tab-rule);
+    }
+    [data-slot="media-picker-tab-indicator"] {
+      left: calc(var(--active-tab-left) + 8px);
+      width: calc(var(--active-tab-width) - 2 * 8px);
+    }
+    [data-slot="media-picker-panel"] {
+      padding: 12px 8px 8px;
+    }
+    [data-slot="media-link-form"] {
+      gap: 12px;
+    }
+    .cn-media-controls-primary-width {
+      width: 300px;
+    }
+    [data-slot="media-link-form-hint"] {
+      color: var(--notion-icon);
+    }
+    [data-slot="media-upload-button"] {
+      padding: 4px 8px;
+    }
+    .cn-media-controls-button-radius,
+    .cn-media-controls-button-radius:where(.dark, .dark *) {
+      border-color: var(--notion-rule);
     }
 
-    /* Notion's measured block menu sections. */
-    .cn-block-menu-sections-surface {
-      width: 265px;
+    /* The formatting toolbar: what the tokens don't reach, as measured. */
+    .cn-formatting-toolbar-popup {
+      transition-delay: 30ms;
+      transition-duration: 100ms;
+    }
+    .cn-formatting-toolbar-popup[data-starting-style] {
+      scale: 0.98;
     }
 
-    /* Notion's measured autocomplete menu group, block menu section. */
-    :where([data-slot="autocomplete-group"]:first-child)
-      :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-autocomplete-menu-group,
-    :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *).cn-block-menu-section {
-      padding: 7px 8px 7px;
-    }
-
-    /* Notion's measured autocomplete menu separator, menu separator. */
+    /* Suggestion menus (`/`, `@`, `:`), again: after the rules between, which it must follow. */
     :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *)[data-slot="autocomplete-menu-separator"],
     :where(.style-notion [data-menu="block"], .style-notion [data-menu="block"] *)[data-slot="editor-menu-separator"] {
       margin-top: 3px;
       margin-bottom: 3px;
     }
-
-    /* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it; * a heading's text 24px above its first row, a rule 9px under the last and 12px over the next heading. */
-    .cn-block-menu-sections-editor-menu-content-menu-width {
-      width: 220px;
-    }
-
-    /* Notion's measured autocomplete menu separator, menu separator. */
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="autocomplete-menu-separator"],
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="editor-menu-separator"] {
       margin-bottom: 6px;
     }
-
-    /* Notion's measured autocomplete row menu. */
-    :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *).cn-autocomplete-row-menu-skeleton-icon-size {
-      width: 26px;
+    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu-preview"] {
+      box-shadow:
+        var(--notion-tooltip-ring) 0 0 0 1px,
+        var(--notion-shadow-strong) 0 14px 28px -6px,
+        var(--notion-shadow-soft) 0 2px 4px -1px;
     }
 
-    /* Notion's measured color menu swatch. */
+    /* The color menu, again: after the rules between, which it must follow. */
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *)[data-slot="color-menu-swatch"] {
-      border-radius: 6px;
       width: 26px;
       height: 26px;
       font-size: 16px;
     }
 
-    /* Notion's measured menu item. */
+    /* Menus, again: after the rules between, which it must follow. */
     :where(.style-notion [data-menu="color"], .style-notion [data-menu="color"] *).cn-editor-menu-item {
       padding-block: 1px;
     }
@@ -1814,30 +1095,27 @@
       max-height: min(var(--available-height), 70vh);
       width: 220px;
     }
+    /* Color, beside it, is as wide. */
+    .cn-block-menu-sections-editor-menu-content-menu-width {
+      width: 220px;
+    }
 
-    /* The comment box under the selection, measured in Notion (dark): one 470×44 row on a 10px radius, * a 24px avatar 10px in, 14px text, and a 20px send, grey until there is text. */
+    /* The comment box under the selection, measured in Notion (dark): one 470×44 row on a 10px radius, a 24px
+       avatar 10px in, 14px text, and a 20px send, grey until there is text. */
     [data-slot="comment-popover"] {
       width: min(var(--available-width), 470px);
     }
-
-    /* Notion's measured message composer send. */
     :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *)[data-slot="message-composer-send"]:disabled {
       background-color: var(--notion-send-disabled);
       color: var(--popover);
     }
-    :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *)[data-slot="message-composer-send"]:has(
-      > svg:only-child
-    ) {
-      width: 20px;
-    }
 
-    /* Notion's measured message composer buttons. */
-    :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *).cn-message-composer-buttons-send-icon {
+    /* The message box's buttons: what the tokens don't reach, as measured. */
+    :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *).cn-message-composer-buttons-send-icon,
+    :where(.style-notion, .style-notion *).cn-table-controls-add svg {
       width: 12px;
       height: 12px;
     }
-
-    /* Notion's measured message composer buttons. */
     :where(.style-notion [data-slot="comment-popover"], .style-notion [data-slot="comment-popover"] *).cn-message-composer-buttons-stop {
       width: calc(12px * 0.75);
       height: calc(12px * 0.75);
@@ -1850,55 +1128,10 @@
     [data-slot="page-header-actions"] {
       margin-inline-start: -7px;
     }
-
     /* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
-    .cn-page-header {
+    .cn-page-header,
+    .cn-page-header:hover {
       color: var(--notion-text-tertiary);
-    }
-
-    /* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
-    @media (hover: hover) {
-      .cn-page-header:hover {
-        color: var(--notion-text-tertiary);
-      }
-    }
-
-    /* Notion's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="code-language-menu"],
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="comment-threads"],
-    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-popup,
-    :where(.dark .style-notion, .dark .style-notion *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-notion, .dark .style-notion *).cn-editor-menu-surface,
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="find-bar"],
-    :where(.dark .style-notion, .dark .style-notion *).cn-formatting-toolbar-root,
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="link-dialog"],
-    :where(.dark .style-notion, .dark .style-notion *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-notion, .dark .style-notion *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="math-editor"],
-    :where(.dark .style-notion, .dark .style-notion *).cn-media-controls-surface,
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-header-cover-actions"],
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="page-outline-nav"] {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="media-toolbar-bar"],
-    :where(.dark .style-notion, .dark .style-notion *).cn-table-controls-grip {
-      --tw-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    }
-
-    /* Notion's measured autocomplete menu preview. */
-    :where(.dark .style-notion, .dark .style-notion *)[data-slot="autocomplete-menu-preview"] {
-      box-shadow:
-        var(--notion-tooltip-ring) 0 0 0 1px,
-        var(--notion-shadow-strong) 0 14px 28px -6px,
-        var(--notion-shadow-soft) 0 2px 4px -1px;
-    }
-
-    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
-    [data-slot="page-outline-link"] {
-      font-size: 13px;
     }
   }
 }

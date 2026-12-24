@@ -159,7 +159,7 @@ function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly Bloc
   if (!insert || !turn) return [...found, ...turnInto];
   const lifted = { ...turn.row, boost: (turn.row.boost ?? 0) + (insert.score - turn.score) / 10 };
   const at = found.indexOf(insert.row) + 1;
-  // The other Turn intos after every insert, as Notion's: a boost below any match's score.
+  // The other Turn intos after every insert: a boost below any match's score.
   const rest = turnInto.filter((row) => row !== turn.row).map((row) => ({ ...row, boost: (row.boost ?? 0) - 1000 }));
   return [...found.slice(0, at), lifted, ...found.slice(at), ...rest];
 }
@@ -206,7 +206,7 @@ export function slashCompletions({
     if (!made) {
       const types = inOrder(all, order).filter(filter);
       const blocks = types.map(toCompletion);
-      // On a line with text, a search also offers to turn the line itself into a kind, as Notion's does.
+      // On a line with text, a search also offers to turn the line itself into a kind.
       const turnInto = blocks.flatMap((row, i) => {
         const command = !types[i]?.insert && types[i]?.turnInto;
         return command
@@ -217,7 +217,7 @@ export function slashCompletions({
                 keywords: [...(row.keywords ?? []), "turn into"],
                 // After the label, muted, in every look: "Heading 1 · Turn into".
                 action: phrase(state, "Turn into"),
-                // The Markdown and keys make a block; Notion's Turn into rows show neither.
+                // The Markdown and keys make a block, so a Turn into row, which changes one, shows neither.
                 markdown: undefined,
                 shortcut: undefined,
                 apply: runBlock(command),

@@ -136,7 +136,7 @@ export function pageSetup({
     lists === "flat" ? flatList({ toggleTrigger }) : union(list(), collapsibleList({ trigger: toggleTrigger }), checklist()),
     collapsibleHeading(),
     blockquote(quote),
-    // A new code block starts in the language picked last, as Notion's do. Line numbers are hidden
+    // A new code block starts in the language picked last. Line numbers are hidden
     // unless a style shows them.
     codeBlock({ defaultLanguage: lastCodeLanguage, ...codeBlockOptions, header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
     union(horizontalRule(), hardBreak()),
@@ -147,7 +147,7 @@ export function pageSetup({
     clipboard({ colors: { palette, scheme: "light" } }),
     history(historyOptions),
     selectionSync(),
-    // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
+    // Tab nests a block in the one above it, a toggle, quote or list.
     blockKeys({ tabNests: true, ...blockKeysOptions }),
     union(blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()),
     // The page's grid, which --editor-page-content-width, -wide-width and -gutter size, and its settings on the doc.

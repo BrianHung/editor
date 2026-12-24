@@ -183,7 +183,7 @@ function Page({
     <Root setup={setup} extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       <Content className={className} aria-label={label} {...props} />
       <SlashMenu actions palette={palette} />
-      {/* Days first, then the people and pages given, as Notion's @ offers. */}
+      {/* Days first, then the people and pages given. */}
       <MentionMenu sections={mentions} dates />
       <BlockHandle palette={palette} onComment={comment && commentOnBlock(comment)} />
       <EmojiMenu />

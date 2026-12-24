@@ -21,7 +21,7 @@ const field =
 
 /** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =
-  "cn-link-popover group size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:bg-editor-button-hover hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-editor-button-hover";
+  "cn-link-popover group size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-editor-menu-muted transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-button-hover hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-editor-button-hover";
 
 const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
@@ -135,7 +135,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
         <EditorPopoverContent
           anchor={link.anchor}
           side="bottom"
-          // Under the link's start edge, as Notion's; the gap is the popup's margin, 6px.
+          // Under the link's start edge; the gap is the popup's margin, 6px.
           align="start"
           sideOffset={0}
           collisionPadding={8}
@@ -257,7 +257,7 @@ function EditWithSuggestions({
   const id = useId();
   const say = usePhrase();
   const query = link.href.trim().toLowerCase();
-  // An address typed in is offered last, as Notion's "Link to web page".
+  // An address typed in is offered last, after the pages it might name.
   const typed = link.href.trim();
   const shown = useMemo(
     (): Suggested[] => [
@@ -302,7 +302,7 @@ function EditWithSuggestions({
       </div>
       {shown.length > 0 && (
         <div className="p-1">
-          {/* A heading over the suggestions until a search narrows them, as Notion's. */}
+          {/* A heading over the suggestions until a search narrows them. */}
           {!query && (
             <div
               aria-hidden

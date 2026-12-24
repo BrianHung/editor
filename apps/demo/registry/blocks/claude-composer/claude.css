@@ -31,6 +31,7 @@
   /* The text grows with the window, as Claude's: 24rem at most, less as the window gets shorter
  (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
   .style-claude {
+    --claude-field-ring: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
     --editor-menu-scroll-fade: 28px;
     --editor-menu-scroll-fade-curve: ease;
     --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -151,24 +152,19 @@
     --editor-link-color: var(--claude-mention-text);
     --editor-menu-shortcut-tracking: normal;
     --editor-outline-line: var(--claude-text-text);
-    /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens * over 200ms as it takes focus. */
+    /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens over
+       200ms as it takes focus. */
     --editor-menu-duration: 0ms;
   }
   :where(.dark) .style-claude {
     --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
     --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
     --editor-popup-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+    --editor-toolbar-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
   }
   @scope (.style-claude) {
-    /* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle, * then a square from there on; numbers 1., a., then i. from there on. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)) {
-      margin-block-start: 0.25em;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
-      margin-block-start: 0;
-    }
+    /* The text: what the tokens don't reach, as measured. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where([data-node="checklist_item"]),
@@ -176,7 +172,7 @@
       margin-block-start: 0.25em;
     }
 
-    /* Claude's measured message composer. */
+    /* The message box: what the tokens don't reach, as measured. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(li:not([data-page] > :is(ul, ol) > li:first-child)):where(
         .style-claude [data-slot="message-composer"],
@@ -184,8 +180,10 @@
       ) {
       margin-block-start: 0px;
     }
-
-    /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on * a dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't color code there), in * 14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide * and faint, its text dimmed, 16px in. */
+    /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on a
+       dark panel in both modes, One Dark's, in its plain grey (claude.ai doesn't color code there), in
+       14/21, padded 8px with 16px around it; code in a line 13.5px, 1px by 4px in; a quote's rule wide and
+       faint, its text dimmed, 16px in. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-block: 16px;
@@ -234,8 +232,8 @@
       :where(.column-resize-handle):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       background: var(--primary);
     }
-
-    /* Code reaches past the text's 6px on its right, to 8px from the box's edge, and keeps its 16px above it at the top of the box, as Claude's does. */
+    /* Code reaches past the text's 6px on its right, to 8px from the box's edge, and keeps its 16px above it
+       at the top of the box, as Claude's does. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(pre):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       margin-inline-end: -6px;
@@ -265,8 +263,6 @@
     :where([data-slot="editor-invisible-character"]) {
       color: var(--claude-text-text);
     }
-
-    /* Claude's measured text. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
@@ -275,15 +271,23 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
       margin-block-start: 0.25em;
     }
-
-    /* Claude's measured table of contents. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="toggle_heading"]:first-child)
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
-      margin-block-start: 0;
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+      padding-inline-start: calc(0.625em + 13px + 0.5em);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
+      background: none;
+      color: inherit;
+    }
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
+      font-family: "Noto Serif", "Noto Serif Fallback", Georgia, serif;
+      font-weight: 380;
+      letter-spacing: -0.02em;
     }
 
-    /* Claude's measured message composer. */
+    /* The message box, again: after the rules between, which it must follow. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list + .prosemirror-flat-list):where(
         .style-claude [data-slot="message-composer"],
@@ -325,35 +329,10 @@
       margin-block-start: 0;
     }
 
-    /* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em * before the text; checked, in Claude's blue with a white check, the text struck through and muted. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: calc(0.625em + 13px + 0.5em);
-    }
-
-    /* Claude's measured code header, code actions, as it answers the pointer. */
-
-    /* Claude's measured media retry, media remove. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-remove"]) {
-      background: none;
-      color: inherit;
-    }
-
-    /* Claude's measured media frame, as it answers the pointer. */
-
-    /* Claude's measured message. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) {
-      font-family: "Noto Serif", "Noto Serif Fallback", Georgia, serif;
-      font-weight: 380;
-      letter-spacing: -0.02em;
-    }
+    /* The text, again: after the rules between, which it must follow. */
     :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
       margin-block-start: 11.25px;
     }
-
-    /* Claude's measured checklist item. */
     :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
     :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ol),
     :where([data-slot="message"])
@@ -367,7 +346,7 @@
       margin-block-start: 0.25em;
     }
 
-    /* Claude's measured message composer. */
+    /* The message box, again: after the rules between, which it must follow. */
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where(ul, ol, [data-node="checklist_item"])
@@ -393,10 +372,27 @@
       padding: 1px 4px;
       font-size: 13.5px;
     }
+    /* Lists in the prompt box, measured there: 32px in, items with no room between. */
+    .style-claude [data-slot="message-composer"] {
+      --editor-list-indent: 32px;
+      --editor-quote-border: 4px solid var(--claude-autocomplete-menu-separator-fill);
+      --editor-quote-padding: 0 0 0 16px;
+      --editor-code-radius: 4px;
+      --editor-code-padding: 1px 4px;
+      --editor-code-font-size: 13.5px;
+      --editor-code-block-radius: 6px;
+      --editor-code-block-background: var(--claude-message-composer-fill);
+      --editor-code-block-font-size: 14px;
+      --editor-table-header-background: var(--muted, var(--muted));
+      --editor-code-block-padding-block: 8px;
+      --editor-code-block-padding-inline: 8px;
+      --editor-code-block-color: var(--claude-message-composer-text-2);
+    }
+
+    /* Messages: what the tokens don't reach, as measured. */
     :where([data-slot="message-caret"]):where(.style-claude [data-slot="message-composer"], .style-claude [data-slot="message-composer"] *) {
       border-radius: 9999px;
     }
-
     /* A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size. */
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
@@ -427,41 +423,27 @@
       + :where([data-node="checklist_item"]):where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *) {
       margin-block-start: 0.25em;
     }
-
-    /* Lists in the prompt box, measured there: 32px in, items with no room between. */
-    .style-claude [data-slot="message-composer"] {
-      --editor-list-indent: 32px;
-      --editor-h1-space: 1.4em;
-      --editor-h2-space: 1.2em;
-      --editor-quote-border: 4px solid var(--claude-autocomplete-menu-separator-fill);
-      --editor-quote-padding: 0 0 0 16px;
-      --editor-code-radius: 4px;
-      --editor-code-padding: 1px 4px;
-      --editor-code-font-size: 13.5px;
-      --editor-code-block-radius: 6px;
-      --editor-code-block-background: var(--claude-message-composer-fill);
-      --editor-code-block-font-size: 14px;
-      --editor-divider-space: 0.75rem;
-      --editor-table-header-background: var(--muted, var(--muted));
-      --editor-code-block-padding-block: 8px;
-      --editor-code-block-padding-inline: 8px;
-      --editor-code-block-color: var(--claude-message-composer-text-2);
-    }
   }
 }
 @layer utilities {
   @scope (.style-claude) {
-    /* A long menu's edges fade over 28px where there's more to scroll, eased. */
+    /* The box's border and shadow change over 200ms as it takes focus. */
     .cn-message-composer-root {
       transition-duration: 200ms;
     }
+    /* The reply box under a conversation stops sooner, as Claude's: seven lines and 1.75rem, 40svh at most
+       (175px of text). Claude's 183px scroller starts at its box's edge, its own half rem of padding where
+       ours is the box's, so the box is 227px at the cap */
+    :is(:where(.group\/composer)[data-docked] :where(.style-claude, .style-claude *).cn-message-composer-content) {
+      max-height: max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh));
+    }
 
-    /* Claude's measured link popover open. */
+    /* The link popover: what the tokens don't reach, as measured. */
     .cn-link-popover-open {
       color: var(--claude-mention-text);
     }
 
-    /* Claude's measured message root. */
+    /* Messages, again: after the rules between, which it must follow. */
     .cn-message-root {
       max-width: 85%;
       border-radius: 12px;
@@ -469,12 +451,15 @@
       padding: 12px 16px;
     }
 
-    /* Claude's measured streamdown reply streamdown. */
+    /* Odds and ends: what the tokens don't reach, as measured. */
     :where(:where(.style-claude, .style-claude *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-      margin-block: calc(11.25px * var(--tw-space-y-reverse)) calc(11.25px * calc(1 - var(--tw-space-y-reverse)));
+      margin-block: 0 11.25px;
+    }
+    :where(:where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+      margin-block: 0 var(--editor-block-gap);
     }
 
-    /* Claude's measured autocomplete menu preview. */
+    /* Suggestion menus (`/`, `@`, `:`): what the tokens don't reach, as measured. */
     [data-slot="autocomplete-menu-preview"] {
       border-radius: 14px;
       border-width: 0px;
@@ -483,134 +468,94 @@
         0 8px 24px var(--claude-autocomplete-menu-preview-shadow-2),
         0 2px 6px var(--claude-autocomplete-menu-preview-shadow);
     }
-
-    /* Claude's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      border-color: var(--claude-formatting-toolbar-root-border);
-      --tw-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    .cn-autocomplete-menu-status {
+      margin-block: 6px;
+      margin-inline: 6px;
+    }
+    /* `@`'s headings, measured in Claude: 4px all round, tighter than a menu's labels. */
+    .cn-autocomplete-menu-group,
+    .cn-block-menu-section {
+      padding: 4px;
+    }
+    [data-slot="autocomplete-menu"],
+    [data-slot="mention-menu"] {
+      max-height: min(var(--available-height), 24rem);
+    }
+    .cn-autocomplete-menu-close-item-kbd,
+    [data-slot="block-menu-footer"] {
+      font-size: 13px;
     }
 
-    /* Claude's measured media controls field. */
-    .cn-media-controls-field {
-      --tw-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    /* The field's hairline ring, and the tabs' rule. */
+    .cn-media-controls-field:not(:focus, [data-invalid]) {
+      box-shadow: 0 0 0 1px var(--claude-field-ring);
     }
-
-    /* Claude's measured media picker tab. */
     [data-slot="media-picker-tab-list"] {
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04)));
+      box-shadow: inset 0 -1px 0 var(--claude-field-ring);
     }
-
-    /* Claude's measured media controls button. */
     .cn-media-controls-button-radius,
     .cn-media-controls-button-radius:where(.dark, .dark *) {
       border-color: var(--claude-formatting-toolbar-root-border);
     }
 
-    /* Claude's measured table controls grip. */
-    .cn-table-controls-grip {
-      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
-    }
-
-    /* Claude's measured autocomplete menu status. */
-    .cn-autocomplete-menu-status {
-      margin-block: 6px;
-      margin-inline: 6px;
-    }
-
-    /* `@`'s headings, measured in Claude: 4px all round, tighter than a menu's labels. */
-    .cn-autocomplete-menu-group {
-      padding: 4px;
-    }
-
-    /* Claude's measured autocomplete row badge. */
+    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
     [data-slot="autocomplete-row-badge"] {
       background-color: var(--claude-menu-item-fill);
+      font-size: 11px;
+      border-radius: 4px;
     }
-
-    /* Claude's measured autocomplete row menu, tooltip arrow. */
     .cn-autocomplete-row-menu-row-detail-size,
     [data-slot="editor-tooltip-arrow"] {
       display: none;
     }
-
-    /* Claude's measured autocomplete row menu. */
     .cn-autocomplete-row-menu-skeleton-icon-size {
       width: 20px;
     }
-
-    /* Claude's measured block menu search. */
-    [data-slot="block-menu-search"] {
-      border-radius: 6px;
-      font-size: 14px;
-    }
-
-    /* Claude's measured autocomplete label, autocomplete row match, composer. */
     :where(.style-claude, .style-claude *)[data-slot="autocomplete-label"] mark,
     [data-slot="autocomplete-row-match"],
     :where(.style-claude, .style-claude *).cn-claude-composer mark {
       font-weight: 600;
     }
+    .cn-autocomplete-row-menu-skeleton {
+      gap: 8px;
+      padding-inline: 10px;
+    }
 
-    /* Claude's measured code language menu. */
+    /* The block menu: what the tokens don't reach, as measured. */
+    [data-slot="block-menu-search"] {
+      border-radius: 6px;
+    }
+    .cn-block-menu-sections-footer {
+      font-weight: 435;
+    }
+
+    /* The code block's language menu: what the tokens don't reach, as measured. */
     [data-slot="code-language-menu-search"] {
       margin: 0.25rem 0.25rem 0;
       border-radius: 6px;
       background-color: color-mix(in srgb, var(--claude-block-menu-search-fill) 40%, transparent);
-      font-size: 14px;
     }
     .cn-code-language-menu-empty {
       padding-inline: calc(6px + 0.5rem);
-      font-size: 14px;
     }
-
-    /* Claude's measured code language menu. */
     [data-slot="code-language-menu-item"] {
-      font-size: 14px;
-      --tw-leading: 20px;
       line-height: 20px;
     }
 
-    /* Claude's measured code language menu, as it answers the pointer. */
-    [data-slot="code-language-menu-item"][data-highlighted] {
-      color: var(--claude-menu-highlighted-muted-text);
-    }
-
-    /* Claude's measured comment threads marker, emoji picker icon, emoji picker search. */
-    [data-slot="comment-threads-marker"],
-    .cn-emoji-picker-icon,
-    [data-slot="emoji-picker-search-clear"],
-    [data-slot="emoji-picker-cell"],
-    .cn-find-bar-field,
-    .cn-find-bar-toggle,
-    .cn-link-dialog-field,
-    .cn-link-dialog,
-    .cn-link-dialog-close {
-      border-radius: 8px;
-    }
-
-    /* Claude's measured date picker control, as it answers the pointer. */
+    /* The date picker: what the tokens don't reach, as measured. */
     @media (hover: hover) {
-      .cn-date-picker-control:hover {
-        background-color: var(--claude-page-header-quiet-fill);
-        color: currentColor;
-      }
-    }
-
-    /* Claude's measured date picker item, as it answers the pointer. */
-    .cn-date-picker-item[data-highlighted] {
-      background-color: var(--claude-page-header-quiet-fill);
-      color: currentColor;
-    }
-
-    /* Claude's measured calendar cell, as it answers the pointer. */
-    @media (hover: hover) {
+      .cn-date-picker-control:hover,
       .cn-editor-calendar-cell:hover {
         background-color: var(--claude-page-header-quiet-fill);
         color: currentColor;
       }
     }
+    .cn-date-picker-item[data-highlighted] {
+      background-color: var(--claude-page-header-quiet-fill);
+      color: currentColor;
+    }
 
-    /* Claude's measured calendar range start, calendar range middle, calendar range end. */
+    /* The calendar: what the tokens don't reach, as measured. */
     .cn-editor-calendar-range-start,
     .cn-editor-calendar-range-middle,
     .cn-editor-calendar-range-end,
@@ -618,105 +563,54 @@
       background-color: var(--claude-page-header-quiet-fill);
     }
 
-    /* Claude's measured menu highlighted muted, as it answers the pointer. */
+    /* Menus: what the tokens don't reach, as measured. */
     :is(:where(.group\/item):focus-visible :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted),
     :is(:where(.group\/item)[data-focus-visible] :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted),
     :is(:where(.group\/item)[data-highlighted] :is(:where([data-keys]) :where(.style-claude, .style-claude *).cn-editor-menu-highlighted-muted)) {
       color: var(--claude-menu-highlighted-muted-text);
     }
 
-    /* Claude's measured kbd. */
-    .cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
-    }
-
-    /* Claude's measured find bar icon. */
-    .cn-find-bar-icon {
-      color: var(--muted-foreground);
-    }
-
-    /* Claude's measured find bar icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-icon:hover {
-        color: var(--muted-foreground);
-      }
-    }
-
-    /* Claude's measured find bar. */
-    .cn-find-bar-text {
-      color: var(--muted-foreground);
-    }
-
-    /* Claude's measured find bar, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:hover {
-        color: var(--muted-foreground);
-      }
-    }
-
-    /* Claude's measured find bar toggle. */
-    .cn-find-bar-toggle[data-pressed] {
+    /* The find bar: what the tokens don't reach, as measured. */
+    .cn-find-bar-toggle[data-pressed],
+    .cn-find-bar-toggle[data-pressed]:hover {
       color: var(--claude-find-bar-toggle-text);
     }
 
-    /* Claude's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle[data-pressed]:hover {
-        color: var(--claude-find-bar-toggle-text);
-      }
-    }
-
-    /* Claude's measured link popover field. */
+    /* The link popover, again: after the rules between, which it must follow. */
     .cn-link-popover-field {
       border-radius: 4px;
     }
-
-    /* Claude's measured link popover. */
     .cn-link-popover {
-      --tw-duration: 0ms;
       transition-duration: 0ms;
     }
 
-    /* Claude's measured math editor source. */
+    /* The equation editor: what the tokens don't reach, as measured. */
     [data-slot="math-editor-source"],
     .cn-media-controls-field,
     .cn-media-controls-field:where(.dark, .dark *) {
       background-color: var(--claude-menu-item-fill);
     }
 
-    /* Claude's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      border-color: var(--claude-formatting-toolbar-root-border);
-    }
-
-    /* Claude's measured media controls tab, media controls button, as it answers the pointer. */
+    /* The media popovers and toolbar: what the tokens don't reach, as measured. */
     @media (hover: hover) {
       .cn-media-controls-button-radius:hover,
       .cn-media-controls-tab:hover,
-      .cn-media-controls-button-radius:where(.dark, .dark *):hover {
-        background-color: var(--claude-page-header-quiet-fill);
-      }
-    }
-
-    /* Claude's measured mention menu row, as it answers the pointer. */
-    :is(:where(.group\/item)[data-highlighted] :where(.style-claude, .style-claude *).cn-mention-menu-row) {
-      color: var(--claude-menu-highlighted-muted-text);
-    }
-
-    /* Claude's measured page header quiet, as it answers the pointer. */
-    @media (hover: hover) {
+      .cn-media-controls-button-radius:where(.dark, .dark *):hover,
       .cn-page-header-quiet:hover,
       .cn-page-header-quiet:where(.dark, .dark *):hover {
         background-color: var(--claude-page-header-quiet-fill);
       }
     }
 
-    /* Claude's measured page header quiet. */
+    /* The `@` menu: what the tokens don't reach, as measured. */
+    :is(:where(.group\/item)[data-highlighted] :where(.style-claude, .style-claude *).cn-mention-menu-row) {
+      color: var(--claude-menu-highlighted-muted-text);
+    }
+
+    /* The page's header: what the tokens don't reach, as measured. */
     .cn-page-header-quiet[aria-expanded="true"] {
       background-color: var(--claude-page-header-quiet-fill);
     }
-
-    /* Claude's measured page header, page header icon, as it answers the pointer. */
     @media (hover: hover) {
       .cn-page-header:hover,
       .cn-page-header:where(.dark, .dark *):hover,
@@ -724,92 +618,43 @@
         background-color: var(--claude-page-header-quiet-fill);
       }
     }
-
-    /* Claude's measured page header icon. */
     [data-slot="page-header-icon-trigger"][data-popup-open] {
       background-color: var(--claude-page-header-quiet-fill);
     }
-
-    /* Claude's measured page header settings, as it answers the pointer. */
     @media (hover: hover) {
       [data-slot="page-header-settings-menu"]:hover,
       [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
         background-color: var(--claude-page-header-quiet-fill);
       }
     }
-
-    /* Claude's measured page header settings. */
     [data-slot="page-header-settings-menu"][aria-expanded="true"] {
       background-color: var(--claude-page-header-quiet-fill);
     }
 
-    /* Claude's measured slash menu block. */
+    /* The `/` menu: what the tokens don't reach, as measured. */
     .cn-slash-menu-block-row {
       width: 20px;
       height: 20px;
     }
 
-    /* The reply box under a conversation stops sooner, as Claude's: seven lines and 1.75rem, 40svh at most (175px of text). Claude's 183px scroller starts at its box's edge, its own half rem of padding where ours is the box's, so the box is 227px at the cap */
-    :is(:where(.group\/composer)[data-docked] :where(.style-claude, .style-claude *).cn-message-composer-content) {
-      max-height: max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh));
-    }
-
-    /* Claude's measured message composer buttons, as it answers the pointer. */
+    /* The message box's buttons: what the tokens don't reach, as measured. */
     @media (hover: hover) {
       .cn-message-composer-buttons-send:hover {
         background-color: var(--claude-message-composer-buttons-fill);
       }
     }
-
-    /* Claude's measured message composer send, message composer stop. */
-    [data-slot="message-composer-send"]:has(> svg:only-child) {
-      width: 28px;
+    [data-slot="message-composer-send"]:disabled {
+      background-color: transparent;
+      color: var(--claude-message-composer-send-text);
+      display: none;
     }
 
-    /* An empty box has voice mode where send goes; a conversation's box shows Enter's key, faint */
+    /* The AI edit box and the menus' status line their text up with the rows, 10px in. */
     [data-slot="ai-edit-reply"],
     [data-slot="ai-edit-error"],
     [data-slot="ai-edit-input"],
     .cn-autocomplete-menu-status {
       padding-inline: 10px;
-    }
-
-    /* Claude's measured autocomplete menu. */
-    [data-slot="autocomplete-menu"],
-    [data-slot="mention-menu"] {
-      max-height: min(var(--available-height), 24rem);
-    }
-
-    /* Claude's measured autocomplete menu close, autocomplete row shortcut. */
-    .cn-autocomplete-menu-close-item-kbd,
-    [data-slot="block-menu-footer"] {
-      font-size: 13px;
-    }
-
-    /* Claude's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-skeleton {
-      gap: 8px;
-      padding-inline: 10px;
-    }
-
-    /* Claude's measured block menu sections. */
-    .cn-block-menu-sections-footer {
-      --tw-font-weight: 435;
-      font-weight: 435;
-    }
-
-    /* Claude's measured block menu section. */
-    .cn-block-menu-section {
-      padding: 4px;
-      font-weight: 435;
-      font-size: 13px;
-    }
-
-    /* Claude's measured message composer send. */
-    [data-slot="message-composer-send"]:disabled {
-      background-color: transparent;
-      color: var(--claude-message-composer-send-text);
-      display: none;
     }
 
     /* A menu's row under the pointer, or open on its submenu, measured in Claude: a quiet grey, where
@@ -833,29 +678,7 @@
       box-shadow: inset 0 0 0 1px var(--claude-menu-item-shadow);
     }
 
-    /* Claude's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="code-language-menu"],
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="comment-threads"],
-    :where(.dark .style-claude, .dark .style-claude *).cn-date-picker-popup,
-    :where(.dark .style-claude, .dark .style-claude *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-claude, .dark .style-claude *).cn-editor-menu-surface,
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="find-bar"],
-    :where(.dark .style-claude, .dark .style-claude *).cn-formatting-toolbar-root,
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="link-dialog"],
-    :where(.dark .style-claude, .dark .style-claude *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-claude, .dark .style-claude *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="math-editor"],
-    :where(.dark .style-claude, .dark .style-claude *).cn-media-controls-surface {
-      --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
-    }
-    :where(.dark .style-claude, .dark .style-claude *)[data-slot="media-toolbar-bar"] {
-      --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
-    }
-
-    /* Claude's measured autocomplete menu preview. */
+    /* Suggestion menus (`/`, `@`, `:`), again: after the rules between, which it must follow. */
     :where(.dark .style-claude, .dark .style-claude *)[data-slot="autocomplete-menu-preview"] {
       box-shadow:
         inset 0 0 0 1px var(--claude-autocomplete-menu-preview-shadow-3),
@@ -863,23 +686,7 @@
         0 2px 6px var(--claude-autocomplete-menu-preview-shadow-5);
     }
 
-    /* Claude's measured page header cover, page outline nav, table controls grip. */
-    :where(.dark .style-claude, .dark .style-claude *).cn-table-controls-grip {
-      --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
-    }
-
-    /* Claude's measured streamdown reply streamdown. */
-    :where(:where(.style-claude .cn-message-bubble, .style-claude .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-      margin-block: calc(var(--editor-block-gap) * var(--tw-space-y-reverse)) calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
-    }
-
-    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
-    [data-slot="autocomplete-row-badge"] {
-      font-size: 11px;
-      border-radius: 4px;
-    }
-
-    /* Claude's measured model menu option. */
+    /* The model menu: what the tokens don't reach, as measured. */
     [data-slot="model-menu-option-description"] {
       font-size: 13px;
       line-height: 17px;

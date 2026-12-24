@@ -257,7 +257,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps, ...p
         className={cn(className)}
         {...props}
       >
-        {/* A plain A underlined in its color, as Notion's, unless a background makes it a tile. */}
+        {/* A plain A underlined in its color, unless a background makes it a tile. */}
         <ColorSwatch
           color={text}
           background={background}

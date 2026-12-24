@@ -41,11 +41,11 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
 
 /** An icon button over your ghost `Button`, --editor-toolbar-button-size square. */
 const iconButton =
-  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-current hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-icon size-(--editor-toolbar-button-size) flex-none rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 p-0 text-editor-toolbar-button hover:bg-editor-button-hover hover:text-editor-toolbar-button dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-2 text-current text-sm hover:bg-editor-button-hover hover:text-current dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  "cn-find-bar-text h-(--editor-toolbar-button-size) flex-none gap-0 rounded-[var(--editor-button-radius,calc(var(--radius)_-_2px))] border-0 px-2 text-editor-toolbar-button text-sm hover:bg-editor-button-hover hover:text-editor-toolbar-button dark:hover:bg-editor-button-hover disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
 const field =

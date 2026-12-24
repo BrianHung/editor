@@ -7,7 +7,9 @@
 //   it below the state a block is in (folded, selected), or `utilities`, where an override of a
 //   registry part meets the part's own Tailwind classes;
 // - a declaration says `!important`, which turns the layers' order around;
-// - a color is written out anywhere but where a variable is defined;
+// - a color is written out anywhere but the variable block, a custom property set on a part included;
+// - a declaration writes or reads Tailwind's private `--tw-*` variables: a part's shadow, ring,
+//   leading or motion is its token or the property itself, never Tailwind's internals;
 // - a selector reaches another look's block (`.cn-slack-…`, `.style-slack`) or a concern of the
 //   base's: list markers, folding, the layout of the editor's blocks. Those are the packages', set
 //   through tokens, so every look draws one marker per item and every fold hides what it folds;
@@ -15,10 +17,16 @@
 //
 // A token a look waits for, which tokens.ts doesn't have yet, is named in the config with the
 // overrides that stand in for it; once tokens.ts has it, the stand-ins fail.
+//
+// The registry's comments say what a part does, never which product it copies: a comment that cites one
+// fails, outside the looks' own files and the embed providers, where the product is the point. A look's
+// name in a hook or class (`style-notion`, `.cn-slack-…`) is a name, not a citation.
 // Each fixture in scripts/check-css-fixtures is one violation, which must fail.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import postcss from "postcss";
+import ts from "typescript";
 import selectorParser from "postcss-selector-parser";
 import { ORDER, root } from "./css.mjs";
 import { isEditorToken } from "../packages/react/src/styles/tokens.ts";
@@ -165,13 +173,19 @@ export function lintLook(text, { look, pending = [], structural = [] }) {
     if (isEditorToken(p.token)) problems.push(`waits for ${p.token}, which tokens.ts now has: set it, and drop the rules that stood in for it`);
   const standsIn = (selector) => stillPending.some((p) => p.selectors.some((s) => selector.includes(s)));
 
+  const variableBlock = (decl) => decl.parent.type === "rule" && isVariableBlock(decl.parent, look);
   tree.walkDecls((decl) => {
+    const tw = /^--tw-/.test(decl.prop) ? decl.prop : /var\(\s*(--tw-[\w-]+)/.exec(decl.value)?.[1];
+    if (tw)
+      problems.push(
+        `\`${(decl.parent.selector ?? "").replace(/\s+/g, " ").slice(-60)} { ${decl.prop} }\` uses Tailwind's private ${tw}: set the part's token, or the property itself`,
+      );
     for (const name of [decl.prop, ...[...decl.value.matchAll(/var\(\s*(--editor-[\w-]+)/g)].map((m) => m[1])])
       if (name.startsWith("--editor-") && !isEditorToken(name))
         problems.push(`names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`);
     if (decl.important) problems.push(`\`${decl.parent.selector ?? ""} { ${decl.prop} }\` says !important, which turns the layers' order around`);
-    if (decl.prop.startsWith("--") || isKeyframes(decl)) return;
-    const color = colorIn(decl.prop, decl.value);
+    if (variableBlock(decl)) return;
+    const color = colorIn(decl.prop.startsWith("--") ? "color" : decl.prop, decl.value);
     if (color)
       problems.push(`\`${(decl.parent.selector ?? "").replace(/\s+/g, " ").slice(-60)} { ${decl.prop} }\` writes out ${color}: name it in the variable block`);
   });
@@ -211,6 +225,58 @@ export function lookSheets() {
   });
 }
 
+// Names that are no English word match in any case; those that are (Notion, Word…) only as spelled.
+const edge = (names) => `(?<![\\w./-])(?:${names})(?![\\w-])`;
+const PRODUCTS = [
+  new RegExp(edge("codemirror|wordgard|tiptap|chatgpt|claude|openai|anthropic|ckeditor|google docs|confluence|dropbox paper"), "gi"),
+  new RegExp(edge("Notion|Slack|Linear|Lexical|Quill|Slate|Coda|Craft|Bear|Obsidian|Word|Apple Notes|Figma|Gmail"), "g"),
+];
+
+/** Each comment of a registry file, a script's or a stylesheet's. */
+function commentsIn(file, text) {
+  if (file.endsWith(".css")) {
+    const found = [];
+    postcss.parse(text).walkComments((c) => found.push({ line: c.source.start.line, text: c.text }));
+    return found;
+  }
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const seen = new Set();
+  const found = [];
+  const add = (ranges) => {
+    for (const { pos, end } of ranges ?? [])
+      if (!seen.has(pos)) {
+        seen.add(pos);
+        found.push({ line: source.getLineAndCharacterOfPosition(pos).line + 1, text: text.slice(pos, end) });
+      }
+  };
+  const visit = (node) => {
+    // JSX text is the page's words, where `//` isn't a comment.
+    if (node.kind === ts.SyntaxKind.JsxText) return;
+    add(ts.getLeadingCommentRanges(text, node.getFullStart()));
+    add(ts.getTrailingCommentRanges(text, node.getEnd()));
+    for (const child of node.getChildren(source)) visit(child);
+  };
+  visit(source);
+  return found;
+}
+
+/** Each product a registry file's comments cite, by line. */
+export function citedProducts(file, text) {
+  return commentsIn(file, text).flatMap(({ line, text }) =>
+    PRODUCTS.flatMap((pattern) => [...text.matchAll(pattern)]).map((match) => ({
+      line: line + (text.slice(0, match.index).match(/\n/g)?.length ?? 0),
+      name: match[0],
+    })),
+  );
+}
+
+/** The registry files whose comments must cite no product: all but the looks' blocks and the embed providers. */
+function registryFiles() {
+  return execFileSync("git", ["ls-files", "apps/demo/registry"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /\.(tsx?|css)$/.test(f) && !f.startsWith("apps/demo/registry/blocks/") && !/\/embed-provider-[\w-]+\.ts$/.test(f));
+}
+
 /** Every problem with the looks, and with the fixtures (each must fail). */
 export function lookProblems() {
   const problems = [];
@@ -236,5 +302,11 @@ export function lookProblems() {
     const after = lintLook(`${base}\n${readFileSync(join(fixtures, f), "utf8")}`, { look }).problems.length;
     if (after <= before) problems.push(`scripts/check-css-fixtures/${f}: the violation passes; the lint must catch it`);
   }
+  for (const file of registryFiles())
+    for (const { line, name } of citedProducts(file, readFileSync(join(root, file), "utf8")))
+      problems.push(`${file}:${line}: a comment cites ${name}; say what the part does instead`);
+  for (const f of readdirSync(fixtures).filter((f) => /\.tsx?$/.test(f)))
+    if (!citedProducts(f, readFileSync(join(fixtures, f), "utf8")).length)
+      problems.push(`scripts/check-css-fixtures/${f}: the citation passes; the lint must catch it`);
   return { problems, counts };
 }

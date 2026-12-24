@@ -54,18 +54,13 @@
     --notion-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
   }
   @scope (.style-notion) {
-    /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon its own size */
-    @media (hover: hover) {
-      :is(.style-notion, .style-notion *):is(.cn-notion-page:hover),
-      :is(.style-notion, .style-notion *):is(.cn-notion-page:where(.dark, .dark *):hover) {
-        background-color: var(--notion-hover);
-      }
-    }
+    /* The page's icon buttons (your ghost Button): the toolbar's fill under the pointer, no press, each icon
+       its own size */
     :is(.style-notion, .style-notion *):is(.cn-notion-page[aria-expanded="true"]) {
       background-color: var(--notion-hover);
     }
     :is(.style-notion, .style-notion *):is(.cn-notion-page:active:not([aria-haspopup])) {
-      --tw-translate-y: 0px;
+      translate: none;
     }
   }
 }

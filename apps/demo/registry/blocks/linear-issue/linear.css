@@ -217,17 +217,21 @@
     --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
     --editor-popup-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
     --linear-blocks-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
+    --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+    --editor-composer-focus-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
   }
   @scope (.style-linear) {
     /* Linear's `/` menu has no shadow in light, and the popups' own in dark. */
     [data-menu="blocks"] {
       --editor-popup-shadow: var(--linear-blocks-menu-shadow);
     }
-    /* [data-menu="people"]: measured apart from the look's other menus. */
+
+    /* The people menu: what the tokens don't reach, as measured. */
     [data-menu="people"] {
       --editor-menu-label-padding: 9px 10px 4.6px;
     }
-    /* [data-menu="toolbar"]: measured apart from the look's other menus. */
+
+    /* The toolbar's menus: what the tokens don't reach, as measured. */
     [data-menu="toolbar"] {
       --editor-popup-radius: 8px;
       --editor-menu-font-weight: 500;
@@ -235,6 +239,11 @@
       --editor-menu-label-padding: 6px 8px 4px;
       --editor-menu-item-radius: 4px;
     }
+    .style-linear [data-menu="toolbar"] {
+      --editor-menu-item-height: 28px;
+    }
+
+    /* The text: what the tokens don't reach, as measured. */
     :where([data-slot="editor-content"]:not([data-unstyled])) {
       font-weight: 450;
       letter-spacing: -0.1px;
@@ -248,8 +257,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
       font-weight: 600;
     }
-
-    /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(li:not([data-page] > :is(ul, ol) > li:first-child)),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ul),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ol),
@@ -258,8 +265,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
       margin-block-start: 6px;
     }
-
-    /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows, to-dos * 6px apart; 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before * them, and 16, 16 and 6px over what follows (16px over a box after a third-level heading). Lists of * different kinds side by side are separate blocks, 16px apart. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
       letter-spacing: -0.07px;
       color: var(--linear-mention-text);
@@ -293,17 +298,12 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(hr) {
       margin-block-start: 16px;
     }
-
-    /* Headings in the brightest text color: 22, 19 and 17px. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
       position: relative;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
-      margin-block-start: 0;
-    }
-
-    /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a * hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined, * bold at 600. */
+    /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a
+       hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined, bold
+       at 600. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote)::before {
       content: "";
       position: absolute;
@@ -313,36 +313,21 @@
       border-radius: 2px;
       background: var(--linear-blockquote-fill);
     }
-
-    /* Headings in the brightest text color: 22, 19 and 17px. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(*),
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) + :where(*) {
-      margin-block-start: 16px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(*) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(*),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
       margin-block-start: 6px;
     }
-
-    /* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px * by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its * quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill * over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while * the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends * the row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past * the block's border). */
+    /* A divider: a hairline in the border's color. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
       border-block-start: 1px solid var(--border);
     }
     [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
       background: var(--linear-text-fill);
     }
-    .ProseMirror-hideselection ::selection {
-      background: transparent;
-    }
-
     /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
       margin-inline: 0px;
-    }
-
-    /* Linear's measured text. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.list-content > .prosemirror-flat-list) {
-      margin-block-start: 6px;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"]),
@@ -350,39 +335,66 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]) {
       margin-block-start: 16px;
     }
-
-    /* Linear's measured checklist box. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
       cursor: default;
     }
-
-    /* Linear's measured table of contents. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where([data-node="toggle_heading"]:first-child)
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])) {
-      margin-block-start: 0;
-    }
-
-    /* To-dos: a 14px box with 3px corners 5px from the line's top, 10px before the text. A checked box, * measured in Linear: filled with the text's color, its check (Linear's own) in the page's, 1px from its * start and 2px from its top; the text at 65% opacity, not struck through. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: calc(0px + 14px + 10px);
-    }
-
-    /* Linear's measured code header, as it answers the pointer. */
+    /* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px
+       by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its
+       quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill
+       over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while
+       the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends the
+       row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past the
+       block's border). */
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
         color: var(--linear-code-header-text);
       }
     }
-
-    /* Linear's measured code gutter. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-gutter"]) {
       display: block;
       padding-inline-end: 20px;
       color: var(--linear-code-gutter-text);
     }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
+      height: 26px;
+      border-radius: 9999px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
+      width: 26px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
+        background: var(--linear-code-header-fill);
+        color: var(--linear-code-header-text);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
+        color: var(--linear-code-actions-text);
+      }
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
+      padding: 0;
+      overflow-x: visible;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-gutter"]) {
+      padding-block: 12px;
+      padding-inline-start: 16px;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where(code) {
+      width: auto;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 12px 16px;
+      padding-inline-start: 0;
+    }
 
-    /* Linear's measured code header. */
+    /* Odds and ends: what the tokens don't reach, as measured. */
+    .ProseMirror-hideselection ::selection {
+      background: transparent;
+    }
+
+    /* Streamed replies: what the tokens don't reach, as measured. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
       inset: 6px 10px auto auto;
       justify-content: flex-end;
@@ -393,29 +405,6 @@
       opacity: 0;
       line-height: 16px;
     }
-
-    /* Linear's measured code delete. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
-      display: flex;
-    }
-
-    /* Linear's measured code header. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
-      height: 26px;
-      border-radius: 9999px;
-    }
-
-    /* Linear's measured code actions. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
-      width: 26px;
-    }
-
-    /* Linear's measured code language. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
-      padding-inline: 8px;
-    }
-
-    /* Linear's measured code header, as it answers the pointer. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]),
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(pre:hover, pre:focus-within, pre[data-menu-open])
@@ -426,66 +415,32 @@
       opacity: 1;
     }
 
-    /* Linear's measured code header. */
-
-    /* Linear's measured code header, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
-        background: var(--linear-code-header-fill);
-        color: var(--linear-code-header-text);
-      }
+    /* A code block's header: what the tokens don't reach, as measured. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
+      display: flex;
     }
-
-    /* Linear's measured code actions, as it answers the pointer. */
-    @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
-        color: var(--linear-code-actions-text);
-      }
-    }
-
-    /* Linear's measured code delete. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
       background: var(--linear-code-delete-fill);
     }
 
-    /* Linear's measured pre. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
-      padding: 0;
-      overflow-x: visible;
+    /* The code block's language menu: what the tokens don't reach, as measured. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
+      padding-inline: 8px;
     }
 
-    /* Linear's measured code gutter. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-gutter"]) {
-      padding-block: 12px;
-      padding-inline-start: 16px;
-    }
-
-    /* Linear's measured pre. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where(code) {
-      width: auto;
-      min-width: 0;
-      overflow-x: auto;
-      padding: 12px 16px;
-      padding-inline-start: 0;
-    }
+    /* The text, again: after the rules between, which it must follow. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers][data-wrap]) > :where(code) {
       padding-inline-start: 16px;
     }
-
-    /* Linear's measured code preview. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-preview"]) {
       padding: 0 16px 12px;
     }
-
-    /* Linear's measured text. */
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
       --editor-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
       --editor-font-size: 0.875rem;
     }
-
-    /* Linear's measured media retry, media remove. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
@@ -493,166 +448,25 @@
       background: none;
       color: inherit;
     }
-
-    /* Linear's measured media frame, as it answers the pointer. */
-
-    /* Linear's measured checklist item. */
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="checklist_item"])
       + :where([data-node="checklist_item"]) {
       margin-block-start: 6px;
     }
-
-    /* Linear's measured text. */
-    .style-linear [data-menu="toolbar"] {
-      --editor-menu-item-height: 28px;
-    }
   }
 }
 @layer utilities {
   @scope (.style-linear) {
-    /* Linear's measured link popover open. */
+    /* The link popover: what the tokens don't reach, as measured. */
     .cn-link-popover-open {
       color: var(--linear-a-text);
     }
 
-    /* Linear's measured page header mono. */
+    /* The page's header: what the tokens don't reach, as measured. */
     .cn-page-header-mono {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     }
-
-    /* Linear's measured autocomplete menu preview, code language menu. */
-    [data-slot="autocomplete-menu-preview"] {
-      border-radius: 10px;
-    }
-
-    /* Linear's measured media controls field. */
-    .cn-media-controls-field {
-      --tw-shadow: 0 0 0 1px light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
-    }
-
-    /* Linear's measured media picker tab. */
-    [data-slot="media-picker-tab-list"] {
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, light-dark(lch(91.9 0 282), lch(29.39 1.93 272)));
-    }
-
-    /* Linear's measured media controls button. */
-    .cn-media-controls-button-radius,
-    .cn-media-controls-button-radius:where(.dark, .dark *) {
-      border-color: var(--linear-media-controls-button-border);
-    }
-
-    /* Linear's measured autocomplete menu. */
-    [data-slot="autocomplete-menu"] {
-      max-height: min(var(--available-height), 495px);
-    }
-
-    /* Linear's measured autocomplete menu status. */
-    .cn-autocomplete-menu-status {
-      font-size: 13px;
-    }
-
-    /* Linear's measured autocomplete menu close, autocomplete row shortcut. */
-    .cn-autocomplete-row-menu-row,
-    .cn-autocomplete-row-menu-row-menu-muted {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured autocomplete menu preview. */
-    [data-slot="autocomplete-menu-preview"] {
-      box-shadow:
-        var(--linear-autocomplete-menu-preview-shadow) 0 6px 18px,
-        var(--linear-autocomplete-menu-preview-shadow-2) 0 3px 9px,
-        var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
-    }
-
-    /* Linear's measured autocomplete row badge. */
-    [data-slot="autocomplete-row-badge"] {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured autocomplete row menu. */
-    .cn-autocomplete-row-menu-row-detail-size {
-      display: none;
-    }
-
-    /* Linear's measured block menu search. */
-    [data-slot="block-menu-search"] {
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    /* Linear's measured block menu search, block menu footer, block menu section. */
-    [data-slot="block-menu-search"]::placeholder,
-    [data-slot="chatgpt-composer-search-hint"],
-    .cn-linear-issue-muted,
-    .cn-linear-issue-menus-menu-muted,
-    [data-slot="code-language-menu-search"]::placeholder {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured issue properties circle. */
-    .cn-linear-issue-properties-circle {
-      stroke: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured code language menu. */
-    [data-slot="code-language-menu-search"] {
-      margin: 4px;
-      border-radius: 6px;
-      background-color: color-mix(in srgb, var(--linear-block-menu-search-fill) 40%, transparent);
-    }
-    .cn-code-language-menu-empty {
-      padding-inline: calc(4px + 10px);
-      font-size: 13px;
-    }
-
-    /* Linear's measured code language menu, menu item. */
-    [data-slot="code-language-menu-item"],
-    [data-slot="emoji-picker"],
-    .cn-formatting-toolbar-default-buttons {
-      font-size: 13px;
-    }
-
-    /* Linear's measured comment threads active, date picker trigger, date picker fields, as it answers the pointer. */
-    [data-slot="editor-menu-label"],
-    [data-slot="editor-menu-icon"],
-    .cn-editor-menu-row {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured emoji picker search. */
-    [data-slot="media-link-form-hint"],
-    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row) {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured link popover editor. */
-    .cn-link-popover-editor-popover-content-menu-radius,
-    .cn-link-popover-edit-with-suggestions,
-    .cn-link-popover-editor-popover-content-menu-radius {
-      padding: 4px;
-    }
-
-    /* Linear's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
-    [data-slot="math-editor-source"],
-    .cn-media-controls-field,
-    .cn-media-controls-field:where(.dark, .dark *) {
-      background-color: var(--linear-menu-item-fill);
-    }
-
-    /* Linear's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-
-    /* Linear's measured page header quiet. */
-    [data-slot="page-link-address"] {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured page header settings, as it answers the pointer. */
     @media (hover: hover) {
       [data-slot="page-header-settings-menu"]:hover,
       [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
@@ -660,144 +474,65 @@
       }
     }
 
-    /* Linear's measured slash menu block. */
-    .cn-slash-menu-block-row {
-      width: 20px;
-      height: 20px;
-      color: var(--linear-autocomplete-row-menu-text);
+    /* Suggestion menus (`/`, `@`, `:`): what the tokens don't reach, as measured. */
+    [data-slot="autocomplete-menu-preview"] {
+      border-radius: 10px;
+      box-shadow:
+        var(--linear-autocomplete-menu-preview-shadow) 0 6px 18px,
+        var(--linear-autocomplete-menu-preview-shadow-2) 0 3px 9px,
+        var(--linear-autocomplete-menu-preview-shadow-2) 0 1px 1px;
+    }
+    .cn-autocomplete-menu-status,
+    [data-slot="code-language-menu-item"],
+    [data-slot="emoji-picker"],
+    .cn-formatting-toolbar-default-buttons {
+      font-size: 13px;
+    }
+    .cn-autocomplete-menu-group,
+    .cn-autocomplete-row-menu-row-detail-size {
+      display: none;
+    }
+    [data-slot="autocomplete-menu-separator"],
+    [data-slot="editor-menu-separator"] {
+      margin-top: 5px;
+      margin-bottom: 5px;
+    }
+    .cn-autocomplete-menu-close-item-kbd,
+    [data-slot="block-menu-footer"] {
+      font-size: 11px;
     }
 
-    /* Linear's measured table controls grip. */
-    .cn-table-controls-grip {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    /* The field's ring and the tabs' rule are the popup's border. */
+    .cn-media-controls-field:not(:focus, [data-invalid]) {
+      box-shadow: 0 0 0 1px var(--linear-media-controls-button-border);
     }
-
-    /* Linear's measured autocomplete row shortcut, menu shortcut. */
-    [data-slot="autocomplete-row-shortcut"],
-    [data-slot="editor-menu-shortcut"] {
-      gap: 3px;
+    [data-slot="media-picker-tab-list"] {
+      box-shadow: inset 0 -1px 0 var(--linear-media-controls-button-border);
     }
-
-    /* Linear's measured mention menu avatar, user avatar fallback. */
-    .cn-mention-menu-avatar-avatar-size,
-    .cn-user-avatar-fallback {
-      background-color: var(--linear-mention-menu-avatar-fill);
-      color: var(--linear-mention-menu-avatar-text);
+    .cn-media-controls-button-radius,
+    .cn-media-controls-button-radius:where(.dark, .dark *) {
+      border-color: var(--linear-media-controls-button-border);
     }
-
-    /* Linear's measured slash menu markdown. */
-    [data-slot="slash-menu-markdown"] {
-      display: flex;
-    }
-
-    /* Linear's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-    }
-
-    /* Linear's measured issue activity article. */
-    .cn-linear-issue-activity-article {
-      border-color: var(--linear-issue-activity-article-border);
-      background-color: var(--linear-issue-activity-article-fill);
-    }
-
-    /* Linear's measured issue properties. */
-    .cn-linear-issue-properties {
-      border-color: var(--linear-issue-activity-article-border);
-    }
-
-    /* Linear's measured find bar icon. */
-    .cn-find-bar-icon {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured find bar icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-icon:hover {
-        color: var(--linear-autocomplete-row-menu-text);
-      }
-    }
-
-    /* Linear's measured find bar. */
-    .cn-find-bar-text {
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* Linear's measured find bar, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:hover {
-        color: var(--linear-autocomplete-row-menu-text);
-      }
-    }
-
-    /* Linear's measured find bar toggle, link dialog close, link popover field. */
-    .cn-link-popover-field {
-      border-radius: 9999px;
-    }
-
-    /* Linear's measured find bar toggle. */
-    .cn-find-bar-toggle[data-pressed] {
-      color: var(--linear-find-bar-toggle-text);
-    }
-
-    /* Linear's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle[data-pressed]:hover {
-        color: var(--linear-find-bar-toggle-text);
-      }
-    }
-
-    /* Linear's measured formatting toolbar, formatting toolbar root, formatting toolbar group. */
-    [data-slot="formatting-toolbar"],
-    .cn-formatting-toolbar-group,
-    .cn-formatting-toolbar-group-toolbar-gap,
-    .cn-formatting-toolbar-group-2 {
-      gap: 6px;
-    }
-
-    /* Linear's measured link popover. */
-    .cn-link-popover {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-
-    /* Linear's measured toolbar buttons. */
+    [data-slot="media-link-form-hint"],
+    :is(:where(.group\/item)[data-highlighted] :where(.style-linear, .style-linear *).cn-mention-menu-row),
+    .cn-autocomplete-row-menu-row,
+    .cn-autocomplete-row-menu-row-menu-muted,
+    [data-slot="block-menu-search"]::placeholder,
+    [data-slot="chatgpt-composer-search-hint"],
+    .cn-linear-issue-muted,
+    .cn-linear-issue-menus-menu-muted,
+    [data-slot="code-language-menu-search"]::placeholder,
+    [data-slot="page-link-address"],
     .cn-toolbar-buttons[aria-expanded="true"] {
       color: var(--linear-autocomplete-row-menu-text);
     }
 
-    /* Linear's measured message composer buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-message-composer-buttons-send:hover {
-        background-color: var(--linear-message-composer-buttons-fill);
-      }
+    /* Suggestion rows: what the tokens don't reach, as measured. */
+    [data-slot="autocomplete-row-shortcut"],
+    [data-slot="editor-menu-shortcut"],
+    [data-slot="editor-tooltip-keys"] {
+      gap: 3px;
     }
-
-    /* Linear's measured message composer root. */
-    .cn-message-composer-root {
-      transition-duration: 150ms;
-      transition-timing-function: ease-in-out;
-    }
-
-    /* Linear's measured message composer footer. */
-    [data-slot="message-composer-footer"] {
-      padding: 0 2px 2px 0;
-    }
-
-    /* Empty, a faint disc under the arrow */
-    [data-slot="ai-edit-reply"],
-    [data-slot="ai-edit-error"],
-    [data-slot="ai-edit-input"],
-    .cn-autocomplete-menu-status {
-      padding-inline: 10px;
-    }
-
-    /* Linear's measured autocomplete menu group. */
-    .cn-autocomplete-menu-group {
-      display: none;
-    }
-
-    /* Linear's measured autocomplete row menu. */
     .cn-autocomplete-row-menu-skeleton {
       gap: 8px;
       padding-inline: 10px;
@@ -806,9 +541,145 @@
       width: 20px;
     }
 
-    /* Linear's measured block menu section. */
-    .cn-block-menu-section {
-      padding: 0.375rem 10px 0.25rem;
+    /* Linear filters its language list as you type, with no field to show for it. */
+    [data-slot="block-menu-search"] {
+      border-radius: 6px;
+      position: absolute;
+      margin: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* The issue page: what the tokens don't reach, as measured. */
+    .cn-linear-issue-properties-circle {
+      stroke: var(--linear-autocomplete-row-menu-text);
+    }
+
+    /* The code block's language menu, again: after the rules between, which it must follow. */
+    [data-slot="code-language-menu-search"] {
+      margin: 4px;
+      border-radius: 6px;
+      background-color: color-mix(in srgb, var(--linear-block-menu-search-fill) 40%, transparent);
+    }
+    .cn-code-language-menu-empty {
+      font-size: 13px;
+      min-height: 32px;
+      padding-inline: calc(4px + 10px);
+    }
+    /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
+    [data-slot="code-language-menu"] {
+      max-height: min(var(--available-height), 20rem);
+      width: min(176.5px, var(--available-width));
+    }
+    [data-slot="code-language-menu-item"] {
+      min-height: 32px;
+    }
+
+    /* The equation editor: what the tokens don't reach, as measured. */
+    [data-slot="math-editor-source"],
+    .cn-media-controls-field,
+    .cn-media-controls-field:where(.dark, .dark *),
+    [data-slot="autocomplete-row-badge"] {
+      background-color: var(--linear-menu-item-fill);
+    }
+
+    /* The `/` menu: what the tokens don't reach, as measured. */
+    .cn-slash-menu-block-row {
+      width: 20px;
+      height: 20px;
+      color: var(--linear-autocomplete-row-menu-text);
+    }
+    [data-slot="slash-menu-markdown"] {
+      display: flex;
+    }
+
+    /* The `@` menu: what the tokens don't reach, as measured. */
+    .cn-mention-menu-avatar-avatar-size,
+    .cn-user-avatar-fallback {
+      background-color: var(--linear-mention-menu-avatar-fill);
+      color: var(--linear-mention-menu-avatar-text);
+    }
+    .cn-mention-menu-avatar,
+    .cn-mention-menu-avatar-avatar-size {
+      width: 18px;
+      height: 18px;
+    }
+    .cn-mention-menu {
+      font-weight: 450;
+    }
+
+    /* The issue page, again: after the rules between, which it must follow. */
+    .cn-linear-issue-activity-article {
+      border-color: var(--linear-issue-activity-article-border);
+      background-color: var(--linear-issue-activity-article-fill);
+    }
+    .cn-linear-issue-properties {
+      border-color: var(--linear-issue-activity-article-border);
+    }
+
+    /* The find bar: what the tokens don't reach, as measured. */
+    .cn-find-bar-toggle[data-pressed],
+    .cn-find-bar-toggle[data-pressed]:hover {
+      color: var(--linear-find-bar-toggle-text);
+    }
+
+    /* The link popover, again: after the rules between, which it must follow. */
+    .cn-link-popover-field {
+      border-radius: 9999px;
+    }
+    .cn-link-popover {
+      transition-duration: 0ms;
+    }
+
+    /* The formatting toolbar: what the tokens don't reach, as measured. */
+    [data-slot="formatting-toolbar"],
+    .cn-formatting-toolbar-group,
+    .cn-formatting-toolbar-group-toolbar-gap,
+    .cn-formatting-toolbar-group-2 {
+      gap: 6px;
+    }
+
+    /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with * 28px
+       rows and 8px corners, each key in a 20px box. */
+    .cn-toolbar-buttons-menu {
+      width: 200px;
+      min-width: 0px;
+    }
+
+    /* The message box's buttons: what the tokens don't reach, as measured. */
+    @media (hover: hover) {
+      .cn-message-composer-buttons-send:hover {
+        background-color: var(--linear-message-composer-buttons-fill);
+      }
+    }
+    [data-slot="message-composer-send"]:disabled {
+      background-color: var(--linear-message-composer-send-fill);
+      color: var(--linear-message-composer-send-text);
+    }
+    .cn-message-composer-buttons-send-icon {
+      width: 14px;
+      height: 14px;
+    }
+    .cn-message-composer-buttons-stop {
+      width: calc(14px * 0.75);
+      height: calc(14px * 0.75);
+    }
+
+    /* The message box: what the tokens don't reach, as measured. */
+    .cn-message-composer-root {
+      transition-duration: 150ms;
+      transition-timing-function: ease-in-out;
+    }
+    [data-slot="message-composer-footer"] {
+      padding: 0 2px 2px 0;
+    }
+
+    /* The AI edit box and the menus' status line their text up with the rows, 10px in. */
+    [data-slot="ai-edit-reply"],
+    [data-slot="ai-edit-error"],
+    [data-slot="ai-edit-input"],
+    .cn-autocomplete-menu-status {
+      padding-inline: 10px;
     }
 
     /* A submenu's first row lines up with the row that opened it half a pixel short of the menu's padding and
@@ -820,75 +691,13 @@
       margin-bottom: -4.5px;
     }
 
-    /* Linear's measured emoji menu row. */
+    /* The `:` menu: what the tokens don't reach, as measured. */
     .cn-emoji-menu-row {
       width: 15px;
       font-size: 15px;
     }
-
-    /* Linear's measured message composer send. */
-    [data-slot="message-composer-send"]:disabled {
-      background-color: var(--linear-message-composer-send-fill);
-      color: var(--linear-message-composer-send-text);
-    }
-    [data-slot="message-composer-send"]:has(> svg:only-child) {
-      width: 24px;
-    }
-
-    /* Linear's measured message composer buttons. */
-    .cn-message-composer-buttons-send-icon {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* Linear's measured message composer buttons. */
-    .cn-message-composer-buttons-stop {
-      width: calc(14px * 0.75);
-      height: calc(14px * 0.75);
-    }
-
-    /* Linear's measured autocomplete menu separator, menu separator. */
-    [data-slot="autocomplete-menu-separator"],
-    [data-slot="editor-menu-separator"] {
-      margin-top: 5px;
-      margin-bottom: 5px;
-    }
-
-    /* Linear's measured emoji menu popup. */
-    .cn-emoji-menu-popup {
-      max-height: min(var(--available-height), calc(12 * var(--editor-menu-item-height) + 2 * (4px + 0.5px)));
-    }
-
-    /* Linear's measured autocomplete menu close. */
-    .cn-autocomplete-menu-close-item-kbd {
-      font-size: 11px;
-    }
-
-    /* Linear's measured block menu footer. */
-    [data-slot="block-menu-footer"] {
-      font-size: 11px;
-    }
-
-    /* Linear's measured code language menu, menu item. */
-    [data-slot="code-language-menu-item"] {
-      line-height: unset;
-    }
-
-    /* Linear's measured emoji menu popup. */
     .cn-emoji-menu-popup-emoji-width {
       width: max-content;
-    }
-
-    /* Linear's measured mention menu avatar. */
-    .cn-mention-menu-avatar,
-    .cn-mention-menu-avatar-avatar-size {
-      width: 18px;
-      height: 18px;
-    }
-
-    /* Linear's measured mention menu. */
-    .cn-mention-menu {
-      font-weight: 450;
     }
 
     /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
@@ -896,163 +705,58 @@
       border-width: 0.5px;
       border-color: var(--linear-media-controls-button-border);
     }
-
-    /* Linear's measured tooltip popup tooltip. */
-    .cn-editor-tooltip-popup-tooltip-offset[data-side="top"] {
+    .cn-editor-tooltip-popup[data-side="top"] {
       margin-bottom: 8px;
     }
-    .cn-editor-tooltip-popup-tooltip-offset[data-side="bottom"] {
+    .cn-editor-tooltip-popup[data-side="bottom"] {
       margin-top: 8px;
     }
-    .cn-editor-tooltip-popup-tooltip-offset[data-side="left"] {
+    .cn-editor-tooltip-popup[data-side="left"] {
       margin-inline-end: 8px;
     }
-    .cn-editor-tooltip-popup-tooltip-offset[data-side="right"] {
+    .cn-editor-tooltip-popup[data-side="right"] {
       margin-inline-start: 8px;
     }
-    :where(.style-linear, .style-linear *).cn-editor-tooltip-popup-tooltip-foreground b {
-      color: var(--linear-toolbar-buttons-text);
-    }
-
-    /* Linear's measured tooltip kbd. */
     .cn-editor-tooltip-kbd {
       border-width: 0.5px;
+      height: 21px;
+      min-width: 21px;
+      border-color: var(--linear-tooltip-kbd-border);
+      padding-inline: 4px;
       color: var(--linear-autocomplete-row-menu-text);
     }
-
-    /* Linear's measured tooltip arrow. */
     [data-slot="editor-tooltip-arrow"] {
       background-color: var(--popover);
       fill: var(--popover);
       display: none;
     }
 
-    /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
-    .cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
+    /* Odds and ends, again: after the rules between, which it must follow. */
+    :where(.style-linear, .style-linear *).cn-editor-tooltip-popup b {
+      color: var(--linear-toolbar-buttons-text);
     }
 
-    /* Linear's measured kbd. */
-    :is(:where(.style-linear, .style-linear *).cn-editor-tooltip-popup-padding-x *)[data-slot="kbd"] {
-      border-radius: 3px;
-    }
+    /* The AI edit box: what the tokens don't reach, as measured. */
 
-    /* Linear's measured tooltip keys. */
-    [data-slot="editor-tooltip-keys"] {
-      gap: 3px;
-    }
-
-    /* Linear's measured tooltip kbd. */
-    .cn-editor-tooltip-kbd {
-      height: 21px;
-      min-width: 21px;
-      border-radius: 3px;
-      border-color: var(--linear-tooltip-kbd-border);
-      padding-inline: 4px;
-      color: var(--linear-autocomplete-row-menu-text);
-    }
-
-    /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
-    [data-slot="code-language-menu"] {
-      max-height: min(var(--available-height), 20rem);
-      width: min(176.5px, var(--available-width));
-    }
-
-    /* Linear's measured code language menu. */
-    .cn-code-language-menu-empty {
-      min-height: 32px;
-      padding-inline: calc(4px + 10px);
-    }
-    [data-slot="code-language-menu-item"] {
-      min-height: 32px;
-      padding-inline: 10px;
-    }
-
-    /* Linear filters its language list as you type, with no field to show for it. */
-    [data-slot="block-menu-search"] {
-      position: absolute;
-      margin: 0;
-      width: 1px;
-      height: 1px;
-    }
-
-    /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with * 28px rows and 8px corners, each key in a 20px box. */
-    .cn-toolbar-buttons-menu {
-      width: 200px;
-      min-width: 0px;
-    }
-
-    /* Linear's measured ai edit reply, ai edit error. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-reply"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-error"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="ai-edit-input"] {
-      padding-inline: 8px;
-    }
-
-    /* Linear's measured autocomplete menu group. */
+    /* Suggestion menus (`/`, `@`, `:`), again: after the rules between, which it must follow. */
     :where([data-slot="autocomplete-group"]:first-child)
       :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-group {
       padding: 6px 8px 4px;
     }
-
-    /* Linear's measured autocomplete menu status, autocomplete row menu. */
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-menu-status,
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-autocomplete-row-menu-skeleton {
       padding-inline: 8px;
     }
-
-    /* Linear's measured autocomplete menu preview. */
     :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-menu-preview"] {
       border-radius: 8px;
     }
-
-    /* Linear's measured autocomplete row shortcut, menu shortcut. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-row-shortcut"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-shortcut"] {
-      gap: 4px;
-    }
-
-    /* Linear's measured block menu search. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"],
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="code-language-menu-search"] {
-      border-radius: 4px;
-    }
-
-    /* Linear's measured block menu section. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-block-menu-section {
-      padding: 0.375rem 8px 0.25rem;
-    }
-
-    /* Linear's measured menu shortcut kbd. */
-    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-shortcut-kbd {
-      height: 20px;
-      width: 20px;
-      border-radius: 4px;
-      border: 0.5px solid var(--linear-media-controls-button-border);
-    }
-
-    /* Linear draws its `/` menu without a shadow. */
-    :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *).cn-table-controls-grip {
-      --tw-shadow: none;
-    }
-
-    /* Linear's measured autocomplete menu preview. */
     :where(.style-linear [data-menu="blocks"], .style-linear [data-menu="blocks"] *)[data-slot="autocomplete-menu-preview"] {
       box-shadow: none;
     }
-
     /* The `@` menu: wider, with its sections' headings. */
     :where(.style-linear [data-menu="people"], .style-linear [data-menu="people"] *).cn-autocomplete-menu-group {
       display: block;
     }
-
-    /* Linear's measured code language menu. */
-    .cn-code-language-menu-header {
-      width: 26px;
-      height: 26px;
-    }
-
-    /* Linear's measured autocomplete menu preview. */
     :where(.dark .style-linear, .dark .style-linear *)[data-slot="autocomplete-menu-preview"] {
       box-shadow:
         0 3px 8px var(--linear-autocomplete-menu-preview-shadow-3),
@@ -1060,20 +764,34 @@
         0 1px 1px var(--linear-autocomplete-menu-preview-shadow-3);
     }
 
-    /* Linear's measured media toolbar bar. */
-    :where(.dark .style-linear, .dark .style-linear *)[data-slot="media-toolbar-bar"] {
-      --tw-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+    /* Suggestion rows, again: after the rules between, which it must follow. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="autocomplete-row-shortcut"],
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="editor-menu-shortcut"] {
+      gap: 4px;
     }
 
-    /* Linear's measured message composer root, as it answers the pointer. */
-    :where(.dark .style-linear, .dark .style-linear *).cn-message-composer-root,
-    :where(.dark .style-linear, .dark .style-linear *).cn-message-composer-root:focus-within {
-      --tw-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+    /* The block menu: what the tokens don't reach, as measured. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *)[data-slot="block-menu-search"] {
+      border-radius: 4px;
     }
 
-    /* Linear's measured page header cover, page outline nav, table controls grip. */
-    :where(.dark .style-linear, .dark .style-linear *).cn-table-controls-grip {
-      --tw-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
+    /* The block menu, again: after the rules between, which it must follow. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-block-menu-section {
+      padding: 0.375rem 8px 0.25rem;
+    }
+
+    /* Menus: what the tokens don't reach, as measured. */
+    :where(.style-linear [data-menu="toolbar"], .style-linear [data-menu="toolbar"] *).cn-editor-menu-shortcut-kbd {
+      height: 20px;
+      width: 20px;
+      border-radius: 4px;
+      border: 0.5px solid var(--linear-media-controls-button-border);
+    }
+
+    /* The code block's language menu, again: after the rules between, which it must follow. */
+    .cn-code-language-menu-header {
+      width: 26px;
+      height: 26px;
     }
 
     /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */

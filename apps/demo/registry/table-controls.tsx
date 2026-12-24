@@ -12,15 +12,15 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "cn-table-controls-grip z-40 flex items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border border-editor-popup-border bg-popover text-editor-menu-muted shadow-md outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white";
+  "cn-table-controls-grip z-40 flex items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border border-editor-popup-border bg-popover text-editor-menu-muted shadow-editor-popup outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
   "cn-table-controls-add z-40 flex items-center justify-center rounded-[var(--editor-menu-item-radius,calc(var(--radius)_-_2px))] border border-transparent text-editor-menu-muted opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-editor-menu-highlight hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-editor-menu-highlight data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-(--editor-icon-size-sm)";
 
 /*
- * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, measured
- * against Notion's, and Button's press nudge and focus ring would move them. Each is placed by your
+ * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized
+ * to the pixel, and Button's press nudge and focus ring would move them. Each is placed by your
  * `EditorPopoverContent`, made clear (`placed`), on its edge of the table.
  */
 

@@ -271,7 +271,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
     if (!open) return { kind: null, label: null, text: null, background: null, whole: false };
     const selected = withBlockSelected(state, block);
     const choice = currentChoice(selected, kinds);
-    // A block that takes colors is colored whole, as Notion's are; one that doesn't, through its text.
+    // A block that takes colors is colored whole; one that doesn't, through its text.
     const whole = takesBlockColor(selected);
     const colors = whole ? color.blockOf(selected) : { color: color.textColorOf(selected), background: color.backgroundOf(selected) };
     return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colors.color, background: colors.background, whole };
@@ -280,7 +280,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
 }
 
 /*
- * The sections of a block's menu, Notion's: Turn into, Color, the block's actions, review, a code
+ * The sections of a block's menu: Turn into, Color, the block's actions, review, a code
  * block's rows and Move to, with the menu's own search field and footer.
  */
 
@@ -586,7 +586,7 @@ export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: 
       <EditorSubmenuTrigger data-slot="block-menu-turn-into" ref={setRow} icon={<EditorIcons.turnInto className={rowIcon} />} className={className} {...props}>
         {say("Turn into")}
       </EditorSubmenuTrigger>
-      {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
+      {/* Its long list starts level with the menu's top rather than at its row,
           and moves up to stay on screen rather than hanging from the menu's foot. */}
       <EditorMenuContent
         side="right"

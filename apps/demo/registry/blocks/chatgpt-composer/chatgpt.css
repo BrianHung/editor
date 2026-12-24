@@ -163,9 +163,13 @@
     --editor-composer-background: var(--chatgpt-message-composer-root-fill);
     --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     --editor-composer-focus-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --editor-popup-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   }
   @scope (.style-chatgpt) {
-    /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at * 24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule. * Measured in dark; light is code on a light grey. */
+    /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at
+       24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule. Measured
+       in dark; light is code on a light grey. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(h1:not([data-node="title"])):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       font-size: 24px;
@@ -187,50 +191,11 @@
       :where(pre code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       line-height: 18px;
     }
-
-    /* ChatGPT's measured message composer. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(li:not([data-page] > :is(ul, ol) > li:first-child)):where(
         .style-chatgpt [data-slot="message-composer"],
         .style-chatgpt [data-slot="message-composer"] *
-      ) {
-      margin-block-start: 0px;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])):where(
-        .style-chatgpt [data-slot="message-composer"],
-        .style-chatgpt [data-slot="message-composer"] *
       ),
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      > :where(pre:first-child):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      margin-block-start: 0;
-    }
-    .ProseMirror-hideselection :where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
-      background: transparent;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      background: var(--primary);
-    }
-
-    /* ChatGPT's measured message composer. */
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(pre > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
-      min-height: 20px;
-    }
-
-    /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a line 14px, 2px by 4px in, 4px corners. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
-      color: inherit;
-    }
-
-    /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-      padding-inline-start: calc(0.25em + 13px + 8px);
-    }
-
-    /* ChatGPT's measured message composer. */
     :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list + .prosemirror-flat-list):where(
         .style-chatgpt [data-slot="message-composer"],
@@ -263,6 +228,17 @@
       > :where(:first-child + *):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
       margin-block-start: 0px;
     }
+    .ProseMirror-hideselection :where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *)::selection {
+      background: transparent;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.column-resize-handle):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      background: var(--primary);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(pre > code):where(.style-chatgpt [data-slot="message-composer"], .style-chatgpt [data-slot="message-composer"] *) {
+      min-height: 20px;
+    }
     :where([data-slot="editor-content"]:not([data-unstyled]))
       > :where([data-node="toggle_heading"]:first-child)
       > :where(:first-child:not([data-node="math_block"], [data-slot="media-block"], [data-node="table_of_contents"])):where(
@@ -271,10 +247,33 @@
       ) {
       margin-block-start: 0;
     }
+    /* In the box, as ChatGPT draws what is typed there: lists 20px in with no room between items; code in a
+       line at the text's size on a faint shade, 2px corners. */
+    .style-chatgpt [data-slot="message-composer"] {
+      --editor-list-indent: 20px;
+      --editor-code-block-font-size: 12px;
+      --editor-code-block-line-height: 20px;
+      --editor-code-block-background: var(--chatgpt-message-composer-fill);
+      --editor-quote-border: 2px solid var(--chatgpt-message-composer-border);
+      --editor-quote-padding: 0 0 0 12px;
+      --editor-code-block-radius: 12px;
+      --editor-divider-space: 0.75rem;
+      --editor-code-radius: 2px;
+      --editor-code-background: var(--chatgpt-menu-item-fill);
+      --editor-code-font-size: 1em;
+      --editor-code-block-padding-block: 8px;
+      --editor-code-block-padding-inline: 8px;
+    }
 
-    /* ChatGPT's measured code header, code actions, as it answers the pointer. */
-
-    /* ChatGPT's measured media retry, media remove. */
+    /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a
+       line 14px, 2px by 4px in, 4px corners. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(th),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
+      color: inherit;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+      padding-inline-start: calc(0.25em + 13px + 8px);
+    }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-remove"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"]),
@@ -282,13 +281,19 @@
       background: none;
       color: inherit;
     }
-
-    /* ChatGPT's measured media frame, as it answers the pointer. */
-
-    /* Messages, as ChatGPT shows them: a reply's 16/26px text, its blocks 8px apart; your own in a * blue bubble at the end of its row, 16/24px, 22px corners, 10px by 16px in, at most 70% wide. */
+    /* Messages, as ChatGPT shows them: a reply's 16/26px text, its blocks 8px apart; your own in a blue
+       bubble at the end of its row, 16/24px, 22px corners, 10px by 16px in, at most 70% wide. */
     :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
       margin-block-start: 8px;
     }
+    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+      background: var(--chatgpt-message-fill);
+    }
+
+    /* Messages: what the tokens don't reach, as measured. */
     :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul),
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -319,38 +324,10 @@
       + :where([data-node="checklist_item"]):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
       margin-block-start: var(--editor-block-gap);
     }
-
-    /* ChatGPT's measured message. */
-    :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 0.92em;
-      background: var(--chatgpt-message-fill);
-    }
-
     /* A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size. */
     :where([data-slot="message"])
       :where([data-slot="editor-content"]:not([data-unstyled])):where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *) {
       line-height: 24px;
-    }
-
-    /* In the box, as ChatGPT draws what is typed there: lists 20px in with no room between items; code in * a line at the text's size on a faint shade, 2px corners. */
-    .style-chatgpt [data-slot="message-composer"] {
-      --editor-list-indent: 20px;
-      --editor-code-block-font-size: 12px;
-      --editor-code-block-line-height: 20px;
-      --editor-code-block-background: var(--chatgpt-message-composer-fill);
-      --editor-h5-size: 1em;
-      --editor-h6-size: 0.875em;
-      --editor-quote-border: 2px solid var(--chatgpt-message-composer-border);
-      --editor-quote-padding: 0 0 0 12px;
-      --editor-code-block-radius: 12px;
-      --editor-divider-space: 0.75rem;
-      --editor-code-radius: 2px;
-      --editor-code-background: var(--chatgpt-menu-item-fill);
-      --editor-code-font-size: 1em;
-      --editor-code-block-padding-block: 8px;
-      --editor-code-block-padding-inline: 8px;
     }
   }
 }
@@ -363,8 +340,12 @@
     [data-slot="emoji-picker-categories"] {
       border-color: var(--border);
     }
+    .cn-find-bar-toggle[data-pressed],
+    .cn-find-bar-toggle[data-pressed]:hover {
+      color: var(--chatgpt-find-bar-toggle-text);
+    }
 
-    /* ChatGPT's measured message root. */
+    /* Messages, again: after the rules between, which it must follow. */
     .cn-message-root {
       max-width: 70%;
       border-radius: 22px;
@@ -373,281 +354,160 @@
       color: var(--chatgpt-message-root-text);
     }
 
-    /* ChatGPT's measured streamdown reply streamdown. */
+    /* Odds and ends: what the tokens don't reach, as measured. */
     :where(:where(.style-chatgpt, .style-chatgpt *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-      margin-block: calc(8px * var(--tw-space-y-reverse)) calc(8px * calc(1 - var(--tw-space-y-reverse)));
+      margin-block: 0 8px;
+    }
+    :where(:where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
+      margin-block: 0 var(--editor-block-gap);
     }
 
-    /* ChatGPT's measured autocomplete menu preview, code language menu. */
+    /* Suggestion menus (`/`, `@`, `:`): what the tokens don't reach, as measured. */
     [data-slot="autocomplete-menu-preview"] {
       border-width: 0px;
-    }
-
-    /* ChatGPT's measured link popover open. */
-    .cn-link-popover-open {
-      color: var(--primary);
-    }
-
-    /* ChatGPT's measured math editor, media toolbar bar. */
-    [data-slot="media-toolbar-bar"],
-    .cn-media-controls-button-radius,
-    .cn-media-controls-button-radius:where(.dark, .dark *),
-    .cn-table-controls-grip {
-      border-color: transparent;
-    }
-
-    /* ChatGPT's measured media controls field. */
-    .cn-media-controls-field {
-      --tw-shadow: 0 0 0 1px transparent;
-    }
-
-    /* ChatGPT's measured media picker tab. */
-    [data-slot="media-picker-tab-list"] {
-      --tw-shadow: inset 0 -1px 0 var(--tw-shadow-color, transparent);
-    }
-
-    /* ChatGPT's measured ai edit reply. */
-    [data-slot="ai-edit-reply"] {
-      padding-inline: 8px;
-    }
-
-    /* ChatGPT's measured ai edit error. */
-    [data-slot="ai-edit-error"] {
-      padding-inline: 8px;
-    }
-
-    /* ChatGPT's measured ai edit input. */
-    [data-slot="ai-edit-input"] {
-      padding-inline: 8px;
-    }
-
-    /* ChatGPT's measured autocomplete menu separator. */
-    [data-slot="autocomplete-menu-separator"] {
-      margin-top: 0px;
-      margin-bottom: 0px;
-    }
-
-    /* ChatGPT's measured autocomplete menu status. */
-    .cn-autocomplete-menu-status {
-      margin-block: 8px;
-      margin-inline: 8px;
-    }
-
-    /* ChatGPT's measured autocomplete menu preview. */
-    [data-slot="autocomplete-menu-preview"] {
       border-radius: 20px;
       box-shadow:
         0 0 0 1px var(--chatgpt-autocomplete-menu-preview-shadow),
         0 2px 8px var(--chatgpt-autocomplete-menu-preview-shadow),
         0 4px 80px 8px var(--chatgpt-autocomplete-menu-preview-shadow-2);
     }
+    [data-slot="autocomplete-menu-separator"],
+    [data-slot="editor-menu-separator"] {
+      margin-top: 0px;
+      margin-bottom: 0px;
+    }
+    .cn-autocomplete-menu-status {
+      margin-block: 8px;
+      margin-inline: 8px;
+    }
 
-    /* ChatGPT's measured autocomplete label, autocomplete row match. */
+    /* The link popover: what the tokens don't reach, as measured. */
+    .cn-link-popover-open {
+      color: var(--primary);
+    }
+    .cn-link-popover-field {
+      border-radius: 4px;
+    }
+    .cn-link-popover {
+      transition-duration: 0ms;
+    }
+
+    /* The field and the tabs go without a ring or rule. */
+    .cn-media-controls-field:not(:focus, [data-invalid]),
+    [data-slot="media-picker-tab-list"] {
+      box-shadow: none;
+    }
+
+    /* The AI edit box: what the tokens don't reach, as measured. */
+    [data-slot="ai-edit-reply"],
+    [data-slot="ai-edit-error"],
+    [data-slot="ai-edit-input"] {
+      padding-inline: 8px;
+    }
+
+    /* Suggestion rows: what the tokens don't reach, as measured. */
     :where(.style-chatgpt, .style-chatgpt *)[data-slot="autocomplete-label"] mark,
     [data-slot="autocomplete-row-match"] {
       color: var(--foreground);
     }
-
-    /* ChatGPT's measured autocomplete row badge. */
+    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
     [data-slot="autocomplete-row-badge"] {
       background-color: var(--chatgpt-menu-item-fill);
+      font-size: 11px;
+      border-radius: 4px;
     }
-
-    /* ChatGPT's measured autocomplete row menu. */
     .cn-autocomplete-row-menu-row-description-gap {
       gap: 8px;
     }
-
-    /* ChatGPT's measured autocomplete row menu, block menu search. */
-    [data-slot="block-menu-search"]::placeholder {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-    }
-
-    /* ChatGPT's measured autocomplete row menu. */
     .cn-autocomplete-row-menu-skeleton {
       gap: 12px;
       padding-inline: 8px;
     }
 
-    /* ChatGPT's measured block menu search. */
+    /* The block menu: what the tokens don't reach, as measured. */
+    [data-slot="block-menu-search"]::placeholder,
+    .cn-chatgpt-composer-row-menu-muted,
+    .cn-chatgpt-composer-row-icon,
+    [data-slot="chatgpt-composer-search-hint"],
+    [data-slot="code-language-menu-search"]::placeholder,
+    [data-slot="page-link-address"] {
+      color: var(--chatgpt-menu-highlighted-muted-text);
+    }
     [data-slot="block-menu-search"] {
       border-radius: 6px;
-      font-size: 14px;
     }
-
-    /* ChatGPT's measured block menu sections. */
     .cn-block-menu-sections-footer {
-      --tw-font-weight: 400;
       font-weight: 400;
     }
 
-    /* ChatGPT's measured block menu section. */
+    /* The block menu, again: after the rules between, which it must follow. */
     .cn-block-menu-section {
       padding: 8px 8px 4px;
-      font-weight: 400;
-      font-size: 14px;
     }
 
-    /* ChatGPT's measured composer. */
-    .cn-chatgpt-composer {
+    /* The prompt box: what the tokens don't reach, as measured. */
+    .cn-chatgpt-composer,
+    .cn-chatgpt-composer:hover {
       background-color: var(--chatgpt-composer-fill);
       color: var(--chatgpt-composer-text);
     }
-
-    /* ChatGPT's measured composer, as it answers the pointer. */
     @media (hover: hover) {
-      .cn-chatgpt-composer:hover {
-        background-color: var(--chatgpt-composer-fill);
-        color: var(--chatgpt-composer-text);
-      }
-    }
-    @media (hover: hover) {
-      .cn-chatgpt-composer:where(.dark, .dark *):hover {
+      .cn-chatgpt-composer:where(.dark, .dark *):hover,
+      .cn-message-composer-buttons-send:hover {
         background-color: var(--chatgpt-composer-fill);
       }
     }
-
-    /* ChatGPT's measured composer row. */
-    .cn-chatgpt-composer-row {
+    .cn-chatgpt-composer-row,
+    .cn-slash-menu-block-row {
       width: 20px;
       height: 20px;
       color: var(--foreground);
     }
-
-    /* ChatGPT's measured composer row menu, composer row icon, composer search hint. */
-    .cn-chatgpt-composer-row-menu-muted,
-    .cn-chatgpt-composer-row-icon,
-    [data-slot="chatgpt-composer-search-hint"],
-    [data-slot="code-language-menu-search"]::placeholder {
-      color: var(--chatgpt-menu-highlighted-muted-text);
+    /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's `clamp(1lh, …,
+       2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
+    :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows),
+    :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) {
+      --editor-min-height: 2lh;
     }
 
-    /* ChatGPT's measured code language menu. */
+    /* The code block's language menu: what the tokens don't reach, as measured. */
     [data-slot="code-language-menu-search"] {
       margin: 0.25rem 0.25rem 0;
       border-radius: 6px;
       background-color: color-mix(in srgb, var(--chatgpt-block-menu-search-fill) 40%, transparent);
-      font-size: 14px;
     }
     .cn-code-language-menu-empty {
       padding-inline: calc(8px + 0.5rem);
-      font-size: 14px;
-    }
-    [data-slot="code-language-menu-item"] {
-      font-size: 14px;
-      --tw-leading: unset;
-      line-height: unset;
     }
 
-    /* ChatGPT's measured menu row. */
-    .cn-editor-menu-row {
+    /* Menus: what the tokens don't reach, as measured. */
+    .cn-editor-menu-row,
+    .cn-slash-menu-block-row-description-display {
       display: inline;
     }
     .cn-editor-menu-row:before {
       padding-inline-start: 8px;
     }
 
-    /* ChatGPT's measured menu separator. */
-    [data-slot="editor-menu-separator"] {
-      margin-top: 0px;
-      margin-bottom: 0px;
-    }
-
-    /* ChatGPT's measured kbd. */
-    .cn-editor-tooltip-popup-padding-x:has([data-slot="kbd"]) {
-      padding-right: 8px;
-    }
-
-    /* ChatGPT's measured tooltip arrow. */
+    /* Tooltips: what the tokens don't reach, as measured. */
     [data-slot="editor-tooltip-arrow"] {
       display: none;
     }
 
-    /* ChatGPT's measured find bar icon. */
-    .cn-find-bar-icon {
-      color: var(--chatgpt-toolbar-buttons-text);
-    }
-
-    /* ChatGPT's measured find bar icon, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-icon:hover {
-        color: var(--chatgpt-toolbar-buttons-text);
-      }
-    }
-
-    /* ChatGPT's measured find bar. */
-    .cn-find-bar-text {
-      color: var(--chatgpt-toolbar-buttons-text);
-    }
-
-    /* ChatGPT's measured find bar, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-text:hover {
-        color: var(--chatgpt-toolbar-buttons-text);
-      }
-    }
-
-    /* ChatGPT's measured find bar toggle. */
-    .cn-find-bar-toggle[data-pressed] {
-      color: var(--chatgpt-find-bar-toggle-text);
-    }
-
-    /* ChatGPT's measured find bar toggle, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-find-bar-toggle[data-pressed]:hover {
-        color: var(--chatgpt-find-bar-toggle-text);
-      }
-    }
-
-    /* ChatGPT's measured link popover field. */
-    .cn-link-popover-field {
-      border-radius: 4px;
-    }
-
-    /* ChatGPT's measured link popover. */
-    .cn-link-popover {
-      --tw-duration: 0ms;
-      transition-duration: 0ms;
-    }
-
-    /* ChatGPT's measured link popover suggestion, link preview pending, math editor source, as it answers the pointer. */
+    /* The equation editor: what the tokens don't reach, as measured. */
     [data-slot="math-editor-source"],
     .cn-media-controls-field,
     .cn-media-controls-field:where(.dark, .dark *) {
       background-color: var(--chatgpt-menu-item-fill);
     }
 
-    /* ChatGPT's measured media toolbar bar. */
-    [data-slot="media-toolbar-bar"] {
-      border-color: transparent;
-      --tw-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
-    }
-
-    /* ChatGPT's measured media link form, mention menu row, mention identifier, as it answers the pointer. */
-    [data-slot="media-link-form-hint"],
-    :is(:where(.group\/item)[data-highlighted] :where(.style-chatgpt, .style-chatgpt *).cn-mention-menu-row) {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-    }
-
-    /* ChatGPT's measured message composer buttons, as it answers the pointer. */
-    @media (hover: hover) {
-      .cn-message-composer-buttons-send:hover {
-        background-color: var(--chatgpt-composer-fill);
-      }
-    }
-
-    /* ChatGPT's measured message composer send. */
+    /* The message box's buttons: what the tokens don't reach, as measured. */
     [data-slot="message-composer-send"]:disabled {
       background-color: var(--chatgpt-composer-fill);
       color: var(--chatgpt-composer-text);
     }
 
-    /* ChatGPT's measured page header quiet. */
-    [data-slot="page-link-address"] {
-      color: var(--chatgpt-menu-highlighted-muted-text);
-    }
-
-    /* ChatGPT's measured page header settings, as it answers the pointer. */
+    /* The page's header: what the tokens don't reach, as measured. */
     @media (hover: hover) {
       [data-slot="page-header-settings-menu"]:hover,
       [data-slot="page-header-settings-menu"]:where(.dark, .dark *):hover {
@@ -655,96 +515,29 @@
       }
     }
 
-    /* ChatGPT's measured slash menu icon. */
-    .cn-slash-menu-icon {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* ChatGPT's measured slash menu block. */
-    .cn-slash-menu-block-row {
-      width: 20px;
-      height: 20px;
-      color: var(--foreground);
-    }
-    .cn-slash-menu-block-row-description-display {
-      display: inline;
-    }
-
-    /* ChatGPT's measured slash menu actions. */
+    /* The `/` menu: what the tokens don't reach, as measured. */
+    .cn-slash-menu-icon,
     .cn-slash-menu-actions-icon,
     .cn-slash-menu-actions-icon-glyph-size {
       width: 20px;
       height: 20px;
     }
 
-    /* ChatGPT's measured table controls grip. */
-    .cn-table-controls-grip {
-      --tw-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
-    }
-
     /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
+    /* `@`'s headings sit 2px lower than a menu's, measured in ChatGPT; the first one 4px from the top. */
     .cn-autocomplete-menu-group {
       position: sticky;
       background-color: var(--popover);
-    }
-
-    /* `@`'s headings sit 2px lower than a menu's, measured in ChatGPT; the first one 4px from the top. */
-    .cn-autocomplete-menu-group {
       padding: 8px 8px 4px;
     }
     :where([data-slot="autocomplete-group"]:first-child) .cn-autocomplete-menu-group {
       padding: 4px 8px 4px;
     }
-
-    /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
-    :is(:where(.group\/composer)[data-attachments] :where(.style-chatgpt, .style-chatgpt *).cn-chatgpt-composer-two-rows),
-    :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) {
-      --editor-min-height: 2lh;
-    }
-
-    /* ChatGPT's measured autocomplete menu, code language menu, comment threads. */
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="code-language-menu"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="comment-threads"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-popup,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-date-picker-editor-popover-content,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-editor-menu-surface,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-skin-tone-options"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="emoji-picker-popover"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="find-bar"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-formatting-toolbar-root,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="link-dialog"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-popover-editor-popover-content-menu-radius,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-link-preview-popup-preview-radius,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="math-editor"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-media-controls-surface,
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-header-cover-actions"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="page-outline-nav"] {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="media-toolbar-bar"],
-    :where(.dark .style-chatgpt, .dark .style-chatgpt *).cn-table-controls-grip {
-      --tw-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    }
-
-    /* ChatGPT's measured autocomplete menu preview. */
     :where(.dark .style-chatgpt, .dark .style-chatgpt *)[data-slot="autocomplete-menu-preview"] {
       box-shadow: inset 0 0 1px var(--chatgpt-autocomplete-menu-preview-shadow-3);
     }
 
-    /* ChatGPT's measured streamdown reply streamdown. */
-    :where(:where(.style-chatgpt .cn-message-bubble, .style-chatgpt .cn-message-bubble *).cn-streamdown-reply-streamdown > :not(:last-child)) {
-      margin-block: calc(var(--editor-block-gap) * var(--tw-space-y-reverse)) calc(var(--editor-block-gap) * calc(1 - var(--tw-space-y-reverse)));
-    }
-
-    /* Sizes the neutral look takes from Tailwind's scale, as this look measures them. */
-    [data-slot="autocomplete-row-badge"] {
-      font-size: 11px;
-      border-radius: 4px;
-    }
-
-    /* ChatGPT's measured model menu option. */
+    /* The model menu: what the tokens don't reach, as measured. */
     [data-slot="model-menu-option-description"] {
       font-size: 13px;
       line-height: 17px;

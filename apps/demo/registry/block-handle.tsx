@@ -89,7 +89,7 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
           finalFocus={false}
           role="presentation"
           className={cn(
-            // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
+            // Not on a phone: a window too narrow for the margin, or a finger, which hovers nothing.
             "flex items-center pe-1 font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
             "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
             className,
