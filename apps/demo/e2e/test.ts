@@ -16,16 +16,6 @@ const ALLOWED: readonly Allowed[] = [
     text: /This site appears to use a scroll-linked positioning effect/,
     why: "Firefox's advice whenever a scroll listener moves an element, as a popup following its anchor does (floating-ui's autoUpdate, under Base UI)",
   },
-  {
-    text: /^Base UI: A filterable menu opened without a <Menu\.Input>/,
-    specs: ["code.spec.ts", "composition.spec.ts"],
-    why: "the looks round's to fix: registry's block-menu.tsx and block-handle.tsx wrap a menu with no search field in Menu.FilterProvider",
-  },
-  {
-    text: /^flushSync was called from inside a lifecycle method/,
-    specs: ["link-paste.spec.ts"],
-    why: "the looks round's to fix: registry's paste-menu.tsx opens its list from an effect of the paste's render, inside React's commit",
-  },
 ];
 
 /**
