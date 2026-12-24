@@ -44,7 +44,10 @@ export function DocEditorDemo() {
   // Your app stores each thread, by its comment's id.
   const post = (id: string, message: SentMessage) => setThreads((all) => new Map(all).set(id, [...(all.get(id) ?? []), { author: "Ada Lovelace", message }]));
   return (
-    <div ref={setScroller} className="@container relative h-112 w-full overflow-y-auto [--editor-page-gutter:3rem] [&_[data-slot=page-header-body]:not([data-icon])]:pt-8">
+    <div
+      ref={setScroller}
+      className="@container relative h-112 w-full overflow-y-auto [--editor-page-gutter:3rem] [&_[data-slot=page-header-body]:not([data-icon])]:pt-8"
+    >
       <PageEditor.Root defaultContent={CONTENT} setup={setup} extension={extension}>
         <PageHeader />
         <PageEditor.Content className="pb-24" />

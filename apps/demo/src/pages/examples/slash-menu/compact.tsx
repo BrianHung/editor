@@ -8,8 +8,7 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 const extension = union(basicSetup(), placeholder({ text: "Type '/' for a compact menu" }));
 
 // Classes on an element the menu portals into: smaller rows and icons, and no Markdown on the rows.
-const compact =
-  "w-full max-w-xl [&_[data-slot=editor-menu-item]]:min-h-6 [&_[data-slot=editor-menu-icon]]:size-3.5 [&_[data-slot=slash-menu-markdown]]:hidden";
+const compact = "w-full max-w-xl [&_[data-slot=editor-menu-item]]:min-h-6 [&_[data-slot=editor-menu-icon]]:size-3.5 [&_[data-slot=slash-menu-markdown]]:hidden";
 
 export function CompactSlashMenu() {
   // The menu portals out of the editor, so the classes go on an element it portals into as well.

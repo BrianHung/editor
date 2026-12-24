@@ -20,10 +20,7 @@ function ShortMenu() {
   const run = (command: Command) => view && command(view.state, view.dispatch, view);
   return (
     <Menu.List aria-label="Block" className="flex flex-col gap-0 outline-none">
-      <EditorMenuItem
-        icon={<EditorIcons.text className="size-4" />}
-        onClick={() => run(onBlock(block, setBlockType("paragraph"), { text: true }))}
-      >
+      <EditorMenuItem icon={<EditorIcons.text className="size-4" />} onClick={() => run(onBlock(block, setBlockType("paragraph"), { text: true }))}>
         Make plain text
       </EditorMenuItem>
       <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} onClick={() => run(onBlock(block, blockActions.duplicate))}>

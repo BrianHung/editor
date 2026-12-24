@@ -13,10 +13,7 @@ function PinItem({ onPin }: { onPin: (text: string) => void }) {
   const view = useEditorView();
   if (!block || !view) return null;
   return (
-    <EditorMenuItem
-      icon={<EditorIcons.moveUp className="size-4" />}
-      onClick={() => onPin(view.state.doc.textBetween(block.from, block.to, " "))}
-    >
+    <EditorMenuItem icon={<EditorIcons.moveUp className="size-4" />} onClick={() => onPin(view.state.doc.textBetween(block.from, block.to, " "))}>
       Pin to the top
     </EditorMenuItem>
   );
