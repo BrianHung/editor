@@ -2,7 +2,7 @@ import { expect, test } from "./test";
 
 // The parts alone, with only the packages' base sheet (/unstyled/): the editor works without a class
 // or a look of the registry's.
-test("the bare parts type, open the / menu, format, undo and keep focus", { tag: "@landing" }, async ({ page }) => {
+test("bare parts type, open the / menu, format and undo", { tag: "@landing" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/unstyled/");

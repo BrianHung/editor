@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "user-avatar",
+  "title": "User Avatar",
+  "description": "A person's initials on a colored tile or circle, on your Avatar, for mentions, comments and member lists.",
+  "registryDependencies": [
+    "@editor/init",
+    "utils",
+    "avatar"
+  ],
+  "files": [
+    {
+      "path": "registry/user-avatar.tsx",
+      "content": "// linear's copy of registry/user-avatar.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.\n\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\";\nimport type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface UserAvatarProps extends Omit<ComponentProps<typeof Avatar>, \"color\" | \"size\"> {\n  name: string;\n  /** Width and height, in pixels. */\n  size: number;\n  /** The fill behind the initials, which are white on it. Default `--muted-foreground`. */\n  color?: string | undefined;\n  /** Default a circle. */\n  radius?: string | undefined;\n  /** Default 40% of `size`. */\n  fontSize?: number | undefined;\n}\n\n/**\n * Someone's initials on a quiet circle, or a colored one, for a comment, a message or a mention list without pictures:\n * your `Avatar` and its fallback. The size and color are the person's, so they go in `style`.\n */\nexport function UserAvatar({ name, size, color, radius = \"9999px\", fontSize, className, style, ...props }: UserAvatarProps) {\n  const initials = name\n    .split(/\\s+/)\n    .map((word) => word[0])\n    .join(\"\")\n    .slice(0, 2)\n    .toUpperCase();\n  return (\n    <Avatar\n      aria-hidden\n      data-slot=\"user-avatar\"\n      className={cn(\"size-auto rounded-none after:hidden\", className)}\n      style={{ width: size, height: size, borderRadius: radius, ...style }}\n      {...props}\n    >\n      <AvatarFallback\n        className={cn(\"rounded-[inherit] font-semibold\", color ? \"text-white\" : \"bg-[color:#5e6ad2] text-[color:#fff] cn-user-avatar-fallback\")}\n        style={{ fontSize: fontSize ?? Math.round(size * 0.4), background: color }}\n      >\n        {initials}\n      </AvatarFallback>\n    </Avatar>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

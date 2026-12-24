@@ -20,7 +20,7 @@ import { openLink } from "@/components/ui/link-popover";
 import { pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/color-palette";
-import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
+import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, styleById, styleSheet } from "@/styles";
 import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 

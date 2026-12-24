@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-controls",
+  "title": "Video Controls",
+  "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs video from @editor-components/media/react.",
+  "dependencies": [
+    "@editor-components/media@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "@editor/media-controls"
+  ],
+  "files": [
+    {
+      "path": "registry/video-controls.tsx",
+      "content": "// chatgpt's copy of registry/video-controls.tsx, written by `npm run build:styles` from it and registry/styles/chatgpt.ts: edit those.\n\"use client\";\n\nimport { usePhrase } from \"@editor-components/react\";\nimport type { ComponentProps } from \"react\";\nimport { useVideoPicker, useVideoToolbar } from \"@editor-components/media/react\";\nimport {\n  MediaAlignMenu,\n  MediaCaptionButton,\n  MediaDeleteButton,\n  MediaLinkForm,\n  MediaPicker,\n  MediaReplaceButton,\n  MediaToolbar,\n  MediaUploadButton,\n  MediaViewOriginal,\n} from \"@/components/ui/media-controls\";\n\n/**\n * The picker of a video block waiting for a video (or one being replaced), flush under it: Upload,\n * or a Link to a video file or a video site. A YouTube, Vimeo or Loom link makes an embed, when the\n * editor has `embed()`.\n */\nexport function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, \"picker\" | \"label\" | \"tabs\" | \"width\">) {\n  const picker = useVideoPicker();\n  const say = usePhrase();\n  return (\n    <MediaPicker\n      picker={picker}\n      label={say(picker.replacing ? \"Replace video\" : \"Add a video\")}\n      data-slot=\"video-controls-picker\"\n      className={className}\n      {...props}\n      tabs={[\n        {\n          value: \"upload\",\n          label: say(\"Upload\"),\n          content: <MediaUploadButton accept=\"video/*\" label={say(\"Choose a video\")} onFile={(file) => picker.upload(file)} />,\n        },\n        {\n          value: \"link\",\n          label: say(\"Link\"),\n          content: (\n            <MediaLinkForm\n              placeholder={say(\"Paste the video link…\")}\n              submitLabel={say(\"Embed video\")}\n              hint={say(\"Works with YouTube, Vimeo, Loom and video files.\")}\n              error={say(\"Paste a link to a video file, or to YouTube, Vimeo or Loom.\")}\n              onSubmit={picker.submit}\n            />\n          ),\n        },\n      ]}\n    />\n  );\n}\n\n/**\n * The toolbar of a video, in its top corner while the pointer is on it or it is selected:\n * alignment and size, caption (⌘⌥M), the original file, replace and delete. Media Controls' parts,\n * on Base UI.\n * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.\n */\nexport function VideoToolbar({\n  className,\n  breakout = false,\n  ...props\n}: Omit<ComponentProps<typeof MediaToolbar>, \"toolbar\" | \"label\" | \"children\"> & {\n  /** With Wide and Full width among its placements, past the text column: for a page with room. */\n  breakout?: boolean | undefined;\n}) {\n  const toolbar = useVideoToolbar();\n  const say = usePhrase();\n  return (\n    <MediaToolbar toolbar={toolbar} label={say(\"Video\")} className={className} data-slot=\"video-controls-toolbar\" {...props}>\n      <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />\n      <MediaCaptionButton toolbar={toolbar} />\n      <MediaViewOriginal href={toolbar.src} />\n      <MediaReplaceButton toolbar={toolbar} />\n      <MediaDeleteButton toolbar={toolbar} />\n    </MediaToolbar>\n  );\n}\n\n/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `video()` from `@editor-components/media/react`. */\nexport function VideoControls({\n  breakout = false,\n}: {\n  /** With Wide and Full width among its placements, past the text column: for a page with room. */\n  breakout?: boolean | undefined;\n} = {}) {\n  return (\n    <>\n      <VideoToolbar breakout={breakout} />\n      <VideoPicker />\n    </>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

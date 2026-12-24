@@ -17,7 +17,8 @@ const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages
   encoding: "utf8",
 })
   .split("\n")
-  .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|\/test\/|^packages\/test-utils\//.test(f));
+  // a registry style's copies are their parts', checked there
+  .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|\/test\/|^packages\/test-utils\/|^apps\/demo\/registry\/styles\/[\w-]+\//.test(f));
 
 /** What a function is called: its own name, the binding or property it is, or the call it is passed to. */
 function nameOf(node) {

@@ -33,7 +33,10 @@ const NO_ELEMENT = {
   "diagram-viewer.tsx:DiagramActions": "two buttons for a header the host lays out; `className` styles each",
 };
 
-const files = execFileSync("git", ["ls-files", "apps/demo/registry/**.tsx"], { encoding: "utf8" }).split("\n").filter(Boolean);
+// a registry style's copies are their parts', checked there
+const files = execFileSync("git", ["ls-files", "apps/demo/registry/**.tsx"], { encoding: "utf8" })
+  .split("\n")
+  .filter((f) => f && !/^apps\/demo\/registry\/styles\/[\w-]+\//.test(f));
 // The slots the headless packages render, which a registry part may set on what it renders with one.
 const packageSlots = new Set(
   execFileSync("git", ["grep", "-ohE", 'data-slot"?[=:] ?"[a-z-]+"', "--", ":(glob)packages/*/src/**"], { encoding: "utf8" })
@@ -109,7 +112,8 @@ for (const file of files) {
 // Products a part's doc never names, with the editors it might be compared to.
 const named = new RegExp(`\\b(${[...PRODUCTS, "codemirror", "google docs", "wordgard", "tiptap", "lexical"].join("|")})\\b`, "i");
 for (const file of execFileSync("git", ["ls-files", "apps/demo/registry/*.ts", "apps/demo/registry/*.tsx"], { encoding: "utf8" }).split("\n").filter(Boolean)) {
-  if (file.includes("/blocks/")) continue;
+  // the looks name their products: their blocks, their styles and the styles' copies
+  if (file.includes("/blocks/") || file.startsWith("apps/demo/registry/styles/")) continue;
   const text = readFileSync(file, "utf8");
   for (const doc of text.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
     const found = named.exec(doc[0]);

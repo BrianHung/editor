@@ -97,6 +97,10 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
     return clearance && chip ? clearOf(chip, clearance) : chip;
   }, [element, followChip, clearance, chip]);
 
+  const lengths: CSSProperties & { "--menu-gap"?: string; "--menu-shift"?: string } = {};
+  if (sideOffset !== undefined) lengths["--menu-gap"] = `${sideOffset}px`;
+  if (alignOffset !== undefined) lengths["--menu-shift"] = `${alignOffset}px`;
+
   const ref = useRef<HTMLDivElement>(null);
   const [kept, setKept] = useState<"top" | "bottom" | null>(null);
   // As the submenu commits, before the popup is placed again: where the list was placed.
@@ -114,11 +118,11 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
     sideOffset: 0,
     alignOffset: 0,
     // in place of the style's margins (menuGap), on whichever side it opens: the same margins, at the props' lengths
-    offsets: cn(sideOffset !== undefined && "data-[side=bottom]:mt-(--menu-gap) data-[side=top]:mb-(--menu-gap)", alignOffset !== undefined && "ms-(--menu-shift)"),
-    style: {
-      ...(sideOffset !== undefined && { "--menu-gap": `${sideOffset}px` }),
-      ...(alignOffset !== undefined && { "--menu-shift": `${alignOffset}px` }),
-    } as CSSProperties,
+    offsets: cn(
+      sideOffset !== undefined && "data-[side=bottom]:mt-(--menu-gap) data-[side=top]:mb-(--menu-gap)",
+      alignOffset !== undefined && "ms-(--menu-shift)",
+    ),
+    style: lengths,
     collisionPadding: 8,
     collisionBoundary: props.collisionBoundary ?? placed.collisionBoundary ?? "clipping-ancestors",
     collisionAvoidance: { side: submenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" },
@@ -287,7 +291,13 @@ function Content({
   ...props
 }: AutocompleteMenuContentProps) {
   const { list, open } = useAutocompleteMenuState("Content");
-  const { ref: placed, dir, style: lengths, offsets, ...position } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
+  const {
+    ref: placed,
+    dir,
+    style: lengths,
+    offsets,
+    ...position
+  } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
   const popupRef = useMergedRef(placed, ref);
   return (
     <Popover open={open} onOpenChange={(next) => !next && list.close()}>

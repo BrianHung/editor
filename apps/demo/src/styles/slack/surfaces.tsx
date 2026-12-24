@@ -21,7 +21,7 @@ import { openLink } from "@/registry/styles/slack/link-popover";
 import { pageSetup, PageEditor } from "@/registry/styles/slack/page-editor";
 import { people } from "@/registry/styles/slack/sample-data";
 import { StylePortal } from "@/components/ui/color-palette";
-import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
+import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, styleById, styleSheet } from "@/styles";
 import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 

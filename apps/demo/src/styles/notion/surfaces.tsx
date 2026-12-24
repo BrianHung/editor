@@ -21,7 +21,7 @@ import { openLink } from "@/registry/styles/notion/link-popover";
 import { pageSetup, PageEditor } from "@/registry/styles/notion/page-editor";
 import { people } from "@/registry/styles/notion/sample-data";
 import { StylePortal } from "@/components/ui/color-palette";
-import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
+import { type BlockFile, blockFiles, installCommand, registryFiles, type Style, type StyleComposerProps, styleById, styleSheet } from "@/styles";
 import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 

@@ -9,7 +9,8 @@ const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages
   encoding: "utf8",
 })
   .split("\n")
-  .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/test-utils/"));
+  // a registry style's copies are their parts', checked there
+  .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/test-utils/") && !/^apps\/demo\/registry\/styles\/[\w-]+\//.test(f));
 const allowed = new Set(JSON.parse(readFileSync(new URL("./casts-allowed.json", import.meta.url), "utf8")).map((a) => `${a.file}: ${a.code}`));
 const key = (f) => `${f.file}: ${f.code.replace(/\s+/g, " ")}`;
 const count = process.argv.includes("--count");
