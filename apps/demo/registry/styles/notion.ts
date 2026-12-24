@@ -40,7 +40,8 @@ export default {
   "cn-block-handle-add-icon": "w-[15.25px] h-[15.25px]",
   "cn-block-handle-drag-icon": "w-6 h-6",
   "cn-block-handle-editor-menu-trigger": "w-4.5",
-  "cn-block-menu-section": "pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
+  "cn-block-menu-section":
+    "pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
   "cn-block-menu-sections-editor-menu-content": "max-h-[min(var(--available-height),_70vh)] w-55",
   "cn-block-menu-sections-editor-menu-content-menu-width": "w-55",
   "cn-block-menu-sections-list": "gap-px",
@@ -178,7 +179,8 @@ export default {
   "comment-threads-marker": "rounded-[6px]",
   "editor-menu-content": "editor-menu-scroll-fade-8",
   "editor-menu-icon": "size-5 text-[light-dark(#383836,_#e6e5e3)] [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5",
-  "editor-menu-label": "pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
+  "editor-menu-label":
+    "pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
   "editor-menu-separator":
     "mx-2 bg-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mt-0.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mb-0.75 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:mb-1.5",
   "editor-menu-shortcut": "tracking-[normal] text-[light-dark(#a19e99,_#7d7a75)]",

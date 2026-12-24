@@ -4,7 +4,8 @@
  */
 export default {
   "ai-edit-error": "text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] px-2.5",
-  "ai-edit-input": "rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] px-2.5",
+  "ai-edit-input":
+    "rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] px-2.5",
   "ai-edit-reply": "px-2.5",
   "autocomplete-menu":
     "max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium",
@@ -78,7 +79,8 @@ export default {
     "rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] focus-visible:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] aria-pressed:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
   "cn-emoji-picker-search-icon": "text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
   "cn-find-bar-count": "text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
-  "cn-find-bar-field": "rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
+  "cn-find-bar-field":
+    "rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
   "cn-find-bar-icon":
     "rounded-[9999px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] hover:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))]",
   "cn-find-bar-input": "placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
@@ -168,7 +170,8 @@ export default {
   "comment-threads-marker": "rounded-[9999px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))]",
   "editor-menu-content": "editor-menu-scroll-fade-0",
   "editor-menu-icon": "size-5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
-  "editor-menu-label": "px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2",
+  "editor-menu-label":
+    "px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2",
   "editor-menu-separator": "h-[0.5px] bg-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] mt-1.25 mb-1.25",
   "editor-menu-shortcut":
     "font-medium text-[length:11px] tracking-[normal] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1",
@@ -179,7 +182,8 @@ export default {
   "emoji-picker": "text-[length:13px]",
   "emoji-picker-categories": "border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))]",
   "emoji-picker-category": "text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
-  "emoji-picker-cell": "rounded-[6px] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
+  "emoji-picker-cell":
+    "rounded-[6px] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
   "emoji-picker-empty": "text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]",
   "emoji-picker-header": "border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))]",
   "emoji-picker-popover":
