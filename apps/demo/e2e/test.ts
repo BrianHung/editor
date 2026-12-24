@@ -1,26 +1,30 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-/** A console message a test may see: its text, the specs it is seen in, and why it isn't fixed there. */
+/** A console message a test may see: its text, the specs it is seen in (any, without), and why it isn't fixed there. */
 interface Allowed {
   text: RegExp;
-  specs: readonly string[];
+  specs?: readonly string[];
   why: string;
 }
 
 /**
  * The console messages tests may see. Keep it short: a warning is fixed where it starts, and an entry
- * goes once its cause is gone. Each is in registry/, which another round is restyling and fixes there.
+ * goes once its cause is gone.
  */
 const ALLOWED: readonly Allowed[] = [
   {
+    text: /This site appears to use a scroll-linked positioning effect/,
+    why: "Firefox's advice whenever a scroll listener moves an element, as a popup following its anchor does (floating-ui's autoUpdate, under Base UI)",
+  },
+  {
     text: /^Base UI: A filterable menu opened without a <Menu\.Input>/,
     specs: ["code.spec.ts", "composition.spec.ts"],
-    why: "registry's block-menu.tsx and block-handle.tsx wrap a menu with no search field in Menu.FilterProvider",
+    why: "the looks round's to fix: registry's block-menu.tsx and block-handle.tsx wrap a menu with no search field in Menu.FilterProvider",
   },
   {
     text: /^flushSync was called from inside a lifecycle method/,
     specs: ["link-paste.spec.ts"],
-    why: "registry's paste-menu.tsx opens its list from an effect of the paste's render, inside React's commit",
+    why: "the looks round's to fix: registry's paste-menu.tsx opens its list from an effect of the paste's render, inside React's commit",
   },
 ];
 
@@ -48,7 +52,7 @@ export const test = base.extend<{ quietConsole: undefined }>({
     async ({ page }, use, { file }) => {
       const found = watchConsole(
         page,
-        ALLOWED.filter((entry) => entry.specs.some((spec) => file.endsWith(`/${spec}`))),
+        ALLOWED.filter((entry) => !entry.specs || entry.specs.some((spec) => file.endsWith(`/${spec}`))),
       );
       await use(undefined);
       expect(found(), "console warnings and errors").toEqual([]);
