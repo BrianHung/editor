@@ -8,6 +8,7 @@ import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
 import { useState } from "react";
 import { connection, type Person, Peers, people } from "./shared/peers";
+import { editorText } from "@/components/editor-text";
 
 // The slim build with its WebAssembly inlined, so the page needs no wasm loader. The package's own
 // inlined entry starts it with `initSync`'s deprecated arguments, which warns on every page.
@@ -125,6 +126,7 @@ function room() {
 function automerge(handle: Replica) {
   const { nodes, marks } = basicSchemaAdapter.schema.spec;
   return union(
+    editorText,
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
     history(),

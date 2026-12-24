@@ -35,7 +35,7 @@ for (const file of code)
 const declared = new Map(tokenGroups.flatMap((group) => group.tokens.map((token) => [token.name, token])));
 const isLook = (file) =>
   /^packages\/react\/src\/styles\/tokens\.css$/.test(file) ||
-  /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)(-editor)?\.css$/.test(file) ||
+  /^apps\/demo\/registry\/blocks\/[\w-]+\/(notion|linear|slack|claude|chatgpt)\.css$/.test(file) ||
   file.startsWith("apps/demo/src/");
 // Each token's using files: a family a file builds names in (`--editor-code-${x}`) uses all of it, and
 // a theme.css utility a file names (`rounded-editor-popup`) uses the tokens the utility reads.
@@ -53,8 +53,8 @@ for (const file of [...code, ...stylesheets().map((sheet) => relative(root, shee
 }
 for (const [name, files] of usedIn) if (!files.size) problems.push(`${name} is in the token manifest, but no part or registry item reads or sets it`);
 
-// The looks, read as syntax trees (check-css-looks.mjs): each is its variables, its classes, and what
-// the editor draws at its sizes; the registry's parts write out no color or length.
+// The looks, read as syntax trees (check-css-looks.mjs): each is its variables, its classes, and the
+// few rules no class can write; the registry's parts write out no color or length.
 const looks = lookProblems();
 problems.push(...looks.problems);
 
@@ -82,5 +82,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `${stylesheets().length} stylesheet is layered, and the packages ship no other; the looks' editor sheets have ${[...looks.own].map(([look, n]) => `${look} ${n}`).join(", ")} rules of their own.`,
+  `${stylesheets().length} stylesheet is layered, and the packages ship no other; the looks' own rules take ${[...looks.own].map(([look, n]) => `${look} ${n}`).join(", ")} lines.`,
 );

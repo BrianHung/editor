@@ -1,3 +1,4 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
@@ -5,8 +6,9 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { useBlockMenu, type MoveDestination } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem } from "@/components/ui/editor-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = basicSetup();
+const extension = union(basicSetup(), editorText);
 
 function PinItem({ onPin }: { onPin: (text: string) => void }) {
   const { block } = useBlockMenu();

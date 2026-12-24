@@ -120,7 +120,7 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] cn-date-picker-popup">
+            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-popup">
               {Object.entries(items).map(([item, text]) => (
                 <Select.Item key={item} value={item} className={cn(menuItem, "h-7 justify-between gap-3 py-0 data-highlighted:text-[color:inherit] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-[color:#fff] cn-date-picker-item")}>
                   <Select.ItemText>{text}</Select.ItemText>
@@ -178,7 +178,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] cn-date-picker-editor-popover-content",
+          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-editor-popover-content",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}

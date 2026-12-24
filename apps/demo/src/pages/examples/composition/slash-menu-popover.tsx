@@ -5,8 +5,9 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { AutocompleteMenu, useAutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), placeholder({ text: "Type '/' for the block picker" }));
+const extension = union(basicSetup(), editorText, placeholder({ text: "Type '/' for the block picker" }));
 
 /** The `/` menu's rows in a Base UI popover of the app's: to the right of the query, under a heading of its own. */
 function BlockPicker() {

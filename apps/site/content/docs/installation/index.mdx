@@ -29,7 +29,7 @@ Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-The first item also brings `@editor/init`. It installs the core packages and ProseMirror, imports the editor's stylesheets in your CSS file, and adds `components/editor.css`, how the text looks, which is yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
+The first item also brings `@editor/init`. It installs the core packages and ProseMirror, imports the editor's stylesheets in your CSS file, and adds `components/editor-text.ts`, the text's classes, and `components/editor.css`, the few rules a class can't write; both are yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
 
 ```css title="app/globals.css"
 @layer theme, base, components, editor-components, utilities;

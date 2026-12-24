@@ -4,8 +4,9 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, PortalContainerProvider } from "@editor-components/react";
 import { useState } from "react";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), placeholder({ text: "Type '/' for a compact menu" }));
+const extension = union(basicSetup(), editorText, placeholder({ text: "Type '/' for a compact menu" }));
 
 // Classes on an element the menu portals into: smaller rows and icons, and no Markdown on the rows.
 const compact = "w-full max-w-xl [&_[data-slot=editor-menu-item]]:min-h-6 [&_[data-slot=editor-menu-icon]]:size-3.5 [&_[data-slot=slash-menu-markdown]]:hidden";

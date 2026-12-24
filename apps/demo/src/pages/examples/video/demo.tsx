@@ -9,10 +9,11 @@ import { vimeo } from "@/lib/embed-provider-vimeo";
 import { youtube } from "@/lib/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { VideoControls } from "@/components/ui/video-controls";
+import { editorText } from "@/components/editor-text";
 
 // Files become data: URLs here; pass `upload` to send them to your storage instead. With
 // embed and these providers, a YouTube, Vimeo or Loom link given to a video's picker becomes an embed.
-const extension = union(basicSetup(), video(), embed({ providers: [youtube, vimeo, loom] }));
+const extension = union(basicSetup(), editorText, video(), embed({ providers: [youtube, vimeo, loom] }));
 
 const content = `
   <p>Click the video to select it, then play it. Drag its sides to resize it, or type <code>/video</code> for another.</p>

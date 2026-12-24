@@ -1,3 +1,4 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -16,8 +17,9 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = basicSetup();
+const extension = union(basicSetup(), editorText);
 
 function MoreMenu() {
   const view = useEditorView();

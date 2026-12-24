@@ -1,7 +1,9 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
+import { editorText } from "@/components/editor-text";
 
-const basic = basicSetup();
+const basic = union(basicSetup(), editorText);
 
 export function EditorPartsDemo() {
   return (

@@ -4,8 +4,9 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { type Mentionable, type MentionSection, MentionMenu } from "@/components/ui/mention-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), mentions(), placeholder({ text: "Type '@' and a few letters of an issue" }));
+const extension = union(basicSetup(), editorText, mentions(), placeholder({ text: "Type '@' and a few letters of an issue" }));
 
 const issues: Mentionable[] = [
   { id: "eng-101", kind: "issue", label: "Paste keeps the list's numbering", identifier: "ENG-101" },

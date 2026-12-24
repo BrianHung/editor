@@ -1,6 +1,6 @@
 /*
- * Chatgpt's variables: shadcn's, and the editor's own. The parts' classes are
- * in registry/styles/chatgpt.ts; what the editor draws itself, in chatgpt-editor.css.
+ * ChatGPT's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/chatgpt.ts; after the variables, the few rules no class can write, each with its reason.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -44,5 +44,12 @@
     --primary: light-dark(#0169cc, #339cff);
     --popover: light-dark(#fff, #212121);
     --popover-foreground: light-dark(#0d0d0d, #ededed);
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-chatgpt) :where(.editor-drop-cursor) {
+    background: var(--primary);
   }
 }

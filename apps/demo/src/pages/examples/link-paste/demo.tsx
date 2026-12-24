@@ -7,6 +7,7 @@ import { Editor } from "@editor-components/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { providers } from "@/lib/embed-providers";
 import { PasteMenu } from "@/components/ui/paste-menu";
+import { editorText } from "@/components/editor-text";
 
 // A stand-in for your server reading a page's <title> and icon: the editor never fetches anything
 // itself. It answers after a second, and fails for any page it doesn't know.
@@ -20,7 +21,7 @@ const resolveLink: LinkResolver = (url, signal) =>
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-const extension = union(basicSetup(), mentions({ resolveLink }), embed({ providers }));
+const extension = union(basicSetup(), editorText, mentions({ resolveLink }), embed({ providers }));
 
 const content = `
   <p>Copy <code>https://prosemirror.net/</code> and paste it here, or on the empty line below: the menu offers a mention, the link, a bookmark or an embed.</p>

@@ -74,8 +74,8 @@
       }
     },
     {
-      // A look's editor sheet restyles the base's rules in the base's order, so a later rule can be the less specific one, as it is in the base.
-      "includes": ["apps/demo/registry/blocks/*/*-editor.css", "apps/demo/registry/editor.css"],
+      // The base's rules are in its packages' order, so a later rule can be the less specific one.
+      "includes": ["apps/demo/registry/editor.css"],
       "linter": { "rules": { "style": { "noDescendingSpecificity": "off" }, "suspicious": { "noShorthandPropertyOverrides": "off" } } }
     },
     {

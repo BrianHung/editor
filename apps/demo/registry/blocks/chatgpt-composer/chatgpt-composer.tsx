@@ -52,7 +52,6 @@ import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import "./chatgpt.css";
-import "./chatgpt-editor.css";
 
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier

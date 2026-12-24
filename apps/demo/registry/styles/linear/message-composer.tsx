@@ -14,7 +14,7 @@ import { Attachment, Attachments, PastedAttachment } from "@/registry/message-co
 import { Attach, Cancel, Send, Stop } from "@/registry/styles/linear/message-composer-buttons";
 
 export { useComposer };
-export { message, type MessageBlock, type MessageOptions } from "@/registry/message-composer-extension";
+export { message, type MessageBlock, type MessageOptions } from "@/registry/styles/linear/message-composer-extension";
 export type { PastedAttachmentProps } from "@/registry/message-composer-attachments";
 export { type MessageComposerSendProps, useFilePicker } from "@/registry/styles/linear/message-composer-buttons";
 

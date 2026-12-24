@@ -9,15 +9,10 @@
 /* How it looks: the registry's stylesheet, which an app owns. */
 @import "../registry/editor.css";
 @import "../registry/blocks/notion-page/notion.css";
-@import "../registry/blocks/notion-page/notion-editor.css";
 @import "../registry/blocks/linear-issue/linear.css";
-@import "../registry/blocks/linear-issue/linear-editor.css";
 @import "../registry/blocks/slack-composer/slack.css";
-@import "../registry/blocks/slack-composer/slack-editor.css";
 @import "../registry/blocks/claude-composer/claude.css";
-@import "../registry/blocks/claude-composer/claude-editor.css";
 @import "../registry/blocks/chatgpt-composer/chatgpt.css";
-@import "../registry/blocks/chatgpt-composer/chatgpt-editor.css";
 /* The scenes' own chrome, beside the looks. */
 @import "./styles/scenes.css";
 

@@ -4,8 +4,9 @@ import { find } from "@editor-components/find";
 import { Editor, useEditorView } from "@editor-components/react";
 import { Button } from "@/components/ui/button";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), find());
+const extension = union(basicSetup(), editorText, find());
 
 // Opens find and leaves focus to the find field, as ⌘F in the text does
 function FindButton() {

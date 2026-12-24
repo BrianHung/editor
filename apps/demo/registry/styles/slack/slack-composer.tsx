@@ -45,7 +45,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Directory, SlackMenus, slackSource } from "@/registry/styles/slack/slack-menus";
 import "@/registry/blocks/slack-composer/slack.css";
-import "@/registry/blocks/slack-composer/slack-editor.css";
 
 /**
  * Slack's message: its keys (Enter sends, but in a list starts the next item; ↑ edits your last

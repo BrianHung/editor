@@ -4,6 +4,7 @@ import { blockType } from "@editor-components/extensions/block-types";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor } from "@editor-components/react";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
 const note = nodeSpecs.of({
   note: {
@@ -16,6 +17,7 @@ const note = nodeSpecs.of({
 
 const extension = union(
   basicSetup(),
+  editorText,
   placeholder({ text: "Type '/note'" }),
   note,
   blockType.of({ id: "note", title: "Note", group: "text", icon: "callout", keywords: ["aside"], node: "note", insert: insertNode("note") }),

@@ -1,9 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { setBlockType } from "@editor-components/core";
+import { setBlockType, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
+import { editorText } from "@/components/editor-text";
 
-const basic = basicSetup();
+const basic = union(basicSetup(), editorText);
 
 const button = "h-7 min-w-7 rounded px-1.5 text-sm hover:bg-muted data-active:bg-foreground data-active:text-background data-disabled:opacity-40";
 

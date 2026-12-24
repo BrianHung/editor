@@ -4,8 +4,9 @@ import { union } from "@editor-components/core";
 import { math, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import "@editor-components/math/katex.css";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), math());
+const extension = union(basicSetup(), editorText, math());
 
 function EquationField() {
   const { open, anchor, close } = useMathEditor();

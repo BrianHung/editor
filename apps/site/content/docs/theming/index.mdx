@@ -5,7 +5,7 @@ description: CSS variables, Tailwind classes and styles, as in shadcn/ui.
 
 import * as api from "@/docs/api";
 
-The editor's components are styled with Tailwind classes that read your shadcn/ui variables. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers which stylesheets to import.
+The editor's components and its text are styled with Tailwind classes that read your shadcn/ui variables. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers where the classes are.
 
 ## CSS variables
 
@@ -84,7 +84,7 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 
 ## Styles
 
-A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes, its variables on a class, and the sizes of what the editor draws itself.
+A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes and of `editor-text.ts`, and a stylesheet with its variables on a class and the few rules no class can write.
 
 <AttrTable head={["Block", "Class"]} rows={api.shippedStyles} />
 

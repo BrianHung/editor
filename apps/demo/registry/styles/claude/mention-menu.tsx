@@ -225,7 +225,7 @@ export function MentionRow({
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="cn-mention-menu truncate font-medium" />
         {item.detail && (
-          <span className="cn-mention-menu-row truncate text-muted-foreground group-data-highlighted/item:text-muted-foreground">{item.detail}</span>
+          <span className="truncate text-muted-foreground group-data-highlighted/item:text-white cn-mention-menu-row">{item.detail}</span>
         )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />

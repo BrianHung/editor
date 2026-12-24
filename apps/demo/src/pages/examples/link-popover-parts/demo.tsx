@@ -4,8 +4,9 @@ import { union } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), linkPopover());
+const extension = union(basicSetup(), editorText, linkPopover());
 
 const button = "rounded px-1.5 py-0.5 hover:bg-muted data-copied:text-green-600";
 

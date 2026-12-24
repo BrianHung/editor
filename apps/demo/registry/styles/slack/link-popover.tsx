@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 /** The address field over your `Input`. */
 const field =
-  "h-7 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1.5 py-0 text-base focus:shadow-none focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-transparent placeholder:text-[light-dark(#454447,_#b9babd)] cn-link-popover-field";
+  "h-7 min-w-0 flex-1 border-0 bg-transparent px-1.5 py-0 text-base focus:shadow-none focus-visible:ring-0 aria-invalid:ring-0 data-invalid:text-destructive sm:text-sm md:text-sm dark:bg-transparent placeholder:text-[light-dark(#454447,_#b9babd)] rounded-[4px] cn-link-popover-field";
 
 /** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =

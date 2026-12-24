@@ -65,6 +65,7 @@ import { fileBlock } from "@/registry/styles/chatgpt/file-block";
 import { tableOfContentsBlock } from "@/registry/styles/chatgpt/table-of-contents";
 import { flatList } from "@editor-components/extensions/flat-list";
 import { CodeHeader } from "@/registry/styles/chatgpt/page-code-header";
+import { editorText } from "@/registry/styles/chatgpt/editor-text";
 
 export interface PageOptions {
   /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */
@@ -132,7 +133,8 @@ export function pageSetup({
   // `> ` makes a toggle list, unless it makes a quote.
   const toggleTrigger = quote.trigger === ">" ? null : ">";
   return union(
-    // basicSetup's features, in its order, with the page's options.
+    // The text's classes (editor-text.ts), then basicSetup's features, in its order, with the page's options.
+    editorText,
     union(doc(), paragraph(), heading()),
     lists === "flat" ? flatList({ toggleTrigger }) : union(list(), collapsibleList({ trigger: toggleTrigger }), checklist()),
     collapsibleHeading(),

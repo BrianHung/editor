@@ -4,8 +4,9 @@ import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), mentions());
+const extension = union(basicSetup(), editorText, mentions());
 
 const team: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },

@@ -13,14 +13,16 @@ There are three places to put them:
 - **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node view's parts are named by their `data-slot`, such as `code-header`. These attributes are the view's: the document's HTML, and what is copied, leave them out.
 - **The tokens.** `tokens.css` sets the editor's few variables, such as `--editor-font-size` and `--editor-selected`, and reads shadcn/ui's for colors. It is optional.
 
-The registry's components use Tailwind classes, in files that are yours to edit.
+The registry's components use Tailwind classes, in files that are yours to edit. `components/editor-text.ts`, which `init` adds, gives the text its classes: headings, lists, quotes, code, tables, callouts and the rest. A style installs its own copy.
 
 ## Tailwind CSS
 
-```ts title="components/editor-text.ts"
+Edit a class where it is written. To make headings tighter, change `heading` in `editor-text.ts`; to give a menu's rows more room, change the row's `className` in `components/ui`. Your own extension can add classes too:
+
+```ts title="components/my-text.ts"
 import { markAttributes, nodeAttributes, union } from "@editor-components/core";
 
-export const editorText = union(
+export const myText = union(
   nodeAttributes.of({
     heading: (node) => ({ class: node.attrs.level === 1 ? "mt-8 text-3xl font-bold" : "mt-6 text-xl font-semibold" }),
     blockquote: { class: "border-s-2 ps-4 text-muted-foreground" },
@@ -30,7 +32,9 @@ export const editorText = union(
 );
 ```
 
-Add it to the editor's extension. A part's state reaches its classes through a function or a `data-*` variant:
+Add it to the editor's extension beside `editorText`. The text's classes wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you add, on a node's element or on an element around the text, wins over them.
+
+A part's state reaches its classes through a function or a `data-*` variant:
 
 ```tsx
 import { Toolbar } from "@editor-components/toolbar/react";
@@ -41,13 +45,15 @@ import { Toolbar } from "@editor-components/toolbar/react";
 
 `theme.css` maps the tokens into Tailwind's theme, such as `text-editor` and `bg-editor-selection`.
 
+If you don't use Tailwind, leave `editorText` out and style the text as below.
+
 ## CSS and CSS Modules
 
-```ts title="components/editor-text.ts" fragment
+```ts title="components/my-text.ts" fragment
 import { nodeAttributes } from "@editor-components/core";
 import styles from "./editor.module.css";
 
-export const editorText = nodeAttributes.of({
+export const myText = nodeAttributes.of({
   paragraph: { class: styles.paragraph },
   heading: { class: styles.heading },
 });
@@ -80,7 +86,7 @@ const styles = stylex.create({
   content: { fontSize: tokens["--editor-font-size"] },
 });
 
-export const editorText = nodeAttributes.of({ heading: stylex.attrs(styles.heading) });
+export const myText = nodeAttributes.of({ heading: stylex.attrs(styles.heading) });
 
 export function Content() {
   return <Editor.Content aria-label="Notes" {...stylex.props(styles.content)} />;

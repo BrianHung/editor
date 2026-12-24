@@ -340,7 +340,7 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
         "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
         className,
       )}
@@ -573,7 +573,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),rgb(232_232_232_/_0.13)),0_4px_12px_0_rgb(0_0_0_/_0.08)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),rgb(232_232_232_/_0.13)),0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px]",
         className,
       )}
       style={{ ...style, top }}

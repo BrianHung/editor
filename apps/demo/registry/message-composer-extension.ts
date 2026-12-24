@@ -21,6 +21,7 @@ import { underline } from "@editor-components/extensions/underline";
 import { emoji } from "@editor-components/emoji";
 import type { MentionsOptions } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
+import { editorText } from "./editor-text";
 
 /** A block a message can hold beyond paragraphs: lists, quotes, code blocks, headings and dividers. */
 export type MessageBlock = "list" | "quote" | "code" | "heading" | "divider";
@@ -71,6 +72,7 @@ export function message({
 }: MessageOptions = {}) {
   const chat = inlineSyntax === "chat";
   return union(
+    editorText,
     doc(),
     paragraph(),
     blocks.includes("list") ? list() : union(),

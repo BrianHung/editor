@@ -1,4 +1,4 @@
-/* The base's own rule, re-valued, in Tailwind's utilities layer instead of the base's. */
+/* The base's own rule, re-valued, in Tailwind's utilities layer instead of the look's. */
 @layer utilities {
   :where(.style-notion) :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
     margin-top: 0;

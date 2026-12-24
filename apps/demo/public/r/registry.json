@@ -7,7 +7,7 @@
       "name": "init",
       "type": "registry:style",
       "title": "Init",
-      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, in your CSS the tokens, Tailwind theme and what the text needs to work, and components/editor.css, how the text looks, for you to import and edit; the editor's layers sit between Tailwind's base and its utilities so a class wins over the editor.",
+      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, in your CSS the tokens, Tailwind theme and what the text needs to work, components/editor-text.ts, the text's classes (headings, lists, quotes, code, tables), and components/editor.css, what the editor draws that a class can't reach; the editor's layers sit between Tailwind's base and its utilities so a class wins over the editor.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
@@ -29,6 +29,10 @@
           "path": "registry/editor.css",
           "type": "registry:file",
           "target": "@components/editor.css"
+        },
+        {
+          "path": "registry/editor-text.ts",
+          "type": "registry:component"
         }
       ]
     },
@@ -1711,11 +1715,6 @@
           "target": "@components/notion.css"
         },
         {
-          "path": "registry/blocks/notion-page/notion-editor.css",
-          "type": "registry:file",
-          "target": "@components/notion-editor.css"
-        },
-        {
           "path": "registry/blocks/notion-page/notion-toolbar.tsx",
           "type": "registry:component"
         }
@@ -1769,11 +1768,6 @@
           "path": "registry/blocks/linear-issue/linear.css",
           "type": "registry:file",
           "target": "@components/linear.css"
-        },
-        {
-          "path": "registry/blocks/linear-issue/linear-editor.css",
-          "type": "registry:file",
-          "target": "@components/linear-editor.css"
         },
         {
           "path": "registry/blocks/linear-issue/linear-menus.tsx",
@@ -1831,11 +1825,6 @@
           "target": "@components/slack.css"
         },
         {
-          "path": "registry/blocks/slack-composer/slack-editor.css",
-          "type": "registry:file",
-          "target": "@components/slack-editor.css"
-        },
-        {
           "path": "registry/blocks/slack-composer/slack-menus.tsx",
           "type": "registry:component"
         }
@@ -1889,11 +1878,6 @@
           "path": "registry/blocks/chatgpt-composer/chatgpt.css",
           "type": "registry:file",
           "target": "@components/chatgpt.css"
-        },
-        {
-          "path": "registry/blocks/chatgpt-composer/chatgpt-editor.css",
-          "type": "registry:file",
-          "target": "@components/chatgpt-editor.css"
         },
         {
           "path": "registry/blocks/chatgpt-composer/chatgpt-menus.tsx",
@@ -1953,11 +1937,6 @@
           "path": "registry/blocks/claude-composer/claude.css",
           "type": "registry:file",
           "target": "@components/claude.css"
-        },
-        {
-          "path": "registry/blocks/claude-composer/claude-editor.css",
-          "type": "registry:file",
-          "target": "@components/claude-editor.css"
         },
         {
           "path": "registry/blocks/claude-composer/claude-menus.tsx",

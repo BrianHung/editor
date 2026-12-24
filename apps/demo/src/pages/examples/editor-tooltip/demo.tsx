@@ -1,3 +1,4 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -6,8 +7,9 @@ import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 import type { Command } from "@editor-components/core";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { editorText } from "@/components/editor-text";
 
-const extension = basicSetup();
+const extension = union(basicSetup(), editorText);
 
 function Buttons() {
   const view = useEditorView();

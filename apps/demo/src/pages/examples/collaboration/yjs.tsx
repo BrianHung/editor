@@ -10,6 +10,7 @@ import * as Y from "yjs";
 import { fileBlock } from "@/components/ui/file-block";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
 import { upload } from "./shared/upload";
+import { editorText } from "@/components/editor-text";
 
 /**
  * One person's copy of the document, and their presence: who they are, where their cursor is, and
@@ -105,6 +106,7 @@ function awarenessUploads(r: Replica): UploadPresence {
 function yjs(r: Replica, seed?: string) {
   return union(
     basicSetup(),
+    editorText,
     image(),
     file(),
     fileBlock(),

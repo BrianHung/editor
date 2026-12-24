@@ -5,8 +5,9 @@ import { Editor, usePortalContainer } from "@editor-components/react";
 import { table, type TableAxis } from "@editor-components/table";
 import { TableControls, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), table());
+const extension = union(basicSetup(), editorText, table());
 
 const content = `
   <table>

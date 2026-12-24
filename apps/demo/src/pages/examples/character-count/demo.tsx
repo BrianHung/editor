@@ -4,12 +4,13 @@ import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { cn } from "@/lib/utils";
+import { editorText } from "@/components/editor-text";
 
 const LIMIT = 280;
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
-const extension = union(basicSetup(), characterCount({ maxCharacters: LIMIT }));
+const extension = union(basicSetup(), editorText, characterCount({ maxCharacters: LIMIT }));
 
 /** The count under the text: the selection's while there is one, else the document's, and what is left. */
 function Count() {

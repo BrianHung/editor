@@ -5,8 +5,9 @@ import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, useEditorState } from "@editor-components/react";
 import { useCallback, useState } from "react";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), placeholder({ text: "Type '/' for blocks" }));
+const extension = union(basicSetup(), editorText, placeholder({ text: "Type '/' for blocks" }));
 
 /** A checkbox per group of block types the editor has; the menu offers the checked ones. */
 function GroupPicker({ hidden, onToggle }: { hidden: Set<string>; onToggle: (group: string) => void }) {

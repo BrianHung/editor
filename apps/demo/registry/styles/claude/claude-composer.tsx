@@ -25,7 +25,6 @@ import { ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "@/r
 import { HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "@/registry/styles/claude/claude-ui";
 import { EditorTooltip, EditorTooltipProvider } from "@/registry/styles/claude/editor-tooltip";
 import "@/registry/blocks/claude-composer/claude.css";
-import "@/registry/blocks/claude-composer/claude-editor.css";
 
 /**
  * Pasted text as Claude's chip: no icon, a shade lighter than the box, its first line and "Pasted ·

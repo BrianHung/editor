@@ -161,7 +161,7 @@ export function CodeLanguageMenu({
             aria-label={say("Search languages")}
             placeholder={say("Search for a language…")}
             data-slot="code-language-menu-search"
-            className="h-7 flex-none px-2 text-sm outline-none placeholder:text-muted-foreground m-1 rounded-[6px] bg-[color:color-mix(in_srgb,_light-dark(#f0f0f0,_#2a2a2a)_40%,_transparent)]"
+            className="h-7 flex-none px-2 text-sm outline-none m-1 rounded-[6px] bg-[color:color-mix(in_srgb,_light-dark(#f0f0f0,_#2a2a2a)_40%,_transparent)] placeholder:text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]"
           />
           <Combobox.Empty className="flex items-center empty:hidden text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] text-[length:13px] min-h-8 px-[calc(4px_+_10px)] leading-(--text-sm--line-height) cn-code-language-menu-empty">
             {say("No languages")}

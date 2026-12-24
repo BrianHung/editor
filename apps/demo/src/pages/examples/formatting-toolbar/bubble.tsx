@@ -3,8 +3,9 @@ import { union } from "@editor-components/core";
 import { color } from "@editor-components/extensions/color";
 import { Editor } from "@editor-components/react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), color());
+const extension = union(basicSetup(), editorText, color());
 
 export function BubbleToolbarAbove() {
   return (

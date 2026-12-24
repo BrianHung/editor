@@ -1,8 +1,10 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
+import { editorText } from "@/components/editor-text";
 
-const extension = basicSetup();
+const extension = union(basicSetup(), editorText);
 
 export function LinkPopoverDemo() {
   return (

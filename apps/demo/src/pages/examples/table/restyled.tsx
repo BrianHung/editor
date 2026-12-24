@@ -4,8 +4,9 @@ import { Editor } from "@editor-components/react";
 import { table } from "@editor-components/table";
 import type { CSSProperties } from "react";
 import { TableControls } from "@/components/ui/table-controls";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), table());
+const extension = union(basicSetup(), editorText, table());
 
 const content = `
   <table>

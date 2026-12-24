@@ -5,8 +5,9 @@ import { Editor } from "@editor-components/react";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), emoji());
+const extension = union(basicSetup(), editorText, emoji());
 
 export function EmojiDemo() {
   return (

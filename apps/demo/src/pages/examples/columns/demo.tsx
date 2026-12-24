@@ -5,8 +5,9 @@ import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), columns());
+const extension = union(basicSetup(), editorText, columns());
 
 const content = `
   <div data-node="column_list">

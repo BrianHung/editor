@@ -1,6 +1,6 @@
 /*
- * Linear's variables: shadcn's, and the editor's own. The parts' classes are
- * in registry/styles/linear.ts; what the editor draws itself, in linear-editor.css.
+ * Linear's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/linear.ts; after the variables, the few rules no class can write, each with its reason.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -51,5 +51,16 @@
     --editor-code-property: light-dark(#0e7c86, #6fd3d9);
     --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
     --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-linear) :where(.editor-drop-cursor) {
+    background: var(--primary);
+  }
+  /* The page header is the package's element above the text, which shares the page's gap between blocks. */
+  :where(.style-linear) :where([data-slot="page-header"]) {
+    --editor-block-gap: 16px;
   }
 }

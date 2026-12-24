@@ -6,6 +6,7 @@ import { Editor } from "@editor-components/react";
 import { fileBlock, FilePicker } from "@/components/ui/file-block";
 import { ImageControls } from "@/components/ui/image-controls";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
 // Stands in for your storage: it reports progress for a second, then keeps the file in the page
 // (a blob: URL). A file whose name has "fail" in it fails the first time, to show Retry.
@@ -31,7 +32,7 @@ const upload: MediaUploader = (file, { onProgress, signal }) =>
   });
 
 // One upload for every media block: an image stays an image, any other file is a file block.
-const extension = union(basicSetup(), image(), file(), fileBlock(), mediaUpload(upload));
+const extension = union(basicSetup(), editorText, image(), file(), fileBlock(), mediaUpload(upload));
 
 const content = `
   <p>Drop or paste a file here, or type <code>/file</code>. Click a file to download it.</p>

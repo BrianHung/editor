@@ -1,8 +1,10 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import { currentChoice, useBlockChoices } from "@/components/ui/block-types";
+import { editorText } from "@/components/editor-text";
 
-const extension = basicSetup();
+const extension = union(basicSetup(), editorText);
 
 /** Turn into, drawn from the editor's block types: each row's icon and label, the current one pressed. */
 function TurnInto() {

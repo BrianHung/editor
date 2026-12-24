@@ -150,7 +150,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [transition-timing-function:linear] [flex-direction:column] gap-1 rounded-[8px] bg-[light-dark(#1d1c1d,_#212428)] py-2 font-bold text-[light-dark(#fff,_#f8f8f8)] text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_light-dark(transparent,_#797c81)] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [transition-timing-function:linear] [flex-direction:column] [&_[data-slot=kbd]]:rounded-[4px] gap-1 rounded-[8px] bg-[light-dark(#1d1c1d,_#212428)] py-2 font-bold text-[light-dark(#fff,_#f8f8f8)] text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_light-dark(transparent,_#797c81)] cn-editor-tooltip-popup",
             "data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 cn-editor-tooltip-popup-tooltip-offset",
             "[&_b]:[font-weight:inherit] [&_b]:text-[light-dark(#fff,_#f8f8f8)] cn-editor-tooltip-popup-tooltip-foreground",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",

@@ -4,6 +4,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import type { MenuCompletion } from "@/components/ui/autocomplete-row";
+import { editorText } from "@/components/editor-text";
 
 const fruit: MenuCompletion[] = [
   { label: "Apple", detail: "Red or green", section: "Fruit" },
@@ -19,7 +20,7 @@ const produce: CompletionSource<MenuCompletion> = (context) => {
   return at && { from: at.from, queryFrom: at.queryFrom, options: fruit, validFor: /^\w*$/ };
 };
 
-const extension = union(basicSetup(), autocompletion({ sources: [produce] }));
+const extension = union(basicSetup(), editorText, autocompletion({ sources: [produce] }));
 
 export function AutocompleteMenuDemo() {
   return (

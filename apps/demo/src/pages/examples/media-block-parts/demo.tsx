@@ -3,6 +3,7 @@ import { union } from "@editor-components/core";
 import { image, MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { Editor, type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
+import { editorText } from "@/components/editor-text";
 
 function Picture() {
   const block = useMediaBlock();
@@ -32,7 +33,7 @@ const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: 
   </MediaBlock.Root>
 ));
 
-const extension = union(basicSetup(), image({ component: ImageView }));
+const extension = union(basicSetup(), editorText, image({ component: ImageView }));
 
 const content = `
   <p>Click the image to select it, then drag a side to resize it.</p>

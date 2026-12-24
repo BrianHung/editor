@@ -4,8 +4,9 @@ import { Editor, keepFocus, useCommand, useEditorState } from "@editor-component
 import { table as tables, type TableAxis } from "@editor-components/table";
 import type { EditorState } from "prosemirror-state";
 import { Button } from "@/components/ui/button";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), tables());
+const extension = union(basicSetup(), editorText, tables());
 
 const content = `
   <table>

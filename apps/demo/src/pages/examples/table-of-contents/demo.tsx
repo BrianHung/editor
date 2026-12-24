@@ -6,8 +6,9 @@ import { tableOfContents } from "@editor-components/table-of-contents";
 import { useState } from "react";
 import { PageOutline } from "@/components/ui/page-outline";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), blockIds({ types: tableOfContents.isHeading }), tableOfContents(), tableOfContentsBlock());
+const extension = union(basicSetup(), editorText, blockIds({ types: tableOfContents.isHeading }), tableOfContents(), tableOfContentsBlock());
 
 const section = (text: string) => `<p>${text}</p>`.repeat(3);
 

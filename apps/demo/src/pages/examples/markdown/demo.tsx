@@ -6,9 +6,11 @@ import { math } from "@editor-components/math/react";
 import { table } from "@editor-components/table";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
+import { editorText } from "@/components/editor-text";
 
 const extension = union(
   basicSetup(),
+  editorText,
   callout(),
   table(),
   math(),

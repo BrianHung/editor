@@ -68,7 +68,7 @@ export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYL
 
 const registry = import.meta.glob<string>("../../registry/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" });
 const blocks = import.meta.glob<string>("../../registry/blocks/*/*", { eager: true, query: "?raw", import: "default" });
-/** A style's variables: its block's `<id>.css`, which `npx shadcn add` writes as `components/<id>.css`. */
+/** A style's sheet, its variables and few rules: its block's `<id>.css`, which `npx shadcn add` writes as `components/<id>.css`. */
 export const styleSheet = (id: StyleId) => blocks[`../../registry/blocks/${styleById(id).block}/${id}.css`] ?? "";
 
 export interface BlockFile {

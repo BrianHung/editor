@@ -512,7 +512,7 @@ export function MediaLinkForm({
         {submitLabel}
       </Button>
       {hint && (
-        <p id={hintId} data-slot="media-link-form-hint" className="text-center text-muted-foreground text-xs leading-[1.4]">
+        <p id={hintId} data-slot="media-link-form-hint" className="text-center text-xs leading-[1.4] text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]">
           {hint}
         </p>
       )}

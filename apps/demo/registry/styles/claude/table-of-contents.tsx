@@ -2,7 +2,7 @@
 "use client";
 
 import { resolveColor } from "@editor-components/extensions/color";
-import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { type NodeViewComponentProps, useNodeAttributes, usePhrase } from "@editor-components/react";
 import { tableOfContents, useTableOfContents } from "@editor-components/table-of-contents/react";
 import { cn } from "@/lib/utils";
 
@@ -11,20 +11,22 @@ import { cn } from "@/lib/utils";
  * scrolls to it. With no headings, a line that says how to make one. In `--muted-foreground`;
  * a block color (`tableOfContents.setColor`), a palette's name or a CSS color, colors its text.
  */
-export function TableOfContents({ nodeProps: _block, children: _, className, ...props }: NodeViewComponentProps) {
+export function TableOfContents({ nodeProps, children: _, className, ...props }: NodeViewComponentProps) {
   const toc = useTableOfContents();
+  const text = useNodeAttributes("table_of_contents", nodeProps.node);
   const say = usePhrase();
   const style = toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style;
   return (
     <nav
       {...props}
-      style={style}
+      style={text.style ? { ...text.style, ...style } : style}
       aria-label={say("Table of contents")}
       contentEditable={false}
       data-slot="table-of-contents"
       data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
+        text.className,
         "my-1 py-1 text-[length:0.875em] leading-[1.3] rounded-[8px]",
         !toc.color && "cn-table-of-contents-nav text-muted-foreground",
         "[&.ProseMirror-selectednode]:bg-[color-mix(in_oklab,var(--primary)_12%,transparent)]",

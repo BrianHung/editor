@@ -4,8 +4,9 @@ import { color } from "@editor-components/extensions/color";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { ColorMenu, lastColorKey } from "@/components/ui/color-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), color(), lastColorKey());
+const extension = union(basicSetup(), editorText, color(), lastColorKey());
 
 export function ColorMenuDemo() {
   return (

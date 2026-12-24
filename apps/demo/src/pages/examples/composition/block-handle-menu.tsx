@@ -9,8 +9,9 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { onBlock, useBlockMenu } from "@/components/ui/block-menu-sections";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), blockSelection());
+const extension = union(basicSetup(), editorText, blockSelection());
 
 /** The app's own block menu: three actions on the handle's block, and no search. */
 function ShortMenu() {

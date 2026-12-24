@@ -52,7 +52,7 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocom
   return (
     <Autocomplete.Label
       data-slot="autocomplete-label"
-      className={cn("[&_mark]:bg-transparent [&_mark]:font-[inherit] [&_mark]:text-inherit", className)}
+      className={cn("[&_mark]:bg-transparent [&_mark]:text-inherit [&_mark]:font-semibold", className)}
       {...props}
     />
   );
@@ -75,7 +75,7 @@ export function Match({
   return (
     <>
       {text.slice(0, at)}
-      <mark data-slot="autocomplete-row-match" className={cn("bg-transparent font-[inherit] text-inherit", className)} {...props}>
+      <mark data-slot="autocomplete-row-match" className={cn("bg-transparent text-inherit font-semibold", className)} {...props}>
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}

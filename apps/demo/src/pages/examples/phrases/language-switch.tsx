@@ -5,6 +5,7 @@ import { Editor, useCompartment } from "@editor-components/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
 /** What changes with the language: its phrases, and the placeholder the app passes in. */
 const language = Compartment.define("language");
@@ -40,7 +41,7 @@ const LANGUAGES = {
 type Language = keyof typeof LANGUAGES;
 const IDS: Language[] = ["en", "de"];
 
-const extension = union(basicSetup(), language.of(LANGUAGES.en.extension));
+const extension = union(basicSetup(), editorText, language.of(LANGUAGES.en.extension));
 
 /** Swaps the language's extension into the compartment, in a transaction, while it is mounted. */
 function LanguageExtension({ lang }: { lang: Language }) {

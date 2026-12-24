@@ -44,7 +44,7 @@ export const menuItem =
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "cn-editor-menu-highlighted-muted group-focus-visible/item:text-muted-foreground group-data-focus-visible/item:text-muted-foreground in-data-keys:group-data-highlighted/item:text-muted-foreground";
+  "group-focus-visible/item:text-white group-data-focus-visible/item:text-white in-data-keys:group-data-highlighted/item:text-white cn-editor-menu-highlighted-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);

@@ -52,7 +52,7 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocom
   return (
     <Autocomplete.Label
       data-slot="autocomplete-label"
-      className={cn("[&_mark]:bg-transparent [&_mark]:font-[inherit] [&_mark]:text-inherit", className)}
+      className={cn("[&_mark]:font-[inherit] [&_mark]:bg-[light-dark(#ffc6002e,#a073002e)] [&_mark]:text-[light-dark(currentColor,#dea700)] in-data-[menu=people]:[&_mark]:text-current", className)}
       {...props}
     />
   );
@@ -75,7 +75,7 @@ export function Match({
   return (
     <>
       {text.slice(0, at)}
-      <mark data-slot="autocomplete-row-match" className={cn("bg-transparent font-[inherit] text-inherit", className)} {...props}>
+      <mark data-slot="autocomplete-row-match" className={cn("font-[inherit] bg-[light-dark(#ffc6002e,#a073002e)] text-[light-dark(currentColor,#dea700)] in-data-[menu=people]:text-current", className)} {...props}>
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -91,7 +91,7 @@ export function EnterHint({ className, children, ...props }: ComponentProps<"kbd
       aria-hidden
       data-slot="autocomplete-row-enter-hint"
       className={cn(
-        "ml-auto hidden flex-none px-1 font-sans group-data-highlighted/item:hidden text-[color:light-dark(#1d1c1d,_#f8f8f8)] bg-popover text-[length:13px] leading-5.25 rounded-[4px]",
+        "ml-auto hidden flex-none px-1 font-sans text-[color:light-dark(#1d1c1d,_#f8f8f8)] bg-popover text-[length:13px] leading-5.25 rounded-[4px] group-data-highlighted/item:inline-block",
         className,
       )}
       {...props}

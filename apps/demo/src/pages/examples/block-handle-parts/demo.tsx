@@ -4,8 +4,9 @@ import { blockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), blockHandle());
+const extension = union(basicSetup(), editorText, blockHandle());
 
 const button = "flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted";
 

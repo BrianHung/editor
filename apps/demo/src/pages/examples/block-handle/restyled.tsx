@@ -4,8 +4,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
 import { BlockHandle } from "@/components/ui/block-handle";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), blockSelection());
+const extension = union(basicSetup(), editorText, blockSelection());
 
 // shadcn's variables on an element restyle what is inside it: the drop line and selected blocks are
 // in --primary, the handle's dots in --muted-foreground. Its corners are a class's.

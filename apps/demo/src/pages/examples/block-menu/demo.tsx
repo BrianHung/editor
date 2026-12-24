@@ -4,8 +4,9 @@ import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), blockSelection(), blockIds());
+const extension = union(basicSetup(), editorText, blockSelection(), blockIds());
 
 export function BlockMenuDemo() {
   return (

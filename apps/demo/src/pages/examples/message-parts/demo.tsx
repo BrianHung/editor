@@ -1,8 +1,10 @@
+import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Message } from "@editor-components/message/react";
 import { useEffect, useState } from "react";
+import { editorText } from "@/components/editor-text";
 
-const messages = basicSetup();
+const messages = union(basicSetup(), editorText);
 
 const reply =
   "A message is the **editor's schema**, read-only: Markdown in, the same blocks out.\n\n- lists\n- `code`\n- and links to [ProseMirror](https://prosemirror.net)";

@@ -7,8 +7,9 @@ import { useMemo } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { MenuLabel } from "@/components/ui/autocomplete-row";
 import { type MentionCompletion, type Mentionable, mentionCompletions } from "@/components/ui/mention-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), mentions());
+const extension = union(basicSetup(), editorText, mentions());
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "ada@example.com", badge: "Owner" },

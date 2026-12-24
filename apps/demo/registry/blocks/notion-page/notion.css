@@ -1,6 +1,6 @@
 /*
- * Notion's variables: shadcn's, and the editor's own. The parts' classes are
- * in registry/styles/notion.ts; what the editor draws itself, in notion-editor.css.
+ * Notion's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/notion.ts; after the variables, the few rules no class can write, each with its reason.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -59,5 +59,20 @@
     --primary-foreground: #fff;
     --accent: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
     --background: light-dark(#fff, #191919);
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-notion) :where(.editor-drop-cursor) {
+    background: var(--primary);
+  }
+  /* The page header is the package's element above the text, which shares the page's gap between blocks. */
+  :where(.style-notion) :where([data-slot="page-header"]) {
+    --editor-block-gap: 0px;
+  }
+  /* The band dragged to select blocks, which block-selection draws over the page, outside the text. */
+  :where(.style-notion) :where([data-slot="block-selection-band"]) {
+    background: rgb(35 131 226 / 0.1);
   }
 }

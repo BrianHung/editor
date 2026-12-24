@@ -1,6 +1,6 @@
 /*
- * Claude's variables: shadcn's, and the editor's own. The parts' classes are
- * in registry/styles/claude.ts; what the editor draws itself, in claude-editor.css.
+ * Claude's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/claude.ts; after the variables, the few rules no class can write, each with its reason.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -35,5 +35,21 @@
     --border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
     --popover: light-dark(#fff, #303030);
     --popover-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  }
+}
+
+/* The serif's fallback, sized to it, so a reply doesn't shift while the web font loads. */
+@font-face {
+  font-family: "Noto Serif Fallback";
+  src: local("Georgia");
+  ascent-override: 99.0771%;
+  descent-override: 27.1558%;
+  size-adjust: 107.8957%;
+}
+
+@layer editor-components.styles {
+  /* The caret that follows a streaming reply, which the message package draws after the last character. */
+  :where(.style-claude) :where([data-slot="message-composer"] [data-slot="message-caret"]) {
+    border-radius: 9999px;
   }
 }

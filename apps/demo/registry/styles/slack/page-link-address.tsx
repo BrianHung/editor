@@ -46,7 +46,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
     setTimeout(() => !view.isDestroyed && openLink(view));
   };
   return (
-    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-muted-foreground">
+    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-[light-dark(#454447,#b9babd)]">
       <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button

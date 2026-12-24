@@ -60,7 +60,7 @@ function restyledSet(map) {
     if (stack.has(path)) return false;
     stack.add(path);
     const code = readFileSync(path, "utf8");
-    let yes = [...hooksOf(code, path)].some((hook) => map[hook]);
+    let yes = [...hooksOf(code, path)].some((hook) => map[hook] || (hook.startsWith("cn-text-") && hook in map));
     for (const spec of importsOf(code)) {
       const target = resolve(spec, path);
       if (target && isPart(target) && visit(target, stack)) yes = true;

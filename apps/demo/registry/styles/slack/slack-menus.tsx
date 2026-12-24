@@ -207,7 +207,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
           </span>
           <Presence presence={member.presence} />
         </span>
-        {member.detail && <span className="cn-slack-composer-row-menu-muted truncate text-muted-foreground">{member.detail}</span>}
+        {member.detail && <span className="cn-slack-composer-row-menu-muted truncate text-[light-dark(#454447,#b9babd)]">{member.detail}</span>}
         <EnterHint />
       </>
     );
@@ -233,10 +233,10 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
   if (c.kind === "broadcast")
     return (
       <>
-        <span aria-hidden className="cn-slack-composer-row-2 flex w-[15px] flex-none justify-center text-muted-foreground">
+        <span aria-hidden className="cn-slack-composer-row-2 flex w-[15px] flex-none justify-center text-[light-dark(#454447,#b9babd)]">
           <SFMegaphone size={15} />
         </span>
-        <span className="cn-slack-composer-row-3 min-w-0 truncate text-muted-foreground">
+        <span className="cn-slack-composer-row-3 min-w-0 truncate text-[light-dark(#454447,#b9babd)]">
           <span className="mr-2 font-bold">@{c.label}</span>
           {c.description}
         </span>

@@ -4,8 +4,9 @@ import { Composer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
+import { editorText } from "@/components/editor-text";
 
-const box = union(basicSetup(), composer());
+const box = union(basicSetup(), editorText, composer());
 
 export function ComposerPartsDemo() {
   const [sent, setSent] = useState<{ id: number; text: string }[]>([]);

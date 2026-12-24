@@ -323,7 +323,7 @@ export function MenuSearch({ placeholder, className, onKeyDown, ...props }: Menu
       spellCheck={false}
       {...props}
       className={cn(
-        "box-border block h-7 w-auto flex-none border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm text-popover-foreground outline-none [margin:0_0_0.25rem] placeholder:text-muted-foreground focus:shadow-none rounded-[6px]",
+        "box-border block h-7 w-auto flex-none border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm text-popover-foreground outline-none [margin:0_0_0.25rem] focus:shadow-none rounded-[6px] placeholder:text-[light-dark(#454447,#b9babd)]",
         className,
       )}
     />

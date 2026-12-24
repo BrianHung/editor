@@ -14,7 +14,7 @@ import { Attachment, Attachments, PastedAttachment } from "@/registry/styles/cla
 import { Attach, Cancel, Send, Stop } from "@/registry/styles/claude/message-composer-buttons";
 
 export { useComposer };
-export { message, type MessageBlock, type MessageOptions } from "@/registry/message-composer-extension";
+export { message, type MessageBlock, type MessageOptions } from "@/registry/styles/claude/message-composer-extension";
 export type { PastedAttachmentProps } from "@/registry/styles/claude/message-composer-attachments";
 export { type MessageComposerSendProps, useFilePicker } from "@/registry/styles/claude/message-composer-buttons";
 
@@ -83,7 +83,7 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
     <ComposerPrimitive.Content
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
-        "group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:auto] max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] group-data-docked/composer:max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] px-2 cn-message-composer-content",
+        "group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:auto] max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] px-2 group-data-docked/composer:max-h-[max(1.75rem,min(24rem,7lh+1.75rem,40svh))] cn-message-composer-content",
         className,
       )}
       {...props}

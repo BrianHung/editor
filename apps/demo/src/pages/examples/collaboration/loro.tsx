@@ -6,6 +6,7 @@ import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo as loroRed
 import { EditorState, type Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { connection, only, type Person, Peers, people, SEED } from "./shared/peers";
+import { editorText } from "@/components/editor-text";
 
 /** One person's copy of the document, and the cursors: theirs, and the others' as they last heard. */
 function replica(person: Person) {
@@ -58,6 +59,7 @@ function loro(r: Replica, seed?: string) {
   let undoPlugin: Plugin | undefined;
   return union(
     basicSetup(),
+    editorText,
     plugin.compute([], ({ schema }) => {
       if (seed && r.doc.getMap("doc").size === 0) {
         updateLoroToPmState(r.doc, new Map(), EditorState.create({ doc: parseContent(schema, seed) }));

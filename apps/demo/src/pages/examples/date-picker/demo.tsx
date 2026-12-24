@@ -8,8 +8,9 @@ import { dateMentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
+import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), mentions(), dateMentions(), placeholder({ text: "Type '@' and a day, or click a date" }));
+const extension = union(basicSetup(), editorText, mentions(), dateMentions(), placeholder({ text: "Type '@' and a day, or click a date" }));
 
 /** A line of text ending in a date mention, as ProseMirror JSON. */
 const line = (text: string, value: string | DateValue) => ({

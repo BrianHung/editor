@@ -14,6 +14,7 @@ import { vimeo } from "@/lib/embed-provider-vimeo";
 import { x } from "@/lib/embed-provider-x";
 import { youtube } from "@/lib/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { editorText } from "@/components/editor-text";
 
 // A stand-in for your server reading a page's <meta> tags: the editor never fetches anything itself.
 const pages: Record<string, Awaited<ReturnType<BookmarkFetcher>>> = {
@@ -29,7 +30,7 @@ const fetchBookmark: BookmarkFetcher = async (url) => pages[url] ?? null;
 // copied in to edit, or write your own `EmbedProvider`.
 const providers = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];
 
-const extension = union(basicSetup(), embed({ providers, fetchBookmark }));
+const extension = union(basicSetup(), editorText, embed({ providers, fetchBookmark }));
 
 const content = `
   <figure data-node="embed" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"><figcaption>Big Buck Bunny, from the Blender Foundation.</figcaption></figure>

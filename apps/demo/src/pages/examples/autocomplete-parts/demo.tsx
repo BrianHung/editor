@@ -4,6 +4,7 @@ import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/r
 import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
+import { editorText } from "@/components/editor-text";
 
 const TAGS = ["design", "docs", "bug", "feature", "question", "release"];
 
@@ -13,7 +14,7 @@ const tags: CompletionSource = (context) => {
   return { from: at.from, options: TAGS.map((tag) => ({ label: `#${tag}`, section: tag === "bug" || tag === "question" ? "Triage" : "Topics" })) };
 };
 
-const extension = union(basicSetup(), autocompletion({ sources: [tags] }));
+const extension = union(basicSetup(), editorText, autocompletion({ sources: [tags] }));
 
 function TagMenu() {
   const list = useAutocomplete();

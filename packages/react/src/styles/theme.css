@@ -20,6 +20,17 @@
 }
 
 /*
+ * `editor:`, the variant the registry's text classes wear (components/editor-text.ts): they sit in a
+ * layer of their own under the utilities, so a class given to a node's element, or to an element
+ * around the text, wins over them, whatever its specificity.
+ */
+@custom-variant editor {
+  @layer editor {
+    @slot;
+  }
+}
+
+/*
  * `editor-scroll-fade`: a row that scrolls sideways (a toolbar on a phone) fades out at each end it
  * can still scroll toward, so a button cut by the edge reads as more to scroll to. The mask is the
  * animation's, so a row with nothing to scroll keeps its shadow; where scroll-driven animations

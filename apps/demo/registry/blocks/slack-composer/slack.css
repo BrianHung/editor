@@ -1,6 +1,6 @@
 /*
- * Slack's variables: shadcn's, and the editor's own. The parts' classes are
- * in registry/styles/slack.ts; what the editor draws itself, in slack-editor.css.
+ * Slack's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/slack.ts; after the variables, the few rules no class can write, each with its reason.
  */
 @layer editor-components.tokens,
   editor-components.base,
@@ -35,5 +35,12 @@
     --font-mono: Monaco, Menlo, Consolas, "Courier New", monospace;
     --popover: light-dark(#f8f8f8, #212428);
     --popover-foreground: light-dark(#1d1c1d, #d1d2d3);
+  }
+}
+
+@layer editor-components.styles {
+  /* The page header is the package's element above the text, which shares the page's gap between blocks. */
+  :where(.style-slack) :where([data-slot="page-header"]) {
+    --editor-block-gap: 0px;
   }
 }
