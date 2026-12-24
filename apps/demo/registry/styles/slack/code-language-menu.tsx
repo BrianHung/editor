@@ -12,8 +12,8 @@ import { EditorPositioner } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/registry/styles/slack/editor-tooltip";
 import { cn } from "@/lib/utils";
 
-/** A square button in a code block's header, 1.5rem on a side. */
-export const codeHeaderButton = "cn-code-language-menu-header inline-flex size-6 items-center justify-center p-0";
+/** A square button in a code block's header, 1.5rem on a side; the header lets presses through to the code, and its buttons take them. */
+export const codeHeaderButton = "cn-code-language-menu-header pointer-events-auto inline-flex size-6 items-center justify-center p-0";
 
 /** The block's language, with a chevron, opening the language menu. */
 export function CodeHeaderLanguage({ className, ...props }: Omit<ComponentProps<typeof CodeBlock.LanguageButton>, "children">) {

@@ -34,7 +34,7 @@ test("a contents link jumps to its heading", async ({ page }) => {
 test("the table of contents draws from shadcn's variables alone", async ({ page }) => {
   // the table of contents is drawn by the registry's editor.css from shadcn's variables alone
   await page.goto("/examples/markdown/");
-  // TableOfContentsView's markup, in an editor's content with no class of the registry's.
+  // TableOfContentsView's markup, its inline style included, in an editor's content with no class of the registry's.
   const measure = (variables: Record<string, string>, color?: string) =>
     page.evaluate(
       ([variables, color]) => {
@@ -45,8 +45,8 @@ test("the table of contents draws from shadcn's variables alone", async ({ page 
         root.innerHTML = `
           <nav data-node="table_of_contents"${color ? ` style="color: ${color}"` : ""}>
             <div data-slot="toc-list">
-              <a href="#a" data-slot="toc-link" data-level="1" style="--editor-toc-depth: 0"><span data-slot="toc-link-text">Plan</span></a>
-              <a href="#b" data-slot="toc-link" data-level="2" style="--editor-toc-depth: 1"><span data-slot="toc-link-text">Goals</span></a>
+              <a href="#a" data-slot="toc-link" data-level="1" style="--editor-toc-depth: 0; white-space: nowrap"><span data-slot="toc-link-text">Plan</span></a>
+              <a href="#b" data-slot="toc-link" data-level="2" style="--editor-toc-depth: 1; white-space: nowrap"><span data-slot="toc-link-text">Goals</span></a>
             </div>
           </nav>`;
         document.body.prepend(root);

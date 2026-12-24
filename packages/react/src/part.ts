@@ -23,7 +23,8 @@ export type RenderProp<State> = ReactElement | ((props: Record<string, unknown>,
 /**
  * A part's props: its element's, with `className` and `style` that may be functions of the part's
  * state, and `render` to draw it as another element, as Base UI's parts take them. The state is on
- * the element too, as `data-*` attributes: present (`""`) while true, its value for a string.
+ * the element too, as `data-*` attributes: present (`""`) while true, its value for a string or a
+ * number, and absent while false, empty or zero.
  */
 export type PartProps<E extends ElementType, State extends PartState = PartState> = Omit<ComponentPropsWithRef<E>, "className" | "style" | "children"> & {
   /** Classes for the part, or a function of its state that returns them. */
@@ -38,11 +39,14 @@ export type PartProps<E extends ElementType, State extends PartState = PartState
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** The state as `data-*` attributes, Base UI's way: `""` while a flag is on, a string or number as it is, nothing otherwise. */
+/**
+ * The state as `data-*` attributes, Base UI's way: `""` while a flag is on, a string or number as it
+ * is, and nothing for one that is off, empty or zero, so `data-[attachments]` matches only with some.
+ */
 export function stateAttributes(state: PartState): Record<`data-${string}`, string | undefined> {
   const out: Record<`data-${string}`, string | undefined> = {};
   for (const [key, value] of Object.entries(state))
-    out[`data-${kebab(key)}`] = value === true ? "" : typeof value === "string" || typeof value === "number" ? String(value) : undefined;
+    out[`data-${kebab(key)}`] = value === true ? "" : (typeof value === "string" || typeof value === "number") && value ? String(value) : undefined;
   return out;
 }
 

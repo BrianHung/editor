@@ -11,10 +11,9 @@ export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
 
 /**
  * What ProseMirror needs of the text's element to edit it, as prosemirror-view's own stylesheet
- * has it: spaces and line breaks kept, long words broken, and no ligatures, which would join two
- * characters the caret must stand between. A style you pass goes over these.
+ * has it: spaces and line breaks kept, and long words broken. A style you pass goes over these.
  */
-const EDITABLE: CSSProperties = { whiteSpace: "pre-wrap", overflowWrap: "break-word", fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0' };
+const EDITABLE: CSSProperties = { whiteSpace: "pre-wrap", overflowWrap: "break-word" };
 
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
 const descriptions: Record<EditorMode, string> = {
