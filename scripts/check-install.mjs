@@ -442,8 +442,10 @@ try {
         ]) {
           const target = page.locator(selector).first();
           await target.screenshot({ path: join(out, `${name}-${part}-${scheme}.png`) });
-          // The color behind the part (its own, or the nearest ancestor's that isn't transparent) and its text's, as luminance.
-          const { background, text } = await target.evaluate((element) => {
+          // The part's own colors, as luminance: what its look's `--background` and `--foreground` are where
+          // it is (a look's page may paint none of its own and show the app's), what paints behind it (its
+          // own background, or the nearest ancestor's that isn't transparent) and its text's.
+          const measured = await target.evaluate((element) => {
             const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
             const rgba = (color) => {
               context.clearRect(0, 0, 1, 1);
@@ -451,21 +453,32 @@ try {
               context.fillRect(0, 0, 1, 1);
               return [...context.getImageData(0, 0, 1, 1).data];
             };
-            const luminance = ([r, g, b]) => {
+            const luminance = (color) => {
+              const [r, g, b] = rgba(color);
               const linear = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
               return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
             };
+            const probe = element.appendChild(document.createElement("span"));
+            probe.style.cssText = "position:absolute;background:var(--background);color:var(--foreground)";
+            const look = getComputedStyle(probe);
+            const variables = { background: luminance(look.backgroundColor), foreground: luminance(look.color) };
+            probe.remove();
             let behind = element;
             while (behind && rgba(getComputedStyle(behind).backgroundColor)[3] === 0) behind = behind.parentElement;
             const editable = element.matches("[contenteditable]") ? element : element.querySelector("[contenteditable]");
             return {
-              background: luminance(rgba(behind ? getComputedStyle(behind).backgroundColor : "#fff")),
-              text: luminance(rgba(getComputedStyle(editable ?? element).color)),
+              ...variables,
+              painted: luminance(behind ? getComputedStyle(behind).backgroundColor : "#fff"),
+              text: luminance(getComputedStyle(editable ?? element).color),
+              colorScheme: getComputedStyle(element).colorScheme,
             };
           });
+          console.log(`${name} ${part} ${scheme}: ${JSON.stringify(measured, (_, v) => (typeof v === "number" ? Number(v.toFixed(3)) : v))}`);
           const dark = scheme === "dark";
-          if (dark ? background >= 0.2 : background <= 0.6) failures.push(`${part} ${scheme}: its background's luminance is ${background.toFixed(2)}`);
-          if (dark ? text <= 0.4 : text >= 0.2) failures.push(`${part} ${scheme}: its text's luminance is ${text.toFixed(2)}`);
+          for (const what of ["background", "painted"])
+            if (dark ? measured[what] >= 0.2 : measured[what] <= 0.6) failures.push(`${part} ${scheme}: its ${what} luminance is ${measured[what].toFixed(2)}`);
+          for (const what of ["foreground", "text"])
+            if (dark ? measured[what] <= 0.4 : measured[what] >= 0.2) failures.push(`${part} ${scheme}: its ${what} luminance is ${measured[what].toFixed(2)}`);
         }
         await page.close();
       }
