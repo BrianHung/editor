@@ -327,9 +327,13 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
       background: transparent;
     }
+    /* Selected cells are ringed in blue, with no tint. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
+      border-color: var(--primary);
+    }
     /* The table of contents and the outline at the page's right edge, measured in Notion: 14px rows 30px
        tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline: lines 2px
-       tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a * 232px card,
+       tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a 232px card,
        13px rows 12px a level. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
       scroll-margin-top: 64px;
