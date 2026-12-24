@@ -75,11 +75,18 @@ const outsideEditor = (hook: string) =>
 export function useEditorState(): EditorState;
 export function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
 export function useEditorState(select: (state: EditorState) => unknown = same, equal: (a: unknown, b: unknown) => boolean = Object.is): unknown {
+  return useSelected(select, equal, () => {
+    throw outsideEditor("useEditorState");
+  });
+}
+
+/** `useEditorState`'s value, or `outside()` outside any `<ProseMirror>`. */
+function useSelected<T>(select: (state: EditorState) => T, equal: (a: T, b: T) => boolean, outside: () => T): T {
   // The value the last committed render read, which an equal new one is answered with.
-  const committed = useRef<{ value: unknown } | null>(null);
+  const committed = useRef<{ value: T } | null>(null);
   const selector = useMemo(() => {
     // The answer for one state, as React asks the snapshot more than once a render.
-    let last: { state: EditorState; value: unknown } | null = null;
+    let last: { state: EditorState; value: T } | null = null;
     return (state: EditorState) => {
       if (last?.state === state) return last.value;
       const next = select(state);
@@ -88,14 +95,15 @@ export function useEditorState(select: (state: EditorState) => unknown = same, e
       return last.value;
     };
   }, [select, equal]);
-  let value: unknown;
+  let value: T;
   let selected = false;
   try {
     // biome-ignore lint/correctness/useHookAtTopLevel: outside a <ProseMirror> it throws before it keeps any hook state, and a component is inside one or not for its whole life.
     value = useEditorStateSelector((state) => ((selected = true), selector(state)));
   } catch (error) {
     // react-prosemirror's store is private, and null outside a <ProseMirror>, where its hook throws before it selects.
-    throw selected ? error : outsideEditor("useEditorState");
+    if (selected) throw error;
+    value = outside();
   }
   useIsomorphicLayoutEffect(() => {
     committed.current = { value };
@@ -314,12 +322,12 @@ const leftToRight = (): Direction => "ltr";
  * `dir` attribute or CSS `direction` on the editor or anything around it), as of its last state:
  * for a part placed beside the text (a block's handle at the line's start), or a popup portalled out
  * of the editor that should run the same way (`dir={useTextDirection()}`). `"ltr"` until the view
- * mounts.
+ * mounts, and outside an editor.
  */
 export function useTextDirection(): Direction {
   const view = useEditorView();
   const read = useCallback(() => (view && !view.isDestroyed ? textDirection(view) : "ltr"), [view]);
-  return useEditorState(view ? read : leftToRight);
+  return useSelected<Direction>(view ? read : leftToRight, Object.is, leftToRight);
 }
 
 /** What `useCopy` gives: `copy(text)` puts text on the clipboard, and `copied` is true for a moment after. */

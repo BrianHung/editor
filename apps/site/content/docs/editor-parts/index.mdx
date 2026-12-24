@@ -32,7 +32,7 @@ const basic = basicSetup();
 </Editor.Root>;
 ```
 
-`Editor.Static` renders a document without a view, for a page that only displays it. `Editor.Provider` gives the parts a view and state that you create.
+`Editor.Static` renders a document without a view, for a page that only displays it. The parts also work inside a react-prosemirror `<ProseMirror>` whose state you keep.
 
 ## Hook
 
@@ -70,12 +70,6 @@ The editable text, with `role="textbox"`, `aria-multiline` and `[data-slot=edito
 <PropsTable rows={api.editorContentProps} />
 
 <AttrTable head={["Attribute", "Description"]} rows={api.editorContentData} />
-
-### Provider
-
-Provides hooks and parts for a view you own, instead of one `Editor.Root` mounts. Render it with the view's state on every change.
-
-<PropsTable rows={api.editorProviderProps} />
 
 ### Static
 

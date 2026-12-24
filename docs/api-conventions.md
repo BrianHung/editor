@@ -306,7 +306,7 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
   fn)` is a listener for one kind of effect, and `useEffectListener(type, fn)` in
   `@editor-components/react` is the same for a component. `addTransactionListener(view, fn)` adds
   one to a running view, which is how the hook works without reconfiguring the editor (so it works
-  under `Editor.Provider` too).
+  under a `<ProseMirror>` whose state the app keeps too).
 - **Why not a counter.** A counter makes state of something that isn't, every hook that reads it
   keeps a ref of the last value it saw, and a dry run of a command must not bump it. A listener hears
   the transaction itself, so it fires once per transaction, and never for a command asked without

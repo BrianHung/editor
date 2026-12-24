@@ -258,7 +258,7 @@ export const pageEditorParts: string[][] = [
 export const composerParts: string[][] = [
   [
     "`MessageComposer`",
-    "The box, a part inside an editor whose extension has `composer()`: `Editor.Root`, or `Editor.Provider` for a view you own. Every part and control of yours goes inside it.",
+    "The box, a part inside an editor whose extension has `composer()`: `Editor.Root`, or a `<ProseMirror>` whose state you keep. Every part and control of yours goes inside it.",
   ],
   [
     "`MessageComposer.Content`",
