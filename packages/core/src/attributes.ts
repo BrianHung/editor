@@ -72,9 +72,15 @@ const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", comb
 export const nodeContext = (): Extension => nodeContextInput;
 const nodeContextInput = nodeContextFacet.of(true);
 
-function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boolean): Plugin {
+/** The decorations drawn: those on the document's own children, and those deeper. */
+interface Drawn {
+  readonly top: DecorationSet;
+  readonly nested: DecorationSet;
+}
+
+function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boolean): Plugin[] {
   // A key of its own, so a look swapped in draws afresh: a state keeps the field of a key it had.
-  const key = new PluginKey<DecorationSet>("viewAttributes");
+  const key = new PluginKey<Drawn>("viewAttributes");
   const markViews: Record<string, MarkViewConstructor> = {};
   for (const [name, list] of Object.entries(marks))
     markViews[name] = (mark, view, inline) => {
@@ -84,39 +90,65 @@ function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boole
       return { dom, contentDOM: contentDOM ?? dom };
     };
   const drawsNodes = context || Object.keys(nodes).length > 0;
-  /** Each node from `from` to `to`, and each around them, with the attributes it is given. */
+  /** Each node from `from` to `to`, and each around them, with the attributes it is given: the document's children's apart. */
   const draw = (doc: Node, from: number, to: number) => {
-    const found: Decoration[] = [];
+    const top: Decoration[] = [];
+    const nested: Decoration[] = [];
     doc.nodesBetween(from, to, (node, pos, parent, index) => {
       if (node.isText) return false;
       const attrs = resolveAttributes(nodes[node.type.name], node);
       if (context && node.isBlock && parent) Object.assign(attrs, contextOf(doc, pos, node, parent, index));
-      if (Object.keys(attrs).length) found.push(Decoration.node(pos, pos + node.nodeSize, attrs));
+      if (Object.keys(attrs).length) (parent === doc ? top : nested).push(Decoration.node(pos, pos + node.nodeSize, attrs));
       return true;
     });
-    return found;
+    return { top, nested };
   };
-  return new Plugin({
+  const drawing = new Plugin<Drawn>({
     key,
     state: {
-      init: (_, { doc }) => (drawsNodes ? DecorationSet.create(doc, draw(doc, 0, doc.content.size)) : DecorationSet.empty),
-      apply: (tr, set) => {
-        if (!tr.docChanged || !drawsNodes) return set;
-        let next = set.map(tr.mapping, tr.doc);
+      init: (_, { doc }) => {
+        if (!drawsNodes) return { top: DecorationSet.empty, nested: DecorationSet.empty };
+        const { top, nested } = draw(doc, 0, doc.content.size);
+        return { top: DecorationSet.create(doc, top), nested: DecorationSet.create(doc, nested) };
+      },
+      apply: (tr, drawn) => {
+        if (!tr.docChanged || !drawsNodes) return drawn;
+        let top = drawn.top.map(tr.mapping, tr.doc);
+        let nested = drawn.nested.map(tr.mapping, tr.doc);
         for (const range of changedRanges([tr])) {
           const [from, to] = drawnAgain(tr.doc, range, context);
           // The nodes in the range and those around it, which hold what changed.
-          const stale = next.find(from, to).filter((deco) => (deco.from >= from && deco.to <= to) || (deco.from <= from && deco.to >= to));
-          next = next.remove(stale).add(tr.doc, draw(tr.doc, from, to));
+          const stale = (set: DecorationSet) => set.find(from, to).filter((deco) => (deco.from >= from && deco.to <= to) || (deco.from <= from && deco.to >= to));
+          const fresh = draw(tr.doc, from, to);
+          top = top.remove(stale(top)).add(tr.doc, fresh.top);
+          nested = nested.remove(stale(nested)).add(tr.doc, fresh.nested);
         }
-        return next;
+        return { top, nested };
       },
     },
     props: {
-      decorations: (state) => key.getState(state),
+      decorations: (state) => key.getState(state)?.nested,
       ...(Object.keys(markViews).length ? { markViews } : {}),
     },
   });
+  // The document's children's decorations are a set of their own, which holds nothing for any child
+  // to draw inside it. Its `forChild` says so at once: prosemirror-view asks it for each child, and
+  // the set's own answer reads every decoration it holds to find none, a document's length squared.
+  const children = new Plugin({ props: { decorations: (state) => onlyOwn(key.getState(state)?.top) } });
+  return [drawing, children];
+}
+
+const owned = new WeakMap<DecorationSet, DecorationSet>();
+
+/** `set`, which holds only decorations on the document's own children, answering that it has none inside any. */
+function onlyOwn(set: DecorationSet | undefined): DecorationSet | undefined {
+  if (!set || set === DecorationSet.empty) return set;
+  let own = owned.get(set);
+  if (!own) {
+    own = Object.create(set, { forChild: { value: () => DecorationSet.empty } }) as DecorationSet;
+    owned.set(set, own);
+  }
+  return own;
 }
 
 /**
