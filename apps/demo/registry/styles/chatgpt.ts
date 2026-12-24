@@ -124,7 +124,7 @@ export default {
     "hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))]",
   "cn-message-composer-buttons-send": "h-9 min-w-9 bg-[#2c67c5] text-[#fff] hover:bg-[color:#2c67c5]",
   "cn-message-composer-content":
-    "max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] group-data-docked/composer:max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] px-0",
+    "max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] group-data-docked/composer:max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] px-0 group-data-multiline/composer:min-h-[2lh]",
   "cn-message-root": "max-w-[70%] rounded-[22px] bg-[color:light-dark(#e8f3fe,_#173e76)] px-4 py-2.5 text-[color:light-dark(#0c274a,_#f6fafe)]",
   "cn-page-header":
     "rounded-[12px] hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))]",

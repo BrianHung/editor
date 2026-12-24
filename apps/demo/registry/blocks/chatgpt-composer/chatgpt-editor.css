@@ -184,14 +184,6 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) {
     min-height: 2lh;
   }
-  /* The text inside this part, at the sizes the look gives it there. */
-  :where(
-      .style-chatgpt :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content),
-      .style-chatgpt :is(:where(.group\/composer)[data-multiline] :where(.style-chatgpt, .style-chatgpt *).cn-message-composer-content) *
-    )
-    :where([data-slot="editor-content"]:not([data-unstyled])) {
-    min-height: 2lh;
-  }
 }
 @layer editor-components.autocomplete {
   :where(.style-chatgpt) :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
