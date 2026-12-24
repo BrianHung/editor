@@ -252,7 +252,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "pt-1.5 pb-1 font-medium text-xs leading-[1.2] static top-0 z-1 bg-transparent px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=people]_&]:p-[9px_10px_4.6px] [[data-menu=toolbar]_&]:px-2 hidden [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pt-1.5 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pb-1 [&:where(.style-linear_[data-menu=people],_.style-linear_[data-menu=people]_*)]:block cn-autocomplete-menu-group";
+const groupLabel = "pt-1.5 pb-1 font-medium text-xs leading-[1.2] static top-0 z-1 bg-transparent px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 hidden [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pt-1.5 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:pb-1 [&:where(.style-linear_[data-menu=people],_.style-linear_[data-menu=people]_*)]:block cn-autocomplete-menu-group";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -340,7 +340,7 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium",
+        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),495px)] w-[min(240px,var(--available-width))] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium",
         "border bg-popover text-popover-foreground rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
         className,
       )}
@@ -481,7 +481,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
   );
 }
 
-const status = "my-1 mx-1 flex flex-none flex-col justify-center empty:hidden min-h-8.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=toolbar]_&]:min-h-7 text-[length:13px] px-2.5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 leading-(--text-sm--line-height) cn-autocomplete-menu-status";
+const status = "my-1 mx-1 flex flex-none flex-col justify-center empty:hidden min-h-8.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:min-h-7 text-[length:13px] px-2.5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:px-2 leading-(--text-sm--line-height) cn-autocomplete-menu-status";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {

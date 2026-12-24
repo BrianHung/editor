@@ -150,7 +150,7 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] [[data-menu=toolbar]_&]:font-medium max-h-[min(var(--available-height),_20rem)] w-[min(176.5px,_var(--available-width))]",
+            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium max-h-[min(var(--available-height),_20rem)] w-[min(176.5px,_var(--available-width))]",
             "border bg-popover text-popover-foreground rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
             menuEnter,
             className,

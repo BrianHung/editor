@@ -13,11 +13,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[4px] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
-  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] data-dragging:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px] cn-table-controls-add";
+  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] data-dragging:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-table-controls-add";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized

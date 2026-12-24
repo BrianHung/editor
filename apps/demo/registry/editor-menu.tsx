@@ -134,7 +134,7 @@ type EditorMenuContentProps = MenuPrimitive.Popup.Props &
      * `MenuPrimitive.Popup` reads it; the e2e test "a toolbar coming up under a resting pointer…" pins it.
      */
     initialFocus?: boolean | (() => boolean) | undefined;
-    /** The menu's name, as `data-menu`, for a style to size it apart: `[[data-menu=color]_&]:w-55`. */
+    /** The menu's name, as `data-menu`, for a style to size it apart: `data-[menu=color]:w-55`. */
     "data-menu"?: string | undefined;
   };
 

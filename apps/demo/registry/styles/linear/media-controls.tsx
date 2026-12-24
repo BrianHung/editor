@@ -314,13 +314,13 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [[data-menu=blocks]_&]:shadow-none [[data-menu=toolbar]_&]:rounded-[8px] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
-  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [[data-menu=toolbar]_&]:rounded-[4px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))] bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-media-controls-field";
+  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))] bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-media-controls-field";
 /** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
-  "h-7 gap-0 border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40 rounded-[6px] [[data-menu=toolbar]_&]:rounded-[4px] cn-media-controls-primary";
+  "h-7 gap-0 border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40 rounded-[6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-media-controls-primary";
 
 /** A tab of a media picker: what it is called, and what it shows. */
 export interface MediaPickerTab {
@@ -414,7 +414,7 @@ export function MediaPickerTabs({
   actions?: ReactNode | undefined;
 }) {
   const tab =
-    "relative h-7 px-2 text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px] cn-media-controls-tab";
+    "relative h-7 px-2 text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-media-controls-tab";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
       <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)] [box-shadow:inset_0_-1px_0_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))]">
@@ -540,7 +540,7 @@ export function MediaUploadButton({
     <div data-slot="media-upload-button" className={cn("p-0", className)} {...props}>
       <Button
         variant="outline"
-        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:bg-transparent rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [[data-menu=toolbar]_&]:rounded-[4px] border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] dark:border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-media-controls-button-radius"
+        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:bg-transparent rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] dark:border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-media-controls-button-radius"
         onClick={() => input.current?.click()}
       >
         {label}

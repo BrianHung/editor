@@ -27,7 +27,7 @@ export function TableOfContents({ nodeProps: _block, children: _, className, ...
       className={cn(
         "my-1 py-1 text-[length:0.875em] leading-[1.3] rounded-[6px]",
         !toc.color && "cn-table-of-contents-nav text-muted-foreground",
-        "[&.ProseMirror-selectednode]:bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] [[data-menu=toolbar]_&]:rounded-[4px]",
+        "[&.ProseMirror-selectednode]:bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
         className,
       )}
     >
