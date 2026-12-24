@@ -2,10 +2,7 @@
  * Linear's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
  * registry/styles/linear.ts; after the variables, the few rules no class can write, each with its reason.
  */
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.styles,
-  editor-components.state;
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
 @layer editor-components.styles {
   .style-linear {
     --font-sans: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

@@ -18,7 +18,7 @@ export { LAYERS };
 export const layerName = (layer) => `editor-components.${layer}`;
 
 /** The statement every stylesheet opens with, as Biome formats it. */
-export const ORDER = `@layer ${LAYERS.map(layerName).join(",\n  ")};`;
+export const ORDER = `@layer ${LAYERS.map(layerName).join(", ")};`;
 
 const styles = join(root, "packages/react/src/styles");
 

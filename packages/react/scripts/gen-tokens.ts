@@ -52,7 +52,7 @@ export function tokensCss(groups: readonly TokenGroup[] = tokenGroups): string {
       `${NOTE} The editor's style, as component tokens. Every part reads these; set any of them on an ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has them, and otherwise follow the light or dark color scheme. Every token is in the \`editor-components.tokens\` layer, so one you set yourself, on :root or closer, wins.`,
       "",
     ),
-    `@layer ${LAYERS.map((layer) => `editor-components.${layer}`).join(",\n  ")};`,
+    `@layer ${LAYERS.map((layer) => `editor-components.${layer}`).join(", ")};`,
     "",
     "@layer editor-components.tokens {",
     "  :where(:root) {",

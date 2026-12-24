@@ -6,10 +6,7 @@
  * The rules are in the editor's cascade layers, under Tailwind's utilities, so a class on a part wins.
  */
 
-@layer editor-components.tokens,
-  editor-components.base,
-  editor-components.styles,
-  editor-components.state;
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
 
 /* The text: @editor-components/react */
 @layer editor-components.base {
