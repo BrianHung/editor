@@ -27,8 +27,8 @@ describe("facets", () => {
     const items = Facet.define<string>({ name: "items", enables: counting });
     const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
     expect(made).toBe(1);
-    // That plugin, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
-    expect(resolved.plugins).toHaveLength(7);
+    // That plugin, the control keys, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
+    expect(resolved.plugins).toHaveLength(8);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
@@ -196,12 +196,13 @@ describe("named commands", () => {
         go.handler.of(() => false),
       ),
     );
-    // The keymap, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
-    expect(plugins).toHaveLength(7);
-    // Every editor has the click count, the view's events (what a transaction is dispatched for), the
-    // transaction log (for listeners added while it runs), the measure cycle, the announcements' live
-    // region, and a plugin that marks its configuration, so facets and compartments can find it.
-    expect(resolveExtension(base).plugins).toHaveLength(6);
+    // The keymap, the control keys, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
+    expect(plugins).toHaveLength(8);
+    // Every editor has the control keys (a key on a node view's button is the button's), the click
+    // count, the view's events (what a transaction is dispatched for), the transaction log (for
+    // listeners added while it runs), the measure cycle, the announcements' live region, and a plugin
+    // that marks its configuration, so facets and compartments can find it.
+    expect(resolveExtension(base).plugins).toHaveLength(7);
   });
 });
 

@@ -108,6 +108,35 @@ export const clickCount = new Plugin({
   },
 });
 
+/**
+ * Whether `target`, focused in the editor, is a control a part of it draws (a node view's button,
+ * field or menu trigger) rather than its text: anything in the editor that takes focus and isn't
+ * itself editable.
+ */
+const isControl = (view: EditorView, target: EventTarget | null) =>
+  isDOMElement(target) &&
+  target !== view.dom &&
+  view.dom.contains(target) &&
+  !("isContentEditable" in target && target.isContentEditable) &&
+  target.matches(CONTROL);
+
+const CONTROL =
+  "button, input, select, textarea, a[href], [tabindex], [role=button], [role=combobox], [role=checkbox], [role=switch], [role=slider], [role=menuitem]";
+
+/**
+ * The plugin that leaves a key pressed on a control in the text to the control, first of every
+ * plugin: Enter presses a node view's button, as Space does, instead of the keymap splitting the
+ * block under it and cancelling the press.
+ */
+export const controlKeys = new Plugin({
+  props: {
+    handleDOMEvents: {
+      keydown: (view, event) => isControl(view, event.target),
+      keypress: (view, event) => isControl(view, event.target),
+    },
+  },
+});
+
 // Text direction, as CodeMirror's: read from the DOM (the `dir` attribute or CSS `direction` on the
 // editor or anything around it), never configured, so the page's own direction is the editor's.
 
