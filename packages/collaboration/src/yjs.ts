@@ -122,21 +122,22 @@ function followingRoots(sync: Plugin): Plugin {
 function keptDrawing(sync: Plugin): Plugin {
   const make = sync.spec.view;
   if (!make) return sync;
-  const drawn = new WeakMap<EditorView, Node>();
+  // The view and document it last drew: y-prosemirror's binding is one fragment's in one view.
+  let drawn: { view: EditorView; doc: Node } | null = null;
   return new Plugin({
     ...sync.spec,
     view(view) {
       const binding: ProsemirrorBinding | undefined = ySyncPluginKey.getState(view.state)?.binding;
-      const kept = !!binding && drawn.get(view) === view.state.doc;
+      const kept = !!binding && drawn?.view === view && drawn.doc === view.state.doc;
       const rerender = binding?._forceRerender;
       if (binding && kept) binding._forceRerender = () => {};
       const made = make(view);
       if (binding && kept && rerender) binding._forceRerender = rerender;
-      drawn.set(view, view.state.doc);
+      drawn = { view, doc: view.state.doc };
       return {
         update(at, before) {
           made.update?.(at, before);
-          drawn.set(at, at.state.doc);
+          drawn = { view: at, doc: at.state.doc };
         },
         destroy: () => made.destroy?.(),
       };
