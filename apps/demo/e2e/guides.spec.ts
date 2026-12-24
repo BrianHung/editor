@@ -206,3 +206,21 @@ test("prompt box guide: marks, / skills, paste, stop, ↑", { tag: "@landing" },
   await page.keyboard.press("ArrowUp");
   await expect(box).toContainText("this week");
 });
+
+// The samples the docs show as files to copy: the owned view is message-composer.spec.ts's, the
+// unstyled notes unstyled.spec.ts's, and the selection toolbar is here.
+test("own selection toolbar: shows over a selection, formats, and makes a heading", async ({ page }) => {
+  await page.goto("/examples/formatting-toolbar/");
+  const text = page.getByRole("textbox", { name: "Own toolbar" });
+  await text.scrollIntoViewIfNeeded();
+  const toolbar = page.getByRole("toolbar", { name: "Selection" });
+  await expect(toolbar).toBeHidden();
+  await text.getByText("Select a word").dblclick({ position: { x: 4, y: 6 } });
+  await expect(toolbar).toBeVisible();
+  await toolbar.getByRole("button", { name: "Bold" }).click();
+  await expect(text.locator("strong")).toHaveText("Select");
+  await expect(toolbar.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  await toolbar.getByRole("button", { name: /Heading 1/ }).click();
+  await expect(text.locator("h1")).toHaveCount(1);
+  await expect(text).toBeFocused();
+});

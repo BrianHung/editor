@@ -36,7 +36,7 @@ export function App() {
 
 ## Over the selection
 
-Add `bubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether to show a toolbar over the selected text. It returns an `anchor` for your popover, and `endAnchor` for the selection's end.
+Call `useBubbleMenu()`. It says whether to show a toolbar over the selected text, and returns an `anchor` for your popover and `endAnchor` for the selection's end. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself, and is closed until the editor has it; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. `useBubblePlacement(menu)` places the popover after, above or beside the selection.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover"; // or any popover

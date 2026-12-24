@@ -13,6 +13,8 @@ import { BubbleToolbarAbove } from "@/pages/examples/formatting-toolbar/bubble";
 import bubbleDemo from "@/pages/examples/formatting-toolbar/bubble.tsx?raw";
 import { ToolbarWithOwnButton } from "@/pages/examples/formatting-toolbar/own-button";
 import ownButtonDemo from "@/pages/examples/formatting-toolbar/own-button.tsx?raw";
+import { OwnSelectionToolbar } from "@/pages/examples/formatting-toolbar/own-toolbar";
+import ownToolbarDemo from "@/pages/examples/formatting-toolbar/own-toolbar.tsx?raw";
 import { RestyledToolbar } from "@/pages/examples/formatting-toolbar/restyled";
 import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
 import { ToolbarPartsDemo } from "@/pages/examples/toolbar-parts/demo";
@@ -332,7 +334,7 @@ import { Toolbar } from "@editor-components/toolbar/react";
 
 #### Hook
 
-`useBubbleMenu` places a toolbar after the selection. The editor needs `bubbleMenu()`.
+`useBubbleMenu` says when a toolbar over the selection shows, and gives it the anchors to place it with. Under `Editor.Root` it adds `bubbleMenu()` itself, and is closed until the editor has it.
 
 ```tsx
 import { useBubbleMenu } from "@editor-components/toolbar/react";
@@ -355,42 +357,13 @@ Pressed buttons have `[data-active]`; unavailable ones have `[data-disabled]`:
 
 ##### Build your own selection toolbar
 
-Each mark and block type describes itself as a `MenuItem`, after prosemirror-menu's MenuItemSpec: what it runs, whether it's offered, applies and is on, and its label, icon and keys. `useCommandState(item)` gives one button its state and `buttonProps`, and re-renders it only when that state changes. `useMenuItems(items)` does the same for a list, and `useToolbar()` gives the row its arrow keys.
+Each mark and block type describes itself as a `MenuItem`, after prosemirror-menu's MenuItemSpec: what it runs, whether it's offered, applies and is on, and its label, icon and keys. `markItem`, `blockTypeItem` and `commandItem` from `@editor-components/core` make one, and `blockItemsOf(state)` from `@editor-components/extensions/block-types` lists the block types the `/` menu offers. `useCommandState(item)` gives one button its state and `buttonProps`, and re-renders it only when that state changes. `useToolbar()` gives the row its arrow keys.
 
-```tsx
-import type { MenuItem } from "@editor-components/core";
-import { bold } from "@editor-components/extensions/bold";
-import { italic } from "@editor-components/extensions/italic";
-import { useBubbleMenu, useCommandState, useToolbar } from "@editor-components/toolbar/react";
+`useBubbleMenu()` says when the toolbar shows: while text is selected and the editor or the toolbar has focus. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. `useBubblePlacement(menu)` places the popup after the selection, or `"above"` it or `"beside"` the text column, and docks it above the keyboard on a phone.
 
-const items = [bold.item, italic.item];
-
-function ItemButton({ item }: { item: MenuItem }) {
-  const { buttonProps } = useCommandState(item);
-  return (
-    <button {...buttonProps} aria-label={item.label}>
-      {item.label}
-    </button>
-  );
-}
-
-export function SelectionToolbar() {
-  const menu = useBubbleMenu();
-  const { rootProps } = useToolbar();
-  if (!menu.open) return null;
-  return (
-    <div {...menu.popupProps}>
-      <div {...rootProps} role="toolbar" aria-label="Formatting">
-        {items.map((item) => (
-          <ItemButton key={item.name} item={item} />
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-Place the popup with `menu.anchor`, the selection's box. For block types, `blockItemsOf(state)` gives the same list the `/` menu reads.
+<ComponentPreview code={ownToolbarDemo}>
+  <OwnSelectionToolbar />
+</ComponentPreview>
 
 <AttrTable head={["Part", "What it is"]} rows={api.toolbarParts} />
 
