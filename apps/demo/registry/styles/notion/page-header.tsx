@@ -52,7 +52,7 @@ export const pageCovers: PageCover[] = [
 const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.test(url.trim());
 /** A quiet ghost button over your shadcn `Button`: in `--muted-foreground`, filled `--accent` under the pointer. */
 const quietButton =
-  "border-0 font-normal hover:bg-accent dark:hover:bg-accent aria-expanded:bg-accent text-[light-dark(#716f6b,_#999793)] hover:text-[light-dark(#716f6b,_#999793)] aria-expanded:text-[light-dark(#716f6b,_#999793)] cn-page-header-quiet";
+  "border-0 font-normal hover:bg-accent dark:hover:bg-accent aria-expanded:bg-accent text-foreground/68 dark:text-foreground/59 hover:text-foreground/68 dark:hover:text-foreground/59 aria-expanded:text-foreground/68 dark:aria-expanded:text-foreground/59 cn-page-header-quiet";
 const removeButton = cn(quietButton, "h-7 px-2 text-sm rounded-[6px] cn-page-header-remove");
 
 /** Props for a header picker: its popup's, but its content. */
@@ -240,7 +240,7 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 /** Add icon and Add cover over your ghost `Button`: `--muted-foreground`, filled `--accent` under the pointer. */
 const headerButton =
-  "h-7 gap-1.5 border-0 px-2 font-sans font-normal transition-colors duration-100 hover:bg-accent dark:hover:bg-accent rounded-[6px] text-[color:light-dark(#a19e99,_#7d7a75)] hover:text-[color:light-dark(#a19e99,_#7d7a75)] cn-page-header";
+  "h-7 gap-1.5 border-0 px-2 font-sans font-normal transition-colors duration-100 hover:bg-accent dark:hover:bg-accent rounded-[6px] text-foreground/45.5 hover:text-foreground/45.5 cn-page-header";
 /** The cover's own buttons: Change, Reposition. */
 const coverButton = cn(quietButton, "h-6 px-1.5 font-sans rounded-[6px] cn-page-header-cover");
 
@@ -263,7 +263,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
         <div
           data-slot="page-header-cover-actions"
           className={cn(
-            "absolute end-3 top-3 flex gap-0.5 bg-popover p-0.5 rounded-[10px] shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)]",
+            "absolute end-3 top-3 flex gap-0.5 bg-popover p-0.5 rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
             !page.repositioning &&
               "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/cover:opacity-100 has-data-popup-open:opacity-100",
           )}
@@ -415,7 +415,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
               data-slot="page-header-font-item"
               value={font}
               closeOnClick={false}
-              className="flex h-16 cursor-default flex-col items-center justify-center outline-none data-checked:text-primary data-highlighted:bg-accent rounded-[6px] text-[light-dark(#716f6b,_#999793)]"
+              className="flex h-16 cursor-default flex-col items-center justify-center outline-none data-checked:text-primary data-highlighted:bg-accent rounded-[6px] text-foreground/68 dark:text-foreground/59"
             >
               <span aria-hidden className={cn("text-2xl leading-none", FONT_FAMILIES[font])}>
                 Ag

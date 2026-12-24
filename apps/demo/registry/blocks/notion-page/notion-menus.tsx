@@ -27,9 +27,7 @@ type Block = BlockCompletion;
 function Preview({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex h-[100px] flex-col justify-center overflow-hidden rounded-[4px] bg-[color:light-dark(#fff,_#191919)] px-3 text-[color:light-dark(#2c2c2b,_#f0efed)] leading-[1.3]">
-        {children}
-      </div>
+      <div className="flex h-[100px] flex-col justify-center overflow-hidden rounded-[4px] bg-background px-3 text-foreground leading-[1.3]">{children}</div>
       <div className="text-[12px] leading-[1.4]">{caption}</div>
     </div>
   );
@@ -78,7 +76,7 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
   "Toggle heading 3": [line("font-bold text-[15px]", "▾ Heading 3"), "Hide content inside a small heading."],
   Quote: [line("border-current border-l-2 pl-2 text-[11px]", "To be or not to be."), "Capture a quote."],
   Divider: [<hr key="d" className="border-current/20" />, "Visually divide blocks."],
-  Callout: [line("rounded bg-[color:light-dark(#f1f1ef,_#252525)] p-2 text-[11px]", "💡 Make writing stand out."), "Make writing stand out."],
+  Callout: [line("rounded bg-foreground/6 p-2 text-[11px]", "💡 Make writing stand out."), "Make writing stand out."],
   Table: [
     <div key="t" className="grid grid-cols-3 border border-current/20">
       {[..."abcdefghi"].map((cell) => (
@@ -88,7 +86,7 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
     "Add a simple table to this page.",
   ],
   Code: [
-    <pre key="c" className="rounded bg-[color:light-dark(#f7f6f3,_#202020)] p-2 font-mono text-[10px]">
+    <pre key="c" className="rounded bg-muted-foreground/9.5 p-2 font-mono text-[10px]">
       {"const a = 1;"}
     </pre>,
     "Capture a code snippet.",
@@ -238,11 +236,7 @@ const dateSource: CompletionSource<MentionCompletion> = (ctx) => {
 };
 
 function Avatar({ person }: { person: Mentionable }) {
-  return (
-    <span className="flex size-5 items-center justify-center rounded-full bg-[light-dark(rgb(55_53_47/0.08),rgb(255_255_255/0.08))] font-medium text-[11px]">
-      {person.label[0]}
-    </span>
-  );
+  return <span className="flex size-5 items-center justify-center rounded-full bg-border/60 font-medium text-[11px]">{person.label[0]}</span>;
 }
 
 const peopleSource = (people: Mentionable[]) =>

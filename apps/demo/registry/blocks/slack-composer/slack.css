@@ -25,16 +25,27 @@
   editor-components.state;
 @layer editor-components.styles {
   .style-slack {
+    color-scheme: light;
     --editor-line-height: 1.5;
     --font-sans: Lato, ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
-    --foreground: light-dark(#1d1c1d, #d1d2d3);
+    --foreground: #1d1c1d;
     --editor-font-size: 15px;
     --editor-block-gap: 0;
-    --muted-foreground: light-dark(#5e5d60, #9a9b9e);
-    --muted: light-dark(rgb(29 28 29 / 0.04), rgb(232 232 232 / 0.04));
+    --muted-foreground: #5e5d60;
+    --muted: rgb(29 28 29 / 0.04);
     --font-mono: Monaco, Menlo, Consolas, "Courier New", monospace;
-    --popover: light-dark(#f8f8f8, #212428);
-    --popover-foreground: light-dark(#1d1c1d, #d1d2d3);
+    --popover: #f8f8f8;
+    --popover-foreground: #1d1c1d;
+    --ring: #1264a3;
+  }
+  .style-slack:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: #d1d2d3;
+    --muted-foreground: #9a9b9e;
+    --muted: rgb(232 232 232 / 0.04);
+    --popover: #212428;
+    --popover-foreground: #d1d2d3;
+    --ring: #1d9bd1;
   }
 }
 

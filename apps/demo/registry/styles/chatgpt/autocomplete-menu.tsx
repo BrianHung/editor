@@ -233,7 +233,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "top-0 z-1 block font-normal text-[length:14px] text-[light-dark(#6e6e6e,_#afafaf)] leading-5 sticky bg-popover pt-2 px-2 pb-1 [:where([data-slot=autocomplete-group]:first-child)_&]:px-2 [:where([data-slot=autocomplete-group]:first-child)_&]:py-1 cn-autocomplete-menu-group";
+const groupLabel = "top-0 z-1 block font-normal text-[length:14px] text-foreground/60 dark:text-muted-foreground leading-5 sticky bg-popover pt-2 px-2 pb-1 [:where([data-slot=autocomplete-group]:first-child)_&]:px-2 [:where([data-slot=autocomplete-group]:first-child)_&]:py-1 cn-autocomplete-menu-group";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(48rem,var(--available-width))] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)]",
-        "bg-popover font-normal text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(48rem,var(--available-width))] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
+        "bg-popover font-normal text-popover-foreground rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)]",
         className,
       )}
       {...props}
@@ -459,7 +459,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
   );
 }
 
-const status = "flex flex-none flex-col justify-center px-2 text-sm empty:hidden min-h-9 text-[light-dark(#6e6e6e,_#afafaf)] my-2 mx-2 cn-autocomplete-menu-status";
+const status = "flex flex-none flex-col justify-center px-2 text-sm empty:hidden min-h-9 text-foreground/60 dark:text-muted-foreground my-2 mx-2 cn-autocomplete-menu-status";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {
@@ -525,7 +525,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
-        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-[light-dark(#6e6e6e,_#afafaf)] cn-autocomplete-menu-close-item-kbd">
+        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-foreground/60 dark:text-muted-foreground cn-autocomplete-menu-close-item-kbd">
           {hint}
         </kbd>
       )}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_rgb(0_0_0_/_0.04),0_2px_8px_rgb(0_0_0_/_0.04),0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:[box-shadow:inset_0_0_1px_rgb(255_255_255_/_0.2)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent [border-width:0px] rounded-[20px] [box-shadow:0_0_0_1px_--alpha(var(--muted)/53.5%),0_2px_8px_--alpha(var(--muted)/53.5%),0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:[box-shadow:inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
         className,
       )}
       style={{ ...style, top }}

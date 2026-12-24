@@ -48,7 +48,7 @@ export function ModelPicker({
           data-slot="chatgpt-composer-model"
           aria-label="Select ChatGPT model"
           className={cn(
-            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-[color:light-dark(#5d5d5d,_#afafaf)] text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
+            `ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-foreground/68 text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`,
             className,
           )}
           {...props}
@@ -64,7 +64,7 @@ export function ModelPicker({
         // The text keeps the caret when it closes, as in the app: not the button that opened it.
         finalFocus={() => view?.dom ?? true}
         aria-label="Thinking effort"
-        className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-[color:light-dark(rgb(255_255_255_/_0.9),_#303030)] p-0 font-sans text-foreground text-[length:inherit] shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] ring-0 outline-none backdrop-blur-xl"
+        className="cn-chatgpt-composer-editor-popover-content block w-[254px] origin-(--transform-origin) animate-none! gap-0 rounded-2xl bg-muted/32 p-0 font-sans text-foreground text-[length:inherit] shadow-[0_0_0_1px_--alpha(var(--foreground)/1.5%),_0_2px_8px_--alpha(var(--foreground)/1.5%),_0_4px_80px_8px_--alpha(var(--foreground)/1%)] ring-0 outline-none backdrop-blur-xl"
       >
         {list ? (
           <ModelList
@@ -110,13 +110,13 @@ function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; 
         className="mt-1 px-1.5 py-0.5"
       >
         <Slider.Control className="relative flex h-7 w-full touch-none items-center">
-          <Slider.Track className="relative h-6 w-full overflow-hidden rounded-xl bg-[light-dark(rgb(13_13_13/0.1),rgb(237_237_237/0.1))] shadow-[inset_0_0_0_0.5px_light-dark(rgb(0_0_0/0.1),transparent)]">
-            <Slider.Indicator className="bg-[#0285ff]" />
+          <Slider.Track className="relative h-6 w-full overflow-hidden rounded-xl bg-foreground/10 shadow-[inset_0_0_0_0.5px_--alpha(var(--foreground)/10.5%)] dark:shadow-[inset_0_0_0_0.5px_transparent]">
+            <Slider.Indicator className="bg-blue-500" />
             {efforts.map((e, i) => (
               <span
                 key={e.label}
                 aria-hidden
-                className={`absolute top-1/2 size-1 -translate-1/2 rounded-full ${i <= effort ? "bg-white/30" : "bg-[light-dark(rgb(143_143_143/0.5),rgb(175_175_175/0.5))]"}`}
+                className={`absolute top-1/2 size-1 -translate-1/2 rounded-full ${i <= effort ? "bg-white/30" : "bg-muted-foreground/50"}`}
                 style={{ left: `calc(14px + (100% - 28px) * ${i / (efforts.length - 1)})` }}
               />
             ))}
@@ -124,7 +124,7 @@ function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; 
           <Slider.Thumb
             aria-label="Thinking effort"
             getAriaValueText={(_, value) => `${efforts[value]?.label}, ${value + 1} of ${efforts.length}`}
-            className="size-7 rounded-full border-[0.5px] border-[light-dark(rgb(0_0_0/0.15),rgb(255_255_255/0.2))] bg-white shadow-[0_0_2px_rgb(0_0_0/0.1)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-[#0285ff]"
+            className="size-7 rounded-full border-[0.5px] border-muted-foreground/32.5 bg-white shadow-[0_0_2px_--alpha(var(--foreground)/10.5%)] dark:shadow-[0_0_2px_var(--popover)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-blue-500"
           />
         </Slider.Control>
       </Slider.Root>

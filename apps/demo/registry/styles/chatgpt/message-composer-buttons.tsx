@@ -17,10 +17,10 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
 /** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
-const SEND = `${OWN_ICON_SIZE} flex-none rounded-full border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-9 min-w-9 bg-[#2c67c5] text-[#fff] hover:bg-[color:#2c67c5] cn-message-composer-buttons-send`;
+const SEND = `${OWN_ICON_SIZE} flex-none rounded-full border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-9 min-w-9 bg-primary dark:bg-blue-500/74 text-white hover:bg-primary dark:hover:bg-blue-500/74 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "text-muted-foreground hover:text-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-message-composer-buttons-quiet";
+const QUIET = "text-muted-foreground hover:text-foreground dark:hover:bg-accent hover:bg-muted/67.5 cn-message-composer-buttons-quiet";
 
 /**
  * Send: an arrow in a circle, off while there's nothing to send.
@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       render={<Button />}
       className={cn(
         SEND,
-        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-[color:#2c67c5] disabled:text-[color:#fff]",
+        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-primary dark:disabled:bg-blue-500/74 disabled:text-white",
         "px-3 font-medium text-sm has-[>svg:only-child]:px-0 has-[>svg:only-child]:w-9",
         className,
       )}
@@ -112,7 +112,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "flex-none rounded-full border-0 bg-transparent size-9 hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))]",
+          "flex-none rounded-full border-0 bg-transparent dark:hover:bg-accent size-9 hover:bg-muted/67.5",
           "text-muted-foreground hover:text-foreground",
           className,
         )}

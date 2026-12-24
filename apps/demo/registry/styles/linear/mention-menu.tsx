@@ -190,7 +190,7 @@ function Avatar({ item }: { item: Mentionable }) {
   ) : (
     <span
       aria-hidden
-      className="flex size-5 flex-none items-center justify-center rounded-full font-medium text-[0.7rem] bg-[color:#5e6ad2] text-[color:#fff] w-4.5 h-4.5 cn-mention-menu-avatar-avatar-size"
+      className="flex size-5 flex-none items-center justify-center rounded-full font-medium text-[0.7rem] bg-primary dark:bg-primary/89 text-popover dark:text-popover-foreground w-4.5 h-4.5 cn-mention-menu-avatar-avatar-size"
     >
       {item.label[0]}
     </span>
@@ -225,7 +225,7 @@ export function MentionRow({
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="truncate font-[450] cn-mention-menu" />
         {item.detail && (
-          <span className="truncate text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] group-data-highlighted/item:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-mention-menu-row">{item.detail}</span>
+          <span className="truncate text-foreground/77.5 dark:text-foreground/62 group-data-highlighted/item:text-foreground/77.5 dark:group-data-highlighted/item:text-foreground/62 cn-mention-menu-row">{item.detail}</span>
         )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
@@ -238,7 +238,7 @@ export function MentionRow({
         <span aria-hidden className="flex flex-none items-center justify-center size-5 cn-mention-menu-row-icon-size">
           <KindIcon item={item} />
         </span>
-        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]">
+        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-foreground/77.5 dark:text-foreground/62">
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />

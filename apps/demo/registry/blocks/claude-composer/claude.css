@@ -25,16 +25,28 @@
   editor-components.state;
 @layer editor-components.styles {
   .style-claude {
+    color-scheme: light;
     --font-sans: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --foreground: rgb(0 0 0 / 0.9);
     --editor-font-size: 15px;
     --editor-line-height: 21px;
-    --muted-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
-    --muted: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+    --muted-foreground: rgb(0 0 0 / 0.6);
+    --muted: rgb(0 0 0 / 0.05);
     --primary: #257de0;
-    --border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-    --popover: light-dark(#fff, #303030);
-    --popover-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --border: rgb(0 0 0 / 0.12);
+    --popover: #fff;
+    --popover-foreground: rgb(0 0 0 / 0.9);
+    --ring: #1757ac;
+  }
+  .style-claude:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: rgb(255 255 255 / 0.93);
+    --muted-foreground: rgb(255 255 255 / 0.57);
+    --muted: rgb(255 255 255 / 0.075);
+    --border: rgb(255 255 255 / 0.12);
+    --popover: #303030;
+    --popover-foreground: rgb(255 255 255 / 0.93);
+    --ring: #6aabf1;
   }
 }
 

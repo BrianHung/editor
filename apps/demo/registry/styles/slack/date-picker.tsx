@@ -33,7 +33,7 @@ const timeZones = (say: Phrase): Record<string, string> =>
 
 const field = "flex h-7 items-center gap-2 rounded-md border px-2 text-sm border-transparent cn-date-picker-field";
 const control =
-  "rounded px-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] hover:text-[color:inherit] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:text-[color:#fff] cn-date-picker-control";
+  "rounded px-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-muted-foreground/9.5 hover:text-[color:inherit] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:bg-ring dark:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:bg-ring/71 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:hover:text-white cn-date-picker-control";
 
 /** A day of the value, written out, and its time in a field of its own (named `timeLabel`) while it has one. */
 function DateField({
@@ -112,7 +112,7 @@ function SelectRow({
     <div className="flex h-7 items-center justify-between gap-4 px-1 text-sm">
       <span id={id}>{label}</span>
       <Select.Root items={items} value={value} onValueChange={(next) => next !== null && onValueChange(next)} modal={false}>
-        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-[light-dark(#454447,_#b9babd)] cn-date-picker-trigger")}>
+        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-foreground/83.5 cn-date-picker-trigger")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
             <EditorIcons.dropdown aria-hidden />
@@ -120,9 +120,9 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-popup">
+            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-popup">
               {Object.entries(items).map(([item, text]) => (
-                <Select.Item key={item} value={item} className={cn(menuItem, "h-7 justify-between gap-3 py-0 data-highlighted:text-[color:inherit] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-[color:#fff] cn-date-picker-item")}>
+                <Select.Item key={item} value={item} className={cn(menuItem, "h-7 justify-between gap-3 py-0 data-highlighted:text-[color:inherit] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring/71 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-white cn-date-picker-item")}>
                   <Select.ItemText>{text}</Select.ItemText>
                   <Select.ItemIndicator>
                     <EditorIcons.check aria-hidden className="size-3.5" />
@@ -178,7 +178,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-editor-popover-content",
+          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px] cn-date-picker-editor-popover-content",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -216,7 +216,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
         {!ranged && start.time === null && (
           <button
             type="button"
-            className={cn(control, "font-medium text-xs text-[light-dark(#454447,_#b9babd)] cn-date-picker-fields")}
+            className={cn(control, "font-medium text-xs text-foreground/83.5 cn-date-picker-fields")}
             onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}

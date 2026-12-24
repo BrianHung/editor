@@ -323,7 +323,7 @@ export function MenuSearch({ placeholder, className, onKeyDown, ...props }: Menu
       spellCheck={false}
       {...props}
       className={cn(
-        "box-border block flex-none border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm text-popover-foreground outline-none [margin:0_0_0.25rem] focus:shadow-none rounded-[6px] absolute m-0 w-px h-px [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[4px] placeholder:text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]",
+        "box-border block flex-none border-0 bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] px-2 text-sm text-popover-foreground outline-none [margin:0_0_0.25rem] focus:shadow-none rounded-[6px] absolute m-0 w-px h-px [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[4px] placeholder:text-foreground/77.5 dark:placeholder:text-foreground/62",
         className,
       )}
     />
@@ -365,7 +365,7 @@ export function BlockMenuFooter({
 }) {
   const say = usePhrase();
   return (
-    <div data-slot="block-menu-footer" className={cn("flex flex-col p-[0.25rem_0.5rem] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] text-[length:11px] leading-4", className)} {...props}>
+    <div data-slot="block-menu-footer" className={cn("flex flex-col p-[0.25rem_0.5rem] text-foreground/77.5 dark:text-foreground/62 text-[length:11px] leading-4", className)} {...props}>
       {edited && (
         <>
           <span className="cn-block-menu-sections-footer font-medium">{say("Last edited")}</span>

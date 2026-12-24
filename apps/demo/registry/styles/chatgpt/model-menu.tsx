@@ -38,7 +38,7 @@ export function ModelOptionLabel({ option, className, ...props }: Omit<Component
         {option.aside}
       </span>
       {option.description && (
-        <span data-slot="model-menu-option-description" className="group-data-highlighted/item:focus-visible:text-inherit text-[light-dark(#6e6e6e,_#afafaf)] text-[length:13px] leading-4.25">
+        <span data-slot="model-menu-option-description" className="group-data-highlighted/item:focus-visible:text-inherit text-foreground/60 dark:text-muted-foreground text-[length:13px] leading-4.25">
           {option.description}
         </span>
       )}

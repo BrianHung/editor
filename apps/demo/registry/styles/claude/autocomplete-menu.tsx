@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(26.25rem,var(--available-width))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)] data-[slot=autocomplete-menu]:max-h-[min(var(--available-height),_24rem)]",
-        "bg-popover text-popover-foreground rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] font-[435] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(26.25rem,var(--available-width))] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] data-[slot=autocomplete-menu]:max-h-[min(var(--available-height),_24rem)]",
+        "bg-popover text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 font-[435] shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)]",
         className,
       )}
       {...props}
@@ -419,7 +419,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="my-1 h-px block mx-[calc(6px_*_-1)] bg-[light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.1))]" />}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="my-1 h-px block mx-[calc(6px_*_-1)] bg-border/83.5" />}
       <Autocomplete.Group
         className={columns > 1 ? "cn-autocomplete-menu-group-item-spacing grid gap-0" : "cn-autocomplete-menu-group-2 flex flex-col gap-0"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
@@ -497,7 +497,7 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="autocomplete-menu-footer"
-      className={cn("flex-none border-t empty:hidden border-[light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.1))] py-1.5 px-1.5", bare && "border-t-0", className)}
+      className={cn("flex-none border-t empty:hidden border-border/83.5 py-1.5 px-1.5", bare && "border-t-0", className)}
       {...props}
     />
   );
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] rounded-[14px] [border-width:0px] [box-shadow:0_0_0_1px_rgb(0_0_0_/_0.08),0_8px_24px_rgb(0_0_0_/_0.12),0_2px_6px_rgb(0_0_0_/_0.08)] dark:[box-shadow:inset_0_0_0_1px_rgb(255_255_255_/_0.04),0_8px_24px_rgb(0_0_0_/_0.32),0_2px_6px_rgb(0_0_0_/_0.2)]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-muted-foreground/10 rounded-[14px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--border)/66.5%),0_8px_24px_var(--border),0_2px_6px_--alpha(var(--border)/66.5%)] dark:[box-shadow:inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),0_8px_24px_--alpha(var(--color-black)/32%),0_2px_6px_--alpha(var(--color-black)/20%)]",
         className,
       )}
       style={{ ...style, top }}

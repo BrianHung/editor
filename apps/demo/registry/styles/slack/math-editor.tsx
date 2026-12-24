@@ -40,16 +40,16 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         finalFocus={false}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
-          "bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
-          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          "bg-popover text-popover-foreground ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
           className,
         )}
         {...props}
       >
-        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-[color:light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))]">
+        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-muted-foreground/9.5">
           <Parts.Input
             render={<Textarea />}
-            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-[light-dark(#454447,_#b9babd)] cn-math-editor-input"
+            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-foreground/83.5 cn-math-editor-input"
           />
           <Parts.Done
             render={<Button />}

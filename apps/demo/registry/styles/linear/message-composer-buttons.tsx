@@ -17,10 +17,10 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
 /** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
-const SEND = `${OWN_ICON_SIZE} flex-none rounded-full border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-6 min-w-6 bg-[lch(47.918_59.303_288.421)] text-[lch(100_5_288.421)] hover:bg-[color:lch(47.918_59.303_288.421)] cn-message-composer-buttons-send`;
+const SEND = `${OWN_ICON_SIZE} flex-none rounded-full border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-6 min-w-6 bg-primary dark:bg-primary/89 text-muted/5 dark:text-popover-foreground hover:bg-primary dark:hover:bg-primary/89 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "text-muted-foreground hover:text-foreground hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] cn-message-composer-buttons-quiet";
+const QUIET = "text-muted-foreground hover:text-foreground dark:hover:bg-accent hover:bg-muted cn-message-composer-buttons-quiet";
 
 /**
  * Send: an arrow in a circle, off while there's nothing to send.
@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       render={<Button />}
       className={cn(
         SEND,
-        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-[color:light-dark(lch(95_0_282),_lch(13.86_1.75_272))] disabled:text-[color:light-dark(lch(20_1_282),_lch(90.826_1.425_272))]",
+        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-muted disabled:text-foreground",
         "px-3 font-medium text-sm has-[>svg:only-child]:px-0 has-[>svg:only-child]:w-6",
         className,
       )}
@@ -112,7 +112,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "flex-none rounded-full border-0 bg-transparent size-6 hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))]",
+          "flex-none rounded-full border-0 bg-transparent dark:hover:bg-accent size-6 hover:bg-muted",
           "text-muted-foreground hover:text-foreground",
           className,
         )}

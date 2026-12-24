@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium max-h-[min(var(--available-height),_20rem)] w-[min(176.5px,_var(--available-width))]",
-            "border bg-popover text-popover-foreground rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
+            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium max-h-[min(var(--available-height),_20rem)] w-[min(176.5px,_var(--available-width))]",
+            "border bg-popover text-popover-foreground rounded-[10px] border-popover-foreground/12 font-[450] shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)]",
             menuEnter,
             className,
           )}
@@ -161,9 +161,9 @@ export function CodeLanguageMenu({
             aria-label={say("Search languages")}
             placeholder={say("Search for a language…")}
             data-slot="code-language-menu-search"
-            className="h-7 flex-none px-2 text-sm outline-none m-1 rounded-[6px] bg-[color:color-mix(in_srgb,_light-dark(#f0f0f0,_#2a2a2a)_40%,_transparent)] placeholder:text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]"
+            className="h-7 flex-none px-2 text-sm outline-none m-1 rounded-[6px] bg-[color:color-mix(in_srgb,_--alpha(var(--border)/51.5%)_40%,_transparent)] dark:bg-[color:color-mix(in_srgb,_--alpha(var(--border)/30%)_40%,_transparent)] placeholder:text-foreground/77.5 dark:placeholder:text-foreground/62"
           />
-          <Combobox.Empty className="flex items-center empty:hidden text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] text-[length:13px] min-h-8 px-[calc(4px_+_10px)] leading-(--text-sm--line-height) cn-code-language-menu-empty">
+          <Combobox.Empty className="flex items-center empty:hidden text-foreground/77.5 dark:text-foreground/62 text-[length:13px] min-h-8 px-[calc(4px_+_10px)] leading-(--text-sm--line-height) cn-code-language-menu-empty">
             {say("No languages")}
           </Combobox.Empty>
           <Combobox.List className="cn-code-language-menu-list flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden">

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans border bg-popover py-1 px-1 text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] font-[450] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium cn-editor-menu-surface";
+  "font-sans border bg-popover py-1 px-1 text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-popover-foreground/12 font-[450] shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -40,11 +40,11 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-8.5 rounded-[6px] px-2.5 text-[length:13px] leading-[unset] data-highlighted:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] data-popup-open:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:min-h-7 cn-editor-menu-item";
+  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-8.5 rounded-[6px] px-2.5 text-[length:13px] leading-[unset] data-highlighted:bg-muted-foreground/16 data-popup-open:bg-muted-foreground/16 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:min-h-7 cn-editor-menu-item";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "group-focus-visible/item:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] group-data-focus-visible/item:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] in-data-keys:group-data-highlighted/item:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-menu-highlighted-muted";
+  "group-focus-visible/item:text-foreground/77.5 dark:group-focus-visible/item:text-foreground/62 group-data-focus-visible/item:text-foreground/77.5 dark:group-data-focus-visible/item:text-foreground/62 in-data-keys:group-data-highlighted/item:text-foreground/77.5 dark:in-data-keys:group-data-highlighted/item:text-foreground/62 cn-editor-menu-highlighted-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 pb-1 font-medium text-xs leading-[1.2] px-2.5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2", className)}
+      className={cn("pt-1.5 pb-1 font-medium text-xs leading-[1.2] px-2.5 text-foreground/77.5 dark:text-foreground/62 [:is([data-menu=people],[data-menu=people]_*)&]:p-[9px_10px_4.6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:px-2", className)}
       {...props}
     />
   );
@@ -235,7 +235,7 @@ function EditorMenuShortcut({
       dir="ltr"
       data-slot="editor-menu-shortcut"
       className={cn(
-        "ml-auto flex flex-none font-sans font-medium text-[length:11px] tracking-[normal] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1 leading-(--text-xs--line-height)",
+        "ml-auto flex flex-none font-sans font-medium text-[length:11px] tracking-[normal] text-foreground/77.5 dark:text-foreground/62 gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1 leading-(--text-xs--line-height)",
         highlightedMuted,
         className,
       )}
@@ -245,7 +245,7 @@ function EditorMenuShortcut({
         <kbd
           // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
           key={i}
-          className="flex h-auto w-auto items-center justify-center rounded-none font-[inherit] [border:none] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:h-5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:w-5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[4px] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:[border:0.5px_solid_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))] cn-editor-menu-shortcut-kbd"
+          className="flex h-auto w-auto items-center justify-center rounded-none font-[inherit] [border:none] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:h-5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:w-5 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:rounded-[4px] [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:[border:0.5px_solid_--alpha(var(--border)/80%)] dark:[&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:[border:0.5px_solid_--alpha(var(--muted-foreground)/55%)] cn-editor-menu-shortcut-kbd"
         >
           {key}
         </kbd>
@@ -269,7 +269,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))]"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-foreground/77.5 dark:text-foreground/62"
         >
           {icon}
         </span>
@@ -279,7 +279,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="hidden before:ps-1 before:content-[''] before:[display:inherit] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-menu-row">{description}</span>
+          <span className="hidden before:ps-1 before:content-[''] before:[display:inherit] text-foreground/77.5 dark:text-foreground/62 cn-editor-menu-row">{description}</span>
         )}
       </span>
     </>
@@ -410,7 +410,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("-mx-1 my-1 h-[0.5px] bg-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] mt-1.25 mb-1.25", className)} {...props} />;
+  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("-mx-1 my-1 h-[0.5px] bg-popover-foreground/12 mt-1.25 mb-1.25", className)} {...props} />;
 }
 
 /**
@@ -469,7 +469,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-foreground/77.5 dark:text-foreground/62 cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

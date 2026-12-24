@@ -42,17 +42,17 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
 
 /** An icon button over your ghost `Button`, 28px square. */
 const iconButton =
-  "flex-none border-0 p-0 disabled:opacity-40 disabled:hover:bg-transparent size-9 rounded-[9999px] text-[light-dark(#5d5d5d,_#afafaf)] hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] hover:text-[light-dark(#5d5d5d,_#afafaf)] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-find-bar-icon";
+  "flex-none border-0 p-0 dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent size-9 rounded-[9999px] text-foreground/68 hover:bg-muted/67.5 hover:text-foreground/68 cn-find-bar-icon";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "flex-none gap-0 border-0 px-2 text-sm disabled:opacity-40 disabled:hover:bg-transparent h-9 rounded-[9999px] text-[light-dark(#5d5d5d,_#afafaf)] hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] hover:text-[light-dark(#5d5d5d,_#afafaf)] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-find-bar-text";
+  "flex-none gap-0 border-0 px-2 text-sm dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent h-9 rounded-[9999px] text-foreground/68 hover:bg-muted/67.5 hover:text-foreground/68 cn-find-bar-text";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
 const field = "w-auto min-w-0 flex-1 dark:bg-transparent focus-within:border-primary h-9 rounded-[12px] border-border cn-find-bar-field";
 
 /** The text in a field, over your `InputGroupInput`. */
-const input = "h-full px-2 py-0 text-base sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden placeholder:text-[light-dark(#6e6e6e,_#afafaf)] cn-find-bar-input";
+const input = "h-full px-2 py-0 text-base sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden placeholder:text-foreground/60 dark:placeholder:text-muted-foreground cn-find-bar-input";
 
 /**
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
@@ -98,8 +98,8 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
-          "bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)]",
+          "bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
           className,
         )}
         {...props}
@@ -203,7 +203,7 @@ function FindQuery() {
         title={say("Options")}
         aria-label={on.length ? `${say("Options")}: ${on.map(({ label }) => say(label)).join(", ")}` : say("Options")}
         data-active={on.length ? "" : undefined}
-        className="data-active:text-accent-foreground rounded-[9999px] text-[light-dark(#6e6e6e,_#afafaf)] hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] hover:text-[light-dark(#6e6e6e,_#afafaf)] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-active:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-pressed:text-[color:light-dark(#0d0d0d,_#fff)] data-pressed:hover:text-[color:light-dark(#0d0d0d,_#fff)] cn-find-bar-toggle"
+        className="dark:hover:bg-accent data-active:text-accent-foreground rounded-[9999px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 hover:text-foreground/60 dark:hover:text-muted-foreground data-active:bg-muted/67.5 data-popup-open:bg-muted/67.5 data-pressed:text-foreground dark:data-pressed:text-white data-pressed:hover:text-foreground dark:data-pressed:hover:text-white cn-find-bar-toggle"
       >
         <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-4" />
       </EditorMenuTrigger>
@@ -233,7 +233,7 @@ function FindRow() {
         <Find.Input render={<InputGroupInput />} className={input} />
         <FindQuery />
       </InputGroup>
-      <Find.Count className="min-w-16 flex-none text-center text-xs tabular-nums data-empty:text-destructive/80 text-[light-dark(#6e6e6e,_#afafaf)] cn-find-bar-count" />
+      <Find.Count className="min-w-16 flex-none text-center text-xs tabular-nums data-empty:text-destructive/80 text-foreground/60 dark:text-muted-foreground cn-find-bar-count" />
       <Find.Previous title={`${say("Previous match")} ⇧⌘G`} render={<Button variant="ghost" />} className={iconButton}>
         <EditorIcons.chevronUp aria-hidden className="cn-find-bar-row-icon size-4" />
       </Find.Previous>

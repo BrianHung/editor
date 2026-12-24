@@ -33,7 +33,7 @@ const timeZones = (say: Phrase): Record<string, string> =>
 
 const field = "flex h-7 items-center gap-2 rounded-md border px-2 text-sm border-transparent cn-date-picker-field";
 const control =
-  "rounded px-1 outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-date-picker-control";
+  "rounded px-1 outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-muted/67.5 cn-date-picker-control";
 
 /** A day of the value, written out, and its time in a field of its own (named `timeLabel`) while it has one. */
 function DateField({
@@ -112,7 +112,7 @@ function SelectRow({
     <div className="flex h-7 items-center justify-between gap-4 px-1 text-sm">
       <span id={id}>{label}</span>
       <Select.Root items={items} value={value} onValueChange={(next) => next !== null && onValueChange(next)} modal={false}>
-        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-[light-dark(#6e6e6e,_#afafaf)] cn-date-picker-trigger")}>
+        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-foreground/60 dark:text-muted-foreground cn-date-picker-trigger")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
             <EditorIcons.dropdown aria-hidden />
@@ -120,7 +120,7 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] cn-date-picker-popup">
+            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-date-picker-popup">
               {Object.entries(items).map(([item, text]) => (
                 <Select.Item key={item} value={item} className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}>
                   <Select.ItemText>{text}</Select.ItemText>
@@ -178,7 +178,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] cn-date-picker-editor-popover-content",
+          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-date-picker-editor-popover-content",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -216,7 +216,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
         {!ranged && start.time === null && (
           <button
             type="button"
-            className={cn(control, "font-medium text-xs text-[light-dark(#6e6e6e,_#afafaf)] cn-date-picker-fields")}
+            className={cn(control, "font-medium text-xs text-foreground/60 dark:text-muted-foreground cn-date-picker-fields")}
             onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}

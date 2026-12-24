@@ -195,7 +195,7 @@ function SideNote({ text }: { text?: string | undefined }) {
         initialFocus={false}
         finalFocus={false}
         aria-hidden
-        className="pointer-events-none max-w-60 rounded-[6px] bg-[color:light-dark(#0b0b0b,_#303030)] px-2 py-[3px] font-sans text-[color:light-dark(#fff,_rgb(255_255_255_/_0.93))] text-[13px] leading-[18px] shadow-[0_1px_2px_rgb(11_11_11_/_0.06),_0_2px_8px_rgb(11_11_11_/_0.08)] [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
+        className="pointer-events-none max-w-60 rounded-[6px] bg-black/95.5 dark:bg-popover px-2 py-[3px] font-sans text-popover dark:text-foreground text-[13px] leading-[18px] shadow-[0_1px_2px_--alpha(var(--border)/48%),_0_2px_8px_--alpha(var(--foreground)/8.5%)] dark:shadow-[0_1px_2px_var(--popover),_0_2px_8px_var(--popover)] [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
       >
         {text && <Match text={text} query={list.query} />}
       </EditorPopoverContent>
@@ -288,10 +288,7 @@ function AddMenu({
         {/* Connect sits 8px from the row's end, inside the label, which clips what passes its edge. */}
         <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9 pr-2">
           Add from Google Drive
-          <span
-            className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] px-[9px]"
-            aria-hidden
-          >
+          <span className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-foreground/13.5 px-[9px]" aria-hidden>
             Connect
           </span>
         </EditorMenuItem>

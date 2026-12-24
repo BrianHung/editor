@@ -50,7 +50,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:bg-[rgb(27_27_27_/_0.95)] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] dark:focus-within:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] cn-message-composer-root",
+        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none gap-[0_4px] rounded-[26px] border-transparent bg-popover p-2 shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] focus-within:border-transparent focus-within:shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:bg-black/17.5 dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] dark:focus-within:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-message-composer-root",
         className,
       )}
       {...props}
@@ -105,7 +105,7 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
     <ComposerPrimitive.Expand
       data-slot="message-composer-expand"
       render={<Button variant="ghost" size="icon-sm" />}
-      className={cn("group/expand rounded-full text-muted-foreground hover:text-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))]", className)}
+      className={cn("group/expand rounded-full text-muted-foreground hover:text-foreground dark:hover:bg-accent hover:bg-muted/67.5", className)}
       {...props}
     >
       <EditorIcons.expand className="size-3.5 group-aria-pressed/expand:hidden" />

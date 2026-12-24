@@ -113,9 +113,9 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           {...preview.popupProps}
           className={cn(
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
-            "bg-popover p-3 text-popover-foreground rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)] cn-link-preview-popup-preview-radius",
+            "bg-popover p-3 text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)] cn-link-preview-popup-preview-radius",
             "cn-link-preview-popup-font-size text-sm leading-5",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)]",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
             className,
           )}
         >
@@ -140,5 +140,5 @@ function Pending({ promise, fallback }: { promise: Promise<ReactNode>; fallback:
     };
   }, [promise]);
   if (resolved) return <>{resolved.node}</>;
-  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))]" />}</>;
+  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-foreground/13.5" />}</>;
 }

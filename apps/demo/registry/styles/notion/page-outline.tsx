@@ -52,7 +52,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
             data-active={heading === active ? "" : undefined}
             className={cn(
               at(lineWidth, heading.level - min),
-              "h-0.5 rounded-full transition-[background-color,box-shadow] duration-200 data-active:shadow-none bg-[light-dark(rgb(28_19_1_/_0.11),_rgb(255_252_235_/_0.306))] data-active:bg-[light-dark(#32302c,_#d3d3d3)] data-active:[box-shadow:0_0_3px_light-dark(transparent,#d3d3d3)]",
+              "h-0.5 rounded-full transition-[background-color,box-shadow] duration-200 data-active:shadow-none bg-destructive/13 dark:bg-amber-50/30.5 data-active:bg-foreground/98 dark:data-active:bg-primary-foreground/81 data-active:[box-shadow:0_0_3px_transparent] dark:data-active:[box-shadow:0_0_3px_--alpha(var(--primary-foreground)/81%)]",
             )}
           />
         ))}
@@ -61,7 +61,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
         data-slot="page-outline-nav"
         aria-label={label ?? say("Outline")}
         className={cn(
-          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto px-3 pt-3 pb-3 opacity-0 shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] rounded-[14px] bg-background",
+          "pointer-events-none absolute -top-2.5 right-1 max-h-[70vh] w-58 translate-x-2.5 overflow-y-auto px-3 pt-3 pb-3 opacity-0 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] rounded-[14px] bg-background",
           "transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",
           "group-focus-within/outline:pointer-events-auto group-focus-within/outline:translate-x-0 group-focus-within/outline:opacity-100",
           "group-hover/outline:pointer-events-auto group-hover/outline:translate-x-0 group-hover/outline:opacity-100",
@@ -77,7 +77,7 @@ export function PageOutline({ className, label, minHeadings = 2, container, ...p
                 onClick={go(heading)}
                 className={cn(
                   at(linkIndent, heading.level - min),
-                  "block py-1 pe-1 no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary rounded-[6px] text-[color:light-dark(#7d7a75,_#ada9a3)] text-[length:13px] hover:bg-[color:light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] [&[aria-current=location]]:text-[color:#2783de] leading-[1.3]",
+                  "block py-1 pe-1 no-underline transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=location]:text-primary rounded-[6px] text-foreground/65 text-[length:13px] hover:bg-accent dark:hover:bg-orange-50/8.5 [&[aria-current=location]]:text-primary leading-[1.3]",
                 )}
               >
                 <span className="line-clamp-2">{heading.text}</span>

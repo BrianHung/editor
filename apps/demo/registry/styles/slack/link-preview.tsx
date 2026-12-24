@@ -113,9 +113,9 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           {...preview.popupProps}
           className={cn(
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
-            "bg-popover p-3 text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] cn-link-preview-popup-preview-radius",
+            "bg-popover p-3 text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] cn-link-preview-popup-preview-radius",
             "cn-link-preview-popup-font-size text-sm leading-5",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
             className,
           )}
         >
@@ -140,5 +140,5 @@ function Pending({ promise, fallback }: { promise: Promise<ReactNode>; fallback:
     };
   }, [promise]);
   if (resolved) return <>{resolved.node}</>;
-  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))]" />}</>;
+  return <>{fallback ?? <div data-slot="link-preview-pending" className="h-10 animate-pulse rounded-md bg-muted-foreground/9.5" />}</>;
 }

@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
 
 /** A 24px toolbar button over your ghost `Button`. */
 export const mediaButton =
-  "h-6 min-w-6 gap-1 border-0 px-1 text-[length:inherit] hover:text-popover-foreground aria-pressed:text-primary rounded-[9999px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] aria-expanded:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] aria-expanded:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] data-popup-open:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] cn-media-controls";
+  "h-6 min-w-6 gap-1 border-0 px-1 text-[length:inherit] hover:text-popover-foreground aria-pressed:text-primary dark:hover:bg-accent rounded-[9999px] text-foreground/77.5 dark:text-foreground/62 hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground/77.5 dark:aria-expanded:text-foreground/62 data-popup-open:bg-muted cn-media-controls";
 
 const extension = bubbleMenu();
 
@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-[light-dark(lch(86.5_0_282),_lch(38.03_1.93_272))] shadow-[0_3px_6px_-2px_lch(0_0_0_/_0.02),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0_/_0.3)]", className)}
+          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]", className)}
           {...props}
         >
           {children}
@@ -314,10 +314,10 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
-  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm rounded-[6px] placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))] bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-media-controls-field";
+  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-[6px] placeholder:text-foreground/77.5 dark:placeholder:text-foreground/62 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--border)/80%)] dark:[&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/55%)] bg-muted-foreground/16 cn-media-controls-field";
 /** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
   "h-7 gap-0 border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40 rounded-[6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-media-controls-primary";
@@ -414,10 +414,10 @@ export function MediaPickerTabs({
   actions?: ReactNode | undefined;
 }) {
   const tab =
-    "relative h-7 px-2 text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[6px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-media-controls-tab";
+    "relative h-7 px-2 text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[6px] text-foreground/77.5 dark:text-foreground/62 hover:bg-muted-foreground/16 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] cn-media-controls-tab";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
-      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)] [box-shadow:inset_0_-1px_0_light-dark(lch(91.9_0_282),lch(29.39_1.93_272))]">
+      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)] [box-shadow:inset_0_-1px_0_--alpha(var(--border)/80%)] dark:[box-shadow:inset_0_-1px_0_--alpha(var(--muted-foreground)/55%)]">
         {tabs.map((t) => (
           <Tabs.Tab key={t.value} value={t.value} data-slot="media-picker-tab" className={tab}>
             {t.label}
@@ -512,7 +512,7 @@ export function MediaLinkForm({
         {submitLabel}
       </Button>
       {hint && (
-        <p id={hintId} data-slot="media-link-form-hint" className="text-center text-xs leading-[1.4] text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]">
+        <p id={hintId} data-slot="media-link-form-hint" className="text-center text-xs leading-[1.4] text-foreground/77.5 dark:text-foreground/62">
           {hint}
         </p>
       )}
@@ -540,7 +540,7 @@ export function MediaUploadButton({
     <div data-slot="media-upload-button" className={cn("p-0", className)} {...props}>
       <Button
         variant="outline"
-        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:bg-transparent rounded-[6px] hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] dark:hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] dark:border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-media-controls-button-radius"
+        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:border-border dark:bg-transparent dark:hover:bg-accent rounded-[6px] hover:bg-muted-foreground/16 [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px] border-popover-foreground/12 cn-media-controls-button-radius"
         onClick={() => input.current?.click()}
       >
         {label}

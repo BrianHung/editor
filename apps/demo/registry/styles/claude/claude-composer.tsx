@@ -32,7 +32,7 @@ import "@/registry/blocks/claude-composer/claude.css";
  */
 const CLAUDE_PASTED = "cn-claude-pasted max-w-72 border-transparent pl-3.5";
 const CORNER =
-  "absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-[color:light-dark(#fff,_#262626)] [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-[color:light-dark(rgb(0_0_0_/_0.9),_rgb(255_255_255_/_0.93))] cn-claude-composer-corner";
+  "absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-popover dark:[&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-black/21 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-foreground cn-claude-composer-corner";
 const pastedOrFile = (attachment: { pasted: boolean }) =>
   attachment.pasted ? (
     <MessageComposer.PastedAttachment
@@ -119,12 +119,7 @@ function Microphone() {
         variant="ghost"
         size="icon"
         aria-label="Microphone"
-        className={cn(
-          ICON,
-          "-ml-1.5 h-7 w-3.5 rounded-[8px]",
-          MUTED,
-          "hover:text-[color:light-dark(rgb(0_0_0_/_0.6),_rgb(255_255_255_/_0.57))] aria-expanded:text-[color:light-dark(rgb(0_0_0_/_0.6),_rgb(255_255_255_/_0.57))]",
-        )}
+        className={cn(ICON, "-ml-1.5 h-7 w-3.5 rounded-[8px]", MUTED, "hover:text-muted-foreground aria-expanded:text-muted-foreground")}
       >
         <SFChevronDown size={8} />
       </Button>

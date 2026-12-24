@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[4px] text-[light-dark(#454447,_#b9babd)] duration-80 hover:bg-transparent hover:text-[light-dark(#454447,_#b9babd)] dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-[light-dark(#454447,_#b9babd)] data-active:bg-transparent data-active:text-[light-dark(#1d1c1d,_#f8f8f8)] data-popup-open:bg-transparent data-active:hover:bg-[color:light-dark(rgb(29_28_29_/_0.2),_rgb(209_210_211_/_0.2))] cn-toolbar-buttons";
+  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "size-4 w-4.5 h-4.5 cn-toolbar-buttons-icon";
@@ -61,7 +61,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-[light-dark(#5e5d6021,_#797c814d)]", className)}
+      className={cn("mx-0.5 my-1 bg-foreground/12", className)}
       {...props}
     />
   );

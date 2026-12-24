@@ -84,7 +84,7 @@ function ToggleRow({ label, checked, onCheckedChange }: { label: string; checked
         aria-labelledby={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="flex flex-none rounded-full p-0.5 outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 bg-[light-dark(rgb(135_131_120_/_0.3),_rgb(202_204_206_/_0.3))] data-checked:bg-[#2783de] h-4.5 w-7.5 cn-date-picker-root"
+        className="flex flex-none rounded-full p-0.5 outline-none transition-[background] duration-200 focus-visible:ring-2 focus-visible:ring-primary/50 bg-yellow-950/17 dark:bg-muted-foreground/83 data-checked:bg-primary h-4.5 w-7.5 cn-date-picker-root"
       >
         <Switch.Thumb className="aspect-square h-full rounded-full transition-transform duration-200 ease-out data-checked:translate-x-3 motion-reduce:transition-none bg-primary-foreground cn-date-picker-thumb" />
       </Switch.Root>
@@ -112,7 +112,7 @@ function SelectRow({
     <div className="flex h-7 items-center justify-between gap-4 px-1 text-sm">
       <span id={id}>{label}</span>
       <Select.Root items={items} value={value} onValueChange={(next) => next !== null && onValueChange(next)} modal={false}>
-        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-[light-dark(#716f6b,_#999793)] cn-date-picker-trigger")}>
+        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-foreground/68 dark:text-foreground/59 cn-date-picker-trigger")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
             <EditorIcons.dropdown aria-hidden />
@@ -120,7 +120,7 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] cn-date-picker-popup">
+            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-date-picker-popup">
               {Object.entries(items).map(([item, text]) => (
                 <Select.Item key={item} value={item} className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}>
                   <Select.ItemText>{text}</Select.ItemText>
@@ -178,7 +178,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] cn-date-picker-editor-popover-content",
+          "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-date-picker-editor-popover-content",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -216,7 +216,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
         {!ranged && start.time === null && (
           <button
             type="button"
-            className={cn(control, "font-medium text-xs text-[light-dark(#716f6b,_#999793)] cn-date-picker-fields")}
+            className={cn(control, "font-medium text-xs text-foreground/68 dark:text-foreground/59 cn-date-picker-fields")}
             onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}

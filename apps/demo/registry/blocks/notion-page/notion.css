@@ -25,40 +25,66 @@
   editor-components.state;
 @layer editor-components.styles {
   .style-notion {
+    color-scheme: light;
     --editor-line-height: 1.5;
-    --destructive: light-dark(#b91c1c, #f87171);
+    --destructive: #b91c1c;
     --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
-    --foreground: light-dark(#2c2c2b, #f0efed);
+    --foreground: #2c2c2b;
     --editor-font-size: 16px;
-    --muted-foreground: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
+    --muted-foreground: rgb(55 53 47 / 0.5);
     --font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
-    --muted: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    --muted: rgb(33 27 23 / 0.05);
     --primary: #2383e2;
-    --border: light-dark(#e6e5e3, #383836);
+    --border: #e6e5e3;
     --editor-page-content-width: 708px;
     --editor-page-wide-width: 708px;
-    --popover: light-dark(#fff, #252525);
-    --popover-foreground: light-dark(#2c2c2b, #f0efed);
-    --editor-code-comment: light-dark(#708090, #998066);
-    --editor-code-keyword: light-dark(#0077aa, #66a2cc);
-    --editor-code-operator: light-dark(#9a6e3a, #f5b83d);
-    --editor-code-punctuation: light-dark(#999999, currentColor);
-    --editor-code-string: light-dark(#669900, #bde052);
-    --editor-code-regex: light-dark(#ee9900, #7ec699);
-    --editor-code-number: light-dark(#990055, #d1949e);
-    --editor-code-constant: light-dark(#990055, currentColor);
-    --editor-code-function: light-dark(#dd4a68, #ecec93);
+    --popover: #fff;
+    --popover-foreground: #2c2c2b;
+    --editor-code-comment: #708090;
+    --editor-code-keyword: #0077aa;
+    --editor-code-operator: #9a6e3a;
+    --editor-code-punctuation: #999999;
+    --editor-code-string: #669900;
+    --editor-code-regex: #ee9900;
+    --editor-code-number: #990055;
+    --editor-code-constant: #990055;
+    --editor-code-function: #dd4a68;
     --editor-code-type: currentColor;
-    --editor-code-class: light-dark(#dd4a68, #f8c555);
+    --editor-code-class: #dd4a68;
     --editor-code-variable: currentColor;
-    --editor-code-property: light-dark(#990055, #f8c555);
-    --editor-code-attribute: light-dark(#669900, #e2777a);
-    --editor-code-tag: light-dark(#990055, #e2777a);
+    --editor-code-property: #990055;
+    --editor-code-attribute: #669900;
+    --editor-code-tag: #990055;
     --editor-block-gap: 0px;
     --editor-selected: rgb(35 131 226 / 0.14);
     --primary-foreground: #fff;
-    --accent: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-    --background: light-dark(#fff, #191919);
+    --accent: rgb(33 27 23 / 0.051);
+    --background: #fff;
+  }
+  .style-notion:where(.dark, .dark *) {
+    color-scheme: dark;
+    --destructive: #f87171;
+    --foreground: #f0efed;
+    --muted-foreground: rgb(255 255 255 / 0.28);
+    --muted: rgb(255 255 255 / 0.055);
+    --border: #383836;
+    --popover: #252525;
+    --popover-foreground: #f0efed;
+    --editor-code-comment: #998066;
+    --editor-code-keyword: #66a2cc;
+    --editor-code-operator: #f5b83d;
+    --editor-code-punctuation: currentColor;
+    --editor-code-string: #bde052;
+    --editor-code-regex: #7ec699;
+    --editor-code-number: #d1949e;
+    --editor-code-constant: currentColor;
+    --editor-code-function: #ecec93;
+    --editor-code-class: #f8c555;
+    --editor-code-property: #f8c555;
+    --editor-code-attribute: #e2777a;
+    --editor-code-tag: #e2777a;
+    --accent: rgb(255 255 255 / 0.055);
+    --background: #191919;
   }
 }
 
@@ -73,6 +99,6 @@
   }
   /* The band dragged to select blocks, which block-selection draws over the page, outside the text. */
   :where(.style-notion) :where([data-slot="block-selection-band"]) {
-    background: rgb(35 131 226 / 0.1);
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
   }
 }

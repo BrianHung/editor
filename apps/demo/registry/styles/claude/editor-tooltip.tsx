@@ -150,7 +150,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line bg-foreground text-center font-normal font-sans text-background text-xs shadow-none [&:where(.claude-tip,_.claude-tip_*)]:gap-2 [&:where(.claude-tip,_.claude-tip_*)]:rounded-[6px] [&:where(.claude-tip,_.claude-tip_*)]:bg-[color:#0b0b0b] [&:where(.claude-tip,_.claude-tip_*)]:px-2 [&:where(.claude-tip,_.claude-tip_*)]:py-0.75 [&:where(.claude-tip,_.claude-tip_*)]:text-[color:#fff] [&:where(.claude-tip,_.claude-tip_*)]:text-[length:13px] [&:where(.claude-tip,_.claude-tip_*)]:leading-4.5 [&:where(.claude-tip,_.claude-tip_*)]:[box-shadow:0_1px_2px_rgb(11_11_11_/_0.06),0_2px_8px_rgb(11_11_11_/_0.08)] [&:where(.claude-tip,_.claude-tip_*)]:[&_b]:text-[color:#fff] [&:where(.claude-tip,_.claude-tip_*)]:[&:has([data-slot=kbd])]:pr-2 rounded-[6px] px-2 py-1 leading-[1.4] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line bg-foreground text-center font-normal font-sans text-background text-xs shadow-none [&:where(.claude-tip,_.claude-tip_*)]:gap-2 [&:where(.claude-tip,_.claude-tip_*)]:rounded-[6px] [&:where(.claude-tip,_.claude-tip_*)]:bg-neutral-950/99.5 [&:where(.claude-tip,_.claude-tip_*)]:px-2 [&:where(.claude-tip,_.claude-tip_*)]:py-0.75 [&:where(.claude-tip,_.claude-tip_*)]:text-white [&:where(.claude-tip,_.claude-tip_*)]:text-[length:13px] [&:where(.claude-tip,_.claude-tip_*)]:leading-4.5 [&:where(.claude-tip,_.claude-tip_*)]:[box-shadow:0_1px_2px_--alpha(var(--border)/48%),0_2px_8px_--alpha(var(--foreground)/8.5%)] dark:[&:where(.claude-tip,_.claude-tip_*)]:[box-shadow:0_1px_2px_var(--popover),0_2px_8px_var(--popover)] [&:where(.claude-tip,_.claude-tip_*)]:[&_b]:text-white [&:where(.claude-tip,_.claude-tip_*)]:[&:has([data-slot=kbd])]:pr-2 rounded-[6px] px-2 py-1 leading-[1.4] cn-editor-tooltip-popup",
             "data-[side=top]:mb-1 data-[side=bottom]:mt-1 data-[side=left]:me-1 data-[side=right]:ms-1 cn-editor-tooltip-popup-tooltip-offset",
             "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
@@ -167,7 +167,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
                 <Kbd
                   // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                   key={i}
-                  className="h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-sans text-[length:inherit] text-background [&:where(.claude-tip,_.claude-tip_*)]:h-auto [&:where(.claude-tip,_.claude-tip_*)]:min-w-auto [&:where(.claude-tip,_.claude-tip_*)]:px-0 [&:where(.claude-tip,_.claude-tip_*)]:text-[color:rgb(255_255_255_/_0.57)] cn-editor-tooltip-kbd"
+                  className="h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-sans text-[length:inherit] text-background [&:where(.claude-tip,_.claude-tip_*)]:h-auto [&:where(.claude-tip,_.claude-tip_*)]:min-w-auto [&:where(.claude-tip,_.claude-tip_*)]:px-0 [&:where(.claude-tip,_.claude-tip_*)]:text-popover dark:[&:where(.claude-tip,_.claude-tip_*)]:text-muted-foreground cn-editor-tooltip-kbd"
                 >
                   {key}
                 </Kbd>
@@ -177,7 +177,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
           {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
           <TooltipPrimitive.Arrow
             data-slot="editor-tooltip-arrow"
-            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 hidden [&:where(.claude-tip,_.claude-tip_*)]:bg-[color:#0b0b0b] [&:where(.claude-tip,_.claude-tip_*)]:fill-[color:#0b0b0b]"
+            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 hidden [&:where(.claude-tip,_.claude-tip_*)]:bg-neutral-950/99.5 [&:where(.claude-tip,_.claude-tip_*)]:fill-neutral-950/99.5"
           />
         </TooltipPrimitive.Popup>
       </EditorPositioner>

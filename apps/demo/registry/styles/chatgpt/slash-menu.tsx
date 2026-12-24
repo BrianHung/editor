@@ -270,11 +270,11 @@ export function BlockRow({
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {action && <span className="text-[light-dark(#6e6e6e,_#afafaf)] cn-slash-menu-block-row-menu-muted"> · {action}</span>}
+        {action && <span className="text-foreground/60 dark:text-muted-foreground cn-slash-menu-block-row-menu-muted"> · {action}</span>}
         {description && (
           <>
             {" "}
-            <span className="truncate text-xs text-[light-dark(#6e6e6e,_#afafaf)] inline cn-slash-menu-block-row-description-display">{description}</span>
+            <span className="truncate text-xs text-foreground/60 dark:text-muted-foreground inline cn-slash-menu-block-row-description-display">{description}</span>
           </>
         )}
       </span>
@@ -286,7 +286,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-markdown"
-              className="font-sans text-xs leading-(--text-xs--line-height) block text-[light-dark(#6e6e6e,_#afafaf)]"
+              className="font-sans text-xs leading-(--text-xs--line-height) block text-foreground/60 dark:text-muted-foreground"
             >
               {markdown}
             </kbd>
@@ -296,7 +296,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-shortcut"
-              className="font-normal font-sans text-xs leading-(--text-xs--line-height) hidden tracking-[normal] text-[light-dark(#6e6e6e,_#afafaf)]"
+              className="font-normal font-sans text-xs leading-(--text-xs--line-height) hidden tracking-[normal] text-foreground/60 dark:text-muted-foreground"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>

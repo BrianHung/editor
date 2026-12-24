@@ -40,16 +40,16 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         finalFocus={false}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
-          "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)]",
-          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
+          "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)]",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px]",
           className,
         )}
         {...props}
       >
-        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))]">
+        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-muted-foreground/16">
           <Parts.Input
             render={<Textarea />}
-            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-math-editor-input"
+            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-foreground/77.5 dark:placeholder:text-foreground/62 cn-math-editor-input"
           />
           <Parts.Done
             render={<Button />}

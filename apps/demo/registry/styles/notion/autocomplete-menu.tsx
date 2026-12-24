@@ -233,7 +233,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "pt-1.5 px-2 font-medium static top-0 z-1 bg-transparent block pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2] cn-autocomplete-menu-group";
+const groupLabel = "pt-1.5 px-2 font-medium static top-0 z-1 bg-transparent block pb-2 text-[length:12px] text-foreground/66 [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2] cn-autocomplete-menu-group";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),40vh,448px)] w-[min(324px,var(--available-width))] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)]",
-        "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)]",
+        "relative flex flex-col overflow-hidden max-h-[min(var(--available-height),40vh,448px)] w-[min(324px,var(--available-width))] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
+        "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)]",
         className,
       )}
       {...props}
@@ -419,7 +419,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({
   }
   return groups.map((group, i) => (
     <Fragment key={group.section?.name ?? ""}>
-      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="my-1 h-px block mx-2 bg-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] mt-2.25 mb-1.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mt-0.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mb-0.75 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:mb-1.5" />}
+      {i > 0 && <div aria-hidden data-slot="autocomplete-menu-separator" className="my-1 h-px block mx-2 bg-accent dark:bg-orange-50/8.5 mt-2.25 mb-1.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mt-0.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mb-0.75 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:mb-1.5" />}
       <Autocomplete.Group
         className={columns > 1 ? "grid gap-px cn-autocomplete-menu-group-item-spacing" : "flex flex-col gap-px cn-autocomplete-menu-group-2"}
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
@@ -459,7 +459,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
   );
 }
 
-const status = "my-1 mx-1 flex flex-none flex-col justify-center px-2 text-sm empty:hidden min-h-8 text-[light-dark(#716f6b,_#999793)] cn-autocomplete-menu-status";
+const status = "my-1 mx-1 flex flex-none flex-col justify-center px-2 text-sm empty:hidden min-h-8 text-foreground/68 dark:text-foreground/59 cn-autocomplete-menu-status";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {
@@ -497,7 +497,7 @@ function Footer({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="autocomplete-menu-footer"
-      className={cn("flex-none border-t py-1 px-1 empty:hidden border-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))]", bare && "border-t-0", className)}
+      className={cn("flex-none border-t py-1 px-1 empty:hidden border-accent dark:border-orange-50/8.5", bare && "border-t-0", className)}
       {...props}
     />
   );
@@ -525,7 +525,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
-        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-[light-dark(#716f6b,_#999793)] cn-autocomplete-menu-close-item-kbd">
+        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-foreground/68 dark:text-foreground/59 cn-autocomplete-menu-close-item-kbd">
           {hint}
         </kbd>
       )}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute -translate-y-1/2 border p-2 border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-[color:#2c2c2b] px-2 py-2.25 text-[color:#f0efed] block [box-shadow:rgb(0_0_0_/_0.08)_0_4px_12px_-2px,rgb(255_255_255_/_0.05)_0_0_0_1px_inset] dark:[box-shadow:#383836_0_0_0_1px,rgb(25_25_25_/_0.2)_0_14px_28px_-6px,rgb(25_25_25_/_0.118)_0_2px_4px_-1px]",
+        "absolute -translate-y-1/2 border p-2 border-transparent left-[calc(100%_+_-13px)] w-39 rounded-[6px] [border-width:0px] bg-foreground dark:bg-border/61.5 px-2 py-2.25 text-border/61.5 dark:text-foreground block [box-shadow:--alpha(var(--muted-foreground)/20%)_0_4px_12px_-2px,var(--background)_0_0_0_1px_inset] dark:[box-shadow:var(--border)_0_0_0_1px,var(--background)_0_14px_28px_-6px,var(--background)_0_2px_4px_-1px]",
         className,
       )}
       style={{ ...style, top }}

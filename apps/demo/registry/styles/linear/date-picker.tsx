@@ -31,9 +31,9 @@ const LOCAL = "local";
 const timeZones = (say: Phrase): Record<string, string> =>
   Object.fromEntries([[LOCAL, say("Local time")], ...Intl.supportedValuesOf("timeZone").map((zone) => [zone, zone.replaceAll("_", " ")])]);
 
-const field = "flex h-7 items-center gap-2 rounded-md border px-2 text-sm border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-date-picker-field";
+const field = "flex h-7 items-center gap-2 rounded-md border px-2 text-sm border-popover-foreground/12 cn-date-picker-field";
 const control =
-  "rounded px-1 outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-date-picker-control";
+  "rounded px-1 outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 hover:bg-muted-foreground/16 cn-date-picker-control";
 
 /** A day of the value, written out, and its time in a field of its own (named `timeLabel`) while it has one. */
 function DateField({
@@ -112,7 +112,7 @@ function SelectRow({
     <div className="flex h-7 items-center justify-between gap-4 px-1 text-sm">
       <span id={id}>{label}</span>
       <Select.Root items={items} value={value} onValueChange={(next) => next !== null && onValueChange(next)} modal={false}>
-        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-date-picker-trigger")}>
+        <Select.Trigger aria-labelledby={id} className={cn(control, "flex min-w-0 items-center gap-1 text-foreground/77.5 dark:text-foreground/62 cn-date-picker-trigger")}>
           <Select.Value className="max-w-40 truncate" />
           <Select.Icon>
             <EditorIcons.dropdown aria-hidden />
@@ -120,7 +120,7 @@ function SelectRow({
         </Select.Trigger>
         <Select.Portal container={container}>
           <Select.Positioner {...partProps} side="bottom" align="end" sideOffset={4} collisionPadding={8} alignItemWithTrigger={false} className="z-50">
-            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto border bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-date-picker-popup">
+            <Select.Popup className="max-h-(--available-height) min-w-36 overflow-y-auto border bg-popover p-1 text-popover-foreground text-sm outline-none rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-date-picker-popup">
               {Object.entries(items).map(([item, text]) => (
                 <Select.Item key={item} value={item} className={cn(menuItem, "cn-date-picker-item h-7 justify-between gap-3 py-0")}>
                   <Select.ItemText>{text}</Select.ItemText>
@@ -178,7 +178,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         finalFocus={false}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
-          "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 rounded-[10px] border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] shadow-[0_6px_18px_lch(0_0_0_/_0.02),_0_3px_9px_lch(0_0_0_/_0.04),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_3px_8px_lch(0_0_0_/_0.125),_0_2px_5px_lch(0_0_0_/_0.125),_0_1px_1px_lch(0_0_0_/_0.125)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-date-picker-editor-popover-content",
+          "data-open:animate-none data-closed:animate-none border bg-popover text-popover-foreground ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--border)/17.5%),_0_3px_9px_--alpha(var(--border)/35%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_3px_8px_var(--muted),_0_2px_5px_var(--muted),_0_1px_1px_var(--muted)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-date-picker-editor-popover-content",
           "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
           className,
         )}
@@ -216,7 +216,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
         {!ranged && start.time === null && (
           <button
             type="button"
-            className={cn(control, "font-medium text-xs text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-date-picker-fields")}
+            className={cn(control, "font-medium text-xs text-foreground/77.5 dark:text-foreground/62 cn-date-picker-fields")}
             onClick={() => setDate(toISODate(new Date()))}
           >
             {say("Today")}
@@ -286,7 +286,7 @@ function DateFormatOptions({ picker, timed, ranged }: { picker: UseDatePicker; t
   const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, say(FORMAT_LABELS[format])])), [say]);
   const zones = useMemo(() => (timed ? timeZones(say) : {}), [timed, say]);
   return (
-    <div className="-mx-1 flex flex-col border-t pt-1.5 border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-date-picker-options">
+    <div className="-mx-1 flex flex-col border-t pt-1.5 border-popover-foreground/12 cn-date-picker-options">
       <ToggleRow label={say("End date")} checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
       <ToggleRow label={say("Include time")} checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
       <SelectRow

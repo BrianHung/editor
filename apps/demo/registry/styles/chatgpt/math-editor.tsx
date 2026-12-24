@@ -40,16 +40,16 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         finalFocus={false}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
-          "bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)]",
-          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)]",
+          "bg-popover text-popover-foreground ring-0 rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)]",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)]",
           className,
         )}
         {...props}
       >
-        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))]">
+        <div data-slot="math-editor-source" className="flex items-start px-2.5 py-2 bg-muted/67.5">
           <Parts.Input
             render={<Textarea />}
-            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-[light-dark(#6e6e6e,_#afafaf)] cn-math-editor-input"
+            className="me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent placeholder:text-foreground/60 dark:placeholder:text-muted-foreground cn-math-editor-input"
           />
           <Parts.Done
             render={<Button />}

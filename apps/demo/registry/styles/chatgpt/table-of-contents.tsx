@@ -39,7 +39,7 @@ export function TableOfContents({ nodeProps, children: _, className, ...props }:
             <a
               key={heading.id ?? i}
               {...toc.getLinkProps(heading)}
-              className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-table-of-contents-a"
+              className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-muted/67.5 cn-table-of-contents-a"
             >
               <span
                 data-slot="toc-link-text"

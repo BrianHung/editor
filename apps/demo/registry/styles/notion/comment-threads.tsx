@@ -89,7 +89,7 @@ function ActiveThread({
         initialFocus={false}
         finalFocus={false}
         className={cn(
-          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 bg-popover p-3 text-popover-foreground text-sm ring-0 outline-none data-open:animate-none data-closed:animate-none rounded-[10px] shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)]",
+          "flex w-[min(var(--available-width),24rem)] flex-col gap-3 bg-popover p-3 text-popover-foreground text-sm ring-0 outline-none data-open:animate-none data-closed:animate-none rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)]",
           className,
         )}
         {...props}
@@ -100,7 +100,7 @@ function ActiveThread({
             <header data-slot="comment-threads-comment-header" className="flex items-center gap-2">
               {avatar(author)}
               <span className="font-medium">{author}</span>
-              <span className="text-xs text-[light-dark(#716f6b,_#999793)] cn-comment-threads-active-thread">{say("Just now")}</span>
+              <span className="text-xs text-foreground/68 dark:text-foreground/59 cn-comment-threads-active-thread">{say("Just now")}</span>
             </header>
             <Message extension={VIEW} content={message.doc} className="pl-7" />
           </article>

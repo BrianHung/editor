@@ -233,7 +233,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
  * A section's heading, small and muted above its rows. A style can hold it at the list's top as
  * the list scrolls (`cn-autocomplete-menu-group`).
  */
-const groupLabel = "pt-1.5 pb-1 text-xs leading-[1.2] static top-0 z-1 bg-transparent px-4 font-normal text-[light-dark(#454447,_#b9babd)] hidden [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 cn-autocomplete-menu-group";
+const groupLabel = "pt-1.5 pb-1 text-xs leading-[1.2] static top-0 z-1 bg-transparent px-4 font-normal text-foreground/83.5 hidden [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [:where([data-slot=autocomplete-group]:first-child)_&]:[&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 cn-autocomplete-menu-group";
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
@@ -321,8 +321,8 @@ function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPo
       data-menu={menu}
       ref={ref}
       className={cn(
-        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
-        "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
+        "relative flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden w-[min(32rem,var(--available-width))] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] [&:where(.style-slack_.cn-slack-narrow,_.style-slack_.cn-slack-narrow_*)]:max-h-[min(var(--available-height),_18rem)] [&:where(.style-slack_.cn-slack-shortcuts,_.style-slack_.cn-slack-shortcuts_*)]:max-h-[min(var(--available-height),_262px)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+        "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
         className,
       )}
       {...props}
@@ -459,7 +459,7 @@ function Item({ className, ...props }: AutocompleteMenuItemProps) {
   );
 }
 
-const status = "flex flex-none flex-col justify-center empty:hidden min-h-8 text-[light-dark(#454447,_#b9babd)] my-2 mx-0 px-4 text-[length:15px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:my-3 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 leading-(--text-sm--line-height) cn-autocomplete-menu-status";
+const status = "flex flex-none flex-col justify-center empty:hidden min-h-8 text-foreground/83.5 my-2 mx-0 px-4 text-[length:15px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:my-3 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 leading-(--text-sm--line-height) cn-autocomplete-menu-status";
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 function Empty({ className, children, ...props }: ComponentProps<"div">) {
@@ -525,7 +525,7 @@ function CloseItem({ hint, className, children, onMouseMove, ...props }: Autocom
     >
       <span className="flex-1 truncate">{children}</span>
       {hint && (
-        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-[light-dark(#454447,_#b9babd)] cn-autocomplete-menu-close-item-kbd">
+        <kbd aria-hidden className="ml-auto flex-none font-sans text-xs text-foreground/83.5 cn-autocomplete-menu-close-item-kbd">
           {hint}
         </kbd>
       )}
@@ -548,7 +548,7 @@ function Preview({ className, style, ...props }: ComponentProps<"div">) {
       aria-hidden
       data-slot="autocomplete-menu-preview"
       className={cn(
-        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),rgb(232_232_232_/_0.13)),0_4px_12px_0_rgb(0_0_0_/_0.08)] in-data-[slot=editor-menu-content]:rounded-[4px]",
+        "absolute left-[calc(100%+0.5rem)] w-60 -translate-y-1/2 border bg-popover p-2 text-popover-foreground hidden border-transparent rounded-[6px] [border-width:0px] [box-shadow:0_0_0_1px_--alpha(var(--foreground)/13%),0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),0_4px_12px_0_var(--popover)] in-data-[slot=editor-menu-content]:rounded-[4px]",
         className,
       )}
       style={{ ...style, top }}

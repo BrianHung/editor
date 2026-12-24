@@ -17,7 +17,7 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
 /** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
-const SEND = `${OWN_ICON_SIZE} flex-none border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-7 min-w-7 rounded-[8px] bg-[#007a5a] text-[#fff] hover:bg-[color:#007a5a] cn-message-composer-buttons-send`;
+const SEND = `${OWN_ICON_SIZE} flex-none border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-7 min-w-7 rounded-[8px] bg-emerald-700 text-white hover:bg-emerald-700 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
 const QUIET = "text-muted-foreground hover:text-foreground hover:bg-transparent dark:hover:bg-transparent cn-message-composer-buttons-quiet";
@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       render={<Button />}
       className={cn(
         SEND,
-        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-transparent disabled:text-[color:light-dark(rgb(29_28_29_/_0.3),_rgb(248_248_248_/_0.3))]",
+        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-transparent disabled:text-foreground/33",
         "px-3 font-medium text-sm has-[>svg:only-child]:px-0 has-[>svg:only-child]:w-7",
         className,
       )}
@@ -112,7 +112,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "flex-none rounded-full border-0 size-7 bg-[color:light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] hover:bg-[color:light-dark(rgb(29_28_29_/_0.22),_rgb(248_248_248_/_0.14))] dark:hover:bg-[color:light-dark(rgb(29_28_29_/_0.22),_rgb(248_248_248_/_0.14))]",
+          "flex-none rounded-full border-0 dark:hover:bg-accent size-7 bg-muted-foreground/9.5 hover:bg-muted-foreground/28",
           "text-muted-foreground hover:text-foreground",
           className,
         )}

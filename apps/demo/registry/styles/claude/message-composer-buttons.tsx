@@ -17,10 +17,10 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 const OWN_ICON_SIZE = "[&_svg:not([class*='size-'])]:size-auto";
 
 /** Send's look over your shadcn `Button`: a 2rem circle filled `--primary`. */
-const SEND = `${OWN_ICON_SIZE} flex-none border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-7 min-w-7 rounded-[8px] bg-[#c6613f] text-[#fff] hover:bg-[color:#c6613f] cn-message-composer-buttons-send`;
+const SEND = `${OWN_ICON_SIZE} flex-none border-0 transition-transform duration-100 ease-out active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 h-7 min-w-7 rounded-[8px] bg-orange-800/72.5 dark:bg-orange-500/75 text-white hover:bg-orange-800/72.5 dark:hover:bg-orange-500/75 cn-message-composer-buttons-send`;
 
 /** A quiet button's hover over your ghost `Button`, in the toolbar's fill. */
-const QUIET = "text-muted-foreground hover:text-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-message-composer-buttons-quiet";
+const QUIET = "text-muted-foreground hover:text-foreground dark:hover:bg-accent hover:bg-border/62.5 cn-message-composer-buttons-quiet";
 
 /**
  * Send: an arrow in a circle, off while there's nothing to send.
@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       render={<Button />}
       className={cn(
         SEND,
-        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-transparent disabled:text-[color:light-dark(rgb(0_0_0_/_0.467),_rgb(255_255_255_/_0.4))] disabled:hidden [&:where(.style-claude_.cn-claude-box,_.style-claude_.cn-claude-box_*)]:disabled:inline-flex",
+        "disabled:opacity-100 disabled:[display:inline-flex] disabled:bg-transparent disabled:text-muted-foreground/74.5 disabled:hidden [&:where(.style-claude_.cn-claude-box,_.style-claude_.cn-claude-box_*)]:disabled:inline-flex",
         "px-3 font-medium text-sm has-[>svg:only-child]:px-0 has-[>svg:only-child]:w-7",
         className,
       )}
@@ -112,7 +112,7 @@ export function Attach({ className, children, onClick, onMouseDown, ...props }: 
         aria-label={label}
         className={cn(
           OWN_ICON_SIZE,
-          "flex-none border-0 bg-transparent size-7 rounded-[8px] hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))]",
+          "flex-none border-0 bg-transparent dark:hover:bg-accent size-7 rounded-[8px] hover:bg-border/62.5",
           "text-muted-foreground hover:text-foreground",
           className,
         )}

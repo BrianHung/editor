@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
 
 /** A 24px toolbar button over your ghost `Button`. */
 export const mediaButton =
-  "h-6 min-w-6 gap-1 border-0 px-1 text-[length:inherit] text-muted-foreground hover:text-popover-foreground aria-expanded:text-muted-foreground aria-pressed:text-primary rounded-[8px] hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] aria-expanded:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-media-controls";
+  "h-6 min-w-6 gap-1 border-0 px-1 text-[length:inherit] text-muted-foreground hover:text-popover-foreground aria-expanded:text-muted-foreground aria-pressed:text-primary dark:hover:bg-accent rounded-[8px] hover:bg-border/62.5 aria-expanded:bg-border/62.5 data-popup-open:bg-border/62.5 cn-media-controls";
 
 const extension = bubbleMenu();
 
@@ -84,7 +84,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         <Toolbar.Root
           data-slot="media-toolbar-bar"
           aria-label={label}
-          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[var(--shadow-lg,_0_10px_15px_-3px_rgb(0_0_0_/_0.1),_0_4px_6px_-4px_rgb(0_0_0_/_0.1))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)]", className)}
+          className={cn("flex items-center gap-0.5 rounded-md border bg-popover p-0.5 text-popover-foreground border-muted-foreground/10 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--border)/83.5%),_0_4px_6px_-4px_--alpha(var(--border)/83.5%))] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]", className)}
           {...props}
         >
           {children}
@@ -314,10 +314,10 @@ export function MediaDeleteButton({
 
 /** A media popover's surface. */
 export const mediaSurface =
-  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)] cn-media-controls-surface";
+  "data-open:animate-none data-closed:animate-none bg-popover text-popover-foreground ring-0 outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] cn-media-controls-surface";
 /** A field in a media popover, over your `Input`. */
 export const mediaField =
-  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm rounded-[8px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_light-dark(rgb(0_0_0_/_0.08),rgb(255_255_255_/_0.04))] bg-[color:#2476d6] dark:bg-[color:#2476d6] cn-media-controls-field";
+  "h-7 border-0 px-1.5 py-0 text-base shadow-[0_0_0_1px_var(--border)] placeholder:text-muted-foreground focus:shadow-[0_0_0_1px_var(--primary)] focus-visible:ring-0 aria-invalid:ring-0 data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm md:text-sm dark:bg-[color-mix(in_srgb,var(--accent)_40%,transparent)] rounded-[8px] [&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--border)/66.5%)] dark:[&:not(:focus,_[data-invalid])]:[box-shadow:0_0_0_1px_--alpha(var(--muted-foreground)/7%)] bg-primary cn-media-controls-field";
 /** The button that does what a media popover is for (Embed, Save), in `--primary`. */
 export const mediaPrimary =
   "h-7 gap-0 border-0 bg-primary px-2 font-medium text-primary-foreground text-sm transition-[background-color,opacity] duration-100 hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] aria-disabled:opacity-40 rounded-[8px] cn-media-controls-primary";
@@ -414,10 +414,10 @@ export function MediaPickerTabs({
   actions?: ReactNode | undefined;
 }) {
   const tab =
-    "relative h-7 px-2 text-muted-foreground text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[8px] hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] cn-media-controls-tab";
+    "relative h-7 px-2 text-muted-foreground text-sm outline-none transition-colors duration-100 focus-visible:editor-focus-ring data-active:text-popover-foreground rounded-[8px] hover:bg-foreground/13.5 cn-media-controls-tab";
   return (
     <Tabs.Root data-slot="media-picker-tabs" defaultValue={tabs[0]?.value} className={className} {...props}>
-      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)] [box-shadow:inset_0_-1px_0_light-dark(rgb(0_0_0_/_0.08),rgb(255_255_255_/_0.04))]">
+      <Tabs.List data-slot="media-picker-tab-list" className="relative flex h-10 items-center gap-1 px-2 shadow-[inset_0_-1px_0_var(--border)] [box-shadow:inset_0_-1px_0_--alpha(var(--border)/66.5%)] dark:[box-shadow:inset_0_-1px_0_--alpha(var(--muted-foreground)/7%)]">
         {tabs.map((t) => (
           <Tabs.Tab key={t.value} value={t.value} data-slot="media-picker-tab" className={tab}>
             {t.label}
@@ -540,7 +540,7 @@ export function MediaUploadButton({
     <div data-slot="media-upload-button" className={cn("p-0", className)} {...props}>
       <Button
         variant="outline"
-        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:bg-transparent rounded-[8px] border-[color:light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] dark:border-[color:light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] dark:hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] cn-media-controls-button-radius"
+        className="h-8 w-full bg-transparent bg-clip-border px-3 text-popover-foreground transition-colors duration-100 hover:text-popover-foreground dark:border-border dark:bg-transparent dark:hover:bg-accent rounded-[8px] border-muted-foreground/10 hover:bg-foreground/13.5 cn-media-controls-button-radius"
         onClick={() => input.current?.click()}
       >
         {label}

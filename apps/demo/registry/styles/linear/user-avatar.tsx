@@ -37,7 +37,7 @@ export function UserAvatar({ name, size, color, radius = "9999px", fontSize, cla
       {...props}
     >
       <AvatarFallback
-        className={cn("rounded-[inherit] font-semibold", color ? "text-white" : "bg-[color:#5e6ad2] text-[color:#fff] cn-user-avatar-fallback")}
+        className={cn("rounded-[inherit] font-semibold", color ? "text-white" : "bg-primary dark:bg-primary/89 text-popover dark:text-popover-foreground cn-user-avatar-fallback")}
         style={{ fontSize: fontSize ?? Math.round(size * 0.4), background: color }}
       >
         {initials}

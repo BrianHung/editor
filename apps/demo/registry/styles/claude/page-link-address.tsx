@@ -31,7 +31,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
 
 /** A small button over your ghost `Button`, in the toolbar's hover color. */
 const button =
-  "h-6 flex-none gap-1 border-0 px-1 font-normal text-[length:inherit] text-muted-foreground hover:text-popover-foreground rounded-[8px] hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-page-link-address";
+  "h-6 flex-none gap-1 border-0 px-1 font-normal text-[length:inherit] text-muted-foreground hover:text-popover-foreground dark:hover:bg-accent rounded-[8px] hover:bg-border/62.5 cn-page-link-address";
 
 /** The address, Copy and Edit, which puts the cursor in the link and opens its field (⌘K's). */
 function LinkAddress({ href, from }: { href: string; from: number }) {

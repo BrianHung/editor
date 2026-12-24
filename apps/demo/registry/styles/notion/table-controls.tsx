@@ -13,11 +13,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-transparent text-[light-dark(#716f6b,_#999793)] shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[6px] border-transparent text-foreground/68 dark:text-foreground/59 shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
-  "z-40 flex items-center justify-center border opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-accent data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 border-border text-[color:light-dark(#8e8b86,_#ada9a3)] rounded-[4px] [&_svg]:w-3 [&_svg]:h-3 cn-table-controls-add";
+  "z-40 flex items-center justify-center border opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-accent data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 border-border text-foreground/55 dark:text-foreground/67.5 rounded-[4px] [&_svg]:w-3 [&_svg]:h-3 cn-table-controls-add";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized

@@ -258,10 +258,10 @@ function Row({
       )}
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex-none">{label}</span>
-        {description && <span className="truncate text-[color:light-dark(#6e6e6e,_#afafaf)] cn-chatgpt-composer-row-menu-muted">{description}</span>}
+        {description && <span className="truncate text-foreground/60 dark:text-muted-foreground cn-chatgpt-composer-row-menu-muted">{description}</span>}
       </span>
       {more && (
-        <EditorIcons.chevronRight aria-hidden className="size-[12px] flex-none text-[color:light-dark(#6e6e6e,_#afafaf)] cn-chatgpt-composer-row-icon" />
+        <EditorIcons.chevronRight aria-hidden className="size-[12px] flex-none text-foreground/60 dark:text-muted-foreground cn-chatgpt-composer-row-icon" />
       )}
       {checked && (
         <>
@@ -279,7 +279,7 @@ export function SearchHint({ className, ...props }: Omit<ComponentProps<"div">, 
     <div
       aria-hidden
       data-slot="chatgpt-composer-search-hint"
-      className={cn("px-2 py-[5px] text-[14px] leading-5 text-[color:light-dark(#6e6e6e,_#afafaf)]", className)}
+      className={cn("px-2 py-[5px] text-[14px] leading-5 text-foreground/60 dark:text-muted-foreground", className)}
       {...props}
     >
       Type to search plugins

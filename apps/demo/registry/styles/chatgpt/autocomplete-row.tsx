@@ -33,7 +33,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       aria-hidden
       dir="ltr"
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) hidden tracking-[normal] text-[light-dark(#6e6e6e,_#afafaf)]"
+      className="ml-auto flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) hidden tracking-[normal] text-foreground/60 dark:text-muted-foreground"
     >
       {typeof keys === "string"
         ? keys
@@ -106,7 +106,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="autocomplete-row-badge"
-      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] text-[length:11px] rounded-[4px] leading-none", className)}
+      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-muted/67.5 text-[length:11px] rounded-[4px] leading-none", className)}
       {...props}
     />
   );
@@ -134,8 +134,8 @@ export function MenuRow({
       )}
       <span className="flex min-w-0 flex-1 items-center gap-2 cn-autocomplete-row-menu-row-description-gap">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="flex-none text-[light-dark(#6e6e6e,_#afafaf)] cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
-        {detail && <span className="flex-none text-[length:inherit] inline text-[light-dark(#6e6e6e,_#afafaf)] cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
+        {action && <span className="flex-none text-foreground/60 dark:text-muted-foreground cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
+        {detail && <span className="flex-none text-[length:inherit] inline text-foreground/60 dark:text-muted-foreground cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}

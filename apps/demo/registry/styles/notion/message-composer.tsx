@@ -50,7 +50,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "group/composer flex flex-col gap-2 rounded-lg border border-input bg-background p-3 shadow-none [transition-property:border-color,box-shadow] ease-[ease] focus-within:border-ring focus-within:shadow-none motion-reduce:transition-none [[data-slot=comment-popover]_&]:bg-popover [[data-slot=comment-popover]_&]:px-2.5 [[data-slot=comment-popover]_&]:py-2.25 [[data-slot=comment-popover]_&]:focus-within:border-[light-dark(rgb(55_53_47_/_0.09),_rgb(255_255_255_/_0.055))] [[data-slot=comment-popover]_&]:focus-within:shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] cn-message-composer-root",
+        "group/composer flex flex-col gap-2 rounded-lg border border-input bg-background p-3 shadow-none [transition-property:border-color,box-shadow] ease-[ease] focus-within:border-ring focus-within:shadow-none motion-reduce:transition-none [[data-slot=comment-popover]_&]:bg-popover [[data-slot=comment-popover]_&]:px-2.5 [[data-slot=comment-popover]_&]:py-2.25 [[data-slot=comment-popover]_&]:focus-within:border-muted-foreground/19 [[data-slot=comment-popover]_&]:focus-within:shadow-[0_20px_24px_0_--alpha(var(--muted-foreground)/6%),_0_5px_8px_0_--alpha(var(--muted-foreground)/3%),_0_0_0_1px_--alpha(var(--destructive)/4.5%)] cn-message-composer-root",
         className,
       )}
       {...props}

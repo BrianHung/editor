@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 const extension = blockHandle();
 
 const handleButton =
-  "flex h-6 items-center justify-center text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in focus-visible:editor-focus-ring rounded-[8px] hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-block-handle";
+  "flex h-6 items-center justify-center text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in focus-visible:editor-focus-ring rounded-[8px] hover:bg-border/62.5 data-popup-open:bg-border/62.5 cn-block-handle";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

@@ -116,9 +116,9 @@ export interface EditorTooltipProps extends Omit<TooltipPrimitive.Popup.Props, "
 export function EditorTooltip({ command, className, ...props }: EditorTooltipProps) {
   // Only a command's keys need the editor: a hint without one works on any button.
   return command ? (
-    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_lch(0_0_0_/_0.02),_0_1px_1px_lch(0_0_0_/_0.04)] [&_b]:text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] duration-0 dark:shadow-[0_0.5px_1px_1px_lch(0_0_0_/_0.3)]", className)} {...props} />
+    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-foreground text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),_0_1px_1px_--alpha(var(--border)/35%)] [&_b]:text-foreground duration-0 dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]", className)} {...props} />
   ) : (
-    <Hint data-slot="editor-tooltip" className={cn("rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_lch(0_0_0_/_0.02),_0_1px_1px_lch(0_0_0_/_0.04)] [&_b]:text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] duration-0 dark:shadow-[0_0.5px_1px_1px_lch(0_0_0_/_0.3)]", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
+    <Hint data-slot="editor-tooltip" className={cn("rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-foreground text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),_0_1px_1px_--alpha(var(--border)/35%)] [&_b]:text-foreground duration-0 dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
   );
 }
 
@@ -150,9 +150,9 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line text-center font-sans [border-width:0.5px] border-[color:light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_lch(0_0_0_/_0.02),_0_1px_1px_lch(0_0_0_/_0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0_/_0.3)] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line text-center font-sans [border-width:0.5px] border-popover-foreground/12 rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-foreground text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),_0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)] cn-editor-tooltip-popup",
             "data-[side=top]:mb-2 data-[side=bottom]:mt-2 data-[side=left]:me-2 data-[side=right]:ms-2 cn-editor-tooltip-popup-tooltip-offset",
-            "[&_b]:[font-weight:inherit] [&_b]:text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] cn-editor-tooltip-popup-tooltip-foreground",
+            "[&_b]:[font-weight:inherit] [&_b]:text-foreground cn-editor-tooltip-popup-tooltip-foreground",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
             // Fades in over 150ms; goes at once, as nothing changes as it ends.
             "transition-opacity ease-out data-starting-style:opacity-0 motion-reduce:transition-none duration-0 cn-editor-tooltip-popup-tooltip-duration",
@@ -167,7 +167,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
                 <Kbd
                   // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                   key={i}
-                  className="w-auto rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent font-sans text-[length:inherit] [border-width:0.5px] h-5.25 min-w-5.25 border-[color:light-dark(lch(91.9_0_282),_lch(20.28_1.93_272))] px-1 text-[color:light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-tooltip-kbd"
+                  className="w-auto rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent font-sans text-[length:inherit] [border-width:0.5px] h-5.25 min-w-5.25 border-muted-foreground/20.5 px-1 text-foreground/77.5 dark:text-foreground/62 cn-editor-tooltip-kbd"
                 >
                   {key}
                 </Kbd>

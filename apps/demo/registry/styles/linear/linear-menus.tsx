@@ -175,7 +175,7 @@ export function LinearMenus() {
             </AutocompleteMenu.List>
             <AutocompleteMenu.Empty>
               <span className="cn-linear-issue-menus flex h-[22px] items-center gap-2 text-[13px] text-popover-foreground">
-                No results found <span className="cn-linear-issue-menus-menu-muted text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]">Dismiss</span>
+                No results found <span className="cn-linear-issue-menus-menu-muted text-foreground/77.5 dark:text-foreground/62">Dismiss</span>
               </span>
             </AutocompleteMenu.Empty>
           </AutocompleteMenu.Popup>

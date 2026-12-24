@@ -19,7 +19,7 @@ interface Draft {
 }
 
 /** A field over your `Input`. */
-const field = "h-9 border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent rounded-none text-[length:15px] focus:border-[color:light-dark(#1264a3,_#1d9bd1)] focus:[box-shadow:0_0_0_3px_light-dark(#1264a3,#1d9bd1)] focus-visible:border-[color:light-dark(#1264a3,_#1d9bd1)] cn-link-dialog-field";
+const field = "h-9 border-border bg-transparent px-3 py-0 text-foreground focus-visible:ring-0 dark:bg-transparent rounded-none text-[length:15px] focus:border-ring focus:[box-shadow:0_0_0_3px_var(--ring)] focus-visible:border-ring cn-link-dialog-field";
 /** Cancel and Save over your `Button`. */
 const button = "h-9 gap-0 px-3 font-bold disabled:opacity-40 rounded-none text-[length:15px] cn-link-dialog";
 const cancel = cn(
@@ -86,7 +86,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
           finalFocus={() => view?.dom ?? true}
           data-slot="link-dialog"
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 w-[min(--spacing(130),calc(100vw-(--spacing(8))))] -translate-x-1/2 -translate-y-1/2 bg-popover p-7 text-foreground outline-none rounded-[6px] shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
+            "fixed top-1/2 left-1/2 z-50 w-[min(--spacing(130),calc(100vw-(--spacing(8))))] -translate-x-1/2 -translate-y-1/2 bg-popover p-7 text-foreground outline-none rounded-[6px] shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
             className,
           )}
           {...props}
@@ -96,7 +96,7 @@ export function LinkDialog({ className, ...props }: Omit<ComponentProps<typeof D
             <DialogPrimitive.Close
               render={<Button variant="ghost" />}
               aria-label={say("Close")}
-              className="-my-1 -mr-2 size-9 flex-none border-0 p-0 text-muted-foreground hover:text-foreground focus-visible:ring-0 rounded-[4px] hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] dark:hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] focus-visible:[box-shadow:0_0_0_2px_light-dark(#1264a3,#1d9bd1)] cn-link-dialog-close"
+              className="-my-1 -mr-2 size-9 flex-none border-0 p-0 text-muted-foreground hover:text-foreground focus-visible:ring-0 dark:hover:bg-accent rounded-[4px] hover:bg-muted-foreground/9.5 focus-visible:[box-shadow:0_0_0_2px_var(--ring)] cn-link-dialog-close"
             >
               <EditorIcons.close aria-hidden className="size-4" />
             </DialogPrimitive.Close>

@@ -226,7 +226,7 @@ function StartVoice() {
       size="icon"
       aria-label="Start Voice"
       onMouseDown={keepFocus()}
-      className={`${BUTTON} ${SEND} rounded-full bg-[color:#2c67c5] text-[color:#fff] hover:text-[color:#fff] hover:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] dark:hover:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] aria-expanded:bg-[color:light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] active:[&:not([aria-haspopup])]:[translate:none] cn-chatgpt-composer`}
+      className={`${BUTTON} ${SEND} rounded-full bg-primary dark:bg-blue-500/74 text-white hover:text-white hover:bg-muted/67.5 aria-expanded:bg-muted/67.5 active:[&:not([aria-haspopup])]:[translate:none] cn-chatgpt-composer`}
     >
       <SFWaveform size={15} />
     </Button>

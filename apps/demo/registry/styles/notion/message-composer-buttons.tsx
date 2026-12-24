@@ -38,7 +38,7 @@ export function Send({ className, idle, children, ...props }: MessageComposerSen
       render={<Button />}
       className={cn(
         SEND,
-        "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:[display:inline-flex] [[data-slot=comment-popover]_&]:has-[>svg:only-child]:w-5 [&:where(.style-notion_[data-slot=comment-popover],_.style-notion_[data-slot=comment-popover]_*)]:disabled:bg-[color:light-dark(rgb(55_53_47_/_0.2),_rgb(255_255_255_/_0.25))] [&:where(.style-notion_[data-slot=comment-popover],_.style-notion_[data-slot=comment-popover]_*)]:disabled:text-popover",
+        "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:[display:inline-flex] [[data-slot=comment-popover]_&]:has-[>svg:only-child]:w-5 [&:where(.style-notion_[data-slot=comment-popover],_.style-notion_[data-slot=comment-popover]_*)]:disabled:bg-muted-foreground/40 dark:[&:where(.style-notion_[data-slot=comment-popover],_.style-notion_[data-slot=comment-popover]_*)]:disabled:bg-primary-foreground/25 [&:where(.style-notion_[data-slot=comment-popover],_.style-notion_[data-slot=comment-popover]_*)]:disabled:text-popover",
         "px-3 font-medium text-sm has-[>svg:only-child]:w-8 has-[>svg:only-child]:px-0",
         className,
       )}

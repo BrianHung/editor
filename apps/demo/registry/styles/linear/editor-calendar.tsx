@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** A day's button, and the month's arrows: square, as wide as a cell, highlighted under the pointer. */
 const cellButton =
-  "inline-flex size-(--cell-size) items-center justify-center rounded-(--cell-radius) outline-none select-none transition-colors hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-50 aria-disabled:opacity-50 hover:bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-editor-calendar-cell";
+  "inline-flex size-(--cell-size) items-center justify-center rounded-(--cell-radius) outline-none select-none transition-colors hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-50 aria-disabled:opacity-50 hover:bg-muted-foreground/16 cn-editor-calendar-cell";
 
 /**
  * A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it),
@@ -34,21 +34,21 @@ function EditorCalendar({ className, classNames, showOutsideDays = true, locale,
         months: cn("relative flex flex-col gap-4", defaults.months),
         month: cn("flex w-full flex-col gap-1", defaults.month),
         nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-end gap-0.5", defaults.nav),
-        button_previous: cn(cellButton, "size-6 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-calendar-button-previous", defaults.button_previous),
-        button_next: cn(cellButton, "size-6 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-calendar-button-next", defaults.button_next),
+        button_previous: cn(cellButton, "size-6 text-foreground/77.5 dark:text-foreground/62 cn-editor-calendar-button-previous", defaults.button_previous),
+        button_next: cn(cellButton, "size-6 text-foreground/77.5 dark:text-foreground/62 cn-editor-calendar-button-next", defaults.button_next),
         month_caption: cn("flex h-6 w-full items-center px-1.5", defaults.month_caption),
         caption_label: cn("select-none font-medium text-sm", defaults.caption_label),
         month_grid: cn("w-full border-collapse", defaults.month_grid),
         weekdays: cn("flex", defaults.weekdays),
-        weekday: cn("w-(--cell-size) select-none font-normal text-xs leading-(--cell-size) text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-calendar-weekday", defaults.weekday),
+        weekday: cn("w-(--cell-size) select-none font-normal text-xs leading-(--cell-size) text-foreground/77.5 dark:text-foreground/62 cn-editor-calendar-weekday", defaults.weekday),
         week: cn("flex w-full", defaults.week),
         day: cn("group/day relative size-(--cell-size) p-0 text-center select-none", defaults.day),
         today: cn("cn-editor-calendar-today text-primary", defaults.today),
-        range_start: cn("rounded-l-(--cell-radius) bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-editor-calendar-range-start", defaults.range_start),
-        range_middle: cn("bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-editor-calendar-range-middle", defaults.range_middle),
-        range_end: cn("rounded-r-(--cell-radius) bg-[light-dark(lch(95_0_282),_lch(20.82_1.3_272))] cn-editor-calendar-range-end", defaults.range_end),
-        outside: cn("text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-calendar-outside", defaults.outside),
-        disabled: cn("opacity-50 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-editor-calendar-disabled", defaults.disabled),
+        range_start: cn("rounded-l-(--cell-radius) bg-muted-foreground/16 cn-editor-calendar-range-start", defaults.range_start),
+        range_middle: cn("bg-muted-foreground/16 cn-editor-calendar-range-middle", defaults.range_middle),
+        range_end: cn("rounded-r-(--cell-radius) bg-muted-foreground/16 cn-editor-calendar-range-end", defaults.range_end),
+        outside: cn("text-foreground/77.5 dark:text-foreground/62 cn-editor-calendar-outside", defaults.outside),
+        disabled: cn("opacity-50 text-foreground/77.5 dark:text-foreground/62 cn-editor-calendar-disabled", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),
         ...classNames,
       }}

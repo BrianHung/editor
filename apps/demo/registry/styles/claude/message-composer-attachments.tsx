@@ -43,7 +43,7 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
   return (
     <ComposerPrimitive.Attachment
       className={cn(
-        "group/attachment relative flex h-14 flex-none items-center gap-2 rounded-lg border border-border bg-muted text-left outline-none focus-visible:editor-focus-ring [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-[color:light-dark(rgb(0_0_0_/_0.04),_rgb(255_255_255_/_0.06))] cn-message-composer-attachments-attachment",
+        "group/attachment relative flex h-14 flex-none items-center gap-2 rounded-lg border border-border bg-muted text-left outline-none focus-visible:editor-focus-ring [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-muted/80 cn-message-composer-attachments-attachment",
         "cn-message-composer-attachments-attachment-attachment-size max-w-60 pr-3 pl-2 data-image:w-14 data-image:max-w-none data-image:p-0",
         "cn-message-composer-attachments-attachment-error data-[status=failed]:border-destructive",
         className,
@@ -60,7 +60,7 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
       {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-foreground/10 [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="cn-message-composer-attachments-attachment-retry ml-1 font-medium text-destructive text-xs group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-background/60" />
-      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-[color:light-dark(#fff,_#262626)] [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-[color:light-dark(rgb(0_0_0_/_0.9),_rgb(255_255_255_/_0.93))] cn-message-composer-attachments-attachment-remove">
+      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-popover dark:[&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:bg-black/21 [&:where(.style-claude_.cn-claude-pasted,_.style-claude_.cn-claude-pasted_*)]:text-foreground cn-message-composer-attachments-attachment-remove">
         <EditorIcons.close className="size-3.5" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>

@@ -116,9 +116,9 @@ export interface EditorTooltipProps extends Omit<TooltipPrimitive.Popup.Props, "
 export function EditorTooltip({ command, className, ...props }: EditorTooltipProps) {
   // Only a command's keys need the editor: a hint without one works on any button.
   return command ? (
-    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("gap-1 rounded-[8px] bg-[light-dark(#1d1c1d,_#212428)] py-2 font-bold text-[light-dark(#fff,_#f8f8f8)] text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_light-dark(transparent,_#797c81)] [&_b]:text-[light-dark(#fff,_#f8f8f8)] duration-80", className)} {...props} />
+    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-80", className)} {...props} />
   ) : (
-    <Hint data-slot="editor-tooltip" className={cn("gap-1 rounded-[8px] bg-[light-dark(#1d1c1d,_#212428)] py-2 font-bold text-[light-dark(#fff,_#f8f8f8)] text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_light-dark(transparent,_#797c81)] [&_b]:text-[light-dark(#fff,_#f8f8f8)] duration-80", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
+    <Hint data-slot="editor-tooltip" className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-80", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
   );
 }
 
@@ -150,9 +150,9 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [transition-timing-function:linear] [flex-direction:column] [&_[data-slot=kbd]]:rounded-[4px] gap-1 rounded-[8px] bg-[light-dark(#1d1c1d,_#212428)] py-2 font-bold text-[light-dark(#fff,_#f8f8f8)] text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_light-dark(transparent,_#797c81)] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [transition-timing-function:linear] [flex-direction:column] [&_[data-slot=kbd]]:rounded-[4px] gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] cn-editor-tooltip-popup",
             "data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 cn-editor-tooltip-popup-tooltip-offset",
-            "[&_b]:[font-weight:inherit] [&_b]:text-[light-dark(#fff,_#f8f8f8)] cn-editor-tooltip-popup-tooltip-foreground",
+            "[&_b]:[font-weight:inherit] [&_b]:text-white/97 cn-editor-tooltip-popup-tooltip-foreground",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
             // Fades in over 150ms; goes at once, as nothing changes as it ends.
             "transition-opacity ease-out data-starting-style:opacity-0 motion-reduce:transition-none duration-80 cn-editor-tooltip-popup-tooltip-duration",
@@ -167,7 +167,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
                 <Kbd
                   // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                   key={i}
-                  className="w-auto font-sans text-[length:inherit] h-5 min-w-5 rounded-[4px] bg-[color:#000] px-1 font-normal text-[color:light-dark(#fff,_#f8f8f8)] cn-editor-tooltip-kbd"
+                  className="w-auto font-sans text-[length:inherit] h-5 min-w-5 rounded-[4px] bg-black px-1 font-normal text-white/97 cn-editor-tooltip-kbd"
                 >
                   {key}
                 </Kbd>
@@ -177,7 +177,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
           {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
           <TooltipPrimitive.Arrow
             data-slot="editor-tooltip-arrow"
-            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 bg-[color:light-dark(#1d1c1d,_#212428)] fill-[color:light-dark(#1d1c1d,_#212428)] hidden"
+            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 bg-foreground dark:bg-popover fill-foreground dark:fill-popover hidden"
           />
         </TooltipPrimitive.Popup>
       </EditorPositioner>

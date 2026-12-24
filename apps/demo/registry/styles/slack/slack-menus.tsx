@@ -180,9 +180,9 @@ function Presence({ presence }: { presence: Member["presence"] }) {
   return (
     <svg aria-label={presence === "active" ? "Active" : "Away"} role="img" viewBox="0 0 20 20" className="size-5 flex-none">
       {presence === "active" ? (
-        <circle cx="10" cy="10" r="4.5" className="fill-[color:light-dark(#2bac76,_#3daa7c)]" />
+        <circle cx="10" cy="10" r="4.5" className="fill-emerald-600/82.5 dark:fill-emerald-400/77" />
       ) : (
-        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-[color:light-dark(#5e5d60,_#9a9b9e)]" />
+        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-muted-foreground" />
       )}
     </svg>
   );
@@ -196,7 +196,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
       <>
         <span
           aria-hidden
-          className="flex size-5 flex-none items-center justify-center font-bold text-[11px] rounded-[4px] bg-[color:#e8912d] text-[color:#fff] cn-slack-composer-row"
+          className="flex size-5 flex-none items-center justify-center font-bold text-[11px] rounded-[4px] bg-amber-600/77 dark:bg-amber-500/91 text-white cn-slack-composer-row"
         >
           {member.name[0]}
         </span>
@@ -207,7 +207,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
           </span>
           <Presence presence={member.presence} />
         </span>
-        {member.detail && <span className="cn-slack-composer-row-menu-muted truncate text-[light-dark(#454447,#b9babd)]">{member.detail}</span>}
+        {member.detail && <span className="cn-slack-composer-row-menu-muted truncate text-foreground/83.5">{member.detail}</span>}
         <EnterHint />
       </>
     );
@@ -223,7 +223,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
             /{c.label}
             {c.usage && ` ${c.usage}`}
           </span>
-          <span className="truncate text-[13px] text-[color:light-dark(rgb(29_28_29_/_0.7),_rgb(232_232_232_/_0.7))] leading-[18px]">
+          <span className="truncate text-[13px] text-foreground/70 dark:text-foreground/79 leading-[18px]">
             <span className="font-bold">Slack</span> · {c.description}
           </span>
         </span>
@@ -233,10 +233,10 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
   if (c.kind === "broadcast")
     return (
       <>
-        <span aria-hidden className="cn-slack-composer-row-2 flex w-[15px] flex-none justify-center text-[light-dark(#454447,#b9babd)]">
+        <span aria-hidden className="cn-slack-composer-row-2 flex w-[15px] flex-none justify-center text-foreground/83.5">
           <SFMegaphone size={15} />
         </span>
-        <span className="cn-slack-composer-row-3 min-w-0 truncate text-[light-dark(#454447,#b9babd)]">
+        <span className="cn-slack-composer-row-3 min-w-0 truncate text-foreground/83.5">
           <span className="mr-2 font-bold">@{c.label}</span>
           {c.description}
         </span>

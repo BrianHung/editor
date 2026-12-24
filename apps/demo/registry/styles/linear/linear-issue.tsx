@@ -62,9 +62,10 @@ const commentExtension = union(composer(), linearMentionView, linearKeys, compos
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
 const TITLE = "cn-linear-issue-title text-popover-foreground";
-const MUTED = "cn-linear-issue-muted text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))]";
+const MUTED = "cn-linear-issue-muted text-foreground/77.5 dark:text-foreground/62";
 const DIVIDER = "cn-linear-issue-divider border-border";
-const CARD_SHADOW = "shadow-[0_3px_6px_-2px_lch(0_0_0/0.02),0_1px_1px_lch(0_0_0/0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0/0.3)]";
+const CARD_SHADOW =
+  "shadow-[0_3px_6px_-2px_--alpha(var(--border)/17.5%),0_1px_1px_--alpha(var(--border)/35%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]";
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 /** The comments' column: 612px from 640px up, 8px further out than the description's. */
 const WIDE = "@min-[640px]:-ml-2 @min-[640px]:w-[612px]";
@@ -97,10 +98,7 @@ export function LinearIssue({ className, ...props }: Omit<ComponentProps<"div">,
         <div
           data-slot="linear-issue"
           data-style="linear"
-          className={cn(
-            "style-linear @container flex min-h-0 flex-1 flex-col font-sans text-foreground bg-[color:light-dark(lch(97.94_0.5_282),_lch(5.52_0.4_272))]",
-            className,
-          )}
+          className={cn("style-linear @container flex min-h-0 flex-1 flex-col font-sans text-foreground bg-muted/40 dark:bg-black/55.5", className)}
           {...props}
         >
           <Breadcrumb />
@@ -173,7 +171,7 @@ function Activity() {
         {comments.map((c) => (
           <article
             key={c.id}
-            className={`rounded-[8px] border-[0.5px] px-4 py-3 border-[color:light-dark(lch(91.9_0_282),_lch(16.793_1.93_272))] bg-[color:light-dark(lch(100_0_282),_lch(9.232_0.85_272))] cn-linear-issue-activity-article ${WIDE} ${CARD_SHADOW}`}
+            className={`rounded-[8px] border-[0.5px] px-4 py-3 border-border/70 bg-popover dark:bg-black/36 cn-linear-issue-activity-article ${WIDE} ${CARD_SHADOW}`}
           >
             <header className="flex h-5 items-center gap-2">
               <Avatar name={c.author} size={20} color={c.color} fontSize={9} />
@@ -210,7 +208,7 @@ function Breadcrumb() {
     <div className={`flex h-11 shrink-0 items-center gap-2 border-b-[0.5px] pr-3 pl-[21px] font-medium text-[13px] leading-4 ${DIVIDER}`} aria-hidden>
       {/* Narrow, the team and view go and the identifier stays whole: only the title truncates. */}
       <span className="flex shrink-0 items-center gap-2 whitespace-nowrap @max-[480px]:hidden">
-        <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-[#d97706] font-semibold text-[10px] text-white">A</span>
+        <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-amber-600/98.5 font-semibold text-[10px] text-white">A</span>
         <span>Atlas</span>
         <EditorIcons.chevronRight className={cn("size-[9px]", MUTED)} />
         <span>Issues</span>
@@ -244,13 +242,7 @@ function Properties() {
       <div className={`mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Properties</div>
       <Prop>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <circle
-            cx="7"
-            cy="7"
-            r="6"
-            className="stroke-[color:light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-linear-issue-properties-circle"
-            strokeWidth="1.5"
-          />
+          <circle cx="7" cy="7" r="6" className="stroke-foreground/77.5 dark:stroke-foreground/62 cn-linear-issue-properties-circle" strokeWidth="1.5" />
         </svg>
         Todo
       </Prop>
@@ -272,8 +264,8 @@ function Properties() {
       </Prop>
       <div className={`mt-5 mb-1 flex h-8 items-center font-medium text-[13px] ${MUTED}`}>Labels</div>
       <div className="-mx-2 flex h-8 items-center gap-2.5 rounded-[6px] px-2 font-medium text-[13px]">
-        <span className="flex h-6 items-center gap-1.5 rounded-full border-[0.5px] px-2 text-[12px] border-[color:light-dark(lch(91.9_0_282),_lch(16.793_1.93_272))] cn-linear-issue-properties">
-          <span className="size-2 rounded-full bg-[#eb5757]" />
+        <span className="flex h-6 items-center gap-1.5 rounded-full border-[0.5px] px-2 text-[12px] border-border/70 cn-linear-issue-properties">
+          <span className="size-2 rounded-full bg-red-600/67 dark:bg-red-400/89" />
           Bug
         </span>
         <SFPlus size={11} className={MUTED} />

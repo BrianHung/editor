@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-2 data-[side=top]:mb-2",
-            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] max-h-[min(var(--available-height),_20rem)] w-[min(240px,_var(--available-width))]",
-            "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)]",
+            "flex flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] max-h-[min(var(--available-height),_20rem)] w-[min(240px,_var(--available-width))]",
+            "bg-popover font-normal text-popover-foreground rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)]",
             menuEnter,
             className,
           )}
@@ -161,9 +161,9 @@ export function CodeLanguageMenu({
             aria-label={say("Search languages")}
             placeholder={say("Search for a language…")}
             data-slot="code-language-menu-search"
-            className="h-7 flex-none text-sm outline-none m-[12px_12px_8px] rounded-[6px] bg-[color:light-dark(rgb(66_35_3_/_0.03),_rgb(252_252_252_/_0.03))] px-1.5 placeholder:text-[color:light-dark(color-mix(in_srgb,_currentColor_66%,_transparent),_color-mix(in_srgb,_currentColor_53%,_transparent))] focus:[box-shadow:var(--primary)_0_0_0_1px_inset,var(--primary)_0_0_0_1px]"
+            className="h-7 flex-none text-sm outline-none m-[12px_12px_8px] rounded-[6px] bg-accent/55 px-1.5 placeholder:text-current/66 dark:placeholder:text-current/53 focus:[box-shadow:var(--primary)_0_0_0_1px_inset,var(--primary)_0_0_0_1px]"
           />
-          <Combobox.Empty className="flex min-h-7 items-center px-3 text-sm empty:hidden text-[light-dark(#716f6b,_#999793)] cn-code-language-menu-empty">
+          <Combobox.Empty className="flex min-h-7 items-center px-3 text-sm empty:hidden text-foreground/68 dark:text-foreground/59 cn-code-language-menu-empty">
             {say("No languages")}
           </Combobox.Empty>
           <Combobox.List className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-1 px-1 [scrollbar-width:thin] empty:hidden gap-px cn-code-language-menu-list">

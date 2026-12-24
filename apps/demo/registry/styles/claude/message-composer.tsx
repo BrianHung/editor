@@ -50,7 +50,7 @@ function Root({ className, menuSide = "top", emoji = true, docked, children, ref
       data-slot="message-composer"
       data-docked={docked ? "" : undefined}
       className={cn(
-        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none duration-200 [&:where(.style-claude_.cn-claude-box,_.style-claude_.cn-claude-box_*)]:gap-0 gap-1.5 rounded-[14px] border-transparent bg-popover p-2 shadow-[0_4px_20px_rgb(0_0_0_/_0.035),_0_0_0_1px_rgb(0_0_0_/_0.12)] focus-within:border-transparent focus-within:shadow-[0_4px_20px_rgb(0_0_0_/_0.075),_0_0_0_1px_rgb(0_0_0_/_0.12)] dark:shadow-[0_4px_20px_rgb(0_0_0_/_0.035),_inset_0_0_0_1px_rgb(255_255_255_/_0.08)] dark:focus-within:shadow-[0_4px_20px_rgb(0_0_0_/_0.075),_inset_0_0_0_1px_rgb(255_255_255_/_0.08)] cn-message-composer-root",
+        "group/composer flex flex-col border [transition-property:border-color,box-shadow] ease-[ease] motion-reduce:transition-none duration-200 [&:where(.style-claude_.cn-claude-box,_.style-claude_.cn-claude-box_*)]:gap-0 gap-1.5 rounded-[14px] border-transparent bg-popover p-2 shadow-[0_4px_20px_--alpha(var(--muted)/70%),_0_0_0_1px_var(--border)] focus-within:border-transparent focus-within:shadow-[0_4px_20px_--alpha(var(--muted-foreground)/12.5%),_0_0_0_1px_var(--border)] dark:shadow-[0_4px_20px_--alpha(var(--color-black)/3.5%),_inset_0_0_0_1px_--alpha(var(--muted-foreground)/14%)] dark:focus-within:shadow-[0_4px_20px_--alpha(var(--color-black)/7.5%),_inset_0_0_0_1px_--alpha(var(--muted-foreground)/14%)] cn-message-composer-root",
         className,
       )}
       {...props}
@@ -105,7 +105,7 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
     <ComposerPrimitive.Expand
       data-slot="message-composer-expand"
       render={<Button variant="ghost" size="icon-sm" />}
-      className={cn("group/expand rounded-full text-muted-foreground hover:text-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))]", className)}
+      className={cn("group/expand rounded-full text-muted-foreground hover:text-foreground dark:hover:bg-accent hover:bg-border/62.5", className)}
       {...props}
     >
       <EditorIcons.expand className="size-3.5 group-aria-pressed/expand:hidden" />

@@ -13,11 +13,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[12px] border-transparent text-[light-dark(#6e6e6e,_#afafaf)] shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[12px] border-transparent text-foreground/60 dark:text-muted-foreground shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
-  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[12px] text-[light-dark(#6e6e6e,_#afafaf)] hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-dragging:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-table-controls-add";
+  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[12px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 data-dragging:bg-muted/67.5 cn-table-controls-add";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized

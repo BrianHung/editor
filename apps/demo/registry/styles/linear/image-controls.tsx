@@ -47,7 +47,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
         aria-describedby={`${id}-hint`}
         onChange={(e) => onAltChange(e.target.value || null)}
       />
-      <p id={`${id}-hint`} className="text-xs leading-snug text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-image-controls-alt-field">
+      <p id={`${id}-hint`} className="text-xs leading-snug text-foreground/77.5 dark:text-foreground/62 cn-image-controls-alt-field">
         {say("What the image shows, for people who can't see it.")}
       </p>
       {/* biome-ignore lint/a11y/noLabelWithoutControl: your Checkbox renders the input this labels. */}
@@ -55,7 +55,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
         <Checkbox
           checked={decorative}
           onCheckedChange={(checked) => onAltChange(checked ? "" : null)}
-          className="dark:bg-transparent border-[light-dark(lch(91.9_0_282),_lch(29.39_1.93_272))] cn-image-controls-checkbox"
+          className="dark:bg-transparent border-popover-foreground/12 cn-image-controls-checkbox"
         />
         {say("Decorative: screen readers skip it")}
       </label>

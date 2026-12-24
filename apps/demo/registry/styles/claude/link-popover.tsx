@@ -22,7 +22,7 @@ const field =
 
 /** An icon button over your ghost `Button`, in the toolbar's size and the menu's muted color. */
 const button =
-  "group size-7 flex-none border-0 p-0 text-muted-foreground transition-[color,background-color,box-shadow] motion-reduce:transition-none hover:text-popover-foreground disabled:opacity-40 rounded-[8px] duration-0 hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-link-popover";
+  "group size-7 flex-none border-0 p-0 text-muted-foreground transition-[color,background-color,box-shadow] motion-reduce:transition-none hover:text-popover-foreground disabled:opacity-40 dark:hover:bg-accent rounded-[8px] duration-0 hover:bg-border/62.5 cn-link-popover";
 
 const followsCursor = linkPopover();
 const editOnly = linkPopover({ atCursor: false });
@@ -147,8 +147,8 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           finalFocus={false}
           className={cn(
             "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
-            "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)] cn-link-popover-editor-popover-content-popover-width",
-            "bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)] cn-link-popover-editor-popover-content-menu-radius",
+            "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] cn-link-popover-editor-popover-content-popover-width",
+            "bg-popover p-1 text-popover-foreground text-sm ring-0 rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)] cn-link-popover-editor-popover-content-menu-radius",
             "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
             link.editing && suggestions && "p-0",
             className,
@@ -172,7 +172,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           ) : (
             <>
               <EditorIcons.open aria-hidden className="cn-link-popover-popup-icon-menu-muted ms-1.5 size-3.5 flex-none text-muted-foreground" />
-              <Parts.Open className="min-w-0 flex-1 truncate px-1 py-1 underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring rounded-[8px] text-[color:light-dark(#1757ac,_#6aabf1)] cn-link-popover-open" />
+              <Parts.Open className="min-w-0 flex-1 truncate px-1 py-1 underline-offset-2 outline-none hover:underline focus-visible:editor-focus-ring rounded-[8px] text-ring cn-link-popover-open" />
               <Parts.Copy render={<Button variant="ghost" />} className={button}>
                 <EditorIcons.copy aria-hidden className="cn-link-popover-popup-icon-icon-size size-4 group-data-copied:hidden" />
                 <EditorIcons.check aria-hidden className="cn-link-popover-popup-icon-2 hidden size-4 group-data-copied:block" />

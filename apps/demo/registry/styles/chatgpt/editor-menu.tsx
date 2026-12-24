@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_rgb(0_0_0_/_0.04),_0_2px_8px_rgb(0_0_0_/_0.04),_0_4px_80px_8px_rgb(0_0_0_/_0.024)] dark:shadow-[inset_0_0_1px_rgb(255_255_255_/_0.2)] cn-editor-menu-surface";
+  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[20px] border-0 border-transparent py-2 px-2 shadow-[0_0_0_1px_--alpha(var(--muted)/53.5%),_0_2px_8px_--alpha(var(--muted)/53.5%),_0_4px_80px_8px_--alpha(var(--muted)/32%)] dark:shadow-[inset_0_0_1px_--alpha(var(--muted-foreground)/31.5%)] cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -40,11 +40,11 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "group/item flex cursor-default select-none items-center px-2 py-1 text-sm outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-9 gap-3 rounded-[12px] leading-[unset] data-highlighted:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-editor-menu-item";
+  "group/item flex cursor-default select-none items-center px-2 py-1 text-sm outline-none data-disabled:opacity-50 data-highlighted:text-accent-foreground min-h-9 gap-3 rounded-[12px] leading-[unset] data-highlighted:bg-muted/67.5 data-popup-open:bg-muted/67.5 cn-editor-menu-item";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "group-focus-visible/item:text-[light-dark(#6e6e6e,_#afafaf)] group-data-focus-visible/item:text-[light-dark(#6e6e6e,_#afafaf)] in-data-keys:group-data-highlighted/item:text-[light-dark(#6e6e6e,_#afafaf)] cn-editor-menu-highlighted-muted";
+  "group-focus-visible/item:text-foreground/60 dark:group-focus-visible/item:text-muted-foreground group-data-focus-visible/item:text-foreground/60 dark:group-data-focus-visible/item:text-muted-foreground in-data-keys:group-data-highlighted/item:text-foreground/60 dark:in-data-keys:group-data-highlighted/item:text-muted-foreground cn-editor-menu-highlighted-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 px-2 pb-1 font-normal text-[length:14px] text-[light-dark(#6e6e6e,_#afafaf)] leading-5", className)}
+      className={cn("pt-1.5 px-2 pb-1 font-normal text-[length:14px] text-foreground/60 dark:text-muted-foreground leading-5", className)}
       {...props}
     />
   );
@@ -235,7 +235,7 @@ function EditorMenuShortcut({
       dir="ltr"
       data-slot="editor-menu-shortcut"
       className={cn(
-        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-[light-dark(#6e6e6e,_#afafaf)]",
+        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-foreground/60 dark:text-muted-foreground",
         highlightedMuted,
         className,
       )}
@@ -279,7 +279,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="before:ps-1 before:content-[''] before:[display:inherit] text-[light-dark(#6e6e6e,_#afafaf)] inline [&:before]:ps-2 cn-editor-menu-row">{description}</span>
+          <span className="before:ps-1 before:content-[''] before:[display:inherit] text-foreground/60 dark:text-muted-foreground inline [&:before]:ps-2 cn-editor-menu-row">{description}</span>
         )}
       </span>
     </>
@@ -469,7 +469,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-[light-dark(#6e6e6e,_#afafaf)] cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-foreground/60 dark:text-muted-foreground cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

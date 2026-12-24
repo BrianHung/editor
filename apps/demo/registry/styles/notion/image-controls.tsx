@@ -47,7 +47,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
         aria-describedby={`${id}-hint`}
         onChange={(e) => onAltChange(e.target.value || null)}
       />
-      <p id={`${id}-hint`} className="text-xs leading-snug text-[light-dark(#716f6b,_#999793)] cn-image-controls-alt-field">
+      <p id={`${id}-hint`} className="text-xs leading-snug text-foreground/68 dark:text-foreground/59 cn-image-controls-alt-field">
         {say("What the image shows, for people who can't see it.")}
       </p>
       {/* biome-ignore lint/a11y/noLabelWithoutControl: your Checkbox renders the input this labels. */}

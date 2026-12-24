@@ -13,11 +13,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-none border-transparent text-[light-dark(#454447,_#b9babd)] shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-none border-transparent text-foreground/83.5 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
-  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-none text-[light-dark(#454447,_#b9babd)] hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] data-dragging:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] cn-table-controls-add";
+  "z-40 flex items-center justify-center border border-transparent opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-none text-foreground/83.5 hover:bg-muted-foreground/9.5 data-dragging:bg-muted-foreground/9.5 cn-table-controls-add";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized

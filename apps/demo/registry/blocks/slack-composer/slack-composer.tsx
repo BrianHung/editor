@@ -142,7 +142,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
                         <EditorIcons.emoji className="size-[18px]" />
                       </EmojiPickerButton>
                       <Drafts />
-                      <span aria-hidden className="mx-1 h-5 w-px flex-none bg-[color:light-dark(#5e5d6021,_#797c814d)] cn-slack-composer" />
+                      <span aria-hidden className="mx-1 h-5 w-px flex-none bg-foreground/12 cn-slack-composer" />
                       <Formatting />
                     </MessageComposer.Start>
                     <MessageComposer.End className="gap-1">
@@ -172,7 +172,7 @@ function NewLineHint() {
   return (
     <p
       aria-hidden
-      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-sans text-[color:light-dark(#616061,_#ababad)] text-[10.5px] leading-4 group-focus-within/slack-input:visible"
+      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-sans text-foreground/69 dark:text-foreground/78 text-[10.5px] leading-4 group-focus-within/slack-input:visible"
     >
       {!empty && (
         <>

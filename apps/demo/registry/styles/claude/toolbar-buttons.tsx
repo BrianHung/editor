@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[8px] text-muted-foreground duration-0 hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] hover:text-muted-foreground dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] aria-expanded:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] aria-expanded:text-muted-foreground data-active:bg-transparent data-active:text-[light-dark(rgb(0_0_0_/_0.9),_#fff)] data-active:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-toolbar-buttons";
+  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none dark:hover:bg-accent aria-disabled:opacity-40 rounded-[8px] text-muted-foreground duration-0 hover:bg-border/62.5 hover:text-muted-foreground aria-expanded:bg-border/62.5 aria-expanded:text-muted-foreground data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-border/62.5 data-popup-open:bg-border/62.5 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-4";
@@ -61,7 +61,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))]", className)}
+      className={cn("mx-0.5 my-1 bg-muted-foreground/10", className)}
       {...props}
     />
   );

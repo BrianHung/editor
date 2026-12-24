@@ -30,9 +30,9 @@ import { notionPalette as palette } from "@/registry/styles/notion/notion-data";
  * press are notion.css's.
  */
 const button =
-  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_#2383e2] aria-disabled:opacity-40 data-active:text-[color:#2783de] hover:bg-muted text-[color:light-dark(#383836,_#e6e5e3)] data-popup-open:bg-muted aria-expanded:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page";
+  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_var(--primary)] aria-disabled:opacity-40 data-active:text-primary hover:bg-muted text-foreground/95 data-popup-open:bg-muted aria-expanded:bg-muted active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page";
 const glyph = "flex size-5 items-center justify-center";
-const rule = "mx-2 my-1 h-px flex-none bg-[color:light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] cn-notion-page-rule";
+const rule = "mx-2 my-1 h-px flex-none bg-accent dark:bg-orange-50/8.5 cn-notion-page-rule";
 
 /** A button's name and the keys its command is bound to, stacked, above it. */
 function Hint({
@@ -171,7 +171,7 @@ function SwatchFace({ text, background }: { text?: string | undefined; backgroun
   return (
     <span
       aria-hidden
-      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_light-dark(rgb(44_44_43),rgb(95_94_89))]"
+      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_var(--foreground)] dark:group-data-checked/swatch:shadow-[inset_0_0_0_2px_--alpha(var(--foreground)/32%)]"
       style={swatchStyle(text && text !== DEFAULT ? text : undefined, background && background !== DEFAULT ? background : undefined)}
     >
       {text && "A"}
@@ -193,7 +193,7 @@ function Swatch({ value, label, text, background }: { value: string; label: stri
 function SwatchGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <EditorMenuGroup className="px-3 pt-2.5 pb-[5px] last:pb-[13px]">
-      <Menu.GroupLabel className="mb-[7.6px] h-[14.4px] font-medium text-[12px] leading-[14.4px] text-[color:light-dark(#797671,_#ada9a3)] cn-notion-page-group">
+      <Menu.GroupLabel className="mb-[7.6px] h-[14.4px] font-medium text-[12px] leading-[14.4px] text-foreground/66 cn-notion-page-group">
         {label}
       </Menu.GroupLabel>
       {children}
@@ -319,7 +319,7 @@ function EquationButton() {
 }
 
 const row =
-  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_#2383e2] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
+  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_var(--primary)] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
 
 /** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
@@ -364,7 +364,7 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
           tooltip={false}
           className={row}
           contentClassName="cn-notion-turn-into w-[220px] min-w-0"
-          chevron={<EditorIcons.chevronRight aria-hidden className="size-[10px] me-[3px] flex-none text-[color:light-dark(#8e8b86,_#ada9a3)]" />}
+          chevron={<EditorIcons.chevronRight aria-hidden className="size-[10px] me-[3px] flex-none text-foreground/55 dark:text-foreground/67.5" />}
           trigger={(current) => (
             <>
               {/* The block's own icon, as its row in the menu has it; the T for text. */}

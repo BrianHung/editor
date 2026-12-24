@@ -33,7 +33,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       aria-hidden
       dir="ltr"
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-[light-dark(#a19e99,_#7d7a75)] flex"
+      className="ml-auto flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-foreground/45.5 flex"
     >
       {typeof keys === "string"
         ? keys
@@ -91,7 +91,7 @@ export function EnterHint({ className, children, ...props }: ComponentProps<"kbd
       aria-hidden
       data-slot="autocomplete-row-enter-hint"
       className={cn(
-        "ml-auto hidden flex-none rounded-sm px-1 font-sans text-xs text-muted-foreground leading-5 group-data-highlighted/item:hidden bg-[color:light-dark(rgb(0_0_0_/_0.06),_rgb(255_255_255_/_0.08))]",
+        "ml-auto hidden flex-none rounded-sm px-1 font-sans text-xs text-muted-foreground leading-5 group-data-highlighted/item:hidden bg-border/60",
         className,
       )}
       {...props}
@@ -106,7 +106,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="autocomplete-row-badge"
-      className={cn("flex-none rounded-sm px-1 py-0.5 font-medium text-xs leading-none bg-[color:light-dark(rgb(0_124_215_/_0.094),_rgb(67_155_255_/_0.24))] text-[color:#2783de]", className)}
+      className={cn("flex-none rounded-sm px-1 py-0.5 font-medium text-xs leading-none bg-editor-selection/75 dark:bg-primary/29 text-primary", className)}
       {...props}
     />
   );
@@ -127,15 +127,15 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5 cn-autocomplete-row-menu-row"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-foreground/95 [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5 cn-autocomplete-row-menu-row"
         >
           {icon}
         </span>
       )}
       <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="flex-none text-[light-dark(#716f6b,_#999793)] cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
-        {detail && <span className="flex-none inline text-[light-dark(#716f6b,_#999793)] text-[length:12px] cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
+        {action && <span className="flex-none text-foreground/68 dark:text-foreground/59 cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
+        {detail && <span className="flex-none inline text-foreground/68 dark:text-foreground/59 text-[length:12px] cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}
@@ -164,10 +164,10 @@ export function MenuSkeleton({
           className="flex items-center gap-2 px-2 h-8.75 cn-autocomplete-row-menu-skeleton"
         >
           <span className="flex flex-none justify-center w-5 [:is([data-menu=color],[data-menu=color]_*)&]:w-6.5 cn-autocomplete-row-menu-skeleton-icon-size">
-            <span className="h-4.5 w-4 rounded-sm bg-[color:light-dark(rgb(55_53_47_/_0.06),_rgb(255_255_255_/_0.055))] cn-autocomplete-row-menu-skeleton-menu-skeleton" />
+            <span className="h-4.5 w-4 rounded-sm bg-foreground/6 cn-autocomplete-row-menu-skeleton-menu-skeleton" />
           </span>
           <span
-            className="h-3.5 rounded-sm bg-[color:light-dark(rgb(55_53_47_/_0.06),_rgb(255_255_255_/_0.055))] cn-autocomplete-row-menu-skeleton-2"
+            className="h-3.5 rounded-sm bg-foreground/6 cn-autocomplete-row-menu-skeleton-2"
             style={{ width: `${width * 100}%`, maxWidth: "calc(100% - 2.5rem)" }}
           />
         </div>

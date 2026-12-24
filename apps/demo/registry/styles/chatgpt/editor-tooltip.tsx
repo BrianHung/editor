@@ -150,7 +150,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line bg-foreground text-center font-normal font-sans text-background text-xs shadow-none [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-2 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:rounded-[16px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-[color:light-dark(#0d0d0d,_#212121)] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:py-1.25 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:font-semibold [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[color:light-dark(#fff,_#ededed)] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[length:14px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:leading-4.5 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[box-shadow:0_8px_18px_rgb(15_23_42_/_0.2)] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[&_b]:text-[color:light-dark(#fff,_#ededed)] rounded-[6px] px-2 py-1 leading-[1.4] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center gap-1.5 whitespace-pre-line bg-foreground text-center font-normal font-sans text-background text-xs shadow-none [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-2 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:rounded-[16px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-foreground dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-popover [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:py-1.25 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:font-semibold [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-foreground [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[length:14px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:leading-4.5 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[box-shadow:0_8px_18px_--alpha(var(--color-indigo-950)/19.5%)] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[&_b]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:[&_b]:text-foreground rounded-[6px] px-2 py-1 leading-[1.4] cn-editor-tooltip-popup",
             "cn-editor-tooltip-popup-tooltip-offset data-[side=top]:mb-1.5 data-[side=bottom]:mt-1.5 data-[side=left]:me-1.5 data-[side=right]:ms-1.5",
             "cn-editor-tooltip-popup-tooltip-foreground [&_b]:[font-weight:inherit] [&_b]:text-background",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
@@ -162,12 +162,12 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         >
           <span>{label}</span>
           {keys && (
-            <span data-slot="editor-tooltip-keys" dir="ltr" className="flex gap-0.5 [.chatgpt-hint_&]:[align-items:center] [.chatgpt-hint_&]:h-4.5 [.chatgpt-hint_&]:px-1.5 [.chatgpt-hint_&]:rounded-[8px] [.chatgpt-hint_&]:[background:light-dark(rgb(255_255_255_/_0.25),rgb(237_237_237_/_0.25))] [.chatgpt-hint_&]:tracking-[-0.15px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-0">
+            <span data-slot="editor-tooltip-keys" dir="ltr" className="flex gap-0.5 [.chatgpt-hint_&]:[align-items:center] [.chatgpt-hint_&]:h-4.5 [.chatgpt-hint_&]:px-1.5 [.chatgpt-hint_&]:rounded-[8px] [.chatgpt-hint_&]:bg-popover dark:[.chatgpt-hint_&]:bg-foreground/25 [.chatgpt-hint_&]:tracking-[-0.15px] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:gap-0">
               {keys.map((key, i) => (
                 <Kbd
                   // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
                   key={i}
-                  className="h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-sans text-[length:inherit] text-background [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:h-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:min-w-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:px-0 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-[color:light-dark(#fff,_#ededed)] cn-editor-tooltip-kbd"
+                  className="h-4.5 w-auto min-w-4.5 rounded-[max(0px,calc(var(--radius)_-_7px))] bg-transparent px-0.75 font-sans text-[length:inherit] text-background [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:h-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:min-w-auto [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:px-0 [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-popover dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:text-foreground cn-editor-tooltip-kbd"
                 >
                   {key}
                 </Kbd>
@@ -177,7 +177,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
           {/* A square turned 45°, its centre 2px inside the edge, as shadcn/ui's tooltip draws it. */}
           <TooltipPrimitive.Arrow
             data-slot="editor-tooltip-arrow"
-            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 hidden [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-[color:light-dark(#0d0d0d,_#212121)] [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:fill-[color:light-dark(#0d0d0d,_#212121)]"
+            className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 hidden [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-foreground dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:bg-popover [&:where(.chatgpt-hint,_.chatgpt-hint_*)]:fill-foreground dark:[&:where(.chatgpt-hint,_.chatgpt-hint_*)]:fill-popover"
           />
         </TooltipPrimitive.Popup>
       </EditorPositioner>

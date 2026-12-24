@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_rgb(25_25_25_/_0.05),_0_5px_8px_0_rgb(25_25_25_/_0.027),_0_0_0_1px_rgb(42_28_0_/_0.07)] dark:shadow-[0_0_0_1px_#383836,_0_14px_28px_-6px_rgb(25_25_25_/_0.2),_0_2px_4px_-1px_rgb(25_25_25_/_0.118)] cn-editor-menu-surface";
+  "font-sans bg-popover py-1 px-1 font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5.5%),_0_5px_8px_0_--alpha(var(--foreground)/3%),_0_0_0_1px_var(--accent)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_var(--background),_0_2px_4px_-1px_var(--background)] cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -44,7 +44,7 @@ export const menuItem =
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "group-focus-visible/item:text-[light-dark(#716f6b,_#999793)] group-data-focus-visible/item:text-[light-dark(#716f6b,_#999793)] in-data-keys:group-data-highlighted/item:text-[light-dark(#716f6b,_#999793)] cn-editor-menu-highlighted-muted";
+  "group-focus-visible/item:text-foreground/68 dark:group-focus-visible/item:text-foreground/59 group-data-focus-visible/item:text-foreground/68 dark:group-data-focus-visible/item:text-foreground/59 in-data-keys:group-data-highlighted/item:text-foreground/68 dark:in-data-keys:group-data-highlighted/item:text-foreground/59 cn-editor-menu-highlighted-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-[light-dark(#797671,_#ada9a3)] [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2]", className)}
+      className={cn("pt-1.5 px-2 font-medium pb-2 text-[length:12px] text-foreground/66 [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px] leading-[1.2]", className)}
       {...props}
     />
   );
@@ -235,7 +235,7 @@ function EditorMenuShortcut({
       dir="ltr"
       data-slot="editor-menu-shortcut"
       className={cn(
-        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-[light-dark(#a19e99,_#7d7a75)]",
+        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-foreground/45.5",
         highlightedMuted,
         className,
       )}
@@ -269,7 +269,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         <span
           aria-hidden
           data-slot="editor-menu-icon"
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(#383836,_#e6e5e3)] [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-foreground/95 [:is([data-menu=color],[data-menu=color]_*)&]:size-6.5"
         >
           {icon}
         </span>
@@ -279,7 +279,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="before:ps-1 before:content-[''] before:[display:inherit] text-[light-dark(#716f6b,_#999793)] block cn-editor-menu-row">{description}</span>
+          <span className="before:ps-1 before:content-[''] before:[display:inherit] text-foreground/68 dark:text-foreground/59 block cn-editor-menu-row">{description}</span>
         )}
       </span>
     </>
@@ -391,7 +391,7 @@ function EditorMenuCheckboxItem({
         <span
           aria-hidden
           data-slot="editor-menu-switch"
-          className="flex h-4.5 w-7.5 flex-none rounded-full p-0.5 transition-[background] duration-200 bg-[light-dark(rgb(135_131_120_/_0.3),_rgb(202_204_206_/_0.3))] group-data-checked/item:bg-[#2783de]"
+          className="flex h-4.5 w-7.5 flex-none rounded-full p-0.5 transition-[background] duration-200 bg-yellow-950/17 dark:bg-muted-foreground/83 group-data-checked/item:bg-primary"
         >
           <span className="aspect-square h-full rounded-full transition-transform duration-200 ease-out group-data-checked/item:translate-x-3 motion-reduce:transition-none bg-primary-foreground cn-editor-menu-checkbox-item" />
         </span>
@@ -410,7 +410,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("my-1 h-px mx-2 bg-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))] [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mt-0.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mb-0.75 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:mb-1.5", className)} {...props} />;
+  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("my-1 h-px mx-2 bg-accent dark:bg-orange-50/8.5 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mt-0.75 [&:where(.style-notion_[data-menu=block],_.style-notion_[data-menu=block]_*)]:mb-0.75 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:mb-1.5", className)} {...props} />;
 }
 
 /**
@@ -469,7 +469,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-[light-dark(#716f6b,_#999793)] cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-foreground/68 dark:text-foreground/59 cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

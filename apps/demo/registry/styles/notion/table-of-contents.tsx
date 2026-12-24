@@ -28,7 +28,7 @@ export function TableOfContents({ nodeProps, children: _, className, ...props }:
       className={cn(
         text.className,
         "my-1 py-1 text-[length:0.875em] leading-[1.3] rounded-[6px]",
-        !toc.color && "text-[color:#7d7a75] cn-table-of-contents-nav",
+        !toc.color && "text-foreground/63 dark:text-foreground/45.5 cn-table-of-contents-nav",
         "[&.ProseMirror-selectednode]:bg-[color:var(--editor-selected)]",
         className,
       )}
@@ -43,7 +43,7 @@ export function TableOfContents({ nodeProps, children: _, className, ...props }:
             >
               <span
                 data-slot="toc-link-text"
-                className="ms-[calc(var(--editor-toc-depth)*1.5rem)] bg-[linear-gradient(var(--border),var(--border))] bg-bottom bg-repeat-x bg-size-[100%_1px] [background-image:linear-gradient(light-dark(rgb(28_19_1_/_0.11),rgb(255_255_235_/_0.1)),light-dark(rgb(28_19_1_/_0.11),rgb(255_255_235_/_0.1)))]"
+                className="ms-[calc(var(--editor-toc-depth)*1.5rem)] bg-[linear-gradient(var(--border),var(--border))] bg-bottom bg-repeat-x bg-size-[100%_1px] [background-image:linear-gradient(--alpha(var(--destructive)/13%),--alpha(var(--destructive)/13%))] dark:[background-image:linear-gradient(--alpha(var(--color-yellow-50)/10%),--alpha(var(--color-yellow-50)/10%))]"
               >
                 {heading.text}
               </span>

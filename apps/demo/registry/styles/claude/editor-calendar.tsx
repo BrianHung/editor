@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** A day's button, and the month's arrows: square, as wide as a cell, highlighted under the pointer. */
 const cellButton =
-  "inline-flex size-(--cell-size) items-center justify-center rounded-(--cell-radius) outline-none select-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-50 aria-disabled:opacity-50 hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] hover:text-current cn-editor-calendar-cell";
+  "inline-flex size-(--cell-size) items-center justify-center rounded-(--cell-radius) outline-none select-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-50 aria-disabled:opacity-50 hover:bg-foreground/13.5 hover:text-current cn-editor-calendar-cell";
 
 /**
  * A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it),
@@ -44,9 +44,9 @@ function EditorCalendar({ className, classNames, showOutsideDays = true, locale,
         week: cn("flex w-full", defaults.week),
         day: cn("group/day relative size-(--cell-size) p-0 text-center select-none", defaults.day),
         today: cn("cn-editor-calendar-today text-primary", defaults.today),
-        range_start: cn("rounded-l-(--cell-radius) bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] cn-editor-calendar-range-start", defaults.range_start),
-        range_middle: cn("bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] cn-editor-calendar-range-middle", defaults.range_middle),
-        range_end: cn("rounded-r-(--cell-radius) bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] cn-editor-calendar-range-end", defaults.range_end),
+        range_start: cn("rounded-l-(--cell-radius) bg-foreground/13.5 cn-editor-calendar-range-start", defaults.range_start),
+        range_middle: cn("bg-foreground/13.5 cn-editor-calendar-range-middle", defaults.range_middle),
+        range_end: cn("rounded-r-(--cell-radius) bg-foreground/13.5 cn-editor-calendar-range-end", defaults.range_end),
         outside: cn("cn-editor-calendar-outside text-muted-foreground", defaults.outside),
         disabled: cn("cn-editor-calendar-disabled text-muted-foreground opacity-50", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),

@@ -25,32 +25,55 @@
   editor-components.state;
 @layer editor-components.styles {
   .style-linear {
+    color-scheme: light;
     --font-sans: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --foreground: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
+    --foreground: lch(19.588 1.25 282);
     --font-mono: "Berkeley Mono", "SFMono Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
     --editor-font-size: 15px;
     --editor-line-height: 24px;
     --editor-block-gap: 16px;
-    --muted-foreground: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-    --muted: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
+    --muted-foreground: lch(64.64 1.25 282);
+    --muted: lch(94.854 0.5 282);
     --primary: lch(52.418 61.103 288.421);
-    --border: light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
-    --popover: light-dark(lch(100 0 282), lch(16.433 1.3 272));
-    --popover-foreground: light-dark(lch(10 0 282), lch(100 0 272));
-    --editor-code-comment: light-dark(#8a8f98, #6b6f76);
-    --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
-    --editor-code-operator: light-dark(#6f7480, #9ea3ad);
-    --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
-    --editor-code-string: light-dark(#2f8a4e, #7fd19b);
-    --editor-code-regex: light-dark(#c2581a, #f2a55c);
-    --editor-code-number: light-dark(#c2581a, #f2a55c);
-    --editor-code-constant: light-dark(#c2581a, #f2a55c);
-    --editor-code-function: light-dark(#3164d4, #8ab4ff);
-    --editor-code-type: light-dark(#b0730a, #f0c46c);
+    --border: lch(89.84 0 282);
+    --popover: lch(100 0 282);
+    --popover-foreground: lch(10 0 282);
+    --editor-code-comment: #8a8f98;
+    --editor-code-keyword: #8e4ec6;
+    --editor-code-operator: #6f7480;
+    --editor-code-punctuation: #6f7480;
+    --editor-code-string: #2f8a4e;
+    --editor-code-regex: #c2581a;
+    --editor-code-number: #c2581a;
+    --editor-code-constant: #c2581a;
+    --editor-code-function: #3164d4;
+    --editor-code-type: #b0730a;
     --editor-code-variable: currentColor;
-    --editor-code-property: light-dark(#0e7c86, #6fd3d9);
-    --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
-    --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+    --editor-code-property: #0e7c86;
+    --editor-code-attribute: #0e7c86;
+    --editor-code-tag: #c93c5b;
+  }
+  .style-linear:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: lch(90.451 1.2 272);
+    --muted-foreground: lch(39.452 1.425 272);
+    --muted: lch(14.006 0.593 272);
+    --border: lch(18.48 1.48 272);
+    --popover: lch(16.433 1.3 272);
+    --popover-foreground: lch(100 0 272);
+    --editor-code-comment: #6b6f76;
+    --editor-code-keyword: #c49bff;
+    --editor-code-operator: #9ea3ad;
+    --editor-code-punctuation: #9ea3ad;
+    --editor-code-string: #7fd19b;
+    --editor-code-regex: #f2a55c;
+    --editor-code-number: #f2a55c;
+    --editor-code-constant: #f2a55c;
+    --editor-code-function: #8ab4ff;
+    --editor-code-type: #f0c46c;
+    --editor-code-property: #6fd3d9;
+    --editor-code-attribute: #6fd3d9;
+    --editor-code-tag: #ff8fa3;
   }
 }
 

@@ -225,7 +225,7 @@ export function MentionRow({
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="cn-mention-menu truncate font-medium" />
         {item.detail && (
-          <span className="truncate text-[light-dark(#6e6e6e,_#afafaf)] group-data-highlighted/item:text-[light-dark(#6e6e6e,_#afafaf)] cn-mention-menu-row">{item.detail}</span>
+          <span className="truncate text-foreground/60 dark:text-muted-foreground group-data-highlighted/item:text-foreground/60 dark:group-data-highlighted/item:text-muted-foreground cn-mention-menu-row">{item.detail}</span>
         )}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
@@ -238,7 +238,7 @@ export function MentionRow({
         <span aria-hidden className="cn-mention-menu-row-icon-size flex size-4 flex-none items-center justify-center">
           <KindIcon item={item} />
         </span>
-        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-[light-dark(#6e6e6e,_#afafaf)]">
+        <span data-slot="mention-identifier" className="w-[4em] flex-none whitespace-nowrap text-foreground/60 dark:text-muted-foreground">
           {item.identifier}
         </span>
         <MenuLabel option={option} className="min-w-0 flex-1 truncate" />

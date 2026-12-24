@@ -264,17 +264,17 @@ export function BlockRow({
   const { icon, description, shortcut, markdown, action } = option.completion;
   return (
     <span data-slot="slash-menu-row" className={cn("contents", className)} {...props}>
-      <span className="flex size-4 flex-none items-center justify-center border w-11.5 h-11.5 rounded-[4px] border-[color:light-dark(rgb(55_53_47_/_0.09),_rgb(255_255_255_/_0.094))] bg-background text-[color:light-dark(#383836,_#e6e5e3)] cn-slash-menu-block-row">
+      <span className="flex size-4 flex-none items-center justify-center border w-11.5 h-11.5 rounded-[4px] border-border/70 bg-background text-foreground/95 cn-slash-menu-block-row">
         {icon}
       </span>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {action && <span className="text-[light-dark(#716f6b,_#999793)] cn-slash-menu-block-row-menu-muted"> · {action}</span>}
+        {action && <span className="text-foreground/68 dark:text-foreground/59 cn-slash-menu-block-row-menu-muted"> · {action}</span>}
         {description && (
           <>
             {" "}
-            <span className="truncate text-xs text-[light-dark(#716f6b,_#999793)] block cn-slash-menu-block-row-description-display">{description}</span>
+            <span className="truncate text-xs text-foreground/68 dark:text-foreground/59 block cn-slash-menu-block-row-description-display">{description}</span>
           </>
         )}
       </span>
@@ -286,7 +286,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-markdown"
-              className="font-sans text-xs leading-(--text-xs--line-height) block text-[light-dark(#a19e99,_#7d7a75)]"
+              className="font-sans text-xs leading-(--text-xs--line-height) block text-foreground/45.5"
             >
               {markdown}
             </kbd>
@@ -296,7 +296,7 @@ export function BlockRow({
               aria-hidden
               dir="ltr"
               data-slot="slash-menu-shortcut"
-              className="font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-[light-dark(#a19e99,_#7d7a75)] flex"
+              className="font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-foreground/45.5 flex"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>

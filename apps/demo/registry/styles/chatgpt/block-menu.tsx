@@ -150,7 +150,7 @@ function Items({
   );
 }
 
-const sectionLabel = "font-normal text-[length:14px] text-[light-dark(#6e6e6e,_#afafaf)] pt-2 px-2 pb-1 leading-[calc(1/0.75)] cn-block-menu-section";
+const sectionLabel = "font-normal text-[length:14px] text-foreground/60 dark:text-muted-foreground pt-2 px-2 pb-1 leading-[calc(1/0.75)] cn-block-menu-section";
 
 /**
  * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the

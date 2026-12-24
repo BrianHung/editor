@@ -13,11 +13,11 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const grip =
-  "z-40 flex items-center justify-center border bg-popover text-muted-foreground outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[8px] border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)] cn-table-controls-grip";
+  "z-40 flex items-center justify-center border bg-popover text-muted-foreground outline-none hover:text-popover-foreground focus-visible:editor-focus-ring data-active:bg-primary data-active:text-white rounded-[8px] border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] cn-table-controls-grip";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // In `--muted-foreground`, filled `--accent`, as the menus' quiet parts are.
 const add =
-  "z-40 flex items-center justify-center border border-transparent text-muted-foreground opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[8px] hover:bg-[#2476d6] data-dragging:bg-[#2476d6] cn-table-controls-add";
+  "z-40 flex items-center justify-center border border-transparent text-muted-foreground opacity-0 outline-none transition-opacity delay-50 duration-150 hover:opacity-100 focus-visible:opacity-100 data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-3.5 rounded-[8px] hover:bg-primary data-dragging:bg-primary cn-table-controls-add";
 
 /*
  * The grips and "+" bars stay plain elements rather than your Button: they are drag handles, sized

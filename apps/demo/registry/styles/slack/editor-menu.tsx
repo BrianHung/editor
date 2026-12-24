@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[6px] border-0 border-transparent py-2 px-0 shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:rounded-[4px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3 cn-editor-menu-surface";
+  "font-sans bg-popover font-normal text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[6px] border-0 border-transparent py-2 px-0 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:rounded-[4px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3 cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -40,11 +40,11 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 min-h-8 rounded-none px-4 text-[length:15px] leading-[unset] data-highlighted:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] data-highlighted:text-current data-popup-open:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-[color:#fff] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:focus-visible:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:focus-visible:text-[color:#fff] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:data-focus-visible:bg-[color:light-dark(#1264a3,_#0a77a7)] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:data-focus-visible:text-[color:#fff] [:where([data-keys])_&]:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-[color:light-dark(#1264a3,_#0a77a7)] [:where([data-keys])_&]:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-[color:#fff] [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-popup-open:bg-[color:light-dark(#1264a3,_#0a77a7)] cn-editor-menu-item";
+  "group/item flex cursor-default select-none items-center gap-2 py-1 outline-none data-disabled:opacity-50 min-h-8 rounded-none px-4 text-[length:15px] leading-[unset] data-highlighted:bg-muted-foreground/9.5 data-highlighted:text-current data-popup-open:bg-muted-foreground/9.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring/71 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-white [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:focus-visible:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:focus-visible:bg-ring/71 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:focus-visible:text-white [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:data-focus-visible:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:data-focus-visible:bg-ring/71 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:data-focus-visible:text-white [:where([data-keys])_&]:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring dark:[:where([data-keys])_&]:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:bg-ring/71 [:where([data-keys])_&]:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-highlighted:text-white [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-popup-open:bg-ring dark:[&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:data-popup-open:bg-ring/71 cn-editor-menu-item";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
-  "group-focus-visible/item:text-[light-dark(#454447,_#b9babd)] group-data-focus-visible/item:text-[light-dark(#454447,_#b9babd)] in-data-keys:group-data-highlighted/item:text-[light-dark(#454447,_#b9babd)] cn-editor-menu-highlighted-muted";
+  "group-focus-visible/item:text-foreground/83.5 group-data-focus-visible/item:text-foreground/83.5 in-data-keys:group-data-highlighted/item:text-foreground/83.5 cn-editor-menu-highlighted-muted";
 
 /** The menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
 const OpenSubmenu = createContext<{ current: MenuPrimitive.Root.Actions | null } | null>(null);
@@ -203,7 +203,7 @@ function EditorMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props
   return (
     <MenuPrimitive.GroupLabel
       data-slot="editor-menu-label"
-      className={cn("pt-1.5 pb-1 text-xs leading-[1.2] px-4 font-normal text-[light-dark(#454447,_#b9babd)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1", className)}
+      className={cn("pt-1.5 pb-1 text-xs leading-[1.2] px-4 font-normal text-foreground/83.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1", className)}
       {...props}
     />
   );
@@ -235,7 +235,7 @@ function EditorMenuShortcut({
       dir="ltr"
       data-slot="editor-menu-shortcut"
       className={cn(
-        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-[light-dark(#454447,_#b9babd)]",
+        "ml-auto flex flex-none gap-0 font-normal font-sans text-xs leading-(--text-xs--line-height) tracking-[normal] text-foreground/83.5",
         highlightedMuted,
         className,
       )}
@@ -279,7 +279,7 @@ function Row({ icon, description, children }: RowProps & { children?: ReactNode 
         {description && (
           // Its gap is its ::before's padding, which takes the description's display: beside the label
           // it is room, under it an empty line of no height, so a description never starts indented.
-          <span className="hidden before:ps-1 before:content-[''] before:[display:inherit] text-[light-dark(#454447,_#b9babd)] cn-editor-menu-row">{description}</span>
+          <span className="hidden before:ps-1 before:content-[''] before:[display:inherit] text-foreground/83.5 cn-editor-menu-row">{description}</span>
         )}
       </span>
     </>
@@ -469,7 +469,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
       <Row icon={icon} description={description}>
         {children}
       </Row>
-      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-[light-dark(#454447,_#b9babd)] cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
+      <EditorIcons.chevronRight aria-hidden className={cn("size-3.5 flex-none text-foreground/83.5 cn-editor-menu-submenu-trigger-icon", highlightedMuted)} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

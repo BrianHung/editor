@@ -25,25 +25,44 @@
   editor-components.state;
 @layer editor-components.styles {
   .style-chatgpt {
+    color-scheme: light;
     --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
-    --foreground: light-dark(#0d0d0d, #ededed);
+    --foreground: #0d0d0d;
     --editor-font-size: 16px;
     --editor-line-height: 26px;
-    --muted-foreground: light-dark(#8f8f8f, #afafaf);
-    --muted: light-dark(#ececec, #424242);
-    --editor-code-keyword: light-dark(#ab4f7a, #ff678d);
-    --editor-code-operator: light-dark(#ab4f7a, #08c0ef);
-    --editor-code-variable: light-dark(#643cae, #ffa359);
-    --editor-code-type: light-dark(#643cae, #d568ea);
-    --editor-code-function: light-dark(#643cae, #9d6afb);
-    --editor-code-number: light-dark(#ac4f23, #68cdf2);
-    --editor-code-string: light-dark(#3a843f, #5ecc71);
-    --editor-code-punctuation: light-dark(currentColor, #636363);
-    --editor-code-comment: light-dark(#4f4f4f, #737373);
+    --muted-foreground: #8f8f8f;
+    --muted: #ececec;
+    --editor-code-keyword: #ab4f7a;
+    --editor-code-operator: #ab4f7a;
+    --editor-code-variable: #643cae;
+    --editor-code-type: #643cae;
+    --editor-code-function: #643cae;
+    --editor-code-number: #ac4f23;
+    --editor-code-string: #3a843f;
+    --editor-code-punctuation: currentColor;
+    --editor-code-comment: #4f4f4f;
     --editor-code-comment-font-style: italic;
-    --primary: light-dark(#0169cc, #339cff);
-    --popover: light-dark(#fff, #212121);
-    --popover-foreground: light-dark(#0d0d0d, #ededed);
+    --primary: #0169cc;
+    --popover: #fff;
+    --popover-foreground: #0d0d0d;
+  }
+  .style-chatgpt:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: #ededed;
+    --muted-foreground: #afafaf;
+    --muted: #424242;
+    --editor-code-keyword: #ff678d;
+    --editor-code-operator: #08c0ef;
+    --editor-code-variable: #ffa359;
+    --editor-code-type: #d568ea;
+    --editor-code-function: #9d6afb;
+    --editor-code-number: #68cdf2;
+    --editor-code-string: #5ecc71;
+    --editor-code-punctuation: #636363;
+    --editor-code-comment: #737373;
+    --primary: #339cff;
+    --popover: #212121;
+    --popover-foreground: #ededed;
   }
 }
 

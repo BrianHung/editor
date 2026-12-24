@@ -55,7 +55,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
         <Checkbox
           checked={decorative}
           onCheckedChange={(checked) => onAltChange(checked ? "" : null)}
-          className="dark:bg-transparent border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] cn-image-controls-checkbox"
+          className="dark:bg-transparent border-muted-foreground/10 cn-image-controls-checkbox"
         />
         {say("Decorative: screen readers skip it")}
       </label>

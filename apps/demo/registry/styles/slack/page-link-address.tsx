@@ -31,7 +31,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
 
 /** A small button over your ghost `Button`, in the toolbar's hover color. */
 const button =
-  "h-6 flex-none gap-1 border-0 px-1 font-normal text-[length:inherit] hover:text-popover-foreground rounded-[4px] text-[light-dark(#454447,_#b9babd)] hover:bg-transparent dark:hover:bg-transparent cn-page-link-address";
+  "h-6 flex-none gap-1 border-0 px-1 font-normal text-[length:inherit] hover:text-popover-foreground rounded-[4px] text-foreground/83.5 hover:bg-transparent dark:hover:bg-transparent cn-page-link-address";
 
 /** The address, Copy and Edit, which puts the cursor in the link and opens its field (⌘K's). */
 function LinkAddress({ href, from }: { href: string; from: number }) {
@@ -46,7 +46,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
     setTimeout(() => !view.isDestroyed && openLink(view));
   };
   return (
-    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-[light-dark(#454447,#b9babd)]">
+    <p data-slot="page-link-address" className="flex min-w-0 items-center gap-1 text-foreground/83.5">
       <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <Button

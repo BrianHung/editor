@@ -4,17 +4,17 @@ import type { ComponentProps, ComponentType } from "react";
 export type Icon = ComponentType<SFIconProps>;
 
 /** The box's text, and its quieter labels. */
-export const TEXT = "text-[color:light-dark(rgb(0_0_0_/_0.9),_rgb(255_255_255_/_0.93))]";
-export const MUTED = "text-[color:light-dark(rgb(0_0_0_/_0.6),_rgb(255_255_255_/_0.57))]";
-export const HOVER = "hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))]";
+export const TEXT = "text-foreground";
+export const MUTED = "text-muted-foreground";
+export const HOVER = "hover:bg-muted-foreground/15";
 
 /** Hover fills it; pressed, or open and hovered, fills it darker. */
-export const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))] active:bg-[color:light-dark(rgb(0_0_0_/_0.145),_rgb(255_255_255_/_0.144))] data-popup-open:hover:bg-[color:light-dark(rgb(0_0_0_/_0.145),_rgb(255_255_255_/_0.144))]`;
+export const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary ${HOVER} data-popup-open:bg-muted-foreground/15 active:bg-muted-foreground/24.5 data-popup-open:hover:bg-muted-foreground/24.5`;
 /**
  * An icon button over your ghost `Button`: its hover fill, press and icons' size are these classes;
  * its color is the row's.
  */
-export const ICON = `border-0 bg-clip-border font-normal transition-none text-current hover:text-current aria-expanded:text-current active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-4 hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))] dark:hover:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))] aria-expanded:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.075))] active:[&:not([aria-haspopup])]:[translate:none] cn-claude-composer-icon ${BUTTON} size-7 rounded-[8px]`;
+export const ICON = `border-0 bg-clip-border font-normal transition-none text-current hover:text-current aria-expanded:text-current active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-4 hover:bg-muted-foreground/15 aria-expanded:bg-muted-foreground/15 active:[&:not([aria-haspopup])]:[translate:none] cn-claude-composer-icon ${BUTTON} size-7 rounded-[8px]`;
 
 /** Claude's own line glyphs: a 20px box, 1.25px strokes with round ends. */
 function Glyph({ className, ...props }: ComponentProps<"svg">) {

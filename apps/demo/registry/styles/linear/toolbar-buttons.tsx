@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[9999px] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] duration-0 hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] hover:text-[light-dark(lch(20_1_282),_lch(91.178_1.425_272))] dark:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] aria-expanded:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] data-active:bg-[light-dark(lch(94.854_0.5_282),_lch(18.233_1.75_272))] data-active:text-[light-dark(lch(9.794_0_282),_lch(91.178_1.425_272))] data-active:hover:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] data-popup-open:bg-[light-dark(lch(93_0_282),_lch(15.42_1.75_272))] aria-expanded:text-[light-dark(lch(40_1_282),lch(64.714_1.425_272))] cn-toolbar-buttons";
+  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none dark:hover:bg-accent aria-disabled:opacity-40 rounded-[9999px] text-foreground/77.5 dark:text-foreground/62 duration-0 hover:bg-muted hover:text-foreground aria-expanded:bg-muted data-active:bg-border/57 data-active:text-popover-foreground dark:data-active:text-popover-foreground/88 data-active:hover:bg-muted data-popup-open:bg-muted aria-expanded:text-foreground/77.5 dark:aria-expanded:text-foreground/62 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-4";
@@ -61,7 +61,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-[light-dark(lch(86.5_0_282),_lch(38.03_1.93_272))]", className)}
+      className={cn("mx-0.5 my-1 bg-popover-foreground/20", className)}
       {...props}
     />
   );

@@ -33,7 +33,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       aria-hidden
       dir="ltr"
       data-slot="autocomplete-row-shortcut"
-      className="ml-auto flex-none font-sans hidden font-medium text-[length:11px] tracking-[normal] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1 leading-(--text-xs--line-height)"
+      className="ml-auto flex-none font-sans hidden font-medium text-[length:11px] tracking-[normal] text-foreground/77.5 dark:text-foreground/62 gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1 leading-(--text-xs--line-height)"
     >
       {typeof keys === "string"
         ? keys
@@ -106,7 +106,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="autocomplete-row-badge"
-      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-[color:light-dark(lch(95_0_282),_lch(20.82_1.3_272))] text-[length:11px] rounded-[4px] leading-none", className)}
+      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-muted-foreground/16 text-[length:11px] rounded-[4px] leading-none", className)}
       {...props}
     />
   );
@@ -127,15 +127,15 @@ export function MenuRow({
       {icon && (
         <span
           aria-hidden
-          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-autocomplete-row-menu-row"
+          className="flex flex-none items-center justify-center group-data-highlighted/item:text-inherit size-5 text-foreground/77.5 dark:text-foreground/62 cn-autocomplete-row-menu-row"
         >
           {icon}
         </span>
       )}
       <span className="cn-autocomplete-row-menu-row-description-gap flex min-w-0 flex-1 items-center gap-1">
         <MenuLabel option={option} className="truncate" />
-        {action && <span className="flex-none text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
-        {detail && <span className="flex-none text-[length:inherit] text-[light-dark(lch(40_1_282),_lch(64.714_1.425_272))] hidden cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
+        {action && <span className="flex-none text-foreground/77.5 dark:text-foreground/62 cn-autocomplete-row-menu-row-menu-muted"> · {action}</span>}
+        {detail && <span className="flex-none text-[length:inherit] text-foreground/77.5 dark:text-foreground/62 hidden cn-autocomplete-row-menu-row-detail-size">{detail}</span>}
         {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}

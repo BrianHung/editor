@@ -119,7 +119,7 @@ export function NotionPage({ className, ...props }: Omit<ComponentProps<"div">, 
           data-slot="notion-page"
           data-style="notion"
           className={cn(
-            "style-notion @container flex min-h-0 flex-1 flex-row bg-[color:light-dark(#fff,_#191919)] text-[color:light-dark(#2c2c2b,_#f0efed)] font-[family-name:ui-sans-serif,_-apple-system,_BlinkMacSystemFont,_Segoe_UI_Variable_Display,_Segoe_UI,_Helvetica,_Apple_Color_Emoji,_Arial,_sans-serif]",
+            "style-notion @container flex min-h-0 flex-1 flex-row bg-background text-foreground font-[family-name:ui-sans-serif,_-apple-system,_BlinkMacSystemFont,_Segoe_UI_Variable_Display,_Segoe_UI,_Helvetica,_Apple_Color_Emoji,_Arial,_sans-serif]",
             className,
           )}
           {...props}
@@ -215,7 +215,7 @@ function CommentActions() {
         variant="ghost"
         size="icon"
         aria-label="Mention"
-        className="size-6 rounded-[6px] border-0 bg-clip-border transition-none hover:text-muted-foreground aria-expanded:text-muted-foreground dark:hover:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-4 data-active:text-[color:#2783de] hover:bg-muted text-[color:light-dark(#383836,_#e6e5e3)] data-popup-open:bg-muted aria-expanded:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page"
+        className="size-6 rounded-[6px] border-0 bg-clip-border transition-none hover:text-muted-foreground aria-expanded:text-muted-foreground dark:hover:bg-accent active:not-aria-[haspopup]:translate-y-[1px] [&_svg:not([class*='size-'])]:size-4 data-active:text-primary hover:bg-muted text-foreground/95 data-popup-open:bg-muted aria-expanded:bg-muted active:[&:not([aria-haspopup])]:[translate:none] cn-notion-page"
         onMouseDown={keepFocus()}
         onClick={() => run(autocompletion.openWith("@"))}
       >
@@ -236,10 +236,12 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
   return (
     <nav
       aria-hidden
-      className="hidden w-60 shrink-0 flex-col gap-px border-[color:light-dark(#f0efed,_rgb(255_255_255_/_0.055))] border-r bg-[color:light-dark(#f9f8f7,_#202020)] px-2 pt-2 text-[color:light-dark(#5f5e59,_#9b9b9b)] @min-[880px]:flex"
+      className="hidden w-60 shrink-0 flex-col gap-px border-muted-foreground/17.5 border-r bg-border/24 px-2 pt-2 text-foreground/76.5 dark:text-primary-foreground/56.5 @min-[880px]:flex"
     >
-      <div className="flex h-8 items-center gap-2 px-2 font-medium text-[color:light-dark(#2c2c2b,_#f0efed)] text-[14px]">
-        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-[color:#e16259] font-semibold text-[12px] text-white">A</span>
+      <div className="flex h-8 items-center gap-2 px-2 font-medium text-foreground text-[14px]">
+        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-destructive/66.5 dark:bg-destructive/88 font-semibold text-[12px] text-white">
+          A
+        </span>
         <span className="truncate">Atlas</span>
         <SFChevronDown size={10} className="opacity-60" />
         <span className="ml-auto flex size-7 items-center justify-center">
@@ -252,15 +254,16 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
           {label}
         </div>
       ))}
-      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[color:light-dark(#a19e99,_#9b9b9b)] text-[12px]">Private</div>
+      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-muted-foreground/95.5 dark:text-primary-foreground/56.5 text-[12px]">
+        Private
+      </div>
       {PAGES.map((p) => (
-        <div
-          key={p.title}
-          className={p.active ? `${row} bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] text-[color:light-dark(#2c2c2b,_#f0efed)]` : row}
-        >
+        <div key={p.title} className={p.active ? `${row} bg-muted text-foreground` : row}>
           <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
           <span className="truncate">{p.title}</span>
-          {moved.has(p.title) && <span className="ml-auto text-[color:light-dark(#a19e99,_#9b9b9b)] text-[12px]">{moved.get(p.title)?.length}</span>}
+          {moved.has(p.title) && (
+            <span className="ml-auto text-muted-foreground/95.5 dark:text-primary-foreground/56.5 text-[12px]">{moved.get(p.title)?.length}</span>
+          )}
         </div>
       ))}
     </nav>
@@ -270,19 +273,16 @@ function Sidebar({ moved }: { moved: MovedBlocks }) {
 function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void; crumbSlot: (slot: HTMLSpanElement | null) => void }) {
   return (
     <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]">
-      <span
-        aria-hidden
-        className="hidden h-6 items-center rounded-[4px] px-1.5 text-[color:light-dark(#7d7a75,_#9b9b9b)] @min-[880px]:hidden @min-[480px]:flex"
-      >
+      <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 text-foreground/62 @min-[880px]:hidden @min-[480px]:flex">
         Atlas
       </span>
-      <span aria-hidden className="hidden text-[color:light-dark(rgb(55_53_47_/_0.35),_rgb(255_255_255_/_0.2))] @min-[880px]:hidden @min-[480px]:inline">
+      <span aria-hidden className="hidden text-muted-foreground/70.5 @min-[880px]:hidden @min-[480px]:inline">
         /
       </span>
       <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" />
       <div className="ml-auto flex items-center gap-1">
         <span aria-hidden className="contents">
-          <span className="hidden px-2 text-[color:light-dark(#a19e99,_#9b9b9b)] @min-[560px]:inline">Edited just now</span>
+          <span className="hidden px-2 text-muted-foreground/95.5 dark:text-primary-foreground/56.5 @min-[560px]:inline">Edited just now</span>
           <span className="flex h-7 items-center rounded-[4px] px-2">Share</span>
           <span className="flex size-7 items-center justify-center">
             <SFStar size={16} />
@@ -326,7 +326,7 @@ function PageMenu({ container }: { container: HTMLElement | null }) {
     <EditorMenu>
       <EditorMenuTrigger
         aria-label="Page settings"
-        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-[color:light-dark(rgb(33_27_23_/_0.05),_rgb(255_255_255_/_0.055))] focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
         <SFEllipsis size={16} />
       </EditorMenuTrigger>

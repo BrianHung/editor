@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)]",
-            "bg-popover text-popover-foreground rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] font-[435] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)]",
+            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
+            "bg-popover text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 font-[435] shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)]",
             menuEnter,
             className,
           )}
@@ -161,7 +161,7 @@ export function CodeLanguageMenu({
             aria-label={say("Search languages")}
             placeholder={say("Search for a language…")}
             data-slot="code-language-menu-search"
-            className="h-7 flex-none px-2 text-sm outline-none placeholder:text-muted-foreground m-[0.25rem_0.25rem_0] rounded-[6px] bg-[color:color-mix(in_srgb,_light-dark(#f0f0f0,_#2a2a2a)_40%,_transparent)]"
+            className="h-7 flex-none px-2 text-sm outline-none placeholder:text-muted-foreground m-[0.25rem_0.25rem_0] rounded-[6px] bg-[color:color-mix(in_srgb,_--alpha(var(--border)/49%)_40%,_transparent)] dark:bg-[color:color-mix(in_srgb,_--alpha(var(--color-black)/12.5%)_40%,_transparent)]"
           />
           <Combobox.Empty className="flex min-h-7 items-center text-sm text-muted-foreground empty:hidden px-[calc(6px_+_--spacing(2))] cn-code-language-menu-empty">
             {say("No languages")}

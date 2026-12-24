@@ -150,8 +150,8 @@ export function CodeLanguageMenu({
           {...props}
           className={cn(
             "data-[side=bottom]:mt-1 data-[side=top]:mb-1",
-            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none",
-            "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
+            "flex max-h-[min(var(--available-height),15rem)] w-[min(12rem,var(--available-width))] flex-col overflow-hidden font-sans outline-none dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
+            "bg-popover font-normal text-popover-foreground rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
             menuEnter,
             className,
           )}
@@ -161,9 +161,9 @@ export function CodeLanguageMenu({
             aria-label={say("Search languages")}
             placeholder={say("Search for a language…")}
             data-slot="code-language-menu-search"
-            className="h-7 flex-none px-2 text-sm outline-none m-[0.25rem_0.25rem_0] bg-[color:color-mix(in_srgb,_light-dark(#f0f0f0,_#2a2a2a)_40%,_transparent)] rounded-[6px] placeholder:text-[light-dark(#454447,#b9babd)]"
+            className="h-7 flex-none px-2 text-sm outline-none m-[0.25rem_0.25rem_0] bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/90%)_40%,_transparent)] dark:bg-[color:color-mix(in_srgb,_--alpha(var(--muted)/80%)_40%,_transparent)] rounded-[6px] placeholder:text-foreground/83.5"
           />
-          <Combobox.Empty className="flex min-h-7 items-center empty:hidden text-[light-dark(#454447,_#b9babd)] px-[calc(0px_+_--spacing(2))] text-[length:15px] leading-(--text-sm--line-height) cn-code-language-menu-empty">
+          <Combobox.Empty className="flex min-h-7 items-center empty:hidden text-foreground/83.5 px-[calc(0px_+_--spacing(2))] text-[length:15px] leading-(--text-sm--line-height) cn-code-language-menu-empty">
             {say("No languages")}
           </Combobox.Empty>
           <Combobox.List className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] empty:hidden py-2 px-0 cn-code-language-menu-list">

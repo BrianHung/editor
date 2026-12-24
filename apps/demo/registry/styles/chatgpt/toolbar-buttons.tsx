@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 h-9 min-w-9 rounded-[9999px] text-[light-dark(#5d5d5d,_#afafaf)] duration-0 hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] hover:text-[light-dark(#5d5d5d,_#afafaf)] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] aria-expanded:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] aria-expanded:text-[light-dark(#5d5d5d,_#afafaf)] data-active:bg-transparent data-active:text-[light-dark(#0d0d0d,_#fff)] data-active:hover:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.05),_rgb(255_255_255_/_0.1))] cn-toolbar-buttons";
+  "gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none dark:hover:bg-accent aria-disabled:opacity-40 h-9 min-w-9 rounded-[9999px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-4";

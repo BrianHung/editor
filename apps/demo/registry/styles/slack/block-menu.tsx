@@ -150,7 +150,7 @@ function Items({
   );
 }
 
-const sectionLabel = "pt-1.5 pb-1 text-xs leading-[calc(1/0.75)] px-4 font-normal text-[light-dark(#454447,_#b9babd)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 cn-block-menu-section";
+const sectionLabel = "pt-1.5 pb-1 text-xs leading-[calc(1/0.75)] px-4 font-normal text-foreground/83.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pt-1.5 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:px-6 [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:pb-1 cn-block-menu-section";
 
 /**
  * A ⋯ button that opens the menu of the block it is in: `children`, the same actions as the

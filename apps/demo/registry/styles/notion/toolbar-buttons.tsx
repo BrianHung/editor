@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[6px] text-[light-dark(#383836,_#e6e5e3)] duration-0 hover:bg-muted hover:text-[light-dark(#383836,_#e6e5e3)] dark:hover:bg-muted aria-expanded:bg-muted aria-expanded:text-[light-dark(#383836,_#e6e5e3)] data-active:bg-transparent data-active:text-[#2783de] data-active:hover:bg-muted data-popup-open:bg-muted cn-toolbar-buttons";
+  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[6px] text-foreground/95 duration-0 hover:bg-muted hover:text-foreground/95 dark:hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground/95 data-active:bg-transparent data-active:text-primary data-active:hover:bg-muted data-popup-open:bg-muted cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "cn-toolbar-buttons-icon size-4";
@@ -61,7 +61,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-[light-dark(rgb(42_28_0_/_0.07),_rgb(255_255_243_/_0.082))]", className)}
+      className={cn("mx-0.5 my-1 bg-accent dark:bg-orange-50/8.5", className)}
       {...props}
     />
   );

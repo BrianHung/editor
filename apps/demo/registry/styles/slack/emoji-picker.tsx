@@ -14,23 +14,23 @@ import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
-  "flex size-7 flex-none items-center justify-center outline-none rounded-none hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] focus-visible:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] aria-pressed:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))] cn-emoji-picker-icon";
+  "flex size-7 flex-none items-center justify-center outline-none rounded-none hover:bg-muted-foreground/9.5 focus-visible:bg-muted-foreground/9.5 aria-pressed:bg-muted-foreground/9.5 cn-emoji-picker-icon";
 
 /** The search field, with the skin tone menu at its end. */
 function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
   return (
     <div data-slot="emoji-picker-header" className="flex h-10 flex-none items-center gap-1 border-b pr-1.5 pl-3 border-transparent">
       <EmojiPicker.Search data-slot="emoji-picker-search" className="relative flex h-full min-w-0 flex-1 items-center">
-        <EditorIcons.search aria-hidden className="pointer-events-none absolute left-0 size-4 text-[light-dark(#454447,_#b9babd)] cn-emoji-picker-search-icon" />
+        <EditorIcons.search aria-hidden className="pointer-events-none absolute left-0 size-4 text-foreground/83.5 cn-emoji-picker-search-icon" />
         <EmojiPicker.SearchInput
           data-slot="emoji-picker-search-input"
           // A popover's first focus, so typing searches at once.
           autoFocus={autoFocus}
-          className="h-full w-full bg-transparent pr-7 pl-6 outline-none [&::-webkit-search-cancel-button]:appearance-none placeholder:text-[light-dark(#454447,_#b9babd)]"
+          className="h-full w-full bg-transparent pr-7 pl-6 outline-none [&::-webkit-search-cancel-button]:appearance-none placeholder:text-foreground/83.5"
         />
         <EmojiPicker.SearchClear
           data-slot="emoji-picker-search-clear"
-          className="absolute right-0 flex size-6 items-center justify-center rounded-none text-[light-dark(#454447,_#b9babd)] hover:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))]"
+          className="absolute right-0 flex size-6 items-center justify-center rounded-none text-foreground/83.5 hover:bg-muted-foreground/9.5"
         >
           <EditorIcons.close aria-hidden className="size-3.5" />
         </EmojiPicker.SearchClear>
@@ -41,7 +41,7 @@ function EmojiSearch({ autoFocus }: { autoFocus: boolean }) {
         </EmojiPicker.SkinToneTrigger>
         <EmojiPicker.SkinToneOptions
           data-slot="emoji-picker-skin-tone-options"
-          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex bg-popover p-0.5 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]"
+          className="-translate-y-1/2 absolute end-0 top-1/2 z-10 flex bg-popover p-0.5 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]"
         >
           {(tone) => (
             <EmojiPicker.SkinToneOption data-slot="emoji-picker-skin-tone-option" tone={tone} className={ICON_BUTTON}>
@@ -64,7 +64,7 @@ function EmojiGrid() {
         data-slot="emoji-picker-list"
         className="outline-none"
         renderEmptyState={({ status, retry }) => (
-          <div data-slot="emoji-picker-empty" className="py-6 text-center text-[light-dark(#454447,_#b9babd)]">
+          <div data-slot="emoji-picker-empty" className="py-6 text-center text-foreground/83.5">
             {status === "loading" ? (
               say("Loading…")
             ) : status === "error" ? (
@@ -81,13 +81,13 @@ function EmojiGrid() {
           <EmojiPicker.ListSection data-slot="emoji-picker-section">
             <EmojiPicker.ListSectionTitle
               data-slot="emoji-picker-section-title"
-              className="flex items-center bg-popover px-1.5 pt-2 pb-1 font-medium text-xs text-[light-dark(#454447,_#b9babd)]"
+              className="flex items-center bg-popover px-1.5 pt-2 pb-1 font-medium text-xs text-foreground/83.5"
             />
             <EmojiPicker.ListItems>
               {() => (
                 <EmojiPicker.ListCell
                   data-slot="emoji-picker-cell"
-                  className="flex cursor-default items-center justify-center outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary rounded-none data-highlighted:bg-[light-dark(rgb(29_28_29_/_0.06),_rgb(248_248_248_/_0.06))]"
+                  className="flex cursor-default items-center justify-center outline-none data-focus-visible:outline-2 data-focus-visible:outline-primary rounded-none data-highlighted:bg-muted-foreground/9.5"
                 />
               )}
             </EmojiPicker.ListItems>
@@ -123,7 +123,7 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
         {() => (
           <EmojiPicker.CategoryNavTab
             data-slot="emoji-picker-category"
-            className={cn(ICON_BUTTON, "data-active:text-popover-foreground [&_svg]:size-4 text-[light-dark(#454447,_#b9babd)]")}
+            className={cn(ICON_BUTTON, "data-active:text-popover-foreground [&_svg]:size-4 text-foreground/83.5")}
           />
         )}
       </EmojiPicker.CategoryNav>
@@ -178,8 +178,8 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         finalFocus={focus.finalFocus}
         className={cn(
           "block w-auto origin-(--transform-origin) gap-0 overflow-hidden p-0 text-[length:inherit] text-inherit outline-none",
-          "bg-popover ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_light-dark(rgb(29_28_29_/_0.13),_rgb(232_232_232_/_0.13)),_0_4px_12px_0_rgb(0_0_0_/_0.08)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+          "bg-popover ring-0 rounded-[6px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--foreground)/9%)]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/21.5%),_0_4px_12px_0_var(--popover)]",
         )}
       >
         <EmojiPickerPanel

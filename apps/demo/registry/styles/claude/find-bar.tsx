@@ -42,14 +42,14 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string
 
 /** An icon button over your ghost `Button`, 28px square. */
 const iconButton =
-  "size-7 flex-none border-0 p-0 disabled:opacity-40 disabled:hover:bg-transparent rounded-[8px] text-muted-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] hover:text-muted-foreground dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-find-bar-icon";
+  "size-7 flex-none border-0 p-0 dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent rounded-[8px] text-muted-foreground hover:bg-border/62.5 hover:text-muted-foreground cn-find-bar-icon";
 
 /** A word button, Replace and All, over your ghost `Button`. */
 const textButton =
-  "h-7 flex-none gap-0 border-0 px-2 text-sm disabled:opacity-40 disabled:hover:bg-transparent rounded-[8px] text-muted-foreground hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] hover:text-muted-foreground dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] cn-find-bar-text";
+  "h-7 flex-none gap-0 border-0 px-2 text-sm dark:hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent rounded-[8px] text-muted-foreground hover:bg-border/62.5 hover:text-muted-foreground cn-find-bar-text";
 
 /** A field over your `InputGroup`, in the menu's border and the toolbar's height. */
-const field = "h-7 w-auto min-w-0 flex-1 dark:bg-transparent focus-within:border-primary rounded-[8px] border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] cn-find-bar-field";
+const field = "h-7 w-auto min-w-0 flex-1 dark:bg-transparent focus-within:border-primary rounded-[8px] border-muted-foreground/10 cn-find-bar-field";
 
 /** The text in a field, over your `InputGroupInput`. */
 const input = "cn-find-bar-input h-full px-2 py-0 text-base placeholder:text-muted-foreground sm:text-sm md:text-sm [&::-webkit-search-cancel-button]:hidden";
@@ -98,8 +98,8 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",
-          "bg-popover text-popover-foreground ring-0 rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)]",
-          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)]",
+          "bg-popover text-popover-foreground ring-0 rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)]",
+          "data-open:animate-none data-closed:animate-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
           className,
         )}
         {...props}
@@ -203,7 +203,7 @@ function FindQuery() {
         title={say("Options")}
         aria-label={on.length ? `${say("Options")}: ${on.map(({ label }) => say(label)).join(", ")}` : say("Options")}
         data-active={on.length ? "" : undefined}
-        className="text-muted-foreground hover:text-muted-foreground data-active:text-accent-foreground rounded-[8px] hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] dark:hover:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] data-active:bg-[#2476d6] data-popup-open:bg-[light-dark(rgb(0_0_0_/_0.075),_rgb(255_255_255_/_0.075))] data-pressed:text-[color:light-dark(rgb(0_0_0_/_0.9),_#fff)] data-pressed:hover:text-[color:light-dark(rgb(0_0_0_/_0.9),_#fff)] cn-find-bar-toggle"
+        className="text-muted-foreground hover:text-muted-foreground dark:hover:bg-accent data-active:text-accent-foreground rounded-[8px] hover:bg-border/62.5 data-active:bg-primary data-popup-open:bg-border/62.5 data-pressed:text-foreground dark:data-pressed:text-white data-pressed:hover:text-foreground dark:data-pressed:hover:text-white cn-find-bar-toggle"
       >
         <EditorIcons.findOptions aria-hidden className="cn-find-bar-icon-icon-size size-4" />
       </EditorMenuTrigger>

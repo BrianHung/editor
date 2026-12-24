@@ -106,7 +106,7 @@ export function MenuBadge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="autocomplete-row-badge"
-      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-[color:#2476d6] text-[length:11px] rounded-[4px] leading-none", className)}
+      className={cn("flex-none px-1 py-0.5 font-medium text-primary bg-primary text-[length:11px] rounded-[4px] leading-none", className)}
       {...props}
     />
   );

@@ -39,7 +39,7 @@ export const messageVariants = cva("min-w-0", {
     variant: {
       plain: "",
       bubble: [
-        "ml-auto w-fit p-[0.5rem_1rem] max-w-[70%] rounded-[22px] bg-[color:light-dark(#e8f3fe,_#173e76)] px-4 py-2.5 text-[color:light-dark(#0c274a,_#f6fafe)] cn-message-root",
+        "ml-auto w-fit p-[0.5rem_1rem] max-w-[70%] rounded-[22px] bg-primary/8.5 dark:bg-blue-600/40 px-4 py-2.5 text-sky-950 dark:text-white/97.5 cn-message-root",
         // A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size where a style sets one.
         "cn-message-bubble",
       ],

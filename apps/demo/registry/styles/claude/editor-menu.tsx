@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** A menu's surface, for any popup that should look like one. */
 export const menuSurface =
-  "font-sans bg-popover text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[14px] border-0 border-[light-dark(rgb(0_0_0_/_0.08),_rgb(255_255_255_/_0.04))] py-1.5 px-1.5 font-[435] shadow-[0_0_0_1px_rgb(0_0_0_/_0.08),_0_8px_24px_rgb(0_0_0_/_0.12),_0_2px_6px_rgb(0_0_0_/_0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.04),_0_8px_24px_rgb(0_0_0_/_0.32),_0_2px_6px_rgb(0_0_0_/_0.2)] cn-editor-menu-surface";
+  "font-sans bg-popover text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[14px] border-0 border-muted-foreground/10 py-1.5 px-1.5 font-[435] shadow-[0_0_0_1px_--alpha(var(--border)/66.5%),_0_8px_24px_var(--border),_0_2px_6px_--alpha(var(--border)/66.5%)] dark:shadow-[inset_0_0_0_1px_--alpha(var(--muted-foreground)/7%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] cn-editor-menu-surface";
 
 /**
  * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
@@ -40,7 +40,7 @@ export const menuEnter =
  * and under `[data-keys]` in a filtered menu or a list.
  */
 export const menuItem =
-  "group/item flex min-h-7 cursor-default select-none items-center gap-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 rounded-[8px] px-2.5 data-highlighted:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] data-highlighted:text-current data-popup-open:bg-[color:light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.15))] data-popup-open:text-current data-highlighted:focus-visible:bg-[color:#2476d6] data-highlighted:focus-visible:text-[color:#fff] data-highlighted:data-focus-visible:bg-[color:#2476d6] data-highlighted:data-focus-visible:text-[color:#fff] [:where([data-keys])_&]:data-highlighted:bg-[color:#2476d6] [:where([data-keys])_&]:data-highlighted:text-[color:#fff] data-highlighted:focus-visible:[box-shadow:inset_0_0_0_1px_light-dark(transparent,light-dark(#1757ac,#6aabf1))] data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_light-dark(transparent,light-dark(#1757ac,#6aabf1))] [:where([data-arrowed])_&]:data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_light-dark(transparent,light-dark(#1757ac,#6aabf1))] [:where([data-arrowed])_&]:data-highlighted:[box-shadow:inset_0_0_0_1px_light-dark(transparent,light-dark(#1757ac,#6aabf1))] cn-editor-menu-item";
+  "group/item flex min-h-7 cursor-default select-none items-center gap-2 py-1 text-sm leading-5 outline-none data-disabled:opacity-50 rounded-[8px] px-2.5 data-highlighted:bg-foreground/13.5 data-highlighted:text-current data-popup-open:bg-foreground/13.5 data-popup-open:text-current data-highlighted:focus-visible:bg-primary data-highlighted:focus-visible:text-white data-highlighted:data-focus-visible:bg-primary data-highlighted:data-focus-visible:text-white [:where([data-keys])_&]:data-highlighted:bg-primary [:where([data-keys])_&]:data-highlighted:text-white data-highlighted:focus-visible:[box-shadow:inset_0_0_0_1px_transparent] dark:data-highlighted:focus-visible:[box-shadow:inset_0_0_0_1px_var(--ring)] data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_transparent] dark:data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_var(--ring)] [:where([data-arrowed])_&]:data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_transparent] dark:[:where([data-arrowed])_&]:data-highlighted:data-focus-visible:[box-shadow:inset_0_0_0_1px_var(--ring)] [:where([data-arrowed])_&]:data-highlighted:[box-shadow:inset_0_0_0_1px_transparent] dark:[:where([data-arrowed])_&]:data-highlighted:[box-shadow:inset_0_0_0_1px_var(--ring)] cn-editor-menu-item";
 
 /** A row's muted part (shortcut, chevron), muted while the keys highlight it too. */
 const highlightedMuted =
@@ -410,7 +410,7 @@ function EditorMenuRadioGroup(props: ComponentProps<typeof DropdownMenuRadioGrou
 
 /** A line between groups of rows. */
 function EditorMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("my-1 h-px mx-[calc(6px_*_-1)] bg-[light-dark(rgb(0_0_0_/_0.1),_rgb(255_255_255_/_0.1))]", className)} {...props} />;
+  return <MenuPrimitive.Separator data-slot="editor-menu-separator" className={cn("my-1 h-px mx-[calc(6px_*_-1)] bg-border/83.5", className)} {...props} />;
 }
 
 /**
