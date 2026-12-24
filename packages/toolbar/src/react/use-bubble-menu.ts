@@ -53,19 +53,21 @@ const noReason: ChangeReason = "imperative";
 const TABBABLE = "a[href], button, input, select, textarea, [contenteditable=true], [tabindex]";
 
 /**
- * The first stop after the editor in the page's tab order, outside `popup`: where Tab goes from a
- * toolbar that floats over the editor, as if it sat just after it. Positive tabindexes aren't
- * ordered; nothing in the editor's own parts uses them.
+ * Focus the first stop after the editor in the page's tab order, outside `popup`: where Tab goes
+ * from a toolbar that floats over the editor, as if it sat just after it. A stop is one that keeps
+ * focus, which a popup's focus guard, sending it on, doesn't. False when there is none. Positive
+ * tabindexes aren't ordered; nothing in the editor's own parts uses them.
  */
-function stopAfter(view: EditorView, popup: HTMLElement): HTMLElement | null {
-  for (const el of view.dom.ownerDocument.querySelectorAll<HTMLElement>(TABBABLE)) {
+function focusAfter(view: EditorView, popup: HTMLElement): boolean {
+  const doc = view.dom.ownerDocument;
+  for (const el of doc.querySelectorAll<HTMLElement>(TABBABLE)) {
     const after = view.dom.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING;
     if (!after || view.dom.contains(el) || popup.contains(el) || el.tabIndex < 0 || el.matches(":disabled")) continue;
-    // Hidden from assistive technology is no stop, as a popup's focus guards aren't.
     if (el.closest("[hidden], [inert], [aria-hidden=true]") || !el.getClientRects().length) continue;
-    return el;
+    el.focus();
+    if (doc.activeElement === el) return true;
   }
-  return null;
+  return false;
 }
 
 /**
@@ -122,9 +124,7 @@ export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMen
         view.focus();
       } else if (e.key === "Tab" && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        const next = stopAfter(view, e.currentTarget);
-        if (next) next.focus();
-        else view.focus();
+        if (!focusAfter(view, e.currentTarget)) view.focus();
       }
     },
     [view],

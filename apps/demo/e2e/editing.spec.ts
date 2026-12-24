@@ -308,18 +308,8 @@ test("a toolbar's menu walks by keys; Tab goes on after the text", async ({ page
   await expect(toolbar).toBeVisible();
   await page.keyboard.press("Alt+F10");
   await page.keyboard.press("Tab");
-  const next = await text.evaluate((editor) => {
-    const after = [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [contenteditable=true], [tabindex]")].find(
-      (el) =>
-        editor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING &&
-        !editor.contains(el) &&
-        !el.closest("[data-slot=bubble-menu], [aria-hidden=true]") &&
-        el.tabIndex >= 0 &&
-        el.getClientRects().length > 0,
-    );
-    return after === document.activeElement && after !== document.body;
-  });
-  expect(next).toBe(true);
+  // The gallery's next stop after the page is its View Code button.
+  await expect(page.locator(":focus")).toHaveAccessibleName("View Code");
 });
 
 test("a toolbar under a resting pointer opens no menu", async ({ page }) => {
