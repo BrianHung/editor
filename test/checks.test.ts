@@ -89,7 +89,7 @@ const copied = { ...node.attrs, level: 2 };`;
 });
 
 test("an undeclared token fails", () => {
-  const css = ".style-x { --editor-menu-acent: red; color: var(--editor-font, var(--editor-block-gap)); }";
+  const css = ".style-x { --editor-menu-acent: red; color: var(--editor-font-size, var(--editor-block-gap)); }";
   expect(undeclaredTokens(css, isEditorToken)).toEqual(["--editor-menu-acent"]);
   expect(undeclaredTokens('const style = { "--editor-toolbar-disabled": "1" }; // --editor-foo-bar', isEditorToken, { comments: true })).toEqual([
     "--editor-foo-bar",
