@@ -103,6 +103,12 @@ const openBubbleMenu: Command = (state, dispatch) => {
 
 const focusToolbar = Command.define({ name: "focusToolbar", keys: ["Alt-F10"], prec: Prec.high, fallback: focusBubbleMenu });
 
+/** Put away the toolbar showing over the selection. */
+const putAway: Command = (state, dispatch, view) => bubbleMenuShows(state, { show: (s) => !s.selection.empty }) && closeBubbleMenu(state, dispatch, view);
+
+// Lowest, so whatever else takes Escape in the text (a menu, find, a block selection) has it first.
+const closeToolbar = Command.define({ name: "closeToolbar", keys: ["Escape"], prec: Prec.lowest, fallback: putAway });
+
 /** The editable's `aria-keyshortcuts` while something is selected: the keys `bubbleMenu.focus` is bound to. */
 function shortcuts(state: EditorState): Record<string, string> {
   const keys = state.selection.empty ? [] : Command.keysOf(state, focusToolbar);
@@ -201,6 +207,7 @@ export function bubbleMenu(): Extension {
       }),
     ),
     focusToolbar.keyBinding,
+    closeToolbar.keyBinding,
   );
   return bubbleMenuExtension;
 }
@@ -208,11 +215,14 @@ export function bubbleMenu(): Extension {
 let bubbleMenuExtension: Extension | undefined;
 
 /**
- * Put the toolbar away for the selection as it is, until it changes: Escape in the toolbar, or for a
- * selection the person didn't make, as find leaves its match selected when it closes. Applies while
- * something is selected.
+ * Put the toolbar away for the selection as it is, until it changes: Escape in the text when nothing
+ * else takes it (`bubbleMenu.closeOnEscape`), or for a selection the person didn't make, as find
+ * leaves its match selected when it closes. Applies while something is selected.
  */
 bubbleMenu.close = closeBubbleMenu;
+
+/** Escape in the text puts the toolbar away, after anything else that takes Escape. Rebind it with `bubbleMenu.closeOnEscape.keys(keys)`. */
+bubbleMenu.closeOnEscape = closeToolbar;
 
 /** Bring back a toolbar put away with `bubbleMenu.close`, for the same selection. Applies while it is put away. */
 bubbleMenu.open = openBubbleMenu;

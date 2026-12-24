@@ -18,6 +18,7 @@ declare function bubbleMenuShows(state: EditorState, { show, toolbarFocused }?: 
 declare function bubbleMenu(): Extension;
 declare namespace bubbleMenu {
     var close: prosemirror_state.Command;
+    var closeOnEscape: Command.Named;
     var open: prosemirror_state.Command;
     var focus: Command.Named;
     var focusRequested: StateEffect.Type<null>;
