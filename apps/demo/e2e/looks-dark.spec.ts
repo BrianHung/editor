@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { LOOKS } from "./looks";
 import { expect, test } from "./test";
 
 /*
@@ -6,11 +7,6 @@ import { expect, test } from "./test";
  * whole switch. A look's dark values sit under `.dark`, so its page, its text and its menus go dark
  * with it, whatever `color-scheme` says.
  */
-const LOOKS = [
-  { id: "default", url: "/examples/page-editor/", label: "Page text" },
-  ...["Notion", "Linear", "Slack", "Claude", "ChatGPT"].map((name) => ({ id: name.toLowerCase(), url: `/gallery/#${name.toLowerCase()}`, label: `${name} page editor` })),
-];
-
 /** The app turned dark by `.dark` alone, with every `color-scheme` the app sets taken away. */
 async function darkWithoutScheme(page: Page) {
   await page.evaluate(() => {
