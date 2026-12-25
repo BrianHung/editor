@@ -102,3 +102,22 @@ test("two editors keep their own hovered block and menu", async () => {
   expect([blockHandleOf(a.state)?.menu, blockHandleOf(b.state)?.menu]).toEqual([null, "pointer"]);
   b.destroy();
 });
+
+test("a tap shows the handle and says it was a finger's", async () => {
+  // a look reads byTouch to put the handle off the line a finger is about to tap again
+  const view = mount([basicSetup(), blockHandle()], "<p>one</p><p>two</p>", 2);
+  // In the page, where the window hears the finger's press and lift.
+  document.body.append(view.dom);
+  const hover = blockHandle.hoverOf(view);
+  if (!hover) throw new Error("No hover");
+  view.posAtCoords = () => ({ pos: 6, inside: -1, affinity: 0 });
+  const finger = (type: string) =>
+    view.dom.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, clientX: 1, clientY: 1 }), { pointerType: "touch" }));
+  finger("pointerdown");
+  finger("pointerup");
+  vi.advanceTimersToNextFrame();
+  expect([hover.get(), hover.byTouch]).toEqual([5, true]);
+  point(view, 6);
+  expect([hover.get(), hover.byTouch]).toEqual([5, false]);
+  view.dom.remove();
+});

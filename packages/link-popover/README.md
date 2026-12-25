@@ -30,7 +30,7 @@ function LinkMenu() {
       <Popover.Root open={link.open} onOpenChange={(open, { reason }) => !open && reason === "escape-key" && link.close()}>
         <Popover.Portal>
           <Popover.Positioner anchor={link.anchor} side="bottom" align="start">
-            <Popover.Popup {...link.popupProps} initialFocus={false} finalFocus={false}>
+            <Popover.Popup {...link.popupProps} initialFocus={false}>
               {link.editing ? (
                 <LinkPopover.Input />
               ) : (

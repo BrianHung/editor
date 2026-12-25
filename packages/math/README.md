@@ -31,7 +31,7 @@ function EquationPopover() {
     <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close({ focus: reason === "escape-key" })}>
       <Popover.Portal>
         <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
-          <Popover.Popup aria-label="Equation" initialFocus={false} finalFocus={false}>
+          <Popover.Popup aria-label="Equation" initialFocus={false}>
             <MathEditor.Input />
             <MathEditor.ErrorMessage />
             <MathEditor.Done />

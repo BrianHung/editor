@@ -1,10 +1,10 @@
-import { attributesOf, plugin, setAttributes, ViewPlugin, type Extension } from "@editor-components/core";
+import { attributesOf, effectsIn, isDOMElement, plugin, setAttributes, skipHistory, StateEffect, ViewPlugin, type Extension } from "@editor-components/core";
 import { Fragment, type Node, Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
-import { type EditorState, NodeSelection, Plugin, type PluginView, type Selection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Selection } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
-import type { EditorView } from "prosemirror-view";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
 /** What `slice` holds `depth` levels down its open sides: its blocks at its open depth. */
 function contentAt(slice: Slice, depth: number): Fragment {
@@ -77,12 +77,37 @@ function dropBlocks(view: EditorView, pos: number, dragged: Slice, slice: Slice,
   view.dispatch(tr.setMeta("uiEvent", "drop"));
 }
 
-/** Put `line` (in window coordinates) where `element` draws it, inside `parent`. */
-function place(element: HTMLElement, parent: Element, { p1, p2 }: Line) {
+/** How far in a drop line starts for each block it nests in. */
+const NEST_INDENT = 32;
+
+/**
+ * The block a drop at `pos` nests in, and how many blocks deep: a block that holds others and takes
+ * a paragraph (a list item, a quote, a toggle), not a list, which holds only items, nor a cell or a
+ * column, which isolates what it holds. Null at the top, or among a list's items.
+ */
+export function nestAt(doc: Node, pos: number): { pos: number; depth: number } | null {
+  const $pos = doc.resolve(pos);
+  let depth = 0;
+  let target: number | null = null;
+  for (let d = 1; d <= $pos.depth; d++) {
+    const node = $pos.node(d);
+    if (node.type.spec.isolating) {
+      depth = 0;
+      target = null;
+    } else if (node.type.contentMatch.defaultType?.isTextblock) {
+      depth++;
+      target = $pos.before(d);
+    }
+  }
+  return target === null ? null : { pos: target, depth };
+}
+
+/** Put `line` (in window coordinates) where `element` draws it, inside `parent`, `indent` in from its start. */
+function place(element: HTMLElement, parent: Element, { p1, p2 }: Line, indent: number) {
   const box = parent.getBoundingClientRect();
-  element.style.left = `${p1.x - box.left - parent.clientLeft + parent.scrollLeft}px`;
+  element.style.left = `${p1.x + indent - box.left - parent.clientLeft + parent.scrollLeft}px`;
   element.style.top = `${p1.y - box.top - parent.clientTop + parent.scrollTop}px`;
-  element.style.width = `${p2.x - p1.x}px`;
+  element.style.width = `${Math.max(0, p2.x - p1.x - indent)}px`;
 }
 
 /**
@@ -93,6 +118,7 @@ class DropIndicator implements PluginView {
   private readonly shown: PluginView | undefined;
   private line: HTMLElement | null = null;
   private target: { pos: number; doc: Node } | null = null;
+  private view: EditorView | null = null;
 
   constructor(view: EditorView) {
     const plugin = createDropIndicatorPlugin({
@@ -124,6 +150,8 @@ class DropIndicator implements PluginView {
 
   private show(view: EditorView, pos: number, at: Line) {
     this.target = { pos, doc: view.state.doc };
+    const nest = nestAt(view.state.doc, pos);
+    this.mark(view, nest?.pos ?? null);
     const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
     if (this.line?.parentNode !== parent) {
       this.line?.remove();
@@ -132,15 +160,51 @@ class DropIndicator implements PluginView {
       this.line.style.pointerEvents = "none";
       setAttributes(this.line, attributesOf(view.state, "editor-drop-indicator", view.state.doc));
     }
-    place(this.line, parent, at);
+    // Nested, the line starts a step in from the outermost block it is in, as deep as it nests,
+    // rather than where that block's own padding puts its content.
+    const outer = nest ? view.nodeDOM(view.state.doc.resolve(pos).before(1)) : null;
+    const start = isDOMElement(outer) ? outer.getBoundingClientRect().left : at.p1.x;
+    const line = nest ? { p1: { x: start, y: at.p1.y }, p2: at.p2 } : at;
+    place(this.line, parent, line, nest ? nest.depth * NEST_INDENT : 0);
   }
 
   private hide() {
     this.target = null;
     this.line?.remove();
     this.line = null;
+    if (this.view && !this.view.isDestroyed) this.mark(this.view, null);
+  }
+
+  /** Mark the block the drop nests in (`data-drop-target`), for a look to tint. */
+  private mark(view: EditorView, pos: number | null) {
+    this.view = view;
+    if ((nestKey.getState(view.state) ?? null) === pos) return;
+    view.dispatch(skipHistory(StateEffect.add(view.state.tr, setNest.of(pos))));
   }
 }
+
+const nestKey = new PluginKey<number | null>("dropNest");
+const setNest = StateEffect.define<number | null>({ name: "setNest" });
+
+/** The block a drop nests in, drawn with `data-drop-target` while the line is shown. */
+const nestTarget = new Plugin<number | null>({
+  key: nestKey,
+  state: {
+    init: () => null,
+    apply: (tr, value) => {
+      for (const effect of effectsIn(tr)) if (effect.is(setNest)) return effect.value;
+      // A drop, or any edit under the drag, ends what it marked: the next move marks it again.
+      return tr.docChanged ? null : value;
+    },
+  },
+  props: {
+    decorations: (state) => {
+      const pos = nestKey.getState(state);
+      const node = pos == null ? null : state.doc.nodeAt(pos);
+      return pos == null || !node ? null : DecorationSet.create(state.doc, [Decoration.node(pos, pos + node.nodeSize, { "data-drop-target": "" })]);
+    },
+  },
+});
 
 const indicators = ViewPlugin.define((view) => new DropIndicator(view), { name: "indicators" });
 
@@ -153,6 +217,7 @@ let made: Extension | undefined;
  */
 export function dropIndicator(): Extension {
   return (made ??= plugin.of([
+    nestTarget,
     new Plugin({
       view: indicators.view,
       props: {

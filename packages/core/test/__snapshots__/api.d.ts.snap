@@ -283,6 +283,7 @@ interface PointerHoverSpec<T> {
 declare class PointerHover<T> {
     constructor(view: EditorView, spec: PointerHoverSpec<T>);
     get: () => T | null;
+    get byTouch(): boolean;
     subscribe: (listener: () => void) => (() => void);
     set(value: T | null): void;
     hold(on: boolean): void;

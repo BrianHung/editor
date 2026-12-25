@@ -1287,7 +1287,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-103 entries: 347 values and 357 types.
+103 entries: 348 values and 357 types.
 
 | Entry | Names |
 |---|---|
@@ -1336,7 +1336,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/collapsible-list` | `collapsibleList`, `CollapsibleListOptions` (type) |
 | `@editor-components/extensions/color` | `color`, `resolveColor`, `ColorAttrs` (type), `ColorKind` (type), `ColorOptions` (type), `ColorResolver` (type), `Palette` (type), `PaletteEntry` (type), `PaletteValue` (type), `PastedColorResolver` (type), `PickedColor` (type) |
 | `@editor-components/extensions/doc` | `doc` |
-| `@editor-components/extensions/drop-indicator` | `blockDrop`, `dropIndicator` |
+| `@editor-components/extensions/drop-indicator` | `blockDrop`, `dropIndicator`, `nestAt` |
 | `@editor-components/extensions/flat-list` | `flatList`, `FlatListOptions` (type), `ItemKind` (type), `ListKind` (type) |
 | `@editor-components/extensions/focus-mode` | `focusMode`, `FocusModeOptions` (type) |
 | `@editor-components/extensions/folding` | `folding` |

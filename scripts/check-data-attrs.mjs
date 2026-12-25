@@ -57,6 +57,7 @@ const STATES = new Set(
     "comment",
     "inactive-selection",
     "table-preview",
+    "drop-target",
     // A popup part's membership, beside its own `data-slot`.
     "popup-part",
     "block-handle-part",

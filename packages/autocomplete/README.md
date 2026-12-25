@@ -124,7 +124,7 @@ The hook and parts read the nearest `Editor.Root`. They also work inside your ow
 const list = useAutocomplete<Block>();
 <Popover.Root open={list.open}>
   <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
-    <Popover.Popup {...list.popupProps} initialFocus={false} finalFocus={false}>
+    <Popover.Popup {...list.popupProps} initialFocus={false}>
       <Autocomplete.Root value={list}>
         <Autocomplete.List aria-label="Blocks">
           {list.groups.map((group) => (

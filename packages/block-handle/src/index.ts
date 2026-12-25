@@ -19,6 +19,7 @@ import {
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
+import { EdgeScroll } from "./scroll";
 import { type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -84,7 +85,8 @@ function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRan
   dataTransfer.setData("text/plain", text);
   dataTransfer.effectAllowed = "copyMove";
   const image = dragImage(view, block);
-  if (image) dataTransfer.setDragImage(image, 0, 0);
+  // Translucent, and down and to the right of the pointer, so the line where it drops stays in sight.
+  if (image) dataTransfer.setDragImage(image, -20, 20);
   view.dragging = { slice, move: true };
   view.dispatch(handleTr(view.state, setDragging.of(true), setMenu.of(null)));
 }
@@ -93,6 +95,8 @@ function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRan
 export interface BlockHover {
   get(): number | null;
   subscribe(listener: () => void): () => void;
+  /** It was found by a finger's tap, which a handle over the text's line would then be in the way of. */
+  readonly byTouch: boolean;
 }
 
 const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
@@ -117,15 +121,18 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   return range ? range.from : null;
 }
 
+/** How opaque a drag's picture is. */
+const DRAG_OPACITY = 0.4;
+
 /**
- * What a drag shows under the pointer: the block, or for several a copy of them all, put in the page
- * for the moment the browser takes its picture.
+ * What a drag shows under the pointer: a copy of the blocks, translucent, put in the page for the
+ * moment the browser takes its picture.
  */
 function dragImage(view: EditorView, block: BlockRange): Element | null {
   const first = view.nodeDOM(block.from);
-  if (!isDOMElement(first) || block.endIndex - block.startIndex < 2) return isDOMElement(first) ? first : null;
+  if (!isDOMElement(first)) return null;
   const stack = view.dom.ownerDocument.createElement("div");
-  stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.getBoundingClientRect().width}px;pointer-events:none`;
+  stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.getBoundingClientRect().width}px;pointer-events:none;opacity:${DRAG_OPACITY}`;
   stack.className = view.dom.className;
   stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
   for (let i = block.startIndex, pos = block.from; i < block.endIndex; i++) {
@@ -168,6 +175,8 @@ class HandleView implements PluginView {
   /** A drag's picture, put in the page for the browser to take, and the timer that takes it away. */
   private image: { element: Element; timer: number } | null = null;
   private listening = false;
+  /** The page's scrolling near its edges while a block is dragged, past the browser's own sliver. */
+  private readonly edges: EdgeScroll;
 
   constructor(
     private readonly view: EditorView,
@@ -181,6 +190,7 @@ class HandleView implements PluginView {
         return blockAtPoint(view, point.x, point.y);
       },
     });
+    this.edges = new EdgeScroll(view.dom, win);
   }
 
   update() {
@@ -192,6 +202,7 @@ class HandleView implements PluginView {
     this.hover.set(null);
     this.hover.destroy();
     this.listenWhileDragging(false);
+    this.edges.stop();
   }
 
   /** Remove a drag's picture once the browser has taken it: in the next task of the editor's window. */
@@ -213,6 +224,7 @@ class HandleView implements PluginView {
   private end = () => {
     const { view } = this;
     view.dragging = null;
+    this.edges.stop();
     if (view.isDestroyed || !key.getState(view.state)?.dragging) return;
     view.dispatch(handleTr(view.state, setDragging.of(false)));
     this.hover.set(null);
@@ -226,7 +238,9 @@ class HandleView implements PluginView {
   // columns plugin takes past a block's edge, would otherwise be pulled inside and land between blocks.
   private forward = (e: Event) => {
     const { view, win } = this;
-    if (typeof win.DragEvent === "undefined" || !isDragEvent(e) || view.isDestroyed || e.defaultPrevented) return;
+    if (typeof win.DragEvent === "undefined" || !isDragEvent(e) || view.isDestroyed) return;
+    if (e.type === "dragover") this.edges.follow(e.clientY);
+    if (e.defaultPrevented) return;
     if (isDOMNode(e.target) && view.dom.contains(e.target)) return;
     const point = nearestInside(view.dom, e.clientX, e.clientY);
     if (!point) return;

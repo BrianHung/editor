@@ -48,7 +48,7 @@ function Bubble() {
     <Popover.Root open={open}>
       <Popover.Portal>
         <Popover.Positioner anchor={anchor} side="top">
-          <Popover.Popup {...popupProps} initialFocus={false} finalFocus={false}>
+          <Popover.Popup {...popupProps} initialFocus={false}>
             <Toolbar.Root aria-label="Formatting">
               <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
             </Toolbar.Root>

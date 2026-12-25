@@ -1,6 +1,6 @@
 import { createState } from "@editor-components/core";
 import { expect, test } from "vitest";
-import { blockDrop } from "../src/drop-indicator";
+import { blockDrop, nestAt } from "../src/drop-indicator";
 import { pageSetup } from "./setup";
 
 test("a dragged item joins a list among items, else keeps its own", () => {
@@ -17,4 +17,21 @@ test("a dragged item joins a list among items, else keeps its own", () => {
   expect(blockDrop(state.doc, ul + 1, dragged)).toBe(dragged);
   expect(blockDrop(state.doc, ul, dragged)?.content.toString()).toBe('<ordered_list(list_item(paragraph("two")))>');
   expect(blockDrop(state.doc, ul + 2, dragged)).toBeNull();
+});
+
+test("a drop nests in an item or a quote, never in a list", () => {
+  // the line indents a step per block the drop nests in, and that block is the one marked for a look
+  const state = createState(pageSetup(), { content: "<p>top</p><ul><li><p>a</p><blockquote><p>q</p></blockquote></li></ul>" });
+  let item = 0;
+  let quote = 0;
+  state.doc.descendants((node, pos) => {
+    if (node.type.name === "list_item") item = pos;
+    if (node.type.name === "blockquote") quote = pos;
+  });
+  expect(nestAt(state.doc, 0)).toBeNull();
+  // Between the list's items: not nested.
+  expect(nestAt(state.doc, item)).toBeNull();
+  // After the item's paragraph, inside it.
+  expect(nestAt(state.doc, item + 4)).toEqual({ pos: item, depth: 1 });
+  expect(nestAt(state.doc, quote + 1)).toEqual({ pos: quote, depth: 2 });
 });

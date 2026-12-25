@@ -43,6 +43,7 @@ export class PointerHover<T> {
   private readonly listeners = new Set<() => void>();
   private point: PointerPoint | null = null;
   private touch = false;
+  private foundByTouch = false;
   private pressed = false;
   private held = false;
   private leaving: ReturnType<typeof setTimeout> | undefined;
@@ -67,6 +68,14 @@ export class PointerHover<T> {
 
   /** What is under the pointer, or null. */
   get = (): T | null => this.value;
+
+  /**
+   * Whether the value was found by a finger's tap, not a hovering pointer: where a finger is, a part
+   * over the text covers what it would tap next, so a look puts it beside or above the text instead.
+   */
+  get byTouch(): boolean {
+    return this.value !== null && this.foundByTouch;
+  }
 
   /** Hear each change of the value; returns what stops it. */
   subscribe = (listener: () => void): (() => void) => {
@@ -131,7 +140,13 @@ export class PointerHover<T> {
     requestMeasure(this.view, {
       key: this,
       read: (view) => (this.pressed && this.spec.pressed === "pause" ? undefined : this.spec.find(view, this.point)),
-      write: (found) => this.apply(found),
+      write: (found) => {
+        const changed = found !== undefined && found !== null && found === this.value && this.foundByTouch !== this.touch;
+        if (found !== undefined) this.foundByTouch = this.touch;
+        this.apply(found);
+        // The same value, found another way: readers of `byTouch` hear it.
+        if (changed) for (const listener of this.listeners) listener();
+      },
     });
   }
 
