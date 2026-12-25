@@ -89,7 +89,7 @@ test("the handle follows its block and hides when you type", async () => {
   // The pointer over "three".
   view.posAtCoords = () => ({ pos: 16, inside: -1, affinity: 0 });
   await act(async () => {
-    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
     vi.advanceTimersToNextFrame();
   });
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
@@ -111,7 +111,7 @@ test("the handle follows its block and hides when you type", async () => {
   expect(handle.open).toBe(false);
   part.remove();
   await act(async () => {
-    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
     vi.advanceTimersToNextFrame();
   });
   expect(handle.open).toBe(true);
@@ -125,7 +125,7 @@ test("the handle hides while text in its block is selected", async () => {
   view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
   const hover = async () =>
     act(async () => {
-      view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+      view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
       vi.advanceTimersToNextFrame();
     });
   await hover();

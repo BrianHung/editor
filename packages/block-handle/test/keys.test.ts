@@ -51,7 +51,7 @@ test("blockHandle.openMenu moves with keys(); keys([]) frees ⌘/", () => {
 /** The pointer over the block at `pos`, as the handle's plugin view follows it, a frame later. */
 function point(view: EditorView, pos: number) {
   view.posAtCoords = () => ({ pos, inside: -1, affinity: 0 });
-  view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+  view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
   vi.advanceTimersToNextFrame();
 }
 

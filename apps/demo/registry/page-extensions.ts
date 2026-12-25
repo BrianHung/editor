@@ -31,7 +31,7 @@ import { image, video } from "@editor-components/media/react";
 import type { MathOptions } from "@editor-components/math";
 import { pageAttrs, pageTitle } from "@editor-components/page";
 import { math } from "@editor-components/math/react";
-import { table } from "@editor-components/table";
+import { table } from "@editor-components/table/react";
 import { tableOfContents } from "@editor-components/table-of-contents";
 import type { EditorState } from "prosemirror-state";
 import { lastCodeLanguage } from "@/components/ui/code-language-menu";

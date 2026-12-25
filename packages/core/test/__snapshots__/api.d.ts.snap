@@ -266,6 +266,31 @@ declare const transactionListener: Facet<TransactionListener, readonly Transacti
 declare function effectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
 declare const announce: StateEffect.Type<string>;
 declare const announcement: Facet<(before: EditorState, after: EditorState) => string | null, readonly ((before: EditorState, after: EditorState) => string | null)[]>;
+interface PointerPoint {
+    x: number;
+    y: number;
+    target: Element | null;
+}
+interface PointerHoverSpec<T> {
+    find: (view: EditorView, point: PointerPoint | null) => T | null | undefined;
+    equal?: ((a: T, b: T) => boolean) | undefined;
+    over?: "editor" | "window" | undefined;
+    pressed?: "follow" | "pause" | undefined;
+    keys?: "forget" | "keep" | undefined;
+    taps?: boolean | undefined;
+    grace?: number | undefined;
+}
+declare class PointerHover<T> {
+    constructor(view: EditorView, spec: PointerHoverSpec<T>);
+    get: () => T | null;
+    subscribe: (listener: () => void) => (() => void);
+    set(value: T | null): void;
+    hold(on: boolean): void;
+    refresh({ now }?: {
+        now?: boolean;
+    }): void;
+    destroy(): void;
+}
 declare function allowDocChange(tr: Transaction): Transaction;
 declare function markDirect(tr: Transaction): Transaction;
 type EditorMode = "edit" | "suggest" | "comment" | "view";
@@ -363,7 +388,6 @@ interface DiagnosticCodes {
     "react/transaction-dropped": "react";
     "review/block-marks-not-kept": "review";
     "table-of-contents/component-with-filter": "table-of-contents";
-    "table/invalid-colwidth": "table";
     "table/outside-root": "table";
 }
 type DiagnosticCode = keyof DiagnosticCodes;
@@ -372,7 +396,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, type Popup, Prec, type ProposedChange, type Reader, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, contentAttributes, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, wrapItem };
+export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, PointerHover, type PointerHoverSpec, type PointerPoint, type Popup, Prec, type ProposedChange, type Reader, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, contentAttributes, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, wrapItem };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";

@@ -10,6 +10,9 @@ const STATES = new Set(
   [
     "active",
     "block-selected",
+    // A table's cells in a cell selection, and the editor while the pointer is on a column's border.
+    "cell-selected",
+    "column-resizing",
     "copied",
     "docked",
     "commenting",

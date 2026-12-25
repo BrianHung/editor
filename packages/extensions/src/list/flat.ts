@@ -6,6 +6,7 @@ import {
   indent,
   inputRule,
   nodeParts,
+  isDOMNode,
   nodeSpecs,
   outdent,
   plugin,
@@ -513,7 +514,7 @@ const spec = createListSpec();
 const MARKED = new Set(["bullet", "ordered", "task"]);
 
 /**
- * An item's DOM with its parts named (`list-marker`, `list-content`) and its marker's needs written
+ * An item's DOM named, `[data-node=list]`, with its parts named (`list-marker`, `list-content`) and its marker's needs written
  * on it, by the editor rather than a stylesheet: never selected with the text, and out of the page
  * for a kind that draws none.
  */
@@ -524,14 +525,20 @@ function markerStyled(spec: DOMOutputSpec, kind: string | null | undefined): DOM
   return [
     tag,
     ...children.map((child) =>
-      isPartSpec(child, "list-marker")
-        ? [child[0], { ...child[1], "data-slot": "list-marker", style }, ...child.slice(2)]
-        : isPartSpec(child, "list-content")
-          ? [child[0], { ...child[1], "data-slot": "list-content" }, ...child.slice(2)]
-          : child,
+      isAttrs(child)
+        ? { ...child, "data-node": "list" }
+        : isPartSpec(child, "list-marker")
+          ? [child[0], { ...child[1], "data-slot": "list-marker", style }, ...child.slice(2)]
+          : isPartSpec(child, "list-content")
+            ? [child[0], { ...child[1], "data-slot": "list-content" }, ...child.slice(2)]
+            : child,
     ),
   ];
 }
+
+/** A DOM spec's attributes, the object after its tag. */
+const isAttrs = (child: unknown): child is Readonly<Record<string, unknown>> =>
+  typeof child === "object" && child !== null && !Array.isArray(child) && !isDOMNode(child);
 
 const isArraySpec = (spec: DOMOutputSpec): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
 

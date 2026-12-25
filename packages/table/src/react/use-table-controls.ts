@@ -3,34 +3,30 @@ import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
 import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
-import { type Command, type MenuItem, mode } from "@editor-components/core";
+import { type Command, type MenuItem, mode, PointerHover } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  type Drag,
-  type Move,
-  type TableDragProps,
-  type TableMove,
+  COLUMN_STEP,
+  dragLineCount,
   type HoveredTable,
+  type Lines,
+  lineCell,
+  lineIndex,
   measureTable,
+  moveTarget,
   reaches,
+  ROW_STEP,
+  rowsOf,
   same,
   tableAtPoint,
   tableElement,
+  type TableMove,
   tablePos,
-  lineCell,
-  lineIndex,
-  moveTarget,
-  usePointerDrag,
-  COLUMN_STEP,
-  dragged,
-  dragLineCount,
-  type Lines,
-  ROW_STEP,
-  rowsOf,
-} from "./drag";
-import { previewViews } from "./preview";
+} from "#internal";
+import { type Drag, dragged, type Move, type TableDragProps, usePointerDrag } from "./drag";
+import { tableViews } from "./view";
 
 /** What `useTableMove` gives `useTableControls`. */
 interface TableLineMove {
@@ -144,8 +140,8 @@ function useTableResize(view: EditorView | null, hovered: HoveredTable | null, d
   return { dragging: active ? axes : null, getDragProps, finish };
 }
 
-export type { TableDragProps, TableMove } from "./drag";
-export { type HoveredTable, type TableAnchor, tableAnchor } from "./drag";
+export type { TableDragProps } from "./drag";
+export { type HoveredTable, type TableAnchor, tableAnchor, type TableMove } from "#internal";
 
 /** The cells selected in the table at `tablePos`, or null when the selection isn't cells of it. */
 function selectedCells(state: EditorState, tablePos: number): Rect | null {
@@ -249,18 +245,21 @@ export interface UseTableControls {
  */
 export function useTableControls(): UseTableControls {
   const view = useEditorView();
-  // What a drag previews, drawn as React draws the table.
-  useExtension(previewViews);
-  const [hovered, setHoveredState] = useState<HoveredTable | null>(null);
-  const setHovered = useCallback((next: HoveredTable | null) => setHoveredState((prev) => (same(prev, next) ? prev : next)), []);
+  // The tables drawn as the controls measure them, with what a drag previews, should the app have given only the root `table()`.
+  useExtension(tableViews);
   const drag = useRef<Drag | null>(null);
   const move = useRef<Move | null>(null);
+  const menuOpen = useRef(false);
+  const hover = useTableHover(view, { drag, move, menuOpen });
+  const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
   const { dragging, getDragProps, finish } = useTableResize(view, hovered, drag);
   const { moving, getMoveProps, finishMove } = useTableMove(view, hovered, move);
   // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
   const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
-  const { menu, menuOpen, menuTable, setMenuOpen, lineItems } = useTableMenu(view, hovered);
-  useHoverTracking(view, doc, setHovered, { drag, move, menuOpen });
+  const { menu, menuTable, setMenuOpen, lineItems } = useTableMenu(view, hovered, menuOpen);
+  // After a change the table may have grown or moved: measure it again under the pointer, before paint.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
+  useIsomorphicLayoutEffect(() => hover?.refresh({ now: true }), [doc, hover]);
 
   const toggleHeader = useCallback(
     (axis: TableAxis) => {
@@ -295,80 +294,51 @@ export function useTableControls(): UseTableControls {
   return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, lineItems, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }
 
+const noStore = () => () => {};
+const nothing = () => null;
+
 /**
- * Measures the table under the pointer as it moves, the page scrolls and the document changes, into
- * `setHovered`; a key press hides the controls. While a drag is on, the controls stay on its table,
- * and while a menu is open, on its grip.
+ * The table under the pointer, anywhere in the window (its controls sit beside it), measured as the
+ * pointer moves and the page scrolls; a key press hides the controls. While a drag is on, they stay
+ * on its table however far the pointer goes, a grip's on its line, and while a menu is open, on its grip.
  */
-function useHoverTracking(
+function useTableHover(
   view: EditorView | null,
-  doc: unknown,
-  setHovered: (next: HoveredTable | null) => void,
   { drag, move, menuOpen }: { drag: RefObject<Drag | null>; move: RefObject<Move | null>; menuOpen: RefObject<boolean> },
-) {
-  const pointer = useRef<{ x: number; y: number } | null>(null);
-  // The table the controls are on, so a change measures it alone rather than looking through every table.
-  const hoveredTable = useRef<HTMLTableElement | null>(null);
-
-  /**
-   * Measure the table under the pointer. While dragging, the controls stay on the dragged table
-   * however far the pointer goes; with `known`, the table they are on is measured, unless it has
-   * moved from under the pointer.
-   */
-  const measure = useCallback(
-    (known: boolean) => {
-      // A grip being dragged stays on its line, wherever the pointer takes it.
-      if (move.current) return;
-      const p = pointer.current;
-      if (!view || !p) return setHovered(null);
-      let table = drag.current?.table ?? (known ? hoveredTable.current : null);
-      if (table && !drag.current && (!view.dom.contains(table) || !reaches(table, p.x, p.y))) table = null;
-      table ??= tableAtPoint(view, p.x, p.y);
-      hoveredTable.current = table;
-      setHovered(table ? measureTable(view, table, p.x, p.y) : null);
-    },
-    [view, setHovered, drag, move],
-  );
-
+): PointerHover<HoveredTable> | null {
+  const [hover, setHover] = useState<PointerHover<HoveredTable> | null>(null);
   useEffect(() => {
     if (!view) return;
-    const update = () => {
-      if (!menuOpen.current) measure(false);
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      pointer.current = { x: e.clientX, y: e.clientY };
-      update();
-    };
-    const key = () => {
-      if (drag.current) return;
-      pointer.current = null;
-      if (!menuOpen.current) measure(false);
-    };
-    const win = view.dom.ownerDocument.defaultView;
-    win?.addEventListener("pointermove", onMove, { passive: true });
-    win?.addEventListener("scroll", update, { capture: true, passive: true });
-    view.dom.addEventListener("keydown", key);
+    // The table the controls are on, so a measure looks through every table only once the pointer leaves it.
+    let last: HTMLTableElement | null = null;
+    const made = new PointerHover<HoveredTable>(view, {
+      over: "window",
+      keys: "forget",
+      equal: same,
+      find: (view, point) => {
+        if (move.current || menuOpen.current) return undefined;
+        if (!point) return drag.current ? undefined : null;
+        let table = drag.current?.table ?? last;
+        if (table && !drag.current && (!view.dom.contains(table) || !reaches(table, point.x, point.y))) table = null;
+        table ??= tableAtPoint(view, point.x, point.y);
+        last = table;
+        return table ? measureTable(view, table, point.x, point.y) : null;
+      },
+    });
+    setHover(made);
     return () => {
-      win?.removeEventListener("pointermove", onMove);
-      win?.removeEventListener("scroll", update, { capture: true });
-      view.dom.removeEventListener("keydown", key);
+      made.destroy();
+      setHover(null);
     };
-  }, [view, measure, drag, menuOpen]);
-
-  // After a change the table may have grown or moved: measure it again under the pointer.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
-  useIsomorphicLayoutEffect(() => {
-    if (pointer.current && !menuOpen.current) measure(true);
-  }, [doc, measure, menuOpen]);
+  }, [view, drag, move, menuOpen]);
+  return hover;
 }
 
 /** The row or column menu of the hovered table: opening it on a grip, and running a command on its line. */
-function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
+function useTableMenu(view: EditorView | null, hovered: HoveredTable | null, menuOpen: { current: boolean }) {
   const [menu, setMenu] = useState<TableMenu | null>(null);
-  // While a menu is open its grip stays put (the menu hangs from it). A ref, so a measure right
-  // after an action already sees the menu closed.
-  const menuOpen = useRef(false);
+  // While a menu is open its grip stays put (the menu hangs from it): `menuOpen` is a ref, so a
+  // measure right after an action already sees the menu closed.
   const menuTable = useRef<HTMLTableElement | null>(null);
   // How far the menu's line is into the cells it selected, which follow the line through another
   // peer's edits: its index when the menu opened may be another line's by the time it runs.
@@ -382,7 +352,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
       setMenu(null);
       if (focusText) view?.focus();
     },
-    [view],
+    [view, menuOpen],
   );
   const setMenuOpen = useCallback(
     (open: boolean, details: TableMenuChange = {}) => {
@@ -398,7 +368,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
       menuTable.current = tableElement(view, hovered.pos);
       setMenu({ line, anchor: elementAnchor(() => trigger) });
     },
-    [view, hovered, closeMenu],
+    [view, hovered, closeMenu, menuOpen],
   );
   /** The open menu's table and line in `state`, or null once its cells are no longer selected. */
   const menuLine = useCallback(
@@ -434,5 +404,5 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
       }),
     [view, menuLine, closeMenu],
   );
-  return { menu, menuOpen, menuTable, setMenuOpen, lineItems };
+  return { menu, menuTable, setMenuOpen, lineItems };
 }

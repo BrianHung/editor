@@ -1,5 +1,6 @@
 export * as TableControls from "./controls";
-export { table } from "./preview";
+export { table } from "./table";
+export { TableRowView, TableView } from "./view";
 export {
   type HoveredTable,
   type TableMenu,

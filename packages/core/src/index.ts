@@ -92,6 +92,7 @@ export {
 
 // Views: plugins that live as long as a view, its measuring, and what listens to its transactions.
 export { type MeasureRequest, requestMeasure, ViewPlugin } from "./view";
+export { PointerHover, type PointerHoverSpec, type PointerPoint } from "./hover";
 export { effectListener, type TransactionListener, type TransactionUpdate, transactionListener } from "./view";
 
 // What a screen reader says of what it can't see.

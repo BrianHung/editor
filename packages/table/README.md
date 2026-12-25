@@ -15,11 +15,16 @@ The `/react` entry also needs `@editor-components/react`.
 ```ts
 import { basicSetup } from "@editor-components/basic";
 import { table } from "@editor-components/table";
+import { table as drawnTable } from "@editor-components/table/react";
 
-const extension = [basicSetup(), table()];
+const extension = [basicSetup(), drawnTable()];
 
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
+
+The root `table()` is the schema, keys, plugins and commands. `table()` from `/react` adds its views
+(`table.views`): React draws each table (`TableView`) and its rows (`TableRowView`), with the
+columns' widths, the header row kept in view, and what a resize previews.
 
 The nodes are prosemirror-tables': `table`, `table_row`, `table_cell` and `table_header`, written as `<table>`, `<tr>`, `<td>` and `<th>`. Cells hold text. Its commands work unchanged, such as `addRowAfter`, `deleteColumn`, `mergeCells`, `splitCell` and `toggleHeaderRow`. Its `CellSelection` selects cells.
 
@@ -57,11 +62,11 @@ These commands take the table's position:
 | `table.toggleHeaderAt(tablePos, axis)` | Turns the header row or column on or off |
 | `table.exit` | Leaves the table the cursor is in |
 
-The preview removes only empty lines. Rows and cells it adds are widgets with `data-table-preview`. Ones it removes stay in the document, hidden.
+The preview removes only empty lines. The table's view draws the rows and cells it adds, `[data-table-preview]`, outside the document. Ones it removes stay in the document, hidden.
 
 ## Width and scrolling
 
-Each table sits in a scroll area, `<div data-node="table">`, which scrolls sideways when needed. Columns are 100px wide (the registry's `editor.css`) until someone drags a column border; the width is stored in `colwidth`. `table({ resizable: false })` turns dragging off. `minColumnWidth` (default 32) is the narrowest a drag allows.
+Each table sits in a scroll area, `<div data-node="table">`, which scrolls sideways when needed. Its parts are named: selected cells have `data-cell-selected` (and `data-selection-edge`), a column border's handle is `[data-slot=column-resize-handle]`, and the editor has `data-column-resizing` while the pointer is on one. Columns are 100px wide (the registry's `editor.css`) until someone drags a column border; the width is stored in `colwidth`. `table({ resizable: false })` turns dragging off. `minColumnWidth` (default 32) is the narrowest a drag allows.
 
 The package ships no stylesheet. The registry's `editor.css`, which you own, draws the cells, borders, resize handle, scroll area, page breakout, sticky header and resize preview: cells have a `--border` border, and header cells a `--muted` fill. `--editor-table-sticky-top` (default `0px`) is how far below the top of the scrolling box a header row stays: room for a bar of your own.
 
