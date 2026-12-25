@@ -1169,6 +1169,27 @@ never the schema's; and every binding applies a dispatch with one function.
 | media/react | `useMediaToolbar({ types })`, `useMediaPicker({ types })`, `UseMediaOptions` | `useMediaToolbar(kind?)`, `useMediaPicker(kind?)`, `MediaKind` (`"image"` or `["embed", "bookmark"]`) | The one argument is which blocks; a list written inline each render is the same dependency. |
 | embed/react | `useEmbedToolbar`, `useEmbedPicker`, `UseEmbedToolbar` (`kind`, `url`, `provider`, `sized`, `convert`, `convertible`), `UseEmbedPicker` | removed: `useMediaToolbar(["embed", "bookmark"])` with `type`, `src`, `provider`, `convertsTo` and `convert`; `useMediaPicker("embed")` | The embed's extras are its media spec's (`provider`, `convertsTo`), so every media toolbar reads them the same way. `sized` had no reader. |
 | media | (none) | `MediaBlockSpec.provider(state, node)`, `MediaBlockSpec.convertsTo(state, node, pos)` | Where a kind says who serves it and what else it can be shown as. |
+| table-of-contents/react | `useHeadings()` | removed: `useEditorState(tableOfContents.headingsOf)` | It was `useEditorState` with a fixed reader that is already public. |
+
+#### The hooks
+
+62 hooks are exported. The generic ones are in `@editor-components/react`; a feature's hook stays
+only where it owns state or work no reader and command already give: React state (focus, hover, a
+drag), an effect, a DOM measurement, a context, or a diagnostic. A hook that was a generic hook
+with a fixed argument is gone.
+
+| Group | Hooks | Why |
+|---|---|---|
+| Generic: state and commands (`/react`) | `useEditorState`, `useCommandState`, `useMenuItems`, `useCommand`, `useCommandEffect`, `useEditorView`, `useEditorDispatch` | Learn these first: a reader of the state, an item's state and button, a list's, and running a command. |
+| Generic: extensions while mounted (`/react`) | `useExtension`, `useCompartment`, `useKeymap`, `useEffectListener`, `useFocusChange` | A component adds to, swaps or listens to the editor for as long as it is mounted. |
+| Generic: context (`/react`) | `useMode`, `useEditable`, `usePhrase`, `useTextDirection`, `usePortalContainer`, `useCopy` | What every part reads: the mode, words, direction, where popups go. |
+| Generic: node views (`/react`) | `useNodeProps`, `useNodeAttributes`, `useNodeParts` | A React node view's own node, and the attributes a look gives it and its parts. |
+| Generic: building parts (`/react/utils`) | `usePart`, `useMergedRef`, `useLatest`, `useIsomorphicLayoutEffect`, `useValueStore`, `useStoreSlice` | Base UI's `render` and refs, for parts of your own. |
+| Feature: popups and menus | `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `useEmojiMenu`, `useEmojiCompletions`, `useCodeLanguageMenu`, `useDatePicker`, `useLinkPopover`, `useLinkPreview`, `useMathEditor`, `useBubbleMenu`, `useBubblePlacement`, `useToolbar` | Each owns focus, hover timers, an anchor's measurement, or a list's mount, beside the editor state its plugin keeps. |
+| Feature: blocks and their controls | `useMediaToolbar(kind?)`, `useMediaPicker(kind?)`, `useMediaBlock`, `useFileBlock`, `useCodeBlock`, `useTableControls`, `useColumnResize`, `useBlockHandle`, `useTableOfContents`, `useActiveHeading`, `useMermaidDiagram` | Hover, drags, an IntersectionObserver or the drawn DOM; one hook per control, with the kind as its argument. |
+| Feature: documents and people | `useComposer`, `useAttachment`, `useMessage`, `useComments`, `useReview`, `useFind`, `usePageAttrs`, `usePageHeader`, `useCollaborators` | A context of their own (`Message.Root`, `Composer.Attachment`), React state (a cover being repositioned, a find field), or a diagnostic when the extension is missing. |
+| Feature: readers with their own equality | `useCharacterCount`, `useSelectedBlocks` | `useEditorState` with a reader and an equality the caller would otherwise write (nested counts; a block range); kept so a count re-renders only when it changes. |
+| Removed | `useImageToolbar`, `useVideoToolbar`, `useEmbedToolbar`, `useImagePicker`, `useVideoPicker`, `useFilePicker`, `useEmbedPicker`, `useHeadings` | Generic or media hooks with a fixed argument (above). |
 
 ## Frozen surface
 
@@ -1189,7 +1210,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 360 values and 361 types.
+107 entries: 359 values and 361 types.
 
 | Entry | Names |
 |---|---|
@@ -1297,7 +1318,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/table` | `table`, `InsertTableOptions` (type), `TableAxis` (type), `TableCellTag` (type), `TableLine` (type), `TableOptions` (type), `TablePreviewPart` (type), `TableResize` (type), `TableResizePreview` (type) |
 | `@editor-components/table/react` | `controls as TableControls`, `table`, `tableAnchor`, `useTableControls`, `HoveredTable` (type), `TableAnchor` (type), `TableDragProps` (type), `TableLineCommand` (type), `TableMenu` (type), `TableMenuChange` (type), `TableMove` (type), `UseTableControls` (type) |
 | `@editor-components/table-of-contents` | `tableOfContents`, `HeadingEntry` (type), `ScrollToHeadingOptions` (type), `TableOfContentsAttrs` (type) |
-| `@editor-components/table-of-contents/react` | `TableOfContentsView`, `tableOfContents`, `useActiveHeading`, `useHeadings`, `useTableOfContents`, `TableOfContentsViewProps` (type), `TableOfContentsViewsOptions` (type), `UseActiveHeadingOptions` (type), `UseTableOfContents` (type), `UseTableOfContentsOptions` (type) |
+| `@editor-components/table-of-contents/react` | `TableOfContentsView`, `tableOfContents`, `useActiveHeading`, `useTableOfContents`, `TableOfContentsViewProps` (type), `TableOfContentsViewsOptions` (type), `UseActiveHeadingOptions` (type), `UseTableOfContents` (type), `UseTableOfContentsOptions` (type) |
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `BubbleMenuShowsOptions` (type), `BubbleMenuState` (type) |
 | `@editor-components/toolbar/react` | `toolbar as Toolbar`, `useBubbleMenu`, `useBubblePlacement`, `useToolbar`, `BubbleAnchors` (type), `BubblePlacement` (type), `BubblePlacementResult` (type), `ToolbarOrientation` (type), `UseBubbleMenu` (type), `UseBubbleMenuOptions` (type), `UseBubblePlacementOptions` (type), `UseToolbar` (type), `UseToolbarOptions` (type) |
 

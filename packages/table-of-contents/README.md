@@ -52,9 +52,11 @@ Each link is one line, truncated with an ellipsis. Links are `--muted-foreground
 ## The heading being read
 
 ```tsx
-import { useActiveHeading, useHeadings } from "@editor-components/table-of-contents/react";
+import { useEditorState } from "@editor-components/react";
+import { tableOfContents } from "@editor-components/table-of-contents";
+import { useActiveHeading } from "@editor-components/table-of-contents/react";
 
-const list = useHeadings();
+const list = useEditorState(tableOfContents.headingsOf); // redrawn only when a heading changes
 const active = useActiveHeading({ headings: list }); // the last heading above a line a third of the way down
 ```
 

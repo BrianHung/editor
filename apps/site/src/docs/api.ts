@@ -821,7 +821,6 @@ export const tocReact: [string, string][] = [
     "useTableOfContents({ filter?, behavior? })",
     "Inside the block's view: its headings (those `filter` keeps), color and labels, and `getLinkProps(heading)` for each link.",
   ],
-  ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
 ];
 
