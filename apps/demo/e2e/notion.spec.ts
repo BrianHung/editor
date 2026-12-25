@@ -517,8 +517,7 @@ test("a sent comment keeps its thread in the margin", { tag: "@landing" }, async
 });
 
 test("Escape out of any popup gives the text its focus back", async ({ page }) => {
-  // Escape from a thread's reply box, the block menu, the toolbar and its menus, the link box and the / menu leaves focus in the text
-  const scene = page.getByRole("region", { name: "Notion" });
+  // Escape from the toolbar, the link box, a thread's reply box, the block menu and the / menu leaves focus in the text
   const text = await atEnd(page);
   const back = async (what: string) => {
     await page.keyboard.press("Escape");
