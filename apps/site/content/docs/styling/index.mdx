@@ -17,15 +17,20 @@ The registry's components use Tailwind classes, in files that are yours to edit.
 
 ## Tailwind CSS
 
-Edit a class where it is written. Each node and mark has its own entry in `editor-text.ts`, as a component has its own `className`; `classes` turns each into the `{ class }` that `nodeAttributes` takes:
+Edit a class where it is written. Each node and mark has its own entry in `editor-text.ts`, as a component has its own `className`:
 
-```ts title="components/editor-text.ts" fragment
-nodeAttributes.of(
-  classes<Node>({
-    blockquote: "border-s-3 border-current ps-[0.9em]",
-    heading: ({ attrs }) => headings[attrs.level] ?? "",
-  }),
-);
+```ts title="components/editor-text.ts"
+import { nodeAttributes } from "@editor-components/core";
+
+const headings: Record<number, string> = {
+  1: "mt-[1.4em] text-[1.875em] font-semibold",
+  2: "mt-[1.2em] text-[1.5em] font-semibold",
+};
+
+export const nodeClasses = nodeAttributes.of({
+  blockquote: { class: "border-s-3 border-current ps-[0.9em]" },
+  heading: ({ attrs }) => ({ class: headings[attrs.level] ?? "" }),
+});
 ```
 
 `nodeContext()`, which `editorText` includes, says on each block where it sits, so a class can depend on it with a `data-*` variant:
