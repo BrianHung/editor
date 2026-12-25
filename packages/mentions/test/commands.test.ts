@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { mentions } from "../src";
 import { deleteMentionBefore, selectMentionBefore } from "../src/schema";
 
-const extension = union(basicSetup(), mentions());
+const extension = [basicSetup(), mentions()];
 const builders = tagged<"mention">(extension);
 const { doc, p, pre } = builders;
 const mention: Builder =

@@ -219,7 +219,7 @@ docs list parts under their feature.
 
 ```ts fragment
 export function heading({ levels = 4 }: HeadingOptions = {}) {
-  return union(nodeSpecs.of({ heading: heading.spec }), heading.keys(levels), heading.inputRule(levels));
+  return [nodeSpecs.of({ heading: heading.spec }), heading.keys(levels), heading.inputRule(levels)];
 }
 export namespace heading {
   export const spec = { ... } satisfies NodeSpec;
@@ -252,7 +252,7 @@ export const counter = ViewPlugin.define((view) => new Counter(view), { name: "c
 
 The effect type is CodeMirror's word, `StateEffect`, not `Effect`, so it never reads as React's
 `useEffect` beside `useCommandEffect`. A `ViewPlugin` is an `Extension` itself, as CodeMirror's is:
-`union(counter, …)`, never `plugin.of(new Plugin({ view: counter.view }))`. Its spec comes last
+`[counter, …]`, never `plugin.of(new Plugin({ view: counter.view }))`. Its spec comes last
 (`ViewPlugin.define(create, { name })`), as every other `define` takes its spec.
 
 **R7. Compartments are `Compartment.define(name)`, not `new Compartment()`, and the name is required.**
@@ -360,7 +360,7 @@ beside `defineHeading()`) is the bug class this removes.
   writer helpers move to an entry with no markdown-it import (`@editor-components/core` or
   `@editor-components/markdown/rules`).
 - `import { codeBlock } from "@editor-components/code-block/react"` is the root `codeBlock()` plus
-  its views. That replaces `union(defineCodeBlock(), defineCodeBlockViews())`. The root entry
+  its views. That replaces `[defineCodeBlock(), defineCodeBlockViews()]`. The root entry
   still never imports React.
 
 As built, the feature includes its rules, so `heading()` alone reads and writes Markdown;

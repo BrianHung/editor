@@ -28,14 +28,13 @@ The options are the library's own types: y-prosemirror's `ySyncPlugin` options (
 
 ```ts
 import { yjsSync } from "@editor-components/collaboration/yjs";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
-const extension = union(
+const extension = [
   basicSetup(),
   yjsSync(fragment),
   yjsSync.cursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
-);
+];
 ```
 
 `user` is written to the awareness's `user` field. Leave it out if your provider sets it.
@@ -51,7 +50,6 @@ When another peer deletes the node in a node selection, y-prosemirror throws and
 `loroSync({ doc })` is loro-prosemirror's `LoroSyncPlugin`. `loroSync.cursors` is its `LoroEphemeralCursorPlugin`, drawing this package's caret and selection from the `CursorEphemeralStore` your network syncs:
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { loroSync } from "@editor-components/collaboration/loro";
 import { LoroDoc } from "loro-crdt";
@@ -59,11 +57,11 @@ import { CursorEphemeralStore, type LoroDocType } from "loro-prosemirror";
 
 const doc: LoroDocType = new LoroDoc();
 const store = new CursorEphemeralStore(doc.peerIdStr);
-const extension = union(
+const extension = [
   basicSetup(),
   loroSync({ doc }),
   loroSync.cursors({ store, user: { name: "Ada", color: "#2383e2" } }),
-);
+];
 ```
 
 A change kept out of the history (`skipHistory`), such as an upload's address or a link's title, is also kept out of `LoroUndoPlugin`'s undo.
@@ -75,17 +73,16 @@ A change kept out of the history (`skipHistory`), such as an upload's address or
 `automergeSync.cursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through others' edits. It draws everyone else's, with the same handle, path and adapter:
 
 ```ts
-import { union } from "@editor-components/core";
 import { Presence } from "@automerge/automerge-repo";
 import { automergeSync } from "@editor-components/collaboration/automerge";
 
 const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 
-const extension = union(
+const extension = [
   automergeSync({ handle, path, adapter }),
   automergeSync.cursors({ handle, path, adapter, presence }),
-);
+];
 ```
 
 It reads each peer's `user` and `cursor` channels, and writes this editor's `cursor` while it has focus (`null` after). `presence` may be any object with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
@@ -97,11 +94,10 @@ Loro and Automerge have no `yjsSync.positions`. Tracked positions are mapped thr
 With another binding, or your own presence, give the core people with positions in the current document:
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collaborationCursors } from "@editor-components/collaboration";
 
-const extension = union(basicSetup(), collaborationCursors());
+const extension = [basicSetup(), collaborationCursors()];
 
 collaborationCursors.set([
   { id: "ada", name: "Ada", color: "#2383e2", anchor: 12, head: 12 },

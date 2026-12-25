@@ -1,6 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { NodeSpec } from "prosemirror-model";
 type MathEditMode = "popover" | "in-place";
 type MathSelect = "start" | "end" | "all";
@@ -19,9 +20,9 @@ interface MathOptions {
     edit?: MathEditMode | undefined;
     inline?: boolean | undefined;
 }
-declare function math({ edit, inline }?: MathOptions): _editor_components_core.Extension;
+declare function math({ edit, inline }?: MathOptions): Extension;
 declare namespace math {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var blockSpec: NodeSpec;
     var inlineSpec: NodeSpec;
     var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
@@ -39,7 +40,7 @@ export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, t
 import * as react from "react";
 import { PartProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MathExit, MathOptions } from "@editor-components/math";
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
 declare const InputDataAttributes: {
     readonly slot: "data-slot";
@@ -74,8 +75,8 @@ interface UseMathEditor {
     anchor: VirtualAnchor | null;
 }
 declare function useMathEditor(): UseMathEditor;
-declare function math(options?: MathOptions): _editor_components_core.Extension;
+declare function math(options?: MathOptions): Extension;
 declare namespace math {
-    var views: _editor_components_core.Extension;
+    var views: Extension;
 }
 export { type MathCloseOptions, editor as MathEditor, type UseMathEditor, math, useMathEditor };

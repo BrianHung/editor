@@ -1,4 +1,4 @@
-import { mode, union } from "@editor-components/core";
+import { mode } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { commentsOf, comments } from "@editor-components/comments";
 import { setup } from "@editor-components/test-utils";
@@ -12,7 +12,7 @@ afterEach(() => editor?.destroy());
 
 /** An editor in the suggest mode with a comment on "world". */
 function commented(html: Parameters<typeof setup>[1]) {
-  editor = setup(union(basicSetup(), suggestions(), comments(), mode({ mode: "edit" })), html);
+  editor = setup([basicSetup(), suggestions(), comments(), mode({ mode: "edit" })], html);
   const { view } = editor;
   let from = -1;
   view.state.doc.descendants((node, pos) => {

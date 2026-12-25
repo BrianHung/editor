@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { Command, Facet } from "@editor-components/core";
+import { Extension, Command, Facet } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 type LinkPreviewTarget = {
     kind: "link";
@@ -27,7 +26,7 @@ interface LinkPopoverOptions {
 declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
 type LinkEditorHost = "popover" | "toolbar";
 declare function linkEditorOf(state: EditorState): LinkEditorHost | null;
-declare function linkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension;
+declare function linkPopover({ atCursor }?: LinkPopoverOptions): Extension;
 declare namespace linkPopover {
     var close: prosemirror_state.Command;
     var closeEditor: prosemirror_state.Command;

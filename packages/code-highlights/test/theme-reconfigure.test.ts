@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, union, StateEffect } from "@editor-components/core";
+import { Compartment, createState, StateEffect } from "@editor-components/core";
 import { settle } from "@editor-components/core/binding";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
@@ -18,14 +18,14 @@ const content = { type: "doc", content: [{ type: "code_block", attrs: { language
 test("a reconfigured codeHighlights uses its new theme", () => {
   // codeHighlights reconfigured in a compartment with other options (a theme) highlights with them
   const slot = Compartment.define("slot");
-  const state = createState(union(basicSetup(), slot.of(codeHighlights({ highlighter: highlights }))), { content });
+  const state = createState([basicSetup(), slot.of(codeHighlights({ highlighter: highlights }))], { content });
   expect(styles(state).some((s) => s.includes("var(--editor-code-"))).toBe(false);
   let swapped = state;
   swapped = settle(state.apply(StateEffect.add(state.tr, slot.reconfigure(codeHighlights({ highlighter: highlights, theme: cssVariablesTheme })))));
   // Even after an edit to the code, which redraws its lines.
   const edited = swapped.apply(swapped.tr.insertText(" ", swapped.doc.content.size - 1));
   // What a state made with the new options draws.
-  const fresh = createState(union(basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme })), {
+  const fresh = createState([basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme })], {
     content: edited.doc.toJSON(),
   });
   expect(styles(fresh).some((s) => s.includes("var(--editor-code-"))).toBe(true);

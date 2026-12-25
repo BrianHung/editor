@@ -28,11 +28,10 @@ Counting needs no extension. A document's count is cached until the document cha
 ## Limits
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { characterCount } from "@editor-components/character-count";
 
-const extension = union(basicSetup(), characterCount({ maxCharacters: 280 }));
+const extension = [basicSetup(), characterCount({ maxCharacters: 280 })];
 ```
 
 `maxCharacters` caps characters and `maxWords` caps words. Give either or both. When a limit is given more than once, the lowest applies.

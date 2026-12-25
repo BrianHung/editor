@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { blockSelection } from "@editor-components/block-selection";
-import { type Command, setBlockType, union } from "@editor-components/core";
+import { type Command, setBlockType } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -11,7 +11,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, blockSelection());
+const extension = [basicSetup(), editorText, blockSelection()];
 
 /** The app's own block menu: three actions on the handle's block, and no search. */
 function ShortMenu() {
@@ -38,7 +38,7 @@ function ShortMenu() {
 export function BlockHandleWithOwnMenu() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent="<h2>A handle with the app's menu</h2><p>Point at a block: ⋮⋮ drags it, or opens a menu of the app's own.</p><p>There is no + here: the app left it out.</p>"
     >
       <Editor.Content aria-label="Block handle with its own menu" className="w-full max-w-xl pl-12" />

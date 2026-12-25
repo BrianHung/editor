@@ -1,10 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { file, image, mediaBlock } from "../src";
 
-const extension = union(basicSetup(), image(), file());
+const extension = [basicSetup(), image(), file()];
 const builders = tagged(extension);
 const { doc, p, ul, li } = builders;
 const need = (name: string): Builder => {

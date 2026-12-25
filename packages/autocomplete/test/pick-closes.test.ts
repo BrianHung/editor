@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -25,7 +24,7 @@ const words =
   };
 
 test("picking a string apply closes the list", async () => {
-  const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(false)] })));
+  const { view, type, press, destroy } = setup([basicSetup(), autocompletion({ sources: [words(false)] })]);
   type("he");
   await settle();
   expect(autocompletionOf(view.state)).not.toBeNull();
@@ -38,7 +37,7 @@ test("picking a string apply closes the list", async () => {
 
 test("picking a function apply closes the list", async () => {
   // picking an option whose apply is a function leaves the list closed, as a string apply does
-  const { view, type, press, destroy } = setup(union(basicSetup(), autocompletion({ sources: [words(true)] })));
+  const { view, type, press, destroy } = setup([basicSetup(), autocompletion({ sources: [words(true)] })]);
   type("he");
   await settle();
   expect(autocompletionOf(view.state)).not.toBeNull();

@@ -1,4 +1,4 @@
-import { decorationAttributes, isActive, parseContent, union } from "@editor-components/core";
+import { decorationAttributes, isActive, parseContent } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -72,7 +72,7 @@ describe("Markdown as you type", () => {
 
   test('blockquote trigger ">" makes a quote, not a toggle', () => {
     // with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown
-    current = setup(union(doc(), paragraph(), list(), collapsibleList({ trigger: null }), blockquote({ trigger: ">" })));
+    current = setup([doc(), paragraph(), list(), collapsibleList({ trigger: null }), blockquote({ trigger: ">" })]);
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });
@@ -98,7 +98,7 @@ describe("Markdown as you type", () => {
   });
 
   test("no Markdown or typography in code", () => {
-    const { type, doc, select } = (current = setup(union(pageSetup(), typography()), ({ code, doc, p }) => doc(p(code("ab")))));
+    const { type, doc, select } = (current = setup([pageSetup(), typography()], ({ code, doc, p }) => doc(p(code("ab")))));
     select(2);
     type("**x**->");
     expect(doc()).toBe('doc(paragraph(code("a**x**->b")))');
@@ -136,8 +136,8 @@ describe("Markdown as you type", () => {
 });
 
 describe("keys", () => {
-  const keepFirstHeading = union(doc(), paragraph(), heading(), blockKeys({ keepFirstHeading: true }), baseKeymap());
-  const tabNests = union(doc(), paragraph(), list(), collapsibleList(), blockKeys({ tabNests: true }), baseKeymap());
+  const keepFirstHeading = [doc(), paragraph(), heading(), blockKeys({ keepFirstHeading: true }), baseKeymap()];
+  const tabNests = [doc(), paragraph(), list(), collapsibleList(), blockKeys({ tabNests: true }), baseKeymap()];
 
   test("⌘B, ⌘I, ⌘U, ⌘⇧S and ⌘E toggle marks on the selection", () => {
     const { press, view } = page(d(p("<a>hello<b>")));
@@ -294,7 +294,7 @@ describe("keys", () => {
 
   test("Backspace at a callout's start unwraps it", () => {
     const { press, select, doc } = (current = setup(
-      union(pageSetup(), callout()),
+      [pageSetup(), callout()],
       "<aside data-node='callout'><div data-slot='callout-body'><p>a</p><p>b</p></div></aside>",
     ));
     select(2);
@@ -502,7 +502,7 @@ describe("hardening", () => {
   });
 
   test("a keyed plugin given twice keeps the first options", () => {
-    const twice = union(pageSetup(), trailingNode(), trailingNode({ type: "heading" }));
+    const twice = [pageSetup(), trailingNode(), trailingNode({ type: "heading" })];
     const { view, doc } = (current = setup(twice, ({ doc, p }) => doc(p("a"))));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
@@ -510,7 +510,7 @@ describe("hardening", () => {
 });
 
 describe("the trailing paragraph", () => {
-  const trailing = () => union(pageSetup(), trailingNode());
+  const trailing = () => [pageSetup(), trailingNode()];
 
   test("is part of the edit that needed it for undo and redo", () => {
     const { view, press, doc } = (current = setup(trailing(), ({ doc, p }) => doc(p("a"))));
@@ -568,9 +568,10 @@ describe("lists and quotes", () => {
 describe("placeholder", () => {
   test("shows on the empty cursor block and as aria-placeholder", () => {
     // shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty
-    const { view, type } = (current = setup(
-      union(pageSetup(), placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
-    ));
+    const { view, type } = (current = setup([
+      pageSetup(),
+      placeholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") }),
+    ]));
     expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Type '/' for commands");
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Type '/' for commands");
     type("## ");
@@ -582,7 +583,7 @@ describe("placeholder", () => {
 
   test("markEmptyBlock: false keeps only the aria-placeholder", () => {
     // markEmptyBlock: false leaves only the aria-placeholder, for an app that draws its own
-    const { view } = (current = setup(union(pageSetup(), placeholder({ text: "Write…", markEmptyBlock: false }))));
+    const { view } = (current = setup([pageSetup(), placeholder({ text: "Write…", markEmptyBlock: false })]));
     expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
   });
@@ -592,7 +593,7 @@ describe("focus mode", () => {
   test("marks the cursor block, and fades the others by name", () => {
     // a look fades the blocks by the decoration's name, so the editor's root styles none of them
     const look = decorationAttributes.of({ faded: { class: "look-faded" } });
-    const s = setup(union(pageSetup(), focusMode(), look), ({ doc, p }) => doc(p("one"), p("two"), p("three")));
+    const s = setup([pageSetup(), focusMode(), look], ({ doc, p }) => doc(p("one"), p("two"), p("three")));
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     const faded = () => [...s.view.dom.querySelectorAll(".look-faded[data-faded]")].map((el) => el.textContent);
     s.select(7);

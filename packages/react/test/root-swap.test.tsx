@@ -1,6 +1,6 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, Facet, keymap, union, StateEffect } from "@editor-components/core";
+import { Compartment, Facet, keymap, StateEffect } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const slot = Compartment.define("slot");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
-const extension = union(basicSetup(), slot.of(label.of("tree")));
+const extension = [basicSetup(), slot.of(label.of("tree"))];
 const keys = keymap.of({ "Mod-j": () => true });
 
 let view: EditorView;
@@ -30,7 +30,7 @@ function Menu() {
 test("a reconfigured compartment survives a part's extension", async () => {
   // a compartment reconfigured in a transaction under Editor.Root keeps its value when a part adds an extension
   const tree = (menu: boolean) => (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {menu && <Menu />}
       <Editor.Content />

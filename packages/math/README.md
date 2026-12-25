@@ -17,14 +17,13 @@ KaTeX is included. It loads in its own chunk when the first equation is drawn. I
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { MathEditor, math, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
 import { Editor } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 
-const extension = union(basicSetup(), math());
+const extension = [basicSetup(), math()];
 
 function EquationPopover() {
   const { open, anchor, close } = useMathEditor();
@@ -45,7 +44,7 @@ function EquationPopover() {
 
 export function Page() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Editor.Content />
       <EquationPopover />
     </Editor.Root>
@@ -61,7 +60,7 @@ export function Page() {
 `math({ inline: false })` has block equations only: no `math_inline` node, `$x^2$` rule, ⌘⌥E or "Inline equation" menu item. Use it when documents can't hold an inline node with its own text, such as a CRDT that stores a line as text with marks. Dollars in a line, pasted inline math and Markdown `$x^2$` all stay text.
 
 ```ts fragment
-const extension = union(basicSetup(), math({ inline: false }));
+const extension = [basicSetup(), math({ inline: false })];
 ```
 
 | Input | Result |

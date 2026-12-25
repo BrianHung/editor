@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
@@ -8,7 +8,7 @@ import { loadLanguage } from "../src/languages";
 
 function viewOf(content: string) {
   // Pierre is slow, or offline: it hasn't come.
-  const extension = union(basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage }));
+  const extension = [basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage })];
   const view: EditorView = new EditorView(document.createElement("div"), {
     state: createState(extension, { content }),
   });

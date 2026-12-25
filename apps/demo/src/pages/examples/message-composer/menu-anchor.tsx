@@ -1,7 +1,6 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
@@ -28,7 +27,7 @@ type Anchor = (typeof ANCHORS)[number]["value"];
 export function MenuAnchorDemo() {
   const [anchor, setAnchor] = React.useState<Anchor>("caret");
   const [strip, setStrip] = React.useState<HTMLDivElement | null>(null);
-  const [extension] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => [composer(), message()]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3 pt-40">
       <div ref={setStrip} data-testid="anchor-element" className="flex items-center justify-between gap-2 self-end rounded-lg border border-dashed px-2 py-1">
@@ -46,7 +45,7 @@ export function MenuAnchorDemo() {
           ))}
         </ToggleGroup>
       </div>
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <MessageComposer placeholder="Type / or @" menuAnchor={anchor === "element" ? (strip ?? "caret") : anchor}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

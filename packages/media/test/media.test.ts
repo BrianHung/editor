@@ -1,4 +1,4 @@
-import { nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -32,7 +32,7 @@ const audio = nodeSpecs.of({
 });
 const page = (upload: MediaUploader, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
   (current = setup(
-    union(basicSetup(), audio, mediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure })),
+    [basicSetup(), audio, mediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure })],
     ({ doc, p }) => doc(p()),
   ));
 
@@ -111,7 +111,7 @@ test("naturalWidth keeps shape and no width", async () => {
   // naturalWidth: a measured source, linked or uploaded, keeps its shape and no width, so it shows at its own size
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = (current = setup(
-    union(
+    [
       basicSetup(),
       audio,
       mediaBlock({
@@ -122,7 +122,7 @@ test("naturalWidth keeps shape and no width", async () => {
         measure,
         naturalWidth: true,
       }),
-    ),
+    ],
     ({ doc, p }) => doc(p()),
   ));
   select(1);
@@ -140,7 +140,7 @@ test("a link on an empty line becomes a file block", () => {
   // a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it
   const card = nodeSpecs.of({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
   const { view, doc, select } = (current = setup(
-    union(
+    [
       basicSetup(),
       audio,
       card,
@@ -150,7 +150,7 @@ test("a link on an empty line becomes a file block", () => {
         source: "url",
         pasteLink: (view, url) => mediaBlock.insert("card", { url })(view.state, view.dispatch),
       }),
-    ),
+    ],
     ({ doc, p }) => doc(p(), p("text")),
   ));
   const paste = (text: string) =>

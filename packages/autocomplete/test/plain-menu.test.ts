@@ -1,4 +1,4 @@
-import { type ChangeDetails, createState, plugin, union } from "@editor-components/core";
+import { type ChangeDetails, createState, plugin } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -60,7 +60,7 @@ const hear = (name: string) => (value: unknown, details: ChangeDetails) => {
 
 function mount() {
   const listeners = { onOpenChange: hear("open"), onQueryChange: hear("query"), onHighlightChange: hear("highlight") };
-  const state = createState(union(basicSetup(), autocompletion({ sources: [blocks], ...listeners }), menu), { content: "<p>a</p>" });
+  const state = createState([basicSetup(), autocompletion({ sources: [blocks], ...listeners }), menu], { content: "<p>a</p>" });
   const host = document.createElement("div");
   document.body.append(host);
   view = new EditorView(host, { state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, 2))), dispatchTransaction });

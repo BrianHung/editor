@@ -24,7 +24,6 @@ Your own controls, such as a model select, go anywhere in the editor. They use `
 import { autocompletion } from "@editor-components/autocomplete";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer, useComposer } from "@editor-components/composer/react";
-import { union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { code } from "@editor-components/extensions/code";
 import { doc } from "@editor-components/extensions/doc";
@@ -40,7 +39,7 @@ import { useState } from "react";
  * The box's editor: the composer's behavior, with a tray, and the message's nodes and marks. A
  * message is any schema you like; this one is lines of text with inline formatting and links.
  */
-const message = union(composer({ attachments: true }), doc(), paragraph(), hardBreak(), bold(), italic(), code(), link(), autocompletion());
+const message = [composer({ attachments: true }), doc(), paragraph(), hardBreak(), bold(), italic(), code(), link(), autocompletion()];
 
 /** The app's own button: opens the `/` menu, as typing `/` would. */
 function SlashButton() {
@@ -62,7 +61,7 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 export function Prompt({ send, upload }: { send: (message: SentMessage, model: string) => Promise<void>; upload: MediaUploader }) {
   const [model, setModel] = useState("Fast");
   return (
-    <Editor.Root extension={message}>
+    <Editor.Root extensions={message}>
       <Composer.Root placeholder="Ask anything" upload={upload} onSend={(message) => send(message, model)}>
         <Composer.Attachments />
         <Composer.Content />
@@ -138,7 +137,7 @@ While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` ho
 
 ```tsx fragment
 // Over 4,000 characters, nothing sends: say so when someone tries.
-const extension = union(composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
+const extension = [composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message()];
 <Composer.Root onSend={send} onRefused={(reason) => toast(reason)}>…</Composer.Root>;
 ```
 
@@ -168,18 +167,18 @@ Tab indents a list item or a line of code, and otherwise moves focus. The schema
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import { useKeymap } from "@editor-components/react";
 import { useState } from "react";
 
 // ⌘Enter sends, Enter starts a line.
-union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+[composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 // Alt+Enter sends too: keys above the behavior's win.
-union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message());
+[composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message()];
 // Shift+Enter does nothing special: take the command off its keys.
-union(composer(), Prec.high(composer.newLine.keys([])), message());
+[composer(), Prec.high(composer.newLine.keys([])), message()];
 // Tab always moves focus: a null key reaches no keymap below it.
-union(composer(), Prec.highest(keymap.of({ Tab: null })), message());
+[composer(), Prec.highest(keymap.of({ Tab: null })), message()];
 
 // An app's model picker on ⌘M, while it is mounted.
 function ModelSelect() {

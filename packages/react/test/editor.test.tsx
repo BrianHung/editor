@@ -3,6 +3,7 @@ import { useOwnedState } from "@editor-components/test-utils/react";
 import {
   Command,
   Compartment,
+  createState,
   type EditorMode,
   StateEffect,
   type Extension,
@@ -12,7 +13,6 @@ import {
   plugin,
   Prec,
   undo,
-  union,
 } from "@editor-components/core";
 
 import { bold } from "@editor-components/extensions/bold";
@@ -28,6 +28,7 @@ import { renderToString } from "react-dom/server";
 import { ProseMirror, useNodePos } from "@handlewithcare/react-prosemirror";
 import { type EditorState, Plugin, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import type { Schema } from "prosemirror-model";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   Editor,
@@ -69,7 +70,7 @@ function Probe() {
 function App({ onDocChange }: { onDocChange?: (text: string) => void }) {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
       onDocChange={(doc) => onDocChange?.(doc.textContent)}
     >
@@ -134,7 +135,7 @@ function Menu() {
 
 function Host({ open, also = false }: { open: boolean; also?: boolean }) {
   return (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {open && <Menu />}
       {also && <Menu />}
@@ -175,11 +176,11 @@ const keymapRan: string[] = [];
 const sendCommand = Command.define({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
 const menuOpen = { current: false };
 const menuKeys = Prec.highest(keymap.of({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }));
-const keymapExtension = union(doc(), paragraph(), sendCommand.keyBinding, menuKeys);
+const keymapExtension = [doc(), paragraph(), sendCommand.keyBinding, menuKeys];
 
 function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
   return (
-    <Editor.Root extension={keymapExtension}>
+    <Editor.Root extensions={keymapExtension}>
       <Probe />
       <Editor.Content />
       {shortcut && <Shortcut label={label} ran={keymapRan} />}
@@ -221,7 +222,7 @@ function Blocker({ blocked, ran }: { blocked: boolean; ran: string[] }) {
 
 function BlockerHost({ blocked, ran }: { blocked: boolean; ran: string[] }) {
   return (
-    <Editor.Root extension={keymapExtension}>
+    <Editor.Root extensions={keymapExtension}>
       <Probe />
       <Editor.Content />
       <Blocker blocked={blocked} ran={ran} />
@@ -254,7 +255,7 @@ function Counted() {
 
 test("a part re-renders only when its reading changes", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       <Counted />
       <Editor.Content />
@@ -277,10 +278,10 @@ test("a part re-renders only when its reading changes", async () => {
   expect(renders).toBe(before + 1);
 });
 
-const other = union(doc(), paragraph());
+const other = [doc(), paragraph()];
 function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
   return (
-    <Editor.Root extension={ext} defaultContent={docOf(ext, ({ doc, p }) => doc(p("hi")))}>
+    <Editor.Root extensions={ext} defaultContent={docOf(ext, ({ doc, p }) => doc(p("hi")))}>
       <Probe />
       {open && <Menu />}
       <Editor.Content />
@@ -319,7 +320,7 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
 /** Its text moved within the Root: a new element, and a new view on it. */
 function Moving({ at }: { at: "top" | "bottom" }) {
   return (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("")))}>
       <Probe />
       {at === "top" ? <Editor.Content key="top" /> : <Editor.Content key="bottom" />}
     </Editor.Root>
@@ -360,7 +361,7 @@ function Mode({ value }: { value: string }) {
 test("useCompartment swaps and restores a compartment", async () => {
   // useCompartment swaps what a compartment holds, and unmounting gives back the tree's
   const { rerender } = render(
-    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+    <Editor.Root extensions={[extension, mode.of(label.of("tree"))]} defaultContent="<p>hi</p>">
       <Probe />
       <Mode value="view" />
       <Editor.Content />
@@ -369,7 +370,7 @@ test("useCompartment swaps and restores a compartment", async () => {
   await act(async () => {});
   expect(label.get(view.state)).toBe("view");
   rerender(
-    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+    <Editor.Root extensions={[extension, mode.of(label.of("tree"))]} defaultContent="<p>hi</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -379,7 +380,7 @@ test("useCompartment swaps and restores a compartment", async () => {
 });
 
 function Owned({ show, value }: { show: boolean; value: string }) {
-  const [initial] = useState(() => stateOf(union(extension, mode.of(label.of("tree"))), ({ doc, p }) => doc(p("hi"))));
+  const [initial] = useState(() => stateOf([extension, mode.of(label.of("tree"))], ({ doc, p }) => doc(p("hi"))));
   const { state, dispatchTransaction } = useOwnedState(initial);
   return (
     <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
@@ -405,20 +406,33 @@ test("useCompartment swaps facet values under an app's ProseMirror", async () =>
   expect(label.get(view.state)).toBe("tree");
 });
 
-test("a new extension after mount warns once in development", async () => {
+test("extensions in place are read once; only a new schema warns", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const { rerender } = render(<Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
-  rerender(<Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hi")))} />);
+  const app = (schema?: Schema) => (
+    <Editor.Root extensions={[basicSetup(), keymap.of({})]} schema={schema} defaultContent="<p>hi</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const { rerender } = render(app());
   await act(async () => {});
-  expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `extension` and `schema` once"))).toHaveLength(1);
+  const plugins = view.state.plugins;
+  rerender(app());
+  rerender(app());
+  await act(async () => {});
+  expect(view.state.plugins).toBe(plugins);
+  expect(warn).not.toHaveBeenCalled();
+  rerender(app(createState(basicSetup()).schema));
+  rerender(app(createState(basicSetup()).schema));
+  await act(async () => {});
+  expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `schema` once"))).toHaveLength(1);
   warn.mockRestore();
 });
 
 test("hydration matches, then fills content outside history", async () => {
   // hydrating a server render of HTML content matches it, then fills in the content, outside the undo history
   const app = (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>
@@ -454,7 +468,7 @@ function TransitionHost() {
   rerender = setN;
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={ab}
       onStateChange={(state) => {
         newest = state;
@@ -539,7 +553,7 @@ test("a stale change keeps selection, effects and meta", async () => {
   const seen: unknown[] = [];
   render(
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
       onStateChange={(_state, { transactions }) =>
         seen.push(
@@ -625,9 +639,9 @@ test("a transaction from an older state is dropped", async () => {
 test("a refused transaction changes nothing silently", async () => {
   // a transaction a plugin's filter refuses changes nothing, and nothing is reported
   const states: EditorState[] = [];
-  const dropping = union(extension, plugin.of(new Plugin({ filterTransaction: (tr) => !tr.getMeta("drop") })));
+  const dropping = [extension, plugin.of(new Plugin({ filterTransaction: (tr) => !tr.getMeta("drop") }))];
   render(
-    <Editor.Root extension={dropping} defaultContent={docOf(dropping, ({ doc, p }) => doc(p("hi")))} onStateChange={(state) => states.push(state)}>
+    <Editor.Root extensions={dropping} defaultContent={docOf(dropping, ({ doc, p }) => doc(p("hi")))} onStateChange={(state) => states.push(state)}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -664,7 +678,7 @@ test("onDocChange hears why, and cancel refuses the change", async () => {
   const heard: string[] = [];
   render(
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}
       onDocChange={(doc, details) => {
         heard.push(details.reason);
@@ -690,7 +704,7 @@ test("useCommandEffect runs after commit and on deps change", async () => {
   document.body.append(outside);
   outside.focus();
   const box = (text: string) => (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Labelled text={text} heard={heard} />
       <Editor.Content />
     </Editor.Root>
@@ -716,7 +730,7 @@ function Runs({ on, run }: { on: boolean; run: () => boolean }) {
 test("useCommandEffect skips null, and runs once the view draws", async () => {
   const run = vi.fn(() => true);
   const { rerender, unmount } = render(
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Runs on={false} run={run} />
       <Editor.Content />
     </Editor.Root>,
@@ -724,7 +738,7 @@ test("useCommandEffect skips null, and runs once the view draws", async () => {
   await act(async () => {});
   expect(run).not.toHaveBeenCalled();
   rerender(
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Runs on run={run} />
       <Editor.Content />
     </Editor.Root>,
@@ -738,7 +752,7 @@ test("useCommandEffect skips null, and runs once the view draws", async () => {
 test("Content draws what editing needs, with no stylesheet", async () => {
   // what ProseMirror needs of the text's element is on it, under the style an app passes
   render(
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Editor.Content style={{ whiteSpace: "break-spaces" }} className="prose" />
     </Editor.Root>,
   );
@@ -759,7 +773,7 @@ function Rule({ nodeProps: _, ...props }: NodeViewComponentProps) {
 test("a node view reads the state it is drawn for", async () => {
   // a node view reads the state it is drawn for: a block added past the old document's end finds itself
   render(
-    <Editor.Root extension={union(extension, nodeComponents.of({ horizontal_rule: Rule }))} defaultContent="<p>a</p>">
+    <Editor.Root extensions={[extension, nodeComponents.of({ horizontal_rule: Rule })]} defaultContent="<p>a</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -783,7 +797,7 @@ test("the mode prop makes view and comment read-only", async () => {
   const changes: string[] = [];
   const page = (m: EditorMode) => (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}
       mode={m}
       onDocChange={(doc) => changes.push(doc.textContent)}
@@ -842,7 +856,7 @@ function Listener({ name }: { name: string }) {
 function ListeningHost({ name, listening }: { name: string; listening: boolean }) {
   return (
     <StrictMode>
-      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
+      <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
         <Probe />
         {listening && <Listener name={name} />}
         <Editor.Content />

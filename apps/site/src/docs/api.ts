@@ -90,7 +90,7 @@ export const extensionPoints: [string, string][] = [
   ],
   [
     "ViewPlugin.define(create, { name }), plugin.get(view)",
-    "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: the plugin is an extension, added as it is (`union(counter, …)`). One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
+    "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: the plugin is an extension, added as it is (`[counter, …]`). One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
   ],
   ["effectListener(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   [
@@ -104,7 +104,7 @@ export const extensionPoints: [string, string][] = [
 ];
 
 export const helpers: [string, string][] = [
-  ["union(...extensions)", "One extension from several."],
+  ["[...extensions]", "One extension from several."],
   ["Prec.high(extension)", "Orders an extension's keys, plugins and specs before or after others, from `Prec.highest` to `Prec.lowest`."],
   [
     "resolveExtension(extension, { schema?, state? })",
@@ -119,7 +119,10 @@ export const helpers: [string, string][] = [
 ];
 
 export const parts: [string, string][] = [
-  ["Editor.Root", "Holds the state. `extension` and `defaultContent` are read on mount; `onDocChange` reports each new document."],
+  [
+    "Editor.Root",
+    "Holds the state. `extensions` (an array, written in place) and `defaultContent` are read on mount; `onDocChange` reports each new document.",
+  ],
   ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
   [
     "useLinkPopover()",
@@ -242,7 +245,7 @@ export const tokens: string[][] = [
 export const pageEditorParts: string[][] = [
   [
     "`PageEditor.Root`",
-    "The page's editor: `setup` (`pageSetup()` unless given) with your `extension` added, `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus.",
+    "The page's editor: `setup` (`pageSetup()` unless given) with your `extensions` added, `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus.",
   ],
   ["`PageEditor.Content`", 'The text, named "Page text" unless given `aria-label`, with find\'s matches highlighted.'],
   [

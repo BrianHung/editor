@@ -1,6 +1,6 @@
 import { Switch } from "@base-ui/react/switch";
 import { useCollaborators } from "@editor-components/collaboration/react";
-import { Compartment, type Content, type Extension, plugin, union } from "@editor-components/core";
+import { Compartment, type Content, type Extension, plugin } from "@editor-components/core";
 import { Editor, useCompartment } from "@editor-components/react";
 import { type Command, Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";
@@ -86,9 +86,9 @@ function Peer({ person, binding, connect, content }: Pair & { person: Person }) 
   const [online, setOnline] = useState(true);
   const [network] = useState(() => Compartment.define("network"));
   const connection = useMemo(connect, [connect]);
-  const extension = useMemo(() => union(binding, network.of(union())), [binding, network]);
+  const extension = useMemo(() => [binding, network.of([])], [binding, network]);
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between text-muted-foreground text-xs">
           <span className="flex items-center gap-1.5">

@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, markItem, Prec, toggleMark, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, markSpecs, type Extension } from "@editor-components/core";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 
 const toggleUnderline = Command.define({ name: "toggleUnderline", keys: ["Mod-u"], prec: Prec.default, fallback: toggleMark("underline") });
@@ -17,7 +17,7 @@ let made: Extension | undefined;
 
 /** Underline: ⌘U and `underline.toggle`. */
 export function underline(): Extension {
-  return (made ??= union(markSpecs.of(underlineSpecs), toggleUnderline.keyBinding, underline.markdown));
+  return (made ??= [markSpecs.of(underlineSpecs), toggleUnderline.keyBinding, underline.markdown]);
 }
 
 const element = htmlElement("html_u", (tag) => /^(u|ins)$/.test(tag));

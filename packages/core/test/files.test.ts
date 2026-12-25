@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { type Content, createState, type Extension, nodeSpecs, Prec, union } from "@editor-components/core";
+import { type Content, createState, type Extension, nodeSpecs, Prec } from "@editor-components/core";
 import { fileDropHandler, filePasteHandler } from "../src/files";
 import { formatFileSize } from "../src/text";
 import { Slice } from "prosemirror-model";
@@ -19,7 +19,7 @@ const heading = () =>
       toDOM: (node) => [`h${node.attrs.level}`, 0],
     },
   });
-const basics = () => union(doc(), text(), paragraph(), heading());
+const basics = () => [doc(), text(), paragraph(), heading()];
 
 /** A plain ProseMirror view of the extension's state. */
 const mount = (extension: Extension, content?: Content) => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -32,11 +32,11 @@ describe("file handlers", () => {
   test("pasted files go to handlers by priority", () => {
     const seen: string[] = [];
     const view = mount(
-      union(
+      [
         basics(),
         filePasteHandler.of(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
         Prec.high(filePasteHandler.of(() => (seen.push("high"), false))),
-      ),
+      ],
       "<p>hi</p>",
     );
     expect(paste(view, [pdf])).toBe(true);
@@ -50,13 +50,7 @@ describe("file handlers", () => {
   test("dropped outside files go to drop handlers with position", () => {
     // files dropped from outside go to the drop handlers, with where they fell; a move inside the editor doesn't
     const seen: number[] = [];
-    const view = mount(
-      union(
-        basics(),
-        fileDropHandler.of(({ pos }) => (seen.push(pos), true)),
-      ),
-      "<p>hi</p>",
-    );
+    const view = mount([basics(), fileDropHandler.of(({ pos }) => (seen.push(pos), true))], "<p>hi</p>");
     view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
     const drop = (moved: boolean) =>
       view.someProp("handleDrop", (f) => f(view, { dataTransfer: { files: [pdf] }, clientX: 0, clientY: 0 } as unknown as DragEvent, Slice.empty, moved));

@@ -1,5 +1,5 @@
 import { loroSync } from "@editor-components/collaboration/loro";
-import { parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
+import { parseContent, plugin, Prec, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo as loroRedo, undo as loroUndo, updateLoroToPmState } from "loro-prosemirror";
@@ -57,7 +57,7 @@ function room() {
  */
 function loro(r: Replica, seed?: string) {
   let undoPlugin: Plugin | undefined;
-  return union(
+  return [
     basicSetup(),
     editorText,
     plugin.compute([], ({ schema }) => {
@@ -73,8 +73,8 @@ function loro(r: Replica, seed?: string) {
     loroSync.cursors({ store: r.cursors, user: r.person }),
     // ⌘Z and the undo command are Loro's, the only history: ahead of the one `basicSetup` brings, and
     // with nothing left to undo they stop rather than reach it.
-    Prec.highest(union(undo.handler.of(only(loroUndo)), redo.handler.of(only(loroRedo)))),
-  );
+    Prec.highest([undo.handler.of(only(loroUndo)), redo.handler.of(only(loroRedo))]),
+  ];
 }
 
 export function LoroDemo() {

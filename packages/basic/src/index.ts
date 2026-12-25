@@ -1,4 +1,4 @@
-import { type Extension, union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { blockKeys } from "@editor-components/extensions/block-keys";
@@ -41,7 +41,7 @@ import { underline } from "@editor-components/extensions/underline";
  * copy this list of features into your own code and edit it there.
  */
 export function basicSetup(): Extension {
-  return union(
+  return [
     doc(),
     paragraph(),
     heading(),
@@ -73,5 +73,5 @@ export function basicSetup(): Extension {
     dropIndicator(),
     clickBelow(),
     baseKeymap(),
-  );
+  ];
 }

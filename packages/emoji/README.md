@@ -19,13 +19,12 @@ npm install @emoji-components/core@1.0.0-alpha.4 @editor-components/autocomplete
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
 import { emoji } from "@editor-components/emoji";
 import { EmojiPicker, useEmojiCompletions } from "@editor-components/emoji/react";
 
-const extension = union(basicSetup(), emoji());
+const extension = [basicSetup(), emoji()];
 
 function EmojiMenu() {
   useEmojiCompletions();
@@ -64,13 +63,12 @@ Shortcodes convert at the start of a block, or after a space or an opening brack
 Without React, create a store with `@emoji-components/core` and pass it in.
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { emoji } from "@editor-components/emoji";
 import { createEmojiStore } from "@emoji-components/core";
 
 const store = createEmojiStore({ locale: "fr" });
-const extension = union(basicSetup(), emoji({ store }));
+const extension = [basicSetup(), emoji({ store })];
 ```
 
 Until the data has loaded, shortcodes stay as text and searches return nothing.
@@ -97,7 +95,7 @@ Under `Editor.Root`, it adds the `:` completions while mounted. Inside your own 
 
 ```tsx fragment
 // A view you own: the source in its state, the store and the look's options from the hook.
-const state = createState(union(message(), emoji({ lazy: true }), emojiCompletions(), ownedView()));
+const state = createState([message(), emoji({ lazy: true }), emojiCompletions(), ownedView()]);
 
 function EmojiCompletions({ look }: { look: "list" | "grid" }) {
   useEmojiCompletions(look === "grid" ? { limit: 200, matchBy: "search" } : { limit: 25 });

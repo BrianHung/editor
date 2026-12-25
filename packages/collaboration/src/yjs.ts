@@ -1,4 +1,4 @@
-import { type Extension, plugin, Prec, redo, skipHistory, skipsHistory, undo, union } from "@editor-components/core";
+import { type Extension, plugin, Prec, redo, skipHistory, skipsHistory, undo } from "@editor-components/core";
 import { nodeMarksAsAttrs, keptPosition, positionFinder } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -156,7 +156,7 @@ function keptDrawing(sync: Plugin): Plugin {
  * changing keep what it drew (`keptDrawing`).
  */
 export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
-  return union(
+  return [
     nodeMarksAsAttrs(),
     plugin.of([nodeSelectionGuard, keptDrawing(followingRoots(ySyncPlugin(fragment, options)))]),
     // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
@@ -173,7 +173,7 @@ export function yjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Exte
         return !!manager && (manager.undoing || manager.redoing);
       },
     ),
-  );
+  ];
 }
 
 /** What y-prosemirror's `yUndoPlugin` takes. */
@@ -230,7 +230,7 @@ function yjsUndo(options?: YjsUndoOptions): Extension {
     (command: Command): Command =>
     (state, dispatch, view) =>
       command(state, dispatch, view) || (dispatch !== undefined && managerOf(state) !== undefined);
-  return union(plugin.of(undoPlugin), Prec.highest(union(undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand)))));
+  return [plugin.of(undoPlugin), Prec.highest([undo.handler.of(only(undoCommand)), redo.handler.of(only(redoCommand))])];
 }
 
 /** Options for `yjsSync.cursors`. */
@@ -330,10 +330,7 @@ function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCurs
     };
   });
 
-  return union(
-    cursorsWith(() => activity),
-    plugin.of([cursors, presence]),
-  );
+  return [cursorsWith(() => activity), plugin.of([cursors, presence])];
 }
 
 /** The binding's own record, as y-prosemirror keeps it in its plugin state. */
@@ -407,7 +404,7 @@ function yjsPositions(): Extension {
     last.set(binding, record);
     kept.set(state.doc, record);
   };
-  return union(
+  return [
     // After the binding's own view, which has written the document to Yjs by then.
     plugin.compute([], () => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
     positionFinder.of((tr) => {
@@ -419,7 +416,7 @@ function yjsPositions(): Extension {
         return relative ? relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping) : null;
       };
     }),
-  );
+  ];
 }
 
 /** Undo and redo of this person's own changes, as y-prosemirror's undo manager keeps them. */

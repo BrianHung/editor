@@ -1,5 +1,18 @@
 import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
-import { Command, deleteBackward, enter, indent, inputRule, nodeParts, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
+import {
+  Command,
+  deleteBackward,
+  enter,
+  indent,
+  inputRule,
+  nodeParts,
+  nodeSpecs,
+  outdent,
+  plugin,
+  Prec,
+  changedRanges,
+  type Extension,
+} from "@editor-components/core";
 import { type BlockType, blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
 import {
@@ -539,8 +552,8 @@ const flatListSpecs = {
   },
 } satisfies Record<string, NodeSpec>;
 
-export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
-  return union(
+export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}): Extension {
+  return [
     nodeSpecs.of(flatListSpecs),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
@@ -573,7 +586,7 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     blockType.of(kindType("task", listTypes.task)),
     blockType.of(kindType("toggle", { ...listTypes.toggle, markdown: toggleTrigger ?? undefined })),
     flatList.markdown,
-  );
+  ];
 }
 
 /** A kind of item as a block type, with what makes and finds it. */

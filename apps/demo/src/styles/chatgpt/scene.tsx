@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { mentions } from "@editor-components/mentions";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
@@ -22,10 +21,10 @@ import { HOVER, PAGE, SECONDARY, TEXT } from "./colors";
 const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git branch", "Sourdough schedule"];
 
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
-const VIEW = union(
+const VIEW = [
   chatgptMentionChips,
   messageView({ mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } }, blocks: ["list", "quote", "code", "heading"] }),
-);
+];
 
 const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "How do I rename a git branch?" },
@@ -100,7 +99,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undef
         {chatting ? (
           <ChatThread
             messages={messages}
-            extension={VIEW}
+            extensions={VIEW}
             files={FILES}
             replyFooter={(m) =>
               !m.streaming && (

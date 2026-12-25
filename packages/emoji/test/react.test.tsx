@@ -1,6 +1,6 @@
 import { autocompletionOf, type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { createState, type Extension, union } from "@editor-components/core";
+import { createState, type Extension } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
@@ -42,7 +42,7 @@ function Menu() {
   ) : null;
 }
 
-const extension = union(basicSetup(), emoji());
+const extension = [basicSetup(), emoji()];
 
 function type(text: string) {
   for (const ch of text) {
@@ -57,7 +57,7 @@ test(": completions insert the highlighted emoji on Enter", async () => {
   // the : completions offer emoji for the query, and Enter inserts the highlighted one
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <Probe />
         <Editor.Content />
         <Menu />
@@ -84,7 +84,7 @@ const grid = { ...data, emojis: data.emojis.slice(0, 24) };
 test("arrows move through the grid; picking inserts", async () => {
   render(
     <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <Probe />
         <Editor.Content />
         <EmojiPicker.Root columns={8} frequent={false}>
@@ -116,7 +116,7 @@ test("arrows move through the grid; picking inserts", async () => {
 
 /** An editor whose state the app keeps, as a composer's is, in its own `<ProseMirror>`. */
 function OwnedView({ children, completions = emojiCompletions({ limit: 3 }), lazy }: { children: ReactNode; completions?: Extension; lazy?: boolean }) {
-  const [initial] = useState(() => createState(union(basicSetup(), emoji({ lazy }), completions)));
+  const [initial] = useState(() => createState([basicSetup(), emoji({ lazy }), completions]));
   const { state, dispatchTransaction } = useOwnedState(initial);
   return (
     <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>
@@ -221,7 +221,7 @@ test("useEmojiMenu follows the : query among other sources", async () => {
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <OwnedView completions={union(emojiCompletions({ limit: 3 }), completionSource.of(people))}>
+      <OwnedView completions={[emojiCompletions({ limit: 3 }), completionSource.of(people)]}>
         <SuggestionMenu />
       </OwnedView>
     </EmojiProvider>,
@@ -272,7 +272,7 @@ test("a mounted grid keeps its keys after another list", async () => {
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={union(extension, autocompletion({ sources: [slash] }), emojiCompletions())}>
+      <Editor.Root extensions={[extension, autocompletion({ sources: [slash] }), emojiCompletions()]}>
         <Probe />
         <Editor.Content />
         <SlashMenu />

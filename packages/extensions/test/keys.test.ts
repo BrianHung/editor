@@ -1,4 +1,4 @@
-import { createState, type Extension, union, deleteBackward } from "@editor-components/core";
+import { createState, type Extension, deleteBackward } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, describe } from "vitest";
@@ -33,12 +33,12 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 
 test("color.toggleHighlight can be rebound or unbound", () => {
   // color.toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the background is still color's
-  const moved = mount(union(doc(), paragraph(), color({ highlight: "green" }), color.toggleHighlight.keys(["Mod-Alt-h"])), "<p>hello</p>", 1, 6);
+  const moved = mount([doc(), paragraph(), color({ highlight: "green" }), color.toggleHighlight.keys(["Mod-Alt-h"])], "<p>hello</p>", 1, 6);
   expect(press(moved, "Mod-Shift-h")).toBe(false);
   expect(press(moved, "Mod-Alt-h")).toBe(true);
   expect(color.backgroundOf(moved.state)).toBe("green");
   moved.destroy();
-  const off = mount(union(pageSetup(), color.toggleHighlight.keys([])), "<p>hello</p>", 1, 6);
+  const off = mount([pageSetup(), color.toggleHighlight.keys([])], "<p>hello</p>", 1, 6);
   expect(press(off, "Mod-Shift-h")).toBe(false);
   expect(color.backgroundOf(off.state)).toBe(null);
 });

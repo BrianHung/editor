@@ -1,4 +1,4 @@
-import { type Command, type Content, StateEffect, type Extension, parseContent, plugin, Prec, redo, undo, union } from "@editor-components/core";
+import { type Command, type Content, StateEffect, type Extension, parseContent, plugin, Prec, redo, undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -54,7 +54,7 @@ const redoKey: Command = (state, dispatch, view) => {
  * it, nor made again ahead of an edit undone before it.
  */
 export function review(): Extension {
-  return union(
+  return [
     plugin.of(
       new Plugin<Shown | null>({
         key,
@@ -63,8 +63,8 @@ export function review(): Extension {
       }),
     ),
     // Asked before the history's own handler.
-    Prec.high(union(undo.handler.of(undoKey), redo.handler.of(redoKey))),
-  );
+    Prec.high([undo.handler.of(undoKey), redo.handler.of(redoKey)]),
+  ];
 }
 
 /** Show the current document as changes from `before`: a node, its JSON or HTML, in the editor's schema. */

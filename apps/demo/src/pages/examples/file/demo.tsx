@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, type MediaUploader } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
@@ -32,7 +31,7 @@ const upload: MediaUploader = (file, { onProgress, signal }) =>
   });
 
 // One upload for every media block: an image stays an image, any other file is a file block.
-const extension = union(basicSetup(), editorText, image(), file(), fileBlock(), mediaUpload(upload));
+const extension = [basicSetup(), editorText, image(), file(), fileBlock(), mediaUpload(upload)];
 
 const content = `
   <p>Drop or paste a file here, or type <code>/file</code>. Click a file to download it.</p>
@@ -43,7 +42,7 @@ const content = `
 
 export function FileDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="File demo" className="w-full max-w-xl" />
       <SlashMenu />
       <FilePicker />

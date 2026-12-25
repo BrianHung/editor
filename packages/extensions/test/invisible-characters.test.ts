@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { setup, tagged } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
@@ -13,9 +12,9 @@ afterEach(() => {
   current?.destroy();
   vi.useRealTimers();
 });
-const { doc: d, p, h1, pre, ul, li } = tagged(union(pageSetup(), invisibleCharacters()));
+const { doc: d, p, h1, pre, ul, li } = tagged([pageSetup(), invisibleCharacters()]);
 const page = (content: Parameters<typeof setup>[1], options?: InvisibleCharactersOptions) =>
-  (current = setup(union(pageSetup(), invisibleCharacters(options)), content));
+  (current = setup([pageSetup(), invisibleCharacters(options)], content));
 
 /** The indexes of the paragraphs whose ¶ is drawn. */
 const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
@@ -61,7 +60,7 @@ describe("invisible characters", () => {
     type("z ");
     select(1, view.state.doc.content.size - 1);
     type("q r");
-    const fresh = setup(union(pageSetup(), invisibleCharacters()), htmlOf(view.state.doc));
+    const fresh = setup([pageSetup(), invisibleCharacters()], htmlOf(view.state.doc));
     expect(kinds(view)).toEqual(kinds(fresh.view));
     fresh.destroy();
   });

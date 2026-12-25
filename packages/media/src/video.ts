@@ -1,4 +1,4 @@
-import { attrsReader, nodeSpecs, union } from "@editor-components/core";
+import { attrsReader, nodeSpecs, type Extension } from "@editor-components/core";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { mediaBlock, isFileURL, isSafeMediaSrc, alignOf, safeSrc } from "./blocks";
 import {
@@ -103,8 +103,8 @@ export const videoNode: NodeSpec = {
 const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]) && isSafeMediaSrc(text, "video");
 
 /** Videos: `video`, a video file in the browser's own player, with an optional caption, a width and an alignment. */
-export function video({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
-  return union(
+export function video({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}): Extension {
+  return [
     nodeSpecs.of({ video: videoNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     blockWidth({ type: "video" }),
@@ -130,7 +130,7 @@ export function video({ upload, accept = (file) => file.type.startsWith("video/"
       insert: insertMedia("video"),
     }),
     video.markdown,
-  );
+  ];
 }
 
 /** Videos as a `:::video` container with their address, poster, title, width and alignment, and their caption. */

@@ -2,7 +2,7 @@ import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { BlockSelection } from "@editor-components/block-selection";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { createState, markSpecs, mode, nodeSpecs, redo, StateEffect, undo, union } from "@editor-components/core";
+import { createState, markSpecs, mode, nodeSpecs, redo, StateEffect, undo } from "@editor-components/core";
 import { correctTransaction, dispatchTransaction, remoteEffect, settle } from "@editor-components/core/binding";
 import { focusMode } from "@editor-components/extensions/focus-mode";
 import { history } from "@editor-components/extensions/history";
@@ -134,12 +134,12 @@ test("an Automerge peer's change ends a bare state as a view's", () => {
   };
   const [bare, live] = [applyOnly, dispatchTransaction].map((dispatch) => {
     const { handle, peer } = replica(A.clone(seed));
-    const extension = union(
+    const extension = [
       nodeSpecs.of(schema.spec.nodes.toObject()),
       markSpecs.of(schema.spec.marks.toObject()),
       history(),
       automergeSync({ handle, path, adapter: basicSchemaAdapter }),
-    );
+    ];
     const content = pmDocFromSpans(basicSchemaAdapter, A.spans(handle.doc(), path)).toJSON();
     return { view: new EditorView(document.createElement("div"), { state: createState(extension, { content }), dispatchTransaction: dispatch }), peer };
   }) as [{ view: EditorView; peer: (fn: (d: { text: string }) => void) => void }, { view: EditorView; peer: (fn: (d: { text: string }) => void) => void }];

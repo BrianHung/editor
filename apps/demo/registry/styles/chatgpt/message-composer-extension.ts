@@ -1,6 +1,6 @@
 // chatgpt's copy of registry/message-composer-extension.ts, written by `npm run build:styles` from it and registry/styles/chatgpt.ts: edit those.
 import { type CodeBlockOptions, codeBlock } from "@editor-components/code-block";
-import { type Extension, union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { bold } from "@editor-components/extensions/bold";
@@ -60,27 +60,27 @@ export interface MessageOptions {
  * A message's text: the page's blocks, fewer of them (no tables or to-dos), with mentions
  * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. Put it beside
  * `composer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
- * behaviour beside it moves them: `union(composer(), sendOnModEnter(), newLineOnEnter(), message())`.
+ * behaviour beside it moves them: `[composer(), sendOnModEnter(), newLineOnEnter(), message()]`.
  */
 export function message({
   mentions: mentionOptions,
   blocks = ["list", "quote", "code"],
   code: codeBlockOptions,
-  leaveCode = union(codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown()),
+  leaveCode = [codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown()],
   history: historyOptions,
   tableText,
   inlineSyntax = "markdown",
 }: MessageOptions = {}) {
   const chat = inlineSyntax === "chat";
-  return union(
+  return [
     editorText,
     doc(),
     paragraph(),
-    blocks.includes("list") ? list() : union(),
-    blocks.includes("quote") ? blockquote() : union(),
-    blocks.includes("code") ? union(codeBlock(codeBlockOptions), leaveCode) : union(),
-    blocks.includes("heading") ? heading({ levels: 3 }) : union(),
-    blocks.includes("divider") ? horizontalRule() : union(),
+    blocks.includes("list") ? list() : [],
+    blocks.includes("quote") ? blockquote() : [],
+    blocks.includes("code") ? [codeBlock(codeBlockOptions), leaveCode] : [],
+    blocks.includes("heading") ? heading({ levels: 3 }) : [],
+    blocks.includes("divider") ? horizontalRule() : [],
     hardBreak(),
     bold({ delimiters: chat ? ["**", "*"] : ["**"] }),
     italic({ delimiters: chat ? ["_"] : ["*", "_"] }),
@@ -97,5 +97,5 @@ export function message({
     // A cursor before a code block that starts the message.
     gapCursor(),
     baseKeymap(),
-  );
+  ];
 }

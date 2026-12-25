@@ -1,4 +1,4 @@
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
@@ -6,7 +6,7 @@ import type { Decoration, DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { cssVariablesTheme, codeHighlights } from "../src";
 
-const extension = union(basicSetup(), codeHighlights({ highlighter: highlights }));
+const extension = [basicSetup(), codeHighlights({ highlighter: highlights })];
 
 function stateWith(code: string, language: string, withExtension = extension) {
   const content = {
@@ -74,7 +74,7 @@ test("a block with no known lexer stays plain", () => {
 
 test("the CSS-variables theme reads --editor-code-* variables", () => {
   // with the CSS-variables theme, each token reads its --editor-code-* variable, falling back to a color
-  const css = union(basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme }));
+  const css = [basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme })];
   const state = stateWith('const s = "a"; // b', "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
   expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\);/);
@@ -87,7 +87,7 @@ test("the CSS-variables theme reads --editor-code-* variables", () => {
 
 test("the CSS-variables theme reads class, then type variables", () => {
   // with the CSS-variables theme, a class named or made reads --editor-code-class, then the type's; other names the type's
-  const css = union(basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme }));
+  const css = [basicSetup(), codeHighlights({ highlighter: highlights, theme: cssVariablesTheme })];
   const state = stateWith("class Foo {}\nconst n = Math.max(1, 2);", "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
   expect(style("Foo")).toMatch(/^color:var\(--editor-code-class, var\(--editor-code-type, light-dark\(/);
@@ -95,7 +95,7 @@ test("the CSS-variables theme reads class, then type variables", () => {
 });
 
 test("a light and a dark theme color each token with light-dark()", () => {
-  const paired = union(basicSetup(), codeHighlights({ highlighter: highlights, theme: { light: highlights.githubLight, dark: highlights.githubDark } }));
+  const paired = [basicSetup(), codeHighlights({ highlighter: highlights, theme: { light: highlights.githubLight, dark: highlights.githubDark } })];
   const state = stateWith("const s = 1;", "typescript", paired);
   const style = tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === "const")?.[2];
   expect(style).toMatch(/^color:light-dark\(#[0-9a-fA-F]+, ?#[0-9a-fA-F]+\)/);
@@ -167,7 +167,7 @@ test("an edit re-tokenizes only the lines it changed", () => {
       return super.getLineTokens(line);
     }
   }
-  const counting = union(basicSetup(), codeHighlights({ highlighter: { ...highlights, LiveTokenizer: Counting } }));
+  const counting = [basicSetup(), codeHighlights({ highlighter: { ...highlights, LiveTokenizer: Counting } })];
   const code = Array.from({ length: 10 }, (_, i) => `const v${i} = ${i};`).join("\n");
   const block = { type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: code }] };
   let state = createState(counting, { content: { type: "doc", content: [block, { type: "paragraph" }, block, block] } });
@@ -203,7 +203,7 @@ test("a code block turned into a paragraph loses its colours", () => {
 
 test("guessLanguage highlights by content, language left empty", () => {
   // guessLanguage highlights a block without a language as what its code looks like, leaving its language empty, and follows the code
-  const guessing = union(basicSetup(), codeHighlights({ highlighter: highlights, guessLanguage: (code) => (/\bconst\b/.test(code) ? "javascript" : null) }));
+  const guessing = [basicSetup(), codeHighlights({ highlighter: highlights, guessLanguage: (code) => (/\bconst\b/.test(code) ? "javascript" : null) })];
   let state = stateWith("x = 1", "", guessing);
   expect(tokens(state)).toEqual([]);
   state = state.apply(state.tr.insertText("const ", blockStart));

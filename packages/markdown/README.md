@@ -13,12 +13,12 @@ npm install @editor-components/markdown prosemirror-markdown
 Each extension brings its own Markdown rules:
 
 ```ts
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { table } from "@editor-components/table";
 import { markdownOf } from "@editor-components/markdown";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 const state = createState(extension);
 
 const markdown = markdownOf(state);
@@ -106,10 +106,9 @@ render(stream.done());
 ## The clipboard
 
 ```ts
-import { union } from "@editor-components/core";
 import { markdown } from "@editor-components/markdown";
 
-union(extension, markdown());
+[extension, markdown()];
 ```
 
 `markdown({ test? })` is both of these; add one alone for one direction.

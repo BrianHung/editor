@@ -67,8 +67,8 @@ import { messageView, Message } from "@/components/message";
 const messages = messageView();
 
 <>
-  <Message variant="bubble" extension={messages} content={doc} />
-  <Message extension={messages} markdownSource={content} streaming />
+  <Message variant="bubble" extensions={messages} content={doc} />
+  <Message extensions={messages} markdownSource={content} streaming />
 </>;
 ```
 
@@ -86,7 +86,7 @@ import { messageView } from "@/components/message";
 
 const messages = messageView();
 
-<Message.Root extension={messages} markdownSource={content} streaming>
+<Message.Root extensions={messages} markdownSource={content} streaming>
   <strong>Assistant</strong>
   <Message.Content />
   <CopyReply />
@@ -135,7 +135,7 @@ const view = messageView();
 
 export function Conversation() {
   const { messages } = useSimulatedChat([], "Hello! How can I help?");
-  return <ChatThread messages={messages} extension={view} files={{ kind: (file) => file.name }} />;
+  return <ChatThread messages={messages} extensions={view} files={{ kind: (file) => file.name }} />;
 }
 ```
 
@@ -194,7 +194,7 @@ import { Message } from "@editor-components/message/react";
 // `markdownSource` is parsed with the Markdown rules each feature brings.
 const messages = basicSetup();
 
-<Message.Root extension={messages} markdownSource={content} streaming>
+<Message.Root extensions={messages} markdownSource={content} streaming>
   <Message.Content />
 </Message.Root>;
 ```

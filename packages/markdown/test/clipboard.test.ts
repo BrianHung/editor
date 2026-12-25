@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import type { Slice } from "prosemirror-model";
 import { AllSelection, TextSelection } from "prosemirror-state";
@@ -16,7 +15,7 @@ const paste = (view: ReturnType<typeof setup>["view"], text: string) => {
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), base = everything()) => (current = setup(union(base, markdown()), content));
+const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), base = everything()) => (current = setup([base, markdown()], content));
 
 describe("pasting Markdown", () => {
   test("becomes headings, lists, to-dos, code, tables, marks", () => {

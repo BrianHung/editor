@@ -68,18 +68,17 @@ Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { emoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { EditorIcons } from "@/lib/editor-icons";
 
-const extension = union(basicSetup(), emoji());
+const extension = [basicSetup(), emoji()];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <EmojiMenu />
   <EmojiPickerButton>

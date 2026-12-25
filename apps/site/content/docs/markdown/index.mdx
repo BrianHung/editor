@@ -20,12 +20,11 @@ import demo from "@/pages/examples/markdown/demo.tsx?raw";
 Each extension brings its own Markdown rules (`heading.markdown`, `table.markdown`), which `markdownOf` and `markdown()` (`markdownPaste()` with `markdownCopy()`) use:
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { markdown, markdownOf } from "@editor-components/markdown";
 import { table } from "@editor-components/table";
 
-const extension = union(basicSetup(), table(), markdown());
+const extension = [basicSetup(), table(), markdown()];
 
 const rules = markdownOf(view.state);
 const text = rules.serialize(view.state.doc);

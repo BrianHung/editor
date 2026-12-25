@@ -2,7 +2,6 @@
 
 import { comments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { flatList } from "@editor-components/extensions/flat-list";
 import { heading } from "@editor-components/extensions/heading";
 import { useState } from "react";
@@ -22,7 +21,7 @@ const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Try Markdown: <code>##
 
 const setup = pageSetup({ title: "New page", placeholder: "Press / to insert blocks", mentions: { selectable: false }, lists: "flat" });
 
-const extension = union(
+const extension = [
   // ⌘⌥4 to ⌘⌥7 make a to-do, a bulleted or numbered item and a toggle, so Heading 4 gives up ⌘⌥4.
   heading.toggle({ level: 4 }).keys([]),
   flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]),
@@ -31,7 +30,7 @@ const extension = union(
   flatList.toggle({ kind: "toggle" }).keys(["Mod-Alt-7"]),
   // Comments as marks on their text, which follow it through edits; the threads are yours to keep.
   comments(),
-);
+];
 
 const MENTIONS = [{ name: "People", items: people }];
 
@@ -48,7 +47,7 @@ export function DocEditorDemo() {
       ref={setScroller}
       className="@container relative h-112 w-full overflow-y-auto [--editor-page-gutter:3rem] [&_[data-slot=page-header-body]:not([data-icon])]:pt-8"
     >
-      <PageEditor.Root defaultContent={CONTENT} setup={setup} extension={extension}>
+      <PageEditor.Root defaultContent={CONTENT} setup={setup} extensions={extension}>
         <PageHeader />
         <PageEditor.Content className="pb-24" />
         <SlashMenu actions />

@@ -13,7 +13,6 @@ import {
   arrowIsForward,
   isComposing,
   type Extension,
-  union,
   type ChangeSource,
   markSource,
   decorationAttributesOf,
@@ -475,7 +474,7 @@ export const completionKeys = {
 } satisfies Record<string, Command.Named>;
 
 /** What the keys of `accept` and `close` do beyond running the command. */
-export const completionKeyHandlers: Extension = union(
+export const completionKeyHandlers: Extension = [
   // Over a list that takes its own keys, nothing; an empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
   completionKeys.accept.keyHandler.of(
     whileOpen(
@@ -484,7 +483,7 @@ export const completionKeyHandlers: Extension = union(
   ),
   // With submenu keys, Escape closes the open submenu first.
   completionKeys.close.keyHandler.of((state, dispatch, view) => autocompleteConfig.get(state).submenuKeys && closeCompletionSubmenu(state, dispatch, view)),
-);
+];
 
 /**
  * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until

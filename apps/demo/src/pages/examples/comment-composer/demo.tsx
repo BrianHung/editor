@@ -3,7 +3,7 @@ import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
-import { type Extension, union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { type BlockType, blockType } from "@editor-components/extensions/block-types";
 import { code } from "@editor-components/extensions/code";
@@ -45,11 +45,16 @@ type Text = typeof message;
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
-const linearComment = (text: Text) => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), text());
+const linearComment = (text: Text) => [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), text()];
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
-const notionComment = (text: Text) =>
-  union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), text({ blocks: [] }), ...notionCommentCommands.map((type) => blockType.of(type)));
+const notionComment = (text: Text) => [
+  composer(),
+  composer.sendOnEnter(),
+  composer.newLineOnShiftEnter(),
+  text({ blocks: [] }),
+  ...notionCommentCommands.map((type) => blockType.of(type)),
+];
 
 interface Comment {
   id: number;
@@ -72,7 +77,7 @@ function Thread({ styleId, keys, text, placeholder }: { styleId: "linear" | "not
       <StylePortal look={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
-            <Editor.Root key={c.id} extension={extension} defaultContent={c.doc}>
+            <Editor.Root key={c.id} extensions={extension} defaultContent={c.doc}>
               <CommentComposer
                 editing
                 autoFocus
@@ -85,14 +90,14 @@ function Thread({ styleId, keys, text, placeholder }: { styleId: "linear" | "not
             </Editor.Root>
           ) : (
             <div key={c.id} className="flex items-baseline gap-2 text-[14px]">
-              <Message extension={shown} content={c.doc} className="flex-1" />
+              <Message extensions={shown} content={c.doc} className="flex-1" />
               <button type="button" onClick={() => setEditing(c.id)} className="text-muted-foreground text-[13px] hover:underline">
                 Edit
               </button>
             </div>
           ),
         )}
-        <Editor.Root extension={extension}>
+        <Editor.Root extensions={extension}>
           <CommentComposer
             placeholder={placeholder}
             onSend={({ doc }) => setComments((cs) => [...cs, { id: Date.now(), doc }])}

@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, type EditorMode, mode, undo, union } from "@editor-components/core";
+import { type Command, deleteBackward, type EditorMode, mode, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -26,7 +26,7 @@ afterEach(() => {
 
 let id = 0;
 const suggesting = (content: Parameters<typeof setup>[1]) =>
-  (current = setup(union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), mode({ mode: "suggest" })), content));
+  (current = setup([basicSetup(), suggestions({ generateId: () => `s${++id}` }), mode({ mode: "suggest" })], content));
 const kinds = (state: Parameters<typeof review.changesOf>[0]) => review.changesOf(state).map((s) => s.kind);
 
 /** Where the textblock whose text, but for the marks of a suggested break, starts with `text` starts. */
@@ -174,7 +174,7 @@ test("code turned into a heading or item settles exactly", () => {
   for (const [name, content, edit] of edits) {
     current?.destroy();
     current = setup(
-      union(basicSetup(), suggestions({ generateId: () => `s${++id}` }), blockSelection({ marquee: false, announce: false }), mode({ mode: "suggest" })),
+      [basicSetup(), suggestions({ generateId: () => `s${++id}` }), blockSelection({ marquee: false, announce: false }), mode({ mode: "suggest" })],
       content,
     );
     const before = current.view.state.doc;
@@ -274,7 +274,7 @@ test("suggest mode refuses accepts; undo removes suggestions", () => {
 
 test("suggestions and peer edits reach each other as made", () => {
   // a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made
-  const extension = (editorMode: "edit" | "suggest") => union(basicSetup(), suggestions(), mode({ mode: editorMode }));
+  const extension = (editorMode: "edit" | "suggest") => [basicSetup(), suggestions(), mode({ mode: editorMode })];
   const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Hello")), { ada: extension("edit"), bo: extension("suggest") });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   bo.edit((s) => s.tr.insertText("!", 6));
@@ -312,7 +312,7 @@ test("allowDocChange edits are still suggestions", () => {
 
 test("proposeEdit records a command's edit as a suggestion", () => {
   // proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept
-  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("Hello"))));
+  const { view, run } = (current = setup([basicSetup(), suggestions(), mode({ mode: "edit" })], ({ doc, p }) => doc(p("Hello"))));
   const typeBang: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insertText("!", 6));
     return true;
@@ -473,7 +473,7 @@ test("whole-block edits are suggested as replaced blocks", () => {
     ],
   ];
   for (const [name, content, edit] of edits) {
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), content);
+    const made = setup([basicSetup(), mode({ mode: "edit" })], content);
     edit(made);
     const expected = made.view.state.doc;
     made.destroy();
@@ -495,7 +495,7 @@ test("whole-block edits are suggested as replaced blocks", () => {
 });
 
 test("proposeEdit's dry run and run agree on whole blocks", () => {
-  const { view, run } = (current = setup(union(basicSetup(), suggestions(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("Hello"))));
+  const { view, run } = (current = setup([basicSetup(), suggestions(), mode({ mode: "edit" })], ({ doc, p }) => doc(p("Hello"))));
   const divider: Parameters<typeof suggestions.propose>[0] = (state, dispatch) => {
     dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
     return true;
@@ -512,10 +512,10 @@ test("proposeEdit's dry run and run agree on whole blocks", () => {
 test("Turn into any type suggests, rejects and accepts", () => {
   // Turn into any type is suggested, rejected back to what it was and accepted as made
   const content = "<p>one</p><p>beta</p>";
-  const types = blockTypesOf(setup(union(basicSetup(), suggestions(), mode({ mode: "suggest" })), content).view.state).filter((type) => type.turnInto);
+  const types = blockTypesOf(setup([basicSetup(), suggestions(), mode({ mode: "suggest" })], content).view.state).filter((type) => type.turnInto);
   expect(types.length).toBeGreaterThan(10);
   for (const { id, turnInto } of types) {
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), content);
+    const made = setup([basicSetup(), mode({ mode: "edit" })], content);
     made.select(7);
     made.run(turnInto!);
     const expected = made.view.state.doc;
@@ -668,7 +668,7 @@ test("a range edit over a struck block keeps the block", () => {
     ["made bold", ({ press, select }, from, to) => (select(from - 1, to + 1), press("Mod-b"))],
   ];
   for (const [name, edit] of edits) {
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), ({ doc, p }) => doc(p("one"), p("three")));
+    const made = setup([basicSetup(), mode({ mode: "edit" })], ({ doc, p }) => doc(p("one"), p("three")));
     edit(made, 2, made.view.state.doc.content.size - 2);
     const expected = made.view.state.doc.toString();
     made.destroy();
@@ -714,7 +714,7 @@ test("joins into code leave struck text out", () => {
     current?.destroy();
     const editor = suggesting(content);
     suggest(editor);
-    const made = setup(union(basicSetup(), mode({ mode: "edit" })), ({ doc, p }) => doc(p()));
+    const made = setup([basicSetup(), mode({ mode: "edit" })], ({ doc, p }) => doc(p()));
     let accepted = editor.view.state.doc;
     review.acceptAll(inMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
     made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));
@@ -827,7 +827,7 @@ test("accepted suggest-mode chains match edit mode", () => {
     // Twenty seeds, fifty rounds each.
     if (round % 50 === 0) seed = 4242 + round;
     const html = Array.from({ length: 2 + random(4) }, block).join("");
-    const edited = setup(union(basicSetup(), mode({ mode: "edit" })), html);
+    const edited = setup([basicSetup(), mode({ mode: "edit" })], html);
     current?.destroy();
     const suggested = suggesting(html);
     for (let i = 0; i < 1 + random(6); i++) {

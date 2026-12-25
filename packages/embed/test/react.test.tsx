@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { type UseMediaToolbar, useMediaToolbar } from "@editor-components/media/react";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -18,14 +17,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const extension = union(basicSetup(), embed());
+const extension = [basicSetup(), embed()];
 
 async function mount(content: string) {
   const place = document.body.appendChild(document.createElement("div"));
   root = createRoot(place);
   await act(async () =>
     root!.render(
-      <Editor.Root extension={extension} defaultContent={content}>
+      <Editor.Root extensions={extension} defaultContent={content}>
         <Editor.Content />
       </Editor.Root>,
     ),
@@ -69,7 +68,7 @@ test("an embed toolbar names its provider and converts it", async () => {
   await act(async () =>
     root!.render(
       <Editor.Root
-        extension={union(basicSetup(), embed({ providers: [player] }))}
+        extensions={[basicSetup(), embed({ providers: [player] })]}
         defaultContent={'<figure data-node="bookmark"><a href="https://video.example/v/abc"></a></figure>'}
       >
         <Editor.Content />

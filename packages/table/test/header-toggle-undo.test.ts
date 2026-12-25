@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { type Builder, setup, tagged } from "@editor-components/test-utils";
 import { undo } from "@editor-components/core";
 import { expect, test } from "vitest";
 import { table } from "../src";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 const {
   doc,
   p,

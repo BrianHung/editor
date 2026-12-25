@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { nodeSpecs, Prec, union } from "@editor-components/core";
+import { nodeSpecs, Prec } from "@editor-components/core";
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test } from "vitest";
@@ -17,7 +17,7 @@ function Probe() {
 test("Editor.Static draws read-only without a view", () => {
   // Editor.Static draws a document with no view, read-only to its parts, and on a server
   const { container } = render(
-    <Editor.Static extension={extension} content={doc("One", "Two")}>
+    <Editor.Static extensions={extension} content={doc("One", "Two")}>
       <Editor.Content />
       <Probe />
     </Editor.Static>,
@@ -28,7 +28,7 @@ test("Editor.Static draws read-only without a view", () => {
   expect(container.querySelector("output")?.dataset).toMatchObject({ editable: "false", mode: "view", view: "null" });
   expect(
     renderToString(
-      <Editor.Static extension={extension} content={doc("Served")}>
+      <Editor.Static extensions={extension} content={doc("Served")}>
         <Editor.Content />
       </Editor.Static>,
     ),
@@ -38,13 +38,13 @@ test("Editor.Static draws read-only without a view", () => {
 test("Editor.Static keeps unchanged blocks' elements", () => {
   // Editor.Static draws a new document as the difference: unchanged blocks keep their elements
   const { container, rerender } = render(
-    <Editor.Static extension={extension} content={doc("One", "Two")}>
+    <Editor.Static extensions={extension} content={doc("One", "Two")}>
       <Editor.Content />
     </Editor.Static>,
   );
   const [one, two] = container.querySelectorAll("p");
   rerender(
-    <Editor.Static extension={extension} content={doc("One", "Two, longer", "Three")}>
+    <Editor.Static extensions={extension} content={doc("One", "Two, longer", "Three")}>
       <Editor.Content />
     </Editor.Static>,
   );
@@ -62,9 +62,9 @@ function Wide() {
 test("Editor.Static redraws for doc attribute changes", () => {
   // Editor.Static draws a new document whose only change is the document's own attributes, as with its content too
   // A page's settings are the doc node's attributes.
-  const page = union(Prec.high(nodeSpecs.of({ doc: { content: "block+", attrs: { wide: { default: false } } } })), basicSetup());
+  const page = [Prec.high(nodeSpecs.of({ doc: { content: "block+", attrs: { wide: { default: false } } } })), basicSetup()];
   const draw = (content: Record<string, unknown>) => (
-    <Editor.Static extension={page} content={content}>
+    <Editor.Static extensions={page} content={content}>
       <Wide />
     </Editor.Static>
   );

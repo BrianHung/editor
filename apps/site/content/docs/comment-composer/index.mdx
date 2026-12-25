@@ -59,7 +59,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 
 const comment = commentComposer();
 
-<Editor.Root extension={comment}>
+<Editor.Root extensions={comment}>
   <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
     <MentionMenu sections={[{ items: people }]} />
   </CommentComposer>
@@ -79,7 +79,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 
 const comment = commentComposer();
 
-<Editor.Root extension={comment}>
+<Editor.Root extensions={comment}>
   <CommentComposer actions={<button type="button">Attach</button>}>
     <MentionMenu sections={[{ items: people }]} />
   </CommentComposer>
@@ -98,15 +98,14 @@ A comment that sends with Enter and holds only text, marks and mentions. Your ow
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const comment = union(composer(), composer.sendOnEnter(), message({ blocks: [] }));
+const comment = [composer(), composer.sendOnEnter(), message({ blocks: [] })];
 
-<Editor.Root extension={comment}>
+<Editor.Root extensions={comment}>
   <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ doc }) => reply(doc.toJSON())}>
     <MentionMenu sections={[{ items: people }]} />
   </CommentComposer>
@@ -120,7 +119,7 @@ See [Keymap](/docs/keymap/) for the keys each behavior binds.
 ```tsx
 const comment = commentComposer();
 
-<Editor.Root extension={comment} defaultContent={doc.toJSON()}>
+<Editor.Root extensions={comment} defaultContent={doc.toJSON()}>
   <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
 </Editor.Root>
 ```

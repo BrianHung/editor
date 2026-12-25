@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock } from "@editor-components/code-block";
 import { table } from "@editor-components/table";
@@ -73,7 +73,7 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 /** `basicSetup`, copied to match pasted colors to the palette and write it in copied HTML, with Notion's paste and more blocks. */
-const extension = union(
+const extension = [
   doc(),
   paragraph(),
   heading(),
@@ -109,7 +109,7 @@ const extension = union(
   callout(),
   table(),
   image,
-);
+];
 const editor = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(extension, content));
 
 /** Paste clipboard data, as a paste event carries it. */
@@ -428,7 +428,7 @@ describe("pasted colors", () => {
   });
 
   test("are dropped without a palette to match", () => {
-    const ed = (current = setup(union(basicSetup(), table()), ({ doc, p }) => doc(p())));
+    const ed = (current = setup([basicSetup(), table()], ({ doc, p }) => doc(p())));
     ed.select(1);
     paste(ed.view, { "text/html": read("google-docs/document.html") });
     expect(ed.view.state.doc.toString()).not.toContain("color(");
@@ -555,7 +555,7 @@ describe("pasted text that needs a closer read", () => {
   });
 
   test("a to-do's block color pastes back with it", () => {
-    const colored = () => union(doc(), paragraph(), checklist(), color({ types: ["checklist_item"] }), clipboard());
+    const colored = () => [doc(), paragraph(), checklist(), color({ types: ["checklist_item"] }), clipboard()];
     const ed = (current = setup(
       colored(),
       '<div data-node="checklist-item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',
@@ -586,7 +586,7 @@ describe("copied out, lists", () => {
 
 describe("in a message box: no tables, a line per block", () => {
   /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
-  const message = union(doc(), paragraph(), list(), bold(), clipboard({ plainText: "lines" }));
+  const message = [doc(), paragraph(), list(), bold(), clipboard({ plainText: "lines" })];
 
   test("a pasted table comes in as a Markdown table", () => {
     // a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused
@@ -602,7 +602,7 @@ describe("in a message box: no tables, a line per block", () => {
 
   test('tableText "lines" pastes a line per row, tab-separated', () => {
     // with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart
-    const ed = (current = setup(union(doc(), paragraph(), clipboard({ tableText: "lines" })), ({ doc, p }) => doc(p())));
+    const ed = (current = setup([doc(), paragraph(), clipboard({ tableText: "lines" })], ({ doc, p }) => doc(p())));
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
     expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
@@ -631,7 +631,7 @@ describe("in a message box: no tables, a line per block", () => {
 
   test("flat lists copy with markers, ordered numbers counting", () => {
     // flat lists are copied with their markers too, ordered items counting up from their order
-    const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
+    const flat = [doc(), paragraph(), flatList(), clipboard({ plainText: "lines" })];
     const ed = (current = setup(
       flat,
       "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",
@@ -677,7 +677,7 @@ test("a monospace table cell isn't wrapped in <code> outside it", () => {
 
 test("a monospace table cell pastes as inline code", () => {
   // a table cell set in a monospace font pastes as inline code, as a monospace span does
-  const extension = union(basicSetup(), table());
+  const extension = [basicSetup(), table()];
   const { doc, p } = tagged(extension);
   const ed = setup(extension, doc(p("<a>")));
   const html = `<table><tr><td style="font-family:Courier New">x</td><td>y</td></tr></table>`;

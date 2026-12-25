@@ -1,4 +1,4 @@
-import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, union, type Extension, isDOMElement, mode } from "@editor-components/core";
+import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, type Extension, isDOMElement, mode } from "@editor-components/core";
 import { Schema, type NodeSpec } from "prosemirror-model";
 import { blockType } from "../blocks/types";
 import { setBlockTypeKeepingAttrs, turnInto } from "../blocks/turn-into";
@@ -185,7 +185,7 @@ let made: Extension | undefined;
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
 export function checklist(): Extension {
-  return (made ??= union(
+  return (made ??= [
     nodeSpecs.of(checklistSpecs),
     enter.handler.of(continueTodo),
     toggleChecked.keyBinding,
@@ -203,7 +203,7 @@ export function checklist(): Extension {
       active: (state) => isActive(state, "checklist_item"),
     }),
     checklist.markdown,
-  ));
+  ]);
 }
 
 /** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `. */

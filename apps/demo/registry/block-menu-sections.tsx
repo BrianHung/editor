@@ -2,7 +2,7 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { codeBlock } from "@editor-components/code-block";
-import { Command, StateEffect, modeOf, mode, Prec, union } from "@editor-components/core";
+import { Command, StateEffect, modeOf, mode, Prec } from "@editor-components/core";
 import { addTransactionListener } from "@editor-components/core/binding";
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type Palette, color } from "@editor-components/extensions/color";
@@ -210,25 +210,24 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const view = useEditorView();
   const latest = useLatest(options);
   const keys = useMemo(
-    () =>
-      union(
-        copyBlockLink.keyBinding,
-        commentOnBlock.keyBinding,
-        toggleSuggestEdits.keyBinding,
-        copyBlockLink.handler.of((state) => {
-          const block = blockAtSelection(state);
-          return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
-        }),
-        // Text selected is commented on as it is, by the toolbar's Comment.
-        commentOnBlock.handler.of((state, _, view) => {
-          if (!state.selection.empty && !isBlockSelection(state.selection)) return false;
-          const block = blockAtSelection(state);
-          if (!block || !view || !latest.current.onComment) return false;
-          latest.current.onComment(block, view);
-          return true;
-        }),
-        toggleSuggestEdits.handler.of((state, dispatch) => !!latest.current.suggestEdits && toggleSuggesting(state, dispatch)),
-      ),
+    () => [
+      copyBlockLink.keyBinding,
+      commentOnBlock.keyBinding,
+      toggleSuggestEdits.keyBinding,
+      copyBlockLink.handler.of((state) => {
+        const block = blockAtSelection(state);
+        return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
+      }),
+      // Text selected is commented on as it is, by the toolbar's Comment.
+      commentOnBlock.handler.of((state, _, view) => {
+        if (!state.selection.empty && !isBlockSelection(state.selection)) return false;
+        const block = blockAtSelection(state);
+        if (!block || !view || !latest.current.onComment) return false;
+        latest.current.onComment(block, view);
+        return true;
+      }),
+      toggleSuggestEdits.handler.of((state, dispatch) => !!latest.current.suggestEdits && toggleSuggesting(state, dispatch)),
+    ],
     [],
   );
   useExtension(keys);

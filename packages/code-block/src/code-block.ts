@@ -10,7 +10,6 @@ import {
   outdent,
   plugin,
   Prec,
-  union,
   pasteOneLine,
   sameFor,
 } from "@editor-components/core";
@@ -116,16 +115,16 @@ export function codeBlock({
   lineAfterFence = false,
   indentUnit = "  ",
   captions = true,
-}: CodeBlockOptions = {}) {
+}: CodeBlockOptions = {}): Extension {
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   // Named, so a union of this one's names and none keeps them.
-  const captionNodes: Extension = captions ? captionParts() : union();
-  return union(
+  const captionNodes: Extension = captions ? captionParts() : [];
+  return [
     nodeSpecs.of({ code_block: codeBlockSpec }),
     codeText,
     blockWidth({ type: "code_block" }),
     captionNodes,
-    !indentUnit ? union() : union(indent.handler.of(indentCodeWith(indentUnit)), outdent.handler.of(outdentCodeWith(indentUnit))),
+    !indentUnit ? [] : [indent.handler.of(indentCodeWith(indentUnit)), outdent.handler.of(outdentCodeWith(indentUnit))],
     enter.handler.of(newlineKeepingIndent),
     deleteBackward.handler.of(codeBlockToParagraph),
     setCodeBlock.handler.of(makeCodeBlock),
@@ -145,7 +144,7 @@ export function codeBlock({
               fenceToCode(state, start, end, { language: language(match[1] ?? "") }, lineAfterFence),
             ),
         )
-      : union(),
+      : [],
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     Prec.high(vscodePaste(pasteFromEditor)),
     blockType.of({
@@ -162,12 +161,12 @@ export function codeBlock({
       active: (state) => isActive(state, "code_block"),
     }),
     codeBlock.markdown({ captions }),
-  );
+  ];
 }
 
 /** A code block's caption: its nodes, and the keys in and around one. */
 function captionParts(): Extension {
-  return (madeCaptions ??= union(
+  return (madeCaptions ??= [
     nodeSpecs.of({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
     plugin.of(
       new Plugin({
@@ -181,7 +180,7 @@ function captionParts(): Extension {
     Prec.high(exitCodeBlock.handler.of(exitCodeFigure)),
     toggleCodeCaption.handler.of(toggleSelectedCodeCaption),
     exitCodeCaption.handler.of(leaveCaptionToCode),
-  ));
+  ]);
 }
 
 /**

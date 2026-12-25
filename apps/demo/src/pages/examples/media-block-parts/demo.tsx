@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { image, MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { Editor, type NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
@@ -33,7 +32,7 @@ const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: 
   </MediaBlock.Root>
 ));
 
-const extension = union(basicSetup(), editorText, image({ component: ImageView }));
+const extension = [basicSetup(), editorText, image({ component: ImageView })];
 
 const content = `
   <p>Click the image to select it, then drag a side to resize it.</p>
@@ -42,7 +41,7 @@ const content = `
 
 export function MediaBlockPartsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Media block parts demo" className="w-full max-w-xl rounded-lg border p-4" />
     </Editor.Root>
   );

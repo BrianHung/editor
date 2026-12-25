@@ -1,11 +1,10 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 /** A calendar beside the text: a picked day goes in at the cursor. */
 function DayPicker() {
@@ -24,7 +23,7 @@ function DayPicker() {
 
 export function CalendarDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Due:</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Due:</p>">
       <div className="flex w-full max-w-xl flex-col gap-4">
         <DayPicker />
         <Editor.Content aria-label="Calendar demo" />

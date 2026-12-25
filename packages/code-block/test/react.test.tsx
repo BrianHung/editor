@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { phrases, union } from "@editor-components/core";
+import { phrases } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -29,7 +29,7 @@ function Menu() {
 
 async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>', editable = true) {
   render(
-    <Editor.Root extension={union(basicSetup(), codeBlock.views())} defaultContent={content} mode={editable ? "edit" : "view"}>
+    <Editor.Root extensions={[basicSetup(), codeBlock.views()]} defaultContent={content} mode={editable ? "edit" : "view"}>
       <Probe />
       <Editor.Content />
       <Menu />
@@ -130,7 +130,7 @@ test("header parts take a button's props, children and phrases", async () => {
   clicks.length = 0;
   render(
     <Editor.Root
-      extension={union(basicSetup(), codeBlock.views({ header: Header }), phrases.of({ "Language: $1": "Langue : $1", "Wrap code": "Retour à la ligne" }))}
+      extensions={[basicSetup(), codeBlock.views({ header: Header }), phrases.of({ "Language: $1": "Langue : $1", "Wrap code": "Retour à la ligne" })]}
       defaultContent='<pre data-language="ts"><code>a</code></pre>'
     >
       <Probe />
@@ -153,10 +153,7 @@ test("header parts take a button's props, children and phrases", async () => {
 test("lineNumbers draws a gutter that follows the lines", async () => {
   // with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added
   render(
-    <Editor.Root
-      extension={union(basicSetup(), codeBlock.views({ lineNumbers: true }))}
-      defaultContent={docOf(basicSetup(), ({ doc, pre }) => doc(pre("a\nb")))}
-    >
+    <Editor.Root extensions={[basicSetup(), codeBlock.views({ lineNumbers: true })]} defaultContent={docOf(basicSetup(), ({ doc, pre }) => doc(pre("a\nb")))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -171,9 +168,9 @@ test("lineNumbers draws a gutter that follows the lines", async () => {
 });
 
 test("the views draw a block without captions", async () => {
-  const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
+  const plain = [doc(), paragraph(), codeBlock({ captions: false })];
   const { container } = render(
-    <Editor.Root extension={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
+    <Editor.Root extensions={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

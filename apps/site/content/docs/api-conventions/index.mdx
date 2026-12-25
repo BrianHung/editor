@@ -18,14 +18,13 @@ A package's root entry is plain TypeScript over ProseMirror and never imports Re
 
 ## Extensions
 
-An extension comes from a function named with a noun: `heading()`, `math()`, `history()`. It takes one optional options object and returns an `Extension` to combine with `union`.
+An extension comes from a function named with a noun: `heading()`, `math()`, `history()`. It takes one optional options object and returns an `Extension`; an array of extensions is one too.
 
 ```ts
-import { union } from "@editor-components/core";
 import { heading } from "@editor-components/extensions/heading";
 import { math } from "@editor-components/math/react";
 
-union(heading({ levels: 4 }), math());
+[heading({ levels: 4 }), math()];
 ```
 
 Everything in an extension goes in through a facet's `of`. Input keyed by node or mark name is a record, like ProseMirror's `nodeViews` prop:
@@ -199,14 +198,14 @@ Options are objects, never positional booleans: `table.insert({ rows: 3, columns
 Every error and warning has a code, `<package>/<what>`. Check the code, not the message, which may change. An error is a standard `Error`, `RangeError` or `TypeError` with a `code`. A warning ends with its code in brackets.
 
 ```ts
-import { createState, type EditorError, type Extension, union } from "@editor-components/core";
+import { createState, type EditorError, type Extension } from "@editor-components/core";
 import { doc } from "@editor-components/extensions/doc";
 
 function stateOf(extension: Extension) {
   try {
     return createState(extension);
   } catch (error) {
-    if ((error as EditorError).code === "core/no-doc-node") return createState(union(doc(), extension));
+    if ((error as EditorError).code === "core/no-doc-node") return createState([doc(), extension]);
     throw error;
   }
 }

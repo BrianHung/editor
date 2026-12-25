@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, union, type Extension } from "@editor-components/core";
+import { type Command, deleteBackward, inputRule, nodeSpecs, type Extension } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
@@ -137,7 +137,7 @@ let made: Extension | undefined;
  * plain heading again. Needs heading; works with or without collapsibleList.
  */
 export function collapsibleHeading(): Extension {
-  return (made ??= union(
+  return (made ??= [
     nodeSpecs.of(toggleHeadingSpecs),
     folding,
     deleteBackward.handler.of(backspaceToHeading),
@@ -166,7 +166,7 @@ export function collapsibleHeading(): Extension {
       }),
     ),
     collapsibleHeading.markdown,
-  ));
+  ]);
 }
 
 /** Toggle headings as a container holding the heading and its blocks: `:::toggle`, `## Heading`, the blocks, `:::`. */

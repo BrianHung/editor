@@ -3,7 +3,6 @@ import {
   nodeSpecs,
   plugin,
   requestMeasure,
-  union,
   attrsReader,
   type Command,
   changedMapping,
@@ -11,6 +10,7 @@ import {
   isDOMElement,
   scrollerOf,
   decorationAttributesOf,
+  type Extension,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
@@ -281,8 +281,8 @@ const targetPlugin = new Plugin<Target | null>({
  * A table of contents: the `table_of_contents` block, the headings kept in plugin state
  * (`tableOfContents.headingsOf`), and the mark on the heading `tableOfContents.scrollTo` went to.
  */
-export function tableOfContents() {
-  return union(
+export function tableOfContents(): Extension {
+  return [
     nodeSpecs.of({ table_of_contents: tableOfContentsSpec }),
     plugin.of(outlinePlugin),
     plugin.of(targetPlugin),
@@ -297,7 +297,7 @@ export function tableOfContents() {
       insert: insertTableOfContents,
     }),
     tableOfContents.markdown,
-  );
+  ];
 }
 
 /** A table of contents is drawn from the headings, so it is an empty container in their place: `:::toc` and `:::`, with its color. */

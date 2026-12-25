@@ -68,19 +68,18 @@ The package has the media nodes, paste, drop, uploads and commands, without Reac
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { image } from "@editor-components/media/react";
 import { ImageControls } from "@/components/ui/image-controls";
 
-const extension = union(
+const extension = [
   basicSetup(),
   image({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
-);
+];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <ImageControls />
 </Editor.Root>

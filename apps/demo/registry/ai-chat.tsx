@@ -2,7 +2,6 @@
 
 import { useChat } from "@ai-sdk/react";
 import { composer, type SentAttachment } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
 import { Editor, useCommand, useEditorState, usePhrase } from "@editor-components/react";
 import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
@@ -16,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 /** Every turn is drawn with this, and the box writes the same nodes, so a reply copied into it arrives as it was shown. */
 const messages = messageView();
-const chatBox = union(composer({ attachments: true }), messages);
+const chatBox = [composer({ attachments: true }), messages];
 
 const textOf = (message: UIMessage) =>
   message.parts
@@ -52,7 +51,7 @@ export function AiChat({ transport, renderReply, placeholder, className, ...prop
     if (log.current && atEnd.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, status, error]);
   return (
-    <Editor.Root extension={chatBox}>
+    <Editor.Root extensions={chatBox}>
       <div data-slot="ai-chat" className={cn("flex min-h-0 flex-col gap-4", className)} {...props}>
         <div
           ref={log}
@@ -71,7 +70,7 @@ export function AiChat({ transport, renderReply, placeholder, className, ...prop
             const streaming = busy && i === turns.length - 1;
             return (
               <div key={turn.id} data-slot="ai-chat-reply" className="group/reply flex flex-col gap-1">
-                {renderReply ? renderReply(text, streaming) : <Message extension={messages} markdownSource={text} streaming={streaming} />}
+                {renderReply ? renderReply(text, streaming) : <Message extensions={messages} markdownSource={text} streaming={streaming} />}
                 {!streaming && text && (
                   <CopyToComposer
                     markdown={text}
@@ -118,7 +117,7 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
           )}
         </div>
       )}
-      {text && <Message variant="bubble" extension={messages} markdownSource={text} />}
+      {text && <Message variant="bubble" extensions={messages} markdownSource={text} />}
     </div>
   );
 }

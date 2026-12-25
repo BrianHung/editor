@@ -13,7 +13,6 @@ import {
   plugin,
   transactionListener,
   type TransactionUpdate,
-  union,
 } from "../src";
 import { addTransactionListener, dispatchTransaction, remoteEffect, settle } from "../src/binding";
 
@@ -31,7 +30,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 function mount(...extensions: Extension[]) {
-  view = new EditorView(document.createElement("div"), { state: stateOf(union(nodes, ...extensions), ({ doc, p }) => doc(p("hello"))), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: stateOf([nodes, ...extensions], ({ doc, p }) => doc(p("hello"))), dispatchTransaction });
   return view;
 }
 
@@ -151,7 +150,7 @@ test("a reconfigured view hears each transaction once", () => {
   // a reconfigured view keeps hearing each transaction once, those dispatched with the change included
   const heard = vi.fn();
   const slot = Compartment.define("slot");
-  const v = mount(effectListener(ping, heard), slot.of(union()));
+  const v = mount(effectListener(ping, heard), slot.of([]));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
   v.updateState(settle(applyLogged(v, pingedState, StateEffect.add(pingedState.tr, slot.reconfigure(plugin.of(new Plugin({})))))));

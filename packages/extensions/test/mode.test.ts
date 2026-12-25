@@ -1,4 +1,4 @@
-import { type EditorMode, mode, modeOf, union } from "@editor-components/core";
+import { type EditorMode, mode, modeOf } from "@editor-components/core";
 import { collabPeers, setup, tagged, stateOf } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
@@ -24,7 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (current = setup(union(pageSetup(), mode({ mode: editorMode })), content));
+const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (current = setup([pageSetup(), mode({ mode: editorMode })], content));
 
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
@@ -103,8 +103,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
   test("peer edits still arrive and stay in step", () => {
     const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Hello")), {
-      ada: union(pageSetup(), mode({ mode: "edit" })),
-      bo: union(pageSetup(), mode({ mode: editorMode })),
+      ada: [pageSetup(), mode({ mode: "edit" })],
+      bo: [pageSetup(), mode({ mode: editorMode })],
     });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     ada.edit((s) => s.tr.insertText(" there", 6));
@@ -124,7 +124,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
 
 describe("the mode", () => {
   test("defaults to edit; mode.set keeps plugin state", () => {
-    const state = stateOf(union(pageSetup(), mode()), ({ doc, p }) => doc(p("Hi")));
+    const state = stateOf([pageSetup(), mode()], ({ doc, p }) => doc(p("Hi")));
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
     const viewing = inMode(typed, "view");

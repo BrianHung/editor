@@ -1,4 +1,4 @@
-import { createState, markSource, union } from "@editor-components/core";
+import { createState, markSource } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
@@ -12,7 +12,7 @@ test("find's listeners hear why, and cancel keeps it open", () => {
   const heard: string[] = [];
   let refuse = false;
   const state = createState(
-    union(
+    [
       basicSetup(),
       find({
         onOpenChange: (open, details) => {
@@ -21,7 +21,7 @@ test("find's listeners hear why, and cancel keeps it open", () => {
         },
         onQueryChange: (query, details) => void heard.push(`query ${query} ${details.reason}`),
       }),
-    ),
+    ],
     { content: "<p>one two one</p>" },
   );
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction });

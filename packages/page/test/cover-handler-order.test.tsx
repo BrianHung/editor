@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -33,7 +32,7 @@ function Header() {
 test("PageHeader.Cover respects a prevented onKeyDown", async () => {
   // PageHeader.Cover runs the app's onKeyDown while repositioning, and does nothing once it prevented the default
   render(
-    <Editor.Root extension={union(basicSetup(), pageAttrs())}>
+    <Editor.Root extensions={[basicSetup(), pageAttrs()]}>
       <Header />
       <Editor.Content />
     </Editor.Root>,

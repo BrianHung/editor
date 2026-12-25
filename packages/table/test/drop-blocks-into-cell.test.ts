@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -14,7 +13,7 @@ afterEach(() => current?.destroy());
 // selection, which on a drop is the dragged text outside the table, not the drop point.
 test.each([false, true])("paragraphs dropped into a cell become lines (moved: %s)", (move) => {
   // paragraphs dropped into a cell become its lines, as pasted ones do, and end selected there (moved: %s)
-  const { view, doc } = (current = setup(union(basicSetup(), table({ resizable: false })), ({ doc, p, table, td, tr }) =>
+  const { view, doc } = (current = setup([basicSetup(), table({ resizable: false })], ({ doc, p, table, td, tr }) =>
     doc(p("x"), p("y"), table(tr(td("a"), td("b")))),
   ));
   // Select "x" to "y" across the two paragraphs: what is dragged.

@@ -1,4 +1,4 @@
-import { createState, StateEffect, requestMeasure, union } from "@editor-components/core";
+import { createState, StateEffect, requestMeasure } from "@editor-components/core";
 
 import { color } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -11,8 +11,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "../src";
 import { remoteEffect } from "@editor-components/core/binding";
 
-const extension = union(basicSetup(), blockSelection({ marquee: false }));
-const replacing = union(basicSetup(), blockSelection({ marquee: false, typingReplaces: true }));
+const extension = [basicSetup(), blockSelection({ marquee: false })];
+const replacing = [basicSetup(), blockSelection({ marquee: false, typingReplaces: true })];
 const { doc, p, ul, li } = tagged(extension);
 
 let current: ReturnType<typeof setup> | undefined;
@@ -215,7 +215,7 @@ test("peer edits keep the same blocks selected", () => {
 });
 
 test("a margin drag survives a peer shortening the document", () => {
-  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("one"), p("two two two"))));
+  const { view, select } = (current = setup([basicSetup(), blockSelection()], ({ doc, p }) => doc(p("one"), p("two two two"))));
   select(view.state.doc.content.size - 1);
   const doc = view.dom.ownerDocument;
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
@@ -227,7 +227,7 @@ test("a margin drag survives a peer shortening the document", () => {
 });
 
 test("a margin drag starts a box in an editor inside a dialog", () => {
-  const { view } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("one"), p("two"))));
+  const { view } = (current = setup([basicSetup(), blockSelection()], ({ doc, p }) => doc(p("one"), p("two"))));
   const page = view.dom.parentElement!;
   page.setAttribute("role", "dialog");
   const doc = view.dom.ownerDocument;
@@ -340,7 +340,7 @@ test("a margin drag measures only the blocks at its edges", () => {
   // a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block
   const n = 200;
   const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");
-  const { view } = (current = setup(union(basicSetup(), blockSelection()), content));
+  const { view } = (current = setup([basicSetup(), blockSelection()], content));
   const doc = view.dom.ownerDocument;
   // A layout: each block 20px tall with a 10px gap, the text column from x 100 to 600.
   const starts: number[] = [];
@@ -369,7 +369,7 @@ test("a margin drag measures only the blocks at its edges", () => {
 
 test("a margin drag measures blocks inside the padding", () => {
   // in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none
-  const { view, select } = (current = setup(union(basicSetup(), blockSelection()), ({ doc, p }) => doc(p("b0"), p("b1"), p("b2"))));
+  const { view, select } = (current = setup([basicSetup(), blockSelection()], ({ doc, p }) => doc(p("b0"), p("b1"), p("b2"))));
   const doc = view.dom.ownerDocument;
   select(2);
   // The editor from x 0 to 700 and y 0 to 170, padded 40px above and below and 100px beside: its

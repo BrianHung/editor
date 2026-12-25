@@ -20,7 +20,7 @@ The registry's components use Tailwind classes, in files that are yours to edit.
 Edit a class where it is written. Each node, mark and part has its own entry in `editor-text.ts`, as a component has its own `className`, and its classes describe its usual case:
 
 ```ts title="components/editor-text.ts"
-import { contentAttributes, nodeAttributes, nodeContext, union } from "@editor-components/core";
+import { contentAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ const headings: Record<number, string> = {
   2: "mt-[1.2em] text-[1.5em] font-semibold leading-[1.3]",
 };
 
-export const editorText = union(
+export const editorText = [
   nodeContext(),
   contentAttributes.of({ class: document }),
   nodeAttributes.of(
@@ -50,7 +50,7 @@ export const editorText = union(
       "code-copy": "size-6 rounded-sm text-muted-foreground aria-pressed:text-foreground",
     }),
   ),
-);
+];
 ```
 
 `contentAttributes` gives the editable element, the document, its classes: only rules for the document as a whole. A part a node view draws, such as a code block's `code-header` or its Copy button, `code-copy`, takes its own classes by its `data-slot`.
@@ -76,12 +76,12 @@ What features draw over the text takes its own through `decorationAttributes`, w
 The document's own rules, on the editor's element, wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you give `Editor.Content` wins over them. Your own extension can add classes beside `editorText`; they join a node's own, so to change one, edit it in `editor-text.ts`:
 
 ```ts title="components/my-text.ts"
-import { markAttributes, nodeAttributes, union } from "@editor-components/core";
+import { markAttributes, nodeAttributes } from "@editor-components/core";
 
-export const myText = union(
+export const myText = [
   nodeAttributes.of({ "code-header": { class: "gap-1 px-2" } }),
   markAttributes.of({ link: { class: "text-primary" } }),
-);
+];
 ```
 
 A part's state reaches its classes through a function or a `data-*` variant:

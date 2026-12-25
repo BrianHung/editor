@@ -1,6 +1,6 @@
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import * as React from "react";
@@ -13,12 +13,12 @@ const shown = messageView();
 function Sent({ messages }: { messages: SentMessage["doc"][] }) {
   return messages.map((doc, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-    <Message key={i} data-testid="sent" variant="bubble" extension={shown} content={doc} />
+    <Message key={i} data-testid="sent" variant="bubble" extensions={shown} content={doc} />
   ));
 }
 
 /** An issue's description: ⌘Enter saves, Enter starts a line; lists, quotes and code. */
-const description = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message(), ownedView());
+const description = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message(), ownedView()];
 
 /**
  * An editor whose state the app keeps, as an app keeps an issue's description with its other

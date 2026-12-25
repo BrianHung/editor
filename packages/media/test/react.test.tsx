@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { nodeAttributes, StateEffect, union } from "@editor-components/core";
+import { nodeAttributes, StateEffect } from "@editor-components/core";
 import { DOMSerializer } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 
@@ -32,7 +32,7 @@ const presence = uploadPresence.of({
   },
 });
 
-const extension = union(basicSetup(), image(), presence);
+const extension = [basicSetup(), image(), presence];
 
 let view: EditorView;
 let toolbar: ReturnType<typeof useMediaToolbar>;
@@ -45,7 +45,7 @@ function Probe() {
 
 async function mount(content: string) {
   const result = render(
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -164,7 +164,7 @@ function DragProbe() {
 test("a desktop drag raises the frames' shield", async () => {
   // a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p()))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p()))}>
       <DragProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -198,10 +198,7 @@ test("an image's every element is a part with the block's state", async () => {
   // drawn by React and by toDOM alike, the picture is a part a look classes, and each part says the block is selected
   const look = nodeAttributes.of({ "media-image": { class: "look-image" }, "media-caption": { class: "look-caption" } });
   const { container } = render(
-    <Editor.Root
-      extension={union(extension, look)}
-      defaultContent='<figure data-node="image"><img src="/a.png" alt="A"><figcaption>Hills</figcaption></figure>'
-    >
+    <Editor.Root extensions={[extension, look]} defaultContent='<figure data-node="image"><img src="/a.png" alt="A"><figcaption>Hills</figcaption></figure>'>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

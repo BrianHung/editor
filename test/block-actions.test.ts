@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { table } from "@editor-components/table";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -24,7 +23,7 @@ const posOf = (view: ReturnType<typeof setup>["view"], text: string) => {
 // A selected table (the block handle's NodeSelection) is a block: it moves, duplicates and deletes
 // with the block actions, though its rows and cells don't.
 test("a selected table is a block that moves and duplicates", () => {
-  const extension = union(basicSetup(), table(), blockActions());
+  const extension = [basicSetup(), table(), blockActions()];
   const { doc, p, table: tableNode, table_row, table_cell } = tagged<"table" | "table_row" | "table_cell">(extension);
   ed = setup(extension, doc(tableNode(table_row(table_cell(p("a")))), p("B")));
   const { view, run } = ed;
@@ -38,9 +37,7 @@ test("a selected table is a block that moves and duplicates", () => {
 });
 
 test("table cells don't move or duplicate as blocks", () => {
-  const { view, press, select } = (ed = setup(union(basicSetup(), table()), ({ doc, table, td, tr }) =>
-    doc(table(tr(td("a"), td("b")), tr(td("c"), td("d")))),
-  ));
+  const { view, press, select } = (ed = setup([basicSetup(), table()], ({ doc, table, td, tr }) => doc(table(tr(td("a"), td("b")), tr(td("c"), td("d"))))));
   const before = view.state.doc.toString();
   select(posOf(view, "b"));
   press("Mod-Shift-ArrowUp");

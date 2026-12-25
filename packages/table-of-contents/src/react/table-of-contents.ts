@@ -1,4 +1,4 @@
-import { union, editorError } from "@editor-components/core";
+import { editorError, type Extension } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { type HeadingEntry, tableOfContents as baseTableOfContents } from "@editor-components/table-of-contents";
 import type { ComponentType } from "react";
@@ -17,8 +17,8 @@ export interface TableOfContentsViewsOptions {
 }
 
 /** `tableOfContents()` from the root entry, drawn with React (`tableOfContents.views`). */
-export function tableOfContents(options: TableOfContentsViewsOptions = {}) {
-  return union(baseTableOfContents(), tableOfContents.views(options));
+export function tableOfContents(options: TableOfContentsViewsOptions = {}): Extension {
+  return [baseTableOfContents(), tableOfContents.views(options)];
 }
 
 /** The `table_of_contents` block drawn with React. */

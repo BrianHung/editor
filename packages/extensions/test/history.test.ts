@@ -1,4 +1,4 @@
-import { createState, redo, undo, union, StateEffect } from "@editor-components/core";
+import { createState, redo, undo, StateEffect } from "@editor-components/core";
 import type { Transaction } from "prosemirror-state";
 import { pageSetup } from "./setup";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -13,7 +13,7 @@ import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const editor = (options?: Parameters<typeof history>[0]) => (current = setup(union(doc(), paragraph(), history(options))));
+const editor = (options?: Parameters<typeof history>[0]) => (current = setup([doc(), paragraph(), history(options)]));
 
 test("typing undoes as one step, however many words", () => {
   const { type, run, view } = editor();
@@ -23,7 +23,7 @@ test("typing undoes as one step, however many words", () => {
 });
 
 test('split "word": an autolinking space still ends a word', () => {
-  const { type, run, view } = (current = setup(union(doc(), paragraph(), link(), history({ split: history.split.word }))));
+  const { type, run, view } = (current = setup([doc(), paragraph(), link(), history({ split: history.split.word })]));
   type("see https://a.com next");
   run(undo);
   expect(view.state.doc.textContent).toBe("see https://a.com");
@@ -43,7 +43,7 @@ test('split "word": undo takes back a word at a time', () => {
 test('split "typing": typing groups, other edits stand alone', () => {
   // split "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes
   const { type, press, run, view, select } = (current = setup(
-    union(doc(), paragraph(), flatList(), history({ split: history.split.typing }), baseKeymap()),
+    [doc(), paragraph(), flatList(), history({ split: history.split.typing }), baseKeymap()],
     "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
   ));
   const outline = () => view.state.doc.toString();
@@ -72,11 +72,11 @@ test("history.isolate starts an event; two configs must agree", () => {
   expect(view.state.doc.textContent).toBe("twoone");
   run(redo);
   expect(view.state.doc.textContent).toBe("threetwoone");
-  expect(() => createState(union(doc(), paragraph(), history({ depth: 10 }), history({ depth: 20 })))).toThrow(/depth/);
+  expect(() => createState([doc(), paragraph(), history({ depth: 10 }), history({ depth: 20 })])).toThrow(/depth/);
 });
 
 test("split holds in state.apply, without a view", () => {
-  let state = createState(union(doc(), paragraph(), history({ split: () => true })));
+  let state = createState([doc(), paragraph(), history({ split: () => true })]);
   for (const text of ["a", "b"]) state = state.apply(state.tr.insertText(text, 1));
   expect(history.undoDepth(state)).toBe(2);
 });
@@ -88,7 +88,7 @@ test.each([
   ["nested", "> Details"],
 ] as const)("a Markdown shortcut is its own undo step (%s, %s)", (lists, typed) => {
   // a Markdown shortcut is an undo step of its own (%s lists, %s): undo takes back what was typed after it, then the shortcut, as Notion's
-  const { type, run, view } = (current = setup(union(lists === "flat" ? pageSetup({ lists: "flat" }) : pageSetup(), history())));
+  const { type, run, view } = (current = setup([lists === "flat" ? pageSetup({ lists: "flat" }) : pageSetup(), history()]));
   type(typed);
   const shortcut = view.state.doc.toString().replace('("Details")', "");
   expect(view.state.doc.textContent).toBe("Details");
@@ -100,7 +100,7 @@ test.each([
 
 describe("another peer's typing", () => {
   test("another peer's space doesn't split my undo step", () => {
-    const extension = union(doc(), paragraph(), history({ split: history.split.word }));
+    const extension = [doc(), paragraph(), history({ split: history.split.word })];
     const b = tagged(extension);
     const ed = setup(extension, b.doc(b.p("x"), b.p("<a>")));
     ed.type("ab");

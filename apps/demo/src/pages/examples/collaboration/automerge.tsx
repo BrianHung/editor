@@ -3,7 +3,7 @@ import { automergeWasmBase64 } from "@automerge/automerge/automerge.wasm.base64"
 import { Presence } from "@automerge/automerge-repo/slim";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { markSpecs, nodeSpecs, union } from "@editor-components/core";
+import { markSpecs, nodeSpecs } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { history } from "@editor-components/extensions/history";
 import { useState } from "react";
@@ -125,7 +125,7 @@ function room() {
  */
 function automerge(handle: Replica) {
   const { nodes, marks } = basicSchemaAdapter.schema.spec;
-  return union(
+  return [
     editorText,
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
@@ -133,7 +133,7 @@ function automerge(handle: Replica) {
     baseKeymap(),
     automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
     automergeSync.cursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
-  );
+  ];
 }
 
 /** A document both start from, as if each had loaded it earlier. */

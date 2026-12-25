@@ -11,11 +11,10 @@ npm install @editor-components/block-ids
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 
-const extension = union(basicSetup(), blockIds());
+const extension = [basicSetup(), blockIds()];
 ```
 
 By default, every textblock and every block that holds blocks gets an id: paragraphs, headings, list items, lists, quotes. Leaf blocks, such as a horizontal rule, and the `doc` node don't.

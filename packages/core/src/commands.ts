@@ -2,7 +2,7 @@ import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark,
 import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command as PMCommand, type EditorState, NodeSelection, type Selection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { keymap as keymapFacet, type Extension, Facet, locate, Prec, union } from "./facet";
+import { keymap as keymapFacet, type Extension, Facet, locate, Prec } from "./facet";
 import { copyMeta, effectsIn, mapEffects, setEffects, skipHistory, skipsHistory, type StateEffect } from "./transaction";
 import { allowDocChange, isAllowedDocChange, markDirect } from "./mode";
 import { StepMap } from "prosemirror-transform";
@@ -283,7 +283,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Spec): C
     for (const handler of keyHandlers.get(state)) if (handler(state, dispatch, view)) return true;
     return command(state, dispatch, view);
   };
-  const keymap = union(prec(keymapFacet.compute([bound], (ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed])))), keyed.of(true));
+  const keymap = [prec(keymapFacet.compute([bound], (ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed])))), keyed.of(true)];
   boundKeys.set(command, (state) => {
     if (!keyed.get(state)) return [];
     const kept = locate(state)?.made.commandKeys.get(pressed);
@@ -296,7 +296,7 @@ function define({ name, keys = [], prec = Prec.low, fallback }: Command.Spec): C
     handler: handlers,
     keyHandler: keyHandlers,
     keyBinding: keymap,
-    keys: (to: readonly string[]) => union(bound.of(to), keymap),
+    keys: (to: readonly string[]) => [bound.of(to), keymap],
   });
 }
 

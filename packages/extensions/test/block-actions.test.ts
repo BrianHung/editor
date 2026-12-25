@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -201,7 +200,7 @@ describe("colors", () => {
   });
 
   test("blocks given colors keep them beside their other styles", () => {
-    current = setup(union(doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })), ({ doc, p }) => doc(p("x")));
+    current = setup([doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })], ({ doc, p }) => doc(p("x")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
@@ -216,7 +215,7 @@ describe("colors", () => {
   test("a palette's HTML writes block and mark colors", () => {
     // a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too
     const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
-    current = setup(union(doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })), ({ doc, p }) => doc(p("x"), p("y")));
+    current = setup([doc(), paragraph(), textAlign(), color({ types: ["paragraph"] })], ({ doc, p }) => doc(p("x"), p("y")));
     current.run(textAlign.set("center"));
     current.run(color.setBlock({ background: "gray" }));
     current.select(4, 5);
@@ -241,7 +240,7 @@ describe("colors", () => {
 
 describe("alignment", () => {
   test("aligns paragraphs and headings, and reads back from HTML", () => {
-    current = setup(union(doc(), paragraph(), textAlign()), '<p style="text-align: center">a</p>');
+    current = setup([doc(), paragraph(), textAlign()], '<p style="text-align: center">a</p>');
     const { view, run, press } = current;
     expect(view.state.doc.firstChild!.attrs.align).toBe("center");
     press("Mod-Shift-r");

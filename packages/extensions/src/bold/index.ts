@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension, sameFor } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, type Extension, sameFor } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
@@ -34,13 +34,12 @@ const BOLD_DELIMITERS: readonly string[] = ["**"];
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const boldParts = sameFor(
-  (delimiters: Exclude<BoldOptions["delimiters"], undefined>): Extension =>
-    union(
-      markSpecs.of(boldSpecs),
-      toggleBold.keyBinding,
-      inputRule.compute([], ({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
-      bold.markdown,
-    ),
+  (delimiters: Exclude<BoldOptions["delimiters"], undefined>): Extension => [
+    markSpecs.of(boldSpecs),
+    toggleBold.keyBinding,
+    inputRule.compute([], ({ schema }) => delimiterRules(delimiters, markType(schema, "strong"))),
+    bold.markdown,
+  ],
 );
 
 /** Bold (`strong`): ⌘B (`bold.toggle`), and `**text**` as you type. */

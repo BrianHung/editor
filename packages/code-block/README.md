@@ -13,12 +13,11 @@ npm install @editor-components/code-block
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { codeBlock } from "@editor-components/code-block";
 
-const extension = union(doc(), paragraph(), codeBlock({ defaultLanguage: "typescript" }));
+const extension = [doc(), paragraph(), codeBlock({ defaultLanguage: "typescript" })];
 ```
 
 | Key | Action |
@@ -41,7 +40,7 @@ Enter is always a new line. Each way of leaving the block from the keyboard is i
 - `codeBlock.exitOnArrowDown()`: ↓ from the last line of the document's last block.
 - `codeBlock.exitOnClosingFence()`: Enter after a last line of only ```` ``` ````.
 
-Their commands are `leaveCodeAfterBlankLines`, `leaveCodeBelow` and `leaveCodeAfterFence`. A message box, where ⌘Enter sends, needs one: `union(codeBlock(), codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown())`.
+Their commands are `leaveCodeAfterBlankLines`, `leaveCodeBelow` and `leaveCodeAfterFence`. A message box, where ⌘Enter sends, needs one: `[codeBlock(), codeBlock.exitOnTripleEnter(), codeBlock.exitOnArrowDown()]`.
 
 - `fenceOn: "enter"` makes the block, in that language, on Enter after ```` ```lang ````, not on the third backtick. `"space"` also accepts a space.
 - `lineAfterFence` adds an empty paragraph after a fenced block at the document's end, for the cursor to leave to.
@@ -77,11 +76,10 @@ A caption is a node. A `code_figure` (`codeBlock.figureSpec`) holds the code blo
 ## Header and language menu
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 
-const extension = union(basicSetup(), codeBlock.views());
+const extension = [basicSetup(), codeBlock.views()];
 ```
 
 `codeBlock()` from `/react` adds these views. With `basicSetup()`, add `codeBlock.views()` alone.

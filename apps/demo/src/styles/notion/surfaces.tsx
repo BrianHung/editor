@@ -1,6 +1,5 @@
 // notion's copy of src/pages/gallery/surfaces.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
 import { composer, type SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
@@ -254,7 +253,7 @@ export function StyleGallery({ appStyle }: { appStyle: Style }) {
       >
         {sent.map((doc, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: sent messages only append
-          <Message key={i} extension={sentView} content={doc} className="text-[15px]" />
+          <Message key={i} extensions={sentView} content={doc} className="text-[15px]" />
         ))}
         <Composer placeholder={placeholder(appStyle)} onSend={({ doc }) => setSent((s) => [...s, doc])}>
           {/* A style's own composer has its own `@`. */}
@@ -267,7 +266,7 @@ export function StyleGallery({ appStyle }: { appStyle: Style }) {
         files={registryFiles("formatting-toolbar", appStyle.id)}
         appStyle={appStyle}
       >
-        <Editor.Root extension={nestedPage} defaultContent={SAMPLES.toolbar}>
+        <Editor.Root extensions={nestedPage} defaultContent={SAMPLES.toolbar}>
           <FormattingToolbar className="mb-3 w-fit rounded-lg border border-border bg-popover py-1 px-1 shadow-md" />
           <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
         </Editor.Root>
@@ -317,9 +316,9 @@ export function StyleGallery({ appStyle }: { appStyle: Style }) {
 const sentView = messageView();
 
 function PlainComposer({ children, ...props }: StyleComposerProps) {
-  const [extension] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => [composer(), message()]);
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <MessageComposer {...props}>
         <MessageComposer.Content />
         <MessageComposer.Footer>

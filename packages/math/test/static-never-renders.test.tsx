@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -8,7 +7,7 @@ import { loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
 
-const extension = union(basicSetup(), math());
+const extension = [basicSetup(), math()];
 const content = {
   type: "doc",
   content: [
@@ -29,7 +28,7 @@ test("an equation drawn by Editor.Static renders with KaTeX", async () => {
   // Even with KaTeX and its faces already loaded in this document.
   await loadKatex(document);
   const { container } = render(
-    <Editor.Static extension={extension} content={content}>
+    <Editor.Static extensions={extension} content={content}>
       <Editor.Content />
     </Editor.Static>,
   );

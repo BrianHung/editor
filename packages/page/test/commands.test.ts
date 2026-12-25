@@ -1,10 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { deleteBackward, deleteForward, undo, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, undo } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { pageAttrs, pageTitle } from "../src";
 
-const extension = union(basicSetup(), pageAttrs(), pageTitle());
+const extension = [basicSetup(), pageAttrs(), pageTitle()];
 const builders = tagged<"strong">(extension);
 const { doc, p, br, strong } = builders;
 const title = (builders as unknown as Record<string, Builder | undefined>).title;

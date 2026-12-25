@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import type { EditorView } from "prosemirror-view";
@@ -24,7 +23,7 @@ const slash: CompletionSource = (ctx) => {
 };
 
 test("Enter while an IME composes doesn't pick", async () => {
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash] })));
+  current = setup([basicSetup(), autocompletion({ sources: [slash] })]);
   const { view, type } = current;
   type("/he");
   await settle();

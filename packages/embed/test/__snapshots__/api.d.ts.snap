@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_model from "prosemirror-model";
 import { DOMSerializer } from "prosemirror-model";
-import * as _editor_components_core from "@editor-components/core";
-import { Facet, Command } from "@editor-components/core";
+import { Facet, Extension, Command } from "@editor-components/core";
 import { MediaAttrs, MediaWidth } from "@editor-components/media";
 interface EmbedMatch {
     src: string;
@@ -52,9 +51,9 @@ interface EmbedOptions {
     paste?: EmbedPaste | undefined;
     fetchBookmark?: BookmarkFetcher | undefined;
 }
-declare function embed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension;
+declare function embed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): Extension;
 declare namespace embed {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var spec: prosemirror_model.NodeSpec;
     var bookmarkSpec: prosemirror_model.NodeSpec;
     var serializer: typeof embedSerializer;
@@ -70,7 +69,7 @@ export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type E
 import * as react from "react";
 import { ComponentType } from "react";
 import { NodeViewComponentProps } from "@editor-components/react";
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { EmbedOptions } from "@editor-components/embed";
 type Props = NodeViewComponentProps & {
     "data-placeholder"?: string | undefined;
@@ -81,8 +80,8 @@ interface EmbedViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     bookmark?: ComponentType<NodeViewComponentProps> | undefined;
 }
-declare function embed(options?: EmbedOptions & EmbedViewsOptions): _editor_components_core.Extension;
+declare function embed(options?: EmbedOptions & EmbedViewsOptions): Extension;
 declare namespace embed {
-    var views: ({ component, bookmark }?: EmbedViewsOptions) => _editor_components_core.Extension;
+    var views: ({ component, bookmark }?: EmbedViewsOptions) => Extension;
 }
 export { BookmarkView, EmbedView, type EmbedViewsOptions, embed };

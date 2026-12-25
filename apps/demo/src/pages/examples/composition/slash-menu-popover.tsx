@@ -1,5 +1,4 @@
 import { Popover } from "@base-ui/react/popover";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, usePortalContainer } from "@editor-components/react";
@@ -8,7 +7,7 @@ import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/component
 import { editorText } from "@/components/editor-text";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 
-const extension = union(basicSetup(), editorText, placeholder({ text: "Type '/' for the block picker" }));
+const extension = [basicSetup(), editorText, placeholder({ text: "Type '/' for the block picker" })];
 
 /** The `/` menu's rows in a Base UI popover of the app's: to the right of the query, under a heading of its own. */
 function BlockPicker() {
@@ -55,7 +54,7 @@ function SlashPicker() {
 
 export function SlashMenuInPopover() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>The / menu, in a popover of the app's.</p><p></p>">
+    <Editor.Root extensions={extension} defaultContent="<p>The / menu, in a popover of the app's.</p><p></p>">
       <Editor.Content aria-label="Slash menu in a popover" className="min-h-24 w-full max-w-xl" />
       <SlashPicker />
     </Editor.Root>

@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
@@ -14,10 +13,10 @@ import { embed } from "../src/react";
 // treats an unknown page as same-origin for this reason (`frameSandbox(provider, { sameOrigin: true })`).
 test("a frame without the origin never mixes same-origin", () => {
   // a frame drawn without knowing the page's origin never gets allow-same-origin with allow-scripts
-  const extension = union(basicSetup(), embed({ generic: true }));
+  const extension = [basicSetup(), embed({ generic: true })];
   const content = { type: "doc", content: [{ type: "embed", attrs: { url: "https://app.example/shared/page" } }] };
   const html = renderToString(
-    <Editor.Static extension={extension} content={content}>
+    <Editor.Static extensions={extension} content={content}>
       <Editor.Content />
     </Editor.Static>,
   );

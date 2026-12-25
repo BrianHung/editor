@@ -1,4 +1,4 @@
-import { Command, StateEffect, mode, modeOf, Prec, union, type Extension, insertParagraph, skipHistory } from "@editor-components/core";
+import { Command, StateEffect, mode, modeOf, Prec, type Extension, insertParagraph, skipHistory } from "@editor-components/core";
 
 import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -268,7 +268,7 @@ let made: Extension | undefined;
  * `blockActions.duplicate` (⌘D) duplicates them. Rebind one with its `bind`: `blockActions.duplicate.keys(["Mod-Shift-d"])`.
  */
 export function blockActions(): Extension {
-  return (made ??= union(moveBlockUp.keyBinding, moveBlockDown.keyBinding, duplicateBlock.keyBinding));
+  return (made ??= [moveBlockUp.keyBinding, moveBlockDown.keyBinding, duplicateBlock.keyBinding]);
 }
 
 /** Add an empty block beside the block at `pos`, below it or with `above` above it, as a handle's add button does. */

@@ -1,4 +1,4 @@
-import { Command, createState, mode, nodeAttr, parseContent, redo, undo, union } from "@editor-components/core";
+import { Command, createState, mode, nodeAttr, parseContent, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, setup, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -8,9 +8,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import { review, suggestions } from "../src";
 import { diffBlocks, reviewBaseOf } from "#internal";
 
-const docs = tagged(union(basicSetup(), review(), suggestions()));
+const docs = tagged([basicSetup(), review(), suggestions()]);
 
-const extension = union(basicSetup(), review());
+const extension = [basicSetup(), review()];
 const schema = createState(extension).schema;
 const doc = (html: string, s = schema) => parseContent(s, html);
 
@@ -32,7 +32,7 @@ test("diffBlocks matches by id, else by content", () => {
   expect(after.nodeAt(changes[2]!.after.from)!.textContent).toBe("New");
 
   // Blocks with ids are matched by id: an edit keeps its id, a move is a removal and an insertion.
-  const ids = createState(union(basicSetup(), nodeAttr.of({ type: "*", attr: "id", default: null, toDOM: "data-id" }))).schema;
+  const ids = createState([basicSetup(), nodeAttr.of({ type: "*", attr: "id", default: null, toDOM: "data-id" })]).schema;
   const moved = diffBlocks(
     doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids),
     doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids),
@@ -153,7 +153,7 @@ test("an edit redraws only the change it touched", () => {
 
 test("suggestions and review changes form one list", () => {
   // one model: suggestions and a review's changes are listed, stepped through and accepted together
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("One"), docs.p("Two!")));
+  current = setup([basicSetup(), review(), suggestions({ generateId: () => "s1" })], docs.doc(docs.p("One"), docs.p("Two!")));
   const { run, view } = current;
   run(review.show("<p>One</p><p>Two</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("?", 4)), true)));
@@ -257,7 +257,7 @@ test("whole-document replacement keeps the review", () => {
 test("typing in a long review diffs only typed blocks", () => {
   const blocks = (n: number, edit = -1) =>
     Array.from({ length: n }, (_, i) => `<p>Block ${i} of a long document${i % 50 === edit ? " edited" : ""}</p>`).join("");
-  const reviewing = union(extension, suggestions());
+  const reviewing = [extension, suggestions()];
   let state = createState(reviewing, { content: blocks(10000, 7) });
   review.show(blocks(10000))(state, (tr) => (state = state.apply(tr)));
   expect(review.changesOf(state)).toHaveLength(200);
@@ -310,7 +310,7 @@ test("removed-block widgets show their own block", () => {
 
 test("reject all's dry run matches its run", () => {
   // rejecting every change answers a dry run as it runs, when rejecting the suggestions leaves the review nothing to reject
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("Keep it")));
+  current = setup([basicSetup(), review(), suggestions({ generateId: () => "s1" })], docs.doc(docs.p("Keep it")));
   const { run, view } = current;
   run(review.show("<p>Keep it</p>"));
   run(suggestions.propose((state, dispatch) => (dispatch?.(state.tr.insertText("X", 8)), true)));
@@ -323,7 +323,7 @@ test("reject all's dry run matches its run", () => {
 
 test("Previous steps past a suggestion into reviewed blocks", () => {
   // Previous steps past a suggestion where a reviewed block starts, through every change
-  current = setup(union(basicSetup(), review(), suggestions({ generateId: () => "s1" })), docs.doc(docs.p("One"), docs.p("Two!"), docs.p("Three!")));
+  current = setup([basicSetup(), review(), suggestions({ generateId: () => "s1" })], docs.doc(docs.p("One"), docs.p("Two!"), docs.p("Three!")));
   const { run, view } = current;
   run(review.show("<p>One</p><p>Two</p><p>Three</p>"));
   run(suggestions.propose((s, d) => (d?.(s.tr.insertText("X", 6)), true)));
@@ -367,7 +367,7 @@ test("accepting a reviewed block undoes and redoes", () => {
 
 test("accepting the base's only removed block stays valid", () => {
   // accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back
-  current = setup(union(extension, mode({ mode: "edit" })), docs.doc(docs.p("Brand new text")));
+  current = setup([extension, mode({ mode: "edit" })], docs.doc(docs.p("Brand new text")));
   const { run } = current;
   run(review.show("<p>Old words</p>"));
   expect(review.changesOf(current.view.state).map((c) => c.id)).toEqual(["deleted:0", "inserted:0"]);
@@ -391,7 +391,7 @@ test("accepts and rejects in any order converge and undo", () => {
   const some = () => Array.from({ length: 1 + random(3) }, () => blocks[random(blocks.length)]).join("");
   for (let round = 0; round < 400; round++) {
     const [now, before] = [some(), some()];
-    current = setup(union(extension, mode({ mode: "edit" })), now);
+    current = setup([extension, mode({ mode: "edit" })], now);
     const { run, view } = current;
     const start = view.state.doc;
     run(review.show(before));
@@ -415,7 +415,7 @@ test("with collab, accepting during peer typing stays in sync", () => {
   const {
     peers: [a, b],
     sync,
-  } = collabPeers(({ doc, p }) => doc(p("Brand new text")), { a: union(extension, mode({ mode: "edit" })), b: extension });
+  } = collabPeers(({ doc, p }) => doc(p("Brand new text")), { a: [extension, mode({ mode: "edit" })], b: extension });
   const on = (command: Command) =>
     a!.edit((state) => {
       let made: Transaction | undefined;
@@ -433,7 +433,7 @@ test("with collab, accepting during peer typing stays in sync", () => {
 // prosemirror-transform inverts an AddMarkStep over text that had the same mark type with other
 // attributes into a step whose map is empty; the review reads where it wrote all the same.
 test("undoing a link over a link shows no change", () => {
-  current = setup(union(basicSetup(), review(), mode({ mode: "edit" })), ({ a, doc, p }) => doc(p(a({ href: "https://a.example" }, "ab"), "c")));
+  current = setup([basicSetup(), review(), mode({ mode: "edit" })], ({ a, doc, p }) => doc(p(a({ href: "https://a.example" }, "ab"), "c")));
   const { view, run } = current;
   run(review.show('<p><a href="https://a.example">ab</a>c</p>'));
   view.dispatch(view.state.tr.addMark(1, 4, view.state.schema.marks.link!.create({ href: "https://b.example" })));

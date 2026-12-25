@@ -1,4 +1,4 @@
-import { attrsReader, Command, Prec, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, union, type Extension } from "@editor-components/core";
+import { attrsReader, Command, Prec, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, type Extension } from "@editor-components/core";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType, type NodeSpec } from "prosemirror-model";
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
@@ -179,7 +179,7 @@ let made: Extension | undefined;
  * moves that line out of the item; Tab and Shift+Tab nest and un-nest (core's `indent` and `outdent`); ⌘⇧8 and ⌘⇧7.
  */
 export function list(): Extension {
-  return (made ??= union(
+  return (made ??= [
     // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
     // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
     // schema has it.
@@ -222,7 +222,7 @@ export function list(): Extension {
       active: (state) => isItemOf(state, "ordered_list"),
     }),
     list.markdown,
-  ));
+  ]);
 }
 
 /**

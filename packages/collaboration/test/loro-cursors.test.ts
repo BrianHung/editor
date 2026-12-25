@@ -1,4 +1,4 @@
-import { createState, plugin, union } from "@editor-components/core";
+import { createState, plugin } from "@editor-components/core";
 import { correctTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -31,7 +31,7 @@ async function peers(text: string) {
   const ada = new CursorEphemeralStore(mine.peerIdStr);
   // In the page: a caret marks itself idle only while it is drawn.
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
-    state: createState(union(basicSetup(), plugin.of(LoroSyncPlugin({ doc: mine })), loroSync.cursors({ store: ada, idleAfter: 1000 }))),
+    state: createState([basicSetup(), plugin.of(LoroSyncPlugin({ doc: mine })), loroSync.cursors({ store: ada, idleAfter: 1000 })]),
     dispatchTransaction(this: EditorView, tr) {
       this.updateState(this.state.apply(correctTransaction(this.state, tr)));
     },

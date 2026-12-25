@@ -1,5 +1,5 @@
 import { type Completion, type CompletionContext, type CompletionResult, type CompletionSource, completionSource } from "@editor-components/autocomplete";
-import { Facet, union, type Command, Compartment, StateEffect, effectListener } from "@editor-components/core";
+import { Facet, type Command, Compartment, StateEffect, effectListener, type Extension } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { type EmojiKeywords, type EmojiMatch, type EmojiRank, findEmoji } from "./search";
 import { TextSelection, type EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -163,8 +163,8 @@ export function emojiCompletionSource(options: EmojiCompletionsOptions = {}): Co
  * as one of its `completionSource`. Put it in the state of a view you own, where `useEmojiCompletions`
  * supplies the store and sets the options of this one, rather than adding its own.
  */
-export function emojiCompletions(options: EmojiCompletionsOptions = {}) {
-  return union(completionSource.of(emojiCompletionSource(options)), emojiCompletionsEnabled.of(true));
+export function emojiCompletions(options: EmojiCompletionsOptions = {}): Extension {
+  return [completionSource.of(emojiCompletionSource(options)), emojiCompletionsEnabled.of(true)];
 }
 
 /**

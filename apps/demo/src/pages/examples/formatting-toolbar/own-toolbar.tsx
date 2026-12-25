@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { type MenuItem, markItem, union } from "@editor-components/core";
+import { type MenuItem, markItem } from "@editor-components/core";
 import { blockItemsOf } from "@editor-components/extensions/block-types";
 import { Editor, useCommandState, useEditorState, usePortalContainer } from "@editor-components/react";
 import { useMergedRef } from "@editor-components/react/utils";
@@ -57,11 +57,11 @@ function SelectionToolbar() {
   );
 }
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 export function OwnSelectionToolbar() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Select a word to format it, or make its line a heading.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Select a word to format it, or make its line a heading.</p>">
       <Editor.Content aria-label="Own toolbar" className="w-full max-w-xl rounded-lg border p-4" />
       <SelectionToolbar />
     </Editor.Root>

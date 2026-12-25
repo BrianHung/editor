@@ -1,5 +1,5 @@
 import { columns } from "@editor-components/columns";
-import { createState, type Extension, union } from "@editor-components/core";
+import { createState, type Extension } from "@editor-components/core";
 import { embed } from "@editor-components/embed";
 import { basicSetup } from "@editor-components/basic";
 import { callout } from "@editor-components/extensions/callout";
@@ -15,11 +15,23 @@ import { expect } from "vitest";
 import { type Markdown, markdownOf } from "../src";
 
 /** Every node and mark the packages define, and every package's Markdown rules. */
-export const everything = (): Extension =>
-  union(basicSetup(), callout(), mermaid(), math(), table(), image(), video(), file(), embed(), mentions(), columns(), tableOfContents());
+export const everything = (): Extension => [
+  basicSetup(),
+  callout(),
+  mermaid(),
+  math(),
+  table(),
+  image(),
+  video(),
+  file(),
+  embed(),
+  mentions(),
+  columns(),
+  tableOfContents(),
+];
 
 /** `everything`, as a page with a title and settings. */
-export const page = (): Extension => union(pageTitle(), pageAttrs(), everything());
+export const page = (): Extension => [pageTitle(), pageAttrs(), everything()];
 
 /** The Markdown of an editor made with `extension`. */
 export const markdownFor = (extension: Extension): Markdown => markdownOf(createState(extension));

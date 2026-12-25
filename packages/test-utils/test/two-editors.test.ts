@@ -7,7 +7,6 @@ import { characterCount } from "@editor-components/character-count";
 import { codeBlock } from "@editor-components/code-block";
 import { columns } from "@editor-components/columns";
 import { comments } from "@editor-components/comments";
-import { union } from "@editor-components/core";
 import { embed } from "@editor-components/embed";
 import { emoji } from "@editor-components/emoji";
 import { find } from "@editor-components/find";
@@ -25,7 +24,7 @@ import { setup } from "../src";
 // Two editors made from one extension share its plugin objects, and a factory's plugin is each
 // editor's own. Either way, what one editor does must not show in the other.
 
-const extension = union(
+const extension = [
   basicSetup(),
   autocompletion(),
   blockHandle(),
@@ -47,7 +46,7 @@ const extension = union(
   table(),
   tableOfContents(),
   bubbleMenu(),
-);
+];
 
 const content = "<h1>Title</h1><p>Some <strong>bold</strong> text.</p><ul><li><p>one</p></li></ul><pre><code>a</code></pre>";
 

@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { composer } from "@editor-components/composer";
-import { type EditorMode, type Extension, union } from "@editor-components/core";
+import type { EditorMode, Extension } from "@editor-components/core";
 import { pageTitle } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
 import { setup, docOf } from "@editor-components/test-utils";
@@ -23,7 +23,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
-const page = (): Extension => union(pageTitle(), basicSetup());
+const page = (): Extension => [pageTitle(), basicSetup()];
 
 /** An editor on `html` with "two" selected in its last paragraph. */
 function selectingTwo(extension: Extension, html: Parameters<typeof setup>[1]) {
@@ -70,7 +70,7 @@ function Grab({ onView }: { onView: (view: EditorView) => void }) {
 
 function AskAi({ mode, onView }: { mode: EditorMode; onView: (view: EditorView) => void }) {
   return (
-    <Editor.Root extension={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("one two three")))} mode={mode}>
+    <Editor.Root extensions={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("one two three")))} mode={mode}>
       <Editor.Content />
       <Grab onView={onView} />
       <AiEdit transport={mockChatTransport({ reply: () => "2", delay: 0 })}>
@@ -114,7 +114,7 @@ test("MessageComposer.Attach shows only where files go", async () => {
 /** A message box with Attach and a picker of the app's own, taking files or not. */
 function AttachBox({ attachments }: { attachments: boolean }) {
   return (
-    <Editor.Root extension={union(composer({ attachments }), messageView())}>
+    <Editor.Root extensions={[composer({ attachments }), messageView()]}>
       <MessageComposer>
         <MessageComposer.Content />
         <MessageComposer.Attach />
@@ -135,7 +135,7 @@ test("Copy to composer pastes a reply like a paste", async () => {
   const reply = ["Use **this**:", "", "```ts", "const a = 1;", "```", "", "- one", "- two", "", "| A | B |", "| - | - |", "| 1 | 2 |"].join("\n");
   let view: EditorView | undefined;
   render(
-    <Editor.Root extension={union(composer(), messageView())}>
+    <Editor.Root extensions={[composer(), messageView()]}>
       <MessageComposer>
         <MessageComposer.Content />
       </MessageComposer>

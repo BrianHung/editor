@@ -1,5 +1,5 @@
 // Notion's text: its copy of registry/editor-text.ts.
-import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext, union } from "@editor-components/core";
+import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
 import type { Mark, Node } from "prosemirror-model";
 import { cn } from "@/lib/utils";
 
@@ -183,7 +183,7 @@ const checkbox = cn(
   "aria-checked:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M11.62%203.18a.876.876%200%200%201%201.5.9l-5.244%208.74a.876.876%200%200%201-1.414.12L2.966%208.86a.875.875%200%201%201%201.328-1.138L7%2010.879z%27/%3E%3C/svg%3E')_center/14px_no-repeat]",
 );
 
-export const editorText = union(
+export const editorText = [
   nodeContext(),
   contentAttributes.of({ class: document }),
   decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
@@ -666,4 +666,4 @@ export const editorText = union(
       deletion: "data-id:text-destructive data-id:line-through",
     }),
   ),
-);
+];

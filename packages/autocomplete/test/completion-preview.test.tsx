@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -57,7 +56,7 @@ function Preview() {
 test("the preview waits for a person's move, then centers on it", async () => {
   popup = popupWith();
   render(
-    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi</p>">
+    <Editor.Root extensions={[basicSetup(), autocompletion({ sources: [people] })]} defaultContent="<p>hi</p>">
       <Preview />
       <Editor.Content />
     </Editor.Root>,

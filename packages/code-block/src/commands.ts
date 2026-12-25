@@ -258,7 +258,7 @@ export function toggleWrap(pos?: number): Command {
 
 /*
  * Ways out of a code block from the keyboard, each beside `codeBlock()`, whose Enter is
- * always a new line: `union(codeBlock(), exitCodeOnTripleEnter(), exitCodeOnArrowDown())`.
+ * always a new line: `[codeBlock(), exitCodeOnTripleEnter(), exitCodeOnArrowDown()]`.
  */
 
 export const exitCodeOnTripleEnter = (): Extension => Prec.high(enter.handler.of(exitCodeAfterBlankLines));

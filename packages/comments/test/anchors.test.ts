@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { stateOf, type Tagged, tagged } from "@editor-components/test-utils";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { commentsOf, comments } from "../src";
 
-const extension = union(basicSetup(), comments());
+const extension = [basicSetup(), comments()];
 const { doc, p } = tagged(extension);
 
 /** `doc` with a comment on its `<a>`–`<b>` text, after `edit`: where the comment is, against the tags of `result`. */

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
 import { folding } from "@editor-components/extensions/folding";
@@ -6,7 +5,7 @@ import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { blockSelection, isBlockSelection } from "../src";
 
-const extension = union(basicSetup(), blockSelection({ marquee: false }));
+const extension = [basicSetup(), blockSelection({ marquee: false })];
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
 

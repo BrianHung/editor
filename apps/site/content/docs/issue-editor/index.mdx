@@ -55,8 +55,8 @@ const comment = commentComposer();
     </EditorMenu>
   </aside>
   <section>
-    <Message extension={view} markdownSource="A comment" />
-    <Editor.Root extension={comment}>
+    <Message extensions={view} markdownSource="A comment" />
+    <Editor.Root extensions={comment}>
       <CommentComposer>
         <MentionMenu />
       </CommentComposer>

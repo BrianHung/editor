@@ -1,4 +1,4 @@
-import { type Extension, plugin, union, skipsHistory } from "@editor-components/core";
+import { type Extension, plugin, skipsHistory } from "@editor-components/core";
 import { nodeMarksAsAttrs } from "@editor-components/core/binding";
 
 import type { LoroDoc, PeerID, UndoManager } from "loro-crdt";
@@ -82,7 +82,7 @@ function historyAware<D extends LoroDoc>(doc: D) {
  */
 export function loroSync(options: LoroSyncPluginProps): Extension {
   const { doc, plugin: undoTracker } = historyAware(options.doc);
-  return union(
+  return [
     nodeMarksAsAttrs(),
     plugin.of([undoTracker, LoroSyncPlugin({ ...options, doc })]),
     bindingTransactions(
@@ -92,7 +92,7 @@ export function loroSync(options: LoroSyncPluginProps): Extension {
       },
       (state) => loroUndoPluginKey.getState(state)?.isUndoing.current === true,
     ),
-  );
+  ];
 }
 
 /** Options for `loroSync.cursors`. */
@@ -177,10 +177,7 @@ function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursor
     };
   });
 
-  return union(
-    cursorsWith(() => activity),
-    plugin.of([cursors, presence]),
-  );
+  return [cursorsWith(() => activity), plugin.of([cursors, presence])];
 }
 
 /** Other people's cursors and selections, from a Loro ephemeral store, and this person's, published to it. */

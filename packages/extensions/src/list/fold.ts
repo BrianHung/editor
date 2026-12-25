@@ -7,7 +7,6 @@ import {
   enter,
   phrase,
   plugin,
-  union,
   isInCode,
   mapPos,
   skipHistory,
@@ -507,12 +506,10 @@ const foldPlugin = () =>
   });
 
 /** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
-export const folding = Prec.high(
-  union(
-    plugin.of(foldPlugin()),
-    toggleFold.keyBinding,
-    enter.handler.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
-    deleteBackward.handler.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
-    deleteForward.handler.of(joinForwardAcrossToggle),
-  ),
-);
+export const folding = Prec.high([
+  plugin.of(foldPlugin()),
+  toggleFold.keyBinding,
+  enter.handler.of(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
+  deleteBackward.handler.of(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
+  deleteForward.handler.of(joinForwardAcrossToggle),
+]);

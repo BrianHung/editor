@@ -1,5 +1,5 @@
 import { commentsOf, comments } from "@editor-components/comments";
-import { type EditorMode, modeOf, union } from "@editor-components/core";
+import { type EditorMode, modeOf } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
 import { suggestions, review } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
@@ -20,7 +20,7 @@ const MODES: { mode: EditorMode; label: string }[] = [
   { mode: "view", label: "Viewing" },
 ];
 
-const extension = union(suggestions(), comments());
+const extension = [suggestions(), comments()];
 
 let next = 0;
 
@@ -85,7 +85,7 @@ export function ModesDemo() {
         ))}
       </fieldset>
       <PageEditor.Root
-        extension={extension}
+        extensions={extension}
         mode={mode}
         defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
       >

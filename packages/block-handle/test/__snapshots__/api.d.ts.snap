@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 import { BlockRange } from "@editor-components/extensions/block-actions";
 import { EditorView } from "prosemirror-view";
 interface BlockHandleState {
@@ -16,7 +15,7 @@ interface BlockHover {
     get(): number | null;
     subscribe(listener: () => void): () => void;
 }
-declare function blockHandle(): _editor_components_core.Extension;
+declare function blockHandle(): Extension;
 declare namespace blockHandle {
     var closeMenu: prosemirror_state.Command;
     var drag: typeof dragBlock;

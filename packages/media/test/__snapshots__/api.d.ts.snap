@@ -74,9 +74,9 @@ interface FileAttrs {
     mimeType: string | null;
     upload: string | null;
 }
-declare function file({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension;
+declare function file({ upload, accept }?: MediaFileOptions): Extension;
 declare namespace file {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
 }
 interface ImageAttrs extends MediaAttrs {
     src: string;
@@ -85,9 +85,9 @@ interface ImageAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare function image({ upload, accept, naturalWidth }?: MediaFileOptions): Extension;
 declare namespace image {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var insertInline: (attrs: {
         src: string;
         alt?: string | null | undefined;
@@ -101,9 +101,9 @@ interface VideoAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension;
+declare function video({ upload, accept, naturalWidth }?: MediaFileOptions): Extension;
 declare namespace video {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
 }
 declare function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction;
 interface MediaBlockAttrs {
@@ -194,8 +194,7 @@ import { CSSProperties, PointerEvent, KeyboardEvent, ComponentType } from "react
 import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
-import * as _editor_components_core from "@editor-components/core";
-import { ChangeSource } from "@editor-components/core";
+import { ChangeSource, Extension } from "@editor-components/core";
 import { BlockWidth } from "@editor-components/extensions/block-width";
 type MediaResizeSide = "left" | "right" | "bottom";
 type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
@@ -328,17 +327,17 @@ declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentPr
 interface MediaViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
 }
-declare function image(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare function image(options?: MediaFileOptions & MediaViewsOptions): Extension;
 declare namespace image {
-    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+    var views: ({ component }?: MediaViewsOptions) => Extension;
 }
-declare function video(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare function video(options?: MediaFileOptions & MediaViewsOptions): Extension;
 declare namespace video {
-    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+    var views: ({ component }?: MediaViewsOptions) => Extension;
 }
-declare function file(options?: MediaFileOptions & MediaViewsOptions): _editor_components_core.Extension;
+declare function file(options?: MediaFileOptions & MediaViewsOptions): Extension;
 declare namespace file {
-    var views: ({ component }?: MediaViewsOptions) => _editor_components_core.Extension;
+    var views: ({ component }?: MediaViewsOptions) => Extension;
 }
 declare const parts_Caption: typeof Caption;
 declare const parts_CaptionDataAttributes: typeof CaptionDataAttributes;

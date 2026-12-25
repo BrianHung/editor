@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import type { MathEditMode } from "@editor-components/math";
 import { math } from "@editor-components/math/react";
@@ -7,7 +6,7 @@ import { MathEditor } from "@/components/ui/math-editor";
 import "@editor-components/math/katex.css";
 import { editorText } from "@/components/editor-text";
 
-const extension = (edit: MathEditMode) => union(basicSetup(), editorText, math({ edit }));
+const extension = (edit: MathEditMode) => [basicSetup(), editorText, math({ edit })];
 const popover = extension("popover");
 const inPlace = extension("in-place");
 
@@ -20,7 +19,7 @@ const content = (verb: string) => `
 /** Equations edited in a popover under them. */
 export function MathDemo() {
   return (
-    <Editor.Root extension={popover} defaultContent={content("Click")}>
+    <Editor.Root extensions={popover} defaultContent={content("Click")}>
       <Editor.Content aria-label="Math demo" className="w-full max-w-xl" />
       <MathEditor />
     </Editor.Root>
@@ -30,19 +29,19 @@ export function MathDemo() {
 /** Equations edited in place, their source in the line. */
 export function MathInPlaceDemo() {
   return (
-    <Editor.Root extension={inPlace} defaultContent={content("Click or arrow into")}>
+    <Editor.Root extensions={inPlace} defaultContent={content("Click or arrow into")}>
       <Editor.Content aria-label="Math demo, edited in place" className="w-full max-w-xl" />
     </Editor.Root>
   );
 }
 
-const blocksOnly = union(basicSetup(), editorText, math({ inline: false }));
+const blocksOnly = [basicSetup(), editorText, math({ inline: false })];
 
 /** Block equations only, for a document that can't hold an inline node with text of its own. */
 export function MathBlockDemo() {
   return (
     <Editor.Root
-      extension={blocksOnly}
+      extensions={blocksOnly}
       defaultContent={`
         <div data-node="math-block">e^{i\\pi} + 1 = 0</div>
         <p>Type <code>$$</code> on an empty line for an equation. <code>$x^2$</code> in a line stays text.</p>

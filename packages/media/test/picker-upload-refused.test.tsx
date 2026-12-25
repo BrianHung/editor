@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -22,7 +21,7 @@ test("a refused picker upload changes nothing", async () => {
   // the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file
   render(
     <Editor.Root
-      extension={union(basicSetup(), image())}
+      extensions={[basicSetup(), image()]}
       defaultContent='<figure><img src="https://a.example/a.png" alt="A chart"><figcaption></figcaption></figure>'
     >
       <Probe />

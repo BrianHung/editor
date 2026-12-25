@@ -1,11 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { find } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, find());
+const extension = [basicSetup(), editorText, find()];
 
 const button = "rounded px-1.5 py-0.5 text-xs hover:bg-muted data-selected:bg-foreground data-selected:text-background data-disabled:opacity-40";
 
@@ -40,7 +39,7 @@ function FindBar() {
 export function FindPartsDemo() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent="<p>The editor keeps the text. The text keeps its marks. Find a word in it, then step through each match.</p>"
     >
       <div className="flex w-full max-w-xl flex-col gap-2">

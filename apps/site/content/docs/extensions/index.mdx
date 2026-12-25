@@ -1,22 +1,22 @@
 ---
 title: Extensions
-description: Nodes, marks, plugins and keys as values, combined with union().
+description: Nodes, marks, plugins and keys as values, combined with [].
 ---
 
 import * as api from "@/docs/api";
 
-An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds extensions, has no UI, and works with any ProseMirror view.
+An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, plugins and keys. An array of extensions is an extension too, so several are one. `@editor-components/core` builds extensions, has no UI, and works with any ProseMirror view.
 
 <PackageManagers install="@editor-components/core" />
 
 ```ts title="editor.ts"
-import { createState, isActive, markSpecs, nodeSpecs, plugin, union } from "@editor-components/core";
+import { createState, isActive, markSpecs, nodeSpecs, plugin } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()));
+const extension = [nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())];
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view.state, "strong");
@@ -49,7 +49,6 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 <PackageManagers install="@editor-components/extensions @editor-components/core" />
 
 ```ts title="editor.ts"
-import { union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
@@ -57,7 +56,7 @@ import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
 import { paragraph } from "@editor-components/extensions/paragraph";
 
-const extension = union(doc(), paragraph(), list(), bold(), link(), history());
+const extension = [doc(), paragraph(), list(), bold(), link(), history()];
 
 // Your editor's view: the one you made, as above, or useEditorView() under Editor.Root.
 bold.toggle(view.state, view.dispatch);

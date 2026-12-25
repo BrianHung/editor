@@ -1,4 +1,4 @@
-import { undo, union } from "@editor-components/core";
+import { undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -9,7 +9,7 @@ import { columns } from "../src";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), columns()), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup([basicSetup(), columns()], content));
 afterEach(() => current?.destroy());
 
 const row = (...columns: string[]) => `<div data-node="column-list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
@@ -117,7 +117,7 @@ test("Backspace at a column's start joins it to the one before", () => {
 
 test("Backspace joins columns only into a fitting line", () => {
   // Backspace at a column's start joins only into a line that takes its content as it is; otherwise it selects the block before
-  const extension = union(basicSetup(), columns());
+  const extension = [basicSetup(), columns()];
   const b = tagged<"code_block" | "code_figure" | "code_caption" | "column_list" | "column" | "strong">(extension);
   const code = b.code_block;
   const figure = b.code_figure(code("code"), b.code_caption("cap"));
@@ -173,7 +173,7 @@ test("Backspace on a column's first list item makes it text", () => {
 test("Backspace on a special block starting a column keeps it", () => {
   // Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays
   for (const flat of [false, true]) {
-    const extension = union(flat ? flatListSetup() : basicSetup(), columns());
+    const extension = [flat ? flatListSetup() : basicSetup(), columns()];
     const b = tagged<"list" | "checklist_item" | "toggle_heading" | "column_list" | "column">(extension);
     const blocks: [Tagged, string][] = flat
       ? [
@@ -204,7 +204,7 @@ test("Quote or Callout across a row wraps each column's blocks", () => {
     ["quote", "<blockquote>", "</blockquote>"],
     ["callout", "<aside data-node='callout'><div data-slot='callout-body'>", "</div></aside>"],
   ]) {
-    current = setup(union(basicSetup(), callout(), columns()), `${open}<p>a</p>${close}${row("<p>b</p>", "<p>c</p>")}`);
+    current = setup([basicSetup(), callout(), columns()], `${open}<p>a</p>${close}${row("<p>b</p>", "<p>c</p>")}`);
     const { view, run } = current;
     const before = view.state.doc;
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at(view, "a") + 1, at(view, "c") + 2)));
@@ -244,7 +244,7 @@ test("a preview draws column shares without changing the doc", () => {
 });
 
 test("two editors from one extension each draw their own columns", () => {
-  const extension = union(basicSetup(), columns());
+  const extension = [basicSetup(), columns()];
   const a = setup(extension, row("<p>A</p>", "<p>B</p>"));
   const b = setup(extension, row("<p>A</p>", "<p>B</p>"));
   columns.setWidths([0.6, 0.4], at(a.view, "A") - 2)(a.view.state, a.view.dispatch);

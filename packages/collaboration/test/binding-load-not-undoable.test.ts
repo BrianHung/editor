@@ -1,4 +1,4 @@
-import { createState, parseContent, union, undo } from "@editor-components/core";
+import { createState, parseContent, undo } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -22,7 +22,7 @@ test("history undoes typing, not the shared document's load", async () => {
   const shared = EditorState.create({ doc: parseContent(createState(setup).schema, "<p>Shared</p>") });
   updateLoroToPmState(doc, new Map(), shared);
   doc.commit();
-  view = new EditorView(document.createElement("div"), { state: createState(union(setup, loroSync({ doc }))), dispatchTransaction });
+  view = new EditorView(document.createElement("div"), { state: createState([setup, loroSync({ doc })]), dispatchTransaction });
   await settle();
   expect(view.state.doc.textContent).toBe("Shared");
   view.dispatch(view.state.tr.insertText("!", 7));

@@ -31,7 +31,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
 
 /**
  * A message box, inside an editor whose extension has `composer()` and `message()`:
- * `<Editor.Root extension={message}>`, or a `<ProseMirror>` of your own. It draws the box,
+ * `<Editor.Root extensions={message}>`, or a `<ProseMirror>` of your own. It draws the box,
  * a `--border` border that darkens as the text takes focus. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state
@@ -130,8 +130,8 @@ function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.En
 
 /**
  * The box and its parts, in an editor of yours:
- * `<Editor.Root extension={extension}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
- * where `extension` is made once, outside the component: `union(composer(), message())`.
+ * `<Editor.Root extensions={extension}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
+ * where `extensions` is made once, outside the component: `[composer(), message()]`.
  * With `composer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
 export const MessageComposer = Object.assign(Root, {

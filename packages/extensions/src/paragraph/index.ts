@@ -1,5 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { Command, nodeSpecs, Prec, union, type Extension } from "@editor-components/core";
+import { Command, nodeSpecs, Prec, type Extension } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType } from "../block-types";
 import { textBlockType } from "../blocks/types";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -18,12 +18,12 @@ let made: Extension | undefined;
 
 /** A paragraph: the default block, so it comes first in the schema. ⌘⌥0 turns a block back into one; its block type is `"text"`. */
 export function paragraph(): Extension {
-  return (made ??= union(
+  return (made ??= [
     Prec.highest(nodeSpecs.of(paragraphSpecs)),
     setParagraph.keyBinding,
     blockType.of({ ...textBlockType, command: setParagraph }),
     paragraph.markdown,
-  ));
+  ]);
 }
 
 /** Paragraphs as Markdown. An empty paragraph has no Markdown, so it is left out. */

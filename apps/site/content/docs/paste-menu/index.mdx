@@ -63,20 +63,19 @@ Adds `components/ui/paste-menu.tsx` and installs the packages and items it uses.
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
 import { Editor } from "@editor-components/react";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
-const editor = union(
+const editor = [
   basicSetup(),
   mentions({ resolveLink: async (url, signal) => (await fetch(`/api/page?url=${encodeURIComponent(url)}`, { signal })).json() }),
-);
+];
 
 export function Notes() {
   return (
-    <Editor.Root extension={editor}>
+    <Editor.Root extensions={editor}>
       <Editor.Content aria-label="Page text" />
       <PasteMenu />
     </Editor.Root>
@@ -94,7 +93,7 @@ You provide `resolveLink`, because the editor never fetches a page itself. It re
 import { Editor } from "@editor-components/react";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <PasteMenu />
 </Editor.Root>;

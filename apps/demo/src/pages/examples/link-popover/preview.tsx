@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
@@ -6,7 +5,7 @@ import { type LinkPreviewTarget, LinkPreview } from "@/components/ui/link-previe
 import { PagePreview } from "@/components/ui/page-preview";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions());
+const extension = [basicSetup(), editorText, mentions()];
 
 const content = `
   <p>Rest the pointer on <span data-node="mention" data-kind="page" data-id="roadmap" data-icon="🗺️">Roadmap</span>, on <span data-node="mention" data-kind="person" data-id="ada">Ada Lovelace</span>, or on <a href="https://prosemirror.net">this link</a>.</p>
@@ -38,7 +37,7 @@ async function preview(target: LinkPreviewTarget) {
 
 export function LinkPreviewDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Link preview demo" className="w-full max-w-xl" />
       <LinkPreview className="w-auto">{preview}</LinkPreview>
     </Editor.Root>

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import { table as tables, type TableAxis } from "@editor-components/table";
@@ -6,7 +5,7 @@ import type { EditorState } from "prosemirror-state";
 import { Button } from "@/components/ui/button";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, tables());
+const extension = [basicSetup(), editorText, tables()];
 
 const content = `
   <table>
@@ -62,7 +61,7 @@ function HeaderSwitches() {
 
 export function TableHeaderSwitches() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <div className="flex w-full max-w-xl flex-col items-start gap-3 pt-4 pl-4">
         <HeaderSwitches />
         <Editor.Content aria-label="Plans" className="w-full" />

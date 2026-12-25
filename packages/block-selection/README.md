@@ -7,11 +7,10 @@ npm install @editor-components/block-selection
 ```
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockSelection } from "@editor-components/block-selection";
 
-const extension = union(basicSetup(), blockSelection());
+const extension = [basicSetup(), blockSelection()];
 ```
 
 - Escape selects the block with the cursor. Shift+↑ and Shift+↓ grow and shrink the selection, and ↑ and ↓ select the block above or below. Shift-click selects up to a block, and ⌘A twice selects every block.

@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { createState, markSpecs, nodeSpecs, union } from "../src";
+import { createState, markSpecs, nodeSpecs } from "../src";
 import { htmlOf } from "../src/serialize";
 
 describe("getHTML without a DOM", () => {
   test("writes escaped HTML from the specs", () => {
-    const extension = union(
+    const extension = [
       nodeSpecs.of({
         doc: { content: "block+" },
         paragraph: { group: "block", content: "inline*", toDOM: () => ["p", 0] },
@@ -13,7 +13,7 @@ describe("getHTML without a DOM", () => {
         text: { group: "inline" },
       }),
       markSpecs.of({ strong: { toDOM: () => ["strong", 0] }, link: { attrs: { href: {} }, toDOM: (mark) => ["a", { href: mark.attrs.href }, 0] } }),
-    );
+    ];
     const state = createState(extension, {
       content: {
         type: "doc",

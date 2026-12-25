@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, Prec, toggleMark, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, Prec, toggleMark, markSpecs, type Extension } from "@editor-components/core";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 
 const toggleSuperscript = Command.define({ name: "toggleSuperscript", keys: ["Mod-."], prec: Prec.default, fallback: toggleMark("superscript") });
@@ -14,7 +14,7 @@ let made: Extension | undefined;
 
 /** Superscript, `<sup>`: ⌘. and `superscript.toggle`. It and subscript exclude each other (their marks share the group `script`). */
 export function superscript(): Extension {
-  return (made ??= union(markSpecs.of(superscriptSpecs), toggleSuperscript.keyBinding, superscript.markdown));
+  return (made ??= [markSpecs.of(superscriptSpecs), toggleSuperscript.keyBinding, superscript.markdown]);
 }
 
 const element = htmlElement("html_sup", (tag) => /^(sup)$/.test(tag));

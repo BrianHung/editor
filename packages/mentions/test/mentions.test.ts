@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { textOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -29,11 +28,11 @@ const mentionSource: CompletionSource = (ctx) => {
 };
 const page = (content?: Parameters<typeof setup>[1], backspace?: "delete" | "text") =>
   (current = setup(
-    union(
+    [
       basicSetup(),
       mentions({ backspace, resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
       autocompletion({ sources: [mentionSource] }),
-    ),
+    ],
     content,
   ));
 

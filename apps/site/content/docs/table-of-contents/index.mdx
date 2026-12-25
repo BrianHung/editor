@@ -67,20 +67,19 @@ The package has the block, the headings and the commands, without React. `@edito
 ```tsx
 import { Editor } from "@editor-components/react";
 import { blockIds } from "@editor-components/block-ids";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { tableOfContents } from "@editor-components/table-of-contents";
 import { PageOutline } from "@/components/ui/page-outline";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { useState } from "react";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents(), tableOfContentsBlock());
+const extension = [basicSetup(), blockIds(), tableOfContents(), tableOfContentsBlock()];
 
 export function Page() {
   // The outline sits over the box the page scrolls in.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <div ref={setBox} className="relative">
         <div className="h-screen overflow-y-auto">
           <Editor.Content aria-label="Page text" />
@@ -108,7 +107,7 @@ The block is a node view, `TableOfContents`, built on `useTableOfContents()`. `P
 import { Editor } from "@editor-components/react";
 import { PageOutline } from "@/components/ui/page-outline";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <PageOutline />
 </Editor.Root>;
@@ -125,10 +124,9 @@ Without the registry's component, `tableOfContents()` from `@editor-components/t
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
-import { union } from "@editor-components/core";
 import { tableOfContents } from "@editor-components/table-of-contents/react";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents());
+const extension = [basicSetup(), blockIds(), tableOfContents()];
 ```
 
 ```css
@@ -143,7 +141,6 @@ Links use `--muted-foreground` unless the block has a color (`setTableOfContents
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { tableOfContents, useTableOfContents } from "@editor-components/table-of-contents/react";
 import { forwardRef } from "react";
@@ -161,7 +158,7 @@ const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
   );
 });
 
-const extension = union(basicSetup(), tableOfContents({ component: TableOfContents }));
+const extension = [basicSetup(), tableOfContents({ component: TableOfContents })];
 ```
 
 ## API Reference

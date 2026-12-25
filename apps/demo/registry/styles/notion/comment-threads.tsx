@@ -1,7 +1,6 @@
 // notion's copy of registry/comment-threads.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
 import { composer, type SentMessage } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
-import { union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Editor, useEditorView, usePhrase } from "@editor-components/react";
 import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
@@ -70,7 +69,7 @@ function ActiveThread({
   const { comments, active, setActive } = useComments();
   const say = usePhrase();
   const words = useEditorPhrases();
-  const reply = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
+  const reply = useMemo(() => [composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words], [words]);
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   return (
@@ -100,11 +99,11 @@ function ActiveThread({
               <span className="font-medium">{author}</span>
               <span className="text-xs text-foreground/68 dark:text-foreground/59 cn-comment-threads-active-thread">{say("Just now")}</span>
             </header>
-            <Message extension={VIEW} content={message.doc} className="pl-7" />
+            <Message extensions={VIEW} content={message.doc} className="pl-7" />
           </article>
         ))}
         {comment && (
-          <Editor.Root key={comment.id} extension={reply}>
+          <Editor.Root key={comment.id} extensions={reply}>
             <CommentComposer placeholder={say("Reply…")} onSend={(message) => onReply(comment.id, message)} />
           </Editor.Root>
         )}

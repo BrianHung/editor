@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test } from "vitest";
@@ -27,7 +27,7 @@ const mount = (state: EditorView["state"]) => {
 // the app keeps) takes the files its tray shows, though an upload's news has replaced each
 // attachment since it was attached.
 test("a remounted box keeps and sends its tray's files", async () => {
-  const first = mount(createState(union(composer({ attachments: true }), basicSetup())));
+  const first = mount(createState([composer({ attachments: true }), basicSetup()]));
   composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
   await flush();
   const [attachment] = composer.attachmentsOf(first.state);

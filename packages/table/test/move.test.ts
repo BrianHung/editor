@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { collabPeers } from "@editor-components/test-utils";
 import { undo } from "@editor-components/core";
@@ -9,7 +9,7 @@ import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
 import { type TableLine, table } from "../src";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 const base = createState(extension);
 const { schema } = base;
 

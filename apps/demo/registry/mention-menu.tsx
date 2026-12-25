@@ -8,7 +8,6 @@ import {
   completionSource,
   type CompletionOption,
 } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
 import { type MentionAttrs, mentions } from "@editor-components/mentions";
 import { dateMentions } from "@editor-components/mentions/dates";
 import { useExtension, usePhrase } from "@editor-components/react";
@@ -318,14 +317,13 @@ export function MentionMenu({ sections, dates, empty, className, ...props }: Men
   const all = useSameSections(sections ?? []);
   useExtension(
     useMemo(
-      () =>
-        union(
-          dates ? completionSource.of(dateCompletions()) : union(),
-          ...all.map((s, rank) => {
-            const options = { section: s.name ? { name: s.name, rank } : undefined, keepEmpty: true };
-            return completionSource.of(s.search ? searchMentions(s.search, options) : mentionCompletions(s.items ?? [], options));
-          }),
-        ),
+      () => [
+        dates ? completionSource.of(dateCompletions()) : [],
+        ...all.map((s, rank) => {
+          const options = { section: s.name ? { name: s.name, rank } : undefined, keepEmpty: true };
+          return completionSource.of(s.search ? searchMentions(s.search, options) : mentionCompletions(s.items ?? [], options));
+        }),
+      ],
       [all, dates],
     ),
   );

@@ -3,7 +3,7 @@
 import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { deleteBackward, Prec, union } from "@editor-components/core";
+import { deleteBackward, Prec } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { code } from "@editor-components/extensions/code";
 import { strike } from "@editor-components/extensions/strike";
@@ -50,7 +50,7 @@ const channels: CompletionSource<MenuCompletion> = (context) => {
   return { from: at.from, queryFrom: at.queryFrom, options, validFor: /^[\w-]*$/ };
 };
 
-const extension = union(
+const extension = [
   // Enter sends, Shift+Enter starts a line, Enter in a list starts the next item, ↑ in the empty box edits your last message.
   composer({ attachments: true }),
   composer.sendOnEnter(),
@@ -74,7 +74,7 @@ const extension = union(
     }),
   ),
   message(TEXT),
-);
+];
 
 /** Formatting, folded behind `Aa` until it is asked for or the text is formatted. */
 function Formatting() {
@@ -144,9 +144,9 @@ export function ChatComposerDemo() {
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((m, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <Message key={i} extension={VIEW} content={m.doc} />
+        <Message key={i} extensions={VIEW} content={m.doc} />
       ))}
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <Box sent={sent} onSend={(m, replacesLast) => setSent((all) => [...(replacesLast ? all.slice(0, -1) : all), m])} />
       </Editor.Root>
     </div>

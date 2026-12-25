@@ -18,12 +18,11 @@ import demo from "@/pages/examples/character-count/demo.tsx?raw";
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { characterCount } from "@editor-components/character-count";
 import { useCharacterCount } from "@editor-components/character-count/react";
 
-const extension = union(basicSetup(), characterCount({ maxCharacters: 280 }));
+const extension = [basicSetup(), characterCount({ maxCharacters: 280 })];
 
 function Count() {
   const { characters, words, selection, maxCharacters } = useCharacterCount();
@@ -52,7 +51,7 @@ function Count() {
   return <span aria-live="polite">{maxCharacters === null ? characters : `${characters} / ${maxCharacters}`}</span>;
 }
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <Count />
 </Editor.Root>;

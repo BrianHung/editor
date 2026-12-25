@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
@@ -10,7 +9,7 @@ import { bubbleMenu } from "../src";
 import { Toolbar } from "../src/react";
 
 afterEach(cleanup);
-const extension = union(basicSetup(), bubbleMenu());
+const extension = [basicSetup(), bubbleMenu()];
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();
@@ -22,7 +21,7 @@ function Probe() {
 // button whose mode can't edit.
 test("disabled={false} doesn't enable a read-only Toolbar.Mark", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode="view">
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode="view">
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Format">

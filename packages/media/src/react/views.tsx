@@ -1,7 +1,7 @@
+import type { Extension } from "@editor-components/core";
 import { slotAttribute, usePart } from "@editor-components/react/utils";
 import { type NodeViewComponentProps, type PartDataAttributes, type PartProps, usePhrase } from "@editor-components/react";
 import { type ComponentType, forwardRef, useState } from "react";
-import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
 import { nodeComponents } from "@editor-components/core/binding";
 import { imageAttrsOf, videoAttrsOf } from "#internal";
@@ -208,8 +208,8 @@ export interface MediaViewsOptions {
 }
 
 /** `image()` from the root entry, drawn with React (`image.views`). */
-export function image(options: MediaFileOptions & MediaViewsOptions = {}) {
-  return union(baseImage(options), image.views(options));
+export function image(options: MediaFileOptions & MediaViewsOptions = {}): Extension {
+  return [baseImage(options), image.views(options)];
 }
 
 /**
@@ -220,8 +220,8 @@ export function image(options: MediaFileOptions & MediaViewsOptions = {}) {
 image.views = ({ component = ImageView }: MediaViewsOptions = {}) => nodeComponents.of({ image: component });
 
 /** `video()` from the root entry, drawn with React (`video.views`). */
-export function video(options: MediaFileOptions & MediaViewsOptions = {}) {
-  return union(baseVideo(options), video.views(options));
+export function video(options: MediaFileOptions & MediaViewsOptions = {}): Extension {
+  return [baseVideo(options), video.views(options)];
 }
 
 /**
@@ -231,8 +231,8 @@ export function video(options: MediaFileOptions & MediaViewsOptions = {}) {
 video.views = ({ component = VideoView }: MediaViewsOptions = {}) => nodeComponents.of({ video: component });
 
 /** `file()` from the root entry, drawn with React (`file.views`). */
-export function file(options: MediaFileOptions & MediaViewsOptions = {}) {
-  return union(baseFile(options), file.views(options));
+export function file(options: MediaFileOptions & MediaViewsOptions = {}): Extension {
+  return [baseFile(options), file.views(options)];
 }
 
 /**

@@ -30,10 +30,10 @@ export function IssueComments({ mentionable }: { mentionable: Mentionable[] }) {
       {comments.map((comment) => (
         <article key={comment.id} className="flex flex-col gap-0.5 text-sm">
           <span className="font-medium text-foreground">{comment.author}</span>
-          <Message extension={view} markdownSource={comment.markdown} content={comment.content} />
+          <Message extensions={view} markdownSource={comment.markdown} content={comment.content} />
         </article>
       ))}
-      <Editor.Root extension={comment}>
+      <Editor.Root extensions={comment}>
         <CommentComposer
           placeholder="Leave a comment…"
           onSend={({ doc }) => setComments((cs) => [...cs, { id: Date.now(), author: "You", content: doc.toJSON() }])}

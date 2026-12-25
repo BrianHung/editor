@@ -1,4 +1,4 @@
-import { type Command, createState, effectListener, plugin, undo, union, mode } from "@editor-components/core";
+import { type Command, createState, effectListener, plugin, undo, mode } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { suggestions, review } from "@editor-components/review";
@@ -24,11 +24,11 @@ const host = { moved: [] as Fragment[], refusing: false };
 // Every page starts from this one state, a value, made once: making it is most of a page's cost,
 // and these tests mount a page for each of the start's 42 blocks.
 const startState = createState(
-  union(
+  [
     pageExtension,
     effectListener(blockActions.movedOut, ({ content }) => host.moved.push(content.content)),
     plugin.of(new Plugin({ filterTransaction: () => !host.refusing })),
-  ),
+  ],
   { content: START },
 );
 

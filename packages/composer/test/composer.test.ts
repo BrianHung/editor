@@ -1,5 +1,5 @@
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { Command, Compartment, StateEffect, type Extension, keymap, Prec, undo, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, type Extension, keymap, Prec, undo } from "@editor-components/core";
 import { addTransactionListener, recordTransactions } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -51,10 +51,7 @@ const swap = (view: EditorView, effect: StateEffect<unknown>) => view.dispatch(S
 /** A box in an editor of its own: `composer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
   shown = { editing };
-  current = setup(
-    union(composer({ attachments }), settings.of(composer.settings.of(shown)), basicSetup(), ...more),
-    editing ? "<p>first draft</p>" : undefined,
-  );
+  current = setup([composer({ attachments }), settings.of(composer.settings.of(shown)), basicSetup(), ...more], editing ? "<p>first draft</p>" : undefined);
   composer.connect(current.view, handlers);
   return current;
 }
@@ -566,13 +563,13 @@ test("swapped composer.settings change mode and placeholder live", () => {
 });
 
 test("composer's options set the box's initial state", () => {
-  current = setup(union(composer({ editing: true, placeholder: "Reply", streaming: true }), basicSetup()));
+  current = setup([composer({ editing: true, placeholder: "Reply", streaming: true }), basicSetup()]);
   expect(composerOf(current.view.state)).toMatchObject({ editing: true, placeholder: "Reply", streaming: true });
 });
 
 test("markEmptyBlock: false keeps aria-placeholder only", () => {
   // markEmptyBlock: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own
-  current = setup(union(composer({ markEmptyBlock: false, placeholder: "Message #general" }), basicSetup()));
+  current = setup([composer({ markEmptyBlock: false, placeholder: "Message #general" }), basicSetup()]);
   const { view } = current;
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
@@ -819,7 +816,7 @@ test("convertAttachmentToText puts a text file back in the box", async () => {
 });
 
 test("Edit in code puts the text back as code lines", () => {
-  const { view, run } = (current = setup(union(composer({ attachments: true }), basicSetup()), ({ doc, pre }) => doc(pre("a"))));
+  const { view, run } = (current = setup([composer({ attachments: true }), basicSetup()], ({ doc, pre }) => doc(pre("a"))));
   composer.connect(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
@@ -847,9 +844,7 @@ test("a long code paste goes to the tray in any extension order", () => {
   };
   for (const order of ["after", "before"]) {
     const paste = composer.pasteAsAttachment({ minLength: 20 });
-    current = setup(
-      order === "after" ? union(composer({ attachments: true }), basicSetup(), paste) : union(paste, composer({ attachments: true }), basicSetup()),
-    );
+    current = setup(order === "after" ? [composer({ attachments: true }), basicSetup(), paste] : [paste, composer({ attachments: true }), basicSetup()]);
     vscode(current.view);
     expect(composer.attachmentsOf(current.view.state)).toHaveLength(1);
     current.destroy();

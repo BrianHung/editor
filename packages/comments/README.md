@@ -13,12 +13,11 @@ npm install @editor-components/comments
 ```tsx
 import { comments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 
-const extension = union(basicSetup(), comments({ onChange: (anchors) => save(anchors) }));
+const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
 
 function ActiveThread() {
   const { comments, active, setActive } = useComments();
@@ -41,7 +40,7 @@ function CommentButton() {
 
 export function Page() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <CommentButton />
       <Editor.Content />
       <ActiveThread />

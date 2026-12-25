@@ -10,7 +10,6 @@ import {
   effectsIn,
   isChangeCanceled,
   sourceOf,
-  union,
 } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
@@ -457,11 +456,11 @@ const listSource = (_tr: Transaction, _before: EditorState, value: PluginState):
  */
 export function autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }: AutocompletionListeners): Extension {
   const options = { source: listSource };
-  return union(
+  return [
     changeListener(key, (value) => !!value.open, onOpenChange, options),
     changeListener(key, (value, state) => (value.open ? queryText(value.open, state) : undefined), onQueryChange, options),
     changeListener(key, (value) => value.open?.highlighted, onHighlightChange, options),
-  );
+  ];
 }
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */

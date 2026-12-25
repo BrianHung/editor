@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
-import { createState, undo, union } from "@editor-components/core";
+import { createState, undo } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { callout } from "@editor-components/extensions/callout";
 import type { Node, Schema } from "prosemirror-model";
@@ -8,7 +8,7 @@ import { EditorState, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { columns } from "../src";
 
-const extension = union(basicSetup(), callout(), columns());
+const extension = [basicSetup(), callout(), columns()];
 const base = createState(extension);
 const { schema } = base;
 const nodes = schema.nodes as Record<string, NonNullable<Schema["nodes"][string]>>;
@@ -185,7 +185,7 @@ describe("turnInto with quotes, callouts and columns", () => {
 
   test("flat lists across two columns make items in place", () => {
     // with flat lists, a list across two columns makes each column's block an item where it is
-    const flat = union(flatListSetup(), callout(), columns());
+    const flat = [flatListSetup(), callout(), columns()];
     const start = createState(flat);
     const types = blockTypesOf(start).filter((type) => type.turnInto);
     const n = start.schema.nodes as Record<string, NonNullable<Schema["nodes"][string]>>;

@@ -1,4 +1,4 @@
-import { type Extension, effectListener, plugin, Prec, union, fileDropHandler, filePasteHandler } from "@editor-components/core";
+import { type Extension, effectListener, plugin, Prec, fileDropHandler, filePasteHandler } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -82,9 +82,9 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * them while it runs.
  */
 export function composer({ attachments = false, markEmptyBlock = true, editing, placeholder: placeholderText, streaming }: ComposerOptions = {}): Extension {
-  return union(
+  return [
     // What `Composer.Root` swaps in from its props, ahead of the options here.
-    rootSettings.of(union()),
+    rootSettings.of([]),
     composerSettings.of({ editing, placeholder: placeholderText, streaming }),
     plugin.of(composerPlugin(attachments)),
     composerListener,
@@ -98,16 +98,11 @@ export function composer({ attachments = false, markEmptyBlock = true, editing, 
     newLine.keyBinding,
     cancelEdit.keyBinding,
     stopReply.keyBinding,
-    attachments ? union(focusAttachments.keyBinding, trayArrows) : union(),
+    attachments ? [focusAttachments.keyBinding, trayArrows] : [],
     placeholder({ text: (_, state) => configOf(state).placeholder, show: "doc", markEmptyBlock }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
-    Prec.high(
-      union(
-        filePasteHandler.of(({ files, view }) => takeFiles(files, view)),
-        fileDropHandler.of(({ files, view }) => takeFiles(files, view)),
-      ),
-    ),
-  );
+    Prec.high([filePasteHandler.of(({ files, view }) => takeFiles(files, view)), fileDropHandler.of(({ files, view }) => takeFiles(files, view))]),
+  ];
 }
 
 /** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */

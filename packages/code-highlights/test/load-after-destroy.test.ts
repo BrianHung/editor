@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import type { Transaction } from "prosemirror-state";
@@ -12,7 +12,7 @@ import { codeHighlights } from "../src";
 test("a load after the view is destroyed dispatches nothing", async () => {
   let resolve!: (h: typeof highlights) => void;
   const pending = new Promise<typeof highlights>((r) => (resolve = r));
-  const extension = union(basicSetup(), codeHighlights({ highlighter: () => pending }));
+  const extension = [basicSetup(), codeHighlights({ highlighter: () => pending })];
   const state = createState(extension, { content: '<pre data-language="typescript"><code>const a = 1;</code></pre>' });
   const dispatched: Transaction[] = [];
   const view: EditorView = new EditorView(document.createElement("div"), {

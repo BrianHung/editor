@@ -37,7 +37,7 @@ export function PageEditorDemo() {
     <div className="flex w-full max-w-xl flex-col gap-2">
       <PageEditor
         setup={setup}
-        extension={extension}
+        extensions={extension}
         className="pl-10 max-sm:pl-0"
         mentions={mentions}
         onCommentSend={(view, { doc }) => {

@@ -24,7 +24,7 @@ interface RootState extends PartState {
     streaming: boolean;
 }
 interface RootProps extends Omit<PartProps<"div", RootState>, "content"> {
-    extension: Extension;
+    extensions: Extension;
     content?: Node | Record<string, unknown> | undefined;
     markdownSource?: string | undefined;
     streaming?: boolean | undefined;

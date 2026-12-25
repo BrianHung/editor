@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { nodeAttr, union } from "@editor-components/core";
+import { nodeAttr } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
@@ -17,7 +17,7 @@ function setup(content: string, names = ["a", "b"], without: string[] = []) {
     names.map((name) => {
       const mine: string[] = (minted[name] = []);
       const ids = blockIds({ generateId: () => mine[mine.push(`${name}${mine.length + 1}`) - 1]! });
-      return [name, union(basicSetup(), without.includes(name) ? idAttrOnly : ids)];
+      return [name, [basicSetup(), without.includes(name) ? idAttrOnly : ids]];
     }),
   );
   const { peers, sync } = collabPeers(content, extensions);

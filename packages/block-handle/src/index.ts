@@ -6,7 +6,6 @@ import {
   requestMeasure,
   transactionListener,
   type TransactionUpdate,
-  union,
   ViewPlugin,
   changedMapping,
   effectsIn,
@@ -15,6 +14,7 @@ import {
   mapPos,
   mode,
   skipHistory,
+  type Extension,
 } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
@@ -360,8 +360,8 @@ const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.fol
  * forgotten when you type. ⌘/ (`blockHandle.openMenu`) opens the menu for the block with the cursor. Needs
  * `blockActions`. `useBlockHandle` in `/react` reads it.
  */
-export function blockHandle() {
-  return union(plugin.of(handlePlugin), transactionListener.of(followEdits), openBlockMenu.keyBinding);
+export function blockHandle(): Extension {
+  return [plugin.of(handlePlugin), transactionListener.of(followEdits), openBlockMenu.keyBinding];
 }
 
 /** Close the block's menu. */

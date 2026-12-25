@@ -1,4 +1,4 @@
-import { attrsReader, nodeSpecs, Prec, union } from "@editor-components/core";
+import { attrsReader, nodeSpecs, Prec, type Extension } from "@editor-components/core";
 import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { isSafeMediaSrc, mediaBlock, safeSrc } from "./blocks";
 import { parseUpload, uploadAttrs, uploadDOMAttrs, type MediaFileOptions } from "./schema";
@@ -99,8 +99,8 @@ const linkAttrs = (url: string): Partial<FileAttrs> | null =>
   /^https?:/i.test(url.trim()) ? { src: url.trim(), name: fileNameOf(url), size: null, mimeType: null } : null;
 
 /** File attachments: `file`, a file on its own line with its name and size, for files no other media block takes. */
-export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
-  return union(
+export function file({ upload, accept = () => true }: MediaFileOptions = {}): Extension {
+  return [
     nodeSpecs.of({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
     Prec.lowest(mediaBlock({ name: "file", parts: ["file-link"], upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs })),
@@ -115,7 +115,7 @@ export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
       insert: insertMedia("file"),
     }),
     file.markdown,
-  );
+  ];
 }
 
 /** Files as an empty `:::file` container with their address, name, size and type. */

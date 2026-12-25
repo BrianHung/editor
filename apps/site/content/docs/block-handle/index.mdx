@@ -68,7 +68,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" className="pl-12" />
   <BlockHandle />
 </Editor.Root>;
@@ -175,9 +175,8 @@ The drop line and selected blocks use `--primary`; the dots use `--muted-foregro
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { blockSelection } from "@editor-components/block-selection";
-import { union } from "@editor-components/core";
 
-const blocks = union(basicSetup(), blockSelection());
+const blocks = [basicSetup(), blockSelection()];
 ```
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />

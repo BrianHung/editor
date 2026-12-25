@@ -21,13 +21,12 @@ By default, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cance
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), message());
+const extension = [composer(), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Content />
   </MessageComposer>
@@ -36,7 +35,7 @@ const extension = union(composer(), message());
 
 ## Key behaviors
 
-A key behavior is a small extension that binds one command to a key. Add one per command to the editor's extension with `union`.
+A key behavior is a small extension that binds one command to a key. Add one per command to the editor's extensions array.
 
 <AttrTable head={["Behavior", "Keys"]} rows={api.keyBehaviours} />
 
@@ -44,13 +43,12 @@ This box sends on ⌘Enter, and Enter starts a line:
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>;
 ```
@@ -59,13 +57,12 @@ In this box, Enter in a list starts the next item, and ↑ in an empty box edits
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message());
+const extension = [composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer onEditLast={editLast} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>
 ```
@@ -86,21 +83,21 @@ The schema decides which blocks a box accepts. `message({ blocks: ["list", "code
 
 ```ts
 import { composer } from "@editor-components/composer";
-import { Prec, union } from "@editor-components/core";
+import { Prec } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
-union(composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message());
+[composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message()];
 ```
 
 `keys([])` removes the command from its keys, so they reach the next binding. Here Shift+Enter falls through to a hard break:
 
 ```ts
 import { composer } from "@editor-components/composer";
-import { Prec, union } from "@editor-components/core";
+import { Prec } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
-union(Prec.high(composer.newLine.keys([])), message());
+[Prec.high(composer.newLine.keys([])), message()];
 ```
 
 ### Every package's own shortcut
@@ -110,12 +107,11 @@ union(Prec.high(composer.newLine.keys([])), message());
 <AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
 
 ```ts
-import { union } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { bubbleMenu } from "@editor-components/toolbar";
 
 // ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
-union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbleMenu.focus.keys([]));
+[linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbleMenu.focus.keys([])];
 ```
 
 `Command.keysOf(state, command)` returns a command's current keys, for tooltips and `aria-keyshortcuts`.
@@ -125,10 +121,10 @@ union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbl
 A key bound to `null` skips every keymap below it, in any modifier order, and goes to the browser. Here Tab always moves focus out of the box:
 
 ```ts
-import { keymap, Prec, union } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import { message } from "@/components/message-composer";
 
-union(Prec.highest(keymap.of({ Tab: null })), message());
+[Prec.highest(keymap.of({ Tab: null })), message()];
 ```
 
 ## Precedence
@@ -152,10 +148,9 @@ Rebind one like any other command:
 ```ts
 import { autocompletion } from "@editor-components/autocomplete";
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
-union(composer(), autocompletion.accept.keys(["Tab"]));
+[composer(), autocompletion.accept.keys(["Tab"])];
 ```
 
 ## Keys for a component you own

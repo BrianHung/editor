@@ -1,7 +1,8 @@
-// Fails when a docs sample, README, registry item or demo passes an editor's `extension` made in
-// render: `extension={union(…)}`, or a const made inside the component without `useMemo`. The editor
-// builds its state from the extension once, as it mounts, and warns when a render hands it a new one,
-// so a sample written that way warns as soon as its component renders again.
+// Fails when a docs sample, README, registry item or demo passes the `extensions` of a drawn document
+// (`Editor.Static`, `Message`, `ChatThread`) made in render: `extensions={[…]}`, or a const made inside
+// the component without `useMemo`. Every document drawn with the same value shares one schema, so a
+// new value each render makes a schema each time. `Editor.Root` is not checked: it reads its
+// `extensions` once, as it mounts, so an array written in place is how it is meant to be used.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +29,8 @@ function blocks(text) {
 
 /** What an identifier is made from in render: a `const` inside a function, not through a hook. */
 const HOOKS = /^(React\.)?use(Memo|State|Ref|Callback)$/;
+/** The elements that draw a document with a schema shared by every one given the same extensions. */
+const DRAWN = /^(Editor\.Static|Static|Message|Message\.Root|ChatThread)$/;
 
 function check(file, code, offset, found) {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -50,9 +53,15 @@ function check(file, code, offset, found) {
     found.push(`${relative(root, file)}:${line + 1 + offset}: ${why}`);
   };
   const visit = (node) => {
-    if (ts.isJsxAttribute(node) && node.name.getText(source) === "extension" && node.initializer && ts.isJsxExpression(node.initializer)) {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(source) === "extensions" &&
+      DRAWN.test(node.parent.parent.tagName.getText(source)) &&
+      node.initializer &&
+      ts.isJsxExpression(node.initializer)
+    ) {
       const value = node.initializer.expression;
-      if (value && !ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) report(node, `extension={${value.getText(source)}} is made in render`);
+      if (value && !ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) report(node, `extensions={${value.getText(source)}} is made in render`);
       else if (value && ts.isIdentifier(value)) {
         const here = fn(node);
         // The declaration in scope: the nearest enclosing function's, else the module's.
@@ -63,7 +72,7 @@ function check(file, code, offset, found) {
         const init = made?.initializer;
         const hook = init && ts.isCallExpression(init) && HOOKS.test(init.expression.getText(source));
         const destructured = made && !ts.isIdentifier(made.name);
-        if (made && !hook && !destructured) report(node, `extension={${value.text}} is made inside the component: hoist it to module scope or useMemo it`);
+        if (made && !hook && !destructured) report(node, `extensions={${value.text}} is made inside the component: hoist it to module scope or useMemo it`);
       }
     }
     ts.forEachChild(node, visit);
@@ -83,7 +92,7 @@ const docs = [
 for (const file of docs) for (const { code, line } of blocks(readFileSync(file, "utf8"))) check(file, code, line - 1, problems);
 
 if (problems.length) {
-  console.error(`An editor's extension is made once; these make it in render:\n  ${problems.join("\n  ")}`);
+  console.error(`A drawn document's extensions are made once; these make them in render:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log("Every sample makes its editor's extension once.");
+console.log("Every sample makes a drawn document's extensions once.");

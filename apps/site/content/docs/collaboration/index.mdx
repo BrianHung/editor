@@ -30,7 +30,6 @@ Each adapter is its own entry point (`/yjs`, `/loro`, `/automerge`), with its li
 ```ts
 import { basicSetup } from "@editor-components/basic";
 import { yjsSync } from "@editor-components/collaboration/yjs";
-import { union } from "@editor-components/core";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
@@ -39,12 +38,12 @@ const ydoc = new Y.Doc();
 const fragment = ydoc.getXmlFragment("prosemirror");
 const awareness = new Awareness(ydoc);
 
-const extension = union(
+const extension = [
   basicSetup(),
   yjsSync(fragment),
   yjsSync.undo(),
   yjsSync.cursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
-);
+];
 ```
 
 `yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, and marks other peers' transactions as remote (see [Plugins that write](#plugins-that-write)). `yjsSync.undo(options?)` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo (⌘Z, ⇧⌘Z, the Undo button), ahead of the editor's own history. It keeps its undo manager when the editor is reconfigured, such as a compartment that adds the connection. y-prosemirror applies a remote change as one step that replaces the document. `changedMapping(tr)` narrows it to the ranges that changed, so comments, folds and open menus stay in place.
@@ -61,7 +60,7 @@ const extension = union(
 import { Presence, Repo } from "@automerge/automerge-repo";
 import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { markSpecs, nodeSpecs, union } from "@editor-components/core";
+import { markSpecs, nodeSpecs } from "@editor-components/core";
 
 // Your repo syncs through its network adapter; the text lives at `path` in the document.
 const handle = new Repo().create({ text: "" });
@@ -69,12 +68,12 @@ const path = ["text"];
 const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 
-const extension = union(
+const extension = [
   nodeSpecs.of(adapter.schema.spec.nodes.toObject()),
   markSpecs.of(adapter.schema.spec.marks.toObject()),
   automergeSync({ handle, path, adapter }),
   automergeSync.cursors({ handle, path, adapter, presence }),
-);
+];
 ```
 
 The binding defines its own schema, so the editor uses its nodes and marks. `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, and marks other peers' changes as remote.
@@ -90,19 +89,19 @@ The binding defines its own schema, so the editor uses its nodes and marks. `aut
 ```ts
 import { basicSetup } from "@editor-components/basic";
 import { loroSync } from "@editor-components/collaboration/loro";
-import { plugin, union } from "@editor-components/core";
+import { plugin } from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin } from "loro-prosemirror";
 
 const doc = new LoroDoc() as LoroDocType;
 const store = new CursorEphemeralStore(doc.peerIdStr);
 
-const extension = union(
+const extension = [
   basicSetup(),
   loroSync({ doc }),
   plugin.of(LoroUndoPlugin({ doc })),
   loroSync.cursors({ store, user: { name: "Ada", color: "#2383e2" } }),
-);
+];
 ```
 
 ## Cursors of your own
@@ -112,9 +111,8 @@ With another binding, pass `collaborationCursors` each person's position in the 
 ```ts
 import { basicSetup } from "@editor-components/basic";
 import { collaborationCursors } from "@editor-components/collaboration";
-import { union } from "@editor-components/core";
 
-const extension = union(basicSetup(), collaborationCursors());
+const extension = [basicSetup(), collaborationCursors()];
 
 collaborationCursors.set([{ id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 }])(view.state, view.dispatch);
 ```
@@ -136,7 +134,7 @@ A plugin that writes in `appendTransaction`, such as one that adds ids, runs on 
 The binding is always present. The switch changes a [compartment](/docs/concepts/#compartments) holding the connection, a plugin whose view joins the network and leaves when destroyed:
 
 ```tsx
-import { Compartment, type Extension, union } from "@editor-components/core";
+import { Compartment, type Extension } from "@editor-components/core";
 import { useCompartment } from "@editor-components/react";
 
 // `binding` is one of the above; `connection` is a plugin whose view joins the network.
@@ -144,7 +142,7 @@ declare const binding: Extension;
 declare const connection: Extension;
 
 const network = Compartment.define("network");
-const extension = union(binding, network.of(union()));
+const extension = [binding, network.of([])];
 
 // In the editor while the switch is on.
 function Online() {

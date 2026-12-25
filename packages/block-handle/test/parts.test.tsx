@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection } from "prosemirror-state";
@@ -15,7 +14,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = union(basicSetup(), blockHandle());
+const extension = [basicSetup(), blockHandle()];
 let view: EditorView;
 let handle: UseBlockHandle;
 
@@ -38,7 +37,7 @@ function Handle() {
 
 async function mount() {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
       <Editor.Content />
       <Handle />
     </Editor.Root>,

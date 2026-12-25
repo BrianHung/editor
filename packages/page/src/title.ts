@@ -1,5 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugin, Prec, union } from "@editor-components/core";
+import { type Command, deleteBackward, deleteForward, nodeSpecs, phrase, plugin, Prec, type Extension } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -31,12 +31,12 @@ const titleSpecs = {
  * handle and blocks don't move above it. While it is empty it shows `placeholder` as
  * `data-placeholder`.
  */
-export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
-  return union(
+export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}): Extension {
+  return [
     // Above doc(): the first definition of a name wins.
     Prec.high(nodeSpecs.of(titledDocSpecs)),
     nodeSpecs.of(titleSpecs),
-    Prec.high(union(deleteBackward.handler.of(joinTitle(-1)), deleteForward.handler.of(joinTitle(1)))),
+    Prec.high([deleteBackward.handler.of(joinTitle(-1)), deleteForward.handler.of(joinTitle(1))]),
     plugin.of(
       new Plugin({
         props: {
@@ -49,7 +49,7 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
       }),
     ),
     pageTitle.markdown,
-  );
+  ];
 }
 
 /**

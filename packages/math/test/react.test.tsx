@@ -1,4 +1,4 @@
-import { StateEffect, union } from "@editor-components/core";
+import { StateEffect } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -35,7 +35,7 @@ function Popover() {
 
 async function mount(content: string, edit: MathEditMode = "popover", inline = true) {
   render(
-    <Editor.Root extension={union(basicSetup(), math({ edit, inline }))} defaultContent={content}>
+    <Editor.Root extensions={[basicSetup(), math({ edit, inline })]} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />

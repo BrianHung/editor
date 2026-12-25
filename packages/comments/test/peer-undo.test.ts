@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { markSpecs, union } from "@editor-components/core";
+import { markSpecs } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import { splitBlock } from "prosemirror-commands";
 import { undo } from "@editor-components/core";
@@ -7,7 +7,7 @@ import { type EditorState, TextSelection, type Transaction } from "prosemirror-s
 import { describe, expect, test } from "vitest";
 import { commentsOf, comments } from "../src";
 
-const extension = union(basicSetup(), comments());
+const extension = [basicSetup(), comments()];
 const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
 
 type Peer = NonNullable<ReturnType<typeof collabPeers>["peers"][number]>;
@@ -52,7 +52,7 @@ test("random local and peer edits undo to marked positions", () => {
     return Math.floor((seed / 2 ** 31) * n);
   };
   // The mark rides along with the text through the history, as an anchor should: where it is, is where the comment belongs.
-  const marked = union(extension, markSpecs.of({ ref: { attrs: { id: { default: "" } }, inclusive: false, excludes: "", toDOM: () => ["span", 0] } }));
+  const marked = [extension, markSpecs.of({ ref: { attrs: { id: { default: "" } }, inclusive: false, excludes: "", toDOM: () => ["span", 0] } })];
   const failures: string[] = [];
   for (let round = 0; round < 300; round++) {
     const { peers, sync } = collabPeers(({ doc, p }) => doc(p("abc de fgh"), p("ij abc de"), p("fgh ij"), p("zz abc")), { ada: marked, bob: marked });

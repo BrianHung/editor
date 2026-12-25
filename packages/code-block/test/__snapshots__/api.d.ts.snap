@@ -76,8 +76,7 @@ export { type CodeBlockOptions, type CodeLanguage, codeBlock };
 import { Node } from "prosemirror-model";
 import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
 import { CloseOptions, VirtualAnchor, PartProps, PartState } from "@editor-components/react";
-import * as _editor_components_core from "@editor-components/core";
-import { ChangeSource, ChangeListener } from "@editor-components/core";
+import { ChangeSource, ChangeListener, Extension } from "@editor-components/core";
 import * as react from "react";
 import { ComponentType } from "react";
 interface UseCodeBlock {
@@ -146,8 +145,8 @@ interface CodeBlockViewsOptions {
     preview?: ComponentType | undefined;
     lineNumbers?: boolean | undefined;
 }
-declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewsOptions): _editor_components_core.Extension;
+declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewsOptions): Extension;
 declare namespace codeBlock {
-    var views: ({ header, preview, lineNumbers }?: CodeBlockViewsOptions) => _editor_components_core.Extension;
+    var views: ({ header, preview, lineNumbers }?: CodeBlockViewsOptions) => Extension;
 }
 export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewsOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };

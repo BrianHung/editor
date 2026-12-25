@@ -1,5 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { EmojiRecord, EmojiStore } from "@emoji-components/core";
 import { Completion } from "@editor-components/autocomplete";
 interface EmojiMatch {
@@ -25,12 +26,12 @@ interface EmojiCompletionsOptions {
     rank?: EmojiRank | undefined;
     keywords?: EmojiKeywords | undefined;
 }
-declare function emojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension;
+declare function emojiCompletions(options?: EmojiCompletionsOptions): Extension;
 interface EmojiOptions {
     store?: EmojiStore | undefined;
     lazy?: boolean | undefined;
 }
-declare function emoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension;
+declare function emoji({ store, lazy }?: EmojiOptions): Extension;
 declare namespace emoji {
     var insert: (emoji: string, range?: {
         from: number;

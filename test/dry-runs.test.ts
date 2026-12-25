@@ -142,34 +142,33 @@ const player: embed.EmbedProvider = {
 const VIDEO = "https://video.example/v/abc";
 
 /** Every package's extension, with nested or flat lists. */
-const extensionWith = (lists: "nested" | "flat") =>
-  core.union(
-    lists === "flat" ? flatListSetup() : basicSetup(),
-    autocomplete.autocompletion(),
-    blockSelection.blockSelection({ marquee: false }),
-    callout.callout(),
-    codeBlock.codeBlock(),
-    columns.columns(),
-    comments.comments(),
-    composer.composer({ attachments: true }),
-    embed.embed({ providers: [player] }),
-    emoji.emoji(),
-    find.find(),
-    focusMode.focusMode(),
-    invisibleCharacters.invisibleCharacters(),
-    math.math(),
-    media.image(),
-    media.video(),
-    media.file(),
-    mentions.mentions(),
-    dates.dateMentions(),
-    mermaid.mermaid(),
-    pageAttrs.pageAttrs(),
-    review.review(),
-    review.suggestions(),
-    table.table(),
-    toc.tableOfContents(),
-  );
+const extensionWith = (lists: "nested" | "flat") => [
+  lists === "flat" ? flatListSetup() : basicSetup(),
+  autocomplete.autocompletion(),
+  blockSelection.blockSelection({ marquee: false }),
+  callout.callout(),
+  codeBlock.codeBlock(),
+  columns.columns(),
+  comments.comments(),
+  composer.composer({ attachments: true }),
+  embed.embed({ providers: [player] }),
+  emoji.emoji(),
+  find.find(),
+  focusMode.focusMode(),
+  invisibleCharacters.invisibleCharacters(),
+  math.math(),
+  media.image(),
+  media.video(),
+  media.file(),
+  mentions.mentions(),
+  dates.dateMentions(),
+  mermaid.mermaid(),
+  pageAttrs.pageAttrs(),
+  review.review(),
+  review.suggestions(),
+  table.table(),
+  toc.tableOfContents(),
+];
 
 /** A page with every node type in it, so each command meets each node it acts on. */
 const content = [

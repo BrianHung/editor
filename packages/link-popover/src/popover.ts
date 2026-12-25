@@ -4,13 +4,13 @@ import {
   Facet,
   plugin,
   Prec,
-  union,
   attrsReader,
   changedMapping,
   effectsIn,
   skipHistory,
   skipsHistory,
   posAtDOMOrNull,
+  type Extension,
 } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 import { link } from "@editor-components/extensions/link";
@@ -198,8 +198,8 @@ export const editLink = Command.define({ name: "editLink", keys: ["Mod-k"], prec
  * selected text. Needs `link`. `useLinkPopover` and `useLinkPreview` in `/react` read it:
  * the card the pointer opens never shows over the popover's own link.
  */
-export function linkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
-  return union(plugin.of(linkPopoverPlugin(atCursor)), editLink.keyBinding);
+export function linkPopover({ atCursor = true }: LinkPopoverOptions = {}): Extension {
+  return [plugin.of(linkPopoverPlugin(atCursor)), editLink.keyBinding];
 }
 
 /** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */

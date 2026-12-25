@@ -1,4 +1,4 @@
-import { Facet, mode, plugin, redo, StateEffect, undo, union, type Extension, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core";
+import { Facet, mode, plugin, redo, StateEffect, undo, type Extension, imeCompositionOf, skipHistory, skipsHistory } from "@editor-components/core";
 import { historyTransaction, isOwnUndoEvent, isRemoteTransaction, isHistoryTransaction as isUndoOrRedo, ownUndoEvent } from "@editor-components/core/binding";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -97,14 +97,13 @@ function historyPlugins({ depth, newGroupDelay, split }: Config): Plugin[] {
 const historyFacet = Facet.define<HistoryOptions, Config>({
   name: "history",
   combine: (inputs) => Facet.combineConfig(inputs, { depth: 200, newGroupDelay: 500, split: null }),
-  enables: (self) =>
-    union(
-      plugin.compute([self], ({ facet }) => historyPlugins(facet(self))),
-      historyTransaction.of(isHistoryTransaction),
-      ownUndoEvent.of((tr) => StateEffect.valuesOf(tr, isolated).length > 0),
-      undo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmUndo(state, dispatch, view)),
-      redo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmRedo(state, dispatch, view)),
-    ),
+  enables: (self) => [
+    plugin.compute([self], ({ facet }) => historyPlugins(facet(self))),
+    historyTransaction.of(isHistoryTransaction),
+    ownUndoEvent.of((tr) => StateEffect.valuesOf(tr, isolated).length > 0),
+    undo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmUndo(state, dispatch, view)),
+    redo.handler.of((state, dispatch, view) => mode.isEditable(state) && pmRedo(state, dispatch, view)),
+  ],
 });
 
 /**

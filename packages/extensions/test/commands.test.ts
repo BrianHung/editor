@@ -1,4 +1,4 @@
-import { type Command, createState, deleteBackward, union } from "@editor-components/core";
+import { type Command, createState, deleteBackward } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
@@ -13,18 +13,8 @@ import { textAlign } from "../src/text-align";
 import { collapsibleHeading } from "../src/collapsible-heading";
 import { codeLines } from "./setup";
 
-const extension = union(
-  doc(),
-  paragraph(),
-  heading(),
-  list(),
-  collapsibleHeading(),
-  codeLines(),
-  code(),
-  color({ types: ["paragraph", "heading"] }),
-  textAlign(),
-);
-const quotes = union(doc(), paragraph(), blockquote(), color({ types: ["paragraph", "blockquote"] }));
+const extension = [doc(), paragraph(), heading(), list(), collapsibleHeading(), codeLines(), code(), color({ types: ["paragraph", "heading"] }), textAlign()];
+const quotes = [doc(), paragraph(), blockquote(), color({ types: ["paragraph", "blockquote"] })];
 const builders = tagged<"toggle_heading" | "color" | "code">(extension);
 const { doc: d, p, h1, h2, ul, li, pre } = builders;
 const toggle: Builder =
@@ -145,7 +135,7 @@ describe("color.set and color.setBackground", () => {
 });
 
 test("a pasted <mark> is color's highlight", () => {
-  const state = createState(union(doc(), paragraph(), color({ highlight: "green" })), { content: "<p><mark>hi</mark></p>" });
+  const state = createState([doc(), paragraph(), color({ highlight: "green" })], { content: "<p><mark>hi</mark></p>" });
   expect(state.doc.firstChild?.firstChild?.marks[0]?.attrs).toEqual({ color: null, background: "green" });
 });
 

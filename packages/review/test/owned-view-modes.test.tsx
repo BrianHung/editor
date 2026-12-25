@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { createState, type EditorMode, mode, union } from "@editor-components/core";
+import { createState, type EditorMode, mode } from "@editor-components/core";
 import { ownedView, useEditorDispatch, useEditorView, viewComponentsOf } from "@editor-components/react";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";
@@ -43,7 +43,7 @@ const typed: Record<EditorMode, string> = {
 
 test.each(Object.entries(typed) as [EditorMode, string][])("an owned view applies typing as Editor.Root does, in %s mode", async (editorMode, doc) => {
   // the app's own <ProseMirror> with useEditorDispatch: the mode records or refuses the edit, as under Editor.Root
-  const made = createState(union(basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: editorMode }), ownedView()), { content: "<p>hello</p>" });
+  const made = createState([basicSetup(), suggestions({ generateId: () => "s" }), mode({ mode: editorMode }), ownedView()], { content: "<p>hello</p>" });
   const states: EditorState[] = [];
   render(<Owned initial={made} kept={(state) => states.push(state)} />);
   await act(async () => {});

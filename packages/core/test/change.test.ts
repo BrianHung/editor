@@ -1,15 +1,15 @@
-import { createState, nodeSpecs, union } from "@editor-components/core";
+import { createState, nodeSpecs } from "@editor-components/core";
 import { expect, test } from "vitest";
 import { changedNodes, changedRanges } from "../src/change";
 
-const schema = union(
+const schema = [
   nodeSpecs.of({
     doc: { content: "block+" },
     text: { group: "inline" },
     paragraph: { content: "inline*", group: "block", toDOM: () => ["p", 0] },
     horizontal_rule: { group: "block", toDOM: () => ["hr"] },
   }),
-);
+];
 const state = createState(schema, { content: { type: "doc", content: [p("one"), { type: "horizontal_rule" }, p("two"), { type: "horizontal_rule" }] } });
 function p(text: string) {
   return { type: "paragraph", content: [{ type: "text", text }] };

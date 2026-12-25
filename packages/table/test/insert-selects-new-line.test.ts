@@ -1,12 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import { CellSelection } from "prosemirror-tables";
 import { expect, test } from "vitest";
 import { table } from "../src";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 const {
   doc,
   p,

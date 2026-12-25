@@ -7,7 +7,6 @@ import {
   type Extension,
   setContent,
   StateEffect,
-  union,
   logWarning,
   mode,
 } from "@editor-components/core";
@@ -110,7 +109,7 @@ export function useAddedExtensions(extras: Compartment, dispatcher: Dispatcher, 
   useIsomorphicLayoutEffect(() => {
     // Nothing added yet: the compartment already holds none.
     if (added === NONE) return;
-    dispatch(StateEffect.add(dispatcher.newest().tr, extras.reconfigure(union(...added))));
+    dispatch(StateEffect.add(dispatcher.newest().tr, extras.reconfigure([...added])));
   }, [added, dispatcher, dispatch, extras]);
   return { addExtension, swaps };
 }

@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { undo } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
@@ -11,7 +11,7 @@ import { TextSelection } from "prosemirror-state";
 import { pageAttrs, pageTitle, pageAttrsOf, pageTitleOf } from "../src";
 import { DEFAULT_PAGE_ATTRS } from "#internal";
 
-const extension = union(basicSetup(), pageAttrs());
+const extension = [basicSetup(), pageAttrs()];
 
 test("full width is an undoable doc attribute", () => {
   // full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element
@@ -57,7 +57,7 @@ test("cover, icon, typeface and size change in one step", () => {
 
 test("every page has a title first, and blocks stay below", () => {
   // a title is the page's first node: every page has one, and blocks don't move above it
-  const titled = union(basicSetup(), pageAttrs(), pageTitle());
+  const titled = [basicSetup(), pageAttrs(), pageTitle()];
   const state = createState(titled);
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
   const parsed = createState(titled, { content: "<h1 data-node='title'>Notes</h1><p>One</p>" });
@@ -69,7 +69,7 @@ test("every page has a title first, and blocks stay below", () => {
 });
 
 test("Backspace at the first block never touches the title", () => {
-  const titled = union(basicSetup(), pageTitle());
+  const titled = [basicSetup(), pageTitle()];
   const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-node='title'>Title</h1><p>a<br>b</p>" }) });
   const backspace = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Backspace" })));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.firstChild!.nodeSize + 1)));

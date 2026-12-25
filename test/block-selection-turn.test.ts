@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { BlockSelection, blockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { activeBlockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { table } from "@editor-components/table";
 import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
@@ -15,7 +15,7 @@ import { NodeSelection, type Selection, TextSelection } from "prosemirror-state"
 import type { Node } from "prosemirror-model";
 import { expect, test } from "vitest";
 
-const extension = union(basicSetup(), table(), blockSelection({ marquee: false, announce: false }));
+const extension = [basicSetup(), table(), blockSelection({ marquee: false, announce: false })];
 
 test("selected blocks stay selected through any Turn into", () => {
   // blocks selected as blocks and turned into any type stay selected, the dry run agreeing, with tables and code among them
@@ -62,9 +62,9 @@ test("selected blocks stay selected through any Turn into", () => {
 test("every Turn into target turns a block however it is selected", () => {
   // a paragraph selected by a cursor, by its handle or as a block becomes every type Turn into offers, under a page's title too
   const setups = {
-    basic: union(basicSetup(), collapsibleHeading(), blockSelection({ marquee: false, announce: false })),
-    titled: union(basicSetup(), collapsibleHeading(), pageTitle({ placeholder: "Title" }), blockSelection({ marquee: false, announce: false })),
-    flat: union(
+    basic: [basicSetup(), collapsibleHeading(), blockSelection({ marquee: false, announce: false })],
+    titled: [basicSetup(), collapsibleHeading(), pageTitle({ placeholder: "Title" }), blockSelection({ marquee: false, announce: false })],
+    flat: [
       doc(),
       paragraph(),
       heading(),
@@ -74,7 +74,7 @@ test("every Turn into target turns a block however it is selected", () => {
       callout(),
       pageTitle({ placeholder: "Title" }),
       blockSelection({ marquee: false, announce: false }),
-    ),
+    ],
   };
   const selections: Record<string, (doc: Node, pos: number) => Selection> = {
     text: (doc, pos) => TextSelection.create(doc, pos + 2),
@@ -95,7 +95,7 @@ test("every Turn into target turns a block however it is selected", () => {
   }
   // A quote, a callout or code blocks, selected as a node, as text across two blocks or as blocks, is
   // its own kind, and can be turned into every other: code into a toggle heading as into a heading.
-  const blocks = union(basicSetup(), callout(), collapsibleHeading(), blockSelection({ marquee: false, announce: false }));
+  const blocks = [basicSetup(), callout(), collapsibleHeading(), blockSelection({ marquee: false, announce: false })];
   const sources = {
     quote: "<blockquote><p>one</p><p>two</p></blockquote><p>after</p>",
     callout: '<aside data-node="callout"><p>one</p><p>two</p></aside><p>after</p>',

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
@@ -8,7 +7,7 @@ import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, ToolbarSepa
 import { Button } from "@/components/ui/button";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 /** The app's own command: the selected text in capitals. With nothing selected it can't run, so its button is disabled. */
 const uppercase: Command = (state, dispatch) => {
@@ -20,7 +19,7 @@ const uppercase: Command = (state, dispatch) => {
 
 export function ToolbarWithOwnButton() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals, or make the line a list.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals, or make the line a list.</p>">
       <div className="flex w-full max-w-xl flex-col gap-4">
         <FormattingToolbar className="w-fit rounded-lg border border-border bg-popover p-1 shadow-md">
           <MarkButtons marks={["strong", "em", "code"]} />

@@ -1,4 +1,4 @@
-import { createState, parseContent, plugin, transactionListener, union } from "@editor-components/core";
+import { createState, parseContent, plugin, transactionListener } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -31,22 +31,20 @@ test("Yjs undo of own delete is local and reported", async () => {
   const remote: boolean[] = [];
   const history: boolean[] = [];
   const view = new EditorView(document.createElement("div"), {
-    state: createState(
-      union(
-        basicSetup(),
-        comments({ onChange: (c) => void reported.push(c) }),
-        yjsSync(doc.getXmlFragment("pm")),
-        plugin.of(yUndoPlugin()),
-        yjsSync.positions(),
-        transactionListener.of(({ transactions, state }) => {
-          for (const tr of transactions)
-            if (tr.docChanged) {
-              remote.push(isRemoteTransaction(tr, state));
-              history.push(isHistoryTransaction(tr, state));
-            }
-        }),
-      ),
-    ),
+    state: createState([
+      basicSetup(),
+      comments({ onChange: (c) => void reported.push(c) }),
+      yjsSync(doc.getXmlFragment("pm")),
+      plugin.of(yUndoPlugin()),
+      yjsSync.positions(),
+      transactionListener.of(({ transactions, state }) => {
+        for (const tr of transactions)
+          if (tr.docChanged) {
+            remote.push(isRemoteTransaction(tr, state));
+            history.push(isHistoryTransaction(tr, state));
+          }
+      }),
+    ]),
     dispatchTransaction,
   });
   views.push(view);
@@ -72,7 +70,7 @@ test("Yjs undo of own delete is local and reported", async () => {
 test("what plugins append to Yjs's undo reaches the fragment", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
-  const extension = union(basicSetup(), blockIds(), yjsSync(fragment), plugin.of(yUndoPlugin()), yjsSync.positions());
+  const extension = [basicSetup(), blockIds(), yjsSync(fragment), plugin.of(yUndoPlugin()), yjsSync.positions()];
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);

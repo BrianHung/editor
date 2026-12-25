@@ -1,11 +1,10 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { image, useMediaToolbar } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar } from "@/components/ui/media-controls";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, image());
+const extension = [basicSetup(), editorText, image()];
 
 /** A toolbar of three of the parts, for an image block: align, caption and delete. */
 function ImageToolbar() {
@@ -26,7 +25,7 @@ const content = `
 
 export function MediaControlsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Media controls demo" className="w-full max-w-xl" />
       <ImageToolbar />
     </Editor.Root>

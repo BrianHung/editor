@@ -1,5 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, inputRule, nodeSpecs, union, type Extension, sameFor } from "@editor-components/core";
+import { type Command, inputRule, nodeSpecs, type Extension, sameFor } from "@editor-components/core";
 import { toggleList, isItemOf, listTypes } from "./shared";
 import { blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
@@ -31,21 +31,20 @@ const toggleListSpecs = {
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const collapsibleListParts = sameFor(
-  (trigger: Exclude<CollapsibleListOptions["trigger"], undefined>): Extension =>
-    union(
-      nodeSpecs.of(toggleListSpecs),
-      folding,
-      trigger ? inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
-      blockType.of({
-        ...listTypes.toggle,
-        group: "list",
-        markdown: trigger ?? undefined,
-        node: "toggle_list",
-        turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
-        active: (state) => isItemOf(state, "toggle_list"),
-      }),
-      collapsibleList.markdown,
-    ),
+  (trigger: Exclude<CollapsibleListOptions["trigger"], undefined>): Extension => [
+    nodeSpecs.of(toggleListSpecs),
+    folding,
+    trigger ? inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : [],
+    blockType.of({
+      ...listTypes.toggle,
+      group: "list",
+      markdown: trigger ?? undefined,
+      node: "toggle_list",
+      turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
+      active: (state) => isItemOf(state, "toggle_list"),
+    }),
+    collapsibleList.markdown,
+  ],
 );
 
 /**

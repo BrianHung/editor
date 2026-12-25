@@ -17,10 +17,12 @@ export interface ExtensionContext {
   schema: Schema;
 }
 
-/** A piece of an editor's configuration: facet inputs, or a union of extensions. Opaque. */
-export interface Extension {
-  readonly extension?: never;
-}
+/**
+ * A piece of an editor's configuration: what `facet.of()`, a feature or a compartment makes, which
+ * is opaque, or an array of extensions, nested as deep as you like:
+ * `[basicSetup(), table(), keymap.of(keys)]`. An array keeps its order inside each precedence.
+ */
+export type Extension = { readonly extension?: never } | readonly Extension[];
 
 /** An input to a facet, the unit an extension is made of. */
 export interface Part {
@@ -65,20 +67,16 @@ export function makeExtension(tree: ExtensionTree): Extension {
 
 /** The tree `extension` holds; throws for anything else. Core's own plumbing, like `makeExtension`. */
 export function treeOf(extension: Extension): ExtensionTree {
+  if (Array.isArray(extension)) return { parts: null, children: extension, level: undefined };
   let tree = contents.get(extension);
   if (typeof tree === "function") contents.set(extension, (tree = treeOf(tree())));
-  if (!tree) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of() or union().", { kind: TypeError });
+  if (!tree) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of(), or list extensions in an array.", { kind: TypeError });
   return tree;
 }
 
 /** Make `object` an extension that is what `make` gives, made the first time it is read. Core's own plumbing. */
 export function asExtension(object: Extension, make: () => Extension): void {
   contents.set(object, make);
-}
-
-/** Several extensions as one. Their order is kept inside each precedence. */
-export function union(...extensions: readonly Extension[]): Extension {
-  return makeExtension({ parts: null, children: extensions, level: undefined });
 }
 
 const at =

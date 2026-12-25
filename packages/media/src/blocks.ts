@@ -7,7 +7,6 @@ import {
   nodeParts,
   plugin,
   Prec,
-  union,
   pasteOneLine,
   insertParagraph,
   fileDropHandler,
@@ -92,7 +91,7 @@ export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
  * Files pasted or dropped that a media block takes: each uploads into a new block. A copied web
  * image comes with its HTML too: keep its URL (the HTML's) rather than upload a copy.
  */
-const mediaFiles: Extension = union(
+const mediaFiles: Extension = [
   filePasteHandler.of(({ view, event, files }) => {
     if (event.clipboardData && isCopiedImage(event.clipboardData)) return false;
     const taken = files.filter((file) => specFor(view.state, file));
@@ -104,7 +103,7 @@ const mediaFiles: Extension = union(
     if (taken.length) void uploadMedia(view, taken, { pos });
     return !!taken.length;
   }),
-);
+];
 
 /** The keys around the media blocks of `state`'s editor. */
 const keysIn = (state: EditorState): { enter: Command; backspace: Command } => mediaKeys((node) => isMedia(state, node));
@@ -112,30 +111,31 @@ const keysIn = (state: EditorState): { enter: Command; backspace: Command } => m
 /** What every editor with media blocks has once, whichever blocks it has: the shared plugin, keys and file handlers. */
 const mediaBase: Extension =
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
-  Prec.high(
-    union(
-      plugin.compute([], () => mediaPlugin()),
-      measureMedia,
-      keymap.compute([mediaBlockFacet], (ctx) => {
-        const names = new Set(ctx.facet(mediaBlockFacet).map((spec) => spec.name));
-        return mediaKeys((node) => names.has(node.type.name)).keys;
-      }),
-      mediaFiles,
-      plugin.of(
-        new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } }),
-      ),
-      enter.handler.of((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
-      deleteBackward.handler.of((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
+  Prec.high([
+    plugin.compute([], () => mediaPlugin()),
+    measureMedia,
+    keymap.compute([mediaBlockFacet], (ctx) => {
+      const names = new Set(ctx.facet(mediaBlockFacet).map((spec) => spec.name));
+      return mediaKeys((node) => names.has(node.type.name)).keys;
+    }),
+    mediaFiles,
+    plugin.of(
+      new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } }),
     ),
-  );
+    enter.handler.of((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
+    deleteBackward.handler.of((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
+  ]);
 
 /**
  * Make `name` a media block. Added once per node type; the shared plugin and keys come once, with
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  * Its caption (`mediaBlock.caption` in its `toDOM`) takes what `nodeAttributes` give `media-caption`.
  */
-export const mediaBlock = (spec: MediaBlockSpec): Extension =>
-  union(mediaBlockFacet.of(spec), nodeParts(spec.name, [...(spec.parts ?? []), "media-caption"]), mediaBase);
+export const mediaBlock = (spec: MediaBlockSpec): Extension => [
+  mediaBlockFacet.of(spec),
+  nodeParts(spec.name, [...(spec.parts ?? []), "media-caption"]),
+  mediaBase,
+];
 
 /** A media block's caption in its `toDOM`, after what it shows: `["figure", attrs, ["img", img], mediaBlock.caption]`. */
 mediaBlock.caption = ["figcaption", { "data-slot": "media-caption" }, 0] as const satisfies DOMOutputSpec;

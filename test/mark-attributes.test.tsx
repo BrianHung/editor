@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, type Extension, markAttributes, union } from "@editor-components/core";
+import { createState, type Extension, markAttributes } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { Editor, ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
 import { suggestions } from "@editor-components/review";
@@ -13,12 +13,12 @@ import { afterEach, expect, test } from "vitest";
 
 afterEach(cleanup);
 
-const features = union(basicSetup(), suggestions());
+const features = [basicSetup(), suggestions()];
 const schema = createState(features).schema;
 const names = Object.keys(schema.marks);
 /** Every mark the features define, each given a class of its own. */
 const looks: Extension = markAttributes.of(Object.fromEntries(names.map((name) => [name, { class: `look-${name}` }])));
-const extension = union(features, looks);
+const extension = [features, looks];
 
 /** A paragraph with one word for each mark, required attributes filled in. */
 function everyMark(schema: Schema): Node {
@@ -49,7 +49,7 @@ const bindings: [string, () => ReactElement][] = [
   [
     "Editor.Root",
     () => (
-      <Editor.Root extension={extension} defaultContent={content}>
+      <Editor.Root extensions={extension} defaultContent={content}>
         <Editor.Content />
       </Editor.Root>
     ),
@@ -57,12 +57,12 @@ const bindings: [string, () => ReactElement][] = [
   [
     "Editor.Static",
     () => (
-      <Editor.Static extension={extension} content={content}>
+      <Editor.Static extensions={extension} content={content}>
         <Editor.Content />
       </Editor.Static>
     ),
   ],
-  ["an owned view", () => <Owned initial={createState(union(extension, ownedView()), { content })} />],
+  ["an owned view", () => <Owned initial={createState([extension, ownedView()], { content })} />],
 ];
 
 test.each(bindings)("every mark gets its markAttributes under %s", async (_, element) => {

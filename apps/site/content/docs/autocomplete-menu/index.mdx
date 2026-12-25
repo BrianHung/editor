@@ -64,16 +64,15 @@ Adds `components/ui/autocomplete-menu.tsx` with its state, row and placement fil
 
 ```tsx
 import { autocompletion } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
-const editor = union(basicSetup(), autocompletion({ sources: [/* completion sources, as in "Commands of your own" below */] }));
+const editor = [basicSetup(), autocompletion({ sources: [/* completion sources, as in "Commands of your own" below */] })];
 
 export function Notes() {
   return (
-    <Editor.Root extension={editor}>
+    <Editor.Root extensions={editor}>
       <Editor.Content aria-label="Page text" />
       <AutocompleteMenu trigger="/" aria-label="Commands" />
     </Editor.Root>
@@ -124,7 +123,6 @@ A completion source returns what to offer at the cursor. `ctx.trigger("/")` find
 
 ```tsx
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
@@ -143,7 +141,7 @@ const commands: CompletionSource = (ctx) => {
   };
 };
 
-const editor = union(basicSetup(), autocompletion({ sources: [commands] }));
+const editor = [basicSetup(), autocompletion({ sources: [commands] })];
 
 <AutocompleteMenu trigger="/" aria-label="Commands" />;
 ```

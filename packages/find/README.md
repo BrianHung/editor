@@ -13,13 +13,12 @@ The `/react` entry also needs `@base-ui/react`, as a peer dependency.
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { find } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 
-const extension = union(basicSetup(), find());
+const extension = [basicSetup(), find()];
 
 function FindBar() {
   const find = useFind();
@@ -41,7 +40,7 @@ function FindBar() {
 
 function Page() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Editor.Content />
       <FindBar />
     </Editor.Root>

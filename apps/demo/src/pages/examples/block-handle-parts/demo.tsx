@@ -2,12 +2,11 @@ import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { blockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 
-const extension = union(basicSetup(), editorText, blockHandle());
+const extension = [basicSetup(), editorText, blockHandle()];
 
 const button = "flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted";
 
@@ -37,7 +36,7 @@ function Handle() {
 
 export function BlockHandlePartsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Hover a block for its handle.</p><p>+ adds a block below it.</p><p>Drag ⋮⋮ to move it.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Hover a block for its handle.</p><p>+ adds a block below it.</p><p>Drag ⋮⋮ to move it.</p>">
       <Editor.Content aria-label="Block handle parts demo" className="w-full max-w-xl rounded-lg border py-4 pr-4 pl-16" />
       <Handle />
     </Editor.Root>

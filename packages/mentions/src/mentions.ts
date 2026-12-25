@@ -1,4 +1,4 @@
-import { deleteBackward, type Extension, inputRule, nodeSpecs, plugin, Prec, union, sameFor } from "@editor-components/core";
+import { deleteBackward, type Extension, inputRule, nodeSpecs, plugin, Prec, sameFor } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import {
   deleteMentionBefore,
@@ -84,14 +84,14 @@ export interface MentionsOptions {
  */
 export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink, backspace = "delete", selectable = true }: MentionsOptions = {}): Extension {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: unmentionBackward }[backspace];
-  return union(
+  return [
     nodeSpecs.of(mentionSpecs(kinds, selectable)),
-    resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : union(),
+    resolvePage ? inputRule.of(pageLinkRule(resolvePage)) : [],
     Prec.high(deleteBackward.handler.of(press)),
     plugin.of(openLinkMentions()),
-    resolveLink ? union(link.pasteChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
+    resolveLink ? [link.pasteChoice.of(linkMentionChoice), linkLookups(resolveLink)] : [],
     mentions.markdown({ kinds }),
-  );
+  ];
 }
 
 /**

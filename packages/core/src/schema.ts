@@ -12,7 +12,7 @@ import {
 } from "prosemirror-model";
 import { blockMark, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs, plugin } from "./extension";
 import { isDOMElement } from "./dom";
-import { Facet, isInput, type Part, type Extension, union } from "./facet";
+import { Facet, isInput, type Part, type Extension } from "./facet";
 import { editorError } from "./diagnostic";
 import { Plugin } from "prosemirror-state";
 import { changedRanges } from "./change";
@@ -273,7 +273,7 @@ const agrees = (node: Node) => Mark.sameSet(node.marks, decoded(node.type.schema
  * replica in the same write as the node.
  */
 export function nodeMarksAsAttrs(): Extension {
-  return union(
+  return [
     nodeAttr.of({ type: (type) => !type.isText && type !== type.schema.topNodeType, attr: ATTR, default: null }),
     plugin.of(
       new Plugin({
@@ -301,7 +301,7 @@ export function nodeMarksAsAttrs(): Extension {
         },
       }),
     ),
-  );
+  ];
 }
 
 /** `doc` with each node's marks put back from the attribute `nodeMarksAsAttrs` writes: a document read from a replica outside an editor. */

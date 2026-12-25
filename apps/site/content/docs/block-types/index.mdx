@@ -86,9 +86,9 @@ A block type's title and description are [phrases](/docs/translating/). Translat
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { phrases, union } from "@editor-components/core";
+import { phrases } from "@editor-components/core";
 
-const extension = union(basicSetup(), phrases.of({ "Heading 1": "Titre 1" }));
+const extension = [basicSetup(), phrases.of({ "Heading 1": "Titre 1" })];
 ```
 
 `useBlockChoices({ looks })`, keyed by id, replaces a type's label, keys or icon.

@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, enter, keymap, Prec, union, type Extension } from "@editor-components/core";
+import { deleteBackward, deleteForward, enter, keymap, Prec, type Extension } from "@editor-components/core";
 import { baseKeymap as pmBaseKeymap } from "prosemirror-commands";
 
 // Enter, Backspace and Delete are core's named commands, whose fallbacks are these same commands;
@@ -15,4 +15,4 @@ let made: Extension | undefined;
 
 /** ProseMirror's own keys (Enter splits, Backspace joins, ⌘A selects all), after every extension's. */
 export const baseKeymap = (): Extension =>
-  (made ??= union(Prec.low(keymap.of(rest)), enter.keyBinding, Prec.low(union(deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))))));
+  (made ??= [Prec.low(keymap.of(rest)), enter.keyBinding, Prec.low([deleteBackward.keys(keysFor(backspace)), deleteForward.keys(keysFor(del))])]);

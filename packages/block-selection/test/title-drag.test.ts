@@ -1,4 +1,4 @@
-import { requestMeasure, union } from "@editor-components/core";
+import { requestMeasure } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { pageTitle } from "@editor-components/page";
 import { setup } from "@editor-components/test-utils";
@@ -6,7 +6,7 @@ import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { BlockSelection, blockSelection, isBlockSelection } from "../src";
 
-const titled = union(pageTitle(), basicSetup(), blockSelection({ marquee: false }));
+const titled = [pageTitle(), basicSetup(), blockSelection({ marquee: false })];
 const names = (view: ReturnType<typeof setup>["view"]) => {
   const sel = view.state.selection;
   return isBlockSelection(sel) ? sel.blocks.map((b) => b.node.type.name) : [];

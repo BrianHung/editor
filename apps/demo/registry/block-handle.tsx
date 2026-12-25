@@ -3,7 +3,7 @@
 import type { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
-import { contentAttributes, transactionListener, union } from "@editor-components/core";
+import { contentAttributes, transactionListener } from "@editor-components/core";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
@@ -39,11 +39,7 @@ const fadeInDropped = transactionListener.of(({ view, transactions, state }) => 
 
 // While a block is dragged the text says so (`data-dragging`), so the drop line between blocks is the
 // only line drawn, not text's drop cursor before it.
-const extension = union(
-  blockHandle(),
-  contentAttributes.of((state) => (blockHandleOf(state)?.dragging ? { "data-dragging": "" } : null)),
-  fadeInDropped,
-);
+const extension = [blockHandle(), contentAttributes.of((state) => (blockHandleOf(state)?.dragging ? { "data-dragging": "" } : null)), fadeInDropped];
 
 const handleButton =
   "cn-block-handle flex h-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent";

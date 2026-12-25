@@ -149,7 +149,7 @@ const ME = "Ada Lovelace";
 function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: number, doc: Node) => void; onCancel: () => void }) {
   const [extension] = useState(slackMessage);
   return (
-    <Editor.Root extension={extension} defaultContent={message.doc}>
+    <Editor.Root extensions={extension} defaultContent={message.doc}>
       <MessageComposer editing onSend={({ doc }) => onSave(message.id, doc)} onCancel={onCancel} className="mt-1">
         <MessageComposer.Content autoFocus className="min-h-[38.5px] py-2" />
         <MessageComposer.Footer className="px-1.5 py-1.5">
@@ -167,7 +167,7 @@ function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: nu
 /** A message's text, as the box drew it: marks, lists and mentions. */
 function MessageText({ doc }: { doc: Post["doc"] }) {
   return (
-    <Message extension={VIEW} content={doc}>
+    <Message extensions={VIEW} content={doc}>
       <div data-slot="message-text" className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">
         <Message.Content />
       </div>

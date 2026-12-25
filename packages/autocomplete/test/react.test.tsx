@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { createState, plugin, Prec, union } from "@editor-components/core";
+import { createState, plugin, Prec } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -66,7 +66,7 @@ test.each([
 ])("the list has grouped options, active descendant and match", async ({ columns, list: role, group: groupRole, option }) => {
   // the $list the text controls has grouped options, the highlight as aria-activedescendant, and the match marked
   render(
-    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi </p>">
+    <Editor.Root extensions={[basicSetup(), autocompletion({ sources: [people] })]} defaultContent="<p>hi </p>">
       <Menu columns={columns} />
       <Editor.Content />
     </Editor.Root>,
@@ -101,7 +101,7 @@ test("typing a trigger under Editor.Root opens the list", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation((...args) => void errors.push(args.map(String).join(" ")));
   render(
     <Editor.Root
-      extension={union(basicSetup(), mark(true), autocompletion({ sources: [people] }), mark(false))}
+      extensions={[basicSetup(), mark(true), autocompletion({ sources: [people] }), mark(false)]}
       defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p()))}
       onStateChange={(_, { transactions }) => void (updating && inUpdate.push(...transactions))}
     >
@@ -119,7 +119,7 @@ test("typing a trigger under Editor.Root opens the list", async () => {
 
 /** An editor whose state the app keeps itself (a composer's), in its own `<ProseMirror>`. */
 function Composer() {
-  const [initial] = useState(() => createState(union(basicSetup(), autocompletion({ sources: [people] }))));
+  const [initial] = useState(() => createState([basicSetup(), autocompletion({ sources: [people] })]));
   const { state, dispatchTransaction } = useOwnedState(initial);
   return (
     <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>

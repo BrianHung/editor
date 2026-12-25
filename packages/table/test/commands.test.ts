@@ -1,10 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { table } from "../src";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 const builders = tagged(extension);
 const { doc, p } = builders;
 /** A builder the extension's schema has, by name. */

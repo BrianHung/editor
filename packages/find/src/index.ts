@@ -8,7 +8,6 @@ import {
   markSource,
   plugin,
   Prec,
-  union,
   StateEffect,
   mode,
   requestMeasure,
@@ -83,11 +82,10 @@ export interface FindListeners {
 }
 
 /** The change listeners for `listeners`, as `find({ onOpenChange, … })` gives them. */
-const findListener = ({ onOpenChange, onQueryChange }: FindListeners): Extension =>
-  union(
-    changeListener(key, (value) => value.open, onOpenChange),
-    changeListener(key, (value) => value.query, onQueryChange),
-  );
+const findListener = ({ onOpenChange, onQueryChange }: FindListeners): Extension => [
+  changeListener(key, (value) => value.open, onOpenChange),
+  changeListener(key, (value) => value.query, onQueryChange),
+];
 
 /** What prosemirror-search looks for while find is closed: nothing. */
 const nothing = new SearchQuery({ search: "" });
@@ -328,8 +326,8 @@ const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g
  * Each is a named command: `find.open.keys(["Mod-Shift-f"])` moves one. `listeners` hear find
  * open, close and change its query, with why, and can cancel it.
  */
-export function find(listeners: FindListeners = {}) {
-  return union(
+export function find(listeners: FindListeners = {}): Extension {
+  return [
     plugin.compute([], () => [findPlugin(), search()]),
     findListener(listeners),
     revealSelectedMatch,
@@ -337,7 +335,7 @@ export function find(listeners: FindListeners = {}) {
     findNextMatch.keyBinding,
     findPrevMatch.keyBinding,
     closeFind.keyBinding,
-  );
+  ];
 }
 
 /**

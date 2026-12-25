@@ -2,7 +2,7 @@ import { stateOf } from "@editor-components/test-utils";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { changeListener, isChangeCanceled, nodeSpecs, plugin, StateEffect, union, ViewPlugin } from "../src";
+import { changeListener, type Extension, isChangeCanceled, nodeSpecs, plugin, StateEffect, ViewPlugin } from "../src";
 import { effectValues } from "../src/transaction";
 import { applyDispatch, dispatchTransaction } from "../src/binding";
 
@@ -38,8 +38,8 @@ afterEach(() => {
 });
 
 /** A view with `listeners` on the count, highest precedence first, each told what it hears in `heard`. */
-function counting(heard: string[], refuse: (value: number) => boolean, more = union()) {
-  const extension = union(
+function counting(heard: string[], refuse: (value: number) => boolean, more: Extension = []) {
+  const extension = [
     nodes,
     counted,
     changeListener(
@@ -56,7 +56,7 @@ function counting(heard: string[], refuse: (value: number) => boolean, more = un
       (value) => void heard.push(`second ${value}`),
     ),
     more,
-  );
+  ];
   view = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("one"))), dispatchTransaction });
   return view;
 }

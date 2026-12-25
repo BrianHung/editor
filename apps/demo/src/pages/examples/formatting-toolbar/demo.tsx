@@ -1,16 +1,15 @@
 import { basicSetup } from "@editor-components/basic";
 import { color } from "@editor-components/extensions/color";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, color());
+const extension = [basicSetup(), editorText, color()];
 
 export function FormattingToolbarDemo() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent="<p>Select some of this text, then make it <strong>bold</strong>, <em>italic</em>, <s>struck through</s> or <code>code</code>, and give it a color.</p>"
     >
       <div className="flex w-full max-w-xl flex-col gap-4">

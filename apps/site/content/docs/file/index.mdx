@@ -66,22 +66,21 @@ The package has the media nodes, uploads and commands. `/react` adds the views, 
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, image, mediaUpload } from "@editor-components/media";
 import { fileBlock, FilePicker } from "@/components/ui/file-block";
 
-const extension = union(
+const extension = [
   basicSetup(),
   image(),
   file(),
   fileBlock(),
   mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
-);
+];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <FilePicker />
 </Editor.Root>

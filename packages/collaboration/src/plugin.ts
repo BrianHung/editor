@@ -4,7 +4,6 @@ import {
   type Extension,
   effectListener,
   plugin,
-  union,
   ViewPlugin,
   Prec,
   changedMapping,
@@ -319,13 +318,13 @@ export function cursorsWith(activity: () => Activity, initial: readonly Collabor
     },
     view: cursors.view,
   });
-  return union(
+  return [
     plugin.of(cursorsPlugin),
     effectListener(replaceCollaborators, ({ moved }, { view }) => {
       const activity = cursors.get(view)?.activity;
       for (const id of moved) activity?.touch(id);
     }),
-  );
+  ];
 }
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
@@ -418,11 +417,7 @@ export function bindingTransactions(applied: (tr: Transaction) => boolean, undoi
       return true;
     },
   });
-  return union(
-    Prec.highest(plugin.of(marks)),
-    remoteTransaction.of((tr) => applied(tr) && !isUndone(tr)),
-    historyTransaction.of(isUndone),
-  );
+  return [Prec.highest(plugin.of(marks)), remoteTransaction.of((tr) => applied(tr) && !isUndone(tr)), historyTransaction.of(isUndone)];
 }
 
 /** Replace the people shown: who is here now, from the app's own presence. */

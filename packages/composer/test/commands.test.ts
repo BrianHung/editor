@@ -1,10 +1,9 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { composer } from "../src";
 
-const extension = union(composer(), basicSetup());
+const extension = [composer(), basicSetup()];
 const { doc, p, ul, li } = tagged(extension);
 
 describe("newLine", () => {
@@ -13,7 +12,7 @@ describe("newLine", () => {
   test("starts the next item in a list", () => apply(extension, doc(ul(li(p("one<a>")))), composer.newLine, doc(ul(li(p("one")), li(p("<a>"))))));
 
   test("continueListOnSend leaves the list from an empty item", () => {
-    const listed = union(extension, composer.continueListOnSend());
+    const listed = [extension, composer.continueListOnSend()];
     apply(listed, doc(ul(li(p("one")), li(p("<a>")))), composer.newLine, doc(ul(li(p("one"))), p("<a>")));
   });
 });

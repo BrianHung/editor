@@ -1,7 +1,7 @@
 // The primitives, as CodeMirror's: extensions made of facet inputs, ordered by precedence, some in
 // compartments that change while the editor runs.
 export { Compartment } from "./extension";
-export { type Extension, type ExtensionContext, Facet, Prec, union } from "./facet";
+export { type Extension, type ExtensionContext, Facet, Prec } from "./facet";
 export { StateEffect } from "./transaction";
 
 // A state and its content.

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { mentions } from "@editor-components/mentions";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
@@ -31,10 +30,10 @@ function Spark({ size }: { size: number }) {
 }
 
 /** Messages as the box writes them: its lists, quotes, code and chips; a reply's Markdown, and code blocks with Copy. */
-const VIEW = union(
+const VIEW = [
   claudeMentionChips,
   messageView({ mentions: { kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } } }, blocks: ["list", "quote", "code"] }),
-);
+];
 
 const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },
@@ -119,7 +118,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
             </span>
           </div>
         ) : null}
-        {chatting ? <ChatThread messages={messages} extension={VIEW} files={FILES} replyFooter={replyFooter} /> : null}
+        {chatting ? <ChatThread messages={messages} extensions={VIEW} files={FILES} replyFooter={replyFooter} /> : null}
         <div
           className={
             chatting

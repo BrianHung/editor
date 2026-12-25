@@ -4,7 +4,6 @@ import {
   inputRule,
   markSpecs,
   plugin,
-  union,
   ViewPlugin,
   type Extension,
   StateEffect,
@@ -401,19 +400,13 @@ const linkSpecs = {
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const linkParts = sameFor(
-  (autolink: Exclude<LinkOptions["autolink"], undefined>): Extension =>
-    union(
-      markSpecs.of(linkSpecs),
-      plugin.of(pasteOverSelection),
-      plugin.of(openOnClick),
-      autolink
-        ? union(
-            inputRule.compute([], ({ schema }) => autolinkRule(markType(schema, "link"))),
-            linkPastedText,
-          )
-        : union(),
-      link.markdown,
-    ),
+  (autolink: Exclude<LinkOptions["autolink"], undefined>): Extension => [
+    markSpecs.of(linkSpecs),
+    plugin.of(pasteOverSelection),
+    plugin.of(openOnClick),
+    autolink ? [inputRule.compute([], ({ schema }) => autolinkRule(markType(schema, "link"))), linkPastedText] : [],
+    link.markdown,
+  ],
 );
 
 /**

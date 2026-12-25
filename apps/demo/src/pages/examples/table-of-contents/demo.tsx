@@ -1,5 +1,4 @@
 import { blockIds } from "@editor-components/block-ids";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { tableOfContents } from "@editor-components/table-of-contents";
@@ -8,7 +7,7 @@ import { PageOutline } from "@/components/ui/page-outline";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, blockIds({ types: tableOfContents.isHeading }), tableOfContents(), tableOfContentsBlock());
+const extension = [basicSetup(), editorText, blockIds({ types: tableOfContents.isHeading }), tableOfContents(), tableOfContentsBlock()];
 
 const section = (text: string) => `<p>${text}</p>`.repeat(3);
 
@@ -31,7 +30,7 @@ export function TableOfContentsDemo() {
   // The box around the scrolling text, where the outline sits at the right edge.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <div ref={setBox} className="relative w-full max-w-2xl">
         <div className="h-96 overflow-y-auto pt-4 pr-16 pl-4">
           <Editor.Content aria-label="Table of contents demo" className="pb-64" />

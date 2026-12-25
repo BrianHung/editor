@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
 import { act, cleanup, render } from "@testing-library/react";
@@ -24,7 +23,7 @@ function Menu() {
 test("useEmojiMenu's getInputProps keeps the app's object ref", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={union(basicSetup(), emoji(), emojiCompletions())}>
+      <Editor.Root extensions={[basicSetup(), emoji(), emojiCompletions()]}>
         <Editor.Content />
         <Menu />
       </Editor.Root>

@@ -65,15 +65,14 @@ Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 The menu opens on `@` and stays open across a space, for full names. While mounted, it adds a completion source per section, which turns on `@editor-components/autocomplete`. `mentions()` from `@editor-components/mentions/react` adds and draws the mention node. Give the menu sections, each with a heading and items:
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(basicSetup(), mentions());
+const extension = [basicSetup(), mentions()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <MentionMenu
     sections={[
@@ -94,7 +93,7 @@ The menu renders `AutocompleteMenu`'s parts, as [Slash Menu](/docs/slash-menu/#c
 import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <MentionMenu sections={[{ items: people }]} dates />
 </Editor.Root>
@@ -140,11 +139,10 @@ Dates are a separate entry point, `@editor-components/mentions/dates`, so other 
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { dateMentions, mentions } from "@editor-components/mentions/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }));
+const extension = [basicSetup(), mentions(), dateMentions({ locale: "en-US" })];
 
 <MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```

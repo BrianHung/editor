@@ -1,4 +1,4 @@
-import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugin, Prec, union, isDOMElement } from "@editor-components/core";
+import { deleteBackward, deleteForward, enter, inputRule, keymap, nodeSpecs, plugin, Prec, isDOMElement, type Extension } from "@editor-components/core";
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import {
@@ -203,8 +203,8 @@ export interface MathOptions {
  * Math as nodes whose text is their TeX source, `math_inline` and `math_block`, made by `$…$`, `$$`
  * and ⌘⌥E and opened for editing in a popover or in place (`edit`).
  */
-export function math({ edit = "popover", inline = true }: MathOptions = {}) {
-  return union(
+export function math({ edit = "popover", inline = true }: MathOptions = {}): Extension {
+  return [
     nodeSpecs.of({ math_block: mathBlockSpec }),
     inputRule.compute([], () => [blockMathRule()]),
     Prec.highest(deleteBackward.handler.of(undoMathRule)),
@@ -216,22 +216,20 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
     Prec.high(enter.handler.of(mathEnter)),
     Prec.high(enter.handler.of(blockMathOnEnter)),
-    Prec.high(
-      union(
-        plugin.of(mathEditingPlugin(edit)),
-        mathEditMode.of(edit),
-        removeClosedEmpty(edit),
-        keymap.of({
-          "Shift-Enter": mathNewline,
-          Escape: closeMath,
-          "Mod-a": mathSelectAll,
-          ArrowLeft: mathArrow("left"),
-          ArrowRight: mathArrow("right"),
-          ArrowUp: mathArrow("up"),
-          ArrowDown: mathArrow("down"),
-        }),
-      ),
-    ),
+    Prec.high([
+      plugin.of(mathEditingPlugin(edit)),
+      mathEditMode.of(edit),
+      removeClosedEmpty(edit),
+      keymap.of({
+        "Shift-Enter": mathNewline,
+        Escape: closeMath,
+        "Mod-a": mathSelectAll,
+        ArrowLeft: mathArrow("left"),
+        ArrowRight: mathArrow("right"),
+        ArrowUp: mathArrow("up"),
+        ArrowDown: mathArrow("down"),
+      }),
+    ]),
     blockType.of({
       id: "math-block",
       title: "Block equation",
@@ -247,7 +245,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
     }),
     inline ? defineInlineMath() : plugin.of(inlineMathAsTex),
     math.markdown,
-  );
+  ];
 }
 
 /** Without inline equations, pasted inline math (KaTeX, Wikipedia, MathML) comes in as its TeX. */
@@ -269,23 +267,22 @@ const inlineMathAsTex = new Plugin({
 });
 
 /** Inline equations: the node, its rules, ⌘⌥E and its block type. */
-const defineInlineMath = () =>
-  union(
-    nodeSpecs.of({ math_inline: mathInlineSpec }),
-    inputRule.compute([], ({ schema }) => inlineMathRules(schema)),
-    insertMathInline.keyBinding,
-    blockType.of({
-      id: "math-inline",
-      title: "Inline equation",
-      description: "Insert an equation in a line.",
-      group: "math",
-      keywords: ["math", "tex", "latex", "katex"],
-      icon: "mathInline",
-      command: insertMathInline,
-      node: "math_inline",
-      insert: mathInlineFromSelection,
-    }),
-  );
+const defineInlineMath = () => [
+  nodeSpecs.of({ math_inline: mathInlineSpec }),
+  inputRule.compute([], ({ schema }) => inlineMathRules(schema)),
+  insertMathInline.keyBinding,
+  blockType.of({
+    id: "math-inline",
+    title: "Inline equation",
+    description: "Insert an equation in a line.",
+    group: "math",
+    keywords: ["math", "tex", "latex", "katex"],
+    icon: "mathInline",
+    command: insertMathInline,
+    node: "math_inline",
+    insert: mathInlineFromSelection,
+  }),
+];
 
 /**
  * Equations as TeX between dollars, as GitHub writes them: `$x^2$` in a line (`texInLine`), and `$$`

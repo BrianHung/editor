@@ -1,13 +1,12 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { math, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 import { editorText } from "@/components/editor-text";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 
-const extension = union(basicSetup(), editorText, math());
+const extension = [basicSetup(), editorText, math()];
 
 function EquationField() {
   const finalFocus = useFinalFocus();
@@ -38,7 +37,7 @@ function EquationField() {
 export function MathEditorPartsDemo() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={'<p>Click the equation to edit its TeX: <span data-node="math-inline">e^{i\\pi} + 1 = 0</span>. A typo shows the error message.</p>'}
     >
       <Editor.Content aria-label="Math editor parts demo" className="w-full max-w-xl rounded-lg border p-4" />

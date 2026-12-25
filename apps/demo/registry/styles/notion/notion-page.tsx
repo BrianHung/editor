@@ -4,7 +4,7 @@
 import { autocompletion } from "@editor-components/autocomplete";
 import { comments } from "@editor-components/comments";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 import { pageTitleOf } from "@editor-components/page";
@@ -65,9 +65,9 @@ const notionPage = pageSetup({
   palette: notionPalette,
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
-const extension = union(comments(), suggestions(), clipboard.sourceReader.of(blockJSON));
+const extension = [comments(), suggestions(), clipboard.sourceReader.of(blockJSON)];
 /** A reaction's comment: the emoji alone, as a message the thread shows. */
-const reaction = union(composer(), message());
+const reaction = [composer(), message()];
 const reactionDoc = (emoji: string) => createState(reaction, { content: `<p>${emoji}</p>` }).doc;
 
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
@@ -171,7 +171,7 @@ function Page({
       className="relative min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px]"
     >
       {/* The room below the last block is the page's own: a click there starts a block at the end. */}
-      <PageEditor.Root defaultContent={content} setup={notionPage} extension={extension}>
+      <PageEditor.Root defaultContent={content} setup={notionPage} extensions={extension}>
         <PageHeader />
         <PageEditor.Content className="pb-24" />
         <BlockHandle palette={notionPalette} onComment={commentOnBlock(comment)} moveRows={false} moveTo={moveTo} suggestEdits lastEdited={lastEdited} />

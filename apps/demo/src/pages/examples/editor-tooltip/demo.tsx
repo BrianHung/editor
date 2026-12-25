@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -9,7 +8,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 function Buttons() {
   const view = useEditorView();
@@ -33,7 +32,7 @@ function Buttons() {
 
 export function EditorTooltipDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Rest the pointer on a button above, or Tab to it, for its tooltip and keys.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Rest the pointer on a button above, or Tab to it, for its tooltip and keys.</p>">
       <div className="flex w-full max-w-xl flex-col gap-3">
         <Buttons />
         <Editor.Content aria-label="Editor tooltip demo" />

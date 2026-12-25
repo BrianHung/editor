@@ -16,13 +16,12 @@ Add `linkPopover()` beside `link()`, then build the popover from the hook and pa
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor } from "@editor-components/react";
 
-const extension = union(basicSetup(), linkPopover());
+const extension = [basicSetup(), linkPopover()];
 
 function LinkMenu() {
   const link = useLinkPopover();
@@ -52,7 +51,7 @@ function LinkMenu() {
 
 export function App() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Select text and press ⌘K.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Select text and press ⌘K.</p>">
       <Editor.Content aria-label="Text" />
       <LinkMenu />
     </Editor.Root>

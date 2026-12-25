@@ -1,5 +1,5 @@
 import { commentsOf, comments } from "@editor-components/comments";
-import { Compartment, mode, modeOf, parseContent, union, StateEffect, skipHistory } from "@editor-components/core";
+import { Compartment, mode, modeOf, parseContent, StateEffect, skipHistory } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -21,14 +21,14 @@ import { type Action, numbers, pick, random } from "./kit";
 
 /** The Notion demo's page: flat lists, Tab nesting, a title, comments; with suggestions and modes, and a compartment to swap. */
 export const extras = Compartment.define("fuzz-extras");
-export const pageExtension = union(
+export const pageExtension = [
   pageSetup({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
   comments(),
   suggestions(),
   mode(),
-  extras.of(union()),
-);
-const swapped = union(invisibleCharacters(), focusMode());
+  extras.of([]),
+];
+const swapped = [invisibleCharacters(), focusMode()];
 
 /** A page with one of most blocks, folded and open toggles among them. */
 export const START = [
@@ -527,7 +527,7 @@ function act(editor: Editor, { kind, at }: Action) {
     case "mode":
       return mode.set(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
     case "swap":
-      return view.dispatch(StateEffect.add(state.tr, extras.reconfigure(extras.get(state) === swapped ? union() : swapped)));
+      return view.dispatch(StateEffect.add(state.tr, extras.reconfigure(extras.get(state) === swapped ? [] : swapped)));
     case "comment":
       return comment(editor, a, b, c, d);
     case "around":

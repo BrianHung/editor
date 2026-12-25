@@ -30,7 +30,6 @@ Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography,
 
 ```ts title="setup.ts"
 import { codeBlock } from "@editor-components/code-block";
-import { union } from "@editor-components/core";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
@@ -39,7 +38,7 @@ import { heading } from "@editor-components/extensions/heading";
 import { history } from "@editor-components/extensions/history";
 import { paragraph } from "@editor-components/extensions/paragraph";
 
-export const setup = union(
+export const setup = [
   doc(),
   paragraph(),
   heading({ levels: 3 }),
@@ -51,5 +50,5 @@ export const setup = union(
   bold(),
   history(),
   // …and the rest of basicSetup's extensions you keep.
-);
+];
 ```

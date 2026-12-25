@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, StateEffect, parseContent, plugin, undo, union } from "@editor-components/core";
+import { Compartment, createState, StateEffect, parseContent, plugin, undo } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -21,7 +21,7 @@ test("Yjs undo keeps working after the editor is reconfigured", async () => {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment("pm");
   const network = Compartment.define("network");
-  const extension = union(basicSetup(), yjsSync(fragment), yjsSync.undo(), network.of(union()));
+  const extension = [basicSetup(), yjsSync(fragment), yjsSync.undo(), network.of([])];
   prosemirrorToYXmlFragment(parseContent(createState(extension).schema, "<p>Hello</p>"), fragment);
   const view = new EditorView(document.createElement("div"), { state: createState(extension), dispatchTransaction });
   views.push(view);
@@ -39,7 +39,7 @@ test("Yjs undo keeps working after the editor is reconfigured", async () => {
   // Emptied again, and the edit before it is still in the stack.
   view.dispatch(view.state.tr.insertText("!", 6));
   await settle();
-  view.dispatch(StateEffect.add(view.state.tr, network.reconfigure(union())));
+  view.dispatch(StateEffect.add(view.state.tr, network.reconfigure([])));
   await settle();
   undo(view.state, view.dispatch, view);
   await settle();

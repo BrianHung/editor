@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -26,10 +25,7 @@ function Probe() {
 test("useReview steps through changes and anchors them", async () => {
   // useReview steps through the changes, wrapping around, and anchors each to its block
   render(
-    <Editor.Root
-      extension={union(basicSetup(), review())}
-      defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("One"), p("Two!"), p("Three"), p("Four")))}
-    >
+    <Editor.Root extensions={[basicSetup(), review()]} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("One"), p("Two!"), p("Three"), p("Four")))}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,

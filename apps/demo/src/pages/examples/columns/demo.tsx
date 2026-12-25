@@ -1,5 +1,4 @@
 import { columns } from "@editor-components/columns";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -7,7 +6,7 @@ import { ColumnControls } from "@/components/ui/column-controls";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, columns());
+const extension = [basicSetup(), editorText, columns()];
 
 const content = `
   <div data-node="column-list">
@@ -20,7 +19,7 @@ const content = `
 
 export function ColumnsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Columns demo" className="w-full max-w-xl pl-12" />
       <BlockHandle />
       <ColumnControls />

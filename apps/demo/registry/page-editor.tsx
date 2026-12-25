@@ -1,13 +1,13 @@
 "use client";
 
-import { type Content as DocContent, type EditorMode, type Extension, union } from "@editor-components/core";
+import type { Content as DocContent, EditorMode, Extension } from "@editor-components/core";
 import { Editor, usePhrase } from "@editor-components/react";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Palette } from "@editor-components/extensions/color";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
@@ -42,8 +42,8 @@ export const commentOnBlock = (onComment: (view: EditorView) => void) => (block:
   onComment(view);
 };
 
-/** Props for `PageEditor.Root`: `Editor.Root`'s, with the page's extensions in `setup` and yours added in `extension`. */
-export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.Root>, "extension" | "defaultContent" | "onDocChange" | "mode" | "children"> {
+/** Props for `PageEditor.Root`: `Editor.Root`'s, with the page's extensions in `setup` and yours added in `extensions`. */
+export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.Root>, "extensions" | "defaultContent" | "onDocChange" | "mode" | "children"> {
   /**
    * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
    * server renders the editor empty; pass JSON to render the content on the server.
@@ -52,12 +52,12 @@ export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.R
   /** The page's extensions, `pageSetup()` unless given: pass `pageSetup({ … })` to configure it, or your own set to replace it. Read once. */
   setup?: Extension | undefined;
   /** Extensions added to `setup`: comments, suggestions, phrases, keys of your own. Read once. */
-  extension?: Extension | undefined;
+  extensions?: Extension | undefined;
   /** Called with each new document. */
   onDocChange?: ((doc: Node) => void) | undefined;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"` (needs `suggestions` from
-   * @editor-components/review in `extension`), `"comment"` (select and comment, through the
+   * @editor-components/review in `extensions`), `"comment"` (select and comment, through the
    * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
    */
   mode?: EditorMode | undefined;
@@ -66,13 +66,12 @@ export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.R
 }
 
 /**
- * The page's editor: `setup` (`pageSetup()` by default) and your `extension` on top. It renders only its children: lay the page out
+ * The page's editor: `setup` (`pageSetup()` by default) and your `extensions` on top. It renders only its children: lay the page out
  * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
  * you want after it.
  */
-function Root({ setup = defaultPage, extension, ...props }: PageEditorRootProps) {
-  const extensions = useMemo(() => (extension ? union(setup, extension) : setup), [setup, extension]);
-  return <Editor.Root extension={extensions} {...props} />;
+function Root({ setup = defaultPage, extensions, ...props }: PageEditorRootProps) {
+  return <Editor.Root extensions={extensions ? [setup, extensions] : setup} {...props} />;
 }
 
 /** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
@@ -116,7 +115,7 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
 
 /** Props for `PageEditor`: `PageEditor.Root`'s, `PageEditor.Controls`' and the rest for the text (`PageEditor.Content`). */
 export interface PageEditorProps
-  extends Pick<PageEditorRootProps, "defaultContent" | "setup" | "extension" | "onDocChange" | "mode">,
+  extends Pick<PageEditorRootProps, "defaultContent" | "setup" | "extensions" | "onDocChange" | "mode">,
     PageEditorControlsProps,
     Omit<ComponentProps<typeof Editor.Content>, "children" | "onDocChange"> {
   /**
@@ -163,7 +162,7 @@ export interface PageEditorProps
 function Page({
   defaultContent,
   setup,
-  extension,
+  extensions,
   onDocChange,
   mode,
   className,
@@ -180,7 +179,7 @@ function Page({
   const [commenting, setCommenting] = useState(false);
   const comment = onComment ?? (onCommentSend && (() => setCommenting(true)));
   return (
-    <Root setup={setup} extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
+    <Root setup={setup} extensions={extensions} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       <Content className={className} aria-label={label} {...props} />
       <SlashMenu actions palette={palette} />
       {/* Days first, then the people and pages given. */}

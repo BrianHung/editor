@@ -1,6 +1,5 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Command, Extension } from "@editor-components/core";
 import { ResolvedPos, Node } from "prosemirror-model";
 import { Selection, SelectionBookmark } from "prosemirror-state";
 import { Mappable } from "prosemirror-transform";
@@ -42,7 +41,7 @@ interface BlockSelectionOptions {
     typingReplaces?: boolean | undefined;
     announce?: boolean | undefined;
 }
-declare function blockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): _editor_components_core.Extension;
+declare function blockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): Extension;
 declare namespace blockSelection {
     var moveUp: Command.Named;
     var moveDown: Command.Named;

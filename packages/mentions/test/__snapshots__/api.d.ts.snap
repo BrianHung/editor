@@ -56,9 +56,10 @@ declare namespace mentions {
 export { type LinkMetadata, type LinkResolver, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type PageResolver, type ResolvedMentionAttrs, mentions };
 
 // ./dates
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
 interface DateFormatOptions {
     today?: string | undefined;
     locale?: Intl.LocalesArgument | undefined;
@@ -125,7 +126,7 @@ interface MentionAttrs {
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
-declare function dateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension;
+declare function dateMentions({ locale }?: DateMentionsOptions): Extension;
 declare namespace dateMentions {
     var attrsFor: (value: string | DateValue) => MentionAttrs | null;
     var formats: readonly DateFormat[];
@@ -178,7 +179,7 @@ export { type DateFormatOptions, type DateSuggestion, type Weekday, dateLabel, d
 import * as react from "react";
 import { ReactNode, FocusEvent } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { MentionsOptions } from "@editor-components/mentions";
 type MentionViewProps = NodeViewComponentProps & {
     iconElement?: ReactNode | undefined;
@@ -219,13 +220,13 @@ type DateChange = {
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
-declare function mentions(options?: MentionsOptions): _editor_components_core.Extension;
+declare function mentions(options?: MentionsOptions): Extension;
 declare namespace mentions {
-    var views: _editor_components_core.Extension;
+    var views: Extension;
 }
-declare function dateMentions(options?: DateMentionsOptions): _editor_components_core.Extension;
+declare function dateMentions(options?: DateMentionsOptions): Extension;
 declare namespace dateMentions {
-    var views: _editor_components_core.Extension;
+    var views: Extension;
 }
 interface UseDatePicker {
     open: boolean;

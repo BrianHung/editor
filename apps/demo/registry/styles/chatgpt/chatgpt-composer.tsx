@@ -4,7 +4,7 @@ import { Composer as ComposerPrimitive } from "@editor-components/composer/react
 import { codeBlock } from "@editor-components/code-block";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { indent, keymap, Prec, union } from "@editor-components/core";
+import { indent, keymap, Prec } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
@@ -100,7 +100,7 @@ function useChatGPTMessage() {
       setTool(null);
       return true;
     };
-    return union(
+    return [
       Prec.highest(keymap.of({ Backspace: dropTool })),
       chatGPTMenus({
         onTool: setTool,
@@ -128,11 +128,11 @@ function useChatGPTMessage() {
         mentions: { selectable: false, kinds: { ...mentions.defaultKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines" },
-        leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
+        leaveCode: [codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()],
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
       codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
-    );
+    ];
   });
   return { extension, tool, setTool, effort, setEffort };
 }
@@ -166,7 +166,7 @@ export function ChatGPTComposer({
       {/* Hints under their buttons after 170ms, the next at once. */}
       <EditorTooltipProvider side="bottom" delay={170}>
         <div ref={boxRef} data-slot="chatgpt-composer" data-style="chatgpt" className={cn("style-chatgpt @container w-full", className)} {...props}>
-          <Editor.Root extension={extension}>
+          <Editor.Root extensions={extension}>
             <MessageComposer
               placeholder={placeholder}
               onSend={onSend}

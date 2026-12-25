@@ -13,7 +13,6 @@ For all of them at once, with code blocks, use [`@editor-components/basic`](../b
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history } from "@editor-components/extensions/history";
@@ -21,7 +20,7 @@ import { link } from "@editor-components/extensions/link";
 import { list } from "@editor-components/extensions/list";
 import { paragraph } from "@editor-components/extensions/paragraph";
 
-const extension = union(doc(), paragraph(), list(), bold(), link(), history());
+const extension = [doc(), paragraph(), list(), bold(), link(), history()];
 
 bold.toggle(view.state, view.dispatch);
 ```
@@ -241,11 +240,10 @@ On a page, a block can be wider than the text column. `blockWidth({ type, widths
 `clipboard` reads another editor's own block format before its HTML, through a reader in `clipboard.sourceReader`. Notion's block JSON is `clipboard.sourceReader.of(blockJSON)` from `/clipboard/block-json`:
 
 ```ts
-import { union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
 
-const pasting = union(clipboard(), clipboard.sourceReader.of(blockJSON));
+const pasting = [clipboard(), clipboard.sourceReader.of(blockJSON)];
 ```
 
 Each Notion block becomes the matching node. A block whose node the schema lacks becomes its text, such as an equation's TeX. Parsers are typed by `JSONBlock` and `JSONBlockContext`. To read a block type your own way, ahead of the source's parser, use `clipboard.blockParser` and `clipboard.inlineParser` from `/clipboard`.
@@ -290,12 +288,12 @@ const wiki = clipboard.sourceReader.of({
 Core's `filePasteHandler.of(handler)` and `fileDropHandler.of(handler)` receive files pasted into the editor or dropped on it from outside, before ProseMirror's own handling. Handlers run highest precedence first until one returns true, which prevents a drop's default. A drop handler also gets `pos`, the position under the pointer:
 
 ```ts
-import { fileDropHandler, filePasteHandler, union } from "@editor-components/core";
+import { fileDropHandler, filePasteHandler } from "@editor-components/core";
 
-const attachments = union(
+const attachments = [
   filePasteHandler.of(({ view, files }) => attach(view, files, view.state.selection.from)),
   fileDropHandler.of(({ view, files, pos }) => attach(view, files, pos)),
-);
+];
 ```
 
 Pastes without files, and drags within the editor, never reach them. `@editor-components/media` receives files this way.
