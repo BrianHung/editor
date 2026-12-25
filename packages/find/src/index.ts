@@ -85,8 +85,8 @@ export interface FindListeners {
 /** The change listeners for `listeners`, as `find({ onOpenChange, … })` gives them. */
 const findListener = ({ onOpenChange, onQueryChange }: FindListeners): Extension =>
   union(
-    changeListener(key, (state) => key.getState(state)?.open, onOpenChange),
-    changeListener(key, (state) => key.getState(state)?.query, onQueryChange),
+    changeListener(key, (value) => value.open, onOpenChange),
+    changeListener(key, (value) => value.query, onQueryChange),
   );
 
 /** What prosemirror-search looks for while find is closed: nothing. */
@@ -184,9 +184,9 @@ function findPlugin(): Plugin<PluginState> {
     key,
     state: {
       init: () => initial,
-      apply: (tr, prev) => {
+      apply: (tr, prev, before, after) => {
         const next = StateEffect.valuesOf(tr, setFind).at(-1);
-        return next && !isChangeCanceled(tr, key) ? next : prev;
+        return next && !isChangeCanceled(tr, key, { value: prev, next, before, after }) ? next : prev;
       },
     },
     props: {

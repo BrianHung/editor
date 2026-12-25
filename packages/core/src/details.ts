@@ -1,4 +1,4 @@
-import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
+import type { EditorState, PluginKey, Transaction } from "prosemirror-state";
 import { type Extension, Facet, union } from "./facet";
 import { isRemoteTransaction } from "./origin";
 
@@ -83,70 +83,84 @@ export function sourceOf(tr: Transaction, state: EditorState): ChangeSource {
 export type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
 
 /** Options for `changeListener`. */
-export interface ChangeListenerOptions {
-  /** Why the value changed: `sourceOf(tr, before)` by default. A feature that knows better (a list an answer opened, which typing asked for) says so. */
-  source?: ((tr: Transaction, before: EditorState, after: EditorState) => ChangeSource) | undefined;
+export interface ChangeListenerOptions<V = unknown> {
+  /**
+   * Why the value changed: `sourceOf(tr, before)` by default. A feature that knows better (a list an
+   * answer opened, which typing asked for) says so from its plugin's new `value`.
+   */
+  source?: ((tr: Transaction, before: EditorState, value: V) => ChangeSource) | undefined;
 }
 
 /** One listener, told when its value changes; whether it canceled. */
 interface Watch {
   readonly field: PluginKey;
-  hear(tr: Transaction, before: EditorState, after: EditorState): boolean;
+  hear(tr: Transaction, change: ProposedChange<unknown>): boolean;
 }
 
 const changeListenerFacet = Facet.define<Watch>({ name: "changeListener" });
 
 /**
  * Hear a value a feature keeps in its plugin's state (`field`, the plugin's key) as a transaction
- * would change it, before the change is applied: `changeListener(key, isOpen, onOpenChange)`.
- * `select` reads the value from a state; `undefined` says there is none (a closed list's query),
- * and a change to or from none isn't heard. `details.cancel()` refuses the transaction, or, where
- * it also changed the document, keeps the edit and leaves the feature's own change out: its
- * plugin's `apply` asks `isChangeCanceled(tr, field)`. Listeners are told in precedence order,
- * before `Editor.Root`'s `onStateChange`, by every dispatch (`applyDispatch`); none hears a change
+ * changes it, before the change is kept: `changeListener(key, (value) => !!value.open, onOpenChange)`.
+ * `select` reads the value from the plugin's state, and the state it is in (the new one has its
+ * document and selection); `undefined` says there is none (a closed list's query), and a change to
+ * or from none isn't heard. The plugin's `apply` asks `isChangeCanceled`, which tells the listeners;
+ * `details.cancel()` leaves the feature's change out, and the rest of the transaction (its edit,
+ * its selection) is kept. Listeners are told in precedence order, once for each transaction a
+ * dispatch applies (`applyDispatch`), before `Editor.Root`'s `onStateChange`; none hears a change
  * one before it canceled. A listener must not dispatch: what it hears isn't applied yet.
  */
-export function changeListener<T>(
-  field: PluginKey,
-  select: (state: EditorState) => T | undefined,
+export function changeListener<V, T>(
+  field: PluginKey<V>,
+  select: (value: V, state: EditorState) => T | undefined,
   listener: ChangeListener<T> | undefined,
-  { source }: ChangeListenerOptions = {},
+  { source }: ChangeListenerOptions<V> = {},
 ): Extension {
   if (!listener) return union();
   return changeListenerFacet.of({
     field,
-    hear(tr, before, after) {
-      const was = select(before);
-      const now = select(after);
+    hear(tr, { value, next, before, after }: ProposedChange<V>) {
+      const was = select(value, before);
+      const now = select(next, after);
       if (was === undefined || now === undefined || Object.is(was, now)) return false;
-      const details = changeDetails(source ? source(tr, before, after) : sourceOf(tr, before));
+      const details = changeDetails(source ? source(tr, before, next) : sourceOf(tr, before));
       listener(now, details);
       return details.isCanceled;
     },
   });
 }
 
-/** The meta that lists the fields whose change a listener canceled, on a transaction kept for its edit. */
-const canceledKey = new PluginKey<readonly PluginKey[]>("canceledChanges");
+/** What a plugin's `apply` would make of its value: `value` before `tr`, in `before`, and `next`, in `after`, the state being made. */
+export interface ProposedChange<V> {
+  readonly value: V;
+  readonly next: V;
+  readonly before: EditorState;
+  readonly after: EditorState;
+}
 
-/**
- * Whether a change listener canceled what `tr` does to the value in `field`'s plugin state, where
- * `tr` also changed the document and so was kept: the plugin's `apply` leaves its own change out.
- */
-export const isChangeCanceled = (tr: Transaction, field: PluginKey): boolean => !!tr.getMeta(canceledKey)?.includes(field);
+/** Whether a dispatch is applying, so its change listeners hear what plugins make of their values. */
+let hearing = 0;
 
-/**
- * @internal Tell the change listeners what `tr`, applied to `before`, would make of their values in
- * `after`. Null where one refused it; otherwise the fields whose change was canceled, which `tr`
- * now says (`isChangeCanceled`), and which apply again without their change.
- */
-export function decideChange(tr: Transaction, before: EditorState, after: EditorState): readonly PluginKey[] | null {
-  const canceled: PluginKey[] = [];
-  for (const watch of changeListenerFacet.get(before)) {
-    if (canceled.includes(watch.field) || !watch.hear(tr, before, after)) continue;
-    if (!tr.docChanged) return null;
-    canceled.push(watch.field);
+/** @internal Run `apply` with the change listeners hearing what the plugins' `apply` make: a dispatch's, never a state's made aside. */
+export function hearingChanges<T>(apply: () => T): T {
+  hearing++;
+  try {
+    return apply();
+  } finally {
+    hearing--;
   }
-  if (canceled.length) tr.setMeta(canceledKey, canceled);
-  return canceled;
+}
+
+/**
+ * In `field`'s plugin's `apply`: tell the change listeners on `field` what `tr` does to its value,
+ * and whether one canceled it, in which case `apply` returns the value without its own change
+ * (the old one, or for a transaction that edits, the old one mapped through the edit).
+ * `apply: (tr, value, before, after) => { const next = …; return isChangeCanceled(tr, key, { value, next, before, after }) ? value : next; }`.
+ * Each listener hears each change once, as the dispatch applies it; outside a dispatch (a state
+ * applied in a test or on a server) none is told, and it is false.
+ */
+export function isChangeCanceled<V>(tr: Transaction, field: PluginKey<V>, change: ProposedChange<V>): boolean {
+  if (!hearing || change.value === change.next) return false;
+  for (const watch of changeListenerFacet.get(change.before)) if (watch.field === field && watch.hear(tr, change)) return true;
+  return false;
 }

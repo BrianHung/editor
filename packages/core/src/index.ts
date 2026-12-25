@@ -75,7 +75,7 @@ export {
   wrapItem,
 } from "./menu";
 
-// Why a change happened, and the listeners that hear it before it is kept and can refuse it.
+// Why a change happened, and the listeners that hear it before it is kept and can leave it out.
 export {
   type ChangeDetails,
   type ChangeListener,
@@ -85,6 +85,7 @@ export {
   changeListener,
   isChangeCanceled,
   markSource,
+  type ProposedChange,
   sourceOf,
 } from "./details";
 

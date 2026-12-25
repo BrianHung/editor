@@ -397,7 +397,7 @@ export interface CommentsOptions {
 }
 
 /** The change listener for `onActiveChange`, as `comments(…)` gives it. */
-export const activeListener = (listener: ChangeListener<string | null> | undefined) => changeListener(key, (state) => key.getState(state)?.active, listener);
+export const activeListener = (listener: ChangeListener<string | null> | undefined) => changeListener(key, (value) => value.active, listener);
 
 /** What `tr`'s effects make of the comments, in order: `sequence(comments.add(a), comments.add(b))` adds both. `told` says whether any did. */
 function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
@@ -443,7 +443,7 @@ export function commentsPlugin(): Plugin<PluginState> {
     key,
     state: {
       init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, journal: emptyJournal }),
-      apply(tr, prev, _before, state) {
+      apply(tr, prev, before, state) {
         const history = isHistoryTransaction(tr, state);
         let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
         let restored = false;
@@ -466,9 +466,11 @@ export function commentsPlugin(): Plugin<PluginState> {
         const effects = applyCommentEffects(tr, { comments, journal, active: prev.active });
         ({ comments, journal } = effects);
         const { told } = effects;
+        const exists = (id: string | null) => (id && comments.some((c) => c.id === id) ? id : null);
         // A listener canceled the change of the active comment: the one before stays, where it still is.
-        const wanted = isChangeCanceled(tr, key) ? prev.active : effects.active;
-        const active = wanted && comments.some((c) => c.id === wanted) ? wanted : null;
+        const proposed = exists(effects.active);
+        const canceled = isChangeCanceled(tr, key, { value: prev, next: { ...prev, active: proposed }, before, after: state });
+        const active = canceled ? exists(prev.active) : proposed;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged
             ? { ...prev, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }

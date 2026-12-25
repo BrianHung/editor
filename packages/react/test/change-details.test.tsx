@@ -89,7 +89,13 @@ const key = new PluginKey<number>("count");
 const counted = plugin.of(
   new Plugin({
     key,
-    state: { init: () => 0, apply: (tr, value) => (isChangeCanceled(tr, key) ? value : (effectValues(tr, count).at(-1) ?? value)) },
+    state: {
+      init: () => 0,
+      apply: (tr, value, before, after) => {
+        const next = effectValues(tr, count).at(-1) ?? value;
+        return isChangeCanceled(tr, key, { value, next, before, after }) ? value : next;
+      },
+    },
   }),
 );
 
@@ -101,7 +107,7 @@ test("onStateChange never hears a canceled change", async () => {
     counted,
     changeListener(
       key,
-      (state) => key.getState(state),
+      (value) => value,
       (value, details) => {
         if (value === 2) details.cancel();
       },
@@ -115,6 +121,7 @@ test("onStateChange never hears a canceled change", async () => {
   );
   await act(async () => {});
   for (const value of [1, 2, 3]) await act(async () => void view.dispatch(StateEffect.add(view.state.tr, count.of(value))));
-  expect(heard).toEqual([1, 3]);
+  // The canceled one is kept without its change: the count it heard stays 1.
+  expect(heard).toEqual([1, 1, 3]);
   expect(key.getState(view.state)).toBe(3);
 });
