@@ -1,4 +1,5 @@
-import { type EditorMode, modeOf, redescribeDoc } from "@editor-components/core";
+import { type EditorMode, modeOf } from "@editor-components/core";
+import { redescribeDoc } from "./redescribe";
 import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps, CSSProperties } from "react";
 import { useEditorState, usePhrase } from "../hooks";

@@ -12,6 +12,7 @@ export { image } from "./image";
 export type { ImageAttrs } from "./image";
 export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./schema";
 export type { MediaAlign, MediaAttrs, MediaFigureAttrs, MediaWidth } from "./schema";
+export type { MediaResizeSide } from "./resize";
 export { uploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./uploader";
 export { mediaUpload, type MediaUploader, type MediaUploadOptions, type MediaUploadProgress } from "./uploader";
 export { video } from "./video";

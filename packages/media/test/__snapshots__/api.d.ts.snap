@@ -186,17 +186,18 @@ declare const mediaBlock: {
     retryUpload: typeof retryMediaUpload;
     pasteURL: typeof pasteMediaURL;
 };
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFigureAttrs, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrs, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
+type MediaResizeSide = "left" | "right" | "bottom";
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFigureAttrs, type MediaFileOptions, type MediaMeasureOptions, type MediaResizeSide, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrs, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
 
 // ./react
 import * as react from "react";
 import { CSSProperties, PointerEvent, KeyboardEvent, ComponentType } from "react";
 import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
-import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
+import { MediaAlign, MediaWidth, MediaResizeSide, MediaFileOptions, FileAttrs } from "@editor-components/media";
+export { MediaResizeSide } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import { ChangeSource, Extension } from "@editor-components/core";
 import { BlockWidth } from "@editor-components/extensions/block-width";
-type MediaResizeSide = "left" | "right" | "bottom";
 type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
 interface MediaBlockOptions {
     source?: string | undefined;
@@ -427,4 +428,4 @@ interface UseFileBlock extends FileAttrs {
     remove: () => void;
 }
 declare function useFileBlock(): UseFileBlock;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaPicker, useMediaToolbar, video };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaPicker, useMediaToolbar, video };

@@ -139,7 +139,7 @@ export { copyTransaction } from "./correct";
 /** @internal */
 export { changeDetails } from "./details";
 /** @internal */
-export { flushDOM, readMutations, redescribeDoc } from "./view-internals";
+export { flushDOM, readMutations } from "./view-internals";
 /** @internal */
 export { formatFileSize, isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
 /** @internal */
