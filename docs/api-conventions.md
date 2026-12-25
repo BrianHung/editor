@@ -441,9 +441,10 @@ The registry's items are written as shadcn/ui writes its parts, on the user's ow
 
 One convention, in parts, node views, `toDOM` and CSS alike, so a style selects anything the same way:
 
-- **An element that draws a node** has `data-node="<node name>"`, the ProseMirror name: a callout is
-  `<aside data-node="callout">`, a column row `[data-node="column_list"]`, a to-do
-  `[data-node="checklist_item"]`. Its `toDOM`, its node view and its `parseDOM` rule all use it.
+- **An element that draws a node** has `data-node="<node name>"`, the ProseMirror name in
+  kebab-case, as `data-in` and `data-after` write it, since Tailwind reads `_` in a variant as a
+  space: a callout is `<aside data-node="callout">`, a column row `[data-node="column-list"]`, a
+  to-do `[data-node="checklist-item"]`. Its `toDOM`, its node view and its `parseDOM` rule all use it.
 - **A part, inside a node or beside it**, has `data-slot="<feature>-<part>"`: `checklist-box`,
   `mention-icon`, `callout-body`, `toggle-button`, `page-cover`, `media-block` (the figure every media
   node view draws, beside its `data-node`), `collaborator-caret`.

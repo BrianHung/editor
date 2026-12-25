@@ -28,7 +28,7 @@ declare module "@editor-components/extensions/clipboard" {
 
 /*
  * Each kind of Notion's block as the HTML this editor writes for its node (`data-node="callout"`, a
- * to-do's `role="checkbox"`, `data-node="math_block"`), which that node's own parse rules read. A
+ * to-do's `role="checkbox"`, `data-node="math-block"`), which that node's own parse rules read. A
  * schema without the node reads the words in it, so a kind needs no parser per extension.
  */
 
@@ -65,7 +65,7 @@ const blockKinds: readonly PastedBlockParser<"block-json">[] = [
     toHTML: (b, ctx) => item({ role: "checkbox", "aria-checked": String(ctx.text(b, "checked") === "Yes") })(b, ctx),
   },
   // Its title the summary, the blocks under it folded.
-  { source: "block-json", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle_list" }), toHTML: item() },
+  { source: "block-json", type: "toggle", list: (ctx) => ctx.el("ul", { "data-node": "toggle-list" }), toHTML: item() },
   { source: "block-json", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
   {
     source: "block-json",
@@ -92,7 +92,7 @@ const blockKinds: readonly PastedBlockParser<"block-json">[] = [
       return [ctx.el("pre", id ? { "data-language": id } : {}, ctx.el("code", {}, ctx.text(b, "title")))];
     },
   },
-  { source: "block-json", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))] },
+  { source: "block-json", type: "equation", toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math-block" }, ctx.text(b, "title"))] },
   { source: "block-json", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
   {
     source: "block-json",
@@ -125,7 +125,7 @@ const inlineKinds: readonly PastedInlineParser<"block-json">[] = [
   {
     source: "block-json",
     annotation: "e",
-    toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math_inline" }, tex) : null),
+    toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math-inline" }, tex) : null),
   },
   {
     source: "block-json",

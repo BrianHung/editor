@@ -464,7 +464,7 @@ test("Shift-↑ steps into an open list a line at a time", async () => {
 test("Shift-↑ from a toggle takes in only the line above it", () => {
   // Shift-↑ from a toggle selected from inside takes in only the line above it, the last of the list before, as Notion's does; Shift-↓ gives it back
   const { view, press } = page(
-    `<ul><li><p>first</p><ul><li><p>nested</p></li></ul></li></ul><ul data-node="toggle_list"><li><p>Toggle</p><p>inside</p><p>second</p></li></ul>`,
+    `<ul><li><p>first</p><ul><li><p>nested</p></li></ul></li></ul><ul data-node="toggle-list"><li><p>Toggle</p><p>inside</p><p>second</p></li></ul>`,
   );
   let inside = 0;
   view.state.doc.descendants((node, pos) => void (node.textContent === "inside" && node.isTextblock && (inside = pos + 1)));

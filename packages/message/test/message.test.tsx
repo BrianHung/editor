@@ -175,7 +175,7 @@ test("copy: one block's text, or Markdown across blocks", () => {
   const lines = textIn(code);
   const all = copy(root, lines, 0, lines, lines.textContent?.length ?? 0);
   expect(all.get("text/plain")).toBe("git push origin -u new\ngit push origin --delete old");
-  expect(all.get("text/html")).toMatch(/^<pre data-language="bash"><code>git push/);
+  expect(all.get("text/html")).toMatch(/^<pre data-language="bash"><code data-slot="code-text">git push/);
 
   const word = textIn(root.querySelector("p strong"));
   expect(copy(root, word, 0, word, 2).get("text/plain")).toBe("wh");

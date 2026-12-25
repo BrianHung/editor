@@ -134,11 +134,11 @@ function withAttrs(spec: NodeSpec, extra: NodeAttrSpec[]): NodeSpec {
 }
 
 /** The attributes object a DOMOutputSpec array may have second: a plain object, not a child spec or a DOM node. */
-const isAttrsObject = (value: unknown): value is Record<string, string> =>
+export const isAttrsObject = (value: unknown): value is Record<string, string> =>
   typeof value === "object" && value !== null && !Array.isArray(value) && !("nodeType" in value && value.nodeType);
 
 /** A DOMOutputSpec written as an array: `["p", attrs?, ...content]`. */
-const isArraySpec = (spec: DOMOutputSpec): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
+export const isArraySpec = (spec: unknown): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
 
 /** @internal `spec` with `attrs` on its outer element, an array spec's or an element's; a style joins the one it has. */
 export function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec {

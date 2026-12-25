@@ -63,3 +63,31 @@ test("phone: the toolbar's Turn into opens on the screen", async ({ page }) => {
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
+
+test("phone: the docked toolbar scrolls the selection clear", async ({ page }) => {
+  // a word selected where the docked toolbar comes up is scrolled above it, and stays there as the toolbar shows
+  await page.goto("/examples/page-editor/");
+  const text = page.getByLabel("Page text", { exact: true });
+  await text.locator(":scope > p").first().tap();
+  // Lines enough to scroll, then the last one at the very foot of the screen.
+  await page.keyboard.press("ControlOrMeta+End");
+  for (let i = 0; i < 30; i++) await page.keyboard.press("Enter");
+  await page.keyboard.type("Select this word at the foot");
+  const line = text.getByText("Select this word at the foot");
+  await line.evaluate((p) => window.scrollBy(0, p.getBoundingClientRect().bottom - window.innerHeight + 4));
+  // "this", as a long press selects a word: by touch, which never scrolls the text.
+  await line.tap();
+  await line.evaluate((p) => {
+    const node = document.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode()!;
+    document.getSelection()!.setBaseAndExtent(node, 7, node, 11);
+  });
+  const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await expect(bar).toBeVisible();
+  await expect
+    .poll(async () => {
+      const top = (await bar.boundingBox())!.y;
+      const word = await page.evaluate(() => document.getSelection()!.getRangeAt(0).getBoundingClientRect().bottom);
+      return word <= top;
+    })
+    .toBe(true);
+});

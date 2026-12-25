@@ -35,7 +35,7 @@ test("an equation drawn by Editor.Static renders with KaTeX", async () => {
   );
   // Give KaTeX (a dynamic import) and the faces every chance to load.
   for (let i = 0; i < 20; i++) await act(() => new Promise((r) => setTimeout(r, 25)));
-  const equation = container.querySelector("[data-node=math_inline]")!;
+  const equation = container.querySelector("[data-node=math-inline]")!;
   expect(equation.hasAttribute("data-loading")).toBe(false);
   expect(equation.querySelector(".katex")).not.toBeNull();
 });

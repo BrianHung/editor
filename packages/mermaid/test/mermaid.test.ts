@@ -34,7 +34,7 @@ describe("a Mermaid code block", () => {
     // a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing
     current = setup(
       union(basicSetup(), mermaid()),
-      '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
+      '<figure data-node="code-figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
     );
     const { view, run } = current;
     const diagram = () => mermaid.codePreviewOf(view.state.doc.child(0).child(0));

@@ -19,6 +19,7 @@ const STATES = new Set(
     "empty",
     "expanded",
     "fill",
+    "faded",
     "focus-mode",
     "focused",
     "folded",
@@ -80,6 +81,31 @@ for (const file of files) {
 if (bad.length) {
   console.error(
     `A bare data-* flag that isn't a known state. An element that draws a node takes data-node="<node name>", a part data-slot="<feature>-<part>"; a new state goes in scripts/check-data-attrs.mjs.\n${bad.join("\n")}`,
+  );
+  process.exit(1);
+}
+
+// Tailwind reads `_` in a variant's value as a space, so `data-[node=math_block]` selects
+// `[data-node="math block"]`, which nothing has. The editor writes its names kebab-case (`data-node`,
+// `data-in`, `data-after`), so a value with `_` in a `data-*` selector never matches.
+// A variant is `data-[…]`, or an arbitrary one, `[[data-…]…]`; a selector in code (`li[data-type=todo_item]`) is HTML's own.
+const SNAKE = /(?:data-\[[a-z-]+|\[\[data-[a-z-]+)[\^$*~|]?=["']?[a-z0-9-]*_[a-z0-9_-]*/g;
+const sources = execFileSync("git", ["ls-files", "packages/*/src/**", "apps/demo/registry/**", "apps/demo/src/**", "apps/demo/e2e/**", "apps/site/**"], {
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter((f) => /\.(tsx?|mdx?|css)$/.test(f));
+const snake = [];
+for (const file of sources) {
+  readFileSync(file, "utf8")
+    .split("\n")
+    .forEach((line, i) => {
+      for (const [match] of line.matchAll(SNAKE)) snake.push(`${file}:${i + 1}: ${match}`);
+    });
+}
+if (snake.length) {
+  console.error(
+    `A data-* selector whose value has "_", which Tailwind reads as a space: write the name kebab-case (data-[node=math-block]).\n${snake.join("\n")}`,
   );
   process.exit(1);
 }

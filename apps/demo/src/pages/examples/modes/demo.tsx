@@ -87,7 +87,7 @@ export function ModesDemo() {
       <PageEditor.Root
         extension={extension}
         mode={mode}
-        defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
+        defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
       >
         <PageEditor.Content className="pl-10" aria-label="Page in modes" />
         <SlashMenu />

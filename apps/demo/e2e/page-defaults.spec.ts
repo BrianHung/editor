@@ -178,7 +178,7 @@ test("the toolbar and block menu have Comment actions", async ({ page }) => {
   await expect(toolbar.getByRole("button", { name: "Comment" })).toBeVisible();
   await selectWord(page);
   await toolbar.getByRole("button", { name: "Equation" }).click();
-  await expect(line.locator("[data-node=math_inline]")).toHaveCount(1);
+  await expect(line.locator("[data-node=math-inline]")).toHaveCount(1);
 
   // The block menu, from the handle.
   const heading = text.locator(":scope > h2");
@@ -199,7 +199,7 @@ test("the / menu keeps a query with a space", async ({ page }) => {
   await page.keyboard.type("/2 col");
   await expect(menu.getByRole("option", { name: /^2 columns/ })).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(text.locator("[data-node=column_list]")).toHaveCount(1);
+  await expect(text.locator("[data-node=column-list]")).toHaveCount(1);
 });
 
 test("a drag or Shift-click across blocks selects them", async ({ page }) => {
@@ -337,7 +337,7 @@ test("Turn into offers a block equation and columns", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Turn into" }).hover();
   await expect(page.getByRole("menuitemradio", { name: "2 columns" })).toBeVisible();
   await page.getByRole("menuitemradio", { name: "Block equation" }).click();
-  await expect(text.locator("[data-node=math_block]")).toHaveCount(1);
+  await expect(text.locator("[data-node=math-block]")).toHaveCount(1);
 });
 
 test("resting on a link shows its address", async ({ page }) => {
@@ -391,9 +391,9 @@ test("Shift+Tab on a toggle's bullet lifts it after", async ({ page }) => {
   await page.keyboard.type("tog");
   await page.keyboard.press("Enter");
   await page.keyboard.type("- a");
-  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("a");
+  await expect(text.locator("[data-node=toggle-list] ul > li")).toHaveText("a");
   await page.keyboard.press("Shift+Tab");
-  await expect(text.locator(":scope > [data-node=toggle_list] > li > p")).toHaveText(["tog"]);
+  await expect(text.locator(":scope > [data-node=toggle-list] > li > p")).toHaveText(["tog"]);
   await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(1);
 });
 
@@ -410,10 +410,10 @@ test("Tab on a bullet after a toggle nests it inside", async ({ page }) => {
   await page.keyboard.press("Shift+Tab");
   await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(1);
   await page.keyboard.press("Tab");
-  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("a");
+  await expect(text.locator("[data-node=toggle-list] ul > li")).toHaveText("a");
   await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(0);
   await page.keyboard.type("b");
-  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("ab");
+  await expect(text.locator("[data-node=toggle-list] ul > li")).toHaveText("ab");
 });
 
 test("in a phone-narrow window the handle sits over the line", async ({ page }) => {

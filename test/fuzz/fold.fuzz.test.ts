@@ -80,8 +80,8 @@ function pageOf(lists: Lists, next: () => number): string {
     const r = next();
     // A summary that is a divider, as a pasted toggle can start: folding selects it.
     const summary = lists === "flat" && r < 0.1 ? "<hr>" : p();
-    if (r < 0.35) return `<div data-node="toggle_heading"><h2>T${n++}</h2>${body}</div>`;
-    return lists === "flat" ? `<ul><li data-list-kind="toggle">${summary}${body}</li></ul>` : `<ul data-node="toggle_list"><li>${summary}${body}</li></ul>`;
+    if (r < 0.35) return `<div data-node="toggle-heading"><h2>T${n++}</h2>${body}</div>`;
+    return lists === "flat" ? `<ul><li data-list-kind="toggle">${summary}${body}</li></ul>` : `<ul data-node="toggle-list"><li>${summary}${body}</li></ul>`;
   };
   const block = (depth: number): string => {
     const r = next();
@@ -287,7 +287,7 @@ for (const lists of ["nested", "flat"] as const)
 // One named example of each kind the fuzzer covers, to read as documentation, and one it can't:
 // a folded toggle deleted outright, as a command's own transaction does, never passing its fold on.
 test("deleting a folded toggle doesn't fold the next", () => {
-  const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
+  const ed = setup(basicSetup(), `<ul data-node="toggle-list"><li><p>A</p><p>a body</p></li><li><p>B</p><p>b body</p></li></ul>`);
   expect(ed.run(folding.toggleAt(1))).toBe(true);
   const { state } = ed.view;
   ed.view.dispatch(state.tr.delete(1, 1 + state.doc.child(0).child(0).nodeSize));
@@ -298,7 +298,7 @@ test("deleting a folded toggle doesn't fold the next", () => {
 
 test("Enter mid folded summary splits into the next toggle", () => {
   // Enter in the middle of a folded summary starts the next toggle with its tail, the body still folded under the first half
-  const ed = setup(basicSetup(), `<ul data-node="toggle_list"><li><p>AB</p><p>body</p></li></ul>`);
+  const ed = setup(basicSetup(), `<ul data-node="toggle-list"><li><p>AB</p><p>body</p></li></ul>`);
   expect(ed.run(folding.toggleAt(1))).toBe(true);
   ed.select(4);
   ed.run(enter);
@@ -308,7 +308,7 @@ test("Enter mid folded summary splits into the next toggle", () => {
 });
 
 test("Tab on a folded flat toggle takes its body with it", () => {
-  const ed = setup(flatListSetup(), `<ul><li><p>x</p></li></ul><ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+  const ed = setup(flatListSetup(), `<ul><li><p>x</p></li></ul><ul data-node="toggle-list"><li><p>A</p><p>a body</p></li></ul>`);
   expect(ed.run(folding.toggleAt(5))).toBe(true);
   ed.select(7);
   ed.run(indent);

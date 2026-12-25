@@ -44,7 +44,7 @@ import { NotionMenus, notionMentions } from "@/registry/styles/notion/notion-men
 import { NotionToolbar } from "@/registry/styles/notion/notion-toolbar";
 import "@/registry/blocks/notion-page/notion.css";
 
-const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
+const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math-inline">0.1\\%</span> for a day.</p><p></p>`;
 
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
 // the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any

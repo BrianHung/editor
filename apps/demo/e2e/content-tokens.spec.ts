@@ -9,9 +9,9 @@ import { expect, test } from "./test";
 const BLOCKS = `
   <h2>Heading</h2>
   <p>Text with <a href="#">a link</a></p>
-  <div data-node="checklist_item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
-  <div data-node="checklist_item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>Done</p></div></div>
-  <ul data-node="toggle_list"><li><p><span data-slot="toggle-button" aria-expanded="true"></span>Toggle</p></li></ul>
+  <div data-node="checklist-item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
+  <div data-node="checklist-item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>Done</p></div></div>
+  <ul data-node="toggle-list"><li><p><span data-slot="toggle-button" aria-expanded="true"></span>Toggle</p></li></ul>
   <pre><code>${"long line ".repeat(40)}</code></pre>
   <hr>
   <p>Inline <code>code</code></p>
@@ -49,13 +49,13 @@ const measure = (page: Page) =>
     const check = style('[data-checked="true"] [data-slot=checklist-box]', "::after");
     const code = $("pre code") as HTMLElement;
     // From the top of the summary's line: (24px - the 20px button) / 2, then the offset.
-    const line = rect("[data-slot=toggle-button]").top - rect("[data-node=toggle_list] p").top;
+    const line = rect("[data-slot=toggle-button]").top - rect("[data-node=toggle-list] p").top;
     return {
       box: `${box.width} ${box.borderTopWidth} ${box.borderTopColor} ${box.borderTopLeftRadius}`,
-      gap: style("[data-node=checklist_item]").columnGap,
+      gap: style("[data-node=checklist-item]").columnGap,
       check: `${check.display} ${check.maskSize.split(" ")[0]}`,
       glyph: check.maskImage.includes("M12.7") ? "tick" : check.maskImage,
-      text: `${style("p").padding} ${style("h2").padding} ${style("[data-node=checklist_item]").padding}`,
+      text: `${style("p").padding} ${style("h2").padding} ${style("[data-node=checklist-item]").padding}`,
       heading: style("h2").letterSpacing,
       toggle: line,
       wraps: code.scrollWidth <= (code.parentElement as HTMLElement).clientWidth,

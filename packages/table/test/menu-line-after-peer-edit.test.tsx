@@ -52,7 +52,8 @@ test("the open menu's line follows a row a peer adds above it", async () => {
     addRow(tr, { table, map: TableMap.get(table), tableStart: 1, left: 0, top: 0, right: 1, bottom: 1 }, 0);
     view.dispatch(tr);
   });
-  await act(async () => controls.run(table.removeLineAt));
+  const [remove] = controls.lineItems([{ name: "delete", label: "Delete", command: table.removeLineAt }]);
+  await act(async () => void remove!.run(view.state, view.dispatch, view));
   // "b" was the row whose menu was open.
   expect(view.state.doc.firstChild!.textContent).toBe("a");
 });

@@ -41,7 +41,7 @@ test("the IME's commit Enter in an equation field is the IME's", async ({ page }
   // the Enter that commits IME text in an equation's field is the IME's; the next one closes it
   await page.goto("/examples/math/");
   const editor = page.getByLabel("Math demo", { exact: true });
-  const equation = editor.locator("[data-node=math_inline]");
+  const equation = editor.locator("[data-node=math-inline]");
   await equation.click();
   const field = page.getByRole("textbox", { name: "Equation (LaTeX)" });
   await expect(field).toBeFocused();

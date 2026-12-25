@@ -1,10 +1,12 @@
-import { type AttributesFor, type Extension, markAttributes, plugin, union } from "@editor-components/core";
-import { attributedMarkSpec, hasMarkComponents, componentsOf } from "@editor-components/core/binding";
+import { type AttributesFor, type Extension, markAttributes, nodeAttributes, plugin, union } from "@editor-components/core";
+import { attributedMarkSpec, attributedNodeSpec, componentsOf, drawnByFramework, nodePartsOf } from "@editor-components/core/binding";
 import { type MarkViewComponentProps, type NodeViewComponentProps, reactKeys, useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import type { DOMOutputSpec, Mark } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { type ComponentType, type CSSProperties, createElement, forwardRef, type ReactNode, type Ref } from "react";
+import { type ComponentType, type CSSProperties, createElement, forwardRef, type ReactNode, type Ref, useMemo } from "react";
 import { nodeViewsOf } from "./components";
+import { styleObject } from "./attributes";
+import { useEditorState } from "./hooks";
 
 /** What react-prosemirror's `<ProseMirror>` draws the editor's nodes and marks with. */
 export interface ViewComponents {
@@ -16,39 +18,74 @@ const keys = plugin.of(reactKeys());
 
 /**
  * What the state of a react-prosemirror `<ProseMirror>` of the app's own needs: react-prosemirror's
- * `reactKeys()`, and marks drawn by components, which add `markAttributes`. Give the view
+ * `reactKeys()`, and marks and nodes' parts drawn by components, which add `markAttributes` and the parts' `nodeAttributes`. Give the view
  * `viewComponentsOf(state)` and `useEditorDispatch(setState)`.
  */
 export function ownedView(): Extension {
-  return union(keys, drawsMarks);
+  return union(keys, drawsComponents);
 }
 
-/** Every `<ProseMirror>` this package draws, and an owned one, draws marks with `viewComponentsOf`'s components, never the view's mark views. */
-export const drawsMarks: Extension = hasMarkComponents.of(true);
-
-const drawn = new WeakMap<object, WeakMap<object, ViewComponents>>();
+/**
+ * Every `<ProseMirror>` this package draws, and an owned one, draws marks and nodes with parts with
+ * `viewComponentsOf`'s components, never the view's own mark and node views: react-prosemirror puts
+ * an element of its own around a node view's, which would take the node's attributes from its parts' parent.
+ */
+export const drawsComponents: Extension = drawnByFramework.of(true);
 
 /**
  * The components `<ProseMirror>` draws `state`'s nodes and marks with: the editor's `nodeComponents`
- * and `markComponents`, and for a mark with `markAttributes` and no component of its own, its
- * `toDOM` with them added. The same records while those are, so react-prosemirror keeps its views.
+ * and `markComponents`; for a node with parts (`nodeParts`) and no component of its own, its
+ * `toDOM` with its parts' `nodeAttributes`; and for a mark with `markAttributes` and no component of
+ * its own, its `toDOM` with them added. The same records while those are, so react-prosemirror keeps its views.
  */
 export function viewComponentsOf(state: EditorState): ViewComponents {
-  const components = componentsOf(state);
-  const attributes = markAttributes.get(state);
-  let byAttributes = drawn.get(components);
-  if (!byAttributes) drawn.set(components, (byAttributes = new WeakMap()));
-  let views = byAttributes.get(attributes);
-  if (!views) {
-    const { nodes, marks } = components;
+  const { nodes, marks } = componentsOf(state);
+  const nodeViewComponents = cached(nodeViews, nodes, nodePartsOf(state), (parts) => {
+    const drawn = Object.entries(parts).filter(([name]) => !(name in nodes));
+    return drawn.length ? { ...Object.fromEntries(drawn.map(([name, list]) => [name, partsNode(list)])), ...nodeViewsOf(nodes) } : nodeViewsOf(nodes);
+  });
+  const markViewComponents = cached(markViews, marks, markAttributes.get(state), (attributes) => {
     const given = Object.entries(attributes).filter(([name]) => !(name in marks));
-    views = {
-      nodeViewComponents: nodeViewsOf(nodes),
-      markViewComponents: given.length ? { ...Object.fromEntries(given.map(([name, list]) => [name, attributedMark(list)])), ...marks } : marks,
-    };
-    byAttributes.set(attributes, views);
+    return given.length ? { ...Object.fromEntries(given.map(([name, list]) => [name, attributedMark(list)])), ...marks } : marks;
+  });
+  return cached(views, nodeViewComponents, markViewComponents, () => ({ nodeViewComponents, markViewComponents }));
+}
+
+type Cache<A extends object, B extends object, T> = WeakMap<A, WeakMap<B, T>>;
+const nodeViews: Cache<object, object, ViewComponents["nodeViewComponents"]> = new WeakMap();
+const markViews: Cache<object, object, ViewComponents["markViewComponents"]> = new WeakMap();
+const views: Cache<object, object, ViewComponents> = new WeakMap();
+
+/** What `make` makes of `a` and `b`, made once for each pair. */
+function cached<A extends object, B extends object, T>(cache: Cache<A, B, T>, a: A, b: B, make: (b: B) => T): T {
+  let byB = cache.get(a);
+  if (!byB) cache.set(a, (byB = new WeakMap()));
+  let made = byB.get(b);
+  if (made === undefined) byB.set(b, (made = make(b)));
+  return made;
+}
+
+/** Each list of parts' component, so a node keeps its component while its parts are the same. */
+const withParts = new WeakMap<readonly string[], ComponentType<NodeViewComponentProps>>();
+
+/**
+ * A node drawn as its `toDOM`, with `parts` given their `nodeAttributes`: react-prosemirror's own
+ * drawing of a node, which has no element around it, with the parts' attributes added.
+ */
+function partsNode(parts: readonly string[]): ComponentType<NodeViewComponentProps> {
+  let drawn = withParts.get(parts);
+  if (!drawn) {
+    // biome-ignore lint/correctness/noComponentHookFactories: made once for each list and kept, so React keeps the node's subtree.
+    drawn = forwardRef<HTMLElement, Omit<NodeViewComponentProps, "ref">>(function PartsNode({ nodeProps, children, ...props }, ref) {
+      const { node, contentDOMRef } = nodeProps;
+      const given = useEditorState((state) => nodeAttributes.get(state));
+      const spec = useMemo(() => attributedNodeSpec(node, parts, given), [node, given]);
+      const both = useMergedDOMRefs<HTMLElement>(ref, contentDOMRef);
+      return drawSpec(spec, true, { ref, contentDOMRef, both }, children, props);
+    });
+    withParts.set(parts, drawn);
   }
-  return views;
+  return drawn;
 }
 
 type MarkAttributes = readonly AttributesFor<Mark>[];
@@ -65,7 +102,7 @@ function attributedMark(list: MarkAttributes): ComponentType<MarkViewComponentPr
       const { mark, inline, contentDOMRef } = markProps;
       const spec = attributedMarkSpec(mark, inline, list);
       const both = useMergedDOMRefs<HTMLElement>(ref, contentDOMRef);
-      return drawSpec(spec, true, { ref, contentDOMRef, both }, children);
+      return drawSpec(spec, true, { ref, contentDOMRef, both }, children, {});
     });
     attributed.set(list, drawn);
   }
@@ -79,8 +116,12 @@ interface SpecRefs {
   both: Ref<HTMLElement>;
 }
 
-/** `spec` as React elements: the outer element takes `ref`, and the one holding the content `children`. */
-function drawSpec(spec: DOMOutputSpec, outer: boolean, refs: SpecRefs, children: ReactNode): ReactNode {
+/**
+ * `spec` as React elements: the outer element takes `ref` and `given`, the props react-prosemirror
+ * gives a node's element (its decorations' attributes, `ProseMirror-selectednode`), and the one
+ * holding the content `children`.
+ */
+function drawSpec(spec: DOMOutputSpec, outer: boolean, refs: SpecRefs, children: ReactNode, given: Readonly<Record<string, unknown>>): ReactNode {
   if (typeof spec === "string") return spec;
   // A DOM node, which React can't adopt: the content in a span.
   if (!Array.isArray(spec)) return createElement("span", { ref: refs.both }, children);
@@ -89,32 +130,42 @@ function drawSpec(spec: DOMOutputSpec, outer: boolean, refs: SpecRefs, children:
   const content = hasAttrs || second === undefined ? rest : [second, ...rest];
   const holds = content.length === 1 && content[0] === 0;
   const ref = outer ? (holds ? refs.both : refs.ref) : holds ? refs.contentDOMRef : undefined;
-  const props = { ...(hasAttrs ? reactProps(second) : {}), ref };
+  const own = hasAttrs ? reactProps(second) : {};
+  const props = { ...(outer ? mergeProps(own, given) : own), ref };
   if (holds) return createElement(String(tag), props, children);
-  return createElement(String(tag), props, ...content.map((child) => drawSpec(child, false, refs, children)));
+  return createElement(String(tag), props, ...content.map((child) => drawSpec(child, false, refs, children, {})));
 }
+
+/** HTML attributes whose React props are named otherwise: those a `toDOM` writes. */
+const propNames: Readonly<Record<string, string>> = {
+  class: "className",
+  for: "htmlFor",
+  contenteditable: "contentEditable",
+  tabindex: "tabIndex",
+  spellcheck: "spellCheck",
+  autocapitalize: "autoCapitalize",
+  enterkeyhint: "enterKeyHint",
+  inputmode: "inputMode",
+};
 
 /** HTML attributes as React's props. */
 function reactProps(attrs: Readonly<Record<string, unknown>>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(attrs)) {
     if (value == null) continue;
-    if (name === "class") out.className = value;
-    else if (name === "for") out.htmlFor = value;
-    else if (name === "style") out.style = styleObject(String(value));
-    else out[name] = value;
+    if (name === "style") out.style = styleObject(String(value));
+    else out[propNames[name] ?? name] = value;
   }
   return out;
 }
 
-function styleObject(css: string): CSSProperties {
-  const out: Record<string, string> = {};
-  for (const declaration of css.split(";")) {
-    const at = declaration.indexOf(":");
-    if (at < 0) continue;
-    const property = declaration.slice(0, at).trim();
-    const value = declaration.slice(at + 1).trim();
-    if (property) out[property.startsWith("--") ? property : property.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
-  }
+/** `own` with `given` added, as react-prosemirror merges a node's props: classes join, styles merge, and `given`'s other props win. */
+function mergeProps(own: Record<string, unknown>, given: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const out = { ...own, ...given };
+  const classes = [own.className, given.className].filter(Boolean).join(" ");
+  if (classes) out.className = classes;
+  if (isStyle(own.style) && isStyle(given.style)) out.style = { ...own.style, ...given.style };
   return out;
 }
+
+const isStyle = (value: unknown): value is CSSProperties => typeof value === "object" && value !== null;

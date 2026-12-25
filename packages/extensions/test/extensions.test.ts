@@ -1,4 +1,4 @@
-import { isActive, parseContent, union } from "@editor-components/core";
+import { decorationAttributes, isActive, parseContent, union } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -278,7 +278,7 @@ describe("keys", () => {
     press("Backspace");
     type("!");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now!"))))');
-    const heading = page("<div data-node='toggle_heading'><h2>Plan</h2><p></p></div>");
+    const heading = page("<div data-node='toggle-heading'><h2>Plan</h2><p></p></div>");
     heading.select(8);
     heading.press("Backspace");
     heading.type("!");
@@ -286,7 +286,7 @@ describe("keys", () => {
   });
 
   test("Backspace at a nested toggle's start makes it text", () => {
-    const { press, select, doc } = page("<ul data-node='toggle_list'><li><p>a</p><ul data-node='toggle_list'><li><p>b</p><p>c</p></li></ul></li></ul>");
+    const { press, select, doc } = page("<ul data-node='toggle-list'><li><p>a</p><ul data-node='toggle-list'><li><p>b</p><p>c</p></li></ul></li></ul>");
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
@@ -329,7 +329,7 @@ describe("keys", () => {
     // with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret
     const { press, doc, select, view } = (current = setup(
       tabNests,
-      "<ul data-node='toggle_list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
+      "<ul data-node='toggle-list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
     ));
     select(11);
     press("Tab");
@@ -449,7 +449,7 @@ describe("hardening", () => {
     // toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it
     const { view, type, press } = page();
     type("> summary");
-    const li = () => view.dom.querySelector("ul[data-node=toggle_list] > li")!;
+    const li = () => view.dom.querySelector("ul[data-node=toggle-list] > li")!;
     const arrow = () => li().querySelector("[data-slot=toggle-button]")!;
     expect(arrow().getAttribute("aria-expanded")).toBe("true");
     expect(press("Mod-Enter")).toBe(true);
@@ -589,18 +589,24 @@ describe("placeholder", () => {
 });
 
 describe("focus mode", () => {
-  test("marks the cursor block only while on", () => {
-    const s = setup(union(pageSetup(), focusMode()), ({ doc, p }) => doc(p("one"), p("two")));
+  test("marks the cursor block, and fades the others by name", () => {
+    // a look fades the blocks by the decoration's name, so the editor's root styles none of them
+    const look = decorationAttributes.of({ faded: { class: "look-faded" } });
+    const s = setup(union(pageSetup(), focusMode(), look), ({ doc, p }) => doc(p("one"), p("two"), p("three")));
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
+    const faded = () => [...s.view.dom.querySelectorAll(".look-faded[data-faded]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
     s.run(focusMode.toggle);
     expect(s.view.dom.hasAttribute("data-focus-mode")).toBe(true);
     expect(focused()).toEqual(["two"]);
+    expect(faded()).toEqual(["one", "three"]);
     s.select(2);
     expect(focused()).toEqual(["one"]);
+    expect(faded()).toEqual(["two", "three"]);
     s.run(focusMode.set(false));
     expect(focused()).toEqual([]);
+    expect(faded()).toEqual([]);
     s.destroy();
   });
 });
@@ -608,7 +614,7 @@ describe("focus mode", () => {
 test("far-apart edits in one replace keep a toggle folded", () => {
   // two edits far apart in one whole-document replace keep the toggle between them folded
   const { peers, sync } = collabPeers(
-    "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
+    "<p>intro</p><ul data-node='toggle-list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
     { ada: pageSetup(), bo: pageSetup() },
     { wholeDocument: true },
   );
@@ -625,7 +631,7 @@ test("far-apart edits in one replace keep a toggle folded", () => {
 test("whole-document replacement keeps toggles folded", () => {
   // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here
   const { peers, sync } = collabPeers(
-    "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",
+    "<p>intro</p><ul data-node='toggle-list'><li><p>summary</p><p>body</p></li></ul>",
     { ada: pageSetup(), bo: pageSetup() },
     { wholeDocument: true },
   );
@@ -638,7 +644,7 @@ test("whole-document replacement keeps toggles folded", () => {
   view.updateState(bo.state);
   expect(bo.state.doc.firstChild?.textContent).toBe("xintro");
   expect(folding.isFolded(bo.state, 9)).toBe(true);
-  expect(view.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
+  expect(view.dom.querySelector("ul[data-node=toggle-list] > li")?.hasAttribute("data-folded")).toBe(true);
   expect(view.dom.querySelectorAll("[data-slot=toggle-button]")).toHaveLength(1);
   view.destroy();
 });

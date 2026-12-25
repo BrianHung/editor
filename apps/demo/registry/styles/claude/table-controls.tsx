@@ -1,10 +1,10 @@
 // claude's copy of registry/table-controls.tsx, written by `npm run build:styles` from it and registry/styles/claude.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
+import { useMenuItems, usePhrase } from "@editor-components/react";
 import { type TableAxis, table } from "@editor-components/table";
-import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
-import type { ReactNode } from "react";
+import { TableControls as Parts, type TableLineItem, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
+import { type ReactNode, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/registry/styles/claude/editor-menu";
 import { EditorTooltip } from "@/registry/styles/claude/editor-tooltip";
@@ -87,21 +87,39 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   );
 }
 
-const insertBefore: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "before");
-const insertAfter: TableLineCommand = (pos, line) => table.insertLineAt(pos, line, "after");
+const ACTIONS: { row: TableLineItem[]; column: TableLineItem[] } = {
+  row: [
+    { name: "insert-above", label: "Insert above", command: (pos, line) => table.insertLineAt(pos, line, "before") },
+    { name: "insert-below", label: "Insert below", command: (pos, line) => table.insertLineAt(pos, line, "after") },
+  ],
+  column: [
+    { name: "insert-left", label: "Insert left", command: (pos, line) => table.insertLineAt(pos, line, "before") },
+    { name: "insert-right", label: "Insert right", command: (pos, line) => table.insertLineAt(pos, line, "after") },
+  ],
+};
+/** Each line item's icon, by its name. */
+const ICONS: Record<string, EditorIcon> = {
+  "insert-above": EditorIcons.moveUp,
+  "insert-below": EditorIcons.moveDown,
+  "insert-left": EditorIcons.moveLeft,
+  "insert-right": EditorIcons.moveRight,
+  duplicate: EditorIcons.copy,
+  clear: EditorIcons.clearFormatting,
+  delete: EditorIcons.trash,
+};
+const LINE: TableLineItem[] = [
+  { name: "duplicate", label: "Duplicate", command: table.duplicateLineAt },
+  { name: "clear", label: "Clear contents", command: table.clearLineAt },
+  { name: "delete", label: "Delete", command: table.removeLineAt },
+];
 
 /** The menu of the row or column whose grip was clicked: its header switch, then what can be done to it. */
 function LineMenu({ controls }: { controls: UseTableControls }) {
   const { menu, header } = controls;
   const row = menu?.line.axis === "row";
   const say = usePhrase();
-  const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
-    { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
-    { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
-    { command: table.duplicateLineAt, label: "Duplicate", icon: EditorIcons.copy },
-    { command: table.clearLineAt, label: "Clear contents", icon: EditorIcons.clearFormatting },
-    { command: table.removeLineAt, label: "Delete", icon: EditorIcons.trash },
-  ];
+  const { lineItems } = controls;
+  const items = useMenuItems(useMemo(() => lineItems([...ACTIONS[row ? "row" : "column"], ...LINE]), [lineItems, row]));
   return (
     <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
       <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? say(row ? "Row $1" : "Column $1", menu.line.index + 1) : undefined}>
@@ -124,13 +142,20 @@ function LineMenu({ controls }: { controls: UseTableControls }) {
           {say("Header column")}
         </EditorMenuCheckboxItem>
         <EditorMenuSeparator />
-        {actions
-          .filter(({ command }) => controls.can(command))
-          .map(({ command, label, icon: Icon }) => (
-            <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
-              {say(label)}
-            </EditorMenuItem>
-          ))}
+        {items
+          .filter(({ shown }) => shown)
+          .map(({ item, run }) => {
+            const Icon = ICONS[item.name];
+            return (
+              <EditorMenuItem
+                key={item.name}
+                icon={Icon && <Icon className="size-4" />}
+                onClick={(event) => void run({ reason: "pointer", event: event.nativeEvent })}
+              >
+                {say(item.label)}
+              </EditorMenuItem>
+            );
+          })}
       </EditorMenuContent>
     </EditorMenu>
   );

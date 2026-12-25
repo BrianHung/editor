@@ -257,7 +257,7 @@ import "@editor-components/extensions/clipboard/block-json";
 const quotes = clipboard.blockParser.of({
   source: "block-json",
   type: "quote",
-  toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
+  toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull-quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 

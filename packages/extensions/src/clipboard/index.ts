@@ -11,7 +11,7 @@ import { monospaceCode, cleanGoogleDocs, cleanNotionHTML, cleanWord } from "./fo
 
 /** To-dos in a row as one `<ul>` of checkbox items, which Markdown and most editors read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
-  for (const todo of [...root.querySelectorAll("div[data-node=checklist_item]")]) {
+  for (const todo of [...root.querySelectorAll("div[data-node=checklist-item]")]) {
     const previous = todo.previousElementSibling;
     let list = previous?.matches("ul[data-slot=checklist-list]") ? previous : null;
     if (!list) {
@@ -57,7 +57,7 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
     // toggle list too, so a nested-list editor reads it as one.
     if (kind === "toggle") {
       li.setAttribute("data-list-kind", "toggle");
-      list.setAttribute("data-node", "toggle_list");
+      list.setAttribute("data-node", "toggle-list");
     }
     if (kind === "task") li.append(checkboxInput(doc, item.hasAttribute("data-list-checked")));
     li.append(...(item.querySelector(":scope > .list-content")?.childNodes ?? []));
@@ -252,7 +252,7 @@ function details(doc: Document) {
     const li = doc.createElement("li");
     li.append(first, ...el.childNodes);
     const list = doc.createElement("ul");
-    list.setAttribute("data-node", "toggle_list");
+    list.setAttribute("data-node", "toggle-list");
     list.append(li);
     el.replaceWith(list);
   }

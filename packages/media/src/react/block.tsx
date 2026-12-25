@@ -315,7 +315,7 @@ export interface CaptionProps extends PartProps<"figcaption"> {
 }
 
 /**
- * The caption, the node's content: a `figcaption` holding the node view's `children`, with
+ * The caption, the node's content: a `figcaption[data-slot=media-caption]` holding the node view's `children`, with
  * `data-placeholder` (`placeholder`, or "Write a caption…") while the cursor is in an empty one.
  */
 export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ placeholder, render, ...props }, ref) {
@@ -328,7 +328,11 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
     defaultTagName: "figcaption",
     // An empty caption is out of the way until the cursor is in it.
     base: withStyle(useNodeAttributes("media-caption", block.node), block.node.content.size || block.inCaption ? {} : { display: "none" }),
-    props: { ...props, "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined },
+    props: {
+      ...props,
+      "data-slot": "media-caption",
+      "data-placeholder": block.inCaption && !block.node.content.size ? (placeholder ?? say("Write a caption…")) : undefined,
+    },
   });
 });
 

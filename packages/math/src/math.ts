@@ -69,12 +69,12 @@ const mathInlineSpec: NodeSpec = {
   atom: true,
   selectable: true,
   parseDOM: [
-    { tag: "span[data-node=math_inline]", preserveWhitespace: "full" },
+    { tag: "span[data-node=math-inline]", preserveWhitespace: "full" },
     rendered("span.katex"),
     rendered("span.mwe-math-element", (dom) => !isDisplayed(dom)),
     rendered("math[alttext]", (dom) => !isBlockMath(dom)),
   ],
-  toDOM: () => ["span", { "data-node": "math_inline" }, 0],
+  toDOM: () => ["span", { "data-node": "math-inline" }, 0],
 };
 
 const mathBlockSpec: NodeSpec = {
@@ -87,16 +87,16 @@ const mathBlockSpec: NodeSpec = {
   defining: true,
   // Above the inline rules: KaTeX's displayed math is a .katex inside a .katex-display.
   parseDOM: [
-    { tag: "div[data-node=math_block]", preserveWhitespace: "full" },
+    { tag: "div[data-node=math-block]", preserveWhitespace: "full" },
     rendered("span.katex-display", undefined, 60),
     rendered("span.mwe-math-element", isDisplayed, 60),
     rendered("math[alttext]", isBlockMath, 60),
   ],
-  toDOM: () => ["div", { "data-node": "math_block" }, 0],
+  toDOM: () => ["div", { "data-node": "math-block" }, 0],
 };
 
-/** `<span data-node="math_inline">`, the equation's HTML, read as the equation. */
-const element = htmlElement("html_math_inline", (tag, attrs) => tag === "span" && attrs["data-node"] === "math_inline", { atom: true });
+/** `<span data-node="math-inline">`, the equation's HTML, read as the equation. */
+const element = htmlElement("html_math_inline", (tag, attrs) => tag === "span" && attrs["data-node"] === "math-inline", { atom: true });
 
 /** ```` ```math ```` reads as a block equation, as GitHub shows it. */
 const mathFence: MarkdownItPlugin = (md) => {

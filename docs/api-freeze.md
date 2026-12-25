@@ -1192,6 +1192,31 @@ with a fixed argument is gone.
 | Feature: readers with their own equality | `useCharacterCount`, `useSelectedBlocks` | `useEditorState` with a reader and an equality the caller would otherwise write (nested counts; a block range); kept so a count re-renders only when it changes. |
 | Removed | `useImageToolbar`, `useVideoToolbar`, `useEmbedToolbar`, `useImagePicker`, `useVideoPicker`, `useFilePicker`, `useEmbedPicker`, `useHeadings` | Generic or media hooks with a fixed argument (above). |
 
+### Round a14: parts without wrappers, part names from toDOM, kebab-case names
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core/binding | `hasMarkComponents` | `drawnByFramework` | It now says a framework draws nodes with parts too, not only marks: react-prosemirror wraps a constructor node view in an element of its own, which took a part's classes. |
+| core | `nodeParts(name, parts)`, only read by the plain view's constructor node views | the same call, a facet keyed by node name; `nodePartsOf(state)` and `attributedNodeSpec(node, parts, given)` in `core/binding` | So a framework draws a node with parts itself (`react` draws its `toDOM` as a component, with no element around it) and a look's classes reach the to-do box, the callout icon and the rest in every view. |
+| core | `data-after="heading"` | `data-after="heading-2"`, a heading's level after its name | A look can space after a given level (`data-[after=heading-3]`); `data-[after^=heading]` is still "after any heading". |
+| all | `data-node="math_block"`, `"checklist_item"`, `"toggle_list"`, … (snake_case) | `math-block`, `checklist-item`, `toggle-list` (kebab-case, as `data-in` and `data-after` are) | Tailwind reads `_` in a variant's value as a space, so `data-[node=math_block]` never matched. HTML with the old names is not read (pre-release, no migration). `check-data-attrs` fails a `data-[…=…_…]` variant. |
+| code-block | `<pre><code>` | `<pre><code data-slot="code-text">`, `nodeParts("code_block", ["code-text"])` | Named in `toDOM`, so a look styles the code element itself in every view, `Editor.Static` and copied HTML. |
+| media | each block's own `["figcaption", 0]` | `mediaBlock.caption` (`<figcaption data-slot="media-caption">`), and each media block's `nodeParts` | One caption spec for image, video, embed and bookmark; the look styles the caption, not the figure's children. |
+| embed | a bookmark's `<a>` | `<a data-slot="bookmark-card">`, `nodeParts("bookmark", [card, title, url, description, icon, image])` | Every part a node draws is named in `toDOM`. |
+| extensions/focus-mode | the root styled `:not([data-focused])` blocks | the unfocused blocks carry `data-faded` and the decoration `"faded"`'s attributes (`decorationAttributes.of({ faded })`) | A look gives faded blocks classes of their own, so the root's class list doesn't hold them. |
+| table/react | `UseTableControls.can(command)`, `run(command)` | `lineItems(items: TableLineItem[])`: `MenuItem`s for `useMenuItems`, each offered only where it applies; `TableLineItem` | The row and column menu was a fixed list of commands with a hand-written `can`/`run`; it is an item list like every other menu. |
+| toolbar/react | a docked bubble toolbar could cover the selection | `useBubblePlacement` adds the dock's height to the view's bottom `scrollMargin` while docked, and scrolls the selection clear | No API change; the selection is never under the dock on a phone. |
+
+#### Hooks reviewed for item lists
+
+| Hook | Kept or changed | Why |
+|---|---|---|
+| `useTableControls` | changed: `can`/`run` → `lineItems` | Its menu was a fixed list of line commands. The hook stays for hover, drags and the menu's anchor. |
+| `useMediaToolbar` | kept | Its actions take arguments (an alignment, a share, alt text) and act on the hovered block, not the selection; the hook owns hover and the frame's anchor. |
+| `useCodeBlock` | kept | A node view's context: copy keeps a "Copied" state, and each action is for its own block's position, not the selection. |
+| `useFileBlock` | kept | A node view's context, with upload progress and retry state. |
+| `usePageHeader` | kept | Cover repositioning is React state. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked
@@ -1211,7 +1236,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 359 values and 362 types.
+107 entries: 361 values and 363 types.
 
 | Entry | Names |
 |---|---|
@@ -1241,7 +1266,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `ResolvedComposerSettings` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
 | `@editor-components/composer/react` | `composer as Composer`, `useAttachment`, `useComposer`, `UseAttachment` (type), `UseComposer` (type) |
 | `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `announcement`, `attributesOf`, `attrsReader`, `blockTypeItem`, `changeListener`, `clearFormatting`, `commandItem`, `contentAttributes`, `correction`, `createState`, `decorationAttributes`, `decorationAttributesOf`, `deleteBackward`, `deleteForward`, `effectListener`, `enter`, `fileDropHandler`, `filePasteHandler`, `indent`, `inputRule`, `insertNode`, `isActive`, `isChangeCanceled`, `keymap`, `markAttributes`, `markAttributesOf`, `markItem`, `markSource`, `markSpecs`, `menuItemKeys`, `menuItemState`, `mode`, `modeOf`, `nodeAttr`, `nodeAttributes`, `nodeContext`, `nodeParts`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `resolveAttributes`, `setAttributes`, `setBlockType`, `setContent`, `sourceOf`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `union`, `wrapItem`, `AttributesFor` (type), `AttrsOf` (type), `ChangeDetails` (type), `ChangeListener` (type), `ChangeListenerOptions` (type), `ChangeReason` (type), `ChangeSource` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `MenuItem` (type), `MenuItemOptions` (type), `MenuItemState` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `ProposedChange` (type), `TransactionListener` (type), `TransactionUpdate` (type), `ViewAttributes` (type) |
-| `@editor-components/core/binding` | `addTransactionListener`, `applyDispatch`, `attributedMarkSpec`, `carryOver`, `componentsOf`, `copyMeta`, `correctTransaction`, `dispatchTransaction`, `hasMarkComponents`, `historyTransaction`, `isHistoryTransaction`, `isOwnUndoEvent`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `ownUndoEvent`, `positionFinder`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `AppliedDispatch` (type), `ApplyDispatchOptions` (type), `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
+| `@editor-components/core/binding` | `addTransactionListener`, `applyDispatch`, `attributedMarkSpec`, `attributedNodeSpec`, `carryOver`, `componentsOf`, `copyMeta`, `correctTransaction`, `dispatchTransaction`, `drawnByFramework`, `historyTransaction`, `isHistoryTransaction`, `isOwnUndoEvent`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `nodePartsOf`, `ownUndoEvent`, `positionFinder`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `AppliedDispatch` (type), `ApplyDispatchOptions` (type), `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
 | `@editor-components/core/serialize` | `htmlOf`, `textOf`, `HTMLOptions` (type) |
 | `@editor-components/embed` | `embed`, `embedProvider`, `BookmarkAttrs` (type), `BookmarkFetcher` (type), `BookmarkMetadata` (type), `EmbedAttrs` (type), `EmbedBlockAttrs` (type), `EmbedMatch` (type), `EmbedOptions` (type), `EmbedProvider` (type) |
 | `@editor-components/embed/react` | `BookmarkView`, `EmbedView`, `embed`, `EmbedViewsOptions` (type) |
@@ -1317,7 +1342,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/review` | `review`, `suggestions`, `BlocksReplacedReason` (type), `Change` (type), `ReplacedBlocks` (type), `SuggestionsOptions` (type) |
 | `@editor-components/review/react` | `useReview`, `ReviewItem` (type), `UseReview` (type) |
 | `@editor-components/table` | `table`, `InsertTableOptions` (type), `TableAxis` (type), `TableCellTag` (type), `TableLine` (type), `TableOptions` (type), `TablePreviewPart` (type), `TableResize` (type), `TableResizePreview` (type) |
-| `@editor-components/table/react` | `controls as TableControls`, `table`, `tableAnchor`, `useTableControls`, `HoveredTable` (type), `TableAnchor` (type), `TableDragProps` (type), `TableLineCommand` (type), `TableMenu` (type), `TableMenuChange` (type), `TableMove` (type), `UseTableControls` (type) |
+| `@editor-components/table/react` | `controls as TableControls`, `table`, `tableAnchor`, `useTableControls`, `HoveredTable` (type), `TableAnchor` (type), `TableDragProps` (type), `TableLineCommand` (type), `TableLineItem` (type), `TableMenu` (type), `TableMenuChange` (type), `TableMove` (type), `UseTableControls` (type) |
 | `@editor-components/table-of-contents` | `tableOfContents`, `HeadingEntry` (type), `ScrollToHeadingOptions` (type), `TableOfContentsAttrs` (type) |
 | `@editor-components/table-of-contents/react` | `TableOfContentsView`, `tableOfContents`, `useActiveHeading`, `useTableOfContents`, `TableOfContentsViewProps` (type), `TableOfContentsViewsOptions` (type), `UseActiveHeadingOptions` (type), `UseTableOfContents` (type), `UseTableOfContentsOptions` (type) |
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `BubbleMenuShowsOptions` (type), `BubbleMenuState` (type) |

@@ -25,16 +25,16 @@ test("a block dropped past another's right edge goes beside", async ({ page }) =
   // Past the right edge of the line below: a line down its side, then the two side by side.
   const target = (await below.boundingBox())!;
   await drag(page, line, { x: target.x + target.width + 16, y: target.y + target.height / 2 });
-  const row = text.locator(":scope > [data-node=column_list]").nth(1);
+  const row = text.locator(":scope > [data-node=column-list]").nth(1);
   await expect(row.locator(":scope > [data-node=column]")).toHaveText(["Or type / and choose 3 columns.", "Drag this line to the right of the one below."]);
 
   // Again, into the first row's gap: a third column there, and the row it left gives way.
-  const first = text.locator(":scope > [data-node=column_list]").first().locator(":scope > [data-node=column]").first();
+  const first = text.locator(":scope > [data-node=column-list]").first().locator(":scope > [data-node=column]").first();
   const column = (await first.boundingBox())!;
   await drag(page, row.getByText("Drag this line"), { x: column.x + column.width + 12, y: column.y + 24 });
-  await expect(text.locator(":scope > [data-node=column_list]")).toHaveCount(1);
-  await expect(text.locator(":scope > [data-node=column_list] > [data-node=column]")).toHaveCount(3);
-  await expect(text.locator(":scope > [data-node=column_list] > [data-node=column]").nth(1)).toHaveText("Drag this line to the right of the one below.");
+  await expect(text.locator(":scope > [data-node=column-list]")).toHaveCount(1);
+  await expect(text.locator(":scope > [data-node=column-list] > [data-node=column]")).toHaveCount(3);
+  await expect(text.locator(":scope > [data-node=column-list] > [data-node=column]").nth(1)).toHaveText("Drag this line to the right of the one below.");
   await expect(text.locator(":scope > p")).toHaveText(["Or type / and choose 3 columns."]);
 });
 
@@ -42,7 +42,7 @@ test("the column handle shares the row and stores on release", async ({ page }) 
   // the handle between two columns shares the row as it is dragged, and stores the widths when it is let go
   await page.goto("/examples/columns/");
   const text = page.getByLabel("Columns demo");
-  const columns = text.locator(":scope > [data-node=column_list]").first().locator(":scope > [data-node=column]");
+  const columns = text.locator(":scope > [data-node=column-list]").first().locator(":scope > [data-node=column]");
   const [a, b] = [(await columns.nth(0).boundingBox())!, (await columns.nth(1).boundingBox())!];
   // Into the gap: the handle shows over it.
   const gap = { x: (a.x + a.width + b.x) / 2, y: a.y + a.height / 2 };

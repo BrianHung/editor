@@ -61,13 +61,13 @@ export const editorText = union(
   head={["Attribute", "What it says", "Variant"]}
   rows={[
     ["`data-in`", "The nodes the block is in, nearest first; none at the top", "`not-data-in:mb-5`"],
-    ["`data-after`", "The block before it", "`data-[after=heading]:mt-2`"],
+    ["`data-after`", "The block before it, and a heading's level", "`data-[after=heading-2]:mt-2`"],
     ["`data-depth`", "How many nodes of its own type it is in; none at the top", "`data-[depth=1]:ps-4`"],
     ["`data-first`, `data-last`", "The first or last of its parent's blocks", "`data-first:mt-0`"],
   ]}
 />
 
-A node's name is written kebab-case, `bullet-list` for `bullet_list`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. Use a variant for a real context, such as a title inside a toggle: the class it overrides stays the usual case.
+A node's name is written kebab-case, `bullet-list` for `bullet_list`, here and in `data-node`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. A heading before a block is named with its level, `heading-2`, so `data-[after^=heading]` is after any heading. Use a variant for a real context, such as a title inside a toggle: the class it overrides stays the usual case.
 
 A host that changes the text inside it, such as a message box, sets a variable on its own element, and the text reads it with its usual value as the fallback: the message box sets `[--list-gap:--spacing(0.5)]`, and a list item has `mt-(--list-gap,var(--editor-block-gap))`.
 

@@ -129,6 +129,13 @@ declare function replaceMedia(view: EditorView, file: File, pos?: number): Promi
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
 declare const mediaBlock: {
     (spec: MediaBlockSpec): Extension;
+    caption: readonly [
+        "figcaption",
+        {
+            readonly "data-slot": "media-caption";
+        },
+        0
+    ];
     attrs: {
         readonly width: {
             readonly default: null;

@@ -32,7 +32,7 @@ test("Markdown in and out of the page", { tag: "@landing" }, async ({ page, brow
   await paste("# Pasted heading\n\n- [ ] Pasted to-do\n\n> Quoted");
   await expect(text.getByRole("heading", { name: "Pasted heading", level: 1 })).toBeVisible();
   await expect(text.locator("p", { hasText: /^Then$/ })).toBeVisible();
-  await expect(text.locator("[data-node=checklist_item]", { hasText: "Pasted to-do" })).toBeVisible();
+  await expect(text.locator("[data-node=checklist-item]", { hasText: "Pasted to-do" })).toBeVisible();
   await expect(markdown).toContainText("Then\n\n# Pasted heading\n\n- [ ] Pasted to-do");
   await expect(markdown).toContainText("> Quoted");
   await text.locator("p", { hasText: /^Then$/ }).click();

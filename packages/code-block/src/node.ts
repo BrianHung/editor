@@ -115,6 +115,6 @@ export const codeBlockSpec: NodeSpec = {
     const attrs: Record<string, string> = {};
     if (language) attrs["data-language"] = language;
     if (wrap) attrs["data-wrap"] = "";
-    return ["pre", attrs, ["code", 0]];
+    return ["pre", attrs, ["code", { "data-slot": "code-text" }, 0]];
   },
 };

@@ -68,7 +68,7 @@ test("a caption renders as figcaption with a placeholder", async () => {
   await mount('<pre data-language="ts"><code>a</code></pre>');
   expect(document.querySelector("figcaption")).toBeNull();
   await act(async () => void codeBlockCommands.toggleCaptionAt(0)(view.state, view.dispatch));
-  const caption = document.querySelector("figure[data-node=code_figure] > figcaption");
+  const caption = document.querySelector("figure[data-node=code-figure] > figcaption");
   expect(caption?.getAttribute("data-placeholder")).toBe("Write a caption…");
   // Its text is editable in place: the figcaption is the node's content, not a leaf.
   expect(caption?.getAttribute("contenteditable")).not.toBe("false");

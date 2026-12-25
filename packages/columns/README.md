@@ -35,7 +35,7 @@ Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `
 
 ## Nodes
 
-`column_list` is a row of two or more `column`s. A `column` holds blocks. Its `width` is its share of the row, from 0 to 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-node="column_list">` and a column is `<div data-node="column" data-width="0.5">`, with the share in `--editor-column-width`. A row can be wider than the text (`blockWidth.set("wide" | "full", pos?)` from `@editor-components/extensions/block-width`).
+`column_list` is a row of two or more `column`s. A `column` holds blocks. Its `width` is its share of the row, from 0 to 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-node="column-list">` and a column is `<div data-node="column" data-width="0.5">`, with the share in `--editor-column-width`. A row can be wider than the text (`blockWidth.set("wide" | "full", pos?)` from `@editor-components/extensions/block-width`).
 
 After each edit, the editor repairs rows. A row with one column becomes its blocks, a row inside a column is flattened, and widths are filled in to sum to 1. In a collaborative editor, only the peer that made the edit repairs. If two peers' edits leave a row broken, the next edit on either peer repairs it.
 

@@ -14,7 +14,7 @@ test("RTL: ← leaves an inline equation forward, → enters it", async ({ page 
   await page.keyboard.press("Enter");
   await page.keyboard.type("א $xy$ב");
   const line = editor.locator("p").last();
-  const equation = line.locator("[data-node=math_inline]");
+  const equation = line.locator("[data-node=math-inline]");
   await expect(equation).toHaveCount(1);
   // → is backward: over ב, then into the equation at its end.
   await page.keyboard.press("ArrowRight");
@@ -28,7 +28,7 @@ test("RTL: ← leaves an inline equation forward, → enters it", async ({ page 
   const typed = () =>
     line.evaluate((node) => {
       const copy = node.cloneNode(true) as Element;
-      for (const math of copy.querySelectorAll("[data-node=math_inline]")) math.replaceWith(`$${math.querySelector("[data-slot=math-source]")?.textContent}$`);
+      for (const math of copy.querySelectorAll("[data-node=math-inline]")) math.replaceWith(`$${math.querySelector("[data-slot=math-source]")?.textContent}$`);
       return copy.textContent;
     });
   await expect.poll(typed).toBe("א $xy$גב");

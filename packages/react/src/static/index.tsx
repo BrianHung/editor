@@ -6,7 +6,7 @@ import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSource } from "prosemirror-view";
 import { type ReactNode, useState } from "react";
-import { drawsMarks, viewComponentsOf } from "../views";
+import { drawsComponents, viewComponentsOf } from "../views";
 
 /** Props for `Editor.Static`. */
 export interface StaticProps {
@@ -77,7 +77,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
   // react-prosemirror keys its node views with this plugin: a block keeps its key, and its element, across documents.
   const [keys] = useState(() => reactKeys());
   const [drawn, setDrawn] = useState(() => {
-    const made = createState(union(extension, drawsMarks), { schema, content });
+    const made = createState(union(extension, drawsComponents), { schema, content });
     return { content, state: made.reconfigure({ plugins: [...made.plugins, keys] }) };
   });
   let { state } = drawn;

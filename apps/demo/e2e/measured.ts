@@ -38,7 +38,7 @@ export function listLayout(editor: Locator) {
     const todos = [...root.querySelectorAll("[data-slot=checklist-box]")].map((box) => {
       const b = box.getBoundingClientRect();
       const s = getComputedStyle(box);
-      const item = box.closest("[data-node=checklist_item], .prosemirror-flat-list")!;
+      const item = box.closest("[data-node=checklist-item], .prosemirror-flat-list")!;
       const text = item.querySelector("[data-slot=checklist-text], .list-content > p")!;
       const t = getComputedStyle(text);
       return {

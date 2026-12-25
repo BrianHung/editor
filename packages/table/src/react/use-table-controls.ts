@@ -3,7 +3,7 @@ import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
 import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
-import { type Command, mode } from "@editor-components/core";
+import { type Command, type MenuItem, mode } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -184,6 +184,20 @@ export interface TableMenuChange {
  */
 export type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 
+/** An item of a row's or column's menu: `command` on the open menu's line, with an item's words (as `MenuItem`'s). */
+export interface TableLineItem {
+  /** What names it among the others: `"duplicate"`. */
+  name: string;
+  /** Its name, in English, a phrase: `"Duplicate"`. */
+  label: string;
+  /** What it does to the line. */
+  command: TableLineCommand;
+  /** A line on what it does, for a tooltip. */
+  title?: string | undefined;
+  /** The icon an app draws for it, by name in the app's own set. */
+  icon?: string | undefined;
+}
+
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
 export interface UseTableControls {
   /** The table under the pointer, with its rows' and columns' boxes, or null. */
@@ -201,12 +215,11 @@ export interface UseTableControls {
    */
   setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
   /**
-   * Whether `command` can run on the open menu's line, for its item: the only row or column can't
-   * be deleted, and nothing goes in before a header row or column.
+   * The open menu's items, for `useMenuItems`: each runs its command on the menu's line, closes the
+   * menu and gives the text its focus back, and is offered only where it applies (the only row or
+   * column can't be deleted, and nothing goes in before a header row or column).
    */
-  can: (command: TableLineCommand) => boolean;
-  /** Run `command` on the open menu's line, close the menu, and give the text its focus back. */
-  run: (command: TableLineCommand) => void;
+  lineItems: (items: readonly TableLineItem[]) => readonly MenuItem[];
   /** Turn the header row or header column on or off: of the open menu's table, or else the hovered one. */
   toggleHeader: (axis: TableAxis) => void;
   /** Add a row under the hovered table, or a column at its right. */
@@ -246,7 +259,7 @@ export function useTableControls(): UseTableControls {
   const { moving, getMoveProps, finishMove } = useTableMove(view, hovered, move);
   // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
   const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
-  const { menu, menuOpen, menuTable, setMenuOpen, can, run } = useTableMenu(view, hovered);
+  const { menu, menuOpen, menuTable, setMenuOpen, lineItems } = useTableMenu(view, hovered);
   useHoverTracking(view, doc, setHovered, { drag, move, menuOpen });
 
   const toggleHeader = useCallback(
@@ -279,7 +292,7 @@ export function useTableControls(): UseTableControls {
     [table],
   );
 
-  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, run, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
+  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, lineItems, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }
 
 /**
@@ -360,8 +373,6 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
   // How far the menu's line is into the cells it selected, which follow the line through another
   // peer's edits: its index when the menu opened may be another line's by the time it runs.
   const menuOffset = useRef(0);
-  // What the open menu offers is read from the state this render draws, which the view has only once it commits.
-  const state = useEditorState((next) => (menu ? next : null));
 
   const closeMenu = useCallback(
     (focusText: boolean) => {
@@ -392,7 +403,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
   /** The open menu's table and line in `state`, or null once its cells are no longer selected. */
   const menuLine = useCallback(
     (state: EditorState): { pos: number; line: TableLine } | null => {
-      if (!view || !mode.isEditable(view.state) || !menu || !menuTable.current) return null;
+      if (!view || !mode.isEditable(state) || !menu || !menuTable.current) return null;
       const pos = tablePos(view, menuTable.current);
       const cells = pos >= 0 ? selectedCells(state, pos) : null;
       if (!cells) return null;
@@ -401,22 +412,27 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
     },
     [view, menu],
   );
-  const can = useCallback(
-    (command: TableLineCommand) => {
-      const at = state && menuLine(state);
-      return !!state && !!at && command(at.pos, at.line)(state);
-    },
-    [state, menuLine],
+  const lineItems = useCallback(
+    (items: readonly TableLineItem[]): readonly MenuItem[] =>
+      items.map(({ command, ...item }) => {
+        const applies = (state: EditorState) => {
+          const at = menuLine(state);
+          return !!at && command(at.pos, at.line)(state);
+        };
+        return {
+          ...item,
+          select: applies,
+          run: (state, dispatch) => {
+            const at = menuLine(state);
+            if (!at || !dispatch) return !!at && command(at.pos, at.line)(state);
+            closeMenu(false);
+            command(at.pos, at.line)(state, dispatch);
+            view?.focus();
+            return true;
+          },
+        };
+      }),
+    [view, menuLine, closeMenu],
   );
-  const run = useCallback(
-    (command: TableLineCommand) => {
-      if (!view || !menu) return;
-      const at = menuLine(view.state);
-      closeMenu(false);
-      if (at) command(at.pos, at.line)(view.state, view.dispatch);
-      view.focus();
-    },
-    [view, menu, menuLine, closeMenu],
-  );
-  return { menu, menuOpen, menuTable, setMenuOpen, can, run };
+  return { menu, menuOpen, menuTable, setMenuOpen, lineItems };
 }

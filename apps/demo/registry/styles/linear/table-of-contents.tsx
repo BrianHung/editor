@@ -23,7 +23,7 @@ export function TableOfContents({ nodeProps, children: _, className, ...props }:
       aria-label={say("Table of contents")}
       contentEditable={false}
       data-slot="table-of-contents"
-      data-node="table_of_contents"
+      data-node="table-of-contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
         text.className,

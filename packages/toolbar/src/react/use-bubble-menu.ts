@@ -1,10 +1,10 @@
 import { bubbleMenuOf, bubbleMenu, bubbleMenuShows } from "@editor-components/toolbar";
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useExtension, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { type ChangeReason, isDOMNode, isDOMElement, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
+import { type ChangeReason, type Extension, isDOMNode, isDOMElement, plugin, Prec, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -241,9 +241,83 @@ function fitsBeside(view: EditorView, width: number, gap: number): boolean {
   return right - columnEnd(view) >= gap + width;
 }
 
+type Margin = { top: number; right: number; bottom: number; left: number };
+
+/** The margins the dock adds, so one of them is never read as what the view had before it. */
+const dockMargins = new WeakSet<object>();
+
+/** The view's `scrollMargin` as ProseMirror reads it, apart from the dock's: a number for every side, 5 by default. */
+function viewMargin(view: EditorView): Margin {
+  const given = view.someProp("scrollMargin", (margin) => (typeof margin === "object" && dockMargins.has(margin) ? undefined : margin));
+  const n = (side: keyof Margin) => (typeof given === "number" ? given : (given?.[side] ?? 5));
+  return { top: n("top"), right: n("right"), bottom: n("bottom"), left: n("left") };
+}
+
+/** Scroll the selection into view once the view has laid out what just changed. */
+const scrollSelection = (view: EditorView) =>
+  view.dom.ownerDocument.defaultView?.requestAnimationFrame(() => {
+    if (!view.isDestroyed) view.dispatch(view.state.tr.scrollIntoView());
+  });
+
+/**
+ * The view's `scrollMargin` with `height` more at its foot, while a docked toolbar covers that much
+ * above the keyboard: ProseMirror then scrolls the selection clear of it, and the selection is
+ * scrolled clear as soon as it docks.
+ */
+function dockMargin(view: EditorView, height: number): Extension {
+  const base = viewMargin(view);
+  const margin: Margin = { ...base, bottom: base.bottom + height };
+  dockMargins.add(margin);
+  return Prec.highest(
+    plugin.of(
+      new Plugin({
+        props: { scrollMargin: margin },
+        view: (view) => {
+          scrollSelection(view);
+          return {};
+        },
+      }),
+    ),
+  );
+}
+
+/** `popup`'s size, kept as it changes. */
+function usePopupSize(popup: HTMLElement | null): { width: number; height: number } {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useIsomorphicLayoutEffect(() => {
+    if (!popup) return;
+    const measure = () =>
+      setSize((was) => (was.width === popup.offsetWidth && was.height === popup.offsetHeight ? was : { width: popup.offsetWidth, height: popup.offsetHeight }));
+    measure();
+    const ResizeObserver = popup.ownerDocument.defaultView?.ResizeObserver;
+    if (!ResizeObserver) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(popup);
+    return () => observer.disconnect();
+  }, [popup]);
+  return size;
+}
+
+/**
+ * While a docked toolbar covers `covered` pixels at the foot of the screen, the view keeps the
+ * selection above it, and scrolls it clear again as the keyboard comes up under it (not as the page
+ * is scrolled).
+ */
+function useDockMargin(view: EditorView | null, covered: number) {
+  useExtension(useMemo(() => (view && covered ? dockMargin(view, covered) : null), [view, covered]));
+  useEffect(() => {
+    const viewport = view?.dom.ownerDocument.defaultView?.visualViewport;
+    if (!view || !covered || !viewport) return;
+    const resized = () => scrollSelection(view);
+    viewport.addEventListener("resize", resized);
+    return () => viewport.removeEventListener("resize", resized);
+  }, [view, covered]);
+}
+
 /**
  * Where a toolbar over the selected text goes, for `useBubbleMenu`'s `menu`: above or after the
- * selection, or beside the text column while it fits there, and docked above the keyboard on a phone.
+ * selection, or beside the text column while it fits there, and docked above the keyboard on a phone,
+ * where the view scrolls the selection clear of it (its `scrollMargin` grows by the toolbar's height).
  * The geometry is the editor's own document's, so it works in a frame, and beside the column it
  * fits again whenever the popup's width changes (a field swapped in for its buttons) or what the
  * text scrolls in is resized.
@@ -264,16 +338,8 @@ export function useBubblePlacement(
   const gap = offset ?? (placement === "above" || docked ? 8 : 16);
 
   const [popup, setPopup] = useState<HTMLElement | null>(null);
-  const [width, setWidth] = useState(0);
-  useIsomorphicLayoutEffect(() => {
-    if (!popup) return;
-    setWidth(popup.offsetWidth);
-    const ResizeObserver = popup.ownerDocument.defaultView?.ResizeObserver;
-    if (!ResizeObserver) return;
-    const observer = new ResizeObserver(() => setWidth(popup.offsetWidth));
-    observer.observe(popup);
-    return () => observer.disconnect();
-  }, [popup]);
+  const { width, height } = usePopupSize(popup);
+  useDockMargin(view, docked && open && height ? height + 2 * gap : 0);
 
   const besideWanted = placement === "beside" && open && !docked;
   // Measured by the effect below and cleared by its cleanup, so an answer never outlives the

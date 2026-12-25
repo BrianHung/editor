@@ -514,9 +514,13 @@ declare namespace textDirection {
 declare function textDirectionAt(view: EditorView, pos: number): Direction;
 type ViewAttributes = Readonly<Record<string, string | undefined>>;
 type AttributesFor<T> = ViewAttributes | ((value: T) => ViewAttributes | null | undefined);
-declare const hasMarkComponents: Facet<boolean, boolean>;
+type ByName<T> = Readonly<Record<string, readonly AttributesFor<T>[]>>;
+type PartsByName = Readonly<Record<string, readonly string[]>>;
+declare const drawnByFramework: Facet<boolean, boolean>;
 declare function attributedMarkSpec(mark: Mark, inline: boolean, list: readonly AttributesFor<Mark>[] | undefined): DOMOutputSpec;
-export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, attributedMarkSpec, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, hasMarkComponents, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+declare const nodePartsOf: (state: EditorState) => PartsByName;
+declare function attributedNodeSpec(node: Node, parts: readonly string[], given: ByName<Node>): DOMOutputSpec;
+export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, attributedMarkSpec, attributedNodeSpec, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, drawnByFramework, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, nodePartsOf, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

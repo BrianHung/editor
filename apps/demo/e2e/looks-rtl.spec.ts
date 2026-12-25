@@ -14,10 +14,10 @@ for (const look of LOOKS)
     await text.locator("p", { hasText: "math here" }).click();
     await page.keyboard.press("End");
     await page.keyboard.type(" $E=mc^2$ ");
-    await expect(text.locator("[data-node=math_inline] .katex")).toBeVisible();
+    await expect(text.locator("[data-node=math-inline] .katex")).toBeVisible();
     await page.mouse.click(2, 2);
 
-    const order = await text.locator("[data-node=math_inline] .katex-html").evaluate((html) =>
+    const order = await text.locator("[data-node=math-inline] .katex-html").evaluate((html) =>
       [...html.querySelectorAll(".base > .mord, .base > .mrel")]
         .map((part) => ({ text: part.textContent, x: part.getBoundingClientRect().x }))
         .sort((a, b) => a.x - b.x)

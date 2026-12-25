@@ -140,11 +140,11 @@ const tableOfContentsSpec: NodeSpec = {
   selectable: true,
   draggable: true,
   attrs: tocAttrs,
-  parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
+  parseDOM: [{ tag: "nav[data-node=table-of-contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
     const { color: value } = tableOfContentsAttrsOf(node);
     const css = value ? resolveColor(value, "color") : undefined;
-    return ["nav", { "data-node": "table_of_contents", ...(value ? { "data-color": value } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
+    return ["nav", { "data-node": "table-of-contents", ...(value ? { "data-color": value } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
 };
 
@@ -313,7 +313,7 @@ tableOfContents.attrsOf = tableOfContentsAttrsOf;
 
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
- * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
+ * from the headings as they are. In HTML it is an empty `<nav data-node="table-of-contents">`; its view
  * (`tableOfContents()` from `@editor-components/table-of-contents/react`) fills it in.
  */
 tableOfContents.spec = tableOfContentsSpec;

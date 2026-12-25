@@ -6,6 +6,7 @@ export {
   type TableAnchor,
   type TableDragProps,
   type TableLineCommand,
+  type TableLineItem,
   type TableMenuChange,
   type TableMove,
   tableAnchor,

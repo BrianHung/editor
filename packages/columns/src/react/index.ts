@@ -30,7 +30,7 @@ function rowPos(view: EditorView, row: Element): number {
 
 /** The gap under a point, if the point is between two columns. */
 function gapAt(view: EditorView, target: EventTarget | null, x: number): ColumnGap | null {
-  const row = elementOf(target)?.closest("[data-node=column_list]");
+  const row = elementOf(target)?.closest("[data-node=column-list]");
   if (!row || !view.dom.contains(row)) return null;
   const pos = rowPos(view, row);
   if (pos < 0) return null;

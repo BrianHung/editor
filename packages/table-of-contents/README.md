@@ -39,7 +39,7 @@ A heading is a `heading` node, or any node in the `heading` group with a `level`
 
 ## The block
 
-`table_of_contents` is a block with no content of its own. It is drawn from the current headings, so it is always up to date. `tableOfContents.insert` replaces an empty line with one. `tableOfContents.setColor("blue", pos?)` sets its text color, as a palette name or CSS color. In HTML it is `<nav data-node="table_of_contents">`. Its node spec, `tableOfContents.spec`, is exported for your own schema.
+`table_of_contents` is a block with no content of its own. It is drawn from the current headings, so it is always up to date. `tableOfContents.insert` replaces an empty line with one. `tableOfContents.setColor("blue", pos?)` sets its text color, as a palette name or CSS color. In HTML it is `<nav data-node="table-of-contents">`. Its node spec, `tableOfContents.spec`, is exported for your own schema.
 
 `TableOfContentsView` draws a `<nav>` with a link to each heading, indented by `--editor-toc-depth`, with its text in `[data-slot=toc-link-text]`. `tableOfContents({ filter })` from `/react`, or `tableOfContents.views({ filter })` with the root entry, lists only the headings the filter keeps. `(heading) => heading.level > 1` leaves out a page's title. For your own view, use `useTableOfContents({ filter })` and pass it as `tableOfContents({ component })` from `/react`.
 

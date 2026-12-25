@@ -287,7 +287,7 @@ function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
         },
       ]
     : null;
-  return frame ? ["figure", figure, frame, ["figcaption", 0]] : ["figure", figure, ["figcaption", 0]];
+  return frame ? ["figure", figure, frame, mediaBlock.caption] : ["figure", figure, mediaBlock.caption];
 }
 
 export function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer {
@@ -332,6 +332,11 @@ export const bookmarkSpec: NodeSpec = {
     if (description) card.push(["span", { "data-slot": "bookmark-description" }, description]);
     if (icon && isSafeEmbedSrc(icon)) card.push(["img", { "data-slot": "bookmark-icon", src: icon, alt: "" }]);
     if (image && isSafeEmbedSrc(image)) card.push(["img", { "data-slot": "bookmark-image", src: image, alt: "" }]);
-    return ["figure", { "data-node": "bookmark", "data-url": url }, ["a", { href, rel: "noopener noreferrer", target: "_blank" }, ...card], ["figcaption", 0]];
+    return [
+      "figure",
+      { "data-node": "bookmark", "data-url": url },
+      ["a", { "data-slot": "bookmark-card", href, rel: "noopener noreferrer", target: "_blank" }, ...card],
+      mediaBlock.caption,
+    ];
   },
 };

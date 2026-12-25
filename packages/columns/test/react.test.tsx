@@ -28,7 +28,7 @@ const pointer = (el: Element, type: string, clientX = 0) =>
 
 /** The editor's row, a fixed 400 wide: two columns of 196 and a gap of 8 between them. */
 function layOut() {
-  const row = view.dom.querySelector<HTMLElement>("[data-node=column_list]")!;
+  const row = view.dom.querySelector<HTMLElement>("[data-node=column-list]")!;
   const [a, b] = row.querySelectorAll<HTMLElement>("[data-node=column]");
   row.getBoundingClientRect = () => new DOMRect(0, 0, 400, 100);
   a!.getBoundingClientRect = () => new DOMRect(0, 0, 196, 100);
@@ -36,7 +36,7 @@ function layOut() {
   return [a!, b!] as const;
 }
 
-async function mount(content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>") {
+async function mount(content = "<p>x</p><div data-node='column-list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>") {
   const place = document.body.appendChild(document.createElement("div"));
   const root = createRoot(place);
   await act(async () =>
@@ -138,7 +138,7 @@ test("a cancelled resize restores widths and stores nothing", async () => {
 
 test("a resize released at the stored widths ends its preview", async () => {
   const { place, unmount } = await mount(
-    "<p>x</p><div data-node='column_list'><div data-node='column' data-width='0.5'><p>A</p></div><div data-node='column' data-width='0.5'><p>B</p></div></div>",
+    "<p>x</p><div data-node='column-list'><div data-node='column' data-width='0.5'><p>A</p></div><div data-node='column' data-width='0.5'><p>B</p></div></div>",
   );
   const [a] = layOut();
   const handle = await handleAt(place, 200);

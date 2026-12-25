@@ -286,7 +286,7 @@ describe("flat lists", () => {
     test("Shift-Tab on a body line leaves it a plain line", () => {
       // Shift-Tab on a line in an item's body leaves it the plain line it was, beside the item, the blocks after it under it
       const { press, view, select } = page(
-        '<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul><ul><li><p>b</p><p>d</p></li></ul>',
+        '<ul data-node="toggle-list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul><ul><li><p>b</p><p>d</p></li></ul>',
       );
       select(6); // in "a"
       press("Shift-Tab");
@@ -390,7 +390,7 @@ describe("flat lists", () => {
   describe("flat lists in and out", () => {
     test("HTML from other editors: lists, checkboxes, toggles", () => {
       const { view } = page(
-        '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-slot="checklist-list"><li><input type="checkbox" checked><p>done</p></li></ul><ul data-node="toggle_list"><li><p>t</p></li></ul>',
+        '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-slot="checklist-list"><li><input type="checkbox" checked><p>done</p></li></ul><ul data-node="toggle-list"><li><p>t</p></li></ul>',
       );
       expect(outline(view.state.doc)).toBe('bullet("a" ordered("b")) task[x]("done") toggle("t")');
     });
@@ -580,9 +580,9 @@ describe("to-dos in a callout", () => {
   test.each([
     [
       "callout",
-      `<aside data-node="callout"><div data-slot="callout-body"><p>a</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">b</div></div></div></aside>`,
+      `<aside data-node="callout"><div data-slot="callout-body"><p>a</p><div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">b</div></div></div></aside>`,
     ],
-    ["quote", `<blockquote><p>a</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">b</div></div></blockquote>`],
+    ["quote", `<blockquote><p>a</p><div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">b</div></div></blockquote>`],
   ])("Backspace at a to-do's start in a %s makes it text", (_, html) => {
     const ed = setup(union(pageSetup(), callout()), html);
     let b = -1;

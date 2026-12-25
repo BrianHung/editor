@@ -176,7 +176,7 @@ test("inserting replaces an empty line and keeps its color", () => {
   expect(state.selection.$from.parent.type.name).toBe("paragraph");
 
   const html = htmlOf(state.doc);
-  expect(html).toContain('<nav data-node="table_of_contents" data-color="blue" style="color: var(--editor-color-blue);"></nav>');
+  expect(html).toContain('<nav data-node="table-of-contents" data-color="blue" style="color: var(--editor-color-blue);"></nav>');
   expect(createState(extension, { content: html }).doc.child(1).attrs.color).toBe("blue");
 
   // Selected, it takes a color without a position; a block selected whole puts the next one after it.

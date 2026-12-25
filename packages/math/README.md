@@ -87,7 +87,7 @@ While an equation is open:
 
 Backspace right after an inline equation selects it, and a second Backspace deletes it. An inline equation closed empty is removed. TeX that doesn't parse marks the equation invalid instead of throwing: it gets `data-invalid`, and `MathEditor.ErrorMessage` shows KaTeX's message.
 
-The nodes are `math_inline` and `math_block`. Their text is the TeX source, so two people editing one equation merge by character. In HTML they are `<span data-node="math_inline">` and `<div data-node="math_block">`. Pasted KaTeX, MathML and Wikipedia math arrive as TeX. Copied plain text wraps equations in dollar signs, as Markdown reads them. The node specs `mathInline` and `mathBlock` are exported for your own schema.
+The nodes are `math_inline` and `math_block`. Their text is the TeX source, so two people editing one equation merge by character. In HTML they are `<span data-node="math-inline">` and `<div data-node="math-block">`. Pasted KaTeX, MathML and Wikipedia math arrive as TeX. Copied plain text wraps equations in dollar signs, as Markdown reads them. The node specs `mathInline` and `mathBlock` are exported for your own schema.
 
 Commands: `math.insertInline`, `math.insertBlock`, `math.openAt(pos, { select })`, `math.close` (Escape), `math.closeTo(exit)` and `math.setLatex(latex)`. `select` (`OpenMathOptions`) is the whole source by default, or `"start"` or `"end"`. `math.editingOf(state)` returns the open equation's position, source and mode. `math.opened` is the event sent when an equation opens in a popover; listen with `effectListener` or `useEffectListener`.
 
@@ -95,7 +95,7 @@ Commands: `math.insertInline`, `math.insertBlock`, `math.openAt(pos, { select })
 
 The `/react` entry has `math()` with the KaTeX views (`math.views` alone), the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`), and `useMathEditor()`, which returns `open` and an `anchor`. The registry's `math-editor` component is the example above, styled.
 
-The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-editing`, `data-invalid`, and `data-loading` while KaTeX loads. Inside, `[data-slot=math-render]` is the equation, with MathML for screen readers, and `[data-slot=math-source]` is the source during in-place editing. An equation with nothing to render shows `[data-slot=math-placeholder]`. Its text is phrases, translated with core's `phrases` facet.
+The views are `[data-node=math-inline]` and `[data-node=math-block]`, with `data-empty`, `data-editing`, `data-invalid`, and `data-loading` while KaTeX loads. Inside, `[data-slot=math-render]` is the equation, with MathML for screen readers, and `[data-slot=math-source]` is the source during in-place editing. An equation with nothing to render shows `[data-slot=math-placeholder]`. Its text is phrases, translated with core's `phrases` facet.
 
 ## Markdown
 

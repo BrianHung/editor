@@ -69,7 +69,7 @@ Node and mark names match ProseMirror's, such as `bullet_list` and `strong`. Lis
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
-`basicSetup()` leaves out two. `typography()` turns `->` and similar into arrows and signs. `focusMode()` fades every block but the current one; `focusMode.set(on)` and `focusMode.toggle` switch it. Markdown is in [`@editor-components/markdown`](/docs/markdown/).
+`basicSetup()` leaves out two. `typography()` turns `->` and similar into arrows and signs. `focusMode()` fades every block but the current one: the others are decoration `"faded"`, which a look styles with `decorationAttributes`; `focusMode.set(on)` and `focusMode.toggle` switch it. Markdown is in [`@editor-components/markdown`](/docs/markdown/).
 
 ### Colors
 

@@ -56,7 +56,7 @@ import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
 import { TableAxis, TableLine, TableOptions } from "@editor-components/table";
 import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Command, MenuItem } from "@editor-components/core";
 interface HoveredTable {
     pos: number;
     rect: DOMRect;
@@ -98,6 +98,13 @@ interface TableMenuChange {
     trigger?: Element | null | undefined;
 }
 type TableLineCommand = (tablePos: number, line: TableLine) => Command;
+interface TableLineItem {
+    name: string;
+    label: string;
+    command: TableLineCommand;
+    title?: string | undefined;
+    icon?: string | undefined;
+}
 interface UseTableControls {
     hovered: HoveredTable | null;
     header: {
@@ -107,8 +114,7 @@ interface UseTableControls {
     menu: TableMenu | null;
     menuOpen: boolean;
     setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
-    can: (command: TableLineCommand) => boolean;
-    run: (command: TableLineCommand) => void;
+    lineItems: (items: readonly TableLineItem[]) => readonly MenuItem[];
     toggleHeader: (axis: TableAxis) => void;
     append: (axis: TableAxis) => void;
     dragging: readonly TableAxis[] | null;
@@ -191,4 +197,4 @@ declare function table(options?: TableOptions): _editor_components_core.Extensio
 declare namespace table {
     var views: _editor_components_core.Extension;
 }
-export { type HoveredTable, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableMenu, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };
+export { type HoveredTable, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableLineItem, type TableMenu, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };

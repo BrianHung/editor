@@ -90,7 +90,7 @@ describe("activeBlockTypeOf", () => {
   test("an item reports its list; a toggle heading itself", () => {
     expect(kind("<ul><li><p>x</p></li></ul>")).toBe("bulleted-list");
     expect(kind("<ol><li><p>a</p><ul><li><p>x</p></li></ul></li></ol>")).toBe("bulleted-list");
-    expect(kind('<div data-node="toggle_heading"><h1>x</h1><p>b</p></div>')).toBe("toggle-heading-1");
+    expect(kind('<div data-node="toggle-heading"><h1>x</h1><p>b</p></div>')).toBe("toggle-heading-1");
     expect(kind("<p>x</p>", pageSetup({ lists: "flat" }))).toBe("text");
   });
 

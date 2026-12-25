@@ -198,7 +198,7 @@ function Controls() {
 }
 ```
 
-Pass `controls.menuOpen` and `controls.setMenuOpen` to a menu as `open` and `onOpenChange`, anchored to `controls.menu.anchor`. Items call `controls.run(command)` with `table.duplicateLineAt`, `table.clearLineAt`, `table.removeLineAt` or `(pos, line) => table.insertLineAt(pos, line, "after")`, where `controls.can(command)` is true. `controls.header` drives switches that call `controls.toggleHeader(axis)`.
+Pass `controls.menuOpen` and `controls.setMenuOpen` to a menu as `open` and `onOpenChange`, anchored to `controls.menu.anchor`. Its items come from `controls.lineItems(items)`, each `{ name, label, command }` with a command such as `table.duplicateLineAt`, `table.clearLineAt`, `table.removeLineAt` or `(pos, line) => table.insertLineAt(pos, line, "after")`; draw what `useMenuItems` gives back, leaving out what isn't `shown`. `controls.header` drives switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
 

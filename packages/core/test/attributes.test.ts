@@ -124,7 +124,7 @@ describe("view attributes are the view's", () => {
 
 describe("where each block sits", () => {
   const extension = union(nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), nodeContext());
-  const { doc, p, block_quote: quote } = tagged<"block_quote">(extension);
+  const { doc, p, h2, block_quote: quote } = tagged<"block_quote">(extension);
   /** Each block's context attributes, by its text, as the view draws them. */
   const contextOf = (view: EditorView) =>
     [...view.dom.querySelectorAll("p, h2, blockquote")].map((el) => [
@@ -143,6 +143,17 @@ describe("where each block sits", () => {
       ["d", { "data-last": "", "data-after": "block-quote" }],
     ]);
     expect(htmlOf(view.state.doc)).not.toContain("data-");
+  });
+
+  test("names the level of a heading before a block", () => {
+    // a look spaces a block after a second-level heading by data-[after=heading-2]; data-[after^=heading] is after any
+    const view = mount(stateOf(extension, doc(h2("h"), p("a"), p("b"))));
+    const after = [...view.dom.querySelectorAll("h2, p")].map((el) => [el.textContent, el.getAttribute("data-after")]);
+    expect(after).toEqual([
+      ["h", null],
+      ["a", "heading-2"],
+      ["b", "paragraph"],
+    ]);
   });
 
   test("follows edits as a view drawn afresh would draw it", () => {

@@ -95,7 +95,7 @@ export const videoNode: NodeSpec = {
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
     Object.assign(video, htmlSize(width, aspectRatio));
-    return ["figure", { "data-node": "video", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["video", video], ["figcaption", 0]];
+    return ["figure", { "data-node": "video", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["video", video], mediaBlock.caption];
   },
 };
 

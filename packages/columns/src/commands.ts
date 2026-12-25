@@ -17,15 +17,15 @@ function widthOf(dom: HTMLElement): number | null {
 }
 
 /**
- * Blocks side by side: a row of two or more `column`s. In HTML it is `<div data-node="column_list">`.
+ * Blocks side by side: a row of two or more `column`s. In HTML it is `<div data-node="column-list">`.
  * A row left with one column is unwrapped, so its blocks stand on the page again.
  */
 export const columnList: NodeSpec = {
   group: "block",
   content: "column+",
   defining: true,
-  parseDOM: [{ tag: "div[data-node=column_list]" }],
-  toDOM: (): DOMOutputSpec => ["div", { "data-node": "column_list" }, 0],
+  parseDOM: [{ tag: "div[data-node=column-list]" }],
+  toDOM: (): DOMOutputSpec => ["div", { "data-node": "column-list" }, 0],
 };
 
 /**

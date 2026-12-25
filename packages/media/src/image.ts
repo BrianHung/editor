@@ -85,7 +85,7 @@ const INLINE = new Set(["A", "SPAN", "B", "STRONG", "I", "EM", "U", "S", "SMALL"
 
 /** An `<img>` with no text around it in its block: a picture on its own line, not one in a sentence. */
 function standsAlone(img: HTMLElement): boolean {
-  if (img.getAttribute("data-node") === "image_inline") return false;
+  if (img.getAttribute("data-node") === "image-inline") return false;
   let block: HTMLElement | null = img.parentElement;
   while (block && block.nodeName !== "BODY" && INLINE.has(block.nodeName)) block = block.parentElement;
   return !block?.textContent?.trim();
@@ -147,13 +147,13 @@ export const imageNode: NodeSpec = {
       ...(title ? { title } : {}),
       ...htmlSize(width, aspectRatio),
     };
-    return ["figure", { "data-node": "image", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["img", img], ["figcaption", 0]];
+    return ["figure", { "data-node": "image", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["img", img], mediaBlock.caption];
   },
 };
 
 /**
  * An image in a line of text, as tall as the text: an atom with `src`, `alt` and `title`. In HTML it
- * is an `<img data-node="image_inline">`; any `<img>` among words reads back as one.
+ * is an `<img data-node="image-inline">`; any `<img>` among words reads back as one.
  */
 export const imageInlineNode: NodeSpec = {
   group: "inline",
@@ -167,7 +167,7 @@ export const imageInlineNode: NodeSpec = {
     const { src, alt, title } = inlineImageAttrsOf(node);
     return [
       "img",
-      { "data-node": "image_inline", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
+      { "data-node": "image-inline", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
     ];
   },
   leafText: (node) => inlineImageAttrsOf(node).alt ?? "",

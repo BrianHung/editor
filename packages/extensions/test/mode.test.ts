@@ -78,7 +78,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   test("to-dos don't tick; toggles still fold", () => {
     const { view, doc, select } = page(
       editorMode,
-      '<div data-node="checklist_item"><div data-slot="checklist-text">Buy</div></div><ul data-node="toggle_list"><li><p>Summary</p><p>Body</p></li></ul>',
+      '<div data-node="checklist-item"><div data-slot="checklist-text">Buy</div></div><ul data-node="toggle-list"><li><p>Summary</p><p>Body</p></li></ul>',
     );
     // jsdom has no layout: ProseMirror asks for the element at the press when no handler takes it.
     document.elementFromPoint ??= () => null;

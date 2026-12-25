@@ -72,7 +72,7 @@ A command without arguments is the `Command` itself; one with arguments returns 
 
 The node is `code_block`, with `attrs.language` and `attrs.wrap` (`data-wrap` in HTML). Its spec, `codeBlock.spec`, is exported for your own schema.
 
-A caption is a node. A `code_figure` (`codeBlock.figureSpec`) holds the code block and its `code_caption` (`codeBlock.captionSpec`, plain text). In HTML it is `<figure data-node="code_figure"><pre>…</pre><figcaption>…</figcaption></figure>`; any `<figure>` of a `<pre>` and a `<figcaption>` reads as one. The caption is document text: it undoes, syncs and selects like any text. While it exists, the figure holds the block's width (`blockWidth.set`).
+A caption is a node. A `code_figure` (`codeBlock.figureSpec`) holds the code block and its `code_caption` (`codeBlock.captionSpec`, plain text). In HTML it is `<figure data-node="code-figure"><pre>…</pre><figcaption>…</figcaption></figure>`; any `<figure>` of a `<pre>` and a `<figcaption>` reads as one. The caption is document text: it undoes, syncs and selects like any text. While it exists, the figure holds the block's width (`blockWidth.set`).
 
 ## Header and language menu
 

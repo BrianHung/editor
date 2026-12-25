@@ -47,7 +47,8 @@ const CHROME = '[contenteditable="false"]:not([data-node], br), br.ProseMirror-t
 /** The element of a leaf node drawn whole (a mention) that `node` is inside, if any. */
 function atomAt(node: globalThis.Node, root: Element, schema: Schema): Element | null {
   const atom = (isDOMElement(node) ? node : node.parentElement)?.closest("[data-node]");
-  return atom && root.contains(atom) && schema.nodes[atom.getAttribute("data-node") ?? ""]?.isLeaf ? atom : null;
+  // `data-node` is the node's name in kebab-case (`math-inline`).
+  return atom && root.contains(atom) && schema.nodes[(atom.getAttribute("data-node") ?? "").replaceAll("-", "_")]?.isLeaf ? atom : null;
 }
 
 /**

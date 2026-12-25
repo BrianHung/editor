@@ -63,7 +63,7 @@ test("a copy from a list through a toggle pastes in a title", () => {
   // a person copies from the end of a list item through a toggle heading and pastes it into the title
   const editor = setup(
     pageExtension,
-    '<h1>Plan</h1><ol><li><p>First</p></li><li><p>Second</p></li></ol><div data-node="toggle_heading"><h3>Toggle</h3><p>Under it</p></div><p>Last</p>',
+    '<h1>Plan</h1><ol><li><p>First</p></li><li><p>Second</p></li></ol><div data-node="toggle-heading"><h3>Toggle</h3><p>Under it</p></div><p>Last</p>',
   );
   const { view } = editor;
   const { doc } = view.state;

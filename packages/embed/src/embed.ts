@@ -1,4 +1,5 @@
 import {
+  nodeParts,
   nodeSpecs,
   plugin,
   Prec,
@@ -362,6 +363,9 @@ export interface EmbedOptions {
   fetchBookmark?: BookmarkFetcher | undefined;
 }
 
+/** A bookmark's card and what it shows, which take what `nodeAttributes` give their names wherever the bookmark is drawn. */
+const bookmarkParts = nodeParts("bookmark", ["bookmark-card", "bookmark-title", "bookmark-url", "bookmark-description", "bookmark-icon", "bookmark-image"]);
+
 /**
  * Embeds, pages from the `providers` in sandboxed frames, and bookmarks, links as cards: media
  * blocks with captions. The nodes render as plain `<figure>`s; `embed()` from `/react` draws them.
@@ -386,6 +390,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       convertsTo: convertsTo("bookmark"),
     }),
     mediaBlock({ name: "bookmark", source: "url", convertsTo: convertsTo("embed") }),
+    bookmarkParts,
     ...given.map((provider) => embedProvider.of(provider)),
     ...(paste === "menu"
       ? [

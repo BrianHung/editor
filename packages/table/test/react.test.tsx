@@ -1,15 +1,16 @@
 import { docOf } from "@editor-components/test-utils";
 import { createState, plugin, union, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorView, useMenuItems } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { useMemo } from "react";
 import { afterEach, expect, test } from "vitest";
 import { table } from "../src";
 import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
-import { TableControls, type UseTableControls, useTableControls } from "../src/react";
+import { TableControls, type TableLineItem, type UseTableControls, useTableControls } from "../src/react";
 import { moveTarget, measureTable } from "../src/react/drag";
 
 afterEach(cleanup);
@@ -29,6 +30,21 @@ function Probe() {
 }
 
 let controls: UseTableControls;
+const LINE_ITEMS: TableLineItem[] = [
+  { name: "insert-before", label: "Insert above", command: (pos, line) => table.insertLineAt(pos, line, "before") },
+  { name: "duplicate", label: "Duplicate", command: table.duplicateLineAt },
+];
+/** The open menu's items, drawn as `useMenuItems` gives them: only those offered. */
+function LineMenu({ controls: { lineItems } }: { controls: UseTableControls }) {
+  const items = useMenuItems(useMemo(() => lineItems(LINE_ITEMS), [lineItems]));
+  return items
+    .filter(({ shown }) => shown)
+    .map(({ item, buttonProps }) => (
+      <button key={item.name} {...buttonProps}>
+        {item.label}
+      </button>
+    ));
+}
 function Controls() {
   controls = useTableControls();
   return (
@@ -37,6 +53,7 @@ function Controls() {
       <TableControls.Grip axis="column" />
       <TableControls.Add axis="column" />
       <TableControls.Add axis="row" />
+      <LineMenu controls={controls} />
     </TableControls.Root>
   );
 }
@@ -66,9 +83,10 @@ test("a grip opens its line's menu, tracking its table", async () => {
   expect(controls.menu?.anchor.contextElement).toBe(grip);
   await act(async () => controls.toggleHeader("row"));
   expect(controls.header).toEqual({ row: true, column: false });
-  expect(controls.can((pos, line) => table.insertLineAt(pos, line, "before"))).toBe(true);
+  expect(screen.getByRole("button", { name: "Insert above" })).toBeTruthy();
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  await act(async () => controls.run(table.duplicateLineAt));
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Duplicate" })));
+  expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
   expect(controls.menu).toBeNull();
   expect(view.state.doc.lastChild!.childCount).toBe(3);
   expect(view.state.doc.lastChild!.textContent).toBe("abcdcd");

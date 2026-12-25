@@ -5,7 +5,7 @@
 import { createRoot } from "react-dom/client";
 import { Notes } from "./notes";
 
-const CONTENT = `<p>Type here, or / for a block.</p><ul data-node="toggle_list"><li><p>Details</p><p>Folded away</p></li></ul>`;
+const CONTENT = `<p>Type here, or / for a block.</p><ul data-node="toggle-list"><li><p>Details</p><p>Folded away</p></li></ul>`;
 
 function Unstyled() {
   return (

@@ -12,7 +12,7 @@ async function open(page: Page, mode: Mode) {
   await page.goto("/examples/math/");
   const editor = page.getByLabel(modes[mode], { exact: true });
   await expect(editor).toBeVisible();
-  await expect(editor.locator("[data-node=math_inline] .katex")).toHaveCount(1);
+  await expect(editor.locator("[data-node=math-inline] .katex")).toHaveCount(1);
   return { editor, errors };
 }
 
@@ -28,7 +28,7 @@ async function newLine(page: Page, editor: Locator) {
 const typed = (line: Locator) =>
   line.evaluate((node) => {
     const copy = node.cloneNode(true) as Element;
-    for (const math of copy.querySelectorAll("[data-node=math_inline]")) math.replaceWith(`$${math.querySelector('[data-slot="math-source"]')!.textContent}$`);
+    for (const math of copy.querySelectorAll("[data-node=math-inline]")) math.replaceWith(`$${math.querySelector('[data-slot="math-source"]')!.textContent}$`);
     return copy.textContent;
   });
 const source = (equation: Locator) => equation.locator('[data-slot="math-source"]');
@@ -46,7 +46,7 @@ test.describe("typing dollar signs", () => {
     await page.keyboard.type(" Type $$x^2$$ for another.");
     const line = await newLine(page, editor);
     await page.keyboard.type("Type $$x^2$$ for another.");
-    await expect(editor.locator("[data-node=math_block]")).toHaveCount(1);
+    await expect(editor.locator("[data-node=math-block]")).toHaveCount(1);
     await expect(editor.locator("p code")).toHaveText(["$x^2$", "$$"]);
     await expect.poll(() => typed(editor.locator("p").nth(-2))).toBe("Type $x^2$ for another, or $$ on an empty line for a block. Type $x^2$ for another.");
     await expect.poll(() => typed(line)).toBe("Type $x^2$ for another.");
@@ -58,11 +58,11 @@ test.describe("typing dollar signs", () => {
     const { editor } = await open(page, "popover");
     const line = await newLine(page, editor);
     await page.keyboard.type("It costs $5 and $10, \\$x$ or `$y$` and $z$");
-    await expect(line.locator("[data-node=math_inline]")).toHaveCount(1);
+    await expect(line.locator("[data-node=math-inline]")).toHaveCount(1);
     await expect(line.locator("code")).toHaveText("$y$");
     await expect.poll(() => typed(line)).toBe("It costs $5 and $10, \\$x$ or $y$ and $z$");
     await page.keyboard.press("Backspace");
-    await expect(line.locator("[data-node=math_inline]")).toHaveCount(0);
+    await expect(line.locator("[data-node=math-inline]")).toHaveCount(0);
     await expect(line).toHaveText("It costs $5 and $10, \\$x$ or $y$ and $z$");
     // The cursor is after what came back.
     await page.keyboard.type("!");
@@ -76,22 +76,22 @@ test.describe("typing dollar signs", () => {
       const { editor } = await open(page, "popover");
       await newLine(page, editor);
       await page.keyboard.type("$$ ");
-      await expect(editor.locator("[data-node=math_block]")).toHaveCount(2);
+      await expect(editor.locator("[data-node=math-block]")).toHaveCount(2);
       await expect(field(page)).toBeFocused();
       await page.keyboard.press("Backspace");
-      await expect(editor.locator("[data-node=math_block]")).toHaveCount(1);
+      await expect(editor.locator("[data-node=math-block]")).toHaveCount(1);
       await expect(editor.locator("p").last()).toHaveText("$$ ");
 
       await newLine(page, editor);
       await page.keyboard.type("$$");
       await page.keyboard.press(key);
-      await expect(editor.locator("[data-node=math_block]")).toHaveCount(2);
+      await expect(editor.locator("[data-node=math-block]")).toHaveCount(2);
       await expect(field(page)).toBeFocused();
       await page.keyboard.type("a^2");
-      await expect(editor.locator("[data-node=math_block]").last().locator(".katex")).toHaveCount(1);
+      await expect(editor.locator("[data-node=math-block]").last().locator(".katex")).toHaveCount(1);
       await page.keyboard.press("Enter");
       await expect(dialogs(page)).toHaveCount(0);
-      await expect(source(editor.locator("[data-node=math_block]").last())).toHaveText("a^2");
+      await expect(source(editor.locator("[data-node=math-block]").last())).toHaveText("a^2");
     });
   }
 });
@@ -123,7 +123,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
       const { editor } = await open(page, mode);
       const line = await newLine(page, editor);
       await page.keyboard.type("a $xy$b");
-      const equation = line.locator("[data-node=math_inline]");
+      const equation = line.locator("[data-node=math-inline]");
       await expect(equation).toHaveCount(1);
       // From the left.
       await page.keyboard.press(lineStart);
@@ -150,7 +150,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
 
     test("equation editing: close, undo, redo, invalid TeX", async ({ page }) => {
       const { editor, errors } = await open(page, mode);
-      const equation = editor.locator("[data-node=math_inline]");
+      const equation = editor.locator("[data-node=math-inline]");
       await equation.click();
       await expect(equation).toHaveAttribute("data-editing", mode);
       await page.keyboard.press("ControlOrMeta+a");
@@ -193,7 +193,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
     test("a block equation opens, breaks lines and leaves", async ({ page }) => {
       // a block equation: an arrow key or Enter opens it, Shift-Enter is a new line, Enter leaves it selected
       const { editor } = await open(page, mode);
-      const block = editor.locator("[data-node=math_block]");
+      const block = editor.locator("[data-node=math-block]");
       // From the start of the line under it.
       await editor
         .locator("p")
@@ -240,7 +240,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
         el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
       }, copied.html);
       const pasted = editor.locator("p").last();
-      await expect(pasted.locator("[data-node=math_inline]")).toHaveCount(1);
+      await expect(pasted.locator("[data-node=math-inline]")).toHaveCount(1);
       await expect.poll(() => typed(pasted)).toBe("a $x^2$ b");
     });
   });
@@ -248,15 +248,15 @@ for (const mode of Object.keys(modes) as Mode[]) {
 
 test("a rendered equation is named by its MathML", async ({ page }) => {
   const { editor } = await open(page, "popover");
-  await expect(editor.locator("[data-node=math_inline]").getByRole("math")).toHaveCount(1);
-  await expect(editor.locator("[data-node=math_block]").getByRole("math")).toHaveCount(1);
+  await expect(editor.locator("[data-node=math-inline]").getByRole("math")).toHaveCount(1);
+  await expect(editor.locator("[data-node=math-block]").getByRole("math")).toHaveCount(1);
 });
 
 test("clicking the block closes an open inline equation", async ({ page }) => {
   const { editor } = await open(page, "popover");
-  await editor.locator("[data-node=math_inline]").click();
+  await editor.locator("[data-node=math-inline]").click();
   await expect(dialogs(page)).toHaveAccessibleName("Inline equation");
-  await editor.locator("[data-node=math_block]").click();
+  await editor.locator("[data-node=math-block]").click();
   await expect(dialogs(page)).toHaveCount(1);
   await expect(dialogs(page)).toHaveAccessibleName("Block equation");
   await expect(editor.locator("[data-editing]")).toHaveCount(1);
@@ -266,14 +266,14 @@ test("with block equations only, dollars stay text", async ({ page }) => {
   // with block equations only, dollars in a line stay text, ⌘⌥E does nothing, and $$ on an empty line makes an equation
   await page.goto("/examples/math/");
   const editor = page.getByLabel("Math demo, block equations only", { exact: true });
-  await expect(editor.locator("[data-node=math_block] .katex")).toHaveCount(1);
+  await expect(editor.locator("[data-node=math-block] .katex")).toHaveCount(1);
   const line = await newLine(page, editor);
   await page.keyboard.type("a $x^2$ b");
   await page.keyboard.press("ControlOrMeta+Alt+e");
   await expect(line).toHaveText("a $x^2$ b");
-  await expect(editor.locator("[data-node=math_inline]")).toHaveCount(0);
+  await expect(editor.locator("[data-node=math-inline]")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await page.keyboard.type("$$");
   await page.keyboard.press("Enter");
-  await expect(editor.locator("[data-node=math_block]")).toHaveCount(2);
+  await expect(editor.locator("[data-node=math-block]")).toHaveCount(2);
 });

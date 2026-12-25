@@ -23,7 +23,7 @@ test("one translation names the DOM, the views and the parts", async () => {
     <Editor.Root
       extension={union(basicSetup(), language.of(german))}
       mode="view"
-      defaultContent='<div data-node="checklist_item" data-checked="false"><div>milk</div></div><ul data-node="toggle_list"><li><p>more</p></li></ul>'
+      defaultContent='<div data-node="checklist-item" data-checked="false"><div>milk</div></div><ul data-node="toggle-list"><li><p>more</p></li></ul>'
     >
       <Editor.Content />
       <Send />

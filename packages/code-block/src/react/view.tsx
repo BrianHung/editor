@@ -134,7 +134,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
         )}
         {/* Code isn't prose: no squiggles under its names, as in an editor of code. Unwrapped, a line
             runs on, and a long name breaks anywhere rather than widen the block when it wraps. */}
-        <code {...joinProps({ style: wrap ? undefined : UNWRAPPED }, code)} ref={nodeProps.contentDOMRef} spellCheck={false}>
+        <code {...joinProps({ style: wrap ? undefined : UNWRAPPED }, code)} ref={nodeProps.contentDOMRef} data-slot="code-text" spellCheck={false}>
           {children}
         </code>
         {Preview && (

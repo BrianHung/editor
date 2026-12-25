@@ -12,8 +12,8 @@ const popover = extension("popover");
 const inPlace = extension("in-place");
 
 const content = (verb: string) => `
-  <p>${verb} an equation to edit its TeX: <span data-node="math_inline">e^{i\\pi} + 1 = 0</span>.</p>
-  <div data-node="math_block">\\int_0^1 x^2\\,dx = \\tfrac{1}{3}</div>
+  <p>${verb} an equation to edit its TeX: <span data-node="math-inline">e^{i\\pi} + 1 = 0</span>.</p>
+  <div data-node="math-block">\\int_0^1 x^2\\,dx = \\tfrac{1}{3}</div>
   <p>Type <code>$x^2$</code> for another, or <code>$$</code> on an empty line for a block.</p>
 `;
 
@@ -44,7 +44,7 @@ export function MathBlockDemo() {
     <Editor.Root
       extension={blocksOnly}
       defaultContent={`
-        <div data-node="math_block">e^{i\\pi} + 1 = 0</div>
+        <div data-node="math-block">e^{i\\pi} + 1 = 0</div>
         <p>Type <code>$$</code> on an empty line for an equation. <code>$x^2$</code> in a line stays text.</p>
       `}
     >

@@ -1,4 +1,4 @@
-import { drawsMarks, viewComponentsOf } from "../views";
+import { drawsComponents, viewComponentsOf } from "../views";
 import { Compartment, type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
@@ -79,7 +79,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   const [extras] = useState(() => Compartment.define("added extensions"));
   // The base extension, as it was on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extension sets.
-  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union()), drawsMarks));
+  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union()), drawsComponents));
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);

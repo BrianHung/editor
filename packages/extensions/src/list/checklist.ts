@@ -159,7 +159,7 @@ const checklistSpecs = {
     defining: true,
     parseDOM: [
       {
-        tag: "div[data-node=checklist_item]",
+        tag: "div[data-node=checklist-item]",
         contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
         getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
       },
@@ -170,7 +170,7 @@ const checklistSpecs = {
     ],
     toDOM: (node) => [
       "div",
-      { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
+      { "data-node": "checklist-item", "data-checked": String(checklistAttrsOf(node).checked) },
       ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkboxName), contenteditable: "false" }],
       ["div", { "data-slot": "checklist-text" }, 0],
     ],

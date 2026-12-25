@@ -8,7 +8,7 @@ import { findColumnDrop } from "../src/commands";
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
+const row = (...columns: string[]) => `<div data-node="column-list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 
 /**
  * An editor laid out by hand, 600 wide from x 100: each top-level block 40 tall, one under another,

@@ -10,7 +10,7 @@ import { editorText } from "@/components/editor-text";
 const extension = union(basicSetup(), editorText, columns());
 
 const content = `
-  <div data-node="column_list">
+  <div data-node="column-list">
     <div data-node="column"><h3>Drag</h3><p>Point at the line between the columns, then drag it to share the row.</p></div>
     <div data-node="column"><h3>Drop</h3><p>Drag a block by its handle past another block's side to put them side by side.</p></div>
   </div>

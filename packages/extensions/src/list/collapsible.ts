@@ -24,8 +24,8 @@ const toggleListSpecs = {
     content: "list_item+",
     group: "block",
     // Ahead of the bulleted list's `ul`.
-    parseDOM: [{ tag: "ul[data-node=toggle_list]", priority: 60 }],
-    toDOM: () => ["ul", { "data-node": "toggle_list" }, 0],
+    parseDOM: [{ tag: "ul[data-node=toggle-list]", priority: 60 }],
+    toDOM: () => ["ul", { "data-node": "toggle-list" }, 0],
   },
 } satisfies Record<string, NodeSpec>;
 

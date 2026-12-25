@@ -263,7 +263,7 @@ test("commands target a position or the selection's block", () => {
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
 
-const figure = '<figure data-node="code_figure"><pre data-wrap=""><code>x</code></pre><figcaption>Setup</figcaption></figure>';
+const figure = '<figure data-node="code-figure"><pre data-wrap=""><code>x</code></pre><figcaption>Setup</figcaption></figure>';
 
 test("⌘⌥M toggles a caption figure around the code", () => {
   // ⌘⌥M starts a caption, a figure around the code with the cursor in it, and takes an empty one away
@@ -295,7 +295,7 @@ test("a caption reads and writes as figure and figcaption", () => {
   const { view } = page(figure);
   expect(view.state.doc.firstChild?.lastChild?.textContent).toBe("Setup");
   const html = view.dom.innerHTML;
-  expect(html).toContain('<figure data-node="code_figure"><pre data-wrap="">');
+  expect(html).toContain('<figure data-node="code-figure"><pre data-wrap="">');
   expect(html).toContain("<figcaption>Setup</figcaption></figure>");
   const other = page("<figure><pre><code>y</code></pre><figcaption>From a docs site</figcaption></figure>");
   expect(other.doc()).toBe('doc(code_figure(code_block("y"), code_caption("From a docs site")))');
@@ -335,7 +335,7 @@ test("adding a caption keeps every position in the code", () => {
 });
 
 test("deleting a captioned code block takes its figure with it", () => {
-  const { doc, run } = page('<p>a</p><figure data-node="code_figure"><pre><code>x</code></pre><figcaption>Setup</figcaption></figure>');
+  const { doc, run } = page('<p>a</p><figure data-node="code-figure"><pre><code>x</code></pre><figcaption>Setup</figcaption></figure>');
   expect(run(codeBlock.removeAt(3))).toBe(true);
   expect(doc()).toBe('doc(paragraph("a"))');
 });
@@ -419,7 +419,7 @@ test("captions: false removes the caption nodes and keys", () => {
   press("Mod-Enter");
   expect(outline()).toBe('doc(code_block("x"), paragraph)');
   // A figure in pasted HTML comes in as its code.
-  const pasted = setup(plain, '<figure data-node="code_figure"><pre><code>y</code></pre><figcaption>Setup</figcaption></figure>');
+  const pasted = setup(plain, '<figure data-node="code-figure"><pre><code>y</code></pre><figcaption>Setup</figcaption></figure>');
   expect(pasted.view.state.doc.firstChild?.type.name).toBe("code_block");
   pasted.destroy();
 });

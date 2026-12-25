@@ -96,7 +96,7 @@ describe("copying as Markdown", () => {
   };
 
   test("the selected blocks, as Markdown", () => {
-    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-node='math_block'>x^2</div>");
+    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-node='math-block'>x^2</div>");
     view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });
@@ -119,8 +119,8 @@ describe("copying as Markdown", () => {
       [
         "<ul><li><p>One</p><ul><li><p>Nested</p></li></ul></li><li><p>Two</p></li></ul>",
         '<ol start="3"><li><p>Three</p></li><li><p>Four</p></li></ol>',
-        '<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">Done</div></div>',
-        '<div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Open</div></div>',
+        '<div data-node="checklist-item" data-checked="true"><div data-slot="checklist-text">Done</div></div>',
+        '<div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">Open</div></div>',
         "<blockquote><p>Quoted</p></blockquote>",
         "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>",
       ].join(""),

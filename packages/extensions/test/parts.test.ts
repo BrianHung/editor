@@ -26,7 +26,7 @@ test("every part and decoration takes the classes given its name", () => {
   const extension = union(pageSetup(), callout(), checklist(), flatList(), placeholder({ text: "Write" }), inactiveSelection(), looks);
   current = setup(
     extension,
-    '<aside data-node="callout"><p>Note</p></aside><div data-node="checklist_item"><div data-slot="checklist-text">Todo</div></div><p></p>',
+    '<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div><p></p>',
   );
   const { view, select } = current;
   for (const part of PARTS) expect(view.dom.querySelector(`[data-slot=${part}]`)?.classList.contains(`look-${part}`), part).toBe(true);

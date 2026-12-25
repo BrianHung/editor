@@ -1,4 +1,4 @@
-import { type Command, StateEffect, plugin, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, decorationAttributes, decorationAttributesOf, plugin, skipHistory } from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -27,12 +27,35 @@ export interface FocusModeOptions {
   enabled?: boolean | undefined;
 }
 
+/** The top-level block the selection starts in, or a selected block itself. */
+function focusedAt(state: EditorState): number {
+  const { $from } = state.selection;
+  return $from.depth > 0 ? $from.before(1) : $from.pos;
+}
+
+/**
+ * Every top-level block but the one at `focused`, as decoration `"faded"`, and that one with
+ * `data-focused`: a look styles the faded ones by name, never the editor's every child.
+ */
+function fadedBlocks(state: EditorState, focused: number): DecorationSet {
+  const faded = decorationAttributesOf(state, "faded", { "data-faded": "" });
+  const decos: Decoration[] = [];
+  state.doc.forEach((node, pos) => {
+    decos.push(Decoration.node(pos, pos + node.nodeSize, pos === focused ? { "data-focused": "" } : faded));
+  });
+  return DecorationSet.create(state.doc, decos);
+}
+
 /**
  * Focus mode: every block but the one you're writing in fades. While it's on the editor has
- * `data-focus-mode` and that block `data-focused`, for a stylesheet to fade the others by.
+ * `data-focus-mode`, that block `data-focused`, and every other top-level block is decoration
+ * `"faded"` (with `data-faded`): give it a look with
+ * `decorationAttributes.of({ faded: { class: "opacity-30 transition-opacity" } })`.
  * Turn it on and off with `focusMode.set(on)` or `focusMode.toggle`.
  */
 export function focusMode({ enabled = false }: FocusModeOptions = {}) {
+  // The blocks drawn last, kept while the document, the focused block and the look are.
+  let drawn: { doc: EditorState["doc"]; focused: number; look: unknown; set: DecorationSet } | null = null;
   return plugin.of(
     new Plugin<boolean>({
       key,
@@ -44,11 +67,11 @@ export function focusMode({ enabled = false }: FocusModeOptions = {}) {
         attributes: (state): Record<string, string> => (isFocusMode(state) ? { "data-focus-mode": "" } : {}),
         decorations(state) {
           if (!isFocusMode(state)) return null;
-          const { $from } = state.selection;
-          // The top-level block the selection starts in, or a selected block itself.
-          const pos = $from.depth > 0 ? $from.before(1) : $from.pos;
-          const node = state.doc.nodeAt(pos);
-          return node ? DecorationSet.create(state.doc, [Decoration.node(pos, pos + node.nodeSize, { "data-focused": "" })]) : null;
+          const focused = focusedAt(state);
+          const look = decorationAttributes.get(state);
+          if (drawn?.doc !== state.doc || drawn.focused !== focused || drawn.look !== look)
+            drawn = { doc: state.doc, focused, look, set: fadedBlocks(state, focused) };
+          return drawn.set;
         },
       },
     }),

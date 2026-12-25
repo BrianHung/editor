@@ -24,7 +24,7 @@ const markersPerItem = (editor: Locator) =>
         ':scope > [data-slot="checklist-box"], :scope > .list-marker > [data-slot="checklist-box"], :scope > :first-child [data-slot="toggle-button"], :scope > .list-content > :first-child [data-slot="toggle-button"]',
       ).length;
     const items = [
-      ...[...root.querySelectorAll("li, [data-node='checklist_item']")].map((item) => ({ item, marker: item })),
+      ...[...root.querySelectorAll("li, [data-node='checklist-item']")].map((item) => ({ item, marker: item })),
       ...[...root.querySelectorAll(".prosemirror-flat-list")].map((item) => ({ item, marker: item.querySelector(":scope > .list-marker") ?? item })),
     ];
     return items.map(({ item, marker }) => ({
@@ -38,7 +38,7 @@ const nested = (kind: "ul" | "ol", depth: number, level = 1): string =>
   level > depth ? "" : `<${kind}><li><p>${kind === "ul" ? "bullet" : "number"} ${level}</p>${nested(kind, depth, level + 1)}</li></${kind}>`;
 const DEPTH = 9;
 // Nine levels of bullets and of numbers, and a toggle with a numbered list in it, added to the sample lists.
-const DEEP = `${nested("ul", DEPTH)}${nested("ol", DEPTH)}<ul data-node="toggle_list"><li><p>toggle</p><ol><li><p>one</p><ol><li><p>two</p><ol><li><p>three</p><ol><li><p>four</p></li></ol></li></ol></li></ol></li></ol></li></ul>`;
+const DEEP = `${nested("ul", DEPTH)}${nested("ol", DEPTH)}<ul data-node="toggle-list"><li><p>toggle</p><ol><li><p>one</p><ol><li><p>two</p><ol><li><p>three</p><ol><li><p>four</p></li></ol></li></ol></li></ol></li></ol></li></ul>`;
 
 /** The counter style each of the pasted items "bullet 1"… and "number 1"… is marked in. */
 const markerStyles = (editor: Locator) =>

@@ -137,7 +137,7 @@ test("`## ` then `> ` makes a toggle heading", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
-  const toggle = text.locator("[data-node=toggle_heading]");
+  const toggle = text.locator("[data-node=toggle-heading]");
   const heading = toggle.locator("h2");
   const arrow = toggle.getByRole("button", { name: "Contents" });
   await expect(toggle.locator("[data-slot=toggle-placeholder]")).toBeVisible();
@@ -406,7 +406,7 @@ test("Enter at a toggle heading's title end, open or folded", async ({ page }) =
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
-  const toggle = text.locator("[data-node=toggle_heading]");
+  const toggle = text.locator("[data-node=toggle-heading]");
   await page.keyboard.press("Enter");
   await page.keyboard.type("inside");
   await expect(toggle.locator("p")).toHaveText("inside");
@@ -427,8 +427,8 @@ test("a click below the last block adds a text block", async ({ page }) => {
   await page.keyboard.type("> Plan");
   await page.keyboard.press("Enter");
   await page.keyboard.type("inside");
-  const toggle = text.locator("[data-node=toggle_heading]");
-  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-node", "toggle_heading");
+  const toggle = text.locator("[data-node=toggle-heading]");
+  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-node", "toggle-heading");
   await clickBelow(page, toggle);
   await page.keyboard.type("after the toggle");
   await expect(text.locator(":scope > p").last()).toHaveText("after the toggle");

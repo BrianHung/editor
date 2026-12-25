@@ -4,6 +4,7 @@ import {
   enter,
   type Extension,
   keymap,
+  nodeParts,
   plugin,
   Prec,
   union,
@@ -48,7 +49,7 @@ import {
   closeMediaPicker,
   captionedBlockKeys,
 } from "./commands";
-import type { Node } from "prosemirror-model";
+import type { DOMOutputSpec, Node } from "prosemirror-model";
 
 /**
  * The keys around media blocks (those that pass `test`): the captioned blocks' keys, ⌘⌥M to the
@@ -131,8 +132,12 @@ const mediaBase: Extension =
 /**
  * Make `name` a media block. Added once per node type; the shared plugin and keys come once, with
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
+ * Its caption (`mediaBlock.caption` in its `toDOM`) takes what `nodeAttributes` give `media-caption`.
  */
-export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlockFacet.of(spec), mediaBase);
+export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlockFacet.of(spec), nodeParts(spec.name, ["media-caption"]), mediaBase);
+
+/** A media block's caption in its `toDOM`, after what it shows: `["figure", attrs, ["img", img], mediaBlock.caption]`. */
+mediaBlock.caption = ["figcaption", { "data-slot": "media-caption" }, 0] as const satisfies DOMOutputSpec;
 
 /** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
 mediaBlock.attrs = mediaAttrs;

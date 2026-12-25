@@ -17,7 +17,7 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await page.keyboard.type("typed");
   for (const key of ["Enter", "Backspace", "Tab", "/"]) await page.keyboard.press(key);
   await page.locator("[data-slot=checklist-box]").click();
-  await expect(text.locator("[data-node=checklist_item]")).toHaveAttribute("data-checked", "false");
+  await expect(text.locator("[data-node=checklist-item]")).toHaveAttribute("data-checked", "false");
   await paragraph.hover();
   await expect(page.locator("[data-slot=block-handle]")).toHaveCount(0);
   await paragraph.dblclick();

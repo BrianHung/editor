@@ -16,11 +16,11 @@ export const codeFigureSpec: NodeSpec = {
   defining: true,
   isolating: true,
   parseDOM: [
-    { tag: "figure[data-node=code_figure]" },
+    { tag: "figure[data-node=code-figure]" },
     // Anyone's figure of code: <figure><pre>…</pre><figcaption>…</figcaption></figure>.
     { tag: "figure", getAttrs: (dom) => (dom.querySelector(":scope > pre") && dom.querySelector(":scope > figcaption") ? null : false) },
   ],
-  toDOM: () => ["figure", { "data-node": "code_figure" }, 0],
+  toDOM: () => ["figure", { "data-node": "code-figure" }, 0],
 };
 
 export const codeCaptionSpec: NodeSpec = {

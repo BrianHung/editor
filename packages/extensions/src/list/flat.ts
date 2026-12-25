@@ -441,12 +441,12 @@ const markers = (node: Node): DOMOutputSpec[] =>
  */
 const parseRules: TagParseRule[] = [
   {
-    tag: "div[data-node=checklist_item]",
+    tag: "div[data-node=checklist-item]",
     contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
     getAttrs: (dom): ListAttributes => ({ kind: "task", checked: dom.getAttribute("data-checked") === "true" }),
   },
   {
-    tag: "ul[data-node=toggle_list] > li",
+    tag: "ul[data-node=toggle-list] > li",
     priority: 60,
     getAttrs: (): ListAttributes => ({ kind: "toggle" }),
   },

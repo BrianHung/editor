@@ -5,6 +5,7 @@ import {
   indent,
   inputRule,
   isActive,
+  nodeParts,
   nodeSpecs,
   outdent,
   plugin,
@@ -100,6 +101,9 @@ const languageMenu = plugin.of(languageMenuPlugin());
 const vscodePaste = sameFor((pasteFromEditor: NonNullable<CodeBlockOptions["pasteFromEditor"]>) => plugin.of(vscodePastePlugin(pasteFromEditor)));
 let madeCaptions: Extension | undefined;
 
+/** The code in a code block, `[data-slot=code-text]`, which takes what `nodeAttributes` give that name wherever the block is drawn. */
+const codeText = nodeParts("code_block", ["code-text"]);
+
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
  * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
@@ -118,6 +122,7 @@ export function codeBlock({
   const captionNodes: Extension = captions ? captionParts() : union();
   return union(
     nodeSpecs.of({ code_block: codeBlockSpec }),
+    codeText,
     blockWidth({ type: "code_block" }),
     captionNodes,
     !indentUnit ? union() : union(indent.handler.of(indentCodeWith(indentUnit)), outdent.handler.of(outdentCodeWith(indentUnit))),
@@ -198,7 +203,7 @@ codeBlock.spec = codeBlockSpec;
 codeBlock.captionSpec = codeCaptionSpec;
 
 /**
- * A code block with a caption under it: `<figure data-node="code_figure">`, the code and then the
+ * A code block with a caption under it: `<figure data-node="code-figure">`, the code and then the
  * caption. It is what sits on the page, so it takes the block's width (`layout`). Its sides isolate,
  * so Backspace and Delete never join the code or the caption with what is around them.
  */

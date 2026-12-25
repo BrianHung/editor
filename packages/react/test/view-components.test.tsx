@@ -1,5 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, markAttributes, toggleMark, union } from "@editor-components/core";
+import { createState, markAttributes, nodeAttributes, toggleMark, union } from "@editor-components/core";
+import { callout } from "@editor-components/extensions/callout";
+import { checklist } from "@editor-components/extensions/checklist";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";
 import { type EditorState, TextSelection } from "prosemirror-state";
@@ -51,4 +53,36 @@ test("an owned view draws mark attributes as Editor.Root does", async () => {
   await act(async () => {});
   expect(view.dom.textContent).toBe("Select a word");
   expect(view.dom.querySelector("strong.font-bold")?.textContent).toBe("Select");
+});
+
+test("a node's parts take their classes with no wrapper", async () => {
+  // a look classes a callout's icon and body and a to-do's box and text: each part has its class, right in the node's own element
+  const parts = nodeAttributes.of({
+    callout: { class: "look-callout" },
+    "callout-icon": { class: "look-icon" },
+    "callout-body": { class: "look-body" },
+    checklist_item: { class: "look-todo" },
+    "checklist-box": { class: "look-box" },
+    "checklist-text": { class: "look-text" },
+  });
+  render(
+    <Editor.Root
+      extension={union(basicSetup(), callout(), checklist(), parts)}
+      defaultContent='<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div>'
+    >
+      <Editor.Content />
+      <Probe />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const aside = view.dom.querySelector("aside.look-callout");
+  expect(aside?.parentElement).toBe(view.dom);
+  expect([...(aside?.children ?? [])].map((el) => el.className)).toEqual(["look-icon", "look-body"]);
+  const todo = view.dom.querySelector(".look-todo");
+  expect(todo?.parentElement).toBe(view.dom);
+  expect(todo?.querySelector(":scope > .look-box")?.getAttribute("role")).toBe("checkbox");
+  expect(todo?.querySelector(":scope > .look-text")?.textContent).toBe("Todo");
+  // typing in the body edits the callout, drawn by the same element
+  await act(async () => void view.dispatch(view.state.tr.insertText("!", 6)));
+  expect(view.dom.querySelector("aside.look-callout .look-body")?.textContent).toBe("Note!");
 });

@@ -2,10 +2,9 @@ import { type DOMOutputSpec, DOMSerializer, type Mark, type Node } from "prosemi
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type MarkViewConstructor, type NodeViewConstructor } from "prosemirror-view";
 import { changedMapping, changedRanges } from "./change";
-import { isDOMElement } from "./dom";
 import { plugin } from "./extension";
 import { type Extension, Facet, sameItems } from "./facet";
-import { addAttrs } from "./schema";
+import { addAttrs, isArraySpec, isAttrsObject } from "./schema";
 
 /** Attributes for an element the view draws: `class` and `style` join with others'; any other is the first given. */
 export type ViewAttributes = Readonly<Record<string, string | undefined>>;
@@ -26,21 +25,45 @@ const sameByName = <T>(a: ByName<T>, b: ByName<T>) => {
   return names.length === Object.keys(b).length && names.every((name) => b[name] && sameItems(a[name] ?? [], b[name] ?? []));
 };
 
+/** Each node's parts, by node name: the `data-slot`s in its `toDOM` that `nodeAttributes` reach. */
+type PartsByName = Readonly<Record<string, readonly string[]>>;
+
+const nodePartsFacet = Facet.define<PartsByName, PartsByName>({
+  name: "nodeParts",
+  combine: (inputs) => {
+    const out: Record<string, string[]> = {};
+    for (const input of inputs)
+      for (const [name, parts] of Object.entries(input)) {
+        const list = (out[name] ??= []);
+        for (const part of parts) if (!list.includes(part)) list.push(part);
+      }
+    return out;
+  },
+  compare: (a, b) => sameRecords(a, b, sameItems),
+  // Defined before `drawing`, which reads it.
+  enables: () => drawing(),
+});
+
 /** The plugin that draws the attributes, one for every facet that asks for it. */
 const drawing = (): Extension =>
-  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, hasMarkComponents], (ctx) =>
-    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(hasMarkComponents) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
-  ));
+  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, nodePartsFacet, drawnByFramework], (ctx) => {
+    const byComponents = ctx.facet(drawnByFramework);
+    const nodes = ctx.facet(nodeAttributes);
+    return [
+      ...viewAttributes(nodes, byComponents ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
+      ...(byComponents ? [] : partViews(ctx.facet(nodePartsFacet), nodes)),
+    ];
+  }));
 let drawingPlugin: Extension | undefined;
 
 /**
- * For a UI framework's binding that draws marks with its own components, which add the marks'
- * attributes (`attributedMarkSpec`, or `markAttributesOf` in a component of the app's): the view
- * then gets no mark views from `markAttributes`.
+ * For a UI framework's binding that draws marks and the nodes with parts (`nodeParts`) with its own
+ * components, which add their attributes (`attributedMarkSpec`, `attributedNodeSpec`): the view then
+ * gets no mark or node views from `markAttributes` and `nodeParts`.
  * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
  */
-export const hasMarkComponents: Facet<boolean, boolean> = Facet.define({
-  name: "hasMarkComponents",
+export const drawnByFramework: Facet<boolean, boolean> = Facet.define({
+  name: "drawnByFramework",
   combine: (values) => values.some(Boolean),
   enables: drawing,
 });
@@ -64,7 +87,7 @@ export const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>
  * Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes':
  * `markAttributes.of({ link: { class: "underline" } })`. A mark given some is drawn by a mark view
  * of the view's own, its `toDOM` with them added, or, where a UI framework draws marks
- * (`hasMarkComponents`), by the framework's component.
+ * (`drawnByFramework`), by the framework's component.
  */
 export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>> = Facet.define({
   name: "markAttributes",
@@ -127,7 +150,8 @@ const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", comb
  * - `data-in`: the nodes it is in, nearest first (`"list-item bullet-list"`); none at the top;
  * - `data-depth`: how many of those are of its own type, for a list in a list; none when it is 0;
  * - `data-first` and `data-last`: on its parent's first and last child;
- * - `data-after`: the block before it.
+ * - `data-after`: the block before it, with its level where it has one (`heading-2`), so
+ *   `data-[after^=heading]` is "after any heading" and `data-[after=heading-2]` "after a second-level one".
  *
  * A node is named in kebab-case (`bullet-list` for `bullet_list`), as a CSS selector can then match
  * the name whole where Tailwind reads `_` as a space.
@@ -257,6 +281,9 @@ function drawnAgain(doc: Node, { from, to }: { from: number; to: number }, conte
 /** A node type's name as `data-in` and `data-after` write it: kebab-case, which a CSS class can match whole (Tailwind reads `_` as a space). */
 const contextName = (node: Node) => node.type.name.replaceAll("_", "-");
 
+/** The block before another as `data-after` writes it: its name, and a heading's level after it (`heading-2`). */
+const afterName = (node: Node) => (typeof node.attrs.level === "number" ? `${contextName(node)}-${node.attrs.level}` : contextName(node));
+
 function contextOf(doc: Node, pos: number, node: Node, parent: Node, index: number): Record<string, string> {
   const out: Record<string, string> = {};
   const $pos = doc.resolve(pos);
@@ -271,7 +298,7 @@ function contextOf(doc: Node, pos: number, node: Node, parent: Node, index: numb
   if (same) out["data-depth"] = String(same);
   if (index === 0) out["data-first"] = "";
   if (index === parent.childCount - 1) out["data-last"] = "";
-  if (index > 0) out["data-after"] = contextName(parent.child(index - 1));
+  if (index > 0) out["data-after"] = afterName(parent.child(index - 1));
   return out;
 }
 
@@ -307,18 +334,40 @@ export const attributesOf = (state: EditorState, name: string, node: Node): Reco
 /**
  * Draw node `name` by its `toDOM`, with the parts in it named by `parts` (their `data-slot`) given what `nodeAttributes` give each, as a node view's parts are:
  * `nodeParts("callout", ["callout-icon", "callout-body"])`. The node's HTML, written by the same
- * `toDOM`, leaves them out. It draws nothing of its own while no part is given attributes.
+ * `toDOM`, leaves them out. The view draws it with a node view of its own while a part is given
+ * attributes, and a framework's binding (`drawnByFramework`) with its component, which draws no
+ * element of its own around the node's.
  */
-export const nodeParts = (name: string, parts: readonly string[]): Extension =>
-  plugin.compute([nodeAttributes], (ctx) => {
-    const given = ctx.facet(nodeAttributes);
-    if (!parts.some((part) => given[part])) return [];
-    const view: NodeViewConstructor = (node, view) => {
-      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, node.type.spec.toDOM?.(node) ?? ["div", 0]);
-      // The content isn't drawn yet, so every part found is the node's own.
-      if (isDOMElement(dom))
-        for (const part of parts)
-          for (const el of dom.querySelectorAll<HTMLElement>(`[data-slot="${part}"]`)) setAttributes(el, resolveAttributes(given[part], node));
+export const nodeParts = (name: string, parts: readonly string[]): Extension => nodePartsFacet.of({ [name]: parts });
+
+/** The parts each node has, by node name, as `nodeParts` named them: for a framework's component that draws them (`attributedNodeSpec`). */
+export const nodePartsOf = (state: EditorState): PartsByName => nodePartsFacet.get(state);
+
+/**
+ * What a node with parts is drawn as: its `toDOM`, with each element whose `data-slot` is one of
+ * `parts` given what `given` (the editor's `nodeAttributes`) give that name. The view's node views
+ * draw by it, and so does a framework's component, so a look reaches a part whichever draws it.
+ */
+export function attributedNodeSpec(node: Node, parts: readonly string[], given: ByName<Node>): DOMOutputSpec {
+  const spec = node.type.spec.toDOM?.(node) ?? ["div", 0];
+  return parts.some((part) => given[part]) ? withParts(spec, parts, given, node) : spec;
+}
+
+function withParts(spec: DOMOutputSpec, parts: readonly string[], given: ByName<Node>, node: Node): DOMOutputSpec {
+  if (!isArraySpec(spec)) return spec;
+  const [tag, ...rest] = spec;
+  const drawn: DOMOutputSpec = [tag, ...rest.map((child) => (isArraySpec(child) ? withParts(child, parts, given, node) : child))];
+  const slot = isAttrsObject(rest[0]) ? rest[0]["data-slot"] : undefined;
+  return slot && parts.includes(slot) ? addAttrs(drawn, resolveAttributes(given[slot], node)) : drawn;
+}
+
+/** The view's node views for the nodes with parts, where a part is given attributes. */
+function partViews(byName: PartsByName, given: ByName<Node>): Plugin[] {
+  const nodeViews: Record<string, NodeViewConstructor> = {};
+  for (const [name, parts] of Object.entries(byName)) {
+    if (!parts.some((part) => given[part])) continue;
+    nodeViews[name] = (node, view) => {
+      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, attributedNodeSpec(node, parts, given));
       let current = node;
       return {
         dom,
@@ -330,8 +379,9 @@ export const nodeParts = (name: string, parts: readonly string[]): Extension =>
         },
       };
     };
-    return new Plugin({ props: { nodeViews: { [name]: view } } });
-  });
+  }
+  return Object.keys(nodeViews).length ? [new Plugin({ props: { nodeViews } })] : [];
+}
 
 /** Put `attrs` on `dom`, a node view's element: classes and styles join the ones it has. */
 export function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void {

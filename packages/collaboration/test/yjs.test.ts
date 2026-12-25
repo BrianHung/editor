@@ -50,7 +50,7 @@ async function peers(content: string) {
 
 test("a peer keystroke keeps local folds and cursors in place", async () => {
   // with y-prosemirror, another peer's keystroke keeps folds and cursors here where they were in the text
-  const { ada, bob } = await peers("<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>");
+  const { ada, bob } = await peers("<p>intro</p><ul data-node='toggle-list'><li><p>summary</p><p>body</p></li></ul>");
   expect(bob.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bob folds the toggle and sees Ada's cursor on "summary".
   folding.toggleAt(8)(bob.state, bob.dispatch);
@@ -60,7 +60,7 @@ test("a peer keystroke keeps local folds and cursors in place", async () => {
   await settle();
   expect(bob.state.doc.firstChild?.textContent).toBe("xintro");
   expect(folding.isFolded(bob.state, 9)).toBe(true);
-  expect(bob.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
+  expect(bob.dom.querySelector("ul[data-node=toggle-list] > li")?.hasAttribute("data-folded")).toBe(true);
   expect(collaborationCursors.collaboratorsOf(bob.state)).toEqual([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 11, head: 18 }]);
   expect(bob.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("summary");
 });

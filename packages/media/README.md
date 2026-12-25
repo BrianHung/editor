@@ -49,7 +49,7 @@ The keys are a keymap at `Prec.high`. A keymap above it rebinds them: `Prec.high
 | Node | Attributes | HTML |
 |---|---|---|
 | `image` | `src`, `alt`, `title`, and the shared ones below | `<figure data-node="image"><img><figcaption>…</figcaption></figure>` |
-| `image_inline` | `src`, `alt`, `title` | `<img data-node="image_inline">`, as tall as the text |
+| `image_inline` | `src`, `alt`, `title` | `<img data-node="image-inline">`, as tall as the text |
 | `video` | `src`, `poster`, `title`, and the shared ones below | `<figure data-node="video"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` reads in too |
 | `file` | `src`, `name`, `size` in bytes, `mimeType`, `upload` | `<div data-node="file" data-size data-mime-type><a href download>name</a></div>` |
 

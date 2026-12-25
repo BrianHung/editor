@@ -122,8 +122,8 @@ const toggleHeadingSpecs = {
     content: "heading block*",
     group: "block",
     defining: true,
-    parseDOM: [{ tag: "div[data-node=toggle_heading]" }],
-    toDOM: () => ["div", { "data-node": "toggle_heading" }, 0],
+    parseDOM: [{ tag: "div[data-node=toggle-heading]" }],
+    toDOM: () => ["div", { "data-node": "toggle-heading" }, 0],
   },
 } satisfies Record<string, NodeSpec>;
 

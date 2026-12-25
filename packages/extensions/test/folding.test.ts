@@ -11,7 +11,7 @@ describe("enter in toggles", () => {
 
   test("`enter` at a toggle heading title's start adds a line", () => {
     // `enter` at the start of a toggle heading's title puts a line above, as the Enter key does
-    const ed = setup(pageSetup(), `<div data-node="toggle_heading"><h2>Title</h2><p>body</p></div>`);
+    const ed = setup(pageSetup(), `<div data-node="toggle-heading"><h2>Title</h2><p>body</p></div>`);
     ed.select(2);
     ed.run(enter);
     expect(ed.doc()).toBe('doc(paragraph, toggle_heading(heading("Title"), paragraph("body")))');
@@ -20,7 +20,7 @@ describe("enter in toggles", () => {
 
   test("`enter` at a folded summary's end starts a toggle", () => {
     // `enter` at the end of a folded toggle's summary starts the next toggle, keeping the body folded
-    const ed = setup(pageSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+    const ed = setup(pageSetup(), `<ul data-node="toggle-list"><li><p>A</p><p>a body</p></li></ul>`);
     expect(ed.run(folding.toggleAt(1))).toBe(true);
     ed.select(4);
     ed.run(enter);
@@ -31,7 +31,7 @@ describe("enter in toggles", () => {
 
   test("`enter` on a folded summary folds the new toggle", () => {
     // `enter` at the end of a folded toggle's summary folds the toggle it starts, as the one it came from
-    const ed = setup(pageSetup(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+    const ed = setup(pageSetup(), `<ul data-node="toggle-list"><li><p>A</p><p>a body</p></li></ul>`);
     ed.run(folding.toggleAt(1));
     ed.select(4);
     ed.run(enter);
@@ -64,8 +64,8 @@ describe("⌘Enter in to-dos and toggles", () => {
   const isNamed = (value: unknown): value is Command.Named => typeof value === "function" && "keyBinding" in value && "handler" in value;
 
   test.each([
-    ["folding", folding, `<ul data-node="toggle_list"><li><p>A</p></li></ul>`],
-    ["checklist", checklist, `<div data-node="checklist_item"><div data-slot="checklist-text">a</div></div>`],
+    ["folding", folding, `<ul data-node="toggle-list"><li><p>A</p></li></ul>`],
+    ["checklist", checklist, `<div data-node="checklist-item"><div data-slot="checklist-text">a</div></div>`],
   ] as const)("%s's ⌘Enter is a named command a host can rebind", (_, module, content) => {
     const ed = setup(pageSetup(), content);
     // A feature's commands are its members too (`checklist.toggleChecked`).

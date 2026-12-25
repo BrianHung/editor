@@ -28,7 +28,6 @@ const document = cn(
   "editor:[&>*+*]:mt-editor-block [&>:first-child]:mt-0",
   "editor:[&.ProseMirror-hideselection]:caret-transparent editor:[&.ProseMirror-hideselection]:selection:bg-transparent",
   "editor:[&.resize-cursor]:cursor-col-resize",
-  "editor:data-focus-mode:*:not-data-focused:opacity-30 editor:data-focus-mode:*:transition-opacity",
   // a page's typeface and text size (`pageAttrs`); editor.css lays out its grid
   "editor:data-[font=serif]:[--font-sans:Lyon-Text,Georgia,ui-serif,serif]",
   "editor:data-[font=mono]:[--font-sans:iawriter-mono,Nitti,Menlo,Courier,monospace]",
@@ -38,13 +37,13 @@ const document = cn(
   "editor:[&>:not(pre,blockquote,hr,aside,figure,:has(>table),:has(>:only-child>table),[data-node$=block])]:px-(--text-inset,2px)",
   "editor:selection:bg-primary/28",
   "editor:data-small-text:[--editor-font-size:0.875rem]",
-  // react-prosemirror's wrapper of a toggle's empty line, which is a block
-  "editor:[&_span:has(>[data-slot=toggle-placeholder])]:contents",
 );
 
 // What plugins draw over the text, by the name each gives what it draws (`decorationAttributes`): the
 // comments, the selection, another person's caret and selection, in their color.
 const decorations: Record<string, string> = {
+  // the blocks focus mode fades: all but the one being written in
+  faded: "editor:opacity-30 editor:transition-opacity",
   "placeholder": cn(
     "editor:before:pointer-events-none editor:before:float-start editor:before:h-0",
     "editor:before:text-yellow-950/31.5 editor:dark:before:text-amber-50/30.5",
@@ -66,9 +65,7 @@ const decorations: Record<string, string> = {
     "editor:rounded-[4px] editor:[clip-path:inset(2px_-4px_round_4px)]",
     "editor:shadow-[inset_0_0_0_100vmax_var(--editor-selected),0_0_0_4px_var(--editor-selected)]",
   ),
-  "toc-target": cn(
-    "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-editor-selection",
-  ),
+  "toc-target": "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-editor-selection",
   // a search's text and the completion after it, as one chip
   "autocomplete-query": cn(
     "editor:-mx-[5.5px] editor:p-[5.5px] editor:rounded-[6px] editor:bg-border/22.5",
@@ -83,9 +80,7 @@ const decorations: Record<string, string> = {
     "editor:after:w-0.5 editor:after:bg-primary editor:after:content-['']",
     "editor:data-[column-drop=left]:after:-start-1 editor:data-[column-drop=right]:after:-end-1",
   ),
-  "collaborator-selection": cn(
-    "editor:bg-(--editor-collab-color)/25",
-  ),
+  "collaborator-selection": "editor:bg-(--editor-collab-color)/25",
   "collaborator-caret": cn(
     "editor:relative editor:-mx-px editor:border-s-2 editor:border-(--editor-collab-color)",
     "editor:before:absolute editor:before:inset-y-0 editor:before:-inset-x-1 editor:before:content-['']",
@@ -155,8 +150,6 @@ const media = cn(
   "data-[align=start]:justify-start data-[align=end]:justify-end",
   "has-data-[slot=media-error]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
   "data-selected:selection:bg-transparent",
-  "**:[figcaption]:w-0 **:[figcaption]:min-w-full **:[figcaption]:pt-1.5 **:[figcaption]:pb-1.5 **:[figcaption]:ps-0.5",
-  "**:[figcaption]:text-[0.875em] **:[figcaption]:leading-[1.4] **:[figcaption]:text-foreground/66",
 );
 /** The buttons to retry an upload or remove it, which read as links. */
 const linkButton = cn(
@@ -181,22 +174,13 @@ const uploading = cn(
   "data-[status=stale]:not-has-[>*>:is(img,video)]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
 );
 
-/**
- * A to-do's box, in a checklist item or a flat list's task, ticked by its own `aria-checked`. Its item gives
- * it its classes, as the callout does its icon's: a part named in `nodeAttributes` is drawn by a node
- * view, which the React editor wraps in an element of its own.
- */
+/** A to-do's box, in a checklist item or a flat list's task, ticked by its own `aria-checked`. */
 const checkbox = cn(
-  "**:data-[slot=checklist-box]:relative **:data-[slot=checklist-box]:box-border **:data-[slot=checklist-box]:size-4",
-  "**:data-[slot=checklist-box]:flex-none **:data-[slot=checklist-box]:mt-[calc((1lh-16px)/2)]",
-  "**:data-[slot=checklist-box]:rounded-[1.5px] **:data-[slot=checklist-box]:border-[1.5px]",
-  "**:data-[slot=checklist-box]:border-foreground/94.5 dark:**:data-[slot=checklist-box]:border-foreground/95.5",
-  "**:data-[slot=checklist-box]:cursor-pointer **:data-[slot=checklist-box]:aria-checked:border-primary",
-  "**:data-[slot=checklist-box]:aria-checked:bg-primary **:data-[slot=checklist-box]:aria-checked:after:absolute",
-  "**:data-[slot=checklist-box]:aria-checked:after:inset-0 **:data-[slot=checklist-box]:aria-checked:after:block",
-  "**:data-[slot=checklist-box]:aria-checked:after:content-['']",
-  "**:data-[slot=checklist-box]:aria-checked:after:bg-primary-foreground",
-  "**:data-[slot=checklist-box]:aria-checked:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M11.62%203.18a.876.876%200%200%201%201.5.9l-5.244%208.74a.876.876%200%200%201-1.414.12L2.966%208.86a.875.875%200%201%201%201.328-1.138L7%2010.879z%27/%3E%3C/svg%3E')_center/14px_no-repeat]",
+  "relative box-border size-4 flex-none mt-[calc((1lh-16px)/2)] rounded-[1.5px] border-[1.5px]",
+  "border-foreground/94.5 dark:border-foreground/95.5 cursor-pointer aria-checked:border-primary",
+  "aria-checked:bg-primary aria-checked:after:absolute aria-checked:after:inset-0 aria-checked:after:block",
+  "aria-checked:after:content-[''] aria-checked:after:bg-primary-foreground",
+  "aria-checked:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M11.62%203.18a.876.876%200%200%201%201.5.9l-5.244%208.74a.876.876%200%200%201-1.414.12L2.966%208.86a.875.875%200%201%201%201.328-1.138L7%2010.879z%27/%3E%3C/svg%3E')_center/14px_no-repeat]",
 );
 
 export const editorText = union(
@@ -215,11 +199,9 @@ export const editorText = union(
       blockquote: cn(boxed, "border-s-3 border-current py-0 pe-0 ps-5.5"),
       callout: cn(
         boxed, "flex gap-0 rounded-[10px] border border-transparent bg-border/85 p-3",
-        "*:data-[slot=callout-icon]:flex *:data-[slot=callout-icon]:flex-none *:data-[slot=callout-icon]:self-start",
-        "*:data-[slot=callout-icon]:items-center *:data-[slot=callout-icon]:justify-center *:data-[slot=callout-icon]:size-6",
-        "*:data-[slot=callout-icon]:mt-2 *:data-[slot=callout-icon]:text-[21.6px] *:data-[slot=callout-body]:flex-1",
-        "*:data-[slot=callout-body]:min-w-0 *:data-[slot=callout-body]:p-2",
       ),
+      "callout-icon": "flex flex-none self-start items-center justify-center size-6 mt-2 text-[21.6px]",
+      "callout-body": "flex-1 min-w-0 p-2",
       bullet_list: cn("list-(--list-bullet) ps-(--text-inset,2px) not-data-in:pe-0", bullets),
       ordered_list: cn("list-(--list-number) ps-0 not-data-in:pe-0", numbers),
       toggle_list: "ps-(--text-inset,2px) list-none not-data-in:pe-0",
@@ -249,17 +231,18 @@ export const editorText = union(
         // 8px above and below, where it meets no other list
         "not-data-in:[&:not([data-after^=bullet],[data-after^=ordered],[data-after^=checklist])]:pt-2",
         "not-data-in:[&:not(:has(+:is(ul,ol,[data-node^=checklist])))]:pb-2",
-        checkbox,
-        "*:data-[slot=checklist-box]:ms-1 *:data-[slot=checklist-box]:me-(--checkbox-gap,--spacing(2.5))",
-        "*:data-[slot=checklist-text]:flex-1 *:data-[slot=checklist-text]:min-w-0",
-        "data-[checked=true]:*:data-[slot=checklist-text]:text-current data-[checked=true]:*:data-[slot=checklist-text]:opacity-70",
-        "data-[checked=true]:*:data-[slot=checklist-text]:line-through",
-        "data-[checked=true]:*:data-[slot=checklist-text]:decoration-current/50",
+      ),
+      "checklist-box": cn(checkbox,
+        "[[data-node=checklist-item]>&]:ms-1",
+        "[[data-node=checklist-item]>&]:me-(--checkbox-gap,--spacing(2.5))",
+      ),
+      "checklist-text": cn(
+        "flex-1 min-w-0 [[data-checked=true]>&]:text-current [[data-checked=true]>&]:opacity-70",
+        "[[data-checked=true]>&]:line-through [[data-checked=true]>&]:decoration-current/50",
       ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
-          checkbox,
           "relative ps-8 [--list-number:decimal] not-data-in:pe-0",
           // a list in a list, or after one, a block gap under what is before it
           "[.list-content>&]:mt-(--list-gap,var(--editor-block-gap))",
@@ -322,15 +305,18 @@ export const editorText = union(
         "not-data-wrap:overflow-x-auto",
         "data-line-numbers:grid data-line-numbers:grid-cols-[auto_minmax(0,1fr)]",
         "data-[in^=code-block]:m-0",
-        "*:[code]:rounded-[4px] *:[code]:font-mono *:[code]:leading-[inherit] *:[code]:text-inherit *:[code]:[direction:ltr]",
-        "*:[code]:[unicode-bidi:isolate] not-data-wrap:*:[code]:block not-data-wrap:*:[code]:w-fit",
-        "not-data-wrap:*:[code]:min-w-full data-line-numbers:*:[code]:[grid-area:1/2]",
+      ),
+      "code-text": cn(
+        "rounded-[4px] font-mono leading-[inherit] text-inherit [direction:ltr] [unicode-bidi:isolate]",
+        "[:not([data-wrap])>&]:block [:not([data-wrap])>&]:w-fit [:not([data-wrap])>&]:min-w-full",
+        "[[data-line-numbers]>&]:[grid-area:1/2]",
       ),
       code_figure: boxed,
       code_caption: cn(
         "pt-1.5 pb-1.5 ps-0.5 font-sans text-[0.875em] leading-[1.4]",
         "text-muted-foreground/95.5 dark:text-foreground/67.5",
       ),
+      "media-caption": "w-0 min-w-full pt-1.5 pb-1.5 ps-0.5 text-[0.875em] leading-[1.4] text-foreground/66",
       horizontal_rule: cn(
         "not-data-in:mx-(--text-inset,2px)",
         "my-1.5 border-0 border-t border-destructive/13 dark:border-yellow-50/10",
@@ -511,19 +497,19 @@ export const editorText = union(
       "file-size": "ms-0.75 flex-none whitespace-pre text-[12px] leading-4 text-foreground/66",
       "math-render": cn(
         "[direction:ltr] [unicode-bidi:isolate]",
-        "in-[[data-node=math_block][data-editing=in-place]]:mt-1",
-        "in-[[data-node=math_block][data-editing=in-place]]:pt-1",
-        "in-[[data-node=math_block][data-editing=in-place]]:border-t",
-        "in-[[data-node=math_block][data-editing=in-place]]:border-destructive/9",
-        "dark:in-[[data-node=math_block][data-editing=in-place]]:border-border",
+        "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
+        "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
+        "in-[[data-node=math-block][data-editing=in-place]]:border-t",
+        "in-[[data-node=math-block][data-editing=in-place]]:border-destructive/9",
+        "dark:in-[[data-node=math-block][data-editing=in-place]]:border-border",
         "in-data-loading:font-mono in-data-loading:text-[0.875em]",
       ),
       "math-source": cn(
         "cursor-text font-mono text-[0.875em]",
-        "in-data-[node=math_inline]:empty:not-[[hidden]]:inline-block",
-        "in-data-[node=math_inline]:empty:not-[[hidden]]:min-w-[1ch]",
-        "in-data-[node=math_block]:not-[[hidden]]:block in-data-[node=math_block]:not-[[hidden]]:py-1",
-        "in-data-[node=math_block]:not-[[hidden]]:text-start",
+        "in-data-[node=math-inline]:empty:not-[[hidden]]:inline-block",
+        "in-data-[node=math-inline]:empty:not-[[hidden]]:min-w-[1ch]",
+        "in-data-[node=math-block]:not-[[hidden]]:block in-data-[node=math-block]:not-[[hidden]]:py-1",
+        "in-data-[node=math-block]:not-[[hidden]]:text-start",
       ),
       "media-error": cn(
         "flex min-h-60 flex-col items-center justify-center gap-1 aspect-(--editor-media-aspect,auto) p-4",
@@ -640,6 +626,8 @@ export const editorText = union(
         "in-[li>:first-child,.list-content>:first-child]:end-[calc(100%+4px)]",
       ),
       "toggle-placeholder": cn(
+        // the element react-prosemirror draws a widget in, a span, lays it out as the block it is
+        "[span:has(>&)]:contents",
         "cursor-pointer select-none py-2 ps-2 pe-0.5 text-yellow-950/31.5 dark:text-amber-50/30.5",
         "before:content-['Empty_toggle._Click_or_drop_blocks_inside.']",
       ),

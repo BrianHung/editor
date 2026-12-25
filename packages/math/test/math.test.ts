@@ -73,7 +73,7 @@ describe("typing dollar signs", () => {
 
 describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   // a, the equation (its source "x" at 3), b
-  const content = "<p>a<span data-node='math_inline'>x</span>b</p>";
+  const content = "<p>a<span data-node='math-inline'>x</span>b</p>";
 
   test("arrows open and leave inline equations from either side", () => {
     // an arrow key opens an inline equation from either side, and leaves it on either side
@@ -141,7 +141,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
 
   test("two people editing one equation's source merge", () => {
     const extension = union(basicSetup(), math({ edit }));
-    const { peers, sync } = collabPeers("<p>a<span data-node='math_inline'>x</span>b</p>", { ann: extension, bo: extension });
+    const { peers, sync } = collabPeers("<p>a<span data-node='math-inline'>x</span>b</p>", { ann: extension, bo: extension });
     const [ann, bo] = peers as [(typeof peers)[0], (typeof peers)[0]];
     for (const [peer, latex] of [
       [ann, "x+1"],
@@ -166,7 +166,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
 
 test("plain-text copy wraps whole equations in $$", () => {
   // plain text on the clipboard has each whole equation in double dollar signs, as Notion reads them, and part of one as just its source
-  const { view } = page("<p>a <span data-node='math_inline'>x^2</span> b</p><div data-node='math_block'>\\int f</div>");
+  const { view } = page("<p>a <span data-node='math-inline'>x^2</span> b</p><div data-node='math-block'>\\int f</div>");
   const { doc } = view.state;
   expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $$x^2$$ b\n\n$$\n\\int f\n$$");
   expect(mathClipboardText(doc.slice(4, 6))).toBe("x^");
@@ -193,7 +193,7 @@ test("bare MathML comes in as its TeX, in a line or displayed", () => {
 });
 
 test("insertMathBlock replaces a line holding only an equation", () => {
-  const { view, run, doc } = page("<p><span data-node='math_inline'>x^2</span></p><p>after</p>");
+  const { view, run, doc } = page("<p><span data-node='math-inline'>x^2</span></p><p>after</p>");
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
   run(math.insertBlock);
   expect(doc()).toBe('doc(math_block("x^2"), paragraph("after"))');
@@ -258,7 +258,7 @@ describe("block equations only", () => {
   });
 
   test("an inline equation's HTML comes in as source", () => {
-    const { doc } = blocksOnly("<p>a <span data-node='math_inline'>x</span> b</p><div data-node='math_block'>y</div>");
+    const { doc } = blocksOnly("<p>a <span data-node='math-inline'>x</span> b</p><div data-node='math-block'>y</div>");
     expect(doc()).toBe('doc(paragraph("a x b"), math_block("y"))');
   });
 });
@@ -272,7 +272,7 @@ test("each popover opening is an event, never kept", () => {
       math(),
       effectListener(math.opened, (pos) => opened.push(pos)),
     ),
-    '<p>a <span data-node="math_inline">x</span> b</p>',
+    '<p>a <span data-node="math-inline">x</span> b</p>',
   );
   run(math.openAt(3));
   run(math.close);
@@ -291,7 +291,7 @@ describe("code-block's commands leave an equation alone", () => {
     "math first": () => union(math({ edit: "in-place" }), basicSetup()),
   };
   test.each(Object.entries(orders))("%s", (_, extension) => {
-    const { view, select, press, doc } = (current = setup(extension(), '<div data-node="math_block">x^2</div>'));
+    const { view, select, press, doc } = (current = setup(extension(), '<div data-node="math-block">x^2</div>'));
     select(1);
     press("Backspace");
     expect(doc()).toBe('doc(math_block("x^2"))');

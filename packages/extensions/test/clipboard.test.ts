@@ -117,7 +117,7 @@ describe("copying to-dos as lines", () => {
   test("a word copied from a to-do is the word alone", () => {
     const ed = setup(
       union(doc(), paragraph(), checklist(), clipboard({ plainText: "lines" })),
-      `<div data-node="checklist_item" data-checked="false"><span data-slot="checklist-text">Buy milk</span></div>`,
+      `<div data-node="checklist-item" data-checked="false"><span data-slot="checklist-text">Buy milk</span></div>`,
     );
     ed.select(5, 9);
     const { selection } = ed.view.state;
@@ -175,7 +175,7 @@ describe("pasting toggles between list kinds", () => {
   };
 
   test("control: a nested toggle pastes into flat lists", () => {
-    const from = setup(pageSetup(), `<ul data-node="toggle_list"><li><p>t</p><p>body</p></li></ul>`);
+    const from = setup(pageSetup(), `<ul data-node="toggle-list"><li><p>t</p><p>body</p></li></ul>`);
     const into = setup(pageSetup({ lists: "flat" }), ({ doc, p }) => doc(p()));
     into.select(1);
     paste(into.view, copyAll(from));

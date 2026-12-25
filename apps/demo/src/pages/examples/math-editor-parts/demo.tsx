@@ -37,7 +37,7 @@ export function MathEditorPartsDemo() {
   return (
     <Editor.Root
       extension={extension}
-      defaultContent={'<p>Click the equation to edit its TeX: <span data-node="math_inline">e^{i\\pi} + 1 = 0</span>. A typo shows the error message.</p>'}
+      defaultContent={'<p>Click the equation to edit its TeX: <span data-node="math-inline">e^{i\\pi} + 1 = 0</span>. A typo shows the error message.</p>'}
     >
       <Editor.Content aria-label="Math editor parts demo" className="w-full max-w-xl rounded-lg border p-4" />
       <EquationField />

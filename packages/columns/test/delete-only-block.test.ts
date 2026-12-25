@@ -15,7 +15,7 @@ test("deleting a column's only block removes the column", () => {
   // deleting a column's only block takes the column, and the row of one column left gives way
   const ed = setup(
     union(basicSetup(), columns()),
-    `<div data-node="column_list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,
+    `<div data-node="column-list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,
   );
   let a = -1;
   ed.view.state.doc.descendants((n, pos) => {
@@ -30,7 +30,7 @@ test("deleting a column's only block removes the column", () => {
 test("Backspace on a column's only selected block removes it", () => {
   const ed = setup(
     union(basicSetup(), columns(), blockSelection()),
-    `<div data-node="column_list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,
+    `<div data-node="column-list"><div data-node="column"><p>a</p></div><div data-node="column"><p>b</p></div></div><p>c</p>`,
   );
   // The row at 0, the first column at 1, its paragraph "a" from 2 to 5.
   ed.view.dispatch(ed.view.state.tr.setSelection(BlockSelection.create(ed.view.state.doc, 2)));

@@ -46,7 +46,7 @@ const { plugins } = resolveExtension(math(), { schema });
 const state = EditorState.create({ schema, plugins });
 ```
 
-`resolveExtension` throws if the schema lacks a node or mark the extension defines, and names the missing one. Without the React views, an equation renders as TeX in a `[data-node=math_inline]` or `[data-node=math_block]` element.
+`resolveExtension` throws if the schema lacks a node or mark the extension defines, and names the missing one. Without the React views, an equation renders as TeX in a `[data-node=math-inline]` or `[data-node=math-block]` element.
 
 ## Plugins
 

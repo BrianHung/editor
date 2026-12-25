@@ -78,7 +78,7 @@ export interface TableOfContentsViewProps extends NodeViewComponentProps {
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
- * saying how to make one. `[data-node=table_of_contents]` has `data-empty` and the block's `data-color`, with the
+ * saying how to make one. `[data-node=table-of-contents]` has `data-empty` and the block's `data-color`, with the
  * color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level`
  * and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`.
  */
@@ -94,7 +94,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewPr
       ref={ref}
       aria-label={say("Table of contents")}
       contentEditable={false}
-      data-node="table_of_contents"
+      data-node="table-of-contents"
       data-color={toc.color ?? undefined}
       style={toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style}
       data-empty={toc.headings.length ? undefined : ""}
