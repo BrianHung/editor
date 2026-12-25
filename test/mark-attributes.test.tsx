@@ -1,7 +1,8 @@
 import { basicSetup } from "@editor-components/basic";
 import { createState, type Extension, markAttributes } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
-import { Editor, ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { Editor, ownedView, viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
 import { suggestions } from "@editor-components/review";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";

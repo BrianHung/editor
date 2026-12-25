@@ -4,7 +4,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Editor, useCompartment, useCopy, useEditorView } from "../src";
+import { Editor, useEditorView, useExtension } from "../src";
+import { useCopy } from "../src/utils";
 
 afterEach(() => {
   cleanup();
@@ -24,7 +25,7 @@ const label = Facet.define<string, string>({ name: "label", combine: (inputs) =>
 function Hold({ value }: { value: string }) {
   // A stable extension, as useExtension's docs ask for.
   const [ext] = useState(() => label.of(value));
-  useCompartment(slot, ext);
+  useExtension(ext, { compartment: slot });
   return null;
 }
 

@@ -1,7 +1,7 @@
 import { type ChangeEvent, createContext, forwardRef, type ReactNode, useContext, useEffect, useRef } from "react";
 import { link } from "@editor-components/extensions/link";
-import { fieldKeyDown, type PartDataAttributes, type PartProps, type PartState, useCopy, usePhrase } from "@editor-components/react";
-import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
+import { fieldKeyDown, type PartDataAttributes, type PartProps, type PartState, usePhrase } from "@editor-components/react";
+import { defaultAction, slotAttribute, usePart, useCopy } from "@editor-components/react/utils";
 import type { UseLinkPopover } from "./use-link-popover";
 import { editorError } from "@editor-components/core";
 

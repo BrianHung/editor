@@ -40,7 +40,7 @@ mode.set("edit")(view.state, view.dispatch);
 
 ## One guard
 
-One `filterTransaction` enforces the mode for every change, from keys, pastes, menus or code. Parts read the mode only to hide editing controls (`useEditable()`, `useMode()`). The guard allows:
+One `filterTransaction` enforces the mode for every change, from keys, pastes, menus or code. Parts read the mode only to hide editing controls (`useEditorState(mode.isEditable)`, `useEditorState(modeOf)`). The guard allows:
 
 - changes that leave the document alone: the selection, a comment's anchor, or folding a toggle
 - other peers' edits (`isRemoteTransaction` from `@editor-components/core/binding`), so the document stays in sync in comment and view modes

@@ -5,7 +5,8 @@ import type { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
+import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
+import { useTextDirection } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/registry/styles/notion/block-menu";
 import {

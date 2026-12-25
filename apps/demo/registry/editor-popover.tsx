@@ -1,7 +1,8 @@
 "use client";
 
+import { usePortalContainer } from "@editor-components/react/utils";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { usePortalContainer } from "@editor-components/react";
+
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 

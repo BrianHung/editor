@@ -1,5 +1,5 @@
 import type { Extension } from "@editor-components/core";
-import { joinProps, type NodeViewComponentProps, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
+import { joinProps, type NodeViewComponentProps, useNodeView, usePhrase } from "@editor-components/react";
 import { forwardRef, type ReactNode, useMemo } from "react";
 import { type MathEditMode, math as baseMath, type MathOptions } from "@editor-components/math";
 import { renderMath, useKatex } from "./render";
@@ -21,8 +21,8 @@ function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolea
   const inPlace = props["data-editing"] === "in-place";
   const ready = useKatex();
   const empty = !latex.trim();
-  const part = useNodeParts(nodeProps.node);
-  const own = useNodeAttributes(block ? "math_block" : "math_inline", nodeProps.node);
+  const { part, attrs } = useNodeView();
+  const own = attrs();
   const rendered = useMemo(() => (ready && !empty ? renderMath(latex, block) : null), [ready, empty, latex, block]);
   let content: ReactNode = null;
   let html: string | undefined;

@@ -1,6 +1,6 @@
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
-import { useEditable, useEditorState, useEditorView, useNodeParts, useNodeProps } from "@editor-components/react";
+import { useEditorState, useEditorView, useNodeView } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { useNodePos, useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -19,7 +19,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { type ChangeSource, editorError, isDOMNode, markSource } from "@editor-components/core";
+import { type ChangeSource, editorError, isDOMNode, markSource, mode } from "@editor-components/core";
 
 /** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
 class Dragging {
@@ -191,9 +191,9 @@ export function useMediaBlockState({
   minWidth = MIN_MEDIA_WIDTH,
   minHeight = MIN_MEDIA_HEIGHT,
 }: MediaBlockOptions = {}): UseMediaBlock {
-  const { node, getPos } = useNodeProps();
+  const { node, getPos, part: named } = useNodeView();
   const view = useEditorView();
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   const dragging = useDragging();
   // `getPos` is for effects and handlers; what renders reads the position as a value.
   const pos = useNodePos();
@@ -226,7 +226,6 @@ export function useMediaBlockState({
   const status: MediaStatus =
     upload?.status === "failed" || upload?.status === "stale" ? upload.status : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
 
-  const named = useNodeParts(node);
   const part = useCallback(
     (slot: string, style?: CSSProperties) => ({ ...named(slot, style), "data-selected": selected ? "" : undefined, "data-status": status }),
     [named, selected, status],

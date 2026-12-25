@@ -1,8 +1,8 @@
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
-import { type ChangeSource, Command, editorError, isDOMElement, isDOMNode, markSource } from "@editor-components/core";
+import { type ChangeSource, Command, editorError, isDOMElement, isDOMNode, markSource, mode } from "@editor-components/core";
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
-import { useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -107,7 +107,7 @@ export interface UseBlockHandle {
  */
 export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   // The hovered block is kept outside the state, so a pointer crossing blocks renders this alone.
   const hover = view ? blockHandle.hoverOf(view) : null;
   const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);

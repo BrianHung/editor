@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { useCopy } from "../src";
+import { useCopy } from "../src/utils";
 
 afterEach(() => vi.useRealTimers());
 

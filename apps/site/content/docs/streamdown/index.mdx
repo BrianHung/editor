@@ -97,11 +97,11 @@ const components: StreamdownProps["components"] = {
 - **Headings, images and footnotes** (`h1`–`h6`, `img`, `sup`, `sub`, `section`) are bare elements too, so Streamdown's classes and buttons don't show.
 - **Links** are bare `a` elements, styled as editor links.
 - **Tables** sit in `[data-node=table]`, the editor's table scroll area, with its borders, header row and column widths.
-- **Code blocks** replace `pre`, reading the language and code from the fence's HAST `node`. They render the same markup as a `Message` code block: a `[data-slot=code-header]` with the language and Copy. `codeBlock.languageLabel` from `@editor-components/code-block` turns `ts` into TypeScript, and `useCopy` from `@editor-components/react` holds the Copy state.
+- **Code blocks** replace `pre`, reading the language and code from the fence's HAST `node`. They render the same markup as a `Message` code block: a `[data-slot=code-header]` with the language and Copy. `codeBlock.languageLabel` from `@editor-components/code-block` turns `ts` into TypeScript, and `useCopy` from `@editor-components/react/utils` holds the Copy state.
 
 ```tsx
 import { codeBlock } from "@editor-components/code-block";
-import { useCopy } from "@editor-components/react";
+import { useCopy } from "@editor-components/react/utils";
 import type { StreamdownProps } from "streamdown";
 
 function CodeBlock({ language, code }: { language: string; code: string }) {

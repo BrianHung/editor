@@ -1,8 +1,8 @@
-import { type Command, type Content, setContent, editorError, logWarning } from "@editor-components/core";
+import { type Command, type Content, setContent, editorError, logWarning, mode } from "@editor-components/core";
 
 import { type Attachment, composer, composerOf } from "@editor-components/composer";
 import { takesFiles } from "#internal";
-import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
 import { createContext, useContext, useMemo } from "react";
 
@@ -102,7 +102,7 @@ export function useComposer(): UseComposer {
   const sending = useEditorState(composer.isSending);
   const editing = useEditorState(isEditing);
   const streaming = useEditorState(isStreaming);
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   const sendable = useEditorState(composer.isSendable);
   const refusal = useEditorState(composer.refusalOf);
   const attachments = useEditorState(composer.attachmentsOf);

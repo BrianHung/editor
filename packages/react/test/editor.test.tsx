@@ -10,8 +10,10 @@ import {
   Facet,
   isActive,
   keymap,
+  modeOf,
   plugin,
   Prec,
+  type Reader,
   undo,
 } from "@editor-components/core";
 
@@ -30,19 +32,7 @@ import { type EditorState, Plugin, TextSelection, type Transaction } from "prose
 import type { EditorView } from "prosemirror-view";
 import type { Schema } from "prosemirror-model";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  Editor,
-  type NodeViewComponentProps,
-  useCommand,
-  useCommandEffect,
-  useCompartment,
-  useEditorState,
-  useEditorView,
-  useEffectListener,
-  useExtension,
-  useKeymap,
-  useMode,
-} from "../src";
+import { Editor, type NodeViewComponentProps, useCommand, useEditorState, useEditorView, useEffectListener, useExtension, useKeymap } from "../src";
 import { nodeComponents, remoteEffect } from "@editor-components/core/binding";
 
 afterEach(cleanup);
@@ -351,15 +341,15 @@ const mode = Compartment.define("mode");
 const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
-  useCompartment(
-    mode,
+  useExtension(
     useMemo(() => label.of(value), [value]),
+    { compartment: mode },
   );
   return null;
 }
 
-test("useCompartment swaps and restores a compartment", async () => {
-  // useCompartment swaps what a compartment holds, and unmounting gives back the tree's
+test("useExtension with a compartment swaps and restores it", async () => {
+  // useExtension with { compartment } swaps what a compartment holds, and unmounting gives back the tree's
   const { rerender } = render(
     <Editor.Root extensions={[extension, mode.of(label.of("tree"))]} defaultContent="<p>hi</p>">
       <Probe />
@@ -391,8 +381,8 @@ function Owned({ show, value }: { show: boolean; value: string }) {
   );
 }
 
-test("useCompartment swaps facet values under an app's ProseMirror", async () => {
-  // under a <ProseMirror> whose state is the app's, useCompartment swaps a compartment's facet values in a transaction and gives them back
+test("a compartment swaps facet values under an app's ProseMirror", async () => {
+  // under a <ProseMirror> whose state is the app's, useExtension with { compartment } swaps a compartment's facet values in a transaction and gives them back
   const { rerender } = render(<Owned show value="view" />);
   await act(async () => {});
   expect(label.get(view.state)).toBe("view");
@@ -658,21 +648,6 @@ test("a refused transaction changes nothing silently", async () => {
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = StateEffect.define<string>({ name: "labelled" });
-
-/** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
-function Labelled({ text, heard }: { text: string; heard: string[] }) {
-  useCommandEffect(
-    () => (state, dispatch) => {
-      dispatch?.(StateEffect.add(state.tr, labelled.of(text)));
-      return true;
-    },
-    [text],
-  );
-  useEffectListener(labelled, (value) => heard.push(value));
-  return null;
-}
-
 test("onDocChange hears why, and cancel refuses the change", async () => {
   // a change the app cancels is not kept; one a key made says "keyboard"
   const heard: string[] = [];
@@ -695,58 +670,6 @@ test("onDocChange hears why, and cancel refuses the change", async () => {
   await act(async () => void fireEvent.keyDown(view.dom, { key: "Enter" }));
   expect(heard).toEqual(["imperative", "keyboard"]);
   expect(view.state.doc.childCount).toBe(2);
-});
-
-test("useCommandEffect runs after commit and on deps change", async () => {
-  // useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is
-  const heard: string[] = [];
-  const outside = document.createElement("input");
-  document.body.append(outside);
-  outside.focus();
-  const box = (text: string) => (
-    <Editor.Root extensions={extension}>
-      <Labelled text={text} heard={heard} />
-      <Editor.Content />
-    </Editor.Root>
-  );
-  const { rerender } = render(box("one"));
-  await act(async () => {});
-  // A render with the same deps makes and runs nothing.
-  rerender(box("one"));
-  await act(async () => {});
-  rerender(box("two"));
-  await act(async () => {});
-  expect(heard).toEqual(["one", "two"]);
-  expect(document.activeElement).toBe(outside);
-  outside.remove();
-});
-
-/** Runs `run` when `on`, nothing otherwise. */
-function Runs({ on, run }: { on: boolean; run: () => boolean }) {
-  useCommandEffect(() => (on ? run : null), [on, run]);
-  return null;
-}
-
-test("useCommandEffect skips null, and runs once the view draws", async () => {
-  const run = vi.fn(() => true);
-  const { rerender, unmount } = render(
-    <Editor.Root extensions={extension}>
-      <Runs on={false} run={run} />
-      <Editor.Content />
-    </Editor.Root>,
-  );
-  await act(async () => {});
-  expect(run).not.toHaveBeenCalled();
-  rerender(
-    <Editor.Root extensions={extension}>
-      <Runs on run={run} />
-      <Editor.Content />
-    </Editor.Root>,
-  );
-  expect(run).toHaveBeenCalledTimes(1);
-  unmount();
-  await act(async () => {});
-  expect(run).toHaveBeenCalledTimes(1);
 });
 
 test("Content draws what editing needs, with no stylesheet", async () => {
@@ -788,7 +711,7 @@ test("a node view reads the state it is drawn for", async () => {
 
 let shownMode = "";
 function ModeProbe() {
-  shownMode = useMode();
+  shownMode = useEditorState(modeOf);
   return null;
 }
 
@@ -883,4 +806,32 @@ test("useEffectListener hears each effect once until unmount", async () => {
     view.dispatch(StateEffect.add(view.state.tr, ping.of(4)));
   });
   expect(heard).toEqual(["a 1", "a 2", "b 3"]);
+});
+
+/** The words of the text, a new array each time, the same when the words are. */
+const words: Reader<string[]> = Object.assign((state: EditorState) => state.doc.textContent.split(" "), {
+  equal: (a: string[], b: string[]) => a.join(" ") === b.join(" "),
+});
+
+test("a reader's own equality decides when its part re-renders", async () => {
+  // useEditorState(reader) uses the reader's equal: a change that leaves the words alone (a selection) draws nothing
+  let renders = 0;
+  function Words() {
+    useEditorState(words);
+    renders++;
+    return null;
+  }
+  render(
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("one two")))}>
+      <Probe />
+      <Words />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const before = renders;
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3))));
+  expect(renders).toBe(before);
+  await act(async () => void view.dispatch(view.state.tr.insertText(" three", 8)));
+  expect(renders).toBe(before + 1);
 });

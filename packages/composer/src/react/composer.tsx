@@ -3,9 +3,8 @@ import { rootSettings } from "#internal";
 import {
   Editor,
   keepFocus,
-  useCompartment,
-  useEditable,
   useEditorState,
+  useExtension,
   useEditorView,
   usePhrase,
   type VirtualAnchor,
@@ -130,7 +129,7 @@ export {
   AttachmentsDataAttributes,
   type AttachmentsProps,
 } from "./attachments";
-import { editorError } from "@editor-components/core";
+import { editorError, mode } from "@editor-components/core";
 
 /**
  * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the
@@ -240,12 +239,12 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const handlers = useLatest<ComposerHandlers>({ onSend, onSendError, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
   useIsomorphicLayoutEffect(() => (view ? composer.connect(view, latestHandlers(handlers)) : undefined), [view]);
   // The props given win over `composer`'s options: swapped in under a `<ProseMirror>` of the app's, as under `Editor.Root`.
-  useCompartment(
-    rootSettings,
+  useExtension(
     useMemo(
       () => composer.settings.of({ editing: editingProp, streaming: streamingProp, placeholder: placeholderProp }),
       [editingProp, streamingProp, placeholderProp],
     ),
+    { compartment: rootSettings },
   );
   // What the box shows: a prop at once, else the editor's settings.
   const settings = { editing: useEditorState(isEditing), streaming: useEditorState(isStreaming), placeholder: useEditorState(placeholderOf) };
@@ -259,7 +258,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const empty = useEditorState(composer.isEmpty);
   const sending = useEditorState(composer.isSending);
   const refused = useEditorState((state) => composer.refusalOf(state) !== null);
-  const disabled = !useEditable();
+  const disabled = !useEditorState(mode.isEditable);
   const files = useEditorState((state) => composer.attachmentsOf(state).length);
   const [expanded, setExpanded] = useState(false);
   // Emptied, by a send or by hand, the box goes back to its size: on becoming empty, so an empty box can still expand.

@@ -1,6 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { table, type TableAxis } from "@editor-components/table";
 import { TableControls, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";

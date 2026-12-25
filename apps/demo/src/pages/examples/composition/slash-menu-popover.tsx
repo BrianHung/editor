@@ -1,7 +1,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { placeholder } from "@editor-components/extensions/placeholder";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { AutocompleteMenu, useAutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
 import { editorText } from "@/components/editor-text";

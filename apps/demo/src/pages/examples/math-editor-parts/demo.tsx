@@ -1,7 +1,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { math, MathEditor, useMathEditor } from "@editor-components/math/react";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import "@editor-components/math/katex.css";
 import { editorText } from "@/components/editor-text";
 

@@ -135,7 +135,7 @@ The binding is always present. The switch changes a [compartment](/docs/concepts
 
 ```tsx
 import { Compartment, type Extension } from "@editor-components/core";
-import { useCompartment } from "@editor-components/react";
+import { useExtension } from "@editor-components/react";
 
 // `binding` is one of the above; `connection` is a plugin whose view joins the network.
 declare const binding: Extension;
@@ -146,7 +146,7 @@ const extension = [binding, network.of([])];
 
 // In the editor while the switch is on.
 function Online() {
-  useCompartment(network, connection);
+  useExtension(connection, { compartment: network });
   return null;
 }
 ```

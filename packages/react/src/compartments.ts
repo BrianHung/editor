@@ -3,7 +3,7 @@ import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /**
- * What each compartment is asked to hold where it isn't what the tree gives it (`useCompartment`),
+ * What each compartment is asked to hold where it isn't what the tree gives it (`useExtension` with a compartment),
  * latest last: when the latest asker goes, the one before it holds it again.
  */
 export type Asks = ReadonlyMap<Compartment, readonly Extension[]>;
@@ -29,7 +29,7 @@ export function withoutAsk(asks: Asks, compartment: Compartment, extension: Exte
 export const latestAsk = (asks: Asks, compartment: Compartment): Extension | undefined => asks.get(compartment)?.at(-1);
 
 /**
- * The compartments the parts ask to hold something else (`useCompartment`), swapped in a transaction
+ * The compartments the parts ask to hold something else (`useExtension` with a compartment), swapped in a transaction
  * (`compartment.reconfigure`) through the editor's own dispatch as each part asks, and given back to
  * the one before when a part lets go, or to what the tree held once none is left. Plugins and keys
  * in a compartment change as the dispatch settles the state (`applyDispatch`). `Editor.Root`

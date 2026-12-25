@@ -106,7 +106,7 @@ export interface UsePartParameters<State extends PartState, E extends Element> {
   props?: Readonly<Record<string, unknown>> | undefined;
   /**
    * What the part has under the app's props: the style it needs to work, and the attributes the
-   * editor's `nodeAttributes` give it (`useNodeAttributes`). Classes join the app's; its style goes under the app's.
+   * editor's `nodeAttributes` give it (`useNodeView().attrs`). Classes join the app's; its style goes under the app's.
    */
   base?: Readonly<{ className?: string | undefined; style?: CSSProperties | undefined } & Record<string, unknown>> | undefined;
 }

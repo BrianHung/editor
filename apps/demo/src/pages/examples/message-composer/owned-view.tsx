@@ -1,7 +1,8 @@
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState } from "@editor-components/core";
-import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { ownedView, viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import * as React from "react";
 import { Message, messageView } from "@/components/message";

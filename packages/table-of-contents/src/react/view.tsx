@@ -1,5 +1,5 @@
 import { resolveColor } from "@editor-components/extensions/color";
-import { type NodeViewComponentProps, usePhrase, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { type NodeViewComponentProps, usePhrase, useEditorState, useEditorView, useNodeView } from "@editor-components/react";
 import { type HeadingEntry, type ScrollToHeadingOptions, tableOfContents } from "@editor-components/table-of-contents";
 import { forwardRef, type CSSProperties, type MouseEvent, useCallback, useMemo, useEffect, useState } from "react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
@@ -44,7 +44,7 @@ export interface UseTableOfContents {
  * their own pointer events, so a click on one doesn't select the block.
  */
 export function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents {
-  const block = useNodeProps();
+  const block = useNodeView();
   const view = useEditorView();
   const all = useEditorState(tableOfContents.headingsOf);
   const filter = options?.filter;

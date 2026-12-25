@@ -6,7 +6,8 @@ export { StateEffect } from "./transaction";
 
 // A state and its content.
 export type { Content } from "./extension";
-export { type CreateStateOptions, createState, parseContent, setContent } from "./state";
+export { type CreateStateOptions, createState, parseContent, type Reader, setContent } from "./state";
+export type { Popup } from "./popup";
 
 // Words: translations every part reads.
 export { phrase, type Phrases, phrases } from "./phrases";

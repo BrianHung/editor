@@ -11,10 +11,10 @@ import {
   useMemo,
   useState,
 } from "react";
-import { type PartDataAttributes, type PartProps, type PartState, useEditable, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { type PartDataAttributes, type PartProps, type PartState, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { mergePartProps, preventable, shallowEqual, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
-import { editorError } from "@editor-components/core";
+import { editorError, mode } from "@editor-components/core";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
@@ -217,7 +217,7 @@ export interface UsePageAttrs extends PageAttrs {
 /** The page's settings, to draw a header or a settings menu from. Add `pageAttrs()` to the editor. */
 export function usePageAttrs(): UsePageAttrs {
   const view = useEditorView();
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   const attrs = useEditorState(pageAttrsOf, shallowEqual);
   const set = useCallback((next: Partial<PageAttrs>) => !!view && pageAttrs.set(next)(view.state, view.dispatch), [view]);
   return useMemo(() => ({ ...attrs, set, editable }), [attrs, set, editable]);

@@ -61,7 +61,7 @@ A message renders with `Editor.Static` from `@editor-components/react`. This is 
 
 Node views run as in an editor, without their editing parts:
 
-- `useEditable()` is false and `useMode()` is `"view"`.
+- the mode is `"view"`, so `useEditorState(mode.isEditable)` is false.
 - `useEditorView()` is null.
 - `Editor.Content` has `contenteditable="false"` and no textbox role.
 

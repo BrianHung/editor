@@ -36,7 +36,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `useKeymap`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `usePopup`, `useEffectListener`, `useKeymap`, `useNodeView`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`",
   ],
   ["`@editor-components/react/utils`", "`defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`"],
   ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
@@ -143,19 +143,23 @@ export const parts: [string, string][] = [
 ];
 
 export const hooks: [string, string][] = [
-  ["useEditorState(select, equal?)", "A value derived from the state; re-renders only when it changes."],
+  [
+    "useEditorState(read, equal?)",
+    "A value read from the state, such as `useEditorState(mode.isEditable)`; re-renders only when it changes, by the reader's own `equal` when it has one.",
+  ],
   ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
   ["useCommand()", "Runs a command on the view and returns focus to the text."],
+  ["useExtension(extension, { compartment? })", "Adds plugins and keys while the component is mounted, or holds them in a compartment."],
   [
-    "useCommandEffect(make, deps)",
-    "Runs a command as `useEffect` runs a function: made as `useMemo` makes a value, run after React commits and again when `deps` change, without taking focus. State that follows a prop: `useCommandEffect(() => setPeople(people), [people])`.",
+    "usePopup(feature.popup)",
+    "A popup a feature opens at a node (a code block's language menu, a date picker): whether it is open, at what, its anchor, and `close`.",
   ],
-  ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
-  ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
-  ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
   ["nodeComponents.of({ name: Component })", "Draws node types with React components."],
   ["markComponents.of({ name: Component })", "Draws mark types with React components."],
-  ["useNodeProps()", "Inside a component that `nodeComponents` draws: its node, `getPos` and decorations."],
+  [
+    "useNodeView()",
+    "Inside a component that `nodeComponents` draws: its node, `getPos` and decorations, and `attrs(name?)` and `part(slot)`, the props a look gives it and its parts.",
+  ],
 ];
 
 export const registry: [string, string][] = [
@@ -947,7 +951,7 @@ export const modeApi: string[][] = [
     "`correctTransaction(state, tr)`",
     "What a dispatch applies in place of `tr`: recorded as suggestions in the suggest mode. The mode's guard refuses the edit as it is, so a bare state applies this too. From `@editor-components/core/binding`.",
   ],
-  ["`useMode()`, `useEditable()`", "The same, in React."],
+  ["`useEditorState(modeOf)`, `useEditorState(mode.isEditable)`", "The same, in React."],
   ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`suggestions.propose(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],

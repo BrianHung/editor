@@ -1,7 +1,7 @@
 "use client";
 
 import { resolveColor } from "@editor-components/extensions/color";
-import { type NodeViewComponentProps, useNodeAttributes, usePhrase } from "@editor-components/react";
+import { type NodeViewComponentProps, useNodeView, usePhrase } from "@editor-components/react";
 import { tableOfContents, useTableOfContents } from "@editor-components/table-of-contents/react";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 export function TableOfContents({ nodeProps, children: _, className, ...props }: NodeViewComponentProps) {
   const toc = useTableOfContents();
-  const text = useNodeAttributes("table_of_contents", nodeProps.node);
+  const text = useNodeView().attrs();
   const say = usePhrase();
   const style = toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style;
   return (

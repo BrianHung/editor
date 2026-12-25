@@ -1,4 +1,4 @@
-import { createState, StateEffect, type Extension, parseContent, skipHistory } from "@editor-components/core";
+import { createState, StateEffect, type Extension, mode, parseContent, skipHistory } from "@editor-components/core";
 import { resolveExtension, remoteEffect } from "@editor-components/core/binding";
 
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
@@ -77,7 +77,7 @@ export function Static({ extensions: given, schema: givenSchema, content, decora
   // react-prosemirror keys its node views with this plugin: a block keeps its key, and its element, across documents.
   const [keys] = useState(() => reactKeys());
   const [drawn, setDrawn] = useState(() => {
-    const made = createState([extension, drawsComponents], { schema, content });
+    const made = createState([mode({ mode: "view" }), extension, drawsComponents], { schema, content });
     return { content, state: made.reconfigure({ plugins: [...made.plugins, keys] }) };
   });
   let { state } = drawn;
@@ -87,7 +87,7 @@ export function Static({ extensions: given, schema: givenSchema, content, decora
     setDrawn({ content, state });
   }
   const views = viewComponentsOf(state);
-  // Nothing edits it: drawn `static`, `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
+  // Nothing edits it: drawn `static`, in the `"view"` mode, which the parts and node views read (`mode.isEditable` is false).
   return (
     <ProseMirror
       static

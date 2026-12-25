@@ -1,7 +1,7 @@
 import { basicSetup } from "@editor-components/basic";
 import { Compartment, phrases } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
-import { Editor, useCompartment } from "@editor-components/react";
+import { Editor, useExtension } from "@editor-components/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlashMenu } from "@/components/ui/slash-menu";
@@ -45,7 +45,7 @@ const extension = [basicSetup(), editorText, language.of(LANGUAGES.en.extension)
 
 /** Swaps the language's extension into the compartment, in a transaction, while it is mounted. */
 function LanguageExtension({ lang }: { lang: Language }) {
-  useCompartment(language, LANGUAGES[lang].extension);
+  useExtension(LANGUAGES[lang].extension, { compartment: language });
   return null;
 }
 

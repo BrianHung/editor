@@ -1,9 +1,9 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Command, Prec } from "@editor-components/core";
+import { Command, modeOf, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useMode, usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
@@ -180,7 +180,7 @@ export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
 function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children, ...props }: BubbleToolbarProps) {
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
-  const commenting = useMode() === "comment";
+  const commenting = useEditorState(modeOf) === "comment";
   const open = shown && (!commenting || !!actions || !!onComment);
   const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
   const popupRef = useMergedRef(popupProps.ref, ref);

@@ -9,7 +9,8 @@ import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Editor, ownedView, useEditorDispatch, useEditorView, viewComponentsOf } from "../src";
+import { Editor, ownedView, useEditorView, viewComponentsOf } from "../src";
+import { useEditorDispatch } from "../src/utils";
 
 afterEach(cleanup);
 

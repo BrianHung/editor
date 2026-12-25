@@ -41,7 +41,7 @@ const extension = [basicSetup(), german];
 
 ## Switching languages
 
-To change the language while the editor runs, put the record in a [compartment](/docs/concepts/#compartments) and swap it. `useCompartment(compartment, extension)` swaps it in a transaction while the component is mounted, so the document and its history stay. Type `/` in the demo, then switch:
+To change the language while the editor runs, put the record in a [compartment](/docs/concepts/#compartments) and swap it. `useExtension(extension, { compartment })` swaps it in a transaction while the component is mounted, so the document and its history stay. Type `/` in the demo, then switch:
 
 <ComponentPreview code={languageSwitch}>
   <LanguageSwitchDemo />
@@ -79,11 +79,11 @@ A prop such as `SlashMenu`'s `empty` overrides the phrase.
 
 The editor reads its direction from the page: set `dir="rtl"` on the editor or an element around it. Arrow keys in blocks, tables and menus then follow the text's direction. The block handle sits on the right, and caret menus open from the right edge. Code blocks stay left to right.
 
-`textDirection(view)` from `@editor-components/core/binding` reads the direction. `useTextDirection()` gives it to your own parts, such as a popup rendered outside the editor:
+`textDirection(view)` from `@editor-components/core/binding` reads the direction. `useTextDirection()`, from `@editor-components/react/utils`, gives it to your own parts, such as a popup rendered outside the editor:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { useTextDirection } from "@editor-components/react";
+import { useTextDirection } from "@editor-components/react/utils";
 
 function Placed({ children }: { children: React.ReactNode }) {
   return (

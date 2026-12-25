@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
 import { createState, type EditorMode, mode } from "@editor-components/core";
-import { ownedView, useEditorDispatch, useEditorView, viewComponentsOf } from "@editor-components/react";
+import { ownedView, useEditorView, viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";

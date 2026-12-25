@@ -251,7 +251,7 @@ export const counter = ViewPlugin.define((view) => new Counter(view), { name: "c
 ```
 
 The effect type is CodeMirror's word, `StateEffect`, not `Effect`, so it never reads as React's
-`useEffect` beside `useCommandEffect`. A `ViewPlugin` is an `Extension` itself, as CodeMirror's is:
+`useEffect` beside `useEditorEffect`. A `ViewPlugin` is an `Extension` itself, as CodeMirror's is:
 `[counter, …]`, never `plugin.of(new Plugin({ view: counter.view }))`. Its spec comes last
 (`ViewPlugin.define(create, { name })`), as every other `define` takes its spec.
 

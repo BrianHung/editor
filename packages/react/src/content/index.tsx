@@ -1,7 +1,7 @@
-import { type EditorMode, redescribeDoc } from "@editor-components/core";
+import { type EditorMode, modeOf, redescribeDoc } from "@editor-components/core";
 import { ProseMirrorDoc, useEditorEffect, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps, CSSProperties } from "react";
-import { useMode, usePhrase } from "../hooks";
+import { useEditorState, usePhrase } from "../hooks";
 import { type PartDataAttributes, slotAttribute } from "../part";
 
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s. */
@@ -43,7 +43,7 @@ function useDescribedDoc() {
  */
 export function Content({ as, style, ...given }: ContentProps) {
   const props = { ...(as ? { as } : {}), ...given, style: { ...EDITABLE, ...style } };
-  const mode = useMode();
+  const mode = useEditorState(modeOf);
   const say = usePhrase();
   const description = descriptions[mode] ? say(descriptions[mode]) : undefined;
   useDescribedDoc();

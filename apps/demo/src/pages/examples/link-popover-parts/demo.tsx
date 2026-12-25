@@ -2,7 +2,8 @@ import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { editorText } from "@/components/editor-text";
 
 const extension = [basicSetup(), editorText, linkPopover()];
