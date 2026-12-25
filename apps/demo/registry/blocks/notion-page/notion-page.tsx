@@ -187,7 +187,7 @@ function Page({
         >
           <MentionMenu sections={notionMentions(people)} />
         </CommentPopover>
-        <CommentThreads threads={threads} onReply={post} container={scroller} drafting={commenting} avatar={(author) => <Avatar name={author} size={20} />} />
+        <CommentThreads threads={threads} onReply={post} container={scroller} avatar={(author) => <Avatar name={author} size={20} />} />
         <PageEditor.Controls linkSuggestions={RECENTS} mediaBreakout={false} />
         <NotionMenus people={people} />
         <Outline container={column} />

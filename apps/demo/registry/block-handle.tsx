@@ -289,6 +289,7 @@ function MenuContent({ className, ...props }: EditorMenuContentProps) {
       {...handle.partProps}
       side={rtl ? "right" : "left"}
       align="center"
+      data-instant={handle.openedFromKeyboard ? "" : undefined}
       className={className}
       {...props}
       filter={parts}

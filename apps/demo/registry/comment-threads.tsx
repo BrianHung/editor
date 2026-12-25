@@ -37,8 +37,6 @@ export interface CommentThreadsProps extends Omit<EditorPopoverContentProps, "ch
    * read a CSS variable. For another width, change `@min-[640px]` on `comment-threads-margin`.
    */
   container: HTMLElement | null;
-  /** A comment on the selection is being written: its block counts one more. */
-  drafting?: boolean | undefined;
   /** A comment's author, beside their name. Default their initials. */
   avatar?: ((author: string) => ReactNode) | undefined;
 }
@@ -47,14 +45,13 @@ const initials = (author: string) => <UserAvatar name={author} size={20} color="
 
 /**
  * The page's comments (`comments`), with their threads kept by the app: a count in the margin
- * beside each block with any, one more beside the selection's block while a comment on it is being
- * written, and the thread of the comment clicked (its text, or its count) under that text, with a
- * box to reply. Render it inside the editor.
+ * beside each block with any posted, and the thread of the comment clicked (its text, or its count)
+ * under that text, with a box to reply. Render it inside the editor.
  */
-export function CommentThreads({ threads, onReply, container, drafting = false, avatar = initials, ...props }: CommentThreadsProps) {
+export function CommentThreads({ threads, onReply, container, avatar = initials, ...props }: CommentThreadsProps) {
   return (
     <>
-      <Margin threads={threads} container={container} drafting={drafting} />
+      <Margin threads={threads} container={container} />
       <ActiveThread threads={threads} onReply={onReply} avatar={avatar} {...props} />
     </>
   );
@@ -67,7 +64,7 @@ function ActiveThread({
   avatar,
   className,
   ...props
-}: Omit<CommentThreadsProps, "container" | "drafting" | "avatar"> & { avatar: (author: string) => ReactNode }) {
+}: Omit<CommentThreadsProps, "container" | "avatar"> & { avatar: (author: string) => ReactNode }) {
   const { comments, active, setActive } = useComments();
   const say = usePhrase();
   const words = useEditorPhrases();
@@ -128,8 +125,8 @@ const blockAt = (doc: Node, pos: number) => {
   return $pos.depth ? $pos.before(1) : pos;
 };
 
-/** The count of comments beside each block that has any, and the draft's, in the page's right margin. A click opens its first. */
-function Margin({ threads, container, drafting }: { threads: Threads; container: HTMLElement | null; drafting: boolean }) {
+/** The count of comments beside each block that has any, in the page's right margin. A click opens its first. */
+function Margin({ threads, container }: { threads: Threads; container: HTMLElement | null }) {
   const view = useEditorView();
   const say = usePhrase();
   const { comments, setActive } = useComments();
@@ -144,16 +141,13 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
         const pos = blockAt(view.state.doc, c.from);
         blocks.set(pos, [...(blocks.get(pos) ?? []), c.id]);
       }
-      // The comment being written counts beside its block.
-      const draft = drafting ? blockAt(view.state.doc, view.state.selection.from) : null;
-      if (draft !== null && !blocks.has(draft)) blocks.set(draft, []);
       const box = container.getBoundingClientRect();
       setMarkers(
         [...blocks].flatMap(([pos, ids]) => {
           const dom = view.nodeDOM(pos);
           if (!(dom instanceof HTMLElement)) return [];
           const rect = dom.getBoundingClientRect();
-          const count = ids.reduce((sum, id) => sum + (threads.get(id)?.length ?? 0), pos === draft ? 1 : 0);
+          const count = ids.reduce((sum, id) => sum + (threads.get(id)?.length ?? 0), 0);
           // On the block's first line, below its padding, centred on it.
           const top = rect.top - box.top + container.scrollTop + Number.parseFloat(getComputedStyle(dom).paddingTop);
           return [{ ids, count, top, left: rect.right - box.left + 8 }];
@@ -165,7 +159,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
     const observer = new ResizeObserver(measure);
     observer.observe(view.dom);
     return () => observer.disconnect();
-  }, [view, container, comments, threads, drafting]);
+  }, [view, container, comments, threads]);
 
   if (!container) return null;
   // In the page's scroller, so the counts scroll with their blocks.
@@ -178,7 +172,7 @@ function Margin({ threads, container, drafting }: { threads: Threads; container:
     >
       {markers.map((marker) => (
         <button
-          key={marker.ids[0] ?? "draft"}
+          key={marker.ids[0]}
           type="button"
           data-slot="comment-threads-marker"
           aria-label={say(marker.count === 1 ? "$1 comment" : "$1 comments", marker.count)}

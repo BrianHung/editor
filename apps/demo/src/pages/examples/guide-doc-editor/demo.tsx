@@ -64,7 +64,7 @@ export function DocEditorDemo() {
             if (comments.add(id)(view.state, view.dispatch)) post(id, message);
           }}
         />
-        <CommentThreads threads={threads} onReply={post} container={scroller} drafting={commenting} />
+        <CommentThreads threads={threads} onReply={post} container={scroller} />
         <PageEditor.Controls />
       </PageEditor.Root>
     </div>

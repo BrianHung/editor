@@ -83,7 +83,7 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
     <ComposerPrimitive.Content
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
-        "group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:auto] max-h-82.25 group-data-docked/composer:max-h-82.25 px-3 cn-message-composer-content",
+        "group-data-expanded/composer:h-[min(60vh,40rem)] group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--list-gap:--spacing(0.5)] flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:auto] max-h-82.25 group-data-docked/composer:max-h-82.25 px-3 [--heading-1-size:18px] [--heading-2-size:15px] [--heading-3-size:15px] [--heading-weight:900] [--heading-3-weight:700] [--heading-2-mt:--spacing(3.75)] [--heading-mb:--spacing(1)] [--heading-leading:var(--editor-line-height)] cn-message-composer-content",
         className,
       )}
       {...props}

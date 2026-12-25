@@ -177,7 +177,7 @@ export default {
   "color-menu-swatch":
     "[&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:w-6.5 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:h-6.5 [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:text-[length:16px]",
   "column-controls-line": "bg-destructive/13 dark:bg-yellow-50/10",
-  "comment-popover": "w-[min(var(--available-width),_470px)]",
+  "comment-popover": "w-[min(var(--available-width),_470px)] [--text-inset:0px] [--block-room:0px] [--list-indent:--spacing(8)] [--checkbox-gap:--spacing(3)]",
   "comment-threads":
     "rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
   "comment-threads-marker": "rounded-[6px]",

@@ -58,7 +58,7 @@ function Root({ variant = "plain", className, children, ...props }: MessageProps
 
 /** The message's text. */
 function Content({ className, ...props }: ComponentProps<typeof MessagePrimitive.Content>) {
-  return <MessagePrimitive.Content className={cn("break-words", className)} {...props} />;
+  return <MessagePrimitive.Content className={cn("break-words [&>*+*]:mt-editor-block not-in-[.cn-message-bubble]:[&>*+*]:mt-[11.25px] not-in-[.cn-message-bubble]:font-[380] not-in-[.cn-message-bubble]:tracking-[-0.02em] not-in-[.cn-message-bubble]:[font-family:'Noto_Serif','Noto_Serif_Fallback',Georgia,serif] cn-message-content", className)} {...props} />;
 }
 
 export const Message = Object.assign(Root, { Content });

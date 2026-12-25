@@ -57,7 +57,7 @@ function Root({ variant = "plain", className, children, ...props }: MessageProps
 
 /** The message's text. */
 function Content({ className, ...props }: ComponentProps<typeof MessagePrimitive.Content>) {
-  return <MessagePrimitive.Content className={cn("break-words", className)} {...props} />;
+  return <MessagePrimitive.Content className={cn("cn-message-content break-words [&>*+*]:mt-editor-block", className)} {...props} />;
 }
 
 export const Message = Object.assign(Root, { Content });

@@ -142,7 +142,8 @@ export default {
   "cn-message-composer-buttons-quiet": "hover:bg-transparent dark:hover:bg-transparent",
   "cn-message-composer-buttons-send": "h-7 min-w-7 rounded-[8px] bg-emerald-700 text-white hover:bg-emerald-700",
   "cn-message-composer-buttons-stop": "w-[calc(16px_*_0.75)] h-[calc(16px_*_0.75)]",
-  "cn-message-composer-content": "max-h-82.25 group-data-docked/composer:max-h-82.25 px-3",
+  "cn-message-composer-content":
+    "max-h-82.25 group-data-docked/composer:max-h-82.25 px-3 [--heading-1-size:18px] [--heading-2-size:15px] [--heading-3-size:15px] [--heading-weight:900] [--heading-3-weight:700] [--heading-2-mt:--spacing(3.75)] [--heading-mb:--spacing(1)] [--heading-leading:var(--editor-line-height)]",
   "cn-page-header": "rounded-none hover:bg-muted-foreground/9.5",
   "cn-page-header-cover": "rounded-none",
   "cn-page-header-cover-menu-item": "rounded-none",

@@ -119,7 +119,9 @@ export default {
   "cn-message-composer-buttons-quiet": "hover:bg-muted/67.5",
   "cn-message-composer-buttons-send": "h-9 min-w-9 bg-primary dark:bg-blue-500/74 text-white hover:bg-primary dark:hover:bg-blue-500/74",
   "cn-message-composer-content":
-    "max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] group-data-docked/composer:max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] px-0 group-data-multiline/composer:min-h-[2lh]",
+    "max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] group-data-docked/composer:max-h-[min(25dvh,_max(1lh,_round(down,_25dvh,_1lh)))] px-0 group-data-multiline/composer:min-h-[2lh] [--heading-1-size:24px] [--heading-1-leading:--spacing(6.5)] [--heading-leading:1.25] [--list-gap:0px] [--list-indent:--spacing(5)] [--quote-border-width:2px] [--quote-border-color:--alpha(var(--muted-foreground)/34%)] dark:[--quote-border-color:--alpha(var(--muted-foreground)/39%)] [--quote-indent:--spacing(3)] [--code-block-radius:12px] [--code-block-background:--alpha(var(--muted)/16%)] dark:[--code-block-background:var(--color-black)] [--code-block-padding:--spacing(2)] [--code-block-font-size:12px] [--code-block-leading:--spacing(5)] [--code-text-radius:2px] [--code-text-leading:--spacing(4.5)] [--code-text-min-height:--spacing(5)] [--rule-margin:--spacing(3)] [--code-header-pointer-events:none] [--code-header-white-space:normal] [--code-header-user-select:none] [--code-radius:2px] [--code-background:--alpha(var(--muted)/67.5%)] [--code-font-size:1em]",
+  "cn-message-content":
+    "not-in-[.cn-message-bubble]:[&>*+*]:mt-2 in-[.cn-message-bubble]:leading-6 [--code-radius:6px] [--code-padding-x:--spacing(1.5)] [--code-padding-y:1px] [--code-font-size:0.92em] [--code-background:var(--muted)] dark:[--code-background:--alpha(var(--muted-foreground)/17.5%)]",
   "cn-message-root": "max-w-[70%] rounded-[22px] bg-primary/8.5 dark:bg-blue-600/40 px-4 py-2.5 text-sky-950 dark:text-white/97.5",
   "cn-page-header": "rounded-[12px] hover:bg-muted/67.5",
   "cn-page-header-cover": "rounded-[12px]",

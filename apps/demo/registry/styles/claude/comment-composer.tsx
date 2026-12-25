@@ -5,6 +5,7 @@ import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
 import { type Extension, phrases, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/registry/styles/claude/message-composer";
@@ -104,7 +105,10 @@ export function CommentComposer({
   );
 }
 
-/** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`comments.add`). */
+/**
+ * A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it
+ * (`comments.add`). The selection then ends at the text's end.
+ */
 export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;
 
 export interface CommentPopoverProps
@@ -126,8 +130,8 @@ export interface CommentPopoverProps
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
  * `children` (its menus) are `CommentComposer`'s; the rest go to `EditorPopoverContent`, which lines
- * up with the selection's start (`align`) 8px under it (`sideOffset`), 24rem wide,
- * at most the room there is.
+ * up with the selection's start (`align`) 8px under it (`sideOffset`), 24rem wide, kept
+ * inside the text (`collisionBoundary`).
  */
 export function CommentPopover({
   open,
@@ -169,6 +173,8 @@ export function CommentPopover({
         side="bottom"
         align={align}
         sideOffset={sideOffset}
+        // kept over the text, as a comment belongs to it: a short selection near the edge shifts it in
+        collisionBoundary={view?.dom ?? "clipping-ancestors"}
         collisionPadding={8}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         finalFocus={false}
@@ -187,7 +193,10 @@ export function CommentPopover({
             leading={leading}
             actions={actions}
             onSend={(comment) => {
-              if (view) onSend(view, comment);
+              if (view) {
+                onSend(view, comment);
+                view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.selection.to)));
+              }
               close(true);
             }}
           >

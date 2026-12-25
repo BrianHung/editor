@@ -289,12 +289,12 @@ test.describe("motion", () => {
   });
 
   test("menu fade timings and keyed row rings", async ({ page }) => {
-    // menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late
+    // a menu typed open is there at once, as one opened by a key is; keys ring their row; the selection's panel fades in 30ms late
     const text = await atEnd(page);
     await page.keyboard.type("/");
     const menu = page.getByRole("listbox", { name: "Blocks" });
     await expect(menu).toBeVisible();
-    await expect.poll(() => menu.evaluate(transition)).toBe("0.2s ease 0s");
+    await expect.poll(() => menu.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
     const row = menu.locator("[data-highlighted]");
     await expect.poll(() => visibleShadows(row)).toEqual([]);
     await page.keyboard.press("ArrowDown");
@@ -383,6 +383,14 @@ test.describe("motion", () => {
     await expect(menu).toBeVisible();
     const origin = await menu.evaluate((el: HTMLElement) => [getComputedStyle(el).transformOrigin, `${el.offsetWidth / 2}px ${el.offsetHeight / 2}px`]);
     expect(origin[0]).toBe(origin[1]);
+    // Clicked open it fades in over 200ms; opened by ⌘/ it is there at once.
+    await expect(menu).toHaveCSS("transition-duration", "0.2s");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await text.focus();
+    await page.keyboard.press("ControlOrMeta+/");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("transition-duration", "0s");
   });
 });
 
@@ -475,13 +483,17 @@ test("a sent comment keeps its thread in the margin", { tag: "@landing" }, async
   await page.keyboard.type("worth a word");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("ControlOrMeta+Shift+m");
-  // The comment being written already counts in the margin, as Notion's draft does.
+  // A comment counts in the margin once it is posted, not while it is written.
   const margin = scene.getByRole("group", { name: "Comments in the margin" });
   const count = margin.getByRole("button", { name: "1 comment" });
-  await expect(count).toBeVisible();
   await page.keyboard.type("Which word?");
+  await expect(count).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(count).toBeVisible();
+  // Posted, the selection ends at the text, so the toolbar over it doesn't come back.
+  await expect(text).toBeFocused();
+  expect(await page.evaluate(() => getSelection()?.isCollapsed)).toBe(true);
+  await expect(page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" })).toBeHidden();
   // Beside its block, past the text's column, centred on its one line, as Notion's.
   const [line, marker] = [(await text.locator("p", { hasText: "worth a word" }).boundingBox())!, (await count.boundingBox())!];
   expect(Math.abs(marker.y + marker.height / 2 - (line.y + line.height / 2))).toBeLessThanOrEqual(1);

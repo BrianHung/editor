@@ -240,12 +240,8 @@ const ItemIndex = createContext<number | null>(null);
 /** How many options a row of the list holds: more than one in a grid. */
 const Columns = createContext(1);
 
-/**
- * Opened by typing, so at once unless a style gives it a duration (`cn-editor-menu-enter`). It names
- * what a fade changes, so a duration never slides the list as it is placed.
- */
-const typedOpen =
-  "[transition-property:opacity,scale] origin-(--transform-origin) data-starting-style:opacity-0 motion-reduce:transition-none duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center cn-editor-menu-enter";
+/** Opened by typing, many times a minute, so there at once in every style, with no fade. */
+const typedOpen = "origin-(--transform-origin)";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps

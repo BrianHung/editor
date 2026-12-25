@@ -96,8 +96,10 @@ export default {
   "cn-message-composer-buttons-send":
     "h-7 min-w-7 rounded-[8px] bg-orange-800/72.5 dark:bg-orange-500/75 text-white hover:bg-orange-800/72.5 dark:hover:bg-orange-500/75",
   "cn-message-composer-content":
-    "max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] group-data-docked/composer:max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] px-2 group-data-docked/composer:max-h-[max(1.75rem,min(24rem,7lh+1.75rem,40svh))]",
+    "max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] group-data-docked/composer:max-h-[calc(max(--spacing(7),_min(--spacing(96),_68vh_-_--spacing(56),_100vh_-_--spacing(102)))_+_--spacing(4))] px-2 group-data-docked/composer:max-h-[max(1.75rem,min(24rem,7lh+1.75rem,40svh))] [--list-gap:0px] [--list-indent:--spacing(8)] [--quote-border-width:4px] [--quote-border-color:--alpha(var(--border)/83.5%)] [--quote-indent:--spacing(4)] [--quote-color:--alpha(var(--foreground)/62.5%)] [--code-block-radius:6px] [--code-block-background:var(--editor-code-theme-background)] [--code-block-foreground:var(--editor-code-theme-foreground)] [--code-block-padding:--spacing(2)] [--code-block-font-size:14px] [--code-block-margin:--spacing(4)] [--code-block-margin-end:--spacing(-1.5)] [--code-header-pointer-events:none] [--code-header-white-space:normal] [--code-header-user-select:none] [--code-radius:4px] [--code-padding-x:--spacing(1)] [--code-padding-y:1px] [--code-font-size:13.5px]",
   "cn-message-composer-root": "duration-200 [&:where(.style-claude_.cn-claude-box,_.style-claude_.cn-claude-box_*)]:gap-0",
+  "cn-message-content":
+    "not-in-[.cn-message-bubble]:[&>*+*]:mt-[11.25px] not-in-[.cn-message-bubble]:font-[380] not-in-[.cn-message-bubble]:tracking-[-0.02em] not-in-[.cn-message-bubble]:[font-family:'Noto_Serif','Noto_Serif_Fallback',Georgia,serif]",
   "cn-message-root": "max-w-[85%] rounded-[12px] bg-border/41 px-4 py-3",
   "cn-page-header": "rounded-[8px] hover:bg-foreground/13.5",
   "cn-page-header-cover": "rounded-[8px]",
