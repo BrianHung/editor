@@ -536,9 +536,10 @@ test("Escape out of any popup gives the text its focus back", async ({ page }) =
   await page.keyboard.press("ControlOrMeta+Shift+m");
   await page.keyboard.type("Which word?");
   await page.keyboard.press("Enter");
-  await text.locator("[data-comment]").click();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Alt+Enter");
   const thread = page.getByRole("dialog", { name: "Comments" });
-  await thread.getByRole("textbox").click();
+  await expect(thread.getByRole("textbox")).toBeFocused();
   await back("a thread's reply box");
   await expect(thread).toBeHidden();
 
@@ -551,6 +552,30 @@ test("Escape out of any popup gives the text its focus back", async ({ page }) =
   await page.keyboard.type("/");
   await expect(page.getByRole("listbox")).toBeVisible();
   await back("the / menu");
+});
+
+test("below 640px a comment's thread opens by keyboard", async ({ page }) => {
+  // with the margin hidden, the cursor in commented text and Alt+Enter put focus in its thread's reply box; Escape gives it back
+  await page.setViewportSize({ width: 600, height: 800 });
+  const text = await atEnd(page);
+  await page.keyboard.type("worth a word");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await page.keyboard.type("Which word?");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("group", { name: "Comments in the margin" })).toBeHidden();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Alt+Enter");
+  const thread = page.getByRole("dialog", { name: "Comments" });
+  await expect(thread.getByRole("article")).toHaveText([/Which word\?/]);
+  await expect(thread.getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("This one");
+  await page.keyboard.press("Enter");
+  await expect(thread.getByRole("article")).toHaveText([/Which word\?/, /This one/]);
+  await page.keyboard.press("Escape");
+  await expect(thread).toBeHidden();
+  await expect(text).toBeFocused();
 });
 
 test("copied blocks paste back via their own clipboard data", async ({ page }) => {

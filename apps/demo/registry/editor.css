@@ -99,6 +99,12 @@
     border-radius: 9999px;
     background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
   }
+
+  /* The block a nested drop goes into (`data-drop-target`), faintly tinted so it reads as the drop's parent. */
+  :where([contenteditable] [data-drop-target]) {
+    border-radius: calc(var(--radius) - 6px);
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
 }
 
 /* @editor-components/code-block */

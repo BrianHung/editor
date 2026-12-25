@@ -2,9 +2,9 @@
 import { composer, type SentMessage } from "@editor-components/composer";
 import { comments as commentsExtension, commentsOf } from "@editor-components/comments";
 import type { Node } from "prosemirror-model";
-import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { Editor, rangeAnchor, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
 import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CommentComposer, useEditorPhrases } from "@/registry/styles/notion/comment-composer";
 import { message } from "@/registry/styles/notion/message-composer";
@@ -57,7 +57,7 @@ export function CommentThreads({ threads, onReply, container, avatar = initials,
   );
 }
 
-/** The thread of the active comment, in a popover under its text. Focus stays in the page until the reply box is clicked. */
+/** The thread of the active comment, in a popover under its text. Focus stays in the page until the reply box is clicked, or Alt+Enter. */
 function ActiveThread({
   threads,
   onReply,
@@ -74,9 +74,20 @@ function ActiveThread({
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   const anchor = useMemo(() => (view && comment ? rangeAnchor(view, comment) : undefined), [view, comment]);
+  // Alt+Enter in commented text (comments.openThread) puts focus in the reply box: the way in by
+  // keyboard, and at any width, as below 640px the margin's counts are hidden.
+  const popup = useRef<HTMLDivElement>(null);
+  const [opened, setOpened] = useState(0);
+  useEffectListener(commentsExtension.threadOpened, () => setOpened((n) => n + 1));
+  useEffect(() => {
+    if (!opened) return;
+    const frame = requestAnimationFrame(() => popup.current?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [opened]);
   return (
     <Popover open={!!thread} onOpenChange={(open) => !open && view && commentsExtension.setActive(null)(view.state, view.dispatch)}>
       <EditorPopoverContent
+        ref={popup}
         data-slot="comment-threads"
         aria-label={say("Comments")}
         anchor={anchor}
