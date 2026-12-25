@@ -1,4 +1,4 @@
-import { correction, type Extension, nodeSpecs, union, Command, changedRanges, Prec } from "@editor-components/core";
+import { correction, type Extension, nodeSpecs, Command, changedRanges, Prec } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { markdownRule, htmlElement } from "@editor-components/markdown/rules";
 import type { Node, NodeSpec } from "prosemirror-model";
@@ -64,13 +64,13 @@ let made: Extension | undefined;
 
 /** A line break inside a block: Shift+Enter or ⌘Enter; in a code block, either leaves the block instead. */
 export function hardBreak(): Extension {
-  return (made ??= union(
+  return (made ??= [
     // It stands for a code block's line breaks when code becomes text, so the lines stay lines.
     nodeSpecs.of(hardBreakSpecs),
     hardBreak.insert.keyBinding,
     newlinesAsBreaks,
     hardBreak.markdown,
-  ));
+  ]);
 }
 
 /**

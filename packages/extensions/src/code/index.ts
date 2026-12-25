@@ -1,4 +1,4 @@
-import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, type Extension } from "@editor-components/core";
 import { markRule, markType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
 import type { Node, MarkSpec } from "prosemirror-model";
@@ -19,12 +19,12 @@ let made: Extension | undefined;
  * code stays bold), but no link; Markdown and typography typed inside it stay text.
  */
 export function code(): Extension {
-  return (made ??= union(
+  return (made ??= [
     markSpecs.of(codeSpecs),
     toggleCode.keyBinding,
     inputRule.compute([], ({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
     code.markdown,
-  ));
+  ]);
 }
 
 /**

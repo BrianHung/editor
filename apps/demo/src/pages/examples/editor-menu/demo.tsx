@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -19,7 +18,7 @@ import {
 } from "@/components/ui/editor-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 function MoreMenu() {
   const view = useEditorView();
@@ -62,7 +61,7 @@ function MoreMenu() {
 export function EditorMenuDemo() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent="<p>Select a word, then open ⋯ above to format it, or put the cursor somewhere and insert from the submenu.</p>"
     >
       <div className="flex w-full max-w-xl flex-col gap-3">

@@ -2,7 +2,7 @@
 import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, nodeSpecs, nodeViews, union } from "@editor-components/core";
+import { createState, nodeSpecs, nodeViews } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { blockWidth } from "../src/block-width";
 
@@ -15,7 +15,7 @@ const nodes = nodeSpecs.of({
 
 test("block width round-trips HTML as layout and data-layout", () => {
   // a block's width is its layout attribute, in and out of HTML, and data-layout on its element even when a view draws it
-  const extension = union(
+  const extension = [
     nodes,
     blockWidth({ type: "box", widths: ["wide"] }),
     nodeViews.of({
@@ -24,7 +24,7 @@ test("block width round-trips HTML as layout and data-layout", () => {
         return { dom, contentDOM: dom };
       },
     }),
-  );
+  ];
   let state = createState(extension, { content: '<section data-layout="wide"><p>a</p></section><section data-layout="full"><p>b</p></section>' });
   // "full" isn't one of a box's widths: it stays in the column.
   expect(state.doc.child(0).attrs.layout).toBe("wide");
@@ -50,7 +50,7 @@ test("block width round-trips HTML as layout and data-layout", () => {
 
 test("an edit redecorates only the blocks it wrote", () => {
   // an edit decorates again only the blocks it wrote; the others' decorations are mapped
-  let state = createState(union(nodes, blockWidth({ type: "box" })), {
+  let state = createState([nodes, blockWidth({ type: "box" })], {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });
   const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;
@@ -86,7 +86,7 @@ test("an edit redecorates only the blocks it wrote", () => {
 
 test("whole-document replacement keeps every block's width", () => {
   // a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps every block's width
-  let state = createState(union(nodes, blockWidth({ type: "box" })), {
+  let state = createState([nodes, blockWidth({ type: "box" })], {
     content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
   });
   const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;

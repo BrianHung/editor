@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { type Command, type Extension, Facet, nodeAttr, plugin, union, changedMapping, changedRanges, editorError } from "@editor-components/core";
+import { type Command, type Extension, Facet, nodeAttr, plugin, changedMapping, changedRanges, editorError } from "@editor-components/core";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -84,7 +84,7 @@ export interface BlockWidthOptions {
  * its own blocks' widths; `blockWidth.set` changes one.
  */
 export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension {
-  return union(
+  return [
     blockWidthFacet.of({ type, widths }),
     nodeAttr.of({
       type,
@@ -100,7 +100,7 @@ export function blockWidth({ type, widths = widthsAll }: BlockWidthOptions): Ext
         return isBlockWidth(value) && widths.includes(value) ? value : null;
       },
     }),
-  );
+  ];
 }
 
 /** Whether `node` can take `width`: null always, and a width its type's `blockWidth` lists. */

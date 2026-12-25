@@ -22,7 +22,7 @@ const extension = basicSetup();
 
 export default function Page() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Hello</p>">
       <Editor.Content />
     </Editor.Root>
   );
@@ -37,12 +37,12 @@ The hooks and parts read react-prosemirror's contexts, so they also work inside 
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { useState } from "react";
 
-const extension = union(basicSetup(), ownedView());
+const extension = [basicSetup(), ownedView()];
 
 export function OwnEditor() {
   const [state, setState] = useState(() => createState(extension));
@@ -56,7 +56,7 @@ export function OwnEditor() {
 
 `useExtension` isn't available there; put the extension in your state. `useCompartment` swaps the compartment with a transaction, and swaps it in again when you set a new state.
 
-`extension`, `schema` and `defaultContent` are read on mount. `schema` replaces the schema made from the extension, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
+`extensions`, `schema` and `defaultContent` are read on mount. `extensions` is an extension or an array of them, so it can be written in place: `extensions={[basicSetup(), table()]}`. `schema` replaces the schema made from the extensions, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
 ### Hooks
 
@@ -69,7 +69,7 @@ export function OwnEditor() {
 - `useEffectListener(effect, fn)` runs `fn` for each effect of that kind, such as `bubbleMenu.focusRequested`, while mounted. It works inside your own `<ProseMirror>` too.
 - `useFocusChange(fn)` calls `fn(focused, event)` when the text gains or loses focus, and once with `view.hasFocus()` for a new view.
 
-`<Editor.Static extension={extension} content={doc}>` renders a document with the extension's node views but no `EditorView`, for a server or a long list of messages. Under it, `useEditable()` is false, `useMode()` is `"view"`, `useEditorView()` is null, and `Editor.Content` is `contenteditable="false"` with no textbox role. Unchanged blocks keep their elements when `content` changes.
+`<Editor.Static extensions={extension} content={doc}>` renders a document with the extension's node views but no `EditorView`, for a server or a long list of messages. Under it, `useEditable()` is false, `useMode()` is `"view"`, `useEditorView()` is null, and `Editor.Content` is `contenteditable="false"` with no textbox role. Unchanged blocks keep their elements when `content` changes.
 
 `nodeComponents.of({ image: ImageView })`, a core facet, renders node types as React components through react-prosemirror; `markComponents.of` does the same for marks. A component passes its `ref` to its outer element and `nodeProps.contentDOMRef` to the element holding `children`. A part inside it, such as a caption, reads the same props with `useNodeProps()`.
 
@@ -151,16 +151,16 @@ The registry's components style everything with Tailwind classes through these; 
 ### Tailwind
 
 ```ts
-import { markAttributes, nodeAttributes, union } from "@editor-components/core";
+import { markAttributes, nodeAttributes } from "@editor-components/core";
 
-export const editorText = union(
+export const editorText = [
   nodeAttributes.of({
     heading: (node) => ({ class: node.attrs.level === 1 ? "text-3xl font-bold mt-8" : "text-xl font-semibold mt-6" }),
     blockquote: { class: "border-s-2 ps-4 text-muted-foreground" },
     "code-header": { class: "flex items-center gap-1 px-2 text-xs" },
   }),
   markAttributes.of({ link: { class: "text-primary underline underline-offset-4" } }),
-);
+];
 ```
 
 ```tsx fragment

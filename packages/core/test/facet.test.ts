@@ -1,6 +1,6 @@
 import { EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { Command, Compartment, createState, Facet, keymap, nodeSpecs, plugin, Prec, union, StateEffect } from "../src";
+import { Command, Compartment, createState, Facet, keymap, nodeSpecs, plugin, Prec, StateEffect } from "../src";
 import { resolveExtension, settle } from "../src/binding";
 import { stateOf } from "@editor-components/test-utils";
 import { history, undoDepth } from "prosemirror-history";
@@ -12,10 +12,20 @@ describe("facets", () => {
     // inputs combine highest priority first, then in the order given; nothing added gives combine([])
     const names = Facet.define<string>({ name: "names" });
     const first = Facet.define<string, string>({ name: "first", combine: (inputs) => inputs[0] ?? "none" });
-    const state = createState(union(base, names.of("a"), Prec.high(names.of("b")), names.of("c"), Prec.low(union(names.of("d"), first.of("x")))));
+    const state = createState([base, names.of("a"), Prec.high(names.of("b")), names.of("c"), Prec.low([names.of("d"), first.of("x")])]);
     expect(names.get(state)).toEqual(["b", "a", "c", "d"]);
     expect(first.get(state)).toBe("x");
     expect(first.get(createState(base))).toBe("none");
+  });
+
+  test("an array of extensions, nested at any depth, is an extension", () => {
+    const names = Facet.define<string>({ name: "names" });
+    const held = Compartment.define("held");
+    const state = createState([base, [names.of("a"), [[names.of("b")], []]], held.of([names.of("c"), names.of("d")])]);
+    expect(names.get(state)).toEqual(["a", "b", "c", "d"]);
+    const swapped = state.apply(StateEffect.add(state.tr, held.reconfigure([[names.of("e")]])));
+    expect(names.get(swapped)).toEqual(["a", "b", "e"]);
+    expect(() => createState([base, {} as never])).toThrow(/list extensions in an array/);
   });
 
   test("enables adds its extension once", () => {
@@ -25,7 +35,7 @@ describe("facets", () => {
       return new Plugin({});
     });
     const items = Facet.define<string>({ name: "items", enables: counting });
-    const resolved = resolveExtension(union(base, items.of("a"), items.of("b"), Prec.high(items.of("c"))));
+    const resolved = resolveExtension([base, items.of("a"), items.of("b"), Prec.high(items.of("c"))]);
     expect(made).toBe(1);
     // That plugin, the control keys, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
     expect(resolved.plugins).toHaveLength(8);
@@ -33,11 +43,11 @@ describe("facets", () => {
 
   test("state.reconfigure gives a new configuration fresh values", () => {
     const names = Facet.define<string>({ name: "names" });
-    const a = union(base, names.of("a"));
+    const a = [base, names.of("a")];
     const state = createState(a);
     // The same configuration resolves to the same plugins, so they keep their state.
     expect(resolveExtension(a, { schema: state.schema, state }).plugins).toEqual(state.plugins);
-    const other = state.reconfigure({ plugins: resolveExtension(union(base, names.of("b"), names.of("c")), { schema: state.schema }).plugins });
+    const other = state.reconfigure({ plugins: resolveExtension([base, names.of("b"), names.of("c")], { schema: state.schema }).plugins });
     expect(names.get(other)).toEqual(["b", "c"]);
     expect(names.get(state)).toEqual(["a"]);
     const none = state.reconfigure({ plugins: [] });
@@ -53,22 +63,14 @@ describe("computed inputs", () => {
       bound = ctx.facet(keymap).flatMap((k) => Object.keys(k));
       return [];
     });
-    resolveExtension(union(base, help, keymap.of({ "Mod-b": () => true }), keymap.of({ "Mod-i": () => true })));
+    resolveExtension([base, help, keymap.of({ "Mod-b": () => true }), keymap.of({ "Mod-i": () => true })]);
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
   });
 
   test("a facet's input computed from another follows it", () => {
     const names = Facet.define<string>({ name: "names" });
     const count = Facet.define<number, number>({ name: "count", combine: (inputs) => inputs.reduce((a, b) => a + b, 0) });
-    const state = createState(
-      union(
-        base,
-        count.compute([names], (ctx) => ctx.facet(names).length),
-        names.of("a"),
-        names.of("b"),
-        count.of(10),
-      ),
-    );
+    const state = createState([base, count.compute([names], (ctx) => ctx.facet(names).length), names.of("a"), names.of("b"), count.of(10)]);
     expect(count.get(state)).toBe(12);
   });
 
@@ -76,14 +78,9 @@ describe("computed inputs", () => {
     const names = Facet.define<string>({ name: "names" });
     const other = Facet.define<string>({ name: "other" });
     const count = Facet.define<number>({ name: "count" });
-    expect(() =>
-      createState(
-        union(
-          base,
-          count.compute([names], (ctx) => ctx.facet(other).length),
-        ),
-      ),
-    ).toThrow(expect.objectContaining({ code: "core/undeclared-facet" }));
+    expect(() => createState([base, count.compute([names], (ctx) => ctx.facet(other).length)])).toThrow(
+      expect.objectContaining({ code: "core/undeclared-facet" }),
+    );
   });
 
   test("a static facet's inputs can't be computed", () => {
@@ -99,7 +96,7 @@ describe("compartments", () => {
     const mode = Compartment.define("mode");
     const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
     const outside = new Plugin({});
-    let state = createState(union(base, mode.of(label.of("edit"))));
+    let state = createState([base, mode.of(label.of("edit"))]);
     state = state.reconfigure({ plugins: [...state.plugins, outside] });
     // It rides in any transaction, one with steps too.
     const tr = StateEffect.add(state.tr, mode.reconfigure(label.of("view")));
@@ -121,15 +118,15 @@ describe("compartments", () => {
     const mode = Compartment.define("mode");
     const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
     const reader = plugin.of(new Plugin({ state: { init: (_, state) => label.get(state), apply: (_tr, _value, _old, state) => label.get(state) } }));
-    const state = run(createState(union(base, reader, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
+    const state = run(createState([base, reader, mode.of(label.of("edit"))]), mode.reconfigure(label.of("view")));
     expect(state.plugins.map((p) => p.getState(state))).toContain("view");
   });
 
   test("a rebuilt configuration starts from reconfigured values", () => {
     const mode = Compartment.define("mode");
     const label = Facet.define<string, string>({ name: "label", combine: (inputs) => inputs[0] ?? "" });
-    const next = run(createState(union(base, mode.of(label.of("edit")))), mode.reconfigure(label.of("view")));
-    const root = union(base, mode.of(label.of("edit")));
+    const next = run(createState([base, mode.of(label.of("edit"))]), mode.reconfigure(label.of("view")));
+    const root = [base, mode.of(label.of("edit"))];
     expect(label.get(next.reconfigure({ plugins: resolveExtension(root, { schema: next.schema }).plugins }))).toBe("edit");
     expect(label.get(next.reconfigure({ plugins: resolveExtension(root, { schema: next.schema, state: next }).plugins }))).toBe("view");
   });
@@ -137,7 +134,7 @@ describe("compartments", () => {
   test("key reconfiguration applies once the state settles", () => {
     const slot = Compartment.define("slot");
     const bold = () => true;
-    const state = createState(union(base, slot.of(keymap.of({}))));
+    const state = createState([base, slot.of(keymap.of({}))]);
     let applied = state;
     applied = state.apply(StateEffect.add(state.tr, slot.reconfigure(keymap.of({ "Mod-b": bold }))));
     expect(applied.plugins).toBe(state.plugins);
@@ -150,7 +147,7 @@ describe("compartments", () => {
   test("adding a node by reconfiguration throws", () => {
     // a reconfiguration that adds a node throws: the schema is fixed when the state is made
     const slot = Compartment.define("slot");
-    const state = createState(union(base, slot.of(union())));
+    const state = createState([base, slot.of([])]);
     expect(() => run(state, slot.reconfigure(nodeSpecs.of({ figure: { content: "text*" } })))).toThrow(expect.objectContaining({ code: "core/not-in-schema" }));
   });
 
@@ -162,7 +159,7 @@ describe("compartments", () => {
       seen.push(ctx.facet(names));
       return [];
     });
-    const state = run(createState(union(base, reader, slot.of(names.of("a")))), slot.reconfigure(union(names.of("a"), names.of("b"))));
+    const state = run(createState([base, reader, slot.of(names.of("a"))]), slot.reconfigure([names.of("a"), names.of("b")]));
     expect(seen.at(-1)).toEqual(["a", "b"]);
     expect(names.get(state)).toEqual(["a", "b"]);
   });
@@ -178,24 +175,18 @@ describe("named commands", () => {
         return applies;
       };
     const go = Command.define({ name: "go", fallback: step("fallback", true) });
-    const state = createState(union(base, go.handler.of(step("default")), Prec.high(go.handler.of(step("high"))), Prec.lowest(go.handler.of(step("lowest")))));
+    const state = createState([base, go.handler.of(step("default")), Prec.high(go.handler.of(step("high"))), Prec.lowest(go.handler.of(step("lowest")))]);
     expect(go(state)).toBe(true);
     expect(seen).toEqual(["high", "default", "lowest", "fallback"]);
     seen.length = 0;
-    const stops = createState(union(base, go.handler.of(step("first", true)), go.handler.of(step("second"))));
+    const stops = createState([base, go.handler.of(step("first", true)), go.handler.of(step("second"))]);
     expect(go(stops)).toBe(true);
     expect(seen).toEqual(["first"]);
   });
 
   test("a handler alone binds the command's keys, once", () => {
     const go = Command.define({ name: "go", keys: ["Mod-g"] });
-    const { plugins } = resolveExtension(
-      union(
-        base,
-        go.handler.of(() => true),
-        go.handler.of(() => false),
-      ),
-    );
+    const { plugins } = resolveExtension([base, go.handler.of(() => true), go.handler.of(() => false)]);
     // The keymap, the control keys, the click count, the view's events, the transaction log, the measure cycle, the announcements and the configuration's own.
     expect(plugins).toHaveLength(8);
     // Every editor has the control keys (a key on a node view's button is the button's), the click
@@ -273,14 +264,7 @@ test("an input from a plugin's state follows that state", () => {
   const counter = new PluginKey<number>("counter");
   const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
   const counts = Facet.define<number>({ name: "counts" });
-  let state = createState(
-    union(
-      base,
-      plugin.of(count),
-      counts.of(10),
-      counts.from(counter, (n) => n ?? -1),
-    ),
-  );
+  let state = createState([base, plugin.of(count), counts.of(10), counts.from(counter, (n) => n ?? -1)]);
   expect(counts.get(state)).toEqual([10, 0]);
   const before = counts.get(state);
   state = state.apply(state.tr.setMeta("nothing", true));
@@ -289,34 +273,25 @@ test("an input from a plugin's state follows that state", () => {
   expect(counts.get(state)).toEqual([10, 1]);
   // A computed input that reads it follows the plugin's state too; plugins can't be made from it.
   const total = Facet.define<number, number>({ name: "total", combine: (inputs) => inputs[0] ?? 0 });
-  let summed = createState(
-    union(
-      base,
-      plugin.of(count),
-      counts.from(counter, (n) => n ?? 0),
-      total.compute([counts], (ctx) => ctx.facet(counts).reduce((a, b) => a + b, 0)),
-    ),
-  );
+  let summed = createState([
+    base,
+    plugin.of(count),
+    counts.from(counter, (n) => n ?? 0),
+    total.compute([counts], (ctx) => ctx.facet(counts).reduce((a, b) => a + b, 0)),
+  ]);
   expect(total.get(summed)).toBe(0);
   summed = summed.apply(summed.tr.insertText("a", 1));
   expect(total.get(summed)).toBe(1);
-  expect(() =>
-    createState(
-      union(
-        base,
-        plugin.of(count),
-        counts.from(counter, (n) => n ?? 0),
-        plugin.compute([counts], () => []),
-      ),
-    ),
-  ).toThrow(/can't follow a plugin's state/);
+  expect(() => createState([base, plugin.of(count), counts.from(counter, (n) => n ?? 0), plugin.compute([counts], () => [])])).toThrow(
+    /can't follow a plugin's state/,
+  );
 });
 
 test("one object given twice is one input; a number stays two", () => {
   const objects = Facet.define<object>({ name: "objects" });
   const numbers = Facet.define<number>({ name: "numbers" });
   const one = {};
-  const state = createState(union(base, objects.of(one), objects.of(one), objects.of({}), numbers.of(1), numbers.of(1)));
+  const state = createState([base, objects.of(one), objects.of(one), objects.of({}), numbers.of(1), numbers.of(1)]);
   expect(objects.get(state)).toHaveLength(2);
   expect(numbers.get(state)).toEqual([1, 1]);
 });
@@ -326,32 +301,18 @@ test("a computed input follows a plugin's state and a facet", () => {
   const count = new Plugin<number>({ key: counter, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } });
   const step = Facet.define<number, number>({ name: "step", combine: (inputs) => inputs[0] ?? 1 });
   const total = Facet.define<number, number>({ name: "total", combine: (inputs) => inputs[0] ?? 0 });
-  let state = createState(
-    union(
-      base,
-      plugin.of(count),
-      step.of(10),
-      total.compute([step, counter], (ctx) => ctx.facet(step) * (ctx.plugin(counter) ?? 0)),
-    ),
-  );
+  let state = createState([base, plugin.of(count), step.of(10), total.compute([step, counter], (ctx) => ctx.facet(step) * (ctx.plugin(counter) ?? 0))]);
   expect(total.get(state)).toBe(0);
   state = state.apply(state.tr.insertText("ab", 1));
   expect(total.get(state)).toBe(10);
-  expect(() =>
-    createState(
-      union(
-        base,
-        total.compute([step], (ctx) => ctx.plugin(counter) ?? 0),
-      ),
-    ),
-  ).toThrow(/isn't among its dependencies/);
+  expect(() => createState([base, total.compute([step], (ctx) => ctx.plugin(counter) ?? 0)])).toThrow(/isn't among its dependencies/);
 });
 
 test("compare keeps a value a reconfiguration makes again the same", () => {
   const mode = Compartment.define("mode");
   const sameWords = (a: readonly string[], b: readonly string[]) => a.join() === b.join();
   const words = Facet.define<string, readonly string[]>({ name: "words", combine: (inputs) => [...inputs], compare: sameWords });
-  const state = createState(union(base, words.of("a"), mode.of(words.of("b"))));
+  const state = createState([base, words.of("a"), mode.of(words.of("b"))]);
   const before = words.get(state);
   expect(words.get(state.apply(StateEffect.add(state.tr, mode.reconfigure(words.of("b")))))).toBe(before);
   expect(words.get(state.apply(StateEffect.add(state.tr, mode.reconfigure(words.of("c")))))).toEqual(["a", "c"]);
@@ -374,7 +335,7 @@ describe("compartment.reconfigure", () => {
       const value = ctx.facet(limit);
       return new Plugin({ view: () => ((seen = value), {}) });
     });
-    const state = createState(union(nodes, reader, slot.of(limit.of(1))));
+    const state = createState([nodes, reader, slot.of(limit.of(1))]);
     const next = settle(state.apply(StateEffect.add(state.tr, slot.reconfigure(limit.of(2)))));
     expect(limit.get(next)).toBe(2);
     next.plugins.find((p) => p.spec.view)?.spec.view?.({} as never);
@@ -387,9 +348,9 @@ describe("compartment.reconfigure", () => {
     const inner = Compartment.define("inner");
     const a = Facet.define<string, string>({ name: "a", combine: (inputs) => inputs[0] ?? "" });
     const b = Facet.define<string, string>({ name: "b", combine: (inputs) => inputs[0] ?? "" });
-    let state = createState(union(nodes, outer.of(a.of("x"))));
+    let state = createState([nodes, outer.of(a.of("x"))]);
     const run = (effect: StateEffect<unknown>) => (state = settle(state.apply(StateEffect.add(state.tr, effect))));
-    run(outer.reconfigure(union(a.of("y"), inner.of(b.of("1")))));
+    run(outer.reconfigure([a.of("y"), inner.of(b.of("1"))]));
     expect(b.get(state)).toBe("1");
     expect(inner.get(state)).toBeDefined();
     run(inner.reconfigure(b.of("2")));
@@ -411,7 +372,7 @@ describe("sequence", () => {
         },
       }),
     );
-    const state = stateOf(union(nodes, normalizer, plugin.of(history())), ({ doc, p }) => doc(p("a")));
+    const state = stateOf([nodes, normalizer, plugin.of(history())], ({ doc, p }) => doc(p("a")));
     const type: Parameters<typeof Command.sequence>[0] = (s, dispatch) => {
       dispatch?.(s.tr.insertText("b", 2));
       return true;

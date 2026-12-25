@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -15,7 +14,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = union(basicSetup(), bubbleMenu());
+const extension = [basicSetup(), bubbleMenu()];
 const items = [bold.item, italic.item];
 
 let view: EditorView;
@@ -51,7 +50,7 @@ function SelectionToolbar() {
 test("a selection toolbar from the hooks alone", async () => {
   // a toolbar of plain buttons, from useBubbleMenu, useToolbar and useCommandState: it shows on a selection, toggles bold, keeps focus in the text, arrows between its buttons, and Escape goes back to the text
   render(
-    <Editor.Root extension={extension} defaultContent="<p>hello world</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>hello world</p>">
       <Editor.Content />
       <SelectionToolbar />
     </Editor.Root>,

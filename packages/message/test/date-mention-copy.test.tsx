@@ -1,4 +1,4 @@
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { dateMentions as dateParts } from "@editor-components/mentions/dates";
 import { dateMentions, mentions } from "@editor-components/mentions/react";
@@ -10,7 +10,7 @@ import { Message } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(basicSetup(), mentions(), dateMentions());
+const extension = [basicSetup(), mentions(), dateMentions()];
 const { schema } = createState(extension);
 
 test("a copied date mention keeps its label, not screen text", () => {
@@ -18,7 +18,7 @@ test("a copied date mention keeps its label, not screen text", () => {
   const attrs = dateParts.attrsFor("2026-12-25");
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("on "), schema.nodes.mention!.create(attrs)])]);
   const { container } = render(
-    <Message.Root extension={extension} content={doc}>
+    <Message.Root extensions={extension} content={doc}>
       <Message.Content />
     </Message.Root>,
   );

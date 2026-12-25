@@ -1,4 +1,4 @@
-import { createState, mode, parseContent, union } from "@editor-components/core";
+import { createState, mode, parseContent } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { resolveExtension } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
@@ -13,7 +13,7 @@ import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from 
 
 import { setup, tagged } from "@editor-components/test-utils";
 
-const b = tagged(union(basicSetup(), video(), embed()));
+const b = tagged([basicSetup(), video(), embed()]);
 
 /** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */
 const player: EmbedProvider = {
@@ -30,7 +30,7 @@ const VIDEO = "https://video.example/v/abc";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: Parameters<typeof setup>[1], options?: EmbedOptions) =>
-  (current = setup(union(basicSetup(), embed({ providers: [player], ...options })), content));
+  (current = setup([basicSetup(), embed({ providers: [player], ...options })], content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
@@ -51,14 +51,14 @@ const savedHTML = (state: EditorState) => htmlOf(state.doc, { serializer: embed.
 
 test("with no providers, links become bookmarks or links", () => {
   // with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link
-  const { view, doc, run } = (current = setup(union(basicSetup(), embed()), b.doc(b.p())));
+  const { view, doc, run } = (current = setup([basicSetup(), embed()], b.doc(b.p())));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
   expect(run(embed.insert(VIDEO))).toBe(false);
   pasteText(view, VIDEO);
   expect(link.pasteChoicesOf(view.state)).toEqual(["bookmark", "link"]);
   expect(doc()).toBe(`doc(paragraph(link("${VIDEO}")))`);
   // An embed in the content stays, as its link: no frame in the HTML.
-  const saved = setup(union(basicSetup(), embed()), `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
+  const saved = setup([basicSetup(), embed()], `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
   expect(saved.view.state.doc.firstChild?.attrs.url).toBe(VIDEO);
   expect(htmlOf(saved.view.state.doc)).not.toContain("<iframe");
   saved.destroy();
@@ -76,13 +76,13 @@ test("an app's provider embeds links that round-trip HTML", () => {
   expect(again.view.state.doc.firstChild?.attrs).toMatchObject({ url: VIDEO, aspectRatio: 16 / 9 });
   expect(savedHTML(again.view.state)).toBe(html);
   // A provider added from elsewhere frames its links in HTML too.
-  const extra = createState(union(basicSetup(), embed(), embedProvider.of(player)), { content: html });
+  const extra = createState([basicSetup(), embed(), embedProvider.of(player)], { content: html });
   expect(savedHTML(extra)).toBe(html);
   // An editor without it frames nothing, and the schema's own HTML frames nothing: a node can't know the providers.
-  expect(savedHTML(createState(union(basicSetup(), embed()), { content: html }))).not.toContain("<iframe");
+  expect(savedHTML(createState([basicSetup(), embed()], { content: html }))).not.toContain("<iframe");
   expect(htmlOf(view.state.doc)).not.toContain("<iframe");
   // Two editors on one schema each frame with their own providers, in either order.
-  const shared = createState(union(basicSetup(), embed()), { schema: view.state.schema, content: html });
+  const shared = createState([basicSetup(), embed()], { schema: view.state.schema, content: html });
   expect(savedHTML(shared)).not.toContain("<iframe");
   expect(savedHTML(view.state)).toBe(html);
 });
@@ -99,7 +99,7 @@ test("unsafe frames are refused; sandbox and allow are cut", () => {
     "https://localhost/x",
   ])
     expect(resolveEmbed(VIDEO, [unsafe(src), player])?.provider.name, src).toBe("player");
-  const { schema } = resolveExtension(union(basicSetup(), embed({ providers: [unsafe("javascript:alert(1)")] })));
+  const { schema } = resolveExtension([basicSetup(), embed({ providers: [unsafe("javascript:alert(1)")] })]);
   expect(htmlOf(schema.node("doc", null, [schema.node("embed", { url: VIDEO })]))).not.toContain("<iframe");
 
   const greedy: EmbedProvider = {
@@ -229,7 +229,7 @@ test("paste: embed embeds supported links at once", () => {
 
 test("video pickers and embeds swap by link kind", () => {
   // a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video
-  const { view, doc, run, select, press, type } = (current = setup(union(basicSetup(), video(), embed({ providers: [player] })), b.doc(b.p())));
+  const { view, doc, run, select, press, type } = (current = setup([basicSetup(), video(), embed({ providers: [player] })], b.doc(b.p())));
   select(1);
   run(mediaBlock.insert("video"));
   press("Mod-Alt-m");
@@ -347,7 +347,7 @@ test("a found title fills the card outside undo history", async () => {
 test("a lookup fills the card in every mode", async () => {
   // a lookup settles, and fills the card, in every mode: the fill is the editor's own write
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
-  current = setup(union(basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })), ({ doc, p }) =>
+  current = setup([basicSetup(), embed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), mode({ mode: "edit" })], ({ doc, p }) =>
     doc(p()),
   );
   const { view } = current;
@@ -363,7 +363,7 @@ test("a lookup fills the card in every mode", async () => {
 
 test("a bookmark with a picture round-trips its HTML", () => {
   // a bookmark with a picture survives its HTML as a bookmark, with images defined before it
-  const { schema } = createState(union(basicSetup(), image(), embed()));
+  const { schema } = createState([basicSetup(), image(), embed()]);
   const bookmark = schema.node("bookmark", { url: "https://example.com/", title: "Ex", image: "https://example.com/og.png" }, schema.text("cap"));
   const back = parseContent(schema, htmlOf(schema.node("doc", null, [bookmark]))).firstChild!;
   expect(back.type.name).toBe("bookmark");
@@ -372,7 +372,7 @@ test("a bookmark with a picture round-trips its HTML", () => {
 
 test("a bookmark's title round-trips its HTML", () => {
   // a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty
-  const { schema } = createState(union(basicSetup(), embed()));
+  const { schema } = createState([basicSetup(), embed()]);
   const url = "https://example.com/";
   for (const title of [null, "", "Example"]) {
     const html = htmlOf(schema.node("doc", null, [schema.node("bookmark", { url, title })]));
@@ -382,7 +382,7 @@ test("a bookmark's title round-trips its HTML", () => {
 
 test("HTML bookmarks resolve pictures like link ones", () => {
   // a bookmark read from HTML takes its pictures as one made from a link does: paths against its page, unsafe ones dropped
-  const state = createState(union(basicSetup(), embed()));
+  const state = createState([basicSetup(), embed()]);
   const div = document.createElement("div");
   div.innerHTML =
     '<figure data-node="bookmark" data-url="https://site.example/a/page"><a href="https://site.example/a/page"><span data-slot="bookmark-title">T</span>' +

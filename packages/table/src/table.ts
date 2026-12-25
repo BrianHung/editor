@@ -7,11 +7,11 @@ import {
   outdent,
   plugin,
   Prec,
-  union,
   arrowIsForward,
   isDOMElement,
   insertParagraph,
   mode,
+  type Extension,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
@@ -357,32 +357,30 @@ export interface TableOptions {
  * Tables on prosemirror-tables' own model, with its cell selection, merging, column resizing and
  * header commands, and Tab between cells.
  */
-export function table({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
+export function table({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}): Extension {
   // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
   class View extends TableView {
     constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth: number, view: EditorView) {
       super(node, stickyHeader, view.dom.ownerDocument);
     }
   }
-  return union(
+  return [
     nodeSpecs.of(tableSpecs),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
-    Prec.high(
-      union(
-        resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
-        // A table selected whole is a block (the block handle selects it so), not all its cells.
-        plugin.of(tableEditingIn()),
-        plugin.of(selectionEdges),
-        plugin.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
-        plugin.of(previewPlugin),
-        indent.handler.of(tabAddingRows),
-        outdent.handler.of(goToNextCell(-1)),
-        keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
-        keymap.of({ ArrowDown: arrowOut("down"), ArrowLeft: arrowOut("left"), ArrowRight: arrowOut("right") }),
-      ),
-    ),
+    resizable ? [] : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
+    Prec.high([
+      resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : [],
+      // A table selected whole is a block (the block handle selects it so), not all its cells.
+      plugin.of(tableEditingIn()),
+      plugin.of(selectionEdges),
+      plugin.of(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
+      plugin.of(previewPlugin),
+      indent.handler.of(tabAddingRows),
+      outdent.handler.of(goToNextCell(-1)),
+      keymap.of({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
+      keymap.of({ ArrowDown: arrowOut("down"), ArrowLeft: arrowOut("left"), ArrowRight: arrowOut("right") }),
+    ]),
     blockType.of({
       id: "table",
       title: "Table",
@@ -394,7 +392,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
       insert: insertTable({ rows: 3, columns: 3 }),
     }),
     table.markdown,
-  );
+  ];
 }
 
 /**

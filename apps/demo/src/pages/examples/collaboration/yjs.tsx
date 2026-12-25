@@ -1,5 +1,5 @@
 import { yjsSync } from "@editor-components/collaboration/yjs";
-import { parseContent, plugin, union } from "@editor-components/core";
+import { parseContent, plugin } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
@@ -104,7 +104,7 @@ function awarenessUploads(r: Replica): UploadPresence {
  * (`awarenessUploads`).
  */
 function yjs(r: Replica, seed?: string) {
-  return union(
+  return [
     basicSetup(),
     editorText,
     image(),
@@ -120,7 +120,7 @@ function yjs(r: Replica, seed?: string) {
     }),
     yjsSync.undo(),
     yjsSync.cursors({ awareness: r.awareness, user: r.person }),
-  );
+  ];
 }
 
 export function YjsDemo() {

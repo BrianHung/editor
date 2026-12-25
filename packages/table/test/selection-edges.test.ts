@@ -1,4 +1,4 @@
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { CellSelection, TableMap } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
@@ -14,7 +14,7 @@ const grid = (rows: number, columns: number) =>
 /** Each cell's edges of the selection, by row: the cells' `data-selection-edge`, "" for none. */
 function edges(top: number, left: number, bottom: number, right: number) {
   view?.destroy();
-  const state = createState(union(basicSetup(), table()), { content: grid(3, 3) });
+  const state = createState([basicSetup(), table()], { content: grid(3, 3) });
   view = new EditorView(document.createElement("div"), { state });
   const map = TableMap.get(state.doc.firstChild!);
   const at = (row: number, column: number) => 1 + map.map[row * map.width + column]!;
@@ -38,7 +38,7 @@ test("one cell has every edge; a row's cells mark row edges", () => {
 });
 
 test("a text selection marks no cell", () => {
-  const state = createState(union(basicSetup(), table()), { content: grid(2, 2) });
+  const state = createState([basicSetup(), table()], { content: grid(2, 2) });
   view = new EditorView(document.createElement("div"), { state });
   expect(view.dom.querySelectorAll("[data-selection-edge]")).toHaveLength(0);
 });

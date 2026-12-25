@@ -4,7 +4,6 @@ import {
   type Extension,
   mode,
   transactionListener,
-  union,
   ViewPlugin,
   isInCode,
   changedRanges,
@@ -361,7 +360,7 @@ class Lookups implements PluginView {
  */
 export function linkLookups(resolveLink: LinkResolver): Extension {
   const lookups = ViewPlugin.define((view) => new Lookups(view, resolveLink), { name: "linkLookups" });
-  return union(
+  return [
     lookups,
     // What this editor's own transactions wrote, never another peer's. Across an untracked update, whose changes
     // are unknown, every mention still without a title.
@@ -369,7 +368,7 @@ export function linkLookups(resolveLink: LinkResolver): Extension {
       const ranges = untracked ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
       if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
     }),
-  );
+  ];
 }
 
 /** Where the text can't be edited, a click on a mention of a page opens it in a new tab, as a link does. */

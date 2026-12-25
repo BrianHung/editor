@@ -1,4 +1,4 @@
-import { nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -13,7 +13,7 @@ describe("a Mermaid code block", () => {
   test("code and diagram show by default; mode round-trips", () => {
     // shows code and diagram by default, keeps the mode it is set to in its HTML, and only Mermaid blocks have one
     current = setup(
-      union(basicSetup(), mermaid()),
+      [basicSetup(), mermaid()],
       '<pre data-language="mermaid"><code>graph TD; A--&gt;B</code></pre><pre data-language="ts"><code>x</code></pre>',
     );
     const { view, run } = current;
@@ -33,7 +33,7 @@ describe("a Mermaid code block", () => {
   test("a captioned diagram's mode comes from its caption", () => {
     // a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing
     current = setup(
-      union(basicSetup(), mermaid()),
+      [basicSetup(), mermaid()],
       '<figure data-node="code-figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
     );
     const { view, run } = current;
@@ -114,7 +114,7 @@ describe("a Mermaid code block", () => {
         toDOM: () => ["samp", 0],
       },
     });
-    current = setup(union(basicSetup(), mermaid(), snippet), "<samp>graph TD</samp>");
+    current = setup([basicSetup(), mermaid(), snippet], "<samp>graph TD</samp>");
     expect(mermaid.codePreviewOf(current.view.state.doc.child(0))).toBeNull();
     expect(current.run(mermaid.setCodePreview("code", 0))).toBe(false);
   });
@@ -143,7 +143,7 @@ describe("a Mermaid code block", () => {
 
 test("the editor owns its last download's file", async () => {
   // the editor owns its downloaded file: the next download revokes the last one's URL, and destroying the editor revokes its own
-  current = setup(union(basicSetup(), mermaid()), ({ doc, p }) => doc(p("x")));
+  current = setup([basicSetup(), mermaid()], ({ doc, p }) => doc(p("x")));
   let made = 0;
   const revoked: string[] = [];
   vi.stubGlobal(

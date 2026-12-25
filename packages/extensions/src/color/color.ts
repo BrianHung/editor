@@ -1,4 +1,4 @@
-import { Command, type Extension, Prec, markSpecs, nodeAttr, plugin, union, sameFor, skipHistory } from "@editor-components/core";
+import { Command, type Extension, Prec, markSpecs, nodeAttr, plugin, sameFor, skipHistory } from "@editor-components/core";
 import type { Mark, MarkSpec, MarkType, Node, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/schema";
@@ -266,34 +266,32 @@ const colorSpec = (resolve: ColorResolver, paste: PastedColorResolver, highlight
  * (`color.remember`, `color.recentOf`).
  */
 export function color({ resolve = resolveColor, paste = dropPastedColor, types = [], highlight = "yellow" }: ColorOptions = {}): Extension {
-  return union(colorParts(resolve, paste, highlight), types.length ? blockColors(new Set(types), resolve) : union());
+  return [colorParts(resolve, paste, highlight), types.length ? blockColors(new Set(types), resolve) : []];
 }
 
 /** The color mark and what goes with it, made once for each set of options, so the feature added twice adds the same parts. */
 const colorParts = sameFor(
-  (resolve: ColorResolver, paste: PastedColorResolver, highlight: string): Extension =>
-    union(
-      markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
-      toggleHighlight.handler.of(toggleBackground(highlight)),
-      plugin.of(recentColors),
-      color.markdown({ highlight }),
-    ),
+  (resolve: ColorResolver, paste: PastedColorResolver, highlight: string): Extension => [
+    markSpecs.of({ color: colorSpec(resolve, paste, highlight) }),
+    toggleHighlight.handler.of(toggleBackground(highlight)),
+    plugin.of(recentColors),
+    color.markdown({ highlight }),
+  ],
 );
 
 /** The color and background attributes on `nodeTypes`. A node attribute's toDOM sees only its value, so each attribute writes its own half of the style. */
-const blockColors = (nodeTypes: ReadonlySet<string>, resolve: ColorResolver) =>
-  union(
-    ...KINDS.map((kind) =>
-      nodeAttr.of({
-        type: (type: NodeType) => nodeTypes.has(type.name),
-        attr: kind,
-        default: null,
-        validate: "string|null",
-        toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, resolve) : null),
-        parseDOM: (dom) => attrOf(dom, `data-${kind}`),
-      }),
-    ),
-  );
+const blockColors = (nodeTypes: ReadonlySet<string>, resolve: ColorResolver) => [
+  ...KINDS.map((kind) =>
+    nodeAttr.of({
+      type: (type: NodeType) => nodeTypes.has(type.name),
+      attr: kind,
+      default: null,
+      validate: "string|null",
+      toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, resolve) : null),
+      parseDOM: (dom) => attrOf(dom, `data-${kind}`),
+    }),
+  ),
+];
 
 /** Colors as the HTML the mark writes: `<span data-color="red">`, `<mark data-background="yellow">`. */
 color.markdown = colorMarkdown;

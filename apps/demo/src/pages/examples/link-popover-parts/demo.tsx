@@ -1,12 +1,11 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, linkPopover());
+const extension = [basicSetup(), editorText, linkPopover()];
 
 const button = "rounded px-1.5 py-0.5 hover:bg-muted data-copied:text-green-600";
 
@@ -50,7 +49,7 @@ function LinkCard() {
 export function LinkPopoverPartsDemo() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent='<p>Put the cursor in <a href="https://prosemirror.net">this link</a> for its actions, or select text and press ⌘K to add one.</p>'
     >
       <Editor.Content aria-label="Link popover parts demo" className="w-full max-w-xl rounded-lg border p-4 [&_a]:text-blue-600 [&_a]:underline" />

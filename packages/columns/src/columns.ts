@@ -1,4 +1,4 @@
-import { deleteBackward, keymap, nodeSpecs, plugin, Prec, union, type Command, arrowIsForward } from "@editor-components/core";
+import { deleteBackward, keymap, nodeSpecs, plugin, Prec, type Command, arrowIsForward, type Extension } from "@editor-components/core";
 import { blockType, hasTitle } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { insertColumns, wrapInColumns, placeBeside, setColumnWidths, column, columnList, removeBlocks, columnWidthOf } from "./commands";
@@ -136,12 +136,12 @@ const columnsMarkdown = markdownRule.of({
  * Columns: `column_list`, a row of two or more `column`s of blocks, made by dropping a block past
  * another's side, `data-width` and `--editor-column-width` on each for a stylesheet to lay them out by.
  */
-export function columns() {
-  return union(
+export function columns(): Extension {
+  return [
     nodeSpecs.of({ column_list: columnList, column }),
     blockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
-    Prec.high(union(plugin.of(columnsPlugin()), columnsCorrection, keymap.of(columnKeys), deleteBackward.handler.of(columnBackspace))),
+    Prec.high([plugin.of(columnsPlugin()), columnsCorrection, keymap.of(columnKeys), deleteBackward.handler.of(columnBackspace)]),
     ...[2, 3, 4, 5].map((count) =>
       blockType.of({
         id: `columns-${count}`,
@@ -156,7 +156,7 @@ export function columns() {
       }),
     ),
     columns.markdown,
-  );
+  ];
 }
 
 /**

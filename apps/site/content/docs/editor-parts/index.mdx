@@ -27,7 +27,7 @@ import { Editor } from "@editor-components/react";
 
 const basic = basicSetup();
 
-<Editor.Root extension={basic} defaultContent="<p>Hello</p>">
+<Editor.Root extensions={basic} defaultContent="<p>Hello</p>">
   <Editor.Content aria-label="Page text" />
 </Editor.Root>;
 ```
@@ -68,7 +68,7 @@ function BoldButton() {
 
 ### Root
 
-The editor: a state made from `extension`, and its view. Parts inside it, such as `<Editor.Content>` and any toolbar or menu, read the state with `useEditorState` and run commands on the view.
+The editor: a state made from `extensions`, and its view. Parts inside it, such as `<Editor.Content>` and any toolbar or menu, read the state with `useEditorState` and run commands on the view.
 
 <PropsTable rows={api.editorRootProps} />
 

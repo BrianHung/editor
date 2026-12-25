@@ -17,7 +17,7 @@ test("onStateChange hears the transaction a new mode prop makes", async () => {
   const states: EditorState[] = [];
   const tree = (mode: "edit" | "view") => (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))}
       mode={mode}
       onStateChange={(state) => states.push(state)}

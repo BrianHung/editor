@@ -1,4 +1,4 @@
-import { createState, StateEffect, union } from "@editor-components/core";
+import { createState, StateEffect } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
 
 import { basicSetup } from "@editor-components/basic";
@@ -11,7 +11,7 @@ import { mentions, type LinkMetadata, type LinkResolver } from "../src";
 import { linkHost, linkMention } from "../src/schema";
 import { remoteEffect } from "@editor-components/core/binding";
 
-const b = tagged(union(basicSetup(), mentions()));
+const b = tagged([basicSetup(), mentions()]);
 
 let current: ReturnType<typeof setup> | undefined;
 beforeEach(() => void vi.useFakeTimers());
@@ -49,7 +49,7 @@ function paste(view: EditorView, text: string) {
 }
 
 const URL = "https://prosemirror.net/docs/";
-const page = (resolveLink: LinkResolver) => (current = setup(union(basicSetup(), mentions({ resolveLink })), b.doc(b.p("See"))));
+const page = (resolveLink: LinkResolver) => (current = setup([basicSetup(), mentions({ resolveLink })], b.doc(b.p("See"))));
 const mention = (view: EditorView) => {
   const node = view.state.doc.firstChild?.child(1);
   return node ? mentions.attrsOf(node) : null;
@@ -118,7 +118,7 @@ test("resolveLink may answer at once; without it no mention", async () => {
   await settled();
   expect(mention(view)?.label).toBe("Docs");
 
-  current = setup(union(basicSetup(), mentions()), b.doc(b.p("See")));
+  current = setup([basicSetup(), mentions()], b.doc(b.p("See")));
   current.select(4);
   paste(current.view, URL);
   expect(link.pasteChoicesOf(current.view.state)).toEqual([]);
@@ -133,7 +133,7 @@ test("a page mention's attributes and host while waiting", () => {
 
 test("a document saved untitled looks titles up on open", async () => {
   const { view } = (current = setup(
-    union(basicSetup(), mentions({ resolveLink: () => ({ title: "Docs" }) })),
+    [basicSetup(), mentions({ resolveLink: () => ({ title: "Docs" }) })],
     `<p>See<span data-node="mention" data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
   ));
   await settled();
@@ -177,7 +177,7 @@ test("after a log gap every untitled mention is looked up", () => {
 
 test("link mention HTML round-trips titled or untitled", () => {
   // an untitled link mention's HTML reads back untitled, showing its address; a titled one keeps its title, even one that is its address
-  const extension = union(basicSetup(), mentions());
+  const extension = [basicSetup(), mentions()];
   for (const label of ["", "Example", URL]) {
     const node = createState(extension).schema.nodes.mention!.create({ id: URL, kind: "link", label, url: URL });
     const state = createState(extension, { content: { type: "doc", content: [{ type: "paragraph", content: [node.toJSON()] }] } });

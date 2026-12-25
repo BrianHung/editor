@@ -1,5 +1,5 @@
 import { pageSetup } from "./setup";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
@@ -50,7 +50,7 @@ test("Enter stays default at line starts and empty lines", () => {
 test("blockquote.enter continue or leave", () => {
   // blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "exit" ends the quote at once
   const quote = (enter: "continue" | "exit") => {
-    const { type, press, view } = setup(union(doc(), paragraph(), blockquote({ trigger: ">", enter }), baseKeymap()));
+    const { type, press, view } = setup([doc(), paragraph(), blockquote({ trigger: ">", enter }), baseKeymap()]);
     type("> one");
     press("Enter");
     type("two");

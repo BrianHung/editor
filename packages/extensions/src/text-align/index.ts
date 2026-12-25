@@ -1,4 +1,4 @@
-import { Command, nodeAttr, Prec, union } from "@editor-components/core";
+import { Command, nodeAttr, Prec, type Extension } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 
@@ -66,8 +66,8 @@ const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.
  * Left, center, right and justified paragraphs and headings: an `align` attribute, written as
  * `text-align`. ⌘⇧L, ⌘⇧E, ⌘⇧R and ⌘⇧J set it, and `textAlign.set(null)` clears it.
  */
-export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
-  return union(
+export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}): Extension {
+  return [
     nodeAttr.of({
       type: (type: NodeType) => types.includes(type.name),
       attr: "align",
@@ -76,7 +76,7 @@ export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions
       parseDOM: (dom) => (isAlignment(dom.style.textAlign) ? dom.style.textAlign : null),
     }),
     ...ALIGNMENTS.map((align) => setTextAlign(align).keyBinding),
-  );
+  ];
 }
 
 /**

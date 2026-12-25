@@ -1,4 +1,4 @@
-import { inputRule, plugin, Prec, union } from "@editor-components/core";
+import { inputRule, plugin, Prec, type Extension } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule, emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore, insertEmoji } from "./completions";
 
@@ -9,7 +9,7 @@ export type { EmojiKeywords, EmojiMatch, EmojiRank } from "./search";
  * What the React parts swap in while they are mounted: emoji-components' store, under every
  * `emoji`'s own, and `useEmojiCompletions`' options. One value, so two `emoji` hold it once.
  */
-const swapped = Prec.lowest(union(suppliedStore.of(union()), listOptions.of(union())));
+const swapped = Prec.lowest([suppliedStore.of([]), listOptions.of([])]);
 
 /** Options for `emoji`. */
 export interface EmojiOptions {
@@ -30,14 +30,8 @@ export interface EmojiOptions {
  * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Offer them after `:`
  * with `emojiCompletions`, and insert one with `emoji.insert` from a picker.
  */
-export function emoji({ store, lazy }: EmojiOptions = {}) {
-  return union(
-    emojiConfig.of({ store, lazy }),
-    swapped,
-    plugin.of(emojiPlugin),
-    inputRule.compute([], () => emojiShortcodeRule(emojiStoreOf)),
-    recordTypedEmoji,
-  );
+export function emoji({ store, lazy }: EmojiOptions = {}): Extension {
+  return [emojiConfig.of({ store, lazy }), swapped, plugin.of(emojiPlugin), inputRule.compute([], () => emojiShortcodeRule(emojiStoreOf)), recordTypedEmoji];
 }
 
 /**

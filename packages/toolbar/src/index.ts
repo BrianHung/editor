@@ -4,7 +4,6 @@ import {
   StateEffect,
   plugin,
   Prec,
-  union,
   type Extension,
   ariaKeyShortcuts,
   changedMapping,
@@ -194,7 +193,7 @@ const RELEASES = ["pointerup", "pointercancel", "dragend"] as const;
  * The same extension for every call, so adding it twice adds it once.
  */
 export function bubbleMenu(): Extension {
-  bubbleMenuExtension ??= union(
+  bubbleMenuExtension ??= [
     plugin.of(
       new Plugin<BubbleMenuState>({
         key,
@@ -208,7 +207,7 @@ export function bubbleMenu(): Extension {
     ),
     focusToolbar.keyBinding,
     closeToolbar.keyBinding,
-  );
+  ];
   return bubbleMenuExtension;
 }
 

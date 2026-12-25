@@ -2,7 +2,7 @@
 
 import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { checklist } from "@editor-components/extensions/checklist";
@@ -36,7 +36,7 @@ const setup = pageSetup({
   codeBlock: { defaultLanguage: "", fenceOn: "space" },
 });
 
-const description = union(
+const description = [
   // Enter on two blank lines at a code block's end leaves it.
   codeBlock.exitOnTripleEnter(),
   // Where these keys differ from the page's (⌘⇧9 is a quote there), Prec.high puts them first.
@@ -49,7 +49,7 @@ const description = union(
       "Mod-Shift--": horizontalRule.insert,
     }),
   ),
-);
+];
 
 /** Text and headings 1 to 3, under "Aa". */
 const TEXT = ["text", "heading-1", "heading-2", "heading-3"];
@@ -92,7 +92,7 @@ const EMOJI_RANK = ["smiley", "smile", "slightly_smiling_face", "grinning", "swe
 const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // The comment box's keys: ⌘Enter sends, Enter starts a line.
-const commentBox = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const commentBox = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 /** A sent comment, drawn as it was written. */
 const commentView = messageView();
 
@@ -102,7 +102,7 @@ export function IssueEditorDemo() {
   return (
     <div className="w-full max-w-xl">
       <h1 className="mb-6 font-semibold text-2xl">Menus open at the caret</h1>
-      <PageEditor.Root defaultContent={DESCRIPTION} setup={setup} extension={description}>
+      <PageEditor.Root defaultContent={DESCRIPTION} setup={setup} extensions={description}>
         <PageEditor.Content aria-label="Issue description" />
         <SlashMenu />
         <BlockHandle />
@@ -117,12 +117,12 @@ export function IssueEditorDemo() {
           render={<article />}
           aria-label="Comment"
           className="mt-4 rounded-lg border px-4 py-3 text-sm"
-          extension={commentView}
+          extensions={commentView}
           content={comment.doc}
         />
       ))}
       <div className="mt-4">
-        <Editor.Root extension={commentBox}>
+        <Editor.Root extensions={commentBox}>
           <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => setComments((all) => [...all, { id: all.length, doc }])} />
         </Editor.Root>
       </div>

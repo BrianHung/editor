@@ -18,7 +18,7 @@ A mode sets what people may do. `Editor.Root` takes it as a prop, which can chan
 ```tsx
 import { Editor } from "@editor-components/react";
 
-<Editor.Root extension={extension} mode="comment">
+<Editor.Root extensions={extension} mode="comment">
   <Editor.Content aria-label="Page text" />
 </Editor.Root>
 ```
@@ -27,12 +27,12 @@ Outside React, `mode` adds it to the extension and the `mode.set` command change
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, union } from "@editor-components/core";
+import { createState, mode } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
-const view = new EditorView(place, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
+const view = new EditorView(place, { state: createState([basicSetup(), mode({ mode: "view" })]), dispatchTransaction });
 mode.set("edit")(view.state, view.dispatch);
 ```
 
@@ -67,12 +67,11 @@ A `Toolbar.Button` is disabled in modes that can't edit. Comment has `keepsDocum
 In suggest mode, `suggestions()` from `@editor-components/review` records each edit as a suggestion, using [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes). Insertions are marked `<ins>`, deletions stay and are marked `<del>`, and format changes are modifications. Every peer sees the marks. Someone in edit mode accepts or rejects them:
 
 ```ts
-import { union } from "@editor-components/core";
 import { heading } from "@editor-components/extensions/heading";
 import { suggestions, review } from "@editor-components/review";
 import { pageSetup } from "@/components/page-editor";
 
-const extension = union(pageSetup(), suggestions());
+const extension = [pageSetup(), suggestions()];
 review.changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 review.accept(id)(view.state, view.dispatch);
 review.rejectAll(view.state, view.dispatch);

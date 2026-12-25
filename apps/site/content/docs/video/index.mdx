@@ -66,19 +66,18 @@ The package has the image, video and file nodes, their uploads and commands, wit
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { video } from "@editor-components/media/react";
 import { VideoControls } from "@/components/ui/video-controls";
 
-const extension = union(
+const extension = [
   basicSetup(),
   video({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
-);
+];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <VideoControls />
 </Editor.Root>

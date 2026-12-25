@@ -1,4 +1,4 @@
-import { createState, isActive, type MenuItem, menuItemState, plugin, union } from "@editor-components/core";
+import { createState, isActive, type MenuItem, menuItemState, plugin } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { basicSetup } from "@editor-components/basic";
 import { blockItemsOf } from "@editor-components/extensions/block-types";
@@ -57,14 +57,7 @@ test("a selection toolbar without React", async () => {
   const place = document.body.appendChild(document.createElement("div"));
   const marks = [bold.item, italic.item];
   const headings = (v: EditorView) => blockItemsOf(v.state).filter((item) => item.name.startsWith("heading-"));
-  const state = createState(
-    union(
-      basicSetup(),
-      bubbleMenu(),
-      toolbar((v) => [...marks, ...headings(v)]),
-    ),
-    { content: "<p>hello world</p>" },
-  );
+  const state = createState([basicSetup(), bubbleMenu(), toolbar((v) => [...marks, ...headings(v)])], { content: "<p>hello world</p>" });
   view = new EditorView(place, { state, dispatchTransaction });
   const bar = () => place.parentElement?.querySelector("[role=toolbar]") as HTMLElement;
   const button = (label: string) => [...bar().querySelectorAll("button")].find((b) => b.textContent === label) as HTMLButtonElement;

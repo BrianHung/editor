@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 import { blockIds } from "@editor-components/block-ids";
-import { createState, nodeSpecs, requestMeasure, undo, union } from "@editor-components/core";
+import { createState, nodeSpecs, requestMeasure, undo } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { EditorState } from "prosemirror-state";
 import { tableOfContents } from "../src";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents());
+const extension = [basicSetup(), blockIds(), tableOfContents()];
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
 
 let view: EditorView | undefined;
@@ -138,7 +138,7 @@ test("heading-group nodes with a level are headings", () => {
       toDOM: (node) => ["section", { "data-level": node.attrs.level }, 0],
     },
   });
-  const state = createState(union(basicSetup(), toggle, tableOfContents()), {
+  const state = createState([basicSetup(), toggle, tableOfContents()], {
     content: '<section data-level="2"><p>Folded</p><h3>Inside</h3></section>',
   });
   expect(tableOfContents.headingsOf(state).map((h) => [h.level, h.text])).toEqual([

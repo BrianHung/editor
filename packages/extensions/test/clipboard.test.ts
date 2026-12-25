@@ -6,7 +6,6 @@ import { TextSelection, type EditorState } from "prosemirror-state";
 import { COPIED_FROM, clipboard, clipboardText, type PastedBlock, type PastedBlockContext } from "../src/clipboard";
 import { doc } from "../src/doc";
 import { paragraph } from "../src/paragraph";
-import { union } from "@editor-components/core";
 import { flatList } from "../src/flat-list";
 import { checklist } from "../src/checklist";
 import { list } from "../src/list";
@@ -78,7 +77,7 @@ describe("copying flat items", () => {
 describe("copying flat numbered items", () => {
   test("a partial flat numbered copy counts from its first item", () => {
     // part of a flat numbered list counts from the first item copied, as a nested one does
-    const flat = union(doc(), paragraph(), flatList(), clipboard({ plainText: "lines" }));
+    const flat = [doc(), paragraph(), flatList(), clipboard({ plainText: "lines" })];
     const b = tagged<"list">(flat);
     const item = (text: string) => b.list({ kind: "ordered" }, b.p(text));
     const ed = setup(flat, b.doc(item("one"), item("two"), item("three"), item("four")));
@@ -101,11 +100,11 @@ describe("copying to-dos as lines", () => {
   // marker at all, so the same two to-dos copy as different text in the two list models, and neither
   // says which is ticked. Markdown's own copy writes `- [x] `.
   test.each([
-    ["nested", union(list(), checklist())],
+    ["nested", [list(), checklist()]],
     ["flat", flatList()],
   ])("copied as lines, to-dos keep their boxes (%s lists)", (_name, lists) => {
     const ed = setup(
-      union(doc(), paragraph(), lists, clipboard({ plainText: "lines" })),
+      [doc(), paragraph(), lists, clipboard({ plainText: "lines" })],
       `<ul><li><input type="checkbox" checked> done</li><li><input type="checkbox"> todo</li></ul>`,
     );
     const page = ed.view.state.doc;
@@ -116,7 +115,7 @@ describe("copying to-dos as lines", () => {
   // Part of one block is its words alone, even where the block (a to-do) is a textblock that takes a marker whole.
   test("a word copied from a to-do is the word alone", () => {
     const ed = setup(
-      union(doc(), paragraph(), checklist(), clipboard({ plainText: "lines" })),
+      [doc(), paragraph(), checklist(), clipboard({ plainText: "lines" })],
       `<div data-node="checklist-item" data-checked="false"><span data-slot="checklist-text">Buy milk</span></div>`,
     );
     ed.select(5, 9);
@@ -219,13 +218,13 @@ describe("paste sources", () => {
 
   test("a custom paste source uses its own parsers", () => {
     const { view } = setup(
-      union(
+      [
         doc(),
         paragraph(),
         clipboard(),
         clipboard.sourceReader.of({ source: "wiki", type: WIKI, toHTML: wikiToHTML }),
         clipboard.blockParser.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, `~${block.markup}`)] }),
-      ),
+      ],
       ({ doc, p }) => doc(p()),
     );
     const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {

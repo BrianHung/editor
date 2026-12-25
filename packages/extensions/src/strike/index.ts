@@ -1,5 +1,5 @@
 import type { MarkSpec } from "prosemirror-model";
-import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, union, type Extension } from "@editor-components/core";
+import { Command, markItem, Prec, toggleMark, inputRule, markSpecs, type Extension } from "@editor-components/core";
 import { delimiterRules, markType } from "../utils/schema";
 import { htmlElement, markdownRule } from "@editor-components/markdown/rules";
 import { delimiterWriter } from "../utils/markdown";
@@ -29,12 +29,12 @@ let made: Extension | undefined;
 
 /** Strikethrough: ⌘⇧S or ⌘⇧X (`strike.toggle`), and `~~text~~` or `~text~` as you type. */
 export function strike(): Extension {
-  return (made ??= union(
+  return (made ??= [
     markSpecs.of(strikeSpecs),
     toggleStrike.keyBinding,
     inputRule.compute([], ({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
     strike.markdown,
-  ));
+  ]);
 }
 
 const element = htmlElement("html_s", (tag) => /^(s|del|strike)$/.test(tag));

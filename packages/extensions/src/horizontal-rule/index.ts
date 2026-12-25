@@ -1,5 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import { type Command, insertNode, inputRule, nodeSpecs, union, type Extension, isInCode } from "@editor-components/core";
+import { type Command, insertNode, inputRule, nodeSpecs, type Extension, isInCode } from "@editor-components/core";
 import { blockType } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
@@ -15,7 +15,7 @@ let made: Extension | undefined;
 
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line. */
 export function horizontalRule(): Extension {
-  return (made ??= union(
+  return (made ??= [
     nodeSpecs.of(horizontalRuleSpecs),
     inputRule.compute(
       [],
@@ -40,7 +40,7 @@ export function horizontalRule(): Extension {
       insert: insertHorizontalRule,
     }),
     horizontalRule.markdown,
-  ));
+  ]);
 }
 
 /**

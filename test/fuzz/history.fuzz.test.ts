@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { characterCountOf, characterCount } from "@editor-components/character-count";
-import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo, union } from "@editor-components/core";
+import { type Command, createState, deleteBackward, enter, type Extension, mode, redo, toggleMark, undo } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { doc } from "@editor-components/extensions/doc";
 import { history, type HistoryOptions } from "@editor-components/extensions/history";
@@ -45,7 +45,7 @@ function generate(seed: number): Action[] {
   return [{ kind: "setup", at: numbers(next, 2) }, ...Array.from({ length: 30 }, () => ({ kind: pick(KINDS, next()) ?? "type", at: numbers(next) }))];
 }
 
-const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
+const settler = createState([basicSetup(), suggestions(), mode({ mode: "edit" })]);
 
 /** `page` with every suggestion accepted, or rejected. */
 function settled(page: Node, accept: boolean): Node {
@@ -59,8 +59,8 @@ async function execute(actions: Action[]) {
   const [g = 0, f = 0] = first?.kind === "setup" ? first.at : [];
   const name = pick(Object.keys(GROUPINGS), g) ?? "nearby";
   const suggesting = f < 0.5;
-  const feature: Extension = suggesting ? union(suggestions(), mode({ mode: "suggest" })) : characterCount({ maxCharacters: LIMIT });
-  const { view } = setup(union(doc(), paragraph(), bold(), history({ split: GROUPINGS[name], newGroupDelay: DELAY }), feature), START);
+  const feature: Extension = suggesting ? [suggestions(), mode({ mode: "suggest" })] : characterCount({ maxCharacters: LIMIT });
+  const { view } = setup([doc(), paragraph(), bold(), history({ split: GROUPINGS[name], newGroupDelay: DELAY }), feature], START);
   const start = view.state.doc;
   const rejected = () => settled(view.state.doc, false);
   const fail = (what: string, why: string) => {

@@ -14,10 +14,10 @@ interface Live<V> {
 
 /**
  * A plugin's view that lives as long as its editor has the plugin, and that code holding the view
- * reaches with `get`. It is an extension: `union(completions, …)`
+ * reaches with `get`. It is an extension: `[completions, …]`
  * adds a plugin with its view to the editor.
  */
-export class ViewPlugin<V extends PluginView> implements Extension {
+export class ViewPlugin<V extends PluginView> {
   /** Marks it as an extension, as every `Extension` is: never set. */
   declare readonly extension?: never;
   /** Each editor's instance; null once it went with its editor, until the editor makes the plugin's view again. */

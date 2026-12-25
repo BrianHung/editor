@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { useState } from "react";
@@ -8,7 +7,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText);
+const extension = [basicSetup(), editorText];
 
 function PinItem({ onPin }: { onPin: (text: string) => void }) {
   const { block } = useBlockMenu();
@@ -50,7 +49,7 @@ export function BlockHandleAppActions() {
           ))}
         </ul>
       )}
-      <Editor.Root extension={extension} defaultContent="<p>Ship the beta on Friday.</p><p>Write the release notes.</p><p>Thank the testers.</p>">
+      <Editor.Root extensions={extension} defaultContent="<p>Ship the beta on Friday.</p><p>Write the release notes.</p><p>Thank the testers.</p>">
         <Editor.Content aria-label="Block handle with the app's actions" className="w-full pl-12" />
         <BlockHandle
           lastEdited={() => ({ name: "Ada", when: "Today at 5:03 PM" })}

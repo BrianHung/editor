@@ -19,7 +19,7 @@ const extension = basicSetup();
 
 export function App() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Toolbar.Root aria-label="Formatting">
         <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
         <Toolbar.Block node="heading" attrs={{ level: 1 }}>

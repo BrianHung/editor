@@ -3,7 +3,6 @@
 
 import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
@@ -39,7 +38,7 @@ const issueSetup = pageSetup({
   codeBlock: { defaultLanguage: "", fenceOn: "space" },
   palette,
 });
-const issueDescription = union(codeBlock.exitOnTripleEnter(), linearMentionView, linearKeys);
+const issueDescription = [codeBlock.exitOnTripleEnter(), linearMentionView, linearKeys];
 
 /** The faces Linear's `:` list offers first, in its order (`:smi` shows these twelve), and a word it finds one by that the data lacks. */
 const EMOJI_RANK = [
@@ -59,9 +58,9 @@ const EMOJI_RANK = [
 const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
-const commentExtension = union(composer(), linearMentionView, linearKeys, composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const commentExtension = [composer(), linearMentionView, linearKeys, composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 /** A sent comment, drawn as it was written: the box's nodes and marks, mentions and code. */
-const commentView = union(linearMentionView, messageView());
+const commentView = [linearMentionView, messageView()];
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
 const TITLE = "cn-linear-issue-title text-popover-foreground";
@@ -129,7 +128,7 @@ function Description() {
   return (
     <>
       <div className={`mt-6 ${BODY}`}>
-        <PageEditor.Root defaultContent={DESCRIPTION} setup={issueSetup} extension={issueDescription}>
+        <PageEditor.Root defaultContent={DESCRIPTION} setup={issueSetup} extensions={issueDescription}>
           <PageEditor.Content aria-label="Issue description" />
           <BlockHandle palette={palette} />
           {/* Linear's `:` list: twelve rows, found by name and keyword, in its order. */}
@@ -186,12 +185,12 @@ function Activity() {
               <span className={`font-medium text-[13px] ${TITLE}`}>{c.author}</span>
               <span className={`font-[450] text-[13px] ${MUTED}`}>{c.time}</span>
             </header>
-            <Message extension={commentView} content={c.content} className={`mt-2 ${BODY}`} />
+            <Message extensions={commentView} content={c.content} className={`mt-2 ${BODY}`} />
           </article>
         ))}
       </div>
       <div className={`mt-4 ${WIDE} ${BODY}`}>
-        <Editor.Root extension={commentExtension}>
+        <Editor.Root extensions={commentExtension}>
           <CommentComposer
             placeholder="Leave a comment…"
             onSend={send}

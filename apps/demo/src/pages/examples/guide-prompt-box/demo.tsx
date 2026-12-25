@@ -5,7 +5,6 @@ import { codeBlock } from "@editor-components/code-block";
 import { codeHighlights, cssVariablesTheme } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { code } from "@editor-components/extensions/code";
 import { italic } from "@editor-components/extensions/italic";
@@ -40,7 +39,7 @@ const TEXT: MessageOptions = {
   // ``` and a space (or ```lang and Shift+Enter) start a code block with a line after it.
   code: { fenceOn: "space", lineAfterFence: true },
   // A closing ``` or ↓ at the end leaves it.
-  leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
+  leaveCode: [codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()],
   // One ⌘Z takes back a word.
   history: { split: history.split.word },
   // A skill in the text is a mention, written `/name`.
@@ -179,7 +178,7 @@ function ModelMenu() {
   );
 }
 
-const extension = union(
+const extension = [
   composer({ attachments: true }),
   // A long paste goes to the tray as a file.
   composer.pasteAsAttachment(),
@@ -197,7 +196,7 @@ const extension = union(
   markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
   // A fence names no language here: the code is highlighted as what it looks like.
   codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
-);
+];
 
 /** A prompt box: Markdown and highlighted code, long pastes as cards, `/` commands and skills, `+`, the model and its mode under it, Stop while a reply streams, and keys left to the app. */
 export function PromptBoxDemo() {
@@ -208,10 +207,10 @@ export function PromptBoxDemo() {
     <div className="flex w-full max-w-xl flex-col gap-2">
       {sent.map((m, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <Message key={i} variant="bubble" extension={VIEW} content={m.doc} />
+        <Message key={i} variant="bubble" extensions={VIEW} content={m.doc} />
       ))}
-      {(reply || streaming) && <Message extension={VIEW} markdownSource={reply} streaming={streaming} />}
-      <Editor.Root extension={extension}>
+      {(reply || streaming) && <Message extensions={VIEW} markdownSource={reply} streaming={streaming} />}
+      <Editor.Root extensions={extension}>
         <MessageComposer
           placeholder="How can I help you today?"
           onSend={send}

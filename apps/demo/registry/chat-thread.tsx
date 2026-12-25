@@ -108,7 +108,7 @@ const hasText = (turn: ChatTurn) => !!turn.markdown || (!!turn.doc && turn.doc.t
 export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children"> {
   messages: readonly ChatTurn[];
   /** The messages' schema and views: `messageView` with the box's options. */
-  extension: Extension;
+  extensions: Extension;
   /** How the files sent with a message look. */
   files: SentFilesLook;
   /** Under a reply: its actions, once it has ended, and whatever marks the `last` one. */
@@ -119,7 +119,7 @@ export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children">
  * A conversation, newest at the bottom and kept in view as a reply grows: your messages in bubbles
  * at the end of the row under the files they went with, replies as text across it.
  */
-export function ChatThread({ messages, extension, files, replyFooter, className, ref, ...props }: ChatThreadProps) {
+export function ChatThread({ messages, extensions, files, replyFooter, className, ref, ...props }: ChatThreadProps) {
   const list = useRef<HTMLDivElement>(null);
   const listRef = useMergedRef(list, ref);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
@@ -133,11 +133,11 @@ export function ChatThread({ messages, extension, files, replyFooter, className,
           m.role === "user" ? (
             <div key={m.id} data-slot="chat-thread-turn" data-role="user" className="flex flex-col gap-2">
               <SentFiles files={m.files} {...files} />
-              {hasText(m) && <Message variant="bubble" extension={extension} content={m.doc} markdownSource={m.markdown} />}
+              {hasText(m) && <Message variant="bubble" extensions={extensions} content={m.doc} markdownSource={m.markdown} />}
             </div>
           ) : (
             <div key={m.id} data-slot="chat-thread-turn" data-role="assistant">
-              <Message extension={extension} markdownSource={m.markdown ?? ""} streaming={m.streaming} />
+              <Message extensions={extensions} markdownSource={m.markdown ?? ""} streaming={m.streaming} />
               {replyFooter?.(m, index === messages.length - 1)}
             </div>
           ),

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { doc } from "../src/doc";
@@ -19,7 +18,7 @@ const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...typ
 /** The default groups but `less`. */
 const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: typography.defaultRules.filter((rule) => !less.includes(rule)) });
 
-const page = (options?: TypographyOptions, content: Tagged = b.doc(b.p())) => (current = setup(union(pageSetup(), typography(options)), content));
+const page = (options?: TypographyOptions, content: Tagged = b.doc(b.p())) => (current = setup([pageSetup(), typography(options)], content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
   type(text);
@@ -170,7 +169,7 @@ describe("typography", () => {
   });
 
   test("Backspace takes one back without the history extension", () => {
-    const { type, press, view } = (current = setup(union(doc(), paragraph(), typography()), b.doc(b.p())));
+    const { type, press, view } = (current = setup([doc(), paragraph(), typography()], b.doc(b.p())));
     type("(c)");
     expect(view.state.doc.textContent).toBe("©");
     press("Backspace");
@@ -179,7 +178,7 @@ describe("typography", () => {
 
   test("Backspace takes back a Markdown shortcut too", () => {
     // Backspace takes back a Markdown shortcut too, as it does with or without typography
-    for (const extension of [pageSetup(), union(pageSetup(), typography())]) {
+    for (const extension of [pageSetup(), [pageSetup(), typography()]]) {
       const { type, press, doc } = (current = setup(extension, b.doc(b.p())));
       type("## ");
       expect(doc()).toBe("doc(heading)");

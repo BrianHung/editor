@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { mentions } from "../src";
 
 test("mentions.unmentionBackward keeps the mention's marks", () => {
-  const start = createState(union(basicSetup(), mentions()));
+  const start = createState([basicSetup(), mentions()]);
   const { schema } = start;
   const strong = schema.marks.strong!.create();
   const mention = schema.nodes.mention!.create({ id: "ada", label: "Ada" }, null, [strong]);

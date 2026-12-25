@@ -1,4 +1,4 @@
-import { createState, parseContent, plugin, union } from "@editor-components/core";
+import { createState, parseContent, plugin } from "@editor-components/core";
 import { correctTransaction, remoteTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -22,15 +22,14 @@ async function peers(content: string) {
   const docs = [new Y.Doc(), new Y.Doc()] as const;
   docs[0].on("update", (update: Uint8Array, origin: unknown) => origin !== "peer" && Y.applyUpdate(docs[1], update, "peer"));
   docs[1].on("update", (update: Uint8Array, origin: unknown) => origin !== "peer" && Y.applyUpdate(docs[0], update, "peer"));
-  const extension = (doc: Y.Doc) =>
-    union(
-      basicSetup(),
-      comments(),
-      plugin.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
-      plugin.of(yUndoPlugin()),
-      remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
-      yjsSync.positions(),
-    );
+  const extension = (doc: Y.Doc) => [
+    basicSetup(),
+    comments(),
+    plugin.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
+    plugin.of(yUndoPlugin()),
+    remoteTransaction.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+    yjsSync.positions(),
+  ];
   const seed = createState(basicSetup(), { content });
   prosemirrorToYXmlFragment(parseContent(seed.schema, content), docs[0].getXmlFragment("prosemirror"));
   const [ada, bob] = docs.map((doc) => {

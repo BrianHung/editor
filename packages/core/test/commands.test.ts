@@ -12,7 +12,6 @@ import {
   Prec,
   setContent,
   transactionListener,
-  union,
   clearFormatting,
   createState,
   markSpecs,
@@ -58,7 +57,7 @@ test("setContent replaces the document and its attributes", () => {
 test("Mod- unbinding uses the platform's name for the key", () => {
   // a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)
   const lower = vi.fn<Command>(() => true);
-  const state = stateOf(union(nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))), ({ doc, p }) => doc(p("a")));
+  const state = stateOf([nodes, keymap.of({ "Ctrl-b": lower }), Prec.high(keymap.of({ "Mod-b": null }))], ({ doc, p }) => doc(p("a")));
   view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
   const event = new KeyboardEvent("keydown", { key: "b", ctrlKey: true, bubbles: true, cancelable: true });
   view.someProp("handleKeyDown", (f) => f(view as EditorView, event));
@@ -68,7 +67,7 @@ test("Mod- unbinding uses the platform's name for the key", () => {
 test("an unrecorded state is heard as untracked, never silence", () => {
   // listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence
   const heard = vi.fn();
-  const ext = union(nodes, transactionListener.of(heard));
+  const ext = [nodes, transactionListener.of(heard)];
   view = new EditorView(document.createElement("div"), { state: stateOf(ext, ({ doc, p }) => doc(p("a"))), dispatchTransaction });
   view.updateState(stateOf(ext, ({ doc, p }) => doc(p("replaced"))));
   expect(heard).toHaveBeenCalledTimes(1);
@@ -76,7 +75,7 @@ test("an unrecorded state is heard as untracked, never silence", () => {
 });
 
 test("sequence keeps a command's closeHistory", () => {
-  const ext = union(nodes, plugin.of(history()));
+  const ext = [nodes, plugin.of(history())];
   let state = stateOf(ext, ({ doc, p }) => doc(p("a")));
   const type =
     (text: string): Command =>
@@ -97,7 +96,7 @@ test("sequence keeps a command's closeHistory", () => {
 
 test("sequence keeps edits in history beside skipped steps", () => {
   // sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is
-  const ext = union(nodes, plugin.of(history()));
+  const ext = [nodes, plugin.of(history())];
   const outOfHistory: Command = (s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 1)).setMeta("addToHistory", false)), true);
   const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);
   const typeOutOfHistory: Command = (s, d) => (d?.(s.tr.insertText("x", 1).setMeta("addToHistory", false)), true);
@@ -127,7 +126,7 @@ describe("a sequence a filter refuses", () => {
   // `sequence` applies only when every command does: a filter refusing one command's transaction
   // refuses the whole sequence, rather than leaving that command's steps out.
   test("sequence applies nothing when a filter refuses", () => {
-    let state = stateOf(union(nodes, noX), ({ doc, p }) => doc(p("ab")));
+    let state = stateOf([nodes, noX], ({ doc, p }) => doc(p("ab")));
     const ran = Command.sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
     expect(ran).toBe(false);
     expect(state.doc.textContent).toBe("ab");
@@ -135,7 +134,7 @@ describe("a sequence a filter refuses", () => {
 });
 
 describe("clearFormatting", () => {
-  const extension = union(
+  const extension = [
     nodeSpecs.of({
       doc: { content: "block+" },
       text: { group: "inline" },
@@ -151,7 +150,7 @@ describe("clearFormatting", () => {
         toDOM: (m) => ["a", { href: m.attrs.href }, 0],
       },
     }),
-  );
+  ];
 
   const { doc, p, strong, em, link } = tagged<"strong" | "em" | "link">(extension);
 

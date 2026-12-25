@@ -22,7 +22,7 @@ function Probe() {
 // own compartment holds, so the controlled prop never takes effect again.
 test("Editor.Root's mode prop still applies after mode.set", async () => {
   const tree = (mode: "edit" | "view" | "comment") => (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode={mode}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode={mode}>
       <Probe />
       <Editor.Content />
     </Editor.Root>

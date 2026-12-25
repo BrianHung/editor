@@ -2,7 +2,6 @@ import { Popover } from "@base-ui/react/popover";
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
 
@@ -14,7 +13,7 @@ const tags: CompletionSource = (context) => {
   return { from: at.from, options: TAGS.map((tag) => ({ label: `#${tag}`, section: tag === "bug" || tag === "question" ? "Triage" : "Topics" })) };
 };
 
-const extension = union(basicSetup(), editorText, autocompletion({ sources: [tags] }));
+const extension = [basicSetup(), editorText, autocompletion({ sources: [tags] })];
 
 function TagMenu() {
   const list = useAutocomplete();
@@ -55,7 +54,7 @@ function TagMenu() {
 
 export function AutocompletePartsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Type # for a tag: the arrows move the highlight and Enter picks.</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Type # for a tag: the arrows move the highlight and Enter picks.</p>">
       <Editor.Content aria-label="Autocomplete parts demo" className="w-full max-w-xl rounded-lg border p-4" />
       <TagMenu />
     </Editor.Root>

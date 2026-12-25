@@ -1,4 +1,4 @@
-import { type Extension, nodeSpecs, union } from "@editor-components/core";
+import { type Extension, nodeSpecs } from "@editor-components/core";
 import { markdownRule } from "@editor-components/markdown/rules";
 import type { NodeSpec } from "prosemirror-model";
 import { baseKeymap } from "../src/base-keymap";
@@ -52,7 +52,7 @@ const codeSpecs = {
  * fence in Markdown. Code-block's own behaviour (its keys, paste, captions) is tested in its package.
  */
 export function codeLines(): Extension {
-  return union(
+  return [
     nodeSpecs.of(codeSpecs),
     blockType.of({
       id: "code",
@@ -76,7 +76,7 @@ export function codeLines(): Extension {
         code_block: { block: "code_block", noCloseToken: true },
       },
     }),
-  );
+  ];
 }
 
 /*
@@ -87,11 +87,11 @@ export function codeLines(): Extension {
 
 /** Basic's setup with `codeLines` for the code block: nested lists, or with `lists: "flat"`, one `list` node per item of any kind. */
 export function pageSetup({ lists = "nested" }: { lists?: "nested" | "flat" } = {}): Extension {
-  return union(
+  return [
     doc(),
     paragraph(),
     heading(),
-    lists === "flat" ? flatList() : union(list(), collapsibleList(), checklist()),
+    lists === "flat" ? flatList() : [list(), collapsibleList(), checklist()],
     collapsibleHeading(),
     blockquote({ trigger: '"' }),
     codeLines(),
@@ -117,5 +117,5 @@ export function pageSetup({ lists = "nested" }: { lists?: "nested" | "flat" } = 
     dropIndicator(),
     clickBelow(),
     baseKeymap(),
-  );
+  ];
 }

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
@@ -7,7 +6,7 @@ import { Editor } from "@editor-components/react";
 import { type MentionSection, MentionMenu } from "@/components/ui/mention-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions(), dateMentions(), placeholder({ text: "Type '@' to mention a person, page, issue or day" }));
+const extension = [basicSetup(), editorText, mentions(), dateMentions(), placeholder({ text: "Type '@' to mention a person, page, issue or day" })];
 
 const sections: MentionSection[] = [
   {
@@ -36,7 +35,7 @@ const sections: MentionSection[] = [
 
 export function MentionMenuDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Ask someone to review this.</p><p></p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Ask someone to review this.</p><p></p>">
       <Editor.Content aria-label="Mentions demo" className="min-h-24 w-full max-w-xl" />
       <MentionMenu sections={sections} dates />
     </Editor.Root>

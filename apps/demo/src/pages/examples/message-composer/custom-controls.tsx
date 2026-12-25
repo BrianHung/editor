@@ -1,6 +1,5 @@
 import { autocompletion } from "@editor-components/autocomplete";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -52,18 +51,18 @@ function SlashButton() {
 export function CustomControlsDemo() {
   const [tone, setTone] = React.useState("Plain");
   const [sent, setSent] = React.useState<{ doc: SentMessage["doc"]; tone: string }[]>([]);
-  const [extension] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => [composer(), message()]);
   const [shown] = React.useState(() => messageView());
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map(({ doc, tone }, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <Message key={i} variant="bubble" extension={shown} content={doc}>
+        <Message key={i} variant="bubble" extensions={shown} content={doc}>
           <Message.Content />
           <span className="text-muted-foreground text-xs">{tone}</span>
         </Message>
       ))}
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <MessageComposer placeholder="Write a reply" onSend={({ doc }) => setSent((s) => [...s, { doc, tone }])}>
           <MessageComposer.Content />
           <MessageComposer.Footer>

@@ -11,7 +11,6 @@ import {
   setBlockType,
   toggleMark,
   undo,
-  union,
 } from "@editor-components/core";
 
 import { suggestions, type ReplacedBlocks, review } from "@editor-components/review";
@@ -45,13 +44,12 @@ const PEERS = /b/g;
 
 /** Each edit recorded as its blocks replaced says why, and only a throw carries the library's error. */
 const replaced: ReplacedBlocks[] = [];
-const suggesting = (clientID: string): Extension =>
-  union(
-    basicSetup(),
-    suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
-    mode({ mode: "suggest" }),
-    plugin.compute([], () => collab({ clientID })),
-  );
+const suggesting = (clientID: string): Extension => [
+  basicSetup(),
+  suggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
+  mode({ mode: "suggest" }),
+  plugin.compute([], () => collab({ clientID })),
+];
 
 /** `doc` with every suggestion accepted, or rejected. */
 function settled(doc: Node, accept: boolean): Node {
@@ -59,7 +57,7 @@ function settled(doc: Node, accept: boolean): Node {
   (accept ? review.acceptAll : review.rejectAll)(state, (tr) => void (state = state.apply(tr)));
   return state.doc;
 }
-const settler = createState(union(basicSetup(), suggestions(), mode({ mode: "edit" })));
+const settler = createState([basicSetup(), suggestions(), mode({ mode: "edit" })]);
 
 const count = (text: string, letters: RegExp) => text.match(letters)?.length ?? 0;
 
@@ -89,14 +87,7 @@ async function execute(actions: Action[]) {
   const content = START;
   const a = setup(suggesting("a"), content);
   const { view } = a;
-  let b = createState(
-    union(
-      basicSetup(),
-      suggestions(),
-      plugin.compute([], () => collab({ clientID: "b" })),
-    ),
-    { content },
-  );
+  let b = createState([basicSetup(), suggestions(), plugin.compute([], () => collab({ clientID: "b" }))], { content });
   // The authority's log of steps, in order.
   const log: { step: Step; client: string | number }[] = [];
   const send = (state: EditorState) => {

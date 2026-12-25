@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/core",
   "version": "1.0.0-alpha.1",
-  "description": "A ProseMirror editor made of extensions (nodes, marks, keys, input rules, plugins) combined with union(), and helpers over ProseMirror's state and view.",
+  "description": "A ProseMirror editor made of extensions (nodes, marks, keys, input rules, plugins) combined with [], and helpers over ProseMirror's state and view.",
   "keywords": [
     "prosemirror",
     "editor",

@@ -1,10 +1,9 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { columns } from "../src";
 
-const extension = union(basicSetup(), columns());
+const extension = [basicSetup(), columns()];
 const row = (...columns: string[]) => `<div data-node="column-list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 
 test("two peers each deleting a column leave one, unwrapped once", () => {

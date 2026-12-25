@@ -11,7 +11,6 @@ npm install @editor-components/autocomplete
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 
@@ -28,7 +27,7 @@ const people: CompletionSource = async (ctx) => {
   return { from: t.from, queryFrom: t.queryFrom, options: found, filter: false };
 };
 
-const extension = union(basicSetup(), autocompletion({ sources: [blocks, people] }));
+const extension = [basicSetup(), autocompletion({ sources: [blocks, people] })];
 ```
 
 A source with nothing to offer returns null at once, as `people` does before `@`. The list shows as pending until a promise settles.

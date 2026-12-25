@@ -1,4 +1,4 @@
-import { Compartment, Facet, union } from "@editor-components/core";
+import { Compartment, Facet } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
@@ -31,7 +31,7 @@ function Hold({ value }: { value: string }) {
 test("a shared compartment returns to the still-mounted part", async () => {
   // two components holding one compartment: the later unmounting gives it back to the one still mounted, not the tree
   const tree = (b: boolean) => (
-    <Editor.Root extension={union(extension, slot.of(label.of("tree")))} defaultContent="<p>hi</p>">
+    <Editor.Root extensions={[extension, slot.of(label.of("tree"))]} defaultContent="<p>hi</p>">
       <Probe />
       <Hold value="a" />
       {b && <Hold value="b" />}

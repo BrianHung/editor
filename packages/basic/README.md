@@ -26,7 +26,6 @@ const state = createState(basicSetup());
 `basicSetup()` takes no options. To change an extension's options, use flat lists or leave an extension out, copy its list ([`src/index.ts`](./src/index.ts)) into your code and edit it:
 
 ```ts
-import { union } from "@editor-components/core";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { doc } from "@editor-components/extensions/doc";
 import { flatList } from "@editor-components/extensions/flat-list";
@@ -34,13 +33,13 @@ import { paragraph } from "@editor-components/extensions/paragraph";
 // …the rest of basicSetup's imports
 
 export const mySetup = () =>
-  union(
+  [
     doc(),
     paragraph(),
     flatList(), // in place of list(), collapsibleList() and checklist()
     blockquote({ trigger: ">" }), // `> ` makes a quote, as Markdown has it
     // …the rest of basicSetup's features, as they are or with your options
-  );
+  ];
 ```
 
 Each extension has its own options, so a setup is a list you own rather than one more layer of options.

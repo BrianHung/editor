@@ -1,10 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { columns } from "../src";
 
-const extension = union(basicSetup(), columns());
+const extension = [basicSetup(), columns()];
 const builders = tagged(extension);
 const { doc, p, quote } = builders;
 const need = (name: string): Builder => {
@@ -79,7 +79,7 @@ describe("placeBeside", () => {
   test("fails beside a block whose parent can't hold a row", () => {
     // fails beside a block whose parent can't hold a row in its place, as a captioned code block's figure
     // A figure of one line, as a code figure is of its code and caption.
-    const framed = union(extension, nodeSpecs.of({ frame: { group: "block", content: "paragraph" } }));
+    const framed = [extension, nodeSpecs.of({ frame: { group: "block", content: "paragraph" } })];
     const { doc, p, frame } = tagged<"frame">(framed) as unknown as Record<string, Builder>;
     if (!doc || !p || !frame) throw new Error("No frame in the schema");
     apply(framed, doc(frame(p("A")), p("B")), move(4, 7, 1, "right"), null);

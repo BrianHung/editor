@@ -1,6 +1,6 @@
 "use client";
 
-import { type Extension, Facet, Prec, union } from "@editor-components/core";
+import { type Extension, Facet, Prec } from "@editor-components/core";
 import { nodeComponents } from "@editor-components/core/binding";
 import { type MentionAttrs, mentions } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
@@ -51,5 +51,5 @@ function MentionChip({ ref, ...props }: NodeViewComponentProps & { ref?: Ref<HTM
  * wherever it goes.
  */
 export function mentionChips(options: MentionChipsOptions): Extension {
-  return union(chipOptions.of(options), Prec.highest(nodeComponents.of({ mention: MentionChip })));
+  return [chipOptions.of(options), Prec.highest(nodeComponents.of({ mention: MentionChip }))];
 }

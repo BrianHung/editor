@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
-import { StateEffect, type Extension, plugin, Prec, transactionListener, union, ViewPlugin, editorError, skipsHistory } from "@editor-components/core";
+import { StateEffect, type Extension, plugin, Prec, transactionListener, ViewPlugin, editorError, skipsHistory } from "@editor-components/core";
 import { isRemoteTransaction, keepsBlockMarks, remoteEffect, remoteTransaction } from "@editor-components/core/binding";
 
 import { Fragment, type Node, type Schema } from "prosemirror-model";
@@ -210,12 +210,7 @@ function automergeCursors({ handle, path, adapter, presence, user, idleAfter = D
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(
-    cursorsWith(() => activity),
-    plugin.of(listen),
-    publishers,
-    published,
-  );
+  return [cursorsWith(() => activity), plugin.of(listen), publishers, published];
 }
 
 /** Options for `automergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
@@ -336,7 +331,7 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
       return shown.docChanged ? StateEffect.add(shown, remoteEffect.of(true)) : null;
     },
   });
-  return union(
+  return [
     keepsBlockMarks.of(false),
     plugin.compute([], ({ schema }) => {
       if (made?.schema !== schema) {
@@ -349,7 +344,7 @@ export function automergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions
     Prec.highest(plugin.of(showsReplica)),
     // Until then, the change is whatever is asked about while it applies: a view's dispatch asks its rewrite first.
     remoteTransaction.of((tr) => drawn.has(tr) || applying?.tr === null),
-  );
+  ];
 }
 
 /** Other people's cursors and selections, from automerge-repo's presence, and this person's, published to it. */

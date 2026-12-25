@@ -21,7 +21,7 @@ interface EditorChangeDetails extends ChangeDetails {
     readonly state: EditorState;
 }
 interface RootProps {
-    extension: Extension;
+    extensions: Extension;
     schema?: Schema | undefined;
     defaultContent?: Content$1 | undefined;
     onDocChange?: ((doc: Node, details: EditorChangeDetails) => void) | undefined;
@@ -29,15 +29,15 @@ interface RootProps {
     mode?: EditorMode | undefined;
     children?: ReactNode | undefined;
 }
-declare function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode, children }: RootProps): react.JSX.Element;
+declare function Root({ extensions: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode, children }: RootProps): react.JSX.Element;
 interface StaticProps {
-    extension: Extension;
+    extensions: Extension;
     schema?: Schema | undefined;
     content: Node | Record<string, unknown>;
     decorations?: ((state: EditorState) => DecorationSource | null | undefined) | undefined;
     children?: ReactNode | undefined;
 }
-declare function Static({ extension: given, schema: givenSchema, content, decorations, children }: StaticProps): react.JSX.Element;
+declare function Static({ extensions: given, schema: givenSchema, content, decorations, children }: StaticProps): react.JSX.Element;
 declare const index_parts_Content: typeof Content;
 declare const index_parts_ContentDataAttributes: typeof ContentDataAttributes;
 type index_parts_ContentProps = ContentProps;

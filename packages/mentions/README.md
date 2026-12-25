@@ -12,7 +12,6 @@ npm install @editor-components/mentions
 
 ```tsx
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { mentions as mentionCommands } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
@@ -30,11 +29,11 @@ const people: CompletionSource = (ctx) => {
   };
 };
 
-const extension = union(
+const extension = [
   basicSetup(),
   autocompletion({ sources: [people] }),
   mentions({ resolvePage: (title) => findPage(title) }),
-);
+];
 ```
 
 Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete/react`. The registry's `mention-menu` has sources for lists and searches, grouped by kind, with a row style for each.
@@ -75,11 +74,10 @@ As plain text, in `textOf` or a copy, a mention is its kind's prefix, identifier
 Dates are a separate entry, `@editor-components/mentions/dates`, so other editors don't load them. Add `dateMentions()` beside `mentions()`. In React, import both from `/react`, where `dateMentions()` draws every mention:
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { dateMentions, mentions } from "@editor-components/mentions/react";
 
-const extension = union(basicSetup(), mentions(), dateMentions({ locale: "fr-FR" }));
+const extension = [basicSetup(), mentions(), dateMentions({ locale: "fr-FR" })];
 ```
 
 Everything below comes from `/dates`, except `useDatePicker()` and `DateMentionView` from `/react`. Without `dateMentions()`, a date mention shows its written-out label.

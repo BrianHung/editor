@@ -1,6 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { type Extension, plugin, editorError, isInCode, union } from "@editor-components/core";
+import { type Extension, plugin, editorError, isInCode } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec, MarkdownSerializerState } from "prosemirror-markdown";
 import { Fragment, type Mark, type MarkType, type Node, type Schema, Slice } from "prosemirror-model";
@@ -556,5 +556,5 @@ export function markdownCopy() {
  * feature's Markdown rules say how its blocks read and write.
  */
 export function markdown(options: MarkdownPasteOptions = {}): Extension {
-  return union(markdownCopy(), markdownPaste(options));
+  return [markdownCopy(), markdownPaste(options)];
 }

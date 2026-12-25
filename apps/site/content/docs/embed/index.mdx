@@ -74,17 +74,16 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { embed } from "@editor-components/embed/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { providers } from "@/lib/embed-providers";
 
-const extension = union(basicSetup(), embed({ providers }));
+const extension = [basicSetup(), embed({ providers })];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <EmbedControls />
 </Editor.Root>

@@ -6,7 +6,7 @@ import { codeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highlights";
 import { columns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { phrase, union } from "@editor-components/core";
+import { phrase } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { type BlockKeysOptions, blockKeys } from "@editor-components/extensions/block-keys";
@@ -132,18 +132,18 @@ export function pageSetup({
   const quote = { trigger: '"', enter: "exit", ...quoteOptions } satisfies BlockquoteOptions;
   // `> ` makes a toggle list, unless it makes a quote.
   const toggleTrigger = quote.trigger === ">" ? null : ">";
-  return union(
+  return [
     // The text's classes (editor-text.ts), then basicSetup's features, in its order, with the page's options.
     editorText,
-    union(doc(), paragraph(), heading()),
-    lists === "flat" ? flatList({ toggleTrigger }) : union(list(), collapsibleList({ trigger: toggleTrigger }), checklist()),
+    [doc(), paragraph(), heading()],
+    lists === "flat" ? flatList({ toggleTrigger }) : [list(), collapsibleList({ trigger: toggleTrigger }), checklist()],
     collapsibleHeading(),
     blockquote(quote),
     // A new code block starts in the language picked last. Line numbers are hidden
     // unless a style shows them.
     codeBlock({ defaultLanguage: lastCodeLanguage, ...codeBlockOptions, header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
-    union(horizontalRule(), hardBreak()),
-    union(bold(), italic(), underline(), strike(), code(), subscript(), superscript()),
+    [horizontalRule(), hardBreak()],
+    [bold(), italic(), underline(), strike(), code(), subscript(), superscript()],
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
     color({ paste: color.matchPalette(palette), types: ["paragraph", "heading"] }),
     link(),
@@ -152,13 +152,13 @@ export function pageSetup({
     selectionSync(),
     // Tab nests a block in the one above it, a toggle, quote or list.
     blockKeys({ tabNests: true, ...blockKeysOptions }),
-    union(blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()),
+    [blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()],
     // The page's grid, which --editor-page-content-width, -wide-width and -gutter size, and its settings on the doc.
     pageAttrs(),
     callout(),
-    title === undefined ? union() : pageTitle({ placeholder: title }),
+    title === undefined ? [] : pageTitle({ placeholder: title }),
     lastColorKey(),
-    selectsBlocks ? blockSelection() : union(),
+    selectsBlocks ? blockSelection() : [],
     // Pasted Markdown becomes blocks, by each block's own rules, and what is copied is Markdown as plain text.
     markdownPaste(),
     markdownCopy(),
@@ -188,7 +188,7 @@ export function pageSetup({
     tableOfContents(),
     tableOfContentsBlock(),
     pagePlaceholder(placeholderText),
-  );
+  ];
 }
 
 /** `text` in an empty paragraph, in the editor's words; the title shows its own, a table's cells none. */

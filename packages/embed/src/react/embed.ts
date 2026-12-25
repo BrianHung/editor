@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { embed as baseEmbed, type EmbedOptions } from "@editor-components/embed";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import type { ComponentType } from "react";
@@ -14,8 +14,8 @@ export interface EmbedViewsOptions {
 }
 
 /** `embed()` from the root entry, drawn with React (`embed.views`). */
-export function embed(options: EmbedOptions & EmbedViewsOptions = {}) {
-  return union(baseEmbed(options), embed.views(options));
+export function embed(options: EmbedOptions & EmbedViewsOptions = {}): Extension {
+  return [baseEmbed(options), embed.views(options)];
 }
 
 /** Embeds and bookmarks drawn with React, by `EmbedView` and `BookmarkView` or views of your own. */

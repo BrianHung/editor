@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
 import { composer } from "../src";
@@ -8,7 +7,7 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
 function box() {
-  current = setup(union(composer(), basicSetup()));
+  current = setup([composer(), basicSetup()]);
   const onSend = vi.fn();
   composer.connect(current.view, { onSend });
   return { ...current, onSend };

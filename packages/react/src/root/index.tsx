@@ -1,5 +1,5 @@
 import { drawsComponents, viewComponentsOf } from "../views";
-import { Compartment, type Content, createState, type EditorMode, type Extension, mode, union } from "@editor-components/core";
+import { Compartment, type Content, createState, type EditorMode, type Extension, mode } from "@editor-components/core";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -15,13 +15,15 @@ export type { EditorChangeDetails } from "./hooks";
 /** Props for `Editor.Root`. */
 export interface RootProps {
   /**
-   * What the editor is made of: its nodes, marks, keys and plugins. Read once, when the Root
-   * mounts, like `defaultContent` (a new one later is ignored, with a warning in development); to
-   * change the plugins of a running editor, use `useExtension` or `useCompartment`.
+   * What the editor is made of, its nodes, marks, keys and plugins: an extension or an array of
+   * them, written in place (`extensions={[basicSetup(), table()]}`). Read once, when the Root
+   * mounts, like `defaultContent`: a new array in a later render is not read. To change a running
+   * editor's plugins, use `useExtension` (with `{ compartment }` to swap one), or give the Root a new
+   * `key` to start again.
    */
-  extension: Extension;
+  extensions: Extension;
   /**
-   * A schema to use rather than one made from the extension's nodes and marks, which must all be in
+   * A schema to use rather than one made from the extensions' nodes and marks, which must all be in
    * it (`createState`'s `schema`): one a CRDT binding's document is in, so that document, as
    * `defaultContent`, is used as it is. Read once.
    */
@@ -70,16 +72,16 @@ function ViewBridge({ view }: { view: { current: EditorView | null } }) {
 }
 
 /**
- * The editor: a ProseMirror state made from `extension`, and its view, for the parts inside:
+ * The editor: a ProseMirror state made from `extensions`, and its view, for the parts inside:
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode = "edit", children }: RootProps) {
+export function Root({ extensions: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode = "edit", children }: RootProps) {
   // What `useExtension` adds while the editor runs, in a compartment of the Root's own.
   const [extras] = useState(() => Compartment.define("added extensions"));
-  // The base extension, as it was on mount; a new value of the prop later is not read. The mode
-  // comes first, so it wins over a mode the extension sets.
-  const [extension] = useState(() => union(mode({ mode: editorMode }), initial, extras.of(union()), drawsComponents));
+  // The extensions as they were on mount; a new value of the prop later is not read. The mode
+  // comes first, so it wins over a mode the extensions set.
+  const [extension] = useState(() => [mode({ mode: editorMode }), initial, extras.of([]), drawsComponents]);
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
@@ -99,10 +101,12 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   useDeferredContent(dispatcher, waiting ? defaultContent : undefined, onPage);
   const { addExtension, swaps } = useAddedExtensions(extras, dispatcher, dispatch);
   useModeProp(editorMode, dispatcher, dispatch);
+  // Not `extensions`: an array written in place is a new one every render, and is read once as
+  // `defaultContent` is. A schema is made once by the app, so a new one is a mistake worth saying.
   useReadOnce(
-    { initial, schema },
-    "react/extension-changed",
-    "Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another.",
+    { schema },
+    "react/schema-changed",
+    "Editor.Root reads `schema` once, when it mounts, and ignored a new one. Give the Root a new `key` to start again with another.",
   );
 
   const context = useMemo(() => ({ addExtension, swaps }), [addExtension, swaps]);

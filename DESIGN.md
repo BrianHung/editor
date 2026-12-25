@@ -19,7 +19,7 @@ CSS tokens for the style, and components you copy into your project and own.
      collaboration bindings carry over.
 2. **A light core.** It is about 1,500 lines of TypeScript, 7.5 KB minified and gzipped with
    ProseMirror left out:
-   - `union`, `Prec` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
+   - arrays of extensions, `Prec` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
      filter, keymap, input rule, node view and component (a React node view, drawn by
      react-prosemirror). `resolveExtension` turns them into a schema and plugins; `createState` into an
      `EditorState`.
@@ -129,7 +129,7 @@ is a few lines over ProseMirror.
 
 | From | Adopted | As |
 |---|---|---|
-| ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `heading()`, `union`, `Prec`, `useExtension` |
+| ProseKit | Extensions as values, arrays of them, priorities, extensions added at runtime | `heading()`, arrays, `Prec`, `useExtension` |
 | Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `Command.sequence(bold.toggle, link.set(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
 | Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(state, "heading", { level: 2 })`, a function of a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `htmlOf(doc)`, `textOf(doc)` |
@@ -422,7 +422,7 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 
 | Package | What | Runs in |
 |---|---|---|
-| `@editor-components/core` | `union`, facets, priority, `resolveExtension`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
+| `@editor-components/core` | facets, arrays of extensions, priority, `resolveExtension`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
 | `@editor-components/markdown` | Markdown in and out, from each package's rules | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css` | React |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |

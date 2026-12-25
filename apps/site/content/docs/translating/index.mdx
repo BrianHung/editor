@@ -10,7 +10,7 @@ Every piece of text the editor shows or announces is a phrase, such as a button 
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { phrases, union } from "@editor-components/core";
+import { phrases } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 
 const german = phrases.of({
@@ -30,9 +30,9 @@ const german = phrases.of({
   Send: "Senden",
   Done: "Erledigt",
 });
-const extension = union(basicSetup(), german);
+const extension = [basicSetup(), german];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Seitentext" />
 </Editor.Root>;
 ```

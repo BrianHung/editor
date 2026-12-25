@@ -1,4 +1,4 @@
-import { createState, nodeAttr, undo, union } from "@editor-components/core";
+import { createState, nodeAttr, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -132,8 +132,8 @@ const texts = (doc: Node) => {
 
 describe("turnInto, fuzzed over every block type", () => {
   for (const [name, extension, make] of [
-    ["nested lists", union(basicSetup(), callout(), table(), ids), nestedDoc],
-    ["flat lists", union(flatListSetup(), callout(), table(), ids), flatDoc],
+    ["nested lists", [basicSetup(), callout(), table(), ids], nestedDoc],
+    ["flat lists", [flatListSetup(), callout(), table(), ids], flatDoc],
   ] as const) {
     // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
     // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
@@ -192,7 +192,7 @@ describe("turnInto, fuzzed over every block type", () => {
 });
 
 describe("turnInto, a block already the kind with others", () => {
-  const extension = union(basicSetup(), callout());
+  const extension = [basicSetup(), callout()];
   const turn = (id: string) => blockTypesOf(createState(extension)).find((type) => type.id === id)!.turnInto!;
 
   test("peer typing survives a join into the bullet before", () => {

@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { type EditorMode, type Extension, union } from "@editor-components/core";
+import type { EditorMode, Extension } from "@editor-components/core";
 import { useOwnedState } from "@editor-components/test-utils/react";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import { doc } from "@editor-components/extensions/doc";
@@ -69,9 +69,9 @@ interface BoxProps extends Partial<Composer.RootProps> {
 
 /** A box in an `Editor.Root` of its own, as an app's common case. */
 function Box({ children, attachments, defaultContent, mode, more, autoFocus, ...props }: BoxProps) {
-  const [made] = useState(() => union(composer({ attachments: attachments ?? !!props.upload }), extension, more ?? union()));
+  const [made] = useState(() => [composer({ attachments: attachments ?? !!props.upload }), extension, more ?? []]);
   return (
-    <Editor.Root extension={made} defaultContent={defaultContent} mode={mode}>
+    <Editor.Root extensions={made} defaultContent={defaultContent} mode={mode}>
       <Parts placeholder="Message" autoFocus={autoFocus} {...props}>
         {children}
       </Parts>
@@ -255,13 +255,13 @@ test("autoFocus puts the caret at the end or start", async () => {
   expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
 });
 
-const replying = union(composer(), extension);
+const replying = [composer(), extension];
 
 /** A host's part that shows the text only once Reply is pressed, after the box has mounted. */
 function Reply() {
   const [shown, setShown] = useState(false);
   return (
-    <Editor.Root extension={replying}>
+    <Editor.Root extensions={replying}>
       <Composer.Root placeholder="Message">
         <Probe />
         <button type="button" onClick={() => setShown(true)}>
@@ -475,7 +475,7 @@ test("upload progress redraws its bar, not the editor", async () => {
   let content = 0;
   let bar = 0;
   render(
-    <Editor.Root extension={union(composer({ attachments: true }), extension)}>
+    <Editor.Root extensions={[composer({ attachments: true }), extension]}>
       <Composer.Root placeholder="Message" upload={upload}>
         <Probe />
         <EditorRenders />
@@ -585,14 +585,14 @@ test("Composer.Root and useComposer need composer in the editor", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <State />
       </Editor.Root>,
     ),
   ).toThrow(/put composer\(\) in the editor/);
   expect(() =>
     render(
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <Composer.Root />
       </Editor.Root>,
     ),
@@ -613,7 +613,7 @@ test("useComposer works anywhere in the editor", async () => {
   // useComposer works anywhere in the editor, outside the box: a send button of the page's own
   const onSend = vi.fn();
   render(
-    <Editor.Root extension={union(composer(), extension)}>
+    <Editor.Root extensions={[composer(), extension]}>
       <Probe />
       <Outside />
       <Parts onSend={onSend} />
@@ -659,7 +659,7 @@ test("the box takes an app's schema with the message's nodes", async () => {
     marks: {},
   });
   render(
-    <Editor.Root extension={union(composer(), doc(), paragraph(), history())} schema={schema}>
+    <Editor.Root extensions={[composer(), doc(), paragraph(), history()]} schema={schema}>
       <Probe />
       <Parts onSend={onSend} />
     </Editor.Root>,
@@ -675,7 +675,7 @@ test("the box takes an app's schema with the message's nodes", async () => {
 
 /** An editor whose state the app keeps, in its own `<ProseMirror>`, with the box's parts inside. */
 function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void; editing?: boolean }) {
-  const [initial] = useState(() => stateOf(union(composer({ attachments: true }), extension), ({ doc, p }) => doc(p())));
+  const [initial] = useState(() => stateOf([composer({ attachments: true }), extension], ({ doc, p }) => doc(p())));
   const { state, dispatchTransaction } = useOwnedState(initial);
   return (
     <ProseMirror state={state} dispatchTransaction={dispatchTransaction}>

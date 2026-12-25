@@ -1,4 +1,4 @@
-import { StateEffect, type Extension, mode, nodeAttr, plugin, union, changedMapping, changedRanges, randomId } from "@editor-components/core";
+import { StateEffect, type Extension, mode, nodeAttr, plugin, changedMapping, changedRanges, randomId } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node, NodeType } from "prosemirror-model";
@@ -44,7 +44,7 @@ const blockIdsKey = new PluginKey<IdsState>("blockIds");
 export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension {
   const names = Array.isArray(types) ? new Set<string>(types) : null;
   const test = typeof types === "function" ? types : names ? (type: NodeType) => names.has(type.name) : isDefaultBlock;
-  return union(
+  return [
     nodeAttr.of({
       type: test,
       attr: BLOCK_ID,
@@ -52,7 +52,7 @@ export function blockIds({ types, generateId = randomId }: BlockIdsOptions = {})
       toDOM: "data-block-id",
     }),
     plugin.compute([], ({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
-  );
+  ];
 }
 
 /** On the transaction that gave every block its id: the document is complete. */

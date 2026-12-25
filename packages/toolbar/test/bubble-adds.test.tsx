@@ -23,7 +23,7 @@ function Probe() {
 test("useBubbleMenu adds bubbleMenu, closed until it lands", async () => {
   // under Editor.Root the hook adds its extension, renders closed before it lands, and opens over a selection after
   render(
-    <Editor.Root extension={basicSetup()} defaultContent="<p>some text</p>">
+    <Editor.Root extensions={basicSetup()} defaultContent="<p>some text</p>">
       <Editor.Content />
       <Probe />
     </Editor.Root>,

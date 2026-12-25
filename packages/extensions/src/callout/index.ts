@@ -1,4 +1,4 @@
-import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeParts, nodeSpecs, union, sameFor } from "@editor-components/core";
+import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeParts, nodeSpecs, sameFor, type Extension } from "@editor-components/core";
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { blockType, turnInto } from "../block-types";
 import { liftAtLineStart } from "../utils/schema";
@@ -68,8 +68,8 @@ const calloutParts = nodeParts("callout", ["callout-icon", "callout-body"]);
  * body (`[data-slot=callout-body]`) take what `nodeAttributes` give their names. Backspace at the
  * start of its first line undoes the callout, leaving its blocks.
  */
-export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
-  return union(
+export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}): Extension {
+  return [
     nodeSpecs.of(calloutSpecs(icon, color)),
     calloutParts,
     deleteBackward.handler.of(unwrapAtStart),
@@ -85,7 +85,7 @@ export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) 
       active: (state) => isActive(state, "callout"),
     }),
     callout.markdown,
-  );
+  ];
 }
 
 /** GitHub's alerts (`> [!NOTE]`) as callouts: each kind's icon and color. */

@@ -11,13 +11,12 @@ npm install @editor-components/review
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { review } from "@editor-components/review";
 import { useReview } from "@editor-components/review/react";
 
-const extension = union(basicSetup(), review());
+const extension = [basicSetup(), review()];
 
 function ReviewBar({ earlier }: { earlier: string }) {
   const run = useCommand();
@@ -39,7 +38,7 @@ function ReviewBar({ earlier }: { earlier: string }) {
 
 export function Page({ earlier }: { earlier: string }) {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <ReviewBar earlier={earlier} />
       <Editor.Content />
     </Editor.Root>
@@ -128,12 +127,11 @@ An edit re-diffs only the blocks it touched (`changedRanges`). Typing in a revie
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { suggestions } from "@editor-components/review";
 
-const extension = union(basicSetup(), suggestions());
+const extension = [basicSetup(), suggestions()];
 
-<Editor.Root extension={extension} mode="suggest">…</Editor.Root>
+<Editor.Root extensions={extension} mode="suggest">…</Editor.Root>
 ```
 
 | Suggested | Stored as |

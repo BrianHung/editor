@@ -10,7 +10,6 @@ The packages work without React. An extension resolves to a ProseMirror schema a
 `resolveExtension(extension)`, from `@editor-components/core/binding`, returns `{ schema, plugins }`, ready for `EditorState.create`:
 
 ```ts title="editor.ts"
-import { union } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
 import { bold } from "@editor-components/extensions/bold";
 import { basicSetup } from "@editor-components/basic";
@@ -18,7 +17,7 @@ import { table } from "@editor-components/table";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 
-const { schema, plugins } = resolveExtension(union(basicSetup(), table()));
+const { schema, plugins } = resolveExtension([basicSetup(), table()]);
 const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }), dispatchTransaction });
 
 table.insert({ rows: 2, columns: 2 })(view.state, view.dispatch);

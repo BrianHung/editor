@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -13,7 +12,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => document.createElement("div").getBoundingClientRect();
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();
@@ -46,7 +45,7 @@ test("a grip-dragged row moves after a peer adds a row above", async () => {
   };
   try {
     render(
-      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
+      <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")), tr(td("b")), tr(td("c")))))}>
         <Probe />
         <Editor.Content />
         <Controls />

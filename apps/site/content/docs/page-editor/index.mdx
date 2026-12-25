@@ -114,7 +114,7 @@ const setup = pageSetup({ title: "Untitled" });
 
 The menus' order sets which handles a key first and how their popovers stack.
 
-`setup` is the page's extensions, `pageSetup()` by default. Pass `pageSetup({ … })` to configure it, or your own extensions to replace it. `extension` is added to `setup`, so `extension={comments()}` keeps every block.
+`setup` is the page's extensions, `pageSetup()` by default. Pass `pageSetup({ … })` to configure it, or your own extensions to replace it. `extensions` is added to `setup`, so `extensions={[comments()]}` keeps every block.
 
 ## Examples
 
@@ -225,7 +225,7 @@ const extension = comments({ onChange: save });
 export function Page() {
   return (
     <PageEditor
-      extension={extension}
+      extensions={extension}
       onCommentSend={(view, comment) => {
         const id = crypto.randomUUID();
         comments.add(id)(view.state, view.dispatch);

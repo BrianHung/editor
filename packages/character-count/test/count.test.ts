@@ -1,4 +1,4 @@
-import { StateEffect, union } from "@editor-components/core";
+import { StateEffect } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
@@ -16,7 +16,7 @@ afterEach(() => current?.destroy());
 test("counts characters and words as people read them", () => {
   // counts characters as people do and words across blocks; a mention counts as it reads
   const { view } = (current = setup(
-    union(basicSetup(), mentions()),
+    [basicSetup(), mentions()],
     `<p>Hi <span data-node="mention" data-kind="person" data-id="1">Ada</span> 👋🏽</p><p>naïve café</p><p>日本語のテキスト</p>`,
   ));
   const { doc } = view.state;
@@ -28,7 +28,7 @@ test("counts characters and words as people read them", () => {
 });
 
 test("a limit stops typing past it but allows shortening", () => {
-  const { view } = (current = setup(union(basicSetup(), characterCount({ maxCharacters: 5 })), b.doc(b.p("abcd"))));
+  const { view } = (current = setup([basicSetup(), characterCount({ maxCharacters: 5 })], b.doc(b.p("abcd"))));
   view.dispatch(view.state.tr.insertText("e", 5));
   expect(view.state.doc.textContent).toBe("abcde");
   view.dispatch(view.state.tr.insertText("f", 6));
@@ -42,7 +42,7 @@ test("a limit stops typing past it but allows shortening", () => {
 });
 
 test("a word limit counts words; the lowest limit holds", () => {
-  const extension = union(basicSetup(), characterCount({ maxWords: 3 }), characterCount({ maxWords: 2, maxCharacters: 100 }));
+  const extension = [basicSetup(), characterCount({ maxWords: 3 }), characterCount({ maxWords: 2, maxCharacters: 100 })];
   const { view } = (current = setup(extension, b.doc(b.p("one"))));
   view.dispatch(view.state.tr.insertText(" two", 4));
   view.dispatch(view.state.tr.insertText(" three", 8));

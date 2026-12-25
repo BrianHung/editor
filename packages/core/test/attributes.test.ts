@@ -3,19 +3,7 @@ import { Schema } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  Compartment,
-  contentAttributes,
-  createState,
-  markAttributes,
-  markSpecs,
-  nodeAttributes,
-  nodeContext,
-  nodeSpecs,
-  plugin,
-  StateEffect,
-  union,
-} from "../src";
+import { Compartment, contentAttributes, createState, markAttributes, markSpecs, nodeAttributes, nodeContext, nodeSpecs, plugin, StateEffect } from "../src";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { htmlOf } from "../src/serialize";
 
@@ -37,11 +25,11 @@ const specs = {
   marks: { em: { toDOM: () => ["em", { class: "own" }, 0], parseDOM: [{ tag: "em" }] } },
 } satisfies ConstructorParameters<typeof Schema>[0];
 
-const looks = union(
+const looks = [
   nodeAttributes.of({ heading: (node) => ({ class: `level-${node.attrs.level}` }) }),
   nodeAttributes.of({ heading: { class: "title", style: "margin: 0" } }),
   markAttributes.of({ em: { class: "italic" } }),
-);
+];
 const content = "<h2>Hi <em>there</em></h2><p>one</p>";
 
 let views: EditorView[] = [];
@@ -56,9 +44,9 @@ const mount = (state: EditorState) => {
 };
 
 describe("view attributes are the view's", () => {
-  const extension = union(nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), looks);
+  const extension = [nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), looks];
   const given = new Schema(specs);
-  const derived = resolveExtension(union(nodeSpecs.of(given.spec.nodes.toObject()), markSpecs.of(given.spec.marks.toObject()))).schema;
+  const derived = resolveExtension([nodeSpecs.of(given.spec.nodes.toObject()), markSpecs.of(given.spec.marks.toObject())]).schema;
   const states: [string, () => EditorState][] = [
     ["made from the extension", () => createState(extension, { content })],
     ["given", () => createState(extension, { schema: given, content })],
@@ -90,13 +78,13 @@ describe("view attributes are the view's", () => {
 
   test("a look swapped through a compartment while the editor runs", () => {
     const look = Compartment.define("look");
-    const view = mount(createState(union(nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), look.of(looks)), { content }));
+    const view = mount(createState([nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), look.of(looks)], { content }));
     expect(view.dom.querySelector("h2")?.className).toBe("level-2 title");
-    const other = union(nodeAttributes.of({ heading: { class: "plain" } }), markAttributes.of({ em: { class: "slanted" } }));
+    const other = [nodeAttributes.of({ heading: { class: "plain" } }), markAttributes.of({ em: { class: "slanted" } })];
     view.dispatch(StateEffect.add(view.state.tr, look.reconfigure(other)));
     expect(view.dom.querySelector("h2")?.className).toBe("plain");
     expect(view.dom.querySelector("em")?.className).toBe("own slanted");
-    view.dispatch(StateEffect.add(view.state.tr, look.reconfigure(union())));
+    view.dispatch(StateEffect.add(view.state.tr, look.reconfigure([])));
     expect(view.dom.querySelector("h2")?.hasAttribute("class")).toBe(false);
     expect(view.dom.querySelector("em")?.className).toBe("own");
   });
@@ -104,12 +92,12 @@ describe("view attributes are the view's", () => {
   test("root attributes join a plugin's and follow the state", () => {
     const look = Compartment.define("look");
     const own = new Plugin({ props: { attributes: { class: "own", "data-own": "" } } });
-    const extension = union(
+    const extension = [
       nodeSpecs.of(specs.nodes),
       plugin.of(own),
       look.of(contentAttributes.of({ class: "prose", style: "color: red" })),
       contentAttributes.of((state) => ({ class: "text", "data-empty": state.doc.textContent ? undefined : "" })),
-    );
+    ];
     const view = mount(createState(extension, { content: "<p></p>" }));
     expect(view.dom.className.split(" ").sort()).toEqual(["ProseMirror", "own", "prose", "text"]);
     expect(view.dom.style.color).toBe("red");
@@ -123,7 +111,7 @@ describe("view attributes are the view's", () => {
 });
 
 describe("where each block sits", () => {
-  const extension = union(nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), nodeContext());
+  const extension = [nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), nodeContext()];
   const { doc, p, h2, block_quote: quote } = tagged<"block_quote">(extension);
   /** Each block's context attributes, by its text, as the view draws them. */
   const contextOf = (view: EditorView) =>

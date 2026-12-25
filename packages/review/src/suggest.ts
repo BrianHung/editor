@@ -7,7 +7,6 @@ import {
   modeOf,
   effectListener,
   plugin,
-  union,
   blockMark,
   isDirectEdit,
   imeCompositionOf,
@@ -223,16 +222,16 @@ const suggestionSpecs = { insertion: first(insertion), deletion: first(deletion)
  * or reject.
  */
 export function suggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension {
-  return union(
+  return [
     markSpecs.of(suggestionSpecs),
     blockMark.of(KINDS),
     plugin.of(suggestChanges()),
     plugin.of(suggestionsPlugin()),
     plugin.of(compositionPlugin()),
     rewrite.of(suggest),
-    generateId ? suggestionId.of(generateId) : union(),
-    onBlocksReplaced ? effectListener(blocksReplaced, onBlocksReplaced) : union(),
-  );
+    generateId ? suggestionId.of(generateId) : [],
+    onBlocksReplaced ? effectListener(blocksReplaced, onBlocksReplaced) : [],
+  ];
 }
 
 /**

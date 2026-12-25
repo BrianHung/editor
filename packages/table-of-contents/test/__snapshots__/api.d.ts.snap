@@ -1,10 +1,10 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 import * as prosemirror_model from "prosemirror-model";
 import { NodeSpec, NodeType } from "prosemirror-model";
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
 interface HeadingEntry {
     readonly id: string | null;
     readonly level: number;
@@ -16,9 +16,9 @@ interface ScrollToHeadingOptions {
 interface TableOfContentsAttrs {
     color: string | null;
 }
-declare function tableOfContents(): _editor_components_core.Extension;
+declare function tableOfContents(): Extension;
 declare namespace tableOfContents {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var attrsOf: (of: {
         readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
@@ -42,7 +42,7 @@ import * as react from "react";
 import { CSSProperties, MouseEvent, ComponentType } from "react";
 import { NodeViewComponentProps } from "@editor-components/react";
 import { ScrollToHeadingOptions, HeadingEntry } from "@editor-components/table-of-contents";
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
     filter?: ((heading: HeadingEntry) => boolean) | undefined;
 }
@@ -72,8 +72,8 @@ interface TableOfContentsViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     filter?: ((heading: HeadingEntry) => boolean) | undefined;
 }
-declare function tableOfContents(options?: TableOfContentsViewsOptions): _editor_components_core.Extension;
+declare function tableOfContents(options?: TableOfContentsViewsOptions): Extension;
 declare namespace tableOfContents {
-    var views: ({ component, filter }?: TableOfContentsViewsOptions) => _editor_components_core.Extension;
+    var views: ({ component, filter }?: TableOfContentsViewsOptions) => Extension;
 }
 export { TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useTableOfContents };

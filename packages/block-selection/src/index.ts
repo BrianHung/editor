@@ -6,9 +6,9 @@ import {
   enter,
   plugin,
   Prec,
-  union,
   changedMapping,
   decorationAttributesOf,
+  type Extension,
 } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
@@ -71,8 +71,8 @@ export interface BlockSelectionOptions {
  * the margin and a drag or Shift-click from one block into another, which Delete deletes, copy
  * takes whole and `data-block-selected` marks, as it marks a block selected as a node.
  */
-export function blockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = true }: BlockSelectionOptions = {}) {
-  return union(
+export function blockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = true }: BlockSelectionOptions = {}): Extension {
+  return [
     plugin.of(
       new Plugin<SelectionBookmark | null>({
         key,
@@ -136,12 +136,12 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         },
       }),
     ),
-    union(moveUp.keyBinding, moveDown.keyBinding, extendUp.keyBinding, extendDown.keyBinding),
-    Prec.high(union(enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection))),
+    [moveUp.keyBinding, moveDown.keyBinding, extendUp.keyBinding, extendDown.keyBinding],
+    Prec.high([enter.handler.of(editBlockSelection), deleteBackward.handler.of(deleteBlockSelection), deleteForward.handler.of(deleteBlockSelection)]),
     selectAll.keyBinding,
-    announce ? announceCount : union(),
+    announce ? announceCount : [],
     toggle.keyBinding,
-  );
+  ];
 }
 
 /** Select the block above the selected blocks (↑). Move it with `blockSelection.moveUp.keys(keys)`. */

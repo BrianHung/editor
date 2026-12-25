@@ -1,5 +1,5 @@
 import { type Tagged, tagged, stateOf } from "@editor-components/test-utils";
-import { createState, type Extension, nodeAttr, nodeSpecs, plugin, Prec, union } from "@editor-components/core";
+import { createState, type Extension, nodeAttr, nodeSpecs, plugin, Prec } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { history } from "@editor-components/extensions/history";
 import { Plugin, TextSelection } from "prosemirror-state";
@@ -38,7 +38,7 @@ function pasteHTML(view: EditorView, html: string) {
 }
 
 // After the basic set, as an app adds it: the table's keys still come before the lists' Tab.
-const page = (content?: string | Tagged) => setup(union(basicSetup(), table()), content);
+const page = (content?: string | Tagged) => setup([basicSetup(), table()], content);
 
 const grid = (rows: string[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
 /** Each row's cells, a header cell written `#text`. */
@@ -55,7 +55,7 @@ const cells = (view: EditorView) => {
 };
 
 /** Marks each new cell, after the change that made it, as block ids do. */
-const marksCells = union(
+const marksCells = [
   nodeAttr.of({ type: "table_cell", attr: "seen", default: false }),
   plugin.of(
     new Plugin({
@@ -68,7 +68,7 @@ const marksCells = union(
       },
     }),
   ),
-);
+];
 
 /** The menu's commands on a line, by name. */
 const lineCommands = {
@@ -81,7 +81,7 @@ const lineCommands = {
 
 test("Tab in the last cell adds a row in one undo step", () => {
   // Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells
-  const { view, type, press } = setup(union(basicSetup(), table(), marksCells), grid([["a", "b"]]));
+  const { view, type, press } = setup([basicSetup(), table(), marksCells], grid([["a", "b"]]));
   view.dispatch(history.isolate(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
   press("Tab");
   type("new");
@@ -107,14 +107,12 @@ test("insertTable replaces an empty line, never above a title", () => {
   expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("a"), table(table_row(table_cell)))))');
   list.view.destroy();
 
-  const titled = setup(
-    union(
-      basicSetup(),
-      table(),
-      Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
-      nodeSpecs.of({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
-    ),
-  );
+  const titled = setup([
+    basicSetup(),
+    table(),
+    Prec.high(nodeSpecs.of({ doc: { content: "title block+" } })),
+    nodeSpecs.of({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
+  ]);
   titled.view.dispatch(titled.view.state.tr.setSelection(TextSelection.create(titled.view.state.doc, 1)));
   expect(table.insert({ rows: 3, columns: 3 })(titled.view.state, titled.view.dispatch)).toBe(true);
   expect(titled.view.state.doc.child(1).type.name).toBe("table");
@@ -270,7 +268,7 @@ test("a sticky header re-added before a frame still sticks", () => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, {
-    state: stateOf(union(basicSetup(), table()), ({ doc, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
+    state: stateOf([basicSetup(), table()], ({ doc, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
   });
   const v = view;
   // The page scrolled 50px past the table's top: its header row is kept in view, moved down by as much.
@@ -296,7 +294,7 @@ test("in an iframe the table keeps one <col> per column", () => {
   const frame = document.body.appendChild(document.createElement("iframe"));
   const doc = frame.contentDocument!;
   const framed = new EditorView(doc.body.appendChild(doc.createElement("div")), {
-    state: createState(union(basicSetup(), table()), { content: grid([["a", "b"]]) }),
+    state: createState([basicSetup(), table()], { content: grid([["a", "b"]]) }),
   });
   const cols = () => framed.dom.querySelectorAll("colgroup > col").length;
   expect(cols()).toBe(2);
@@ -310,7 +308,7 @@ test("in an iframe the table keeps one <col> per column", () => {
 test("a pasted cell's blocks become lines of text", () => {
   // a pasted cell's blocks become lines of its text, and the white space between them goes
   const cell = "<td>\n  <p>one <b>two</b></p>\n  <div><p>three</p></div>\n</td><td>plain <i>text</i></td>";
-  const state = createState(union(basicSetup(), table()), { content: `<table><tr>${cell}</tr></table>` });
+  const state = createState([basicSetup(), table()], { content: `<table><tr>${cell}</tr></table>` });
   expect(state.doc.firstChild?.toString()).toBe('table(table_row(table_cell("one ", strong("two"), hard_break, "three"), table_cell("plain ", em("text"))))');
 });
 

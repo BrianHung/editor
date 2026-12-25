@@ -1,4 +1,4 @@
-import { StateEffect, nodeSpecs, union } from "@editor-components/core";
+import { StateEffect, nodeSpecs } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, docOf } from "@editor-components/test-utils";
@@ -21,7 +21,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const extension = union(basicSetup(), linkPopover());
+const extension = [basicSetup(), linkPopover()];
 
 let view: EditorView;
 function Probe() {
@@ -62,7 +62,7 @@ const cursor = (pos: number) => act(async () => void view.dispatch(view.state.tr
 
 function mount(content: string | Record<string, unknown>, editorExtension = extension) {
   render(
-    <Editor.Root extension={editorExtension} defaultContent={content}>
+    <Editor.Root extensions={editorExtension} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />
@@ -136,7 +136,7 @@ test("⌘K edits selections or links; local edits close it", () => {
 
 test("the popover yields to a toolbar holding the field", async () => {
   // the popover steps aside while a toolbar holds the link's field, but not for a link the cursor rests in
-  await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkPopover.editorHost.of("toolbar")));
+  await mount('<p>read the <a href="https://a.com">guide</a> now</p>', [extension, linkPopover.editorHost.of("toolbar")]);
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
   await act(async () => void linkPopover.openEditor(view.state, view.dispatch));
   expect(linkPopover.isEditorOpen(view.state)).toBe(true);
@@ -198,7 +198,7 @@ test("a preview reads the link or mention after a delay", async () => {
     ],
   };
   render(
-    <Editor.Root extension={union(basicSetup(), mention)} defaultContent={content}>
+    <Editor.Root extensions={[basicSetup(), mention]} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Preview />
@@ -252,7 +252,7 @@ test("the pointer's card waits while its text is selected", async () => {
   window.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof window.matchMedia;
   try {
     render(
-      <Editor.Root extension={extension} defaultContent={docOf(extension, ({ a, doc, p }) => doc(p("see ", a({ href: "https://a.com" }, "here"), " now")))}>
+      <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ a, doc, p }) => doc(p("see ", a({ href: "https://a.com" }, "here"), " now")))}>
         <Probe />
         <Editor.Content />
         <Preview />

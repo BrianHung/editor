@@ -1,4 +1,4 @@
-import { createState, StateEffect, type Extension, effectListener, union, changedMapping } from "@editor-components/core";
+import { createState, StateEffect, type Extension, effectListener, changedMapping } from "@editor-components/core";
 import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -28,7 +28,7 @@ afterEach(() => view?.destroy());
 function mount(extension: Extension, html: string, from: number, to = from) {
   requested = 0;
   const heard = effectListener(bubbleMenu.focusRequested, () => requested++);
-  const state = createState(union(extension, heard), { content: html });
+  const state = createState([extension, heard], { content: html });
   view = new EditorView(document.createElement("div"), {
     state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))),
     dispatchTransaction,
@@ -39,14 +39,14 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 const requests = () => requested;
 
 test("bubbleMenu.focus rebinds and aria-keyshortcuts follows", () => {
-  const moved = mount(union(basicSetup(), bubbleMenu(), bubbleMenu.focus.keys(["Mod-Shift-y"])), "<p>hello</p>", 1, 6);
+  const moved = mount([basicSetup(), bubbleMenu(), bubbleMenu.focus.keys(["Mod-Shift-y"])], "<p>hello</p>", 1, 6);
   expect(moved.dom.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+Y");
   expect(press(moved, "Alt-F10")).toBe(false);
   expect(press(moved, "Mod-Shift-y")).toBe(true);
   expect(requests()).toBe(1);
   moved.destroy();
   // Unbound, no key moves focus there and the editable names none.
-  const off = mount(union(basicSetup(), bubbleMenu(), bubbleMenu.focus.keys([])), "<p>hello</p>", 1, 6);
+  const off = mount([basicSetup(), bubbleMenu(), bubbleMenu.focus.keys([])], "<p>hello</p>", 1, 6);
   expect(press(off, "Alt-F10")).toBe(false);
   expect(off.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
   expect(requests()).toBe(0);
@@ -54,7 +54,7 @@ test("bubbleMenu.focus rebinds and aria-keyshortcuts follows", () => {
 
 test("a dismissed toolbar returns only when the selection moves", () => {
   // a dismissed toolbar stays away through another peer's edit above the selection, and comes back when the selection moves
-  const v = mount(union(basicSetup(), bubbleMenu()), "<p>one</p><p>hello</p>", 6, 11);
+  const v = mount([basicSetup(), bubbleMenu()], "<p>one</p><p>hello</p>", 6, 11);
   bubbleMenu.close(v.state, v.dispatch);
   // A remote edit above it, as steps.
   v.dispatch(StateEffect.add(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));

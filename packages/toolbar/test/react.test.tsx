@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { type Command, union } from "@editor-components/core";
+import type { Command } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AllSelection, TextSelection } from "prosemirror-state";
@@ -15,7 +15,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = union(basicSetup(), bubbleMenu());
+const extension = [basicSetup(), bubbleMenu()];
 
 let view: EditorView;
 function Probe() {
@@ -42,7 +42,7 @@ function Bubble() {
 
 function App({ content = "<p></p>" }: { content?: string }) {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Formatting">
@@ -160,7 +160,7 @@ const select: Command = (state, dispatch) => {
 };
 function Flippable({ editable = true }: { editable?: boolean }) {
   return (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode={editable ? "edit" : "view"}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hi")))} mode={editable ? "edit" : "view"}>
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Edit">
@@ -220,7 +220,7 @@ function Mounted({ name }: { name: string }) {
 
 function Named({ name, views }: { name: string; views: EditorView[] }) {
   return (
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
       <Grab views={views} />
       <Editor.Content />
       <Mounted name={name} />

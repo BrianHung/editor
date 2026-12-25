@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions";
@@ -10,7 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions(), dateMentions(), placeholder({ text: "Type '@' and a day, or click a date" }));
+const extension = [basicSetup(), editorText, mentions(), dateMentions(), placeholder({ text: "Type '@' and a day, or click a date" })];
 
 /** A line of text ending in a date mention, as ProseMirror JSON. */
 const line = (text: string, value: string | DateValue) => ({
@@ -36,7 +35,7 @@ const content = {
 
 export function DatePickerDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Date picker demo" className="min-h-24 w-full max-w-xl" />
       <MentionMenu dates />
       <DatePicker />

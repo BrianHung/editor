@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { math } from "@editor-components/math";
 import { type Builder, tagged } from "@editor-components/test-utils";
@@ -7,7 +7,7 @@ import type { Node } from "prosemirror-model";
 import { expect, test } from "vitest";
 import { table } from "../src";
 
-const extension = union(basicSetup(), table(), math());
+const extension = [basicSetup(), table(), math()];
 const markdown = markdownOf(createState(extension));
 const builders = tagged(extension);
 const node = (name: string): Builder => {

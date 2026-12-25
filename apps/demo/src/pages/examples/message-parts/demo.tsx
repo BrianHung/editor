@@ -1,10 +1,9 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Message } from "@editor-components/message/react";
 import { useEffect, useState } from "react";
 import { editorText } from "@/components/editor-text";
 
-const messages = union(basicSetup(), editorText);
+const messages = [basicSetup(), editorText];
 
 const reply =
   "A message is the **editor's schema**, read-only: Markdown in, the same blocks out.\n\n- lists\n- `code`\n- and links to [ProseMirror](https://prosemirror.net)";
@@ -20,7 +19,7 @@ export function MessagePartsDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col items-start gap-2">
       <Message.Root
-        extension={messages}
+        extensions={messages}
         markdownSource={reply.slice(0, length)}
         streaming={streaming}
         className="w-full rounded-lg border p-4 data-streaming:border-dashed"

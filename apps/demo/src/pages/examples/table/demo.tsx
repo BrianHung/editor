@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { table } from "@editor-components/table";
@@ -6,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TableControls } from "@/components/ui/table-controls";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, table());
+const extension = [basicSetup(), editorText, table()];
 
 const content = `
   <table>
@@ -28,7 +27,7 @@ function InsertTable() {
 
 export function TableDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <div className="flex w-full max-w-xl flex-col items-start gap-4 pt-4 pl-4">
         <Editor.Content aria-label="Table demo" className="w-full" />
         <InsertTable />

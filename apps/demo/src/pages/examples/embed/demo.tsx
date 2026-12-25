@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import type { BookmarkFetcher } from "@editor-components/embed";
 import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
@@ -30,7 +29,7 @@ const fetchBookmark: BookmarkFetcher = async (url) => pages[url] ?? null;
 // copied in to edit, or write your own `EmbedProvider`.
 const providers = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];
 
-const extension = union(basicSetup(), editorText, embed({ providers, fetchBookmark }));
+const extension = [basicSetup(), editorText, embed({ providers, fetchBookmark })];
 
 const content = `
   <figure data-node="embed" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"><figcaption>Big Buck Bunny, from the Blender Foundation.</figcaption></figure>
@@ -41,7 +40,7 @@ const content = `
 
 export function EmbedDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Embed demo" className="w-full max-w-xl pl-12" />
       <BlockHandle />
       <SlashMenu />

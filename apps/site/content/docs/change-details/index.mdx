@@ -37,7 +37,7 @@ const extension = basicSetup();
 export function ShortNote() {
   return (
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       onDocChange={(doc, details) => {
         if (details.reason === "paste" && doc.textContent.length > 280) details.cancel();
       }}
@@ -71,7 +71,7 @@ Listeners are asked in precedence order: each feature's listeners first, then `E
 `changeListener(key, select, listener)` from `@editor-components/core` hears a value your plugin keeps in its state, with the same details. `select` reads the value from the plugin's state, and returns `undefined` where there is none. The plugin's `apply` asks `isChangeCanceled(tr, key, { value, next, before, after })`, which tells the listeners what it is about to make; where one cancels, it keeps the old value. The transaction applies once, and the rest of it (its edit, its selection) is kept.
 
 ```ts
-import { changeListener, isChangeCanceled, plugin, StateEffect, union } from "@editor-components/core";
+import { changeListener, isChangeCanceled, plugin, StateEffect } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 
 /** Which side panel is open, or null. */
@@ -92,10 +92,10 @@ const panel = plugin.of(
 );
 
 /** The panel, which only the person opens: a panel another peer's change opens stays closed. */
-export const panels = union(
+export const panels = [
   panel,
   changeListener(key, (name) => name, (name, details) => {
     if (name && details.reason === "remote") details.cancel();
   }),
-);
+];
 ```

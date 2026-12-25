@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -12,7 +11,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => document.createElement("div").getBoundingClientRect();
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();
@@ -39,7 +38,7 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
 // takes on a grip, a "+" bar or the corner starts no drag.
 test("TableControls.Add respects a prevented onPointerDown", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")))))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, table, td, tr }) => doc(table(tr(td("a")))))}>
       <Probe />
       <Editor.Content />
       <Controls />

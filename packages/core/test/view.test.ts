@@ -1,7 +1,7 @@
 import { EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test, afterEach, describe } from "vitest";
-import { createState, nodeSpecs, plugin, requestMeasure, union, ViewPlugin, isComposingKey, watchCompositions } from "../src";
+import { createState, nodeSpecs, plugin, requestMeasure, ViewPlugin, isComposingKey, watchCompositions } from "../src";
 import { stateOf } from "@editor-components/test-utils";
 import { Schema } from "prosemirror-model";
 import { readMutations } from "../src/view-internals";
@@ -29,7 +29,7 @@ const counter = ViewPlugin.define(() => new Counter(), { name: "counter" });
 const counted = new Plugin({ view: counter.view });
 
 function view() {
-  return new EditorView(document.createElement("div"), { state: createState(union(nodes, counter)) });
+  return new EditorView(document.createElement("div"), { state: createState([nodes, counter]) });
 }
 
 test("each editor has its own instance, reached from its view", () => {
@@ -77,7 +77,7 @@ test("asked before its view exists, the instance is there", () => {
       return {};
     },
   });
-  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, plugin.of(asks), counter)) });
+  const v = new EditorView(document.createElement("div"), { state: createState([nodes, plugin.of(asks), counter]) });
   expect(early).toBeInstanceOf(Counter);
   expect(counter.get(v)).toBe(early);
   v.dispatch(v.state.tr.insertText("a"));
@@ -143,11 +143,11 @@ test("a destroyed view measures nothing", () => {
 });
 
 describe("clicks", () => {
-  const extension = union(
+  const extension = [
     nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} }),
     // jsdom has no layout to scroll by.
     plugin.of(new Plugin({ props: { handleScrollToSelection: () => true } })),
-  );
+  ];
 
   const press = (view: EditorView, detail: number) => {
     for (const type of ["mousedown", "mouseup"]) view.dom.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, detail, clientX: 10, clientY: 10 }));

@@ -1,4 +1,4 @@
-import { effectListener, union } from "@editor-components/core";
+import { effectListener } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { basicSetup } from "@editor-components/basic";
 import { clipboard } from "@editor-components/extensions/clipboard";
@@ -11,11 +11,11 @@ import { math, type MathEditMode } from "../src";
 import { mathClipboardText } from "../src/editing";
 import { codeBlock } from "@editor-components/code-block";
 
-const docs = tagged<"code">(union(basicSetup(), math()));
+const docs = tagged<"code">([basicSetup(), math()]);
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: Parameters<typeof setup>[1], edit: MathEditMode = "popover") =>
-  (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ edit })), content));
+  (current = setup([basicSetup(), clipboard.sourceReader.of(blockJSON), math({ edit })], content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -140,7 +140,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   });
 
   test("two people editing one equation's source merge", () => {
-    const extension = union(basicSetup(), math({ edit }));
+    const extension = [basicSetup(), math({ edit })];
     const { peers, sync } = collabPeers("<p>a<span data-node='math-inline'>x</span>b</p>", { ann: extension, bo: extension });
     const [ann, bo] = peers as [(typeof peers)[0], (typeof peers)[0]];
     for (const [peer, latex] of [
@@ -216,7 +216,7 @@ test("exported equations paste as inline and block", () => {
 
 describe("block equations only", () => {
   const blocksOnly = (content?: Parameters<typeof setup>[1]) =>
-    (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), math({ inline: false })), content));
+    (current = setup([basicSetup(), clipboard.sourceReader.of(blockJSON), math({ inline: false })], content));
 
   test("pasted inline math is TeX; displayed math a block", () => {
     // pasted inline math is its TeX in the line; displayed math is still a block equation
@@ -267,11 +267,7 @@ test("each popover opening is an event, never kept", () => {
   // each opening in a popover is an event, the same equation opened again included, and nothing keeps it
   const opened: number[] = [];
   const { view, run, destroy } = setup(
-    union(
-      basicSetup(),
-      math(),
-      effectListener(math.opened, (pos) => opened.push(pos)),
-    ),
+    [basicSetup(), math(), effectListener(math.opened, (pos) => opened.push(pos))],
     '<p>a <span data-node="math-inline">x</span> b</p>',
   );
   run(math.openAt(3));
@@ -287,8 +283,8 @@ test("each popover opening is an event, never kept", () => {
 
 describe("code-block's commands leave an equation alone", () => {
   const orders = {
-    "basic first": () => union(basicSetup(), math({ edit: "in-place" })),
-    "math first": () => union(math({ edit: "in-place" }), basicSetup()),
+    "basic first": () => [basicSetup(), math({ edit: "in-place" })],
+    "math first": () => [math({ edit: "in-place" }), basicSetup()],
   };
   test.each(Object.entries(orders))("%s", (_, extension) => {
     const { view, select, press, doc } = (current = setup(extension(), '<div data-node="math-block">x^2</div>'));

@@ -1,4 +1,4 @@
-import { plugin, union } from "@editor-components/core";
+import { plugin, type Extension } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { mentionLocale, mentionLocaleOf, dateFormats, isDateFormat } from "./dates";
 import {
@@ -34,10 +34,10 @@ export interface DateMentionsOptions {
  * `mentions()`, which has the node; in React, `dateMentions()` from
  * `@editor-components/mentions/react` draws dates relative to today and `useDatePicker()` builds the picker.
  */
-export function dateMentions({ locale }: DateMentionsOptions = {}) {
-  return union(
+export function dateMentions({ locale }: DateMentionsOptions = {}): Extension {
+  return [
     plugin.of(datePickerPlugin()),
-    locale === undefined ? union() : mentionLocale.of(locale),
+    locale === undefined ? [] : mentionLocale.of(locale),
     blockType.of({
       id: "date",
       title: "Date",
@@ -48,7 +48,7 @@ export function dateMentions({ locale }: DateMentionsOptions = {}) {
       node: "mention",
       insert: insertToday,
     }),
-  );
+  ];
 }
 
 /**

@@ -64,17 +64,16 @@ Adds `components/ui/date-picker.tsx` and installs the packages it uses.
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { dateMentions, mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 
-const editor = union(basicSetup(), mentions(), dateMentions());
+const editor = [basicSetup(), mentions(), dateMentions()];
 
 export function Notes() {
   return (
-    <Editor.Root extension={editor}>
+    <Editor.Root extensions={editor}>
       <Editor.Content aria-label="Page text" />
       <DatePicker />
     </Editor.Root>
@@ -92,7 +91,7 @@ Its words and weeks follow `dateMentions({ locale })`. It is styled like the edi
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <DatePicker />
 </Editor.Root>;

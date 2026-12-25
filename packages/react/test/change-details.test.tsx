@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { basicSetup } from "@editor-components/basic";
-import { changeListener, type ChangeReason, isChangeCanceled, plugin, StateEffect, union } from "@editor-components/core";
+import { changeListener, type ChangeReason, isChangeCanceled, plugin, StateEffect } from "@editor-components/core";
 import { docOf } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
@@ -46,7 +46,7 @@ test("each change says why, from the event that made it", async () => {
   const extension = basicSetup();
   render(
     <Editor.Root
-      extension={extension}
+      extensions={extension}
       defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello world")))}
       onStateChange={(_, details) => void heard.push({ reason: details.reason, event: details.event?.type })}
     >
@@ -102,7 +102,7 @@ const counted = plugin.of(
 test("onStateChange never hears a canceled change", async () => {
   // the Root's listener hears after the features' listeners, and only what they let through
   const heard: number[] = [];
-  const extension = union(
+  const extension = [
     basicSetup(),
     counted,
     changeListener(
@@ -112,9 +112,9 @@ test("onStateChange never hears a canceled change", async () => {
         if (value === 2) details.cancel();
       },
     ),
-  );
+  ];
   render(
-    <Editor.Root extension={extension} onStateChange={(state) => void heard.push(key.getState(state) ?? -1)}>
+    <Editor.Root extensions={extension} onStateChange={(state) => void heard.push(key.getState(state) ?? -1)}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

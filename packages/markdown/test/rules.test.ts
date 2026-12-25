@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { createState, nodeSpecs, union } from "@editor-components/core";
+import { createState, nodeSpecs } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { codeBlock } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
@@ -15,7 +15,7 @@ const rulesOf = (state: EditorState) => markdownRule.get(state);
 
 describe("rules through the facet", () => {
   test("a custom node's Markdown container round-trips", () => {
-    const spoiler = union(
+    const spoiler = [
       nodeSpecs.of({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
       markdownRule.of({
         containers: { spoiler: true },
@@ -25,8 +25,8 @@ describe("rules through the facet", () => {
         tokens: { container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) } },
         plugins: [container("spoiler")],
       }),
-    );
-    const markdown = markdownFor(union(basicSetup(), spoiler));
+    ];
+    const markdown = markdownFor([basicSetup(), spoiler]);
     const { schema } = markdown;
     const { n, doc, p } = builders(schema);
     const value = doc(n("spoiler", { reason: "ending" }, p("They win.")));
@@ -44,7 +44,7 @@ describe("rules through the facet", () => {
         },
       },
     });
-    const markdown = markdownFor(union(basicSetup(), loud));
+    const markdown = markdownFor([basicSetup(), loud]);
     const { schema } = markdown;
     const { n, doc } = builders(schema);
     expect(markdown.serialize(doc(n("horizontal_rule")))).toBe("***\n");
@@ -58,14 +58,14 @@ describe("rules through the facet", () => {
 
   test("syntax no rule reads stays text", () => {
     // syntax no rule reads stays text: math without the math package, HTML without code blocks, a container no rule knows
-    const markdown = markdownFor(union(doc(), paragraph()));
+    const markdown = markdownFor([doc(), paragraph()]);
     const read = markdown.parse("Costs $5 or $x$.\n\n<div>raw</div>\n\n:::unknown\nbody\n:::");
     expect(read.toString()).toBe('doc(paragraph("Costs $5 or $x$."), paragraph("<div>raw</div>"), paragraph(":::unknown body :::"))');
   });
 
   test("inline syntax without its node stays text", () => {
     // inline syntax whose node the schema lacks stays text, delimiters and all: math with block equations only
-    const markdown = markdownFor(union(basicSetup(), math({ inline: false })));
+    const markdown = markdownFor([basicSetup(), math({ inline: false })]);
     const read = markdown.parse("Euler: $e^{i\\pi}$ and `code`\n\n$$\nx^2\n$$");
     expect(read.toString()).toBe('doc(paragraph("Euler: $e^{i\\\\pi}$ and ", code("code")), math_block("x^2"))');
     expect(markdown.parse(markdown.serialize(read)).eq(read)).toBe(true);
@@ -91,7 +91,7 @@ describe("rules through the facet", () => {
 
 test("without captions a fence caption is dropped", () => {
   // code blocks without captions read a fence's caption as the code alone, and write none
-  const plain = union(doc(), paragraph(), codeBlock({ captions: false }));
+  const plain = [doc(), paragraph(), codeBlock({ captions: false })];
   const markdown = markdownFor(plain);
   const parsed = markdown.parse('```ts {caption="Setup"}\nlet x\n```\n');
   expect(parsed.toString()).toBe('doc(code_block("let x"))');

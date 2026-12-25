@@ -11,12 +11,11 @@ npm install @editor-components/media
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { mediaUpload } from "@editor-components/media";
 import { file, image, video } from "@editor-components/media/react";
 
-const extension = union(
+const extension = [
   basicSetup(),
   // Each from `/react`: the root entry's extension, drawn with React.
   image(),
@@ -24,7 +23,7 @@ const extension = union(
   file(),
   // Where every pasted, dropped or chosen file goes.
   mediaUpload(async (blob, { onProgress, signal }) => ({ src: await myStorage.put(blob, { onProgress, signal }) })),
-);
+];
 ```
 
 Add only the kinds you need. A file goes to the first kind that accepts it; `file` takes anything.
@@ -141,7 +140,7 @@ Pasted and dropped files go through `filePasteHandler` and `fileDropHandler` (`@
 ## A media block of your own
 
 ```ts
-import { nodeSpecs, union } from "@editor-components/core";
+import { nodeSpecs } from "@editor-components/core";
 import { mediaBlock } from "@editor-components/media";
 
 const audioSpec = {
@@ -152,14 +151,14 @@ const audioSpec = {
 };
 
 export const audio = () =>
-  union(
+  [
     nodeSpecs.of({ audio: audioSpec }),
     mediaBlock({
       name: "audio",
       accept: (file) => file.type.startsWith("audio/"),
       link: (url) => (/\.(mp3|ogg|wav)$/.test(url) ? { src: url } : null),
     }),
-  );
+  ];
 ```
 
 A `MediaBlockSpec` says how a node takes its source:

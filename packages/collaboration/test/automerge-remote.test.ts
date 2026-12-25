@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { comments } from "@editor-components/comments";
-import { createState, markSpecs, nodeSpecs, transactionListener, union } from "@editor-components/core";
+import { createState, markSpecs, nodeSpecs, transactionListener } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -53,7 +53,7 @@ test("automergeSync marks peer changes remote, own changes local", async () => {
   const { nodes, marks } = schema.spec;
   const reported: unknown[] = [];
   const remoteSeen: boolean[] = [];
-  const extension = union(
+  const extension = [
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
     automergeSync({ handle, path, adapter: basicSchemaAdapter }),
@@ -62,7 +62,7 @@ test("automergeSync marks peer changes remote, own changes local", async () => {
     transactionListener.of(({ transactions, state }) => {
       for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));
     }),
-  );
+  ];
   view = new EditorView(document.createElement("div"), {
     state: createState(extension, { content: pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path)).toJSON() }),
     dispatchTransaction,

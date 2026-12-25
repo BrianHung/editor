@@ -1,7 +1,6 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
-import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
@@ -36,7 +35,7 @@ function Probe() {
 test("the active heading watches a redrawn heading's element", async () => {
   render(
     <Editor.Root
-      extension={union(basicSetup(), blockIds(), tableOfContents())}
+      extensions={[basicSetup(), blockIds(), tableOfContents()]}
       defaultContent={docOf(basicSetup(), ({ doc, h2, p }) => doc(p("a"), h2("Goals"), p("b")))}
     >
       <Editor.Content />

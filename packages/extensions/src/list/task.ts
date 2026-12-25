@@ -10,7 +10,7 @@ import {
   Prec,
   ariaKeyShortcuts,
   translate,
-  union,
+  type Extension,
 } from "@editor-components/core";
 import type { AttributeSpec, TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "../utils/structure";
@@ -39,7 +39,7 @@ const boxName = nodeAttributes.compute([phrases], (ctx): Record<string, ViewAttr
 });
 
 /** Node `name`'s to-do boxes and text, named and drawn as the editor's `nodeAttributes` give them. */
-export const namedBoxes = (name: string) => union(boxName, nodeParts(name, ["checklist-box", "checklist-text"]));
+export const namedBoxes = (name: string): Extension => [boxName, nodeParts(name, ["checklist-box", "checklist-text"])];
 
 /** Whether a list item is a to-do. */
 export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === "checkbox" || boxOf(li) !== null;

@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { insertNode, nodeSpecs, union } from "@editor-components/core";
+import { insertNode, nodeSpecs } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor } from "@editor-components/react";
@@ -15,17 +15,17 @@ const note = nodeSpecs.of({
   },
 });
 
-const extension = union(
+const extension = [
   basicSetup(),
   editorText,
   placeholder({ text: "Type '/note'" }),
   note,
   blockType.of({ id: "note", title: "Note", group: "text", icon: "callout", keywords: ["aside"], node: "note", insert: insertNode("note") }),
-);
+];
 
 export function SlashMenuOwnBlock() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Type /note on the empty line for the app's own block.</p><p></p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Type /note on the empty line for the app's own block.</p><p></p>">
       <Editor.Content aria-label="Slash menu with a block of the app's" className="min-h-24 w-full max-w-xl" />
       <SlashMenu />
     </Editor.Root>

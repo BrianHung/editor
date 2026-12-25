@@ -1,4 +1,4 @@
-import { nodeAttr, plugin, union, ViewPlugin, type Command, editorError, isDOMNode } from "@editor-components/core";
+import { nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension } from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -115,8 +115,8 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
  * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out. The caret
  * is kept clear of the top and bottom of what scrolls the page.
  */
-export function pageAttrs() {
-  return union(
+export function pageAttrs(): Extension {
+  return [
     ...PAGE_ATTR_NAMES.map((attr) =>
       nodeAttr.of({
         type: "doc",
@@ -130,7 +130,7 @@ export function pageAttrs() {
     plugin.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
     plugin.of(pressKeepsPageStill),
     pageAttrs.markdown,
-  );
+  ];
 }
 
 /** Where the mouse button went down in an editor, while the pointer hasn't moved since. */

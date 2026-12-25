@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, createState, union, redo, undo } from "@editor-components/core";
+import { type Command, createState, redo, undo } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { collabPeers } from "@editor-components/test-utils";
 import * as highlights from "@pierre/highlights";
@@ -9,7 +9,7 @@ import type { Decoration, DecorationSet } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import { codeHighlights } from "../src";
 
-const extension = union(basicSetup(), math(), codeHighlights({ highlighter: highlights }));
+const extension = [basicSetup(), math(), codeHighlights({ highlighter: highlights })];
 type Deco = Decoration & { type: { attrs: Record<string, string> } };
 const decorationsOf = (state: EditorState) =>
   state.plugins.flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find() ?? []) as Deco[];

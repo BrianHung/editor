@@ -1,4 +1,4 @@
-import { createState, plugin, transactionListener, union } from "@editor-components/core";
+import { createState, plugin, transactionListener } from "@editor-components/core";
 import { dispatchTransaction, isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -22,20 +22,18 @@ test("Loro undo of own typing is local, not a peer's", async () => {
   const remote: boolean[] = [];
   const history: boolean[] = [];
   view = new EditorView(document.createElement("div"), {
-    state: createState(
-      union(
-        basicSetup(),
-        loroSync({ doc }),
-        plugin.of(LoroUndoPlugin({ doc })),
-        transactionListener.of(({ transactions, state }) => {
-          for (const tr of transactions)
-            if (tr.docChanged) {
-              remote.push(isRemoteTransaction(tr, state));
-              history.push(isHistoryTransaction(tr, state));
-            }
-        }),
-      ),
-    ),
+    state: createState([
+      basicSetup(),
+      loroSync({ doc }),
+      plugin.of(LoroUndoPlugin({ doc })),
+      transactionListener.of(({ transactions, state }) => {
+        for (const tr of transactions)
+          if (tr.docChanged) {
+            remote.push(isRemoteTransaction(tr, state));
+            history.push(isHistoryTransaction(tr, state));
+          }
+      }),
+    ]),
     dispatchTransaction,
   });
   await settle();

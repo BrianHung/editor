@@ -9,7 +9,7 @@ import { NodeSelection, TextSelection, type Transaction } from "prosemirror-stat
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { Command, createState, StateEffect, isActive, keymap, markSpecs, mode, nodeSpecs, effectListener, plugin, setContent, toggleMark, union } from "../src";
+import { Command, createState, StateEffect, isActive, keymap, markSpecs, mode, nodeSpecs, effectListener, plugin, setContent, toggleMark } from "../src";
 import { htmlOf, textOf } from "../src/serialize";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { isAllowedDocChange } from "../src/mode";
@@ -18,12 +18,12 @@ describe("ProseMirror from the wild drops in as it is", () => {
   test("stock schemas, tables and plugins work", () => {
     // prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins
     const state = stateOf(
-      union(
+      [
         nodeSpecs.of(nodes),
         nodeSpecs.of(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         markSpecs.of(marks),
         plugin.of([history(), dropCursor(), gapCursor(), tableEditing(), keymapPlugin({ "Mod-z": undo })]),
-      ),
+      ],
       ({ doc, em, p, table, td, tr }) => doc(p("a ", em("b")), table(tr(td(p("c"))))),
     );
     expect(state.schema.topNodeType.name).toBe("doc");
@@ -33,7 +33,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
 
   test("another editor's schema, whole", () => {
     const theirs = new Schema({ nodes, marks });
-    const { schema } = resolveExtension(union(nodeSpecs.of(theirs.spec.nodes.toObject()), markSpecs.of(theirs.spec.marks.toObject())));
+    const { schema } = resolveExtension([nodeSpecs.of(theirs.spec.nodes.toObject()), markSpecs.of(theirs.spec.marks.toObject())]);
     expect(Object.keys(schema.nodes)).toEqual(Object.keys(theirs.nodes));
     expect(Object.keys(schema.marks)).toEqual(Object.keys(theirs.marks));
   });
@@ -43,14 +43,14 @@ test("createState uses a given schema and its document", () => {
   // A CRDT binding's schema and document: its sync compares node types by identity.
   const schema = new Schema({ nodes, marks });
   const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("synced")])]);
-  const state = createState(union(nodeSpecs.of(nodes), markSpecs.of(marks)), { schema, content: doc });
+  const state = createState([nodeSpecs.of(nodes), markSpecs.of(marks)], { schema, content: doc });
   expect(state.schema).toBe(schema);
   expect(state.doc).toBe(doc);
   expect(state.doc.firstChild!.type).toBe(schema.nodes.paragraph);
 });
 
 describe("adding an extension to a running editor", () => {
-  const base = () => union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()), keymap.of({ "Mod-z": undo }));
+  const base = () => [nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()), keymap.of({ "Mod-z": undo })];
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
   test("is state.reconfigure; history and selection survive", () => {
@@ -60,7 +60,7 @@ describe("adding an extension to a running editor", () => {
     view.dispatch(view.state.tr.insertText("!", 6));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
-    const more = union(extension, keymap.of({ F2: () => (seen.push("F2"), true) }));
+    const more = [extension, keymap.of({ F2: () => (seen.push("F2"), true) })];
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(more, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBe(true);
     view.updateState(view.state.reconfigure({ plugins: resolveExtension(extension, { schema: view.state.schema }).plugins }));
@@ -76,7 +76,7 @@ describe("adding an extension to a running editor", () => {
 describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
     const view = new EditorView(document.createElement("div"), {
-      state: stateOf(union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())), ({ doc, p }) => doc(p("hello world"))),
+      state: stateOf([nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())], ({ doc, p }) => doc(p("hello world"))),
     });
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     return view;
@@ -96,7 +96,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("sequence makes every step in a mode that judges edits", () => {
     // in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches
-    const state = stateOf(union(nodeSpecs.of(nodes), markSpecs.of(marks), mode({ mode: "suggest" })), ({ doc, p }) => doc(p("ab")));
+    const state = stateOf([nodeSpecs.of(nodes), markSpecs.of(marks), mode({ mode: "suggest" })], ({ doc, p }) => doc(p("ab")));
     const type =
       (text: string): Command =>
       (state, dispatch) => (dispatch?.(state.tr.insertText(text, 2)), true);
@@ -146,13 +146,8 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const ping = StateEffect.define<string>({ name: "ping" });
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
-      state: stateOf(
-        union(
-          nodeSpecs.of(nodes),
-          markSpecs.of(marks),
-          effectListener(ping, (value) => pinged.at(-1)?.push(value)),
-        ),
-        ({ doc, p }) => doc(p("hello world")),
+      state: stateOf([nodeSpecs.of(nodes), markSpecs.of(marks), effectListener(ping, (value) => pinged.at(-1)?.push(value))], ({ doc, p }) =>
+        doc(p("hello world")),
       ),
       dispatchTransaction,
     });

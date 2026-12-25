@@ -3,7 +3,6 @@ import {
   nodeSpecs,
   plugin,
   Prec,
-  union,
   type Command,
   StateEffect,
   mode,
@@ -13,6 +12,7 @@ import {
   changedRanges,
   mapPos,
   changedNodes,
+  type Extension,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
@@ -370,8 +370,8 @@ const bookmarkParts = nodeParts("bookmark", ["bookmark-card", "bookmark-title", 
  * Embeds, pages from the `providers` in sandboxed frames, and bookmarks, links as cards: media
  * blocks with captions. The nodes render as plain `<figure>`s; `embed()` from `/react` draws them.
  */
-export function embed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
-  return union(
+export function embed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}): Extension {
+  return [
     nodeSpecs.of({ embed: embedSpec, bookmark: bookmarkSpec }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
     blockWidth({ type: "embed" }),
@@ -413,7 +413,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       insert: mediaBlock.insert("embed"),
     }),
     embed.markdown,
-  );
+  ];
 }
 
 /** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */

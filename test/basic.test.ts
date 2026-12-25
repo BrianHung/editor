@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, deleteBackward, union } from "@editor-components/core";
+import { createState, deleteBackward } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { callout } from "@editor-components/extensions/callout";
 import { type Builder, setup, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
@@ -88,7 +88,7 @@ test("code joined to a paragraph has hard breaks for lines", () => {
 
 test("a run taking in a block keeps a later selection's text", () => {
   // a run that takes in the block holding a later one leaves that one's selection in its text
-  const flat = union(flatListSetup(), callout());
+  const flat = [flatListSetup(), callout()];
   const f = tagged<"list" | "blockquote" | "code_figure" | "code_caption" | "code_block" | "heading" | "toggle_heading">(flat);
   const has = (builder: Builder | undefined): Builder => builder!;
   const bullet = (...content: Tagged[]) => has(f.list)({ kind: "bullet" }, ...content);

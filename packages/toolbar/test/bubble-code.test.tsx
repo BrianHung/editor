@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -23,7 +22,7 @@ function Probe() {
 
 const mount = (content: string) =>
   render(
-    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent={content}>
+    <Editor.Root extensions={[basicSetup(), bubbleMenu()]} defaultContent={content}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,

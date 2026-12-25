@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, pmNodeToSpans } from "@automerge/prosemirror";
-import { markSpecs, nodeSpecs, union } from "@editor-components/core";
+import { markSpecs, nodeSpecs } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { collaborationCursors } from "../src";
@@ -43,11 +43,11 @@ test("remote cursors are drawn and the selection is sent", async () => {
   const { presence: p, sent, emit } = presence({ "peer-ada": ada });
 
   const { nodes, marks } = schema.spec;
-  const extension = union(
+  const extension = [
     nodeSpecs.of(nodes.toObject()),
     markSpecs.of(marks.toObject()),
     automergeSync.cursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
-  );
+  ];
   current = setup(extension, ({ doc, p }) => doc(p("Hello world")));
   const { view } = current;
   emit();
@@ -75,11 +75,11 @@ test("a peer without user or cursor is named by its id", async () => {
   const { presence: p, sent, emit } = presence({ "peer-bob-1234": {} });
   const { nodes, marks } = schema.spec;
   current = setup(
-    union(
+    [
       nodeSpecs.of(nodes.toObject()),
       markSpecs.of(marks.toObject()),
       automergeSync.cursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p }),
-    ),
+    ],
     ({ doc, p }) => doc(p("Hi")),
   );
   const { view } = current;

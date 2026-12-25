@@ -18,10 +18,9 @@ import { Popover } from "@base-ui/react/popover";
 import { comments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor, useCommand } from "@editor-components/react";
 
-const extension = union(basicSetup(), comments({ onChange: (anchors) => save(anchors) }));
+const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
 
 function CommentButton() {
   const run = useCommand();
@@ -44,7 +43,7 @@ function ActiveThread() {
 
 export function Page() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <CommentButton />
       <Editor.Content aria-label="Page" />
       <ActiveThread />

@@ -1,5 +1,5 @@
 import type { EditorState, PluginKey, Transaction } from "prosemirror-state";
-import { type Extension, Facet, union } from "./facet";
+import { type Extension, Facet } from "./facet";
 import { isRemoteTransaction } from "./origin";
 
 // Why the editor changed, and the listeners that hear a change before it is kept: the reason, the
@@ -116,7 +116,7 @@ export function changeListener<V, T>(
   listener: ChangeListener<T> | undefined,
   { source }: ChangeListenerOptions<V> = {},
 ): Extension {
-  if (!listener) return union();
+  if (!listener) return [];
   return changeListenerFacet.of({
     field,
     hear(tr, { value, next, before, after }: ProposedChange<V>) {

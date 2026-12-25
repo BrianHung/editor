@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { embed, type EmbedProvider } from "../src";
@@ -13,7 +12,7 @@ const player: EmbedProvider = {
 };
 const VIDEO = "https://video.example/v/abc";
 // A block last on the page gets a line after it, to type on.
-const extension = union(basicSetup(), embed({ providers: [player] }));
+const extension = [basicSetup(), embed({ providers: [player] })];
 const builders = tagged(extension);
 const { doc, p } = builders;
 const need = (name: string): Builder => {

@@ -24,7 +24,6 @@ import {
   redo,
   toggleMark,
   undo,
-  union,
   skipHistory,
 } from "@editor-components/core";
 import { dispatchTransaction, withNodeMarks } from "@editor-components/core/binding";
@@ -109,7 +108,7 @@ const defineImages = () =>
   });
 
 /** The page's features that merge, beside text: flat lists with plain items, suggestions, and each peer's comments. */
-const pageFeatures = () => union(flatListSetup(), defineImages(), mode(), suggestions(), comments());
+const pageFeatures = () => [flatListSetup(), defineImages(), mode(), suggestions(), comments()];
 /** A toggle holding a line and an item, which outdenting the line leaves a plain item. */
 const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Body</p><div data-list-kind="bullet"><p>Deep</p></div></div><p>Four</p>';
 
@@ -128,7 +127,7 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsSync.positions()), start);
+      const { view, destroy } = viewOf([extension(), yjsSync(doc.getXmlFragment("pm")), plugin.of(yUndoPlugin()), yjsSync.positions()], start);
       return {
         view,
         undo: undoCommand,
@@ -146,8 +145,8 @@ const yjsWith = (name: string, extension: () => Extension, start: string, page =
   },
 });
 
-export const yjs = yjsWith("Yjs", () => union(basicSetup(), defineImages(), blockIds()), START);
-export const yjsPage = yjsWith("Yjs page", () => union(pageFeatures(), blockIds()), PAGE_START, true);
+export const yjs = yjsWith("Yjs", () => [basicSetup(), defineImages(), blockIds()], START);
+export const yjsPage = yjsWith("Yjs page", () => [pageFeatures(), blockIds()], PAGE_START, true);
 
 /** Loro, its peers' editors made with `extension`, from `start`. */
 const loroWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
@@ -167,7 +166,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
       const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
       // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
       // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
-      const { view, destroy } = viewOf(union(extension(), loroSync({ doc }), plugin.of(LoroUndoPlugin({ doc }))), start);
+      const { view, destroy } = viewOf([extension(), loroSync({ doc }), plugin.of(LoroUndoPlugin({ doc }))], start);
       return {
         view,
         undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),
@@ -181,7 +180,7 @@ const loroWith = (name: string, extension: () => Extension, start: string, page 
   },
 });
 
-export const loro = loroWith("Loro", () => union(basicSetup(), defineImages()), START);
+export const loro = loroWith("Loro", () => [basicSetup(), defineImages()], START);
 export const loroPage = loroWith("Loro page", pageFeatures, PAGE_START, true);
 
 type Text = { text: string };
@@ -242,13 +241,13 @@ export const automerge: Binding = {
     return Array.from({ length: count }, () => {
       const { handle, receive, take, held } = replica(start);
       const { view, destroy } = viewOf(
-        union(
+        [
           nodeSpecs.of(nodes.toObject()),
           markSpecs.of(marks.toObject()),
           history(),
           baseKeymap(),
           automergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
-        ),
+        ],
         content,
       );
       return { view, undo, redo, take, receive: (changes) => receive(changes as A.Change[]), held, destroy };

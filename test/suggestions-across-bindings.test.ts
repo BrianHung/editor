@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { automergeSync } from "@editor-components/collaboration/automerge";
-import { createState, markSpecs, mode, nodeSpecs, toggleBlockType, union } from "@editor-components/core";
+import { createState, markSpecs, mode, nodeSpecs, toggleBlockType } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { suggestions, review } from "@editor-components/review";
 import { TextSelection } from "prosemirror-state";
@@ -57,13 +57,13 @@ test("Automerge refuses a block mark suggestion", async () => {
   const { nodes, marks } = schema.spec;
   const view = new EditorView(document.createElement("div"), {
     state: createState(
-      union(
+      [
         nodeSpecs.of(nodes.toObject()),
         markSpecs.of(marks.toObject()),
         mode({ mode: "suggest" }),
         suggestions(),
         automergeSync({ handle, path: ["text"], adapter: basicSchemaAdapter }),
-      ),
+      ],
       { content: pmDocFromSpans(basicSchemaAdapter, A.spans(doc, ["text"])) },
     ),
     dispatchTransaction,

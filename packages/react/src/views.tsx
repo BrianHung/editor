@@ -1,4 +1,4 @@
-import { type AttributesFor, type Extension, markAttributes, nodeAttributes, plugin, union } from "@editor-components/core";
+import { type AttributesFor, type Extension, markAttributes, nodeAttributes, plugin } from "@editor-components/core";
 import { attributedMarkSpec, attributedNodeSpec, componentsOf, hasMarkComponents, nodePartsOf } from "@editor-components/core/binding";
 import { type MarkViewComponentProps, type NodeViewComponentProps, reactKeys, useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import type { DOMOutputSpec, Mark } from "prosemirror-model";
@@ -22,7 +22,7 @@ const keys = plugin.of(reactKeys());
  * `viewComponentsOf(state)` and `useEditorDispatch(setState)`.
  */
 export function ownedView(): Extension {
-  return union(keys, drawsComponents);
+  return [keys, drawsComponents];
 }
 
 /**

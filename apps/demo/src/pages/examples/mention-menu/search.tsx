@@ -1,12 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { type Mentionable, type MentionSection, MentionMenu } from "@/components/ui/mention-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions(), placeholder({ text: "Type '@' and a few letters of an issue" }));
+const extension = [basicSetup(), editorText, mentions(), placeholder({ text: "Type '@' and a few letters of an issue" })];
 
 const issues: Mentionable[] = [
   { id: "eng-101", kind: "issue", label: "Paste keeps the list's numbering", identifier: "ENG-101" },
@@ -32,7 +31,7 @@ const sections: MentionSection[] = [{ name: "Issues", search: searchIssues }];
 
 export function MentionMenuSearch() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Editor.Content aria-label="Mentions found by a search" className="min-h-24 w-full max-w-xl" />
       <MentionMenu sections={sections} empty="No issues match" />
     </Editor.Root>

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { pageSetup } from "./setup";
 import { setup, tagged } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
@@ -10,7 +9,7 @@ afterEach(() => current?.destroy());
 
 test("marked text shows its Markdown, never in the document", () => {
   // marked text shows its Markdown, nested as written, kept up as marks change, and never in the document
-  const extension = union(pageSetup(), markdownMarks());
+  const extension = [pageSetup(), markdownMarks()];
   const { doc, p, strong, em, code } = tagged<"strong" | "em" | "code">(extension);
   const { view, run, select } = (current = setup(extension, doc(p("a ", strong("b ", em("c")), " ", code("d")))));
   const shown = () => view.dom.textContent;
@@ -23,7 +22,7 @@ test("marked text shows its Markdown, never in the document", () => {
 
 test("at the caret only adjacent runs show their Markdown", () => {
   // at the caret, only the runs it is in or beside show theirs, and only the marks asked for
-  const extension = union(pageSetup(), markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }));
+  const extension = [pageSetup(), markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" })];
   const { doc, p, strong, em, code } = tagged<"strong" | "em" | "code">(extension);
   const { view, select } = (current = setup(extension, doc(p("a ", strong("b ", em("c")), " ", code("d")), p(em("e")))));
   const shown = () => view.dom.textContent;

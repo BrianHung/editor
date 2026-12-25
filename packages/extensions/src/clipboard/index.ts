@@ -1,4 +1,4 @@
-import { type Extension, plugin, Prec, union, isInCode, sameFor, leafText } from "@editor-components/core";
+import { type Extension, plugin, Prec, isInCode, sameFor, leafText } from "@editor-components/core";
 import { Fragment, type Schema, Slice, DOMSerializer, type Node, type ResolvedPos } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -504,8 +504,8 @@ const plain = Prec.lowest(
  * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
  * read first by a `clipboard.sourceReader` entry, the block-JSON format by `blockJSON` from `./clipboard/block-json`.
  */
-export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
-  return union(htmlIn(colors, tableText), textOut(plainText), plain);
+export function clipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}): Extension {
+  return [htmlIn(colors, tableText), textOut(plainText), plain];
 }
 
 /** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */

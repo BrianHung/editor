@@ -132,8 +132,9 @@ export { type BoldOptions, bold };
 
 // ./callout
 import * as prosemirror_state from "prosemirror-state";
-import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 interface CalloutAttrs {
     icon: string;
     color: string;
@@ -142,9 +143,9 @@ interface CalloutOptions {
     icon?: string | undefined;
     color?: string | undefined;
 }
-declare function callout({ icon, color }?: CalloutOptions): _editor_components_core.Extension;
+declare function callout({ icon, color }?: CalloutOptions): Extension;
 declare namespace callout {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var attrsOf: (of: {
         readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
@@ -435,9 +436,9 @@ declare function dropIndicator(): Extension;
 export { blockDrop, dropIndicator };
 
 // ./flat-list
-import * as prosemirror_model from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 type ListKind = "bullet" | "ordered" | "task" | "toggle";
 type ItemKind = ListKind | "plain";
 declare function toggleFlatList({ kind }: {
@@ -446,10 +447,10 @@ declare function toggleFlatList({ kind }: {
 interface FlatListOptions {
     toggleTrigger?: ">" | null | undefined;
 }
-declare function flatList({ toggleTrigger }?: FlatListOptions): _editor_components_core.Extension;
+declare function flatList({ toggleTrigger }?: FlatListOptions): Extension;
 declare namespace flatList {
     var toggle: typeof toggleFlatList;
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var attrsOf: (of: {
         readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
@@ -773,8 +774,7 @@ declare namespace superscript {
 export { superscript };
 
 // ./text-align
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 declare const ALIGNMENTS: readonly [
     "left",
@@ -787,7 +787,7 @@ interface TextAlignOptions {
     types?: readonly string[] | undefined;
 }
 declare function setTextAlign(align: Alignment | null): Command.Named;
-declare function textAlign({ types }?: TextAlignOptions): _editor_components_core.Extension;
+declare function textAlign({ types }?: TextAlignOptions): Extension;
 declare namespace textAlign {
     var set: typeof setTextAlign;
     var alignmentOf: (state: EditorState) => Alignment | null;

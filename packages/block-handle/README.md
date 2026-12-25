@@ -17,11 +17,10 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
-const extension = union(basicSetup(), blockHandle());
+const extension = [basicSetup(), blockHandle()];
 
 function Handle() {
   const handle = useBlockHandle();
@@ -51,7 +50,7 @@ function Handle() {
 
 export function App() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>One</p><p>Two</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>One</p><p>Two</p>">
       <Editor.Content aria-label="Text" />
       <Handle />
     </Editor.Root>

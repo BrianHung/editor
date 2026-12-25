@@ -103,7 +103,6 @@ A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](ht
 ```tsx
 import { useChat } from "@ai-sdk/react";
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { Editor, useEditorState } from "@editor-components/react";
 import { DefaultChatTransport } from "ai";
@@ -111,7 +110,7 @@ import { filePart } from "@/components/ai-chat";
 import { messageView } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer({ attachments: true }), messageView());
+const extension = [composer({ attachments: true }), messageView()];
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 function Box() {
@@ -127,7 +126,7 @@ function Box() {
   );
 }
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Box />
 </Editor.Root>;
 ```
@@ -181,9 +180,9 @@ const textOf = (turn: UIMessage) => turn.parts.filter(isTextUIPart).map((part) =
 
 function Turn({ turn, streaming }: { turn: UIMessage; streaming: boolean }) {
   return turn.role === "user" ? (
-    <Message variant="bubble" extension={messages} markdownSource={textOf(turn)} />
+    <Message variant="bubble" extensions={messages} markdownSource={textOf(turn)} />
   ) : (
-    <Message extension={messages} markdownSource={textOf(turn)} streaming={streaming} />
+    <Message extensions={messages} markdownSource={textOf(turn)} streaming={streaming} />
   );
 }
 ```

@@ -2,7 +2,7 @@
 import { autocompletion } from "@editor-components/autocomplete";
 import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
-import { keymap, Prec, union } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import { emojiCompletions } from "@editor-components/emoji";
 import { code } from "@editor-components/extensions/code";
 import { heading } from "@editor-components/extensions/heading";
@@ -52,7 +52,7 @@ import "@/registry/blocks/slack-composer/slack.css";
  * channels, and `/` for its shortcuts. Made once for each box.
  */
 export function slackMessage(directory = new Directory()) {
-  return union(
+  return [
     composer({ attachments: true }),
     composer.sendOnEnter(),
     composer.newLineOnShiftEnter(),
@@ -76,21 +76,20 @@ export function slackMessage(directory = new Directory()) {
       }),
     ),
     slackText(),
-  );
+  ];
 }
 
 /** What a Slack message holds, the box's and a sent one's: `*bold*` as chat apps write it, `#` channels and `@here`, headings and rules. */
-export const slackText = () =>
-  union(
-    message({
-      inlineSyntax: "chat",
-      mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
-      // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
-      history: { newGroupDelay: 1000 },
-    }),
-    heading(),
-    horizontalRule(),
-  );
+export const slackText = () => [
+  message({
+    inlineSyntax: "chat",
+    mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
+    // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
+    history: { newGroupDelay: 1000 },
+  }),
+  heading(),
+  horizontalRule(),
+];
 
 /** Slack spells its modifier keys out. */
 const SLACK_KEY_NAMES = { Shift: "Shift", Alt: "Option", Enter: "Return" };
@@ -128,7 +127,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
           <KeyNames.Provider value={SLACK_KEY_NAMES}>
             {/* The hint under the box shows while it has focus; the room under the box is its. */}
             <div data-slot="slack-composer" data-style="slack" className={cn("style-slack group/slack-input relative pb-5", className)} {...props}>
-              <Editor.Root extension={extension}>
+              <Editor.Root extensions={extension}>
                 <MessageComposer placeholder={placeholder} onSend={onSend} onEditLast={onEditLast} upload={blobUpload}>
                   <div className="flex items-start">
                     <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />

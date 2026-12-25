@@ -1,4 +1,4 @@
-import { Command, Compartment, StateEffect, mode, nodeSpecs, phrases, union } from "@editor-components/core";
+import { Command, Compartment, StateEffect, mode, nodeSpecs, phrases } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -19,7 +19,7 @@ import { valid } from "../src/state";
 import { remoteEffect } from "@editor-components/core/binding";
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (...sources: CompletionSource[]) => (current = setup(union(basicSetup(), autocompletion({ sources }))));
+const editor = (...sources: CompletionSource[]) => (current = setup([basicSetup(), autocompletion({ sources })]));
 afterEach(() => current?.destroy());
 
 const labels = (state: EditorState) => autocompletionOf(state)?.options.map((o) => o.completion.label) ?? [];
@@ -107,7 +107,7 @@ test("keywords match at word starts, labels inside words", async () => {
 
 test("edits that keep the cursor in the query keep the list open", async () => {
   // edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite
-  const { view, type, select } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] })), ({ doc, h2, p }) => doc(h2("Plan"), p())));
+  const { view, type, select } = (current = setup([basicSetup(), autocompletion({ sources: [slash] })], ({ doc, h2, p }) => doc(h2("Plan"), p())));
   select(view.state.doc.content.size - 1);
   type("/h");
   await settle();
@@ -142,7 +142,7 @@ test("a source added alone turns autocomplete on", async () => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
   };
-  const { view, type, press } = (current = setup(union(basicSetup(), completionSource.of(mention), completionSource.of(slash))));
+  const { view, type, press } = (current = setup([basicSetup(), completionSource.of(mention), completionSource.of(slash)]));
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
@@ -344,9 +344,11 @@ test("an open list is announced and pointed at by the text", async () => {
 });
 
 test("announcements are said in the editor's phrases", async () => {
-  const { type, press, run } = (current = setup(
-    union(basicSetup(), autocompletion({ sources: [slash] }), phrases.of({ "$1, $2 results": "$2 in $1", "$1, $2 of $3": "$1 ($2/$3)" })),
-  ));
+  const { type, press, run } = (current = setup([
+    basicSetup(),
+    autocompletion({ sources: [slash] }),
+    phrases.of({ "$1, $2 results": "$2 in $1", "$1, $2 of $3": "$1 ($2/$3)" }),
+  ]));
   const said = () => document.querySelector("[data-slot=editor-announcer]")?.textContent;
   type("/h");
   await settle();
@@ -484,9 +486,7 @@ test("no source is asked until a view owns the state", async () => {
 
 test.each(["view", "comment"] as const)("in the %s mode the slash menu does nothing", async (editorMode) => {
   // in the %s mode the slash menu neither opens nor inserts, and the text is unchanged
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })), ({ doc, p }) =>
-    doc(p()),
-  ));
+  const { view, type, press } = (current = setup([basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: editorMode })], ({ doc, p }) => doc(p())));
   type("/h1");
   expect(autocompletionOf(view.state)).toBeNull();
   press("Enter");
@@ -509,7 +509,7 @@ test("submenuKeys open and close an option's submenu", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Dictate" }, model] };
   };
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }))));
+  const { view, type, press } = (current = setup([basicSetup(), autocompletion({ sources: [source], submenuKeys: true })]));
   type("/");
   await settle();
   press("ArrowRight");
@@ -539,7 +539,7 @@ test("a submenu closes with its list when sources change", async () => {
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
   const more = Compartment.define("more");
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ sources: [source], submenuKeys: true }), more.of(union()))));
+  const { view, type, press } = (current = setup([basicSetup(), autocompletion({ sources: [source], submenuKeys: true }), more.of([])]));
   type("/");
   await settle();
   press("ArrowRight");
@@ -557,7 +557,7 @@ test("sources are matched by identity", async () => {
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
   const swapped = Compartment.define("swapped");
-  const { view, type, press } = (current = setup(union(basicSetup(), autocompletion({ submenuKeys: true }), swapped.of(completionSource.of(source)))));
+  const { view, type, press } = (current = setup([basicSetup(), autocompletion({ submenuKeys: true }), swapped.of(completionSource.of(source))]));
   type("/");
   await settle();
   // Configured again with the same source: the list stays.
@@ -574,21 +574,11 @@ test("sources are matched by identity", async () => {
 test("a moved source's answer lands where it now is", async () => {
   const people = deferred();
   const slot = Compartment.define("slot");
-  const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
+  const { view, type } = (current = setup([basicSetup(), autocompletion(), slot.of(completionSource.of(people.source))]));
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
-  view.dispatch(
-    StateEffect.add(
-      view.state.tr,
-      slot.reconfigure(
-        union(
-          completionSource.of(() => null),
-          completionSource.of(people.source),
-        ),
-      ),
-    ),
-  );
+  view.dispatch(StateEffect.add(view.state.tr, slot.reconfigure([completionSource.of(() => null), completionSource.of(people.source)])));
   people.answer(0, ["Ada"]);
   await settle();
   expect(labels(view.state)).toEqual(["Ada"]);
@@ -600,21 +590,19 @@ test("a source is asked from the state's own list", async () => {
   const people = deferred();
   let other = 0;
   const slot = Compartment.define("slot");
-  const { view, type } = (current = setup(union(basicSetup(), autocompletion(), slot.of(completionSource.of(people.source)))));
+  const { view, type } = (current = setup([basicSetup(), autocompletion(), slot.of(completionSource.of(people.source))]));
   type("@");
   // Reconfigured before the view asks for what was typed: only the source that was there is asked.
   view.dispatch(
     StateEffect.add(
       view.state.tr,
-      slot.reconfigure(
-        union(
-          completionSource.of(() => {
-            other++;
-            return null;
-          }),
-          completionSource.of(people.source),
-        ),
-      ),
+      slot.reconfigure([
+        completionSource.of(() => {
+          other++;
+          return null;
+        }),
+        completionSource.of(people.source),
+      ]),
     ),
   );
   await settle();
@@ -644,14 +632,14 @@ test("autocompletion.openWith types the trigger and opens the list", async () =>
   // Only where the editor can edit.
   current?.destroy();
   current = undefined;
-  const ro = setup(union(basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: "view" })));
+  const ro = setup([basicSetup(), autocompletion({ sources: [slash] }), mode({ mode: "view" })]);
   expect(autocompletion.openWith("/")(ro.view.state)).toBe(false);
   ro.destroy();
 });
 
 test("the list's keys are named commands, rebindable", async () => {
   // the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list
-  current = setup(union(basicSetup(), autocompletion({ sources: [slash] }), autocompletion.accept.keys(["Mod-Enter"]), autocompletion.next.keys([])));
+  current = setup([basicSetup(), autocompletion({ sources: [slash] }), autocompletion.accept.keys(["Mod-Enter"]), autocompletion.next.keys([])]);
   const { view, type, press } = current;
   type("/h");
   await settle();
@@ -721,7 +709,7 @@ test("a transaction's effects apply in order", async () => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Outer", submenu: [inner] }] };
   };
-  const { view, type, run } = (current = setup(union(basicSetup(), autocompletion({ sources: [source] }))));
+  const { view, type, run } = (current = setup([basicSetup(), autocompletion({ sources: [source] })]));
   type("/");
   await settle();
   expect(run(Command.sequence(autocompletion.close, autocompletion.open))).toBe(true);
@@ -759,7 +747,7 @@ test("typing that also marks the text keeps the list going", async () => {
 });
 
 test("a trigger after a hard break opens the list", async () => {
-  const ext = union(basicSetup(), autocompletion({ sources: [slash] }));
+  const ext = [basicSetup(), autocompletion({ sources: [slash] })];
   const { doc, p, br } = tagged(ext);
   const { view, type } = (current = setup(ext, doc(p("hi", br(), "<a>"))));
   type("/h");
@@ -771,7 +759,7 @@ test("a trigger after a hard break opens the list", async () => {
 test("a trigger in an inline node's content opens nothing", async () => {
   // an inline node's content is no text: a trigger in an equation's source opens nothing
   const equation = nodeSpecs.of({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
-  const { view, type } = (current = setup(union(basicSetup(), equation, autocompletion({ sources: [slash] }))));
+  const { view, type } = (current = setup([basicSetup(), equation, autocompletion({ sources: [slash] })]));
   const { schema } = view.state;
   view.dispatch(view.state.tr.insert(1, schema.node("equation", null, schema.text("x /"))));
   expect(new Context(view.state, 6, false).textBefore()).toBe("￼".repeat(5));

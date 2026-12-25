@@ -1,4 +1,4 @@
-import { nodeAttr, undo, union } from "@editor-components/core";
+import { nodeAttr, undo } from "@editor-components/core";
 import { pageSetup } from "./setup";
 import { blockTypesOf, turnInto } from "../src/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
@@ -13,7 +13,7 @@ import { collapsibleHeading } from "../src/collapsible-heading";
 import type { Node } from "prosemirror-model";
 import type { Mapping } from "prosemirror-transform";
 
-const extension = union(pageSetup(), callout());
+const extension = [pageSetup(), callout()];
 const builders = tagged<"callout" | "checklist_item" | "code_block" | "toggle_list" | "toggle_heading" | "heading">(extension);
 const { doc, p, h1, h2, ul, ol, li, quote, hr } = builders;
 /** A builder the schema has. */
@@ -242,7 +242,7 @@ describe("turnInto", () => {
 
   test("items turned into another list keep their ids", () => {
     // items turned into another list stay where they are, their list changed around them, so their ids are kept
-    const withIds = union(extension, nodeAttr.of({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
+    const withIds = [extension, nodeAttr.of({ type: "list_item", attr: "id", default: null, toDOM: "data-id" })];
     const { doc, p, ul, ol, li } = tagged(withIds);
     const item = (id: string, ...content: Tagged[]) => li({ id }, ...content);
     const turned = apply(
@@ -343,7 +343,7 @@ describe("turnInto", () => {
 });
 
 describe("turnInto keeps an item at its level and its block's id", () => {
-  const flat = union(pageSetup({ lists: "flat" }), callout());
+  const flat = [pageSetup({ lists: "flat" }), callout()];
   const f = tagged<"list" | "blockquote" | "code_figure" | "code_caption" | "code_block" | "heading" | "toggle_heading">(flat);
   const list = has(f.list);
   const flatQuote = has(f.blockquote);
@@ -391,8 +391,8 @@ describe("turnInto keeps an item at its level and its block's id", () => {
     // a block keeps its id through every kind it can become, wrapped in a quote or callout too; lines made one keep the first's
     const ids = nodeAttr.of({ type: (type) => type.isTextblock, attr: "id", default: null });
     for (const [name, base] of [
-      ["nested", union(extension, ids)],
-      ["flat", union(flat, ids)],
+      ["nested", [extension, ids]],
+      ["flat", [flat, ids]],
     ] as const) {
       const { doc, p, h1, quote, checklist_item: todo } = tagged<"checklist_item">(base);
       const starts = [doc(p({ id: "x" }, "<a>a")), doc(h1({ id: "x" }, "<a>a")), doc(quote(p({ id: "x" }, "<a>a")))];

@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -57,7 +56,7 @@ function Menu() {
 
 test("typing and keys redraw only the parts whose slice changed", async () => {
   render(
-    <Editor.Root extension={union(basicSetup(), autocompletion({ sources: [people] }))} defaultContent="<p>hi</p>">
+    <Editor.Root extensions={[basicSetup(), autocompletion({ sources: [people] })]} defaultContent="<p>hi</p>">
       <Menu />
       <Editor.Content />
     </Editor.Root>,

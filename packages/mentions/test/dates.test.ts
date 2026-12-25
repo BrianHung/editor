@@ -1,5 +1,5 @@
 import { dateLabel, dateSuggestions, dayAndTime, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, toISODate } from "../src/dates/format";
-import { type Command, StateEffect, union } from "@editor-components/core";
+import { type Command, StateEffect } from "@editor-components/core";
 import { htmlOf, textOf } from "@editor-components/core/serialize";
 
 import { basicSetup } from "@editor-components/basic";
@@ -23,7 +23,7 @@ import { openDatePickerAt } from "../src/dates/picker";
 import { mentions } from "../src";
 import { remoteEffect } from "@editor-components/core/binding";
 
-const docs = tagged(union(basicSetup(), mentions(), dateMentions()));
+const docs = tagged([basicSetup(), mentions(), dateMentions()]);
 
 // A Wednesday.
 const today = "2026-12-09";
@@ -206,7 +206,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content: Parameters<typeof setup>[1] = docs.doc(docs.p("Due"))) =>
-  (current = setup(union(basicSetup(), clipboard.sourceReader.of(blockJSON), mentions(), dateMentions()), content));
+  (current = setup([basicSetup(), clipboard.sourceReader.of(blockJSON), mentions(), dateMentions()], content));
 
 test("exported dates paste as date mentions with ranges", () => {
   const { view } = page(docs.doc(docs.p()));
@@ -228,7 +228,7 @@ test("exported dates paste as date mentions with ranges", () => {
 
 describe("date mentions", () => {
   test("without dateMentions a date goes in as text", () => {
-    const { view, run, select } = (current = setup(union(basicSetup(), mentions()), docs.doc(docs.p("Due"))));
+    const { view, run, select } = (current = setup([basicSetup(), mentions()], docs.doc(docs.p("Due"))));
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
     run(dateMentions.insert("2026-12-25", { open: true }));
@@ -346,7 +346,7 @@ describe("date mentions", () => {
 
   test("the picker follows its mention through a replace", () => {
     // the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does
-    const extension = union(basicSetup(), mentions(), dateMentions());
+    const extension = [basicSetup(), mentions(), dateMentions()];
     const { peers, sync } = collabPeers(({ doc, p }) => doc(p("Due"), p("Later")), { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
     if (!ada || !bob) throw new Error("No peers.");
@@ -367,7 +367,7 @@ describe("date mentions", () => {
   test("Alt+ArrowDown beside a date opens its picker", () => {
     for (const selectable of [true, false]) {
       current?.destroy();
-      const { view, run, select, press } = (current = setup(union(basicSetup(), mentions({ selectable }), dateMentions()), docs.doc(docs.p("Due"))));
+      const { view, run, select, press } = (current = setup([basicSetup(), mentions({ selectable }), dateMentions()], docs.doc(docs.p("Due"))));
       select(4);
       run(dateMentions.insert("2026-12-09"));
       // The cursor is after it, past its space.

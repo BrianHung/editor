@@ -1,7 +1,7 @@
 "use client";
 
 import { type CompletionResult, type CompletionSource, completionSource, type CompletionOption, autocompletion } from "@editor-components/autocomplete";
-import { Command, phrase, union } from "@editor-components/core";
+import { Command, phrase } from "@editor-components/core";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { type Palette, color } from "@editor-components/extensions/color";
@@ -376,11 +376,10 @@ export function useSlashCompletions({
 } = {}) {
   useExtension(
     useMemo(
-      () =>
-        union(
-          completionSource.of(slashCompletions({ filter, keepEmpty: 2, closeOption: true, placeholder: SEARCH_HINT })),
-          actions ? completionSource.of(slashActions({ palette })) : union(),
-        ),
+      () => [
+        completionSource.of(slashCompletions({ filter, keepEmpty: 2, closeOption: true, placeholder: SEARCH_HINT })),
+        actions ? completionSource.of(slashActions({ palette })) : [],
+      ],
       [filter, actions, palette],
     ),
   );

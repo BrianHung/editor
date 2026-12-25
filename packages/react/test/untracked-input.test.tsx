@@ -1,6 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { blockquote } from "@editor-components/extensions/blockquote";
 import { doc } from "@editor-components/extensions/doc";
 import { list } from "@editor-components/extensions/list";
@@ -14,7 +13,7 @@ import { Editor, useEditorView } from "../src";
 afterEach(cleanup);
 
 /** Lists and quotes, `> ` making a quote, as in Markdown. */
-const markdownQuotes = union(doc(), paragraph(), list(), blockquote({ trigger: ">" }));
+const markdownQuotes = [doc(), paragraph(), list(), blockquote({ trigger: ">" })];
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -48,7 +47,7 @@ test.each([
   // text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
-    <Editor.Root extension={markdownQuotes} defaultContent={docOf(markdownQuotes, ({ doc, p }) => doc(p("one"), p()))}>
+    <Editor.Root extensions={markdownQuotes} defaultContent={docOf(markdownQuotes, ({ doc, p }) => doc(p("one"), p()))}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -70,7 +69,7 @@ test.each([
 
 async function mount(content: string) {
   render(
-    <Editor.Root extension={basicSetup()} defaultContent={content}>
+    <Editor.Root extensions={basicSetup()} defaultContent={content}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

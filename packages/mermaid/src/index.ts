@@ -1,5 +1,5 @@
 import { codeBlock } from "@editor-components/code-block";
-import { type Command, nodeAttr, nodeAttributes, union } from "@editor-components/core";
+import { type Command, nodeAttr, nodeAttributes, type Extension } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { diagramSize, downloadDiagram, downloads } from "./image";
 
@@ -55,8 +55,8 @@ const hideCode = nodeAttributes.of({
  * the diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
  * `codeBlock({ preview })` from `@editor-components/code-block/react`.
  */
-export function mermaid() {
-  return union(preview, hideCode, downloads);
+export function mermaid(): Extension {
+  return [preview, hideCode, downloads];
 }
 
 /** What `renderMermaid` gives: the diagram's SVG, or why it couldn't be drawn. */

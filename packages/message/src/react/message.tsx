@@ -24,9 +24,9 @@ export interface RootProps extends Omit<PartProps<"div", RootState>, "content"> 
    * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
    * its node views (`mentions()` and `codeBlock()` from their `/react` entries), whose features
    * bring the Markdown rules `markdownSource` is read with. Read once; every message given the same extension value shares one
-   * schema, so make it once, outside the component.
+   * schema, so make it once, outside the component, not in place each render.
    */
-  extension: Extension;
+  extensions: Extension;
   /** The message as a document: a ProseMirror node (a composer's `onSend` gives one) or its JSON. */
   content?: Node | Record<string, unknown> | undefined;
   /**
@@ -109,7 +109,7 @@ const caretAtEnd = (state: EditorState) =>
  * schema and node views of the box that wrote it.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { extension, content, markdownSource: markdown, streaming = false, children, render, ...props },
+  { extensions: extension, content, markdownSource: markdown, streaming = false, children, render, ...props },
   ref,
 ) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
@@ -128,7 +128,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
       "data-slot": "message",
       ...props,
       children: (
-        <Editor.Static extension={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
+        <Editor.Static extensions={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
           <MessageContext.Provider value={value}>{children}</MessageContext.Provider>
         </Editor.Static>
       ),

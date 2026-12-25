@@ -1,12 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { math } from "../src";
 
-const extension = union(basicSetup(), math());
+const extension = [basicSetup(), math()];
 const builders = tagged(extension);
 const { doc, p, pre } = builders;
 const need = (name: string): Builder => {

@@ -3,7 +3,6 @@
 
 import { cva } from "class-variance-authority";
 import { codeBlock } from "@editor-components/code-block/react";
-import { union } from "@editor-components/core";
 import { Message as MessagePrimitive } from "@editor-components/message/react";
 import type { ComponentProps } from "react";
 import { message, type MessageOptions } from "@/registry/styles/claude/message-composer";
@@ -16,7 +15,7 @@ import { cn } from "@/lib/utils";
  * every message drawn with it shares its schema.
  */
 export function messageView(options: MessageOptions = {}) {
-  return union(message(options), codeBlock.views());
+  return [message(options), codeBlock.views()];
 }
 
 export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Root> {
@@ -28,7 +27,7 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
 }
 
 /**
- * A message, finished or streaming: `<Message extension={view} markdownSource={reply} streaming />`. Its
+ * A message, finished or streaming: `<Message extensions={view} markdownSource={reply} streaming />`. Its
  * text is `Message.Content` by default; give children to put a name, a time or actions around it.
  * The text takes the editor's type (--font-sans, --editor-font-size, --editor-block-gap), and a caret follows the last character
  * while it streams.

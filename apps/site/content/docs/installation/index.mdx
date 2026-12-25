@@ -107,7 +107,7 @@ const extension = basicSetup();
 
 export default function Page() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Hello</p>">
       <Editor.Content aria-label="Page text" />
     </Editor.Root>
   );

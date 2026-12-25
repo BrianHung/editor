@@ -2,7 +2,7 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { ChangeListener } from "@editor-components/core";
+import { ChangeListener, Extension } from "@editor-components/core";
 interface CommentAnchor {
     id: string;
     from: number;
@@ -20,7 +20,7 @@ interface CommentsOptions {
     onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
     onActiveChange?: ChangeListener<string | null> | undefined;
 }
-declare function comments(options?: CommentsOptions): _editor_components_core.Extension;
+declare function comments(options?: CommentsOptions): Extension;
 declare namespace comments {
     var add: (id: string, range?: {
         from: number;

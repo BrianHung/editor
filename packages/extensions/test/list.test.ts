@@ -1,5 +1,5 @@
 import { pageSetup } from "./setup";
-import { createState, Command, indent, union } from "@editor-components/core";
+import { createState, Command, indent } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction, NodeSelection } from "prosemirror-state";
@@ -584,7 +584,7 @@ describe("to-dos in a callout", () => {
     ],
     ["quote", `<blockquote><p>a</p><div data-node="checklist-item" data-checked="false"><div data-slot="checklist-text">b</div></div></blockquote>`],
   ])("Backspace at a to-do's start in a %s makes it text", (_, html) => {
-    const ed = setup(union(pageSetup(), callout()), html);
+    const ed = setup([pageSetup(), callout()], html);
     let b = -1;
     ed.view.state.doc.descendants((n, pos) => {
       if (n.isText && n.text === "b") b = pos;

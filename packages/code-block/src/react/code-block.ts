@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { codeBlock as baseCodeBlock, type CodeBlockOptions } from "@editor-components/code-block";
 import type { ComponentType } from "react";
 import { CodeCaptionView, codeBlockView } from "./view";
@@ -18,8 +18,8 @@ export interface CodeBlockViewsOptions {
 }
 
 /** `codeBlock()` from the root entry, drawn with React (`codeBlock.views`). */
-export function codeBlock(options: CodeBlockOptions & CodeBlockViewsOptions = {}) {
-  return union(baseCodeBlock(options), codeBlock.views(options));
+export function codeBlock(options: CodeBlockOptions & CodeBlockViewsOptions = {}): Extension {
+  return [baseCodeBlock(options), codeBlock.views(options)];
 }
 
 /**

@@ -1,13 +1,12 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { table, type TableAxis } from "@editor-components/table";
 import { TableControls, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, table());
+const extension = [basicSetup(), editorText, table()];
 
 const content = `
   <table>
@@ -77,7 +76,7 @@ function Controls() {
 
 export function TableControlsPartsDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content
         aria-label="Table controls parts demo"
         className="w-full max-w-xl rounded-lg border p-8 [&_td]:border [&_td]:px-2 [&_th]:border [&_th]:px-2 [&_th]:text-left"

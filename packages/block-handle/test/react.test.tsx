@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { StateEffect, union } from "@editor-components/core";
+import { StateEffect } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
@@ -18,7 +18,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const extension = union(basicSetup(), blockHandle());
+const extension = [basicSetup(), blockHandle()];
 let view: EditorView;
 let handle: UseBlockHandle;
 let renders = 0;
@@ -33,7 +33,7 @@ function Probe() {
 
 async function mount(ext = extension) {
   render(
-    <Editor.Root extension={ext} defaultContent={docOf(ext, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
+    <Editor.Root extensions={ext} defaultContent={docOf(ext, ({ doc, li, p, ul }) => doc(p("one"), ul(li(p("two")), li(p("three")))))}>
       <Editor.Content />
       <Probe />
     </Editor.Root>,
@@ -139,7 +139,7 @@ test("the handle hides while text in its block is selected", async () => {
 });
 
 test("⌘/ with blocks selected opens the menu for them all", async () => {
-  await mount(union(basicSetup(), blockSelection(), blockHandle()));
+  await mount([basicSetup(), blockSelection(), blockHandle()]);
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "/", ctrlKey: true })));

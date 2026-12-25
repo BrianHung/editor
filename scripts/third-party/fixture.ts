@@ -3,7 +3,7 @@
 // type), then dispatched once in an editor, failing unless it took effect.
 import { autocompletionOf, autocompletion, type CompletionSource, completionSource } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, createState, union } from "@editor-components/core";
+import { type Command, createState } from "@editor-components/core";
 import { dispatchTransaction, resolveExtension, nodeComponents } from "@editor-components/core/binding";
 import { embed, type EmbedProvider, embedProvider } from "@editor-components/embed";
 import { mediaBlock } from "@editor-components/media";
@@ -27,7 +27,7 @@ const clips: EmbedProvider = {
   match: (url) => (url.hostname === "clips.example" ? { src: `https://clips.example/frame${url.pathname}`, aspectRatio: 16 / 9 } : null),
   sandbox: ["allow-scripts"],
 };
-const extension = union(
+const extension = [
   basicSetup(),
   audio(),
   embed(),
@@ -35,7 +35,7 @@ const extension = union(
   completionSource.of(people),
   wikiPaste(),
   nodeComponents.of({ audio: (node, doc) => Object.assign(doc.createElement("audio"), { src: node.attrs.src }) }),
-);
+];
 
 const view = new EditorView(document.body.appendChild(document.createElement("div")), {
   state: createState(extension, { content: "<p></p>" }),

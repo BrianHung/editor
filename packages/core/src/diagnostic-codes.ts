@@ -66,10 +66,10 @@ export interface DiagnosticCodes {
   "message/outside-root": "message";
   "page/invalid-attr": "page";
   "page/outside-root": "page";
-  "react/extension-changed": "react";
   "react/extension-outside-root": "react";
   "react/outside-editor": "react";
   "react/outside-node-view": "react";
+  "react/schema-changed": "react";
   "react/transaction-dropped": "react";
   "review/block-marks-not-kept": "review";
   "table-of-contents/component-with-filter": "table-of-contents";

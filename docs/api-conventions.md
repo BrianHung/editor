@@ -72,8 +72,8 @@ codeBlock();
 
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
   `blockIds({ types, generateId }: BlockIdsOptions = {})`.
-- It returns an `Extension`, an opaque value. Combine extensions with `union`, and set their order
-  with `Prec` (`Prec.high(extension)`), as CodeMirror's. A part it may leave out is `union()` in its
+- It returns an `Extension`, an opaque value. Combine extensions in an array, and set their order
+  with `Prec` (`Prec.high(extension)`), as CodeMirror's. A part it may leave out is `[]` in its
   place, never an array spread.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
   is that map, as ProseMirror's own `nodeViews` prop is: `nodeSpecs.of({ … })`,
@@ -222,9 +222,9 @@ A key a higher keymap handles never reaches a lower one.
 - A **key behavior** is a small extension that binds one named command, named
   `<command>On<Key>()` for what it does: `composer.sendOnModEnter()`, `composer.newLineOnEnter()`,
   `composer.editLastOnArrowUp()`, or for the key handler it adds (`composer.continueListOnSend()`). It is named for its
-  behaviour, not as a feature, because it adds no feature, only says which key runs one. Compose them with `union`, one per
+  behaviour, not as a feature, because it adds no feature, only says which key runs one. Compose them in an array, one per
   command, and override one with a bind above it:
-  `union(composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])))`.
+  `[composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"]))]`.
   Which blocks and marks a box takes is its schema's (`message({ blocks })`), not its keys'.
 - Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
   option. Product names stay in demos, styles (looks) and their parity tests.
@@ -272,7 +272,7 @@ class Press implements PluginView {
   // …listens on view.dom, and stops in destroy()
 }
 const presses = ViewPlugin.define((view) => new Press(view), { name: "presses" });
-const pressing = union(presses, plugin.of(new Plugin({ props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } })));
+const pressing = [presses, plugin.of(new Plugin({ props: { handleScrollToSelection: (view) => !!presses.get(view)?.at } }))];
 ```
 
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
@@ -465,7 +465,7 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 - An option is named for what it does, not for the product it imitates: `tabNests`,
   `keepFirstHeading`, `codeBlock.exitOnTripleEnter()`.
 - A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the
-  composer's key behaviours are: `union(codeBlock(), codeBlock.exitOnTripleEnter())`. An options
+  composer's key behaviours are: `[codeBlock(), codeBlock.exitOnTripleEnter()]`. An options
   interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
   is a list (`typography({ rules })`).
 - A string value an option takes is kebab-case, as a `data-*` attribute that reflects it is:
@@ -543,7 +543,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
 | `core/no-text-node` | Error | No `text` node: add doc() from @editor-components/extensions, or a `text` in nodeSpecs.of(). |
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |
-| `core/not-an-extension` | TypeError | Not an extension: make one with facet.of() or union(). |
+| `core/not-an-extension` | TypeError | Not an extension: make one with facet.of(), or list extensions in an array. |
 | `core/not-in-schema` | Error | "<what>" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension. |
 | `core/static-facet` | Error | <name> is static: its inputs can't be computed. |
 | `core/undeclared-facet` | Error | A computed input read <name>, which isn't among its dependencies. |
@@ -566,10 +566,10 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `message/outside-root` | Error | useMessage must be called inside <Message.Root>. |
 | `page/invalid-attr` | RangeError | A page's <attr> can't be <…> |
 | `page/outside-root` | Error | <PageHeader.<part>> must be inside <PageHeader.Root>. |
-| `react/extension-changed` | warning | Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another. |
 | `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state. |
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>. |
 | `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
+| `react/schema-changed` | warning | Editor.Root reads `schema` once, when it mounts, and ignored a new one. Give the Root a new `key` to start again with another. |
 | `react/transaction-dropped` | warning | The editor dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table-of-contents/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |

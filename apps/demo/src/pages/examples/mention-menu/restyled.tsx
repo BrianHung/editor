@@ -1,12 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions());
+const extension = [basicSetup(), editorText, mentions()];
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
@@ -24,7 +23,7 @@ export function MentionMenuRestyled() {
       className="w-full max-w-xl [&_[data-node=mention]]:rounded-full [&_[data-node=mention]]:px-[0.4em] [&_[data-node=mention]]:text-[#6d28d9] [&_[data-slot=mention-prefix]]:opacity-50"
     >
       <Editor.Root
-        extension={extension}
+        extensions={extension}
         defaultContent={`<p>Ask <span data-node="mention" data-kind="person" data-id="ada" data-label="Ada Lovelace">@Ada Lovelace</span> to review it, or type @ for the menu.</p>`}
       >
         <Editor.Content aria-label="Restyled mentions" className="min-h-24 w-full" />

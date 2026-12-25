@@ -1,4 +1,4 @@
-import { decorationAttributes, nodeAttributes, union } from "@editor-components/core";
+import { decorationAttributes, nodeAttributes } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
@@ -20,11 +20,11 @@ const PARTS = ["callout-icon", "callout-body", "checklist-box", "checklist-text"
 // Parts take their classes where React draws them (packages/react/test/view-components.test.tsx).
 test("decorations take their classes; the HTML names parts", () => {
   // a look gives each decoration its own classes by name, and the document's HTML names each part and keeps none of the classes
-  const looks = union(
+  const looks = [
     nodeAttributes.of(Object.fromEntries(PARTS.map((part) => [part, { class: `look-${part}` }]))),
     decorationAttributes.of({ placeholder: { class: "look-placeholder" }, "inactive-selection": { class: "look-selection" } }),
-  );
-  const extension = union(pageSetup(), callout(), checklist(), flatList(), placeholder({ text: "Write" }), inactiveSelection(), looks);
+  ];
+  const extension = [pageSetup(), callout(), checklist(), flatList(), placeholder({ text: "Write" }), inactiveSelection(), looks];
   current = setup(
     extension,
     '<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div><p></p>',

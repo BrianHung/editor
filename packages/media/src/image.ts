@@ -1,4 +1,4 @@
-import { attrsReader, nodeSpecs, union } from "@editor-components/core";
+import { attrsReader, nodeSpecs, type Extension } from "@editor-components/core";
 import { type AttributeSpec, type DOMOutputSpec, type Node, type NodeSpec, type TagParseRule, Schema } from "prosemirror-model";
 import { isSafeMediaSrc, mediaBlock, isFileURL, alignOf } from "./blocks";
 import {
@@ -188,8 +188,8 @@ function isImageSrc(text: string): boolean {
  * Images: `image`, on its own line with an optional caption, and `image_inline`, in a line,
  * uploaded as they are pasted or dropped.
  */
-export function image({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
-  return union(
+export function image({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}): Extension {
+  return [
     nodeSpecs.of({ image: imageNode, image_inline: imageInlineNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     blockWidth({ type: "image" }),
@@ -214,7 +214,7 @@ export function image({ upload, accept = (file) => file.type.startsWith("image/"
       insert: insertMedia("image"),
     }),
     image.markdown,
-  );
+  ];
 }
 
 /** A link destination as Markdown writes it: in angle brackets when it has spaces or parentheses. */

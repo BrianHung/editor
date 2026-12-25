@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
@@ -17,7 +16,7 @@ const people: CompletionSource = (ctx) => {
 
 test("a list that applies nothing hands the next key to typing", async () => {
   // after an option whose apply makes no transaction, the next keystroke is typing again and opens the list
-  current = setup(union(basicSetup(), autocompletion({ sources: [people] })));
+  current = setup([basicSetup(), autocompletion({ sources: [people] })]);
   const { view, type, press } = current;
   type("@");
   await settle();

@@ -1,4 +1,4 @@
-import { type Extension, Facet, plugin, Prec, union } from "@editor-components/core";
+import { type Extension, Facet, plugin, Prec } from "@editor-components/core";
 import { ownUndoEvent } from "@editor-components/core/binding";
 import { type AutocompletionOptions, autocompleteConfig, autocompleteListener, isPick, queryOf } from "./state";
 import {
@@ -26,16 +26,14 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
-const completing: Extension = Prec.highest(
-  union(
-    plugin.compute([], () => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
-    ...Object.values(completionKeys).map((command) => command.keyBinding),
-    completionKeyHandlers,
-    announceList,
-    // A picked option undoes on its own: the words typed after a mention undo without it.
-    ownUndoEvent.of(isPick),
-  ),
-);
+const completing: Extension = Prec.highest([
+  plugin.compute([], () => autocompletePlugin((state) => ({ sources: completionSource.get(state), ...autocompleteConfig.get(state) }))),
+  ...Object.values(completionKeys).map((command) => command.keyBinding),
+  completionKeyHandlers,
+  announceList,
+  // A picked option undoes on its own: the words typed after a mention undo without it.
+  ownUndoEvent.of(isPick),
+]);
 
 /**
  * Where completions come from: `completionSources.of(source)` adds a source and turns autocomplete
@@ -53,12 +51,12 @@ export const completionSource = Facet.define<CompletionSource>({ name: "completi
  * (`autocompletion.accept.keys(["Tab"])`).
  */
 export function autocompletion({ sources = [], onOpenChange, onQueryChange, onHighlightChange, ...options }: AutocompletionOptions = {}): Extension {
-  return union(
+  return [
     autocompleteConfig.of(options),
     completing,
     ...sources.map((source) => completionSource.of(source)),
     autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }),
-  );
+  ];
 }
 
 /**

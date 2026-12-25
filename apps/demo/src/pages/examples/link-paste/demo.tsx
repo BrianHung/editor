@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
 import type { LinkMetadata, LinkResolver } from "@editor-components/mentions";
@@ -21,7 +20,7 @@ const resolveLink: LinkResolver = (url, signal) =>
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-const extension = union(basicSetup(), editorText, mentions({ resolveLink }), embed({ providers }));
+const extension = [basicSetup(), editorText, mentions({ resolveLink }), embed({ providers })];
 
 const content = `
   <p>Copy <code>https://prosemirror.net/</code> and paste it here, or on the empty line below: the menu offers a mention, the link, a bookmark or an embed.</p>
@@ -30,7 +29,7 @@ const content = `
 
 export function LinkPasteDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Link paste demo" className="w-full max-w-xl" />
       <PasteMenu />
       <EmbedControls />

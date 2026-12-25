@@ -1,14 +1,13 @@
 import { basicSetup } from "@editor-components/basic";
 import { composer } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { editorText } from "@/components/editor-text";
 import { Message } from "@/components/message";
 
-const text = union(basicSetup(), editorText);
-const box = union(text, composer());
+const text = [basicSetup(), editorText];
+const box = [text, composer()];
 
 export function ComposerPartsDemo() {
   const [sent, setSent] = useState<{ id: number; content: Record<string, unknown> }[]>([]);
@@ -17,11 +16,11 @@ export function ComposerPartsDemo() {
       <ul className="flex flex-col gap-1 text-sm">
         {sent.map(({ id, content }) => (
           <li key={id} className="rounded-md bg-muted px-3 py-1.5">
-            <Message extension={text} content={content} />
+            <Message extensions={text} content={content} />
           </li>
         ))}
       </ul>
-      <Editor.Root extension={box}>
+      <Editor.Root extensions={box}>
         <Composer.Root
           placeholder="Write a message"
           onSend={({ doc }) => setSent((list) => [...list, { id: list.length, content: doc.toJSON() }])}

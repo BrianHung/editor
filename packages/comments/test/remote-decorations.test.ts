@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { collabPeers } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSet } from "prosemirror-view";
@@ -21,7 +20,7 @@ const live = (state: EditorState) =>
 
 test("a remote whole-document change redraws the highlight", () => {
   // after another peer's whole-document change, the highlight is drawn where the anchor was found
-  const ext = union(basicSetup(), comments());
+  const ext = [basicSetup(), comments()];
   const {
     peers: [a, b],
     sync,

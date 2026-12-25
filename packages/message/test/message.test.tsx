@@ -1,5 +1,5 @@
 import { codeBlock } from "@editor-components/code-block/react";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { resolveExtension } from "@editor-components/core/binding";
 import { bold } from "@editor-components/extensions/bold";
 import { code } from "@editor-components/extensions/code";
@@ -20,7 +20,7 @@ import { Message, useMessage } from "../src/react";
 afterEach(cleanup);
 
 /** A chat's message: the composer's nodes and marks, mentions and code blocks drawn by their views, and their Markdown. */
-const extension = union(doc(), paragraph(), list(), codeBlock(), hardBreak(), bold(), italic(), code(), link(), mentions());
+const extension = [doc(), paragraph(), list(), codeBlock(), hardBreak(), bold(), italic(), code(), link(), mentions()];
 
 const REPLY = [
   "Rename the branch with `git branch -m new` and ask @Ada:",
@@ -54,11 +54,11 @@ test("a document, JSON and Markdown draw the same message", () => {
   // a document, its JSON and its Markdown draw the same message, with the composer's node views
   const doc = markdownOf(createState(extension)).parse(REPLY);
   cleanup();
-  const fromMarkdownText = content(show({ extension, markdownSource: REPLY }).container).innerHTML;
+  const fromMarkdownText = content(show({ extensions: extension, markdownSource: REPLY }).container).innerHTML;
   cleanup();
-  const fromDoc = content(show({ extension, content: doc }).container).innerHTML;
+  const fromDoc = content(show({ extensions: extension, content: doc }).container).innerHTML;
   cleanup();
-  const fromJSON = content(show({ extension, content: doc.toJSON() }).container).innerHTML;
+  const fromJSON = content(show({ extensions: extension, content: doc.toJSON() }).container).innerHTML;
   expect(fromDoc).toBe(fromMarkdownText);
   expect(fromJSON).toBe(fromMarkdownText);
   const element = content(document.body);
@@ -78,7 +78,7 @@ const docSchema = () => resolveExtension(extension).schema;
 
 test("it renders on a server, Markdown and node views and all", () => {
   const html = renderToString(
-    <Message.Root extension={extension} markdownSource={REPLY}>
+    <Message.Root extensions={extension} markdownSource={REPLY}>
       <Message.Content />
     </Message.Root>,
   );
@@ -90,14 +90,14 @@ test("it renders on a server, Markdown and node views and all", () => {
 
 test("streaming draws the growing block with a caret", () => {
   // streaming: the block being written reads as it will, a caret follows the last character, and the end reads exactly
-  const { container, rerender } = show({ extension, markdownSource: "Hello **wor", streaming: true });
+  const { container, rerender } = show({ extensions: extension, markdownSource: "Hello **wor", streaming: true });
   const root = container.querySelector("[data-slot=message]");
   expect(root?.hasAttribute("data-streaming")).toBe(true);
   expect(content(container).querySelector("p strong")?.textContent).toBe("wor");
   expect(content(container).querySelector("p:last-child [data-slot=message-caret], p:last-child > [data-slot=message-caret]")).not.toBeNull();
   const again = (markdown: string, streaming = true) =>
     rerender(
-      <Message.Root extension={extension} markdownSource={markdown} streaming={streaming}>
+      <Message.Root extensions={extension} markdownSource={markdown} streaming={streaming}>
         <Message.Content />
       </Message.Root>,
     );
@@ -118,13 +118,13 @@ test("streaming draws the growing block with a caret", () => {
 
 test("streaming keeps finished blocks' elements", () => {
   const text = "First paragraph, done.\n\n```ts\nconst x = 1;\n```\n\nThe last paragraph, being written, word by word, until it ends.";
-  const { container, rerender } = show({ extension, markdownSource: text.slice(0, 30), streaming: true });
+  const { container, rerender } = show({ extensions: extension, markdownSource: text.slice(0, 30), streaming: true });
   const first = content(container).firstElementChild;
   let code: Element | null = null;
   for (let at = 31; at <= text.length; at++) {
     act(() =>
       rerender(
-        <Message.Root extension={extension} markdownSource={text.slice(0, at)} streaming>
+        <Message.Root extensions={extension} markdownSource={text.slice(0, at)} streaming>
           <Message.Content />
         </Message.Root>,
       ),
@@ -138,7 +138,7 @@ test("streaming keeps finished blocks' elements", () => {
   }
   const last = content(container).lastElementChild;
   rerender(
-    <Message.Root extension={extension} markdownSource={text} streaming={false}>
+    <Message.Root extensions={extension} markdownSource={text} streaming={false}>
       <Message.Content />
     </Message.Root>,
   );
@@ -169,7 +169,7 @@ const textIn = (element: Element | null | undefined) => {
 
 test("copy: one block's text, or Markdown across blocks", () => {
   // copy: inside one block its text (a code block's code exactly, not its header); across blocks Markdown, with the HTML
-  const { container } = show({ extension, markdownSource: REPLY });
+  const { container } = show({ extensions: extension, markdownSource: REPLY });
   const root = content(container);
   const code = root.querySelector("pre code");
   const lines = textIn(code);
@@ -189,7 +189,7 @@ test("copy: one block's text, or Markdown across blocks", () => {
 
 test("copy: a line break in a block is a newline", () => {
   // copy: a line break inside one block is a newline in the text, as getText reads it
-  const { container } = show({ extension, markdownSource: "first  \nsecond" });
+  const { container } = show({ extensions: extension, markdownSource: "first  \nsecond" });
   const root = content(container);
   const paragraph = root.querySelector("p");
   const [first, second] = [textIn(paragraph), paragraph?.lastChild as Node];
@@ -198,7 +198,7 @@ test("copy: a line break in a block is a newline", () => {
 
 test("copy: without Markdown, blocks are blank-line apart", () => {
   // copy: without Markdown, blocks are their text a blank line apart, a divider nothing
-  const { container } = show({ extension, markdownSource: "One\n\n---\n\nTwo" });
+  const { container } = show({ extensions: extension, markdownSource: "One\n\n---\n\nTwo" });
   const root = content(container);
   const range = document.createRange();
   range.setStart(textIn(root.querySelector("p")), 0);
@@ -207,7 +207,7 @@ test("copy: without Markdown, blocks are blank-line apart", () => {
 });
 
 test("copy: a selection leaving the message is the page's", () => {
-  const { container } = show({ extension, markdownSource: "One\n\nTwo" });
+  const { container } = show({ extensions: extension, markdownSource: "One\n\nTwo" });
   const root = content(container);
   const range = document.createRange();
   range.setStart(textIn(root), 0);
@@ -218,7 +218,7 @@ test("copy: a selection leaving the message is the page's", () => {
 test("a code block's Copy copies its code with no view", async () => {
   const writeText = vi.fn(() => Promise.resolve());
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-  const { container } = show({ extension, markdownSource: "```\nfirst\nsecond\n```" });
+  const { container } = show({ extensions: extension, markdownSource: "```\nfirst\nsecond\n```" });
   const button = container.querySelector("[data-slot=code-copy]");
   if (!(button instanceof HTMLElement)) throw new Error("No Copy");
   await act(async () => fireEvent.click(button));
@@ -238,7 +238,7 @@ test("streaming 1,500 tokens redraws only the open block", () => {
   for (let i = 0; reply.length < 1500 * 4; i++) reply += block(i);
   reply = reply.slice(0, 1500 * 4);
   const shown = (markdown: string, streaming = true) => (
-    <Message.Root extension={extension} markdownSource={markdown} streaming={streaming}>
+    <Message.Root extensions={extension} markdownSource={markdown} streaming={streaming}>
       <Message.Content />
     </Message.Root>
   );
@@ -269,7 +269,7 @@ test("useMessage's Markdown writes the message back as it came", () => {
   // useMessage gives the extension's Markdown, which writes the message back as it came
   const written = { text: "" };
   render(
-    <Message.Root extension={extension} markdownSource={"One **two**\n\n- three\n"}>
+    <Message.Root extensions={extension} markdownSource={"One **two**\n\n- three\n"}>
       <Written into={written} />
     </Message.Root>,
   );

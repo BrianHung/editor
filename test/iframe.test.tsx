@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
-import { createState, type Extension, requestMeasure, union } from "@editor-components/core";
+import { createState, type Extension, requestMeasure } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { image, useMediaToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
@@ -68,7 +68,7 @@ test("the window is another: its elements aren't the page's", () => {
 });
 
 test("page: a press in the frame holds the page still", () => {
-  const { view, win } = viewIn(union(basicSetup(), pageAttrs()), "<p>One</p>");
+  const { view, win } = viewIn([basicSetup(), pageAttrs()], "<p>One</p>");
   const still = () => view.someProp("handleScrollToSelection", (f) => f(view));
   expect(still()).toBeFalsy();
   view.dom.dispatchEvent(new win.MouseEvent("mousedown", { button: 0, bubbles: true, clientX: 5, clientY: 5 }));
@@ -76,7 +76,7 @@ test("page: a press in the frame holds the page still", () => {
 });
 
 test("toc: going to a heading in the frame scrolls it to the top", () => {
-  const { view, win } = viewIn(union(basicSetup(), blockIds(), tableOfContents()), "<h1>Plan</h1><p>Intro</p><h2>Goals</h2>");
+  const { view, win } = viewIn([basicSetup(), blockIds(), tableOfContents()], "<h1>Plan</h1><p>Intro</p><h2>Goals</h2>");
   const scroll = vi.fn();
   win.scrollBy = scroll;
   view.focus();
@@ -103,7 +103,7 @@ test("math: KaTeX pasted from the frame keeps its TeX", () => {
   const dom = win.document.createElement("div");
   dom.innerHTML =
     '<p>k <span class="katex"><math><semantics><mrow></mrow><annotation encoding="application/x-tex">a+b</annotation></semantics></math></span></p>';
-  const { schema } = createState(union(basicSetup(), math()));
+  const { schema } = createState([basicSetup(), math()]);
   expect(DOMParser.fromSchema(schema).parse(dom).toString()).toBe('doc(paragraph("k ", math_inline("a+b")))');
 });
 
@@ -118,7 +118,7 @@ function ImageProbe() {
 
 async function mountImage(content: string) {
   const result = await renderIn(
-    <Editor.Root extension={union(basicSetup(), image())} defaultContent={content}>
+    <Editor.Root extensions={[basicSetup(), image()]} defaultContent={content}>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -158,7 +158,7 @@ test("media: hovering a framed image shows its toolbar", async () => {
   const win = frame();
   win.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof win.matchMedia;
   const { container } = render(
-    <Editor.Root extension={union(basicSetup(), image())} defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'>
+    <Editor.Root extensions={[basicSetup(), image()]} defaultContent='<figure><img src="/a.png"><figcaption></figcaption></figure>'>
       <ImageProbe />
       <Editor.Content />
     </Editor.Root>,
@@ -183,7 +183,7 @@ function Menu() {
 
 test("code-block: the framed language menu opens at its button", async () => {
   const { container } = await renderIn(
-    <Editor.Root extension={union(basicSetup(), codeBlock())} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+    <Editor.Root extensions={[basicSetup(), codeBlock()]} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
       <Editor.Content />
       <Menu />
     </Editor.Root>,

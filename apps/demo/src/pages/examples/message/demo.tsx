@@ -1,5 +1,4 @@
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import * as React from "react";
@@ -36,7 +35,7 @@ function Reply() {
     const timer = setTimeout(() => setAt(Math.min(REPLY.length, at + 4)), 30);
     return () => clearTimeout(timer);
   }, [at, done]);
-  return <Message extension={view} markdownSource={REPLY.slice(0, at)} streaming={!done} />;
+  return <Message extensions={view} markdownSource={REPLY.slice(0, at)} streaming={!done} />;
 }
 
 /**
@@ -45,13 +44,13 @@ function Reply() {
  */
 export function MessageDemo() {
   const [run, setRun] = React.useState(0);
-  const [extension] = React.useState(() => union(composer(), message()));
+  const [extension] = React.useState(() => [composer(), message()]);
   const [sent, setSent] = React.useState<Node | string>("How do I debounce a function?");
   return (
     <div className="flex w-full max-w-xl flex-col gap-6">
-      <Message variant="bubble" extension={view} {...(typeof sent === "string" ? { markdownSource: sent } : { content: sent })} />
+      <Message variant="bubble" extensions={view} {...(typeof sent === "string" ? { markdownSource: sent } : { content: sent })} />
       <Reply key={run} />
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <MessageComposer
           placeholder="Ask again"
           onSend={({ doc }) => {

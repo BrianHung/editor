@@ -1,7 +1,6 @@
 // .
 import { EditorView } from "prosemirror-view";
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 declare function diagramSize(svg: SVGSVGElement): {
     width: number;
@@ -16,7 +15,7 @@ declare function downloadDiagram(view: EditorView, svg: SVGSVGElement, { name, .
     name?: string | undefined;
 }): Promise<void>;
 type CodePreview = "code" | "preview" | "split";
-declare function mermaid(): _editor_components_core.Extension;
+declare function mermaid(): Extension;
 declare namespace mermaid {
     var codePreviewOf: (node: Node | null | undefined) => CodePreview | null;
     var diagramSize: typeof diagramSize;

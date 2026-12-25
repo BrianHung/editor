@@ -11,18 +11,17 @@ npm install @editor-components/embed
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { embed } from "@editor-components/embed/react";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 // Copied in from the registry: npx shadcn@latest add @editor/embed-provider-youtube
 import { youtube } from "@/components/ui/embed-provider-youtube";
 
-const extension = union(basicSetup(), embed({ providers: [youtube] }));
+const extension = [basicSetup(), embed({ providers: [youtube] })];
 
 export function Page() {
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Editor.Content />
     </Editor.Root>
   );

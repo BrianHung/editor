@@ -1,4 +1,4 @@
-import { deleteBackward, enter, keymap, Prec, union } from "@editor-components/core";
+import { deleteBackward, enter, keymap, Prec } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -7,10 +7,10 @@ import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { file, image, video, mediaBlock } from "../src";
 
-const docs = tagged(union(basicSetup(), image(), video(), file()));
+const docs = tagged([basicSetup(), image(), video(), file()]);
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: Parameters<typeof setup>[1]) => (current = setup(union(basicSetup(), image(), video(), file()), content));
+const page = (content?: Parameters<typeof setup>[1]) => (current = setup([basicSetup(), image(), video(), file()], content));
 afterEach(() => current?.destroy());
 
 test("media round-trip HTML and drop unsafe sources", () => {
@@ -111,9 +111,7 @@ test("Enter and Backspace around media are core commands", () => {
 });
 
 test("media block keys can be unbound or rebound", () => {
-  current = setup(union(Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()), ({ doc, p }) =>
-    doc(p()),
-  );
+  current = setup([Prec.highest(keymap.of({ "Mod-Alt-m": null, "Mod-Alt-c": mediaBlock.toggleCaption })), basicSetup(), image()], ({ doc, p }) => doc(p()));
   const { view, run, press, select } = current;
   select(1);
   run(mediaBlock.insert("image"));

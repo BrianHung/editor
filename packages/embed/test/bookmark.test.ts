@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, union, StateEffect } from "@editor-components/core";
+import { Compartment, StateEffect } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { expect, test, describe } from "vitest";
 import { type BookmarkMetadata, embed, type BookmarkFetcher } from "../src";
@@ -19,7 +19,7 @@ describe("in a compartment", () => {
         lookups.push({ signal, answer: resolve });
       });
     const slot = Compartment.define("slot");
-    const { view, destroy } = setup(union(basicSetup(), slot.of(embed({ fetchBookmark }))), ({ doc, p }) => doc(p()));
+    const { view, destroy } = setup([basicSetup(), slot.of(embed({ fetchBookmark }))], ({ doc, p }) => doc(p()));
     embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
     expect(lookups).toHaveLength(1);
     // A host re-rendering with `embed({ fetchBookmark })` again (say, a `paste` option changed).
@@ -44,7 +44,7 @@ describe("inserted before a copy", () => {
     // a bookmark put in just before another of the same link whose lookup failed is looked up, as one put in after it is
     const asked: number[] = [];
     const { view, destroy } = setup(
-      union(basicSetup(), embed({ fetchBookmark: () => (asked.push(1), Promise.reject(new Error("offline"))) })),
+      [basicSetup(), embed({ fetchBookmark: () => (asked.push(1), Promise.reject(new Error("offline"))) })],
       // A bookmark never looked up (no title slot), and a line after it.
       '<figure data-node="bookmark" data-url="https://example.com/"><a href="https://example.com/"><span data-slot="bookmark-url">https://example.com/</span></a><figcaption></figcaption></figure><p></p>',
     );
@@ -67,7 +67,7 @@ describe("reconfigured", () => {
     // a bookmark lookup under way survives the editor's plugins changing (a compartment reconfigured), as an upload does
     const lookups: { signal: AbortSignal; answer: (meta: BookmarkMetadata | null) => void }[] = [];
     const { view, destroy } = setup(
-      union(
+      [
         basicSetup(),
         embed({
           // A lookup that stops when its signal aborts, as fetch does.
@@ -77,7 +77,7 @@ describe("reconfigured", () => {
               lookups.push({ signal, answer: resolve });
             }),
         }),
-      ),
+      ],
       ({ doc, p }) => doc(p()),
     );
     embed.insertBookmark("https://example.com/")(view.state, view.dispatch);
@@ -98,7 +98,7 @@ describe("fetched again", () => {
     // typing in the caption of a bookmark whose lookup failed doesn't look its link up again on every keystroke
     const asked: string[] = [];
     const { view, destroy } = setup(
-      union(
+      [
         basicSetup(),
         embed({
           fetchBookmark: (url) => {
@@ -106,7 +106,7 @@ describe("fetched again", () => {
             return Promise.reject(new Error("offline"));
           },
         }),
-      ),
+      ],
       ({ doc, p }) => doc(p()),
     );
     embed.insertBookmark("https://example.com/")(view.state, view.dispatch);

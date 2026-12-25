@@ -1,4 +1,4 @@
-import { StateEffect, union } from "@editor-components/core";
+import { StateEffect } from "@editor-components/core";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -23,7 +23,7 @@ const shout: PasteLinkChoice = {
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content: Tagged = b.doc(b.p("See")), choices = [shout]) =>
-  (current = setup(union(pageSetup(), ...choices.map((choice) => link.pasteChoice.of(choice))), content));
+  (current = setup([pageSetup(), ...choices.map((choice) => link.pasteChoice.of(choice))], content));
 
 /** Paste plain text as the browser hands it over; jsdom has no ClipboardEvent. Falls back to inserting it, as ProseMirror would. */
 function paste(view: EditorView, text: string) {
@@ -146,7 +146,7 @@ describe("web addresses in pasted text", () => {
   });
 
   test("stay text without autolink", () => {
-    const { view, doc: outline, select } = (current = setup(union(doc(), paragraph(), link({ autolink: false })), b.doc(b.p("a"))));
+    const { view, doc: outline, select } = (current = setup([doc(), paragraph(), link({ autolink: false })], b.doc(b.p("a"))));
     select(2);
     pasteEvent(view, " https://example.com/a");
     expect(outline()).toBe('doc(paragraph("a https://example.com/a"))');

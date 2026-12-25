@@ -2,7 +2,7 @@ import { Popover } from "@base-ui/react/popover";
 import { autocompletion, type Completion, type CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
-import { setBlockType, union } from "@editor-components/core";
+import { setBlockType } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 
@@ -20,7 +20,7 @@ const slash: CompletionSource = (context) => {
   return at && { from: at.from, queryFrom: at.queryFrom, options: blocks, validFor: /^\w*$/ };
 };
 
-const extension = union(basicSetup(), autocompletion({ sources: [slash] }));
+const extension = [basicSetup(), autocompletion({ sources: [slash] })];
 
 function SlashMenu() {
   const list = useAutocomplete();
@@ -51,7 +51,7 @@ function SlashMenu() {
 
 export function Notes({ defaultContent = "<p>Type here, or / for a block.</p>" }: { defaultContent?: string }) {
   return (
-    <Editor.Root extension={extension} defaultContent={defaultContent}>
+    <Editor.Root extensions={extension} defaultContent={defaultContent}>
       <Toolbar.Root aria-label="Formatting">
         <Toolbar.Mark mark="strong" aria-label="Bold">
           B

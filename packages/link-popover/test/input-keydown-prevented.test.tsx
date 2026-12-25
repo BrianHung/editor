@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
@@ -13,7 +12,7 @@ Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 afterEach(cleanup);
 
-const extension = union(basicSetup(), linkPopover());
+const extension = [basicSetup(), linkPopover()];
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();
@@ -35,7 +34,7 @@ function Popover() {
 
 test("LinkPopover.Input respects a prevented onKeyDown", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("some words")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("some words")))}>
       <Probe />
       <Editor.Content />
       <Popover />

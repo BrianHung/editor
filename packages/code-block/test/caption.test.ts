@@ -1,4 +1,4 @@
-import { type Command, redo, undo, union } from "@editor-components/core";
+import { type Command, redo, undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup, tagged } from "@editor-components/test-utils";
 import { type Transaction, TextSelection } from "prosemirror-state";
@@ -158,7 +158,7 @@ describe("pasting lines", () => {
     ["VS Code, lines", "lines", '{"mode":"python"}'],
     ["plain text", "code", ""],
   ] as const)("%s: lines pasted in a caption stay in it", (_name, pasteFromEditor, vscode) => {
-    const { view, destroy } = setup(union(doc(), paragraph(), codeBlock({ pasteFromEditor })), ({ doc, p, pre }) => doc(pre("x"), p("end")));
+    const { view, destroy } = setup([doc(), paragraph(), codeBlock({ pasteFromEditor })], ({ doc, p, pre }) => doc(pre("x"), p("end")));
     codeBlock.setCaption("note", 0)(view.state, view.dispatch);
     const captionStart = 1 + view.state.doc.firstChild!.firstChild!.nodeSize + 1;
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, captionStart + 2)));
@@ -186,7 +186,7 @@ describe("arrows", () => {
   // ↓ on the last line of captioned code goes into the caption right below: `codeBlock.exitBelow` asks
   // whether the code block ends the document, not its figure.
   test("↓ on captioned code's last line keeps the caption", () => {
-    const { view, doc } = (current = setup(union(basicSetup(), codeBlock.exitOnArrowDown()), b.doc(b.p("x"))));
+    const { view, doc } = (current = setup([basicSetup(), codeBlock.exitOnArrowDown()], b.doc(b.p("x"))));
     const { code_figure, code_block, code_caption, paragraph } = view.state.schema.nodes;
     const figure = code_figure!.create(null, [
       code_block!.create(null, view.state.schema.text("a")),

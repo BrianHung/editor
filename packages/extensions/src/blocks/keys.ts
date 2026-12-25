@@ -1,4 +1,4 @@
-import { type Command, deleteBackward, indent, keymap, outdent, Prec, union, type Extension, skipHistory, sameFor } from "@editor-components/core";
+import { type Command, deleteBackward, indent, keymap, outdent, Prec, type Extension, skipHistory, sameFor } from "@editor-components/core";
 
 import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
@@ -108,13 +108,12 @@ export interface BlockKeysOptions {
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const blockKeysParts = sameFor(
-  (keepFirstHeading: Exclude<BlockKeysOptions["keepFirstHeading"], undefined>, tabNests: Exclude<BlockKeysOptions["tabNests"], undefined>): Extension =>
-    union(
-      deleteBackward.handler.of(backspaceToParagraph(keepFirstHeading)),
-      tabNests ? Prec.low(indent.handler.of(nestInBlockAbove)) : union(),
-      keymap.of({ "Mod-a": selectBlockThenAll }),
-      Prec.lowest(union(indent.handler.of(keepFocus), outdent.handler.of(keepFocus))),
-    ),
+  (keepFirstHeading: Exclude<BlockKeysOptions["keepFirstHeading"], undefined>, tabNests: Exclude<BlockKeysOptions["tabNests"], undefined>): Extension => [
+    deleteBackward.handler.of(backspaceToParagraph(keepFirstHeading)),
+    tabNests ? Prec.low(indent.handler.of(nestInBlockAbove)) : [],
+    keymap.of({ "Mod-a": selectBlockThenAll }),
+    Prec.lowest([indent.handler.of(keepFocus), outdent.handler.of(keepFocus)]),
+  ],
 );
 
 /** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */

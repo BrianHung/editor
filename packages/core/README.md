@@ -13,13 +13,13 @@ npm install @editor-components/core
 ## Usage
 
 ```ts
-import { createState, isActive, markSpecs, nodeSpecs, plugin, union } from "@editor-components/core";
+import { createState, isActive, markSpecs, nodeSpecs, plugin } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
-const extension = union(nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history()));
+const extension = [nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())];
 const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view.state, "strong");
@@ -33,7 +33,7 @@ All input rules share one prosemirror-inputrules plugin. Backspace right after a
 
 A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets. It declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed. All three are in `@editor-components/core/binding`; `@editor-components/react` uses them for React components.
 
-`union` combines extensions. `Prec.high(extension)`, or `highest`, `default`, `low` and `lowest`, orders them. The same object added twice is kept once, at its highest place. `nodeSpecs`, `markSpecs`, `nodeComponents` and `markComponents` take records by name. A name at a higher precedence replaces the one below it: `Prec.high(nodeSpecs.of({ doc }))` swaps the document node. Two different values for one name at the same precedence throw a `RangeError` (`core/duplicate-name`).
+An array of extensions is an extension, nested as deep as you like, as in CodeMirror. `Prec.high(extension)`, or `highest`, `default`, `low` and `lowest`, orders them. The same object added twice is kept once, at its highest place. `nodeSpecs`, `markSpecs`, `nodeComponents` and `markComponents` take records by name. A name at a higher precedence replaces the one below it: `Prec.high(nodeSpecs.of({ doc }))` swaps the document node. Two different values for one name at the same precedence throw a `RangeError` (`core/duplicate-name`).
 
 `resolveExtension(extension)`, from `@editor-components/core/binding`, returns ProseMirror's `{ schema, plugins }`. With `{ schema: state.schema, state }`, it reuses unchanged plugins, so `state.reconfigure` keeps their state. `createState` returns an `EditorState`. Given `{ schema }`, such as a collaboration document's, `createState` uses it; it must contain the extension's nodes and marks.
 
@@ -103,15 +103,15 @@ const openMenu = StateEffect.define<number>({
 An effect that no plugin state keeps is an event, such as a callback running or focus moving. Listen for it rather than storing it in state:
 
 ```ts
-import { StateEffect, effectListener, transactionListener, union } from "@editor-components/core";
+import { StateEffect, effectListener, transactionListener } from "@editor-components/core";
 
 const cancelled = StateEffect.define<null>({ name: "cancelled" });
-const extension = union(
+const extension = [
   effectListener(cancelled, (_, { view }) => onCancel(view)),
   transactionListener.of(({ startState, state }) => {
     if (state.doc !== startState.doc) save(state.doc);
   }),
-);
+];
 view.dispatch(StateEffect.add(view.state.tr, cancelled.of(null)));
 ```
 
@@ -131,8 +131,8 @@ const controller = {
     return () => listeners.delete(hear);
   },
 };
-const withController = union(extension, controller.extension);
-<Editor.Root extension={withController} />;
+const withController = [extension, controller.extension];
+<Editor.Root extensions={withController} />;
 ```
 
 `addTransactionListener(view, fn)`, from `@editor-components/core/binding`, adds a listener to a running view and returns a function that removes it. `useEffectListener` in `@editor-components/react` uses it.
@@ -154,13 +154,13 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is a named slot that any package can define and extensions add inputs to. `facet.get(state)` reads the combined inputs, highest precedence first:
 
 ```ts fragment
-import { Facet, plugin, union } from "@editor-components/core";
+import { Facet, plugin } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
 export const toolbarButtons = Facet.define<Button>({ name: "toolbarButtons", enables: plugin.of(toolbarPlugin) });
 
 // In another package, or an app:
-const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
+const extension = [basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton)];
 
 // Where it is needed, with a real EditorState:
 const buttons = toolbarButtons.get(view.state);
@@ -182,13 +182,13 @@ A compartment is a part of the configuration that can change while the editor ru
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, createState, StateEffect, union } from "@editor-components/core";
+import { Compartment, createState, StateEffect } from "@editor-components/core";
 import { characterCount } from "@editor-components/character-count";
 
 const limit = Compartment.define("limit");
-const state = createState(union(basicSetup(), limit.of(characterCount({ maxCharacters: 280 }))));
+const state = createState([basicSetup(), limit.of(characterCount({ maxCharacters: 280 }))]);
 
-view.dispatch(StateEffect.add(view.state.tr, limit.reconfigure(union())));
+view.dispatch(StateEffect.add(view.state.tr, limit.reconfigure([])));
 ```
 
 `compartment.reconfigure(extension)` changes it. It is an effect, so it can ride in any transaction. Plugins, keys, rules and views change when the dispatch settles the state; if you keep the view's state yourself, call `settle(state)` from `@editor-components/core/binding`. Plugins in both configurations keep their state. A compartment can't hold nodes or marks, since the schema is fixed. In React, `useCompartment(limit, extension)` applies an extension while a component is mounted.
@@ -206,11 +206,11 @@ view.dispatch(StateEffect.add(view.state.tr, limit.reconfigure(union())));
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { createState, mode, union } from "@editor-components/core";
+import { createState, mode } from "@editor-components/core";
 import { dispatchTransaction } from "@editor-components/core/binding";
 import { EditorView } from "prosemirror-view";
 
-const view = new EditorView(document.body, { state: createState(union(basicSetup(), mode({ mode: "view" }))), dispatchTransaction });
+const view = new EditorView(document.body, { state: createState([basicSetup(), mode({ mode: "view" })]), dispatchTransaction });
 mode.set("comment")(view.state, view.dispatch);
 ```
 
@@ -233,7 +233,7 @@ const quoteKeys = enter.handler.of(blockquote.exit);
 const listKeys = Prec.high(enter.handler.of(list.continueItem));
 ```
 
-`command.keys(keys)` replaces a command's default keys; the highest `keys` wins. `command.keys([])` removes them. Every package's keys are named commands, so this rebinds any of them: `union(linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]))`. `Command.keysOf(state, command)` reads a command's keys for a hint or `aria-keyshortcuts`; `ariaKeyShortcuts(keys)` from `@editor-components/react` formats them.
+`command.keys(keys)` replaces a command's default keys; the highest `keys` wins. `command.keys([])` removes them. Every package's keys are named commands, so this rebinds any of them: `[linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"])]`. `Command.keysOf(state, command)` reads a command's keys for a hint or `aria-keyshortcuts`; `ariaKeyShortcuts(keys)` from `@editor-components/react` formats them.
 
 `command.keyHandler.of(fn)` adds a handler that runs only for the command's keys, before its other handlers. So `composer.send.keyHandler.of(list.continueItem)` makes Enter continue a list while the Send button still sends. Called without `dispatch`, a handler only answers, so report a refused command where it is dispatched, as `composer.sendRule` and `onRefused` do.
 
@@ -292,11 +292,11 @@ const ids = plugin.of(
 Every word the packages show or announce is a phrase. The English text is the key, so English needs no setup. A translation is a record from English to other words, added to the `phrases` facet, and reaches DOM, node views, announcements and React parts (`usePhrase()`). The higher-precedence record wins; untranslated phrases stay English.
 
 ```ts
-import { createState, phrase, phrases, union } from "@editor-components/core";
+import { createState, phrase, phrases } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 
 const german = phrases.of({ "Add a block below": "Block darunter hinzufügen", "$1 of $2": "$1 von $2" });
-const state = createState(union(basicSetup(), german));
+const state = createState([basicSetup(), german]);
 
 phrase(state, "$1 of $2", 3, 12); // "3 von 12"
 ```

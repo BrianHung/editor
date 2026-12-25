@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { type Command, union } from "@editor-components/core";
+import type { Command } from "@editor-components/core";
 import { redo, undo } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
@@ -8,7 +8,7 @@ import { splitBlock } from "prosemirror-commands";
 import { describe, expect, test } from "vitest";
 import { commentsOf, comments } from "../src";
 
-const extension = union(basicSetup(), comments());
+const extension = [basicSetup(), comments()];
 
 const apply = (state: EditorState, tr: Transaction) => state.apply(tr);
 const run = (state: EditorState, command: Command) => {

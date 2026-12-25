@@ -1,4 +1,4 @@
-import { type Extension, union } from "@editor-components/core";
+import type { Extension } from "@editor-components/core";
 import { baseKeymap } from "@editor-components/extensions/base-keymap";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { blockKeys } from "@editor-components/extensions/block-keys";
@@ -31,7 +31,7 @@ import { flatList } from "@editor-components/extensions/flat-list";
 
 /** `basicSetup` with flat lists: one `list` node per item, of any kind. */
 export function flatListSetup(): Extension {
-  return union(
+  return [
     doc(),
     paragraph(),
     heading(),
@@ -61,5 +61,5 @@ export function flatListSetup(): Extension {
     dropIndicator(),
     clickBelow(),
     baseKeymap(),
-  );
+  ];
 }

@@ -1,4 +1,4 @@
-import { StateEffect, requestMeasure, union } from "@editor-components/core";
+import { StateEffect, requestMeasure } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 test("peer typing doesn't scroll back to the current match", () => {
-  const { view, run, press } = (current = setup(union(basicSetup(), find()), b.doc(b.p("intro"), b.p("a cat"))));
+  const { view, run, press } = (current = setup([basicSetup(), find()], b.doc(b.p("intro"), b.p("a cat"))));
   press("Mod-f");
   run(find.setQuery("cat"));
   requestMeasure.flush(view);

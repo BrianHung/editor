@@ -107,7 +107,7 @@ export function ThemedEditor() {
   return (
     <div className="compact-editor">
       <PortalContainerProvider container={portal}>
-        <Editor.Root extension={extension}>
+        <Editor.Root extensions={extension}>
           <Editor.Content aria-label="Notes" />
           <SlashMenu />
         </Editor.Root>

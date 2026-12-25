@@ -11,12 +11,11 @@ npm install @editor-components/table-of-contents @editor-components/block-ids
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { tableOfContents } from "@editor-components/table-of-contents/react";
 
-const extension = union(basicSetup(), blockIds(), tableOfContents());
+const extension = [basicSetup(), blockIds(), tableOfContents()];
 ```
 
 `blockIds()` gives each heading a stable `id`. Without it, headings are listed with an `id` of `null`.

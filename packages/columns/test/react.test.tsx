@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import type { Transaction } from "prosemirror-state";
@@ -41,7 +40,7 @@ async function mount(content = "<p>x</p><div data-node='column-list'><div data-n
   const root = createRoot(place);
   await act(async () =>
     root.render(
-      <Editor.Root extension={union(basicSetup(), columns())} defaultContent={content}>
+      <Editor.Root extensions={[basicSetup(), columns()]} defaultContent={content}>
         <Editor.Content />
         <Probe />
       </Editor.Root>,

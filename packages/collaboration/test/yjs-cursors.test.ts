@@ -1,4 +1,4 @@
-import { createState, parseContent, plugin, union } from "@editor-components/core";
+import { createState, parseContent, plugin } from "@editor-components/core";
 import { correctTransaction } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -34,13 +34,11 @@ async function peers(content: string) {
   );
   // In the page: a caret marks itself idle only while it is drawn.
   const view = new EditorView(document.body.appendChild(document.createElement("div")), {
-    state: createState(
-      union(
-        basicSetup(),
-        plugin.of(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
-        yjsSync.cursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
-      ),
-    ),
+    state: createState([
+      basicSetup(),
+      plugin.of(ySyncPlugin(mine.getXmlFragment("prosemirror"))),
+      yjsSync.cursors({ awareness: ada, user: { name: "Ada", color: "#2383e2" }, idleAfter: 1000 }),
+    ]),
     dispatchTransaction(this: EditorView, tr) {
       this.updateState(this.state.apply(correctTransaction(this.state, tr)));
     },

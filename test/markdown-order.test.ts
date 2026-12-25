@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { codeBlock } from "@editor-components/code-block";
 import { columns } from "@editor-components/columns";
-import { createState, type Extension, union } from "@editor-components/core";
+import { createState, type Extension } from "@editor-components/core";
 import { embed } from "@editor-components/embed";
 import { callout } from "@editor-components/extensions/callout";
 import { checklist } from "@editor-components/extensions/checklist";
@@ -19,10 +19,10 @@ import { describe, expect, test } from "vitest";
 // its rules to that place in the order.
 const parts = [callout(), columns(), codeBlock(), image(), video(), embed()];
 const rules: [string, () => Extension][] = [
-  ["extensions", () => union(checklist.markdown, collapsibleList.markdown, collapsibleHeading.markdown, flatList.markdown, callout.markdown)],
+  ["extensions", () => [checklist.markdown, collapsibleList.markdown, collapsibleHeading.markdown, flatList.markdown, callout.markdown]],
   ["columns", () => columns.markdown],
   ["code", () => codeBlock.markdown()],
-  ["media", () => union(image.markdown, video.markdown)],
+  ["media", () => [image.markdown, video.markdown]],
   ["embed", () => embed.markdown],
 ];
 const orders = (items: typeof rules): (typeof rules)[] =>
@@ -30,7 +30,7 @@ const orders = (items: typeof rules): (typeof rules)[] =>
 const formatsOf = (lists: "nested" | "flat") =>
   orders(rules).map((order) => ({
     name: order.map(([name]) => name).join(", "),
-    markdown: markdownOf(createState(union(...order.map(([, rule]) => rule()), lists === "flat" ? flatListSetup() : basicSetup(), ...parts))),
+    markdown: markdownOf(createState([...order.map(([, rule]) => rule()), lists === "flat" ? flatListSetup() : basicSetup(), ...parts])),
   }));
 const formats = formatsOf("nested");
 

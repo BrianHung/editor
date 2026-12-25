@@ -1,10 +1,10 @@
 import { basicSetup } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import { expect, test } from "vitest";
 import { embed } from "../src";
 
-const markdown = markdownOf(createState(union(basicSetup(), embed())));
+const markdown = markdownOf(createState([basicSetup(), embed()]));
 
 test("unsupported embed sizes read as the default", () => {
   // an embed's width, height or alignment the schema refuses is read as the default, so the document is valid

@@ -1,5 +1,4 @@
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
@@ -20,11 +19,11 @@ const produce: CompletionSource<MenuCompletion> = (context) => {
   return at && { from: at.from, queryFrom: at.queryFrom, options: fruit, validFor: /^\w*$/ };
 };
 
-const extension = union(basicSetup(), editorText, autocompletion({ sources: [produce] }));
+const extension = [basicSetup(), editorText, autocompletion({ sources: [produce] })];
 
 export function AutocompleteMenuDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Type : and a letter, such as :c, then pick with the arrows and Enter.</p><p></p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Type : and a letter, such as :c, then pick with the arrows and Enter.</p><p></p>">
       <Editor.Content aria-label="Autocomplete menu demo" className="min-h-24 w-full max-w-xl" />
       <AutocompleteMenu trigger=":" aria-label="Produce" />
     </Editor.Root>

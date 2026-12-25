@@ -1,6 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { Editor, type VirtualAnchor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -40,7 +39,7 @@ function Probe({ placement }: { placement: BubblePlacement }) {
 function place(placement: BubblePlacement): BubblePlacementResult {
   found = undefined;
   render(
-    <Editor.Root extension={union(basicSetup(), bubbleMenu())} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hello")))}>
+    <Editor.Root extensions={[basicSetup(), bubbleMenu()]} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("hello")))}>
       <Editor.Content />
       <Probe placement={placement} />
     </Editor.Root>,

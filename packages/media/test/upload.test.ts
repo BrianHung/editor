@@ -1,4 +1,4 @@
-import { type EditorMode, StateEffect, type Extension, mode, union } from "@editor-components/core";
+import { type EditorMode, StateEffect, type Extension, mode } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
@@ -46,9 +46,9 @@ function controlled() {
 
 const pdf = () => new File(["%PDF"], "report.pdf", { type: "application/pdf" });
 const png = (name = "chart.png") => new File(["png"], name, { type: "image/png" });
-const kinds = (upload: MediaUploader) => union(basicSetup(), image({ upload }), video({ upload }), file({ upload }));
+const kinds = (upload: MediaUploader) => [basicSetup(), image({ upload }), video({ upload }), file({ upload })];
 const page = (upload: MediaUploader, content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p()), extra?: Extension) => {
-  const editor = setup(extra ? union(kinds(upload), extra) : kinds(upload), content);
+  const editor = setup(extra ? [kinds(upload), extra] : kinds(upload), content);
   current = editor;
   return editor;
 };
@@ -94,7 +94,7 @@ function presenceRoom() {
 
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
 function twoEditors(upload: MediaUploader, room = presenceRoom()) {
-  const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
+  const extension = (name: string) => [kinds(upload), uploadPresence.of(room.peer(name))];
   const { peers, sync } = collabPeers(({ doc, p }) => doc(p()), { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
     const view: EditorView = new EditorView(document.createElement("div"), {
@@ -358,7 +358,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
   // in every mode, an upload under way still puts its address in, and never as a suggestion
   for (const editorMode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, select, destroy } = setup(union(kinds(upload), mode({ mode: "edit" })), ({ doc, p }) => doc(p()));
+    const { view, select, destroy } = setup([kinds(upload), mode({ mode: "edit" })], ({ doc, p }) => doc(p()));
     select(1);
     const done = mediaBlock.upload(view, [png()]);
     await settled();
@@ -374,7 +374,7 @@ test("uploads finish in every mode, never as suggestions", async () => {
 test("in the comment and view modes, nothing uploads", async () => {
   for (const editorMode of ["comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, destroy } = setup(union(kinds(upload), mode({ mode: editorMode })), ({ doc, p }) => doc(p()));
+    const { view, destroy } = setup([kinds(upload), mode({ mode: editorMode })], ({ doc, p }) => doc(p()));
     expect(await mediaBlock.upload(view, [png()])).toBe(false);
     expect(view.state.doc.toString()).toBe("doc(paragraph)");
     expect(calls).toHaveLength(0);

@@ -72,7 +72,7 @@ Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <LinkPopover />
 </Editor.Root>;
@@ -131,7 +131,7 @@ A card for the link or mention under the pointer, or the mention at the selectio
 import { Editor } from "@editor-components/react";
 import { LinkPreview } from "@/components/ui/link-preview";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <LinkPreview>
     {async (target) => (target.kind === "mention" ? <strong>{(await getPage(target.id)).title}</strong> : <a href={target.href}>{target.text}</a>)}
@@ -161,7 +161,7 @@ const extension = pageSetup();
 <LinkPreview className="w-auto">
   {async (target) =>
     target.kind === "mention" && target.mentionKind === "page" ? (
-      <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={extension} />
+      <PagePreview content={(await getPage(target.id)).content} label={target.label} extensions={extension} />
     ) : null
   }
 </LinkPreview>;

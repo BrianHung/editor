@@ -13,11 +13,10 @@ The `/react` entry also needs `@editor-components/react`.
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { table } from "@editor-components/table";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
@@ -29,7 +28,7 @@ The nodes are prosemirror-tables': `table`, `table_row`, `table_cell` and `table
 | Tab, Shift+Tab | Next or previous cell; Tab in the last cell adds a row |
 | ↓ in the last row, → at the end of the last cell | Leave the table, for a new paragraph when nothing follows it |
 
-The table's keys run before other extensions' Tab, wherever the table is in the union.
+The table's keys run before other extensions' Tab, wherever the table is in the extensions array.
 
 A cell holds inline content. Blocks pasted into a cell become lines of its text, separated by line breaks. A pasted table fills the cells, as in prosemirror-tables.
 

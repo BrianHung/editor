@@ -1,5 +1,4 @@
 import { docOf } from "@editor-components/test-utils";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
@@ -12,7 +11,7 @@ afterEach(cleanup);
 Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = union(basicSetup(), blockHandle());
+const extension = [basicSetup(), blockHandle()];
 let view: EditorView;
 
 function Handle() {
@@ -30,7 +29,7 @@ function Handle() {
 // as it does Toolbar.Button's command.
 test("BlockHandle.Add respects a prevented onClick", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("one"), p("two")))}>
+    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("one"), p("two")))}>
       <Editor.Content />
       <Handle />
     </Editor.Root>,

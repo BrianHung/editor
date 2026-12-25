@@ -68,16 +68,15 @@ Set up the stylesheets as [Installation](/docs/installation/) describes, plus `@
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { math } from "@editor-components/math/react";
 import { MathEditor } from "@/components/ui/math-editor";
 
-const extension = union(basicSetup(), math());
+const extension = [basicSetup(), math()];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <MathEditor />
 </Editor.Root>
@@ -130,7 +129,7 @@ export function MyMathEditor() {
 </ComponentPreview>
 
 ```tsx
-const extension = union(basicSetup(), math({ edit: "in-place" }));
+const extension = [basicSetup(), math({ edit: "in-place" })];
 ```
 
 ### Block equations only
@@ -142,7 +141,7 @@ const extension = union(basicSetup(), math({ edit: "in-place" }));
 </ComponentPreview>
 
 ```tsx
-const extension = union(basicSetup(), math({ inline: false }));
+const extension = [basicSetup(), math({ inline: false })];
 ```
 
 One plugin handles both kinds, so leaving one out is an option, not a separate extension. `math()` from `/react` draws whichever nodes the schema has.

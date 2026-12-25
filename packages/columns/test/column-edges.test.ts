@@ -1,5 +1,4 @@
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, SelectionRange } from "prosemirror-state";
@@ -7,7 +6,7 @@ import type { Mappable } from "prosemirror-transform";
 import { expect, test } from "vitest";
 import { columns } from "../src";
 
-const extension = union(basicSetup(), columns());
+const extension = [basicSetup(), columns()];
 const builders = tagged(extension);
 const { doc, p } = builders;
 const need = (name: string): Builder => {

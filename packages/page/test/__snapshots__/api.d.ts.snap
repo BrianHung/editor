@@ -1,13 +1,12 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 interface PageTitleOptions {
     placeholder?: string | undefined;
 }
-declare function pageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension;
+declare function pageTitle({ placeholder }?: PageTitleOptions): Extension;
 declare namespace pageTitle {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
 }
 type PageFont = "default" | "serif" | "mono";
 interface PageAttrs {
@@ -20,9 +19,9 @@ interface PageAttrs {
 }
 declare const pageAttrsOf: (state: EditorState) => PageAttrs;
 declare const pageTitleOf: (state: EditorState) => string | null;
-declare function pageAttrs(): _editor_components_core.Extension;
+declare function pageAttrs(): Extension;
 declare namespace pageAttrs {
-    var markdown: _editor_components_core.Extension;
+    var markdown: Extension;
     var fonts: readonly PageFont[];
     var set: (attrs: Partial<PageAttrs>) => Command;
 }

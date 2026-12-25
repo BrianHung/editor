@@ -1,6 +1,5 @@
 import { completionSource } from "@editor-components/autocomplete";
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor, useExtension } from "@editor-components/react";
 import { useMemo } from "react";
@@ -9,7 +8,7 @@ import { MenuLabel } from "@/components/ui/autocomplete-row";
 import { type MentionCompletion, type Mentionable, mentionCompletions } from "@/components/ui/mention-menu";
 import { editorText } from "@/components/editor-text";
 
-const extension = union(basicSetup(), editorText, mentions());
+const extension = [basicSetup(), editorText, mentions()];
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "ada@example.com", badge: "Owner" },
@@ -42,7 +41,7 @@ function PeopleMenu() {
 
 export function MentionMenuOwnRows() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Type @ for rows the app draws: an initial, a name over an email, and a role.</p><p></p>">
+    <Editor.Root extensions={extension} defaultContent="<p>Type @ for rows the app draws: an initial, a name over an email, and a role.</p><p></p>">
       <Editor.Content aria-label="Mentions with rows of the app's own" className="min-h-24 w-full max-w-xl" />
       <PeopleMenu />
     </Editor.Root>

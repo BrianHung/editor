@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createState, nodeSpecs, phrase, phrases, Prec, union } from "../src";
+import { createState, nodeSpecs, phrase, phrases, Prec } from "../src";
 
 const base = nodeSpecs.of({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -7,7 +7,7 @@ test("phrases: English by default, highest wins, $n fills in", () => {
   // a phrase is its English until a translation has it, the highest translation wins, and $n takes the arguments
   const english = createState(base);
   expect(phrase(english, "$1 of $2", 3, 12)).toBe("3 of 12");
-  const state = createState(union(base, phrases.of({ "$1 of $2": "$1 von $2", Find: "Suchen" }), Prec.high(phrases.of({ Find: "Finden" }))));
+  const state = createState([base, phrases.of({ "$1 of $2": "$1 von $2", Find: "Suchen" }), Prec.high(phrases.of({ Find: "Finden" }))]);
   expect(phrase(state, "Find")).toBe("Finden");
   expect(phrase(state, "$1 of $2", 3, 12)).toBe("3 von 12");
   expect(phrase(state, "Replace")).toBe("Replace");

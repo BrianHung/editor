@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
@@ -21,7 +20,7 @@ function Probe() {
 test("MentionView shows prefix, label and data-* state", async () => {
   // MentionView shows the prefix and label, its state as data-*, and data-selected while selected
   render(
-    <Editor.Root extension={union(basicSetup(), mentions())} defaultContent='<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada</span></p>'>
+    <Editor.Root extensions={[basicSetup(), mentions()]} defaultContent='<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada</span></p>'>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -42,7 +41,7 @@ test("MentionView shows prefix, label and data-* state", async () => {
 test("an unlabelled page mention shows its url", async () => {
   render(
     <Editor.Root
-      extension={union(basicSetup(), mentions())}
+      extensions={[basicSetup(), mentions()]}
       defaultContent='<p><span data-node="mention" data-kind="page" data-id="p1" data-url="https://example.com/plan"></span></p>'
     >
       <Editor.Content />
@@ -59,7 +58,7 @@ test("a date mention shows a relative day that rolls over", async () => {
   try {
     render(
       <Editor.Root
-        extension={union(basicSetup(), mentions(), dateMentions({ locale: "en-US" }))}
+        extensions={[basicSetup(), mentions(), dateMentions({ locale: "en-US" })]}
         defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-10" data-date="2026-12-10">@December 10, 2026</span> <span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
       >
         <Editor.Content />
@@ -87,7 +86,7 @@ test("without date mentions a date shows as text", async () => {
   // without date mentions, MentionView shows a date as written out, and it opens nothing
   render(
     <Editor.Root
-      extension={union(basicSetup(), mentions())}
+      extensions={[basicSetup(), mentions()]}
       defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
     >
       <Editor.Content />
@@ -113,7 +112,7 @@ test("useDatePicker needs dateMentions", () => {
   const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
-      <Editor.Root extension={basicSetup()}>
+      <Editor.Root extensions={basicSetup()}>
         <Picker />
       </Editor.Root>,
     ),

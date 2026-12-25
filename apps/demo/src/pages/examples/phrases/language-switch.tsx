@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, phrases, union } from "@editor-components/core";
+import { Compartment, phrases } from "@editor-components/core";
 import { placeholder } from "@editor-components/extensions/placeholder";
 import { Editor, useCompartment } from "@editor-components/react";
 import { useState } from "react";
@@ -14,12 +14,12 @@ const LANGUAGES = {
   en: {
     name: "English",
     label: "Page text",
-    extension: union(phrases.of({}), placeholder({ text: "Type / for blocks" })),
+    extension: [phrases.of({}), placeholder({ text: "Type / for blocks" })],
   },
   de: {
     name: "Deutsch",
     label: "Seitentext",
-    extension: union(
+    extension: [
       phrases.of({
         "Basic blocks": "Grundblöcke",
         "Heading 1": "Überschrift 1",
@@ -35,13 +35,13 @@ const LANGUAGES = {
         "No results": "Keine Ergebnisse",
       }),
       placeholder({ text: "/ für Blöcke eingeben" }),
-    ),
+    ],
   },
 };
 type Language = keyof typeof LANGUAGES;
 const IDS: Language[] = ["en", "de"];
 
-const extension = union(basicSetup(), editorText, language.of(LANGUAGES.en.extension));
+const extension = [basicSetup(), editorText, language.of(LANGUAGES.en.extension)];
 
 /** Swaps the language's extension into the compartment, in a transaction, while it is mounted. */
 function LanguageExtension({ lang }: { lang: Language }) {
@@ -60,7 +60,7 @@ export function LanguageSwitchDemo() {
           </Button>
         ))}
       </div>
-      <Editor.Root extension={extension} defaultContent="<p></p>">
+      <Editor.Root extensions={extension} defaultContent="<p></p>">
         <LanguageExtension lang={lang} />
         {/* A label is a prop, not a phrase: the app passes it in the language it shows. */}
         <Editor.Content aria-label={LANGUAGES[lang].label} className="min-h-24 pl-8" />

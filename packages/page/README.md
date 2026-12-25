@@ -13,11 +13,10 @@ The `/react` entry also needs `@editor-components/react`.
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { pageAttrs, pageAttrsOf } from "@editor-components/page";
 
-const extension = union(basicSetup(), pageAttrs());
+const extension = [basicSetup(), pageAttrs()];
 
 pageAttrs.set({ fullWidth: true, font: "serif" })(view.state, view.dispatch);
 pageAttrsOf(view.state).font; // "serif"
@@ -47,7 +46,7 @@ The editor's element gets `data-font` and `data-small-text`, which the registry'
 Backspace at the start of the next block, or Delete at the end of the title, joins that block's text to the title. Content the title can't hold, such as a mention, isn't joined; the cursor moves instead. HTML without a title element puts its first line of text in the title. `pageTitleOf(state)` returns the title as text, or null without a title node.
 
 ```ts fragment
-const extension = union(basicSetup(), pageAttrs(), pageTitle({ placeholder: "New page" }));
+const extension = [basicSetup(), pageAttrs(), pageTitle({ placeholder: "New page" })];
 ```
 
 ## Header
@@ -58,7 +57,7 @@ const extension = union(basicSetup(), pageAttrs(), pageTitle({ placeholder: "New
 import { Editor } from "@editor-components/react";
 import { PageHeader, usePageHeader } from "@editor-components/page/react";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Header />
   <Editor.Content />
 </Editor.Root>;

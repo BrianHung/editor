@@ -5,7 +5,7 @@ import { codeBlock } from "@editor-components/code-block";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { autocompletion } from "@editor-components/autocomplete";
-import { keymap, Prec, union } from "@editor-components/core";
+import { keymap, Prec } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { markdownMarks } from "@editor-components/extensions/markdown-marks";
 import { linkPopover } from "@editor-components/link-popover";
@@ -48,34 +48,33 @@ const pastedOrFile = (attachment: { pasted: boolean }) =>
     <MessageComposer.Attachment />
   );
 
-const claudeMessage = () =>
-  union(
-    autocompletion({ sources: [claudeCompletions] }),
-    Prec.high(mentions({ kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } }, backspace: "select" })),
-    claudeMentionChips,
-    // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
-    // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
-    // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts
-    // with a line after it, in plain grey, as claude.ai doesn't color code in its box (so no `codeHighlights`);
-    // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
-    // and `code` and ~~struck~~ drop their markers.
-    composer({ attachments: true }),
-    composer.pasteAsAttachment(),
-    composer.sendOnEnter(),
-    composer.newLineOnShiftEnter(),
-    Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
-    linkPopover.edit.keys([]),
-    message({
-      blocks: ["list", "quote", "code"],
-      // Tab leaves the box, as on claude.ai.
-      code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
-      leaveCode: union(codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()),
-      // A pasted table as tab-separated lines, as claude.ai takes one.
-      tableText: "lines",
-      history: { split: history.split.word },
-    }),
-    markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
-  );
+const claudeMessage = () => [
+  autocompletion({ sources: [claudeCompletions] }),
+  Prec.high(mentions({ kinds: { ...mentions.defaultKinds, skill: { prefix: "/" } }, backspace: "select" })),
+  claudeMentionChips,
+  // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
+  // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
+  // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts
+  // with a line after it, in plain grey, as claude.ai doesn't color code in its box (so no `codeHighlights`);
+  // undo a word at a time; **bold** and *italic* show their asterisks while the caret is in them,
+  // and `code` and ~~struck~~ drop their markers.
+  composer({ attachments: true }),
+  composer.pasteAsAttachment(),
+  composer.sendOnEnter(),
+  composer.newLineOnShiftEnter(),
+  Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
+  linkPopover.edit.keys([]),
+  message({
+    blocks: ["list", "quote", "code"],
+    // Tab leaves the box, as on claude.ai.
+    code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
+    leaveCode: [codeBlock.exitOnClosingFence(), codeBlock.exitOnArrowDown()],
+    // A pasted table as tab-separated lines, as claude.ai takes one.
+    tableText: "lines",
+    history: { split: history.split.word },
+  }),
+  markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
+];
 
 function Voice() {
   return (
@@ -156,7 +155,7 @@ function HintingBox({ placeholder, ...props }: ComponentProps<typeof MessageComp
 export function ClaudeBox(props: ClaudeBoxProps) {
   const [extension] = useState(claudeMessage);
   return (
-    <Editor.Root extension={extension}>
+    <Editor.Root extensions={extension}>
       <Box {...props} />
     </Editor.Root>
   );
@@ -256,7 +255,7 @@ export function ClaudeComposer({ placeholder, onSend, streaming, onStop, docked,
   // The model and mode menus are in the editor too, so closing them gives the text its focus back.
   return (
     <ModelChoiceProvider>
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <Scope {...props}>
           <Box docked={docked} placeholder={placeholder} onSend={onSend} streaming={streaming} onStop={onStop}>
             {children}

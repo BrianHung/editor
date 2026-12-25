@@ -1,5 +1,4 @@
 import { composer, type SentMessage } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
@@ -41,19 +40,19 @@ const upload: MediaUploader = (file, { onProgress, signal }) =>
  */
 export function AttachmentsDemo() {
   const [sent, setSent] = React.useState<{ doc: SentMessage["doc"]; files: string[] }[]>([]);
-  const [extension] = React.useState(() => union(composer({ attachments: true }), message()));
+  const [extension] = React.useState(() => [composer({ attachments: true }), message()]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((message, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
         <div key={i} data-testid="sent" className="flex flex-col gap-1 self-end rounded-2xl bg-muted px-3.5 py-2 text-sm">
-          {composer.messageText(message.doc) && <Message extension={shown} content={message.doc} />}
+          {composer.messageText(message.doc) && <Message extensions={shown} content={message.doc} />}
           {message.files.map((name) => (
             <span key={name}>📎 {name}</span>
           ))}
         </div>
       ))}
-      <Editor.Root extension={extension}>
+      <Editor.Root extensions={extension}>
         <MessageComposer
           placeholder="Message, or paste a file"
           upload={upload}

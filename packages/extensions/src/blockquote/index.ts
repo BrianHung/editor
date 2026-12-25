@@ -1,18 +1,5 @@
 import type { NodeSpec } from "prosemirror-model";
-import {
-  Command,
-  Prec,
-  toggleWrap,
-  enter,
-  inputRule,
-  isActive,
-  nodeSpecs,
-  union,
-  type Extension,
-  insertParagraph,
-  isInCode,
-  sameFor,
-} from "@editor-components/core";
+import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, type Extension, insertParagraph, isInCode, sameFor } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
@@ -64,27 +51,26 @@ const blockquoteSpecs = {
 
 // Made once for each set of options, so the feature added twice adds the same parts.
 const blockquoteParts = sameFor(
-  (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension =>
-    union(
-      onEnter === "exit" ? enter.handler.of(leaveQuote) : union(),
-      nodeSpecs.of(blockquoteSpecs),
-      toggleBlockquote.keyBinding,
-      inputRule.compute([], ({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
-      blockType.of({
-        id: "quote",
-        title: "Quote",
-        description: "Capture a quote.",
-        group: "block",
-        keywords: ["blockquote"],
-        icon: "quote",
-        markdown: trigger,
-        command: toggleBlockquote,
-        node: "blockquote",
-        turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
-        active: (state) => isActive(state, "blockquote"),
-      }),
-      blockquote.markdown,
-    ),
+  (trigger: Exclude<BlockquoteOptions["trigger"], undefined>, onEnter: Exclude<BlockquoteOptions["enter"], undefined>): Extension => [
+    onEnter === "exit" ? enter.handler.of(leaveQuote) : [],
+    nodeSpecs.of(blockquoteSpecs),
+    toggleBlockquote.keyBinding,
+    inputRule.compute([], ({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+    blockType.of({
+      id: "quote",
+      title: "Quote",
+      description: "Capture a quote.",
+      group: "block",
+      keywords: ["blockquote"],
+      icon: "quote",
+      markdown: trigger,
+      command: toggleBlockquote,
+      node: "blockquote",
+      turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
+      active: (state) => isActive(state, "blockquote"),
+    }),
+    blockquote.markdown,
+  ],
 );
 
 /** A quote: `> ` as you type (or `" `), ⌘⇧9, `blockquote.toggle`, and Enter as `enter` says. */

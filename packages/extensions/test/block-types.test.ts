@@ -1,4 +1,4 @@
-import { type Content, createState, type Extension, nodeSpecs, union } from "@editor-components/core";
+import { type Content, createState, type Extension, nodeSpecs } from "@editor-components/core";
 import { activeBlockTypeOf, blockType, blockTypesOf } from "../src/block-types";
 import { flatList } from "../src/flat-list";
 import { heading as headingFeature } from "../src/heading";
@@ -20,7 +20,7 @@ const heading = () =>
       toDOM: (node) => [`h${node.attrs.level}`, 0],
     },
   });
-const basics = () => union(doc(), text(), paragraph(), heading());
+const basics = () => [doc(), text(), paragraph(), heading()];
 
 /** A plain ProseMirror view of the extension's state. */
 const mount = (extension: Extension, content?: Content) => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -103,7 +103,7 @@ describe("activeBlockTypeOf", () => {
 describe("blockTypesOf", () => {
   test("an unclaimed paragraph reports as Text, first", () => {
     // reports Text for a schema with a paragraph that no extension gave a block type, first, and the same list each time
-    const state = createState(union(basics(), blockType.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
+    const state = createState([basics(), blockType.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })]);
     const types = blockTypesOf(state);
     expect(types.map((type) => [type.id, type.node, type.attrs])).toEqual([
       ["text", "paragraph", undefined],
@@ -117,13 +117,13 @@ describe("blockTypesOf", () => {
   test("an extension's paragraph type stands", () => {
     // an extension's own paragraph type stands, and a schema without a paragraph gets none
     const own = { id: "text", title: "Body", group: "text", node: "paragraph", shortcut: "Mod-Alt-0" };
-    expect(blockTypesOf(createState(union(basics(), blockType.of(own))))).toEqual([own]);
-    const noParagraph = union(nodeSpecs.of({ doc: { content: "heading+" } }), text(), heading());
+    expect(blockTypesOf(createState([basics(), blockType.of(own)]))).toEqual([own]);
+    const noParagraph = [nodeSpecs.of({ doc: { content: "heading+" } }), text(), heading()];
     expect(blockTypesOf(createState(noParagraph))).toEqual([]);
   });
 
   test("a block's keys move with its command, in the menus too", () => {
-    const moved = union(headingFeature.toggle({ level: 4 }).keys([]), flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]), pageSetup({ lists: "flat" }));
+    const moved = [headingFeature.toggle({ level: 4 }).keys([]), flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]), pageSetup({ lists: "flat" })];
     const { view, press } = page("<p>x</p>", "x", moved);
     const keys = Object.fromEntries(blockTypesOf(view.state).map((type) => [type.id, type.shortcut]));
     expect([keys["heading-1"], keys["heading-4"], keys["to-do-list"], keys["bulleted-list"]]).toEqual(["Mod-Alt-1", undefined, "Mod-Alt-4", "Mod-Shift-8"]);

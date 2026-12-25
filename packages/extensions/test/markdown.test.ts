@@ -1,4 +1,4 @@
-import { union, createState } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import { typography } from "../src/typography";
@@ -8,7 +8,7 @@ import type { Node, Schema } from "prosemirror-model";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup(union(pageSetup(), typography()), content));
+const page = (content: Parameters<typeof setup>[1] = ({ doc, p }) => doc(p())) => (current = setup([pageSetup(), typography()], content));
 
 describe("Markdown as you type", () => {
   test("~text~ strikes; arrows and signs replace their pairs", () => {

@@ -1,5 +1,5 @@
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
-import { attrsReader, Command, type Extension, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, union, sameFor } from "@editor-components/core";
+import { attrsReader, Command, type Extension, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, sameFor } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { textblockRule, nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -58,7 +58,7 @@ export function heading(options: HeadingOptions = {}): Extension {
 // Made once for each number of levels, so the feature added twice adds the same parts.
 const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
-  return union(
+  return [
     nodeSpecs.of(headingSpecs),
     ...range.map((level) => toggleHeading({ level }).keyBinding),
     inputRule.compute([], ({ schema }) =>
@@ -81,7 +81,7 @@ const headingParts = sameFor((levels: number): Extension => {
       }),
     ),
     heading.markdown,
-  );
+  ];
 });
 
 /** Headings as `#` to `######`. Setext headings (underlined with `===`) read as headings too. */

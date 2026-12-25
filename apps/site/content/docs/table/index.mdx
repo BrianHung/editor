@@ -74,16 +74,15 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { table } from "@editor-components/table";
 import { TableControls } from "@/components/ui/table-controls";
 
-const extension = union(basicSetup(), table());
+const extension = [basicSetup(), table()];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <TableControls />
 </Editor.Root>
@@ -101,7 +100,7 @@ The + bars add a row or column at the end. Drag one out to add several, or back 
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
-The table's keys run before other extensions' Tab, wherever it is in the `union`. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own (`table`, `table_row`, `table_cell`, `table_header`), so its commands work unchanged.
+The table's keys run before other extensions' Tab, wherever it is in the extensions array. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own (`table`, `table_row`, `table_cell`, `table_header`), so its commands work unchanged.
 
 ## Composition
 

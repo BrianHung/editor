@@ -1,5 +1,5 @@
 // Linear's text: its copy of registry/editor-text.ts.
-import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext, union } from "@editor-components/core";
+import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
 import type { Mark, Node } from "prosemirror-model";
 import { cn } from "@/lib/utils";
 
@@ -161,7 +161,7 @@ const checkbox = cn(
   "aria-checked:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2010%208%27%3E%3Cpath%20d=%27M3.47%205.708%201.884%204.122a.576.576%200%200%200-.815.815l1.996%201.994a.576.576%200%200%200%20.815%200L8.931%201.883a.576.576%200%200%200-.815-.814z%27/%3E%3C/svg%3E')_1px_2px/10px_9px_no-repeat]",
 );
 
-export const editorText = union(
+export const editorText = [
   nodeContext(),
   contentAttributes.of({ class: document }),
   decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
@@ -602,4 +602,4 @@ export const editorText = union(
       deletion: "data-id:text-destructive data-id:line-through",
     }),
   ),
-);
+];

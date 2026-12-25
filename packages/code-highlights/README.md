@@ -13,15 +13,14 @@ npm install @editor-components/code-highlights @pierre/highlights@^0.6.0
 ## Usage
 
 ```ts
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { codeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 
-const extension = union(
+const extension = [
   basicSetup(),
   codeHighlights({ highlighter: () => import("@pierre/highlights"), loadLanguage }),
-);
+];
 ```
 
 A block is highlighted in its `language`. A block without a language, or in a language Pierre has no lexer for, stays plain.

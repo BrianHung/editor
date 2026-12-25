@@ -23,7 +23,6 @@ import {
   Prec,
   setBlockType,
   toggleMark,
-  union,
 } from "../src";
 import { textOf } from "../src/serialize";
 import { isRemoteTransaction, nodeComponents, rebaseTransaction, resolveExtension } from "../src/binding";
@@ -45,8 +44,8 @@ const heading = () =>
       toDOM: (node) => [`h${node.attrs.level}`, 0],
     },
   });
-const bold = () => union(markSpecs.of({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }), keymap.of({ "Mod-b": toggleMark("bold") }));
-const basics = () => union(doc(), text(), paragraph(), heading(), bold());
+const bold = () => [markSpecs.of({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }), keymap.of({ "Mod-b": toggleMark("bold") })];
+const basics = () => [doc(), text(), paragraph(), heading(), bold()];
 
 /** prosemirror-test-builder's builders for `basics()`: `b.doc(b.p("he<a>llo"))`, its tags read back from `.tag`. */
 const b = tagged(basics());
@@ -74,18 +73,18 @@ describe("createState", () => {
   });
 
   test("a higher-priority node is its group's default block", () => {
-    expect(createState(union(doc(), text(), paragraph(), Prec.high(heading()))).doc.toString()).toBe("doc(heading)");
+    expect(createState([doc(), text(), paragraph(), Prec.high(heading())]).doc.toString()).toBe("doc(heading)");
   });
 
   test("the first definition of a name wins", () => {
     const mine = nodeSpecs.of({ paragraph: { content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] } });
-    const { schema } = resolveExtension(union(Prec.high(mine), basics()));
+    const { schema } = resolveExtension([Prec.high(mine), basics()]);
     expect(schema.nodes.paragraph!.spec.toDOM!(schema.nodes.paragraph!.create())).toEqual(["div", { class: "mine" }, 0]);
   });
 
   test("a missing doc or text node names the missing extension", () => {
-    expect(() => resolveExtension(union(text(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-doc-node" }));
-    expect(() => resolveExtension(union(doc(), paragraph()))).toThrow(expect.objectContaining({ code: "core/no-text-node" }));
+    expect(() => resolveExtension([text(), paragraph()])).toThrow(expect.objectContaining({ code: "core/no-doc-node" }));
+    expect(() => resolveExtension([doc(), paragraph()])).toThrow(expect.objectContaining({ code: "core/no-text-node" }));
   });
 
   test("starts from HTML, JSON or a node with the cursor placed", () => {
@@ -99,7 +98,7 @@ describe("createState", () => {
 
   test("a node from a richer schema comes in as its nearest blocks", () => {
     const written = createState(basics(), { content: "<h2>Plan</h2><p>a <strong>bold</strong> step</p>" }).doc;
-    const shown = createState(union(doc(), text(), paragraph()), { content: written });
+    const shown = createState([doc(), text(), paragraph()], { content: written });
     expect(shown.doc.toString()).toBe('doc(paragraph("Plan"), paragraph("a bold step"))');
   });
 });
@@ -107,7 +106,7 @@ describe("createState", () => {
 describe("priority", () => {
   test("a key handled higher never reaches a lower extension", () => {
     const seen: string[] = [];
-    const view = mount(union(basics(), keymap.of({ Enter: () => (seen.push("low"), true) }), Prec.high(keymap.of({ Enter: () => (seen.push("high"), true) }))));
+    const view = mount([basics(), keymap.of({ Enter: () => (seen.push("low"), true) }), Prec.high(keymap.of({ Enter: () => (seen.push("high"), true) }))]);
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
     expect(seen).toEqual(["high"]);
     view.destroy();
@@ -117,14 +116,14 @@ describe("priority", () => {
     const view = nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) });
     const component = nodeComponents.of({ heading: "heading component" });
     const drawn = (ext: Extension) => {
-      const { plugins, components } = resolveExtension(union(basics(), ext));
+      const { plugins, components } = resolveExtension([basics(), ext]);
       const views = plugins.flatMap((p) => Object.keys(p.props.nodeViews ?? {}));
       return { views, components: Object.keys(components.nodes) };
     };
-    expect(drawn(union(view, component))).toEqual({ views: ["heading"], components: [] });
-    expect(drawn(union(component, view))).toEqual({ views: [], components: ["heading"] });
-    expect(drawn(union(component, Prec.high(view)))).toEqual({ views: ["heading"], components: [] });
-    expect(drawn(union(view, Prec.high(component)))).toEqual({ views: [], components: ["heading"] });
+    expect(drawn([view, component])).toEqual({ views: ["heading"], components: [] });
+    expect(drawn([component, view])).toEqual({ views: [], components: ["heading"] });
+    expect(drawn([component, Prec.high(view)])).toEqual({ views: ["heading"], components: [] });
+    expect(drawn([view, Prec.high(component)])).toEqual({ views: [], components: ["heading"] });
   });
 });
 
@@ -180,7 +179,7 @@ test("changedRanges counts content changes with empty maps", () => {
       parseDOM: [{ tag: "a[href]", getAttrs: (d) => ({ href: d.getAttribute("href") }) }],
     },
   });
-  const state = stateOf(union(basics(), link), ({ a, doc, p }) => doc(p("one"), p(a({ href: "a" }, "ab"), "c")));
+  const state = stateOf([basics(), link], ({ a, doc, p }) => doc(p("one"), p(a({ href: "a" }, "ab"), "c")));
   const over = state.tr.addMark(6, 9, state.schema.marks.link!.create({ href: "b" }));
   const after = state.apply(over);
   // prosemirror-transform inverts it into a step of several mark steps, a class it doesn't export.
@@ -239,7 +238,7 @@ test("changedMapping keeps two far-apart changes apart", () => {
   expect(mapping.map(doc.content.size)).toBe(doc.content.size + 3);
   // Inside a block both changed nodes share, by its content: a nested change is narrowed too.
   const blockquote = nodeSpecs.of({ blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] } });
-  const nested = stateOf(union(basics(), blockquote), ({ doc, p, quote }) => doc(quote(p("one"), p("two")), p("three")));
+  const nested = stateOf([basics(), blockquote], ({ doc, p, quote }) => doc(quote(p("one"), p("two")), p("three")));
   const quote = nested.doc.child(0);
   const inner = quote.copy(quote.content.replaceChild(1, edit(quote.child(1), "X")));
   const deep = nested.tr.replaceWith(0, nested.doc.content.size, nested.doc.content.replaceChild(0, inner));
@@ -264,10 +263,7 @@ test("effects map through later steps or are dropped", () => {
 
 test("rebaseTransaction moves steps and effects, keeps meta", () => {
   // rebaseTransaction: steps and effects over what was applied since; ProseMirror's meta kept, an unknown key not, a plugin's own refused
-  const extension = union(
-    basics(),
-    plugin.compute([], () => history()),
-  );
+  const extension = [basics(), plugin.compute([], () => history())];
   const state = stateOf(extension, ({ doc, p }) => doc(p("hello world")));
   const at = StateEffect.define<number>({ name: "at", map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
@@ -288,12 +284,7 @@ test("rebaseTransaction moves steps and effects, keeps meta", () => {
 test("isRemoteTransaction reads effects and binding marks", () => {
   // isRemoteTransaction: the remote effect, a binding's own mark through remoteTransaction, and not a local edit kept out of history
   const sync = new PluginKey("sync");
-  const state = createState(
-    union(
-      basics(),
-      remoteTransaction.of((tr) => tr.getMeta(sync)?.origin === "peer"),
-    ),
-  );
+  const state = createState([basics(), remoteTransaction.of((tr) => tr.getMeta(sync)?.origin === "peer")]);
   const tr = () => state.tr.insertText("x", 1);
   expect(isRemoteTransaction(StateEffect.add(tr(), remoteEffect.of(true)), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
@@ -306,16 +297,14 @@ test("isRemoteTransaction reads effects and binding marks", () => {
 
 describe("input rules", () => {
   test("all input rules share one plugin for undoInputRule", () => {
-    const view = mount(
-      union(
-        basics(),
-        inputRule.compute(
-          [],
-          ({ schema }) => new InputRule(/^#\s$/, (state, _m, start, end) => state.tr.delete(start, end).setBlockType(start, start, schema.nodes.heading!)),
-        ),
-        inputRule.of(new InputRule(/->$/, "→")),
+    const view = mount([
+      basics(),
+      inputRule.compute(
+        [],
+        ({ schema }) => new InputRule(/^#\s$/, (state, _m, start, end) => state.tr.delete(start, end).setBlockType(start, start, schema.nodes.heading!)),
       ),
-    );
+      inputRule.of(new InputRule(/->$/, "→")),
+    ]);
     expect(view.state.plugins.filter((p) => (p.spec as { isInputRules?: boolean }).isInputRules)).toHaveLength(1);
     type(view, "# ");
     expect(view.state.doc.toString()).toBe("doc(heading)");
@@ -328,7 +317,7 @@ describe("input rules", () => {
 
   test("Backspace takes back the last rule, bound once", () => {
     // Backspace takes back the rule that just fired, bound once however many extensions add rules
-    const view = mount(union(basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))));
+    const view = mount([basics(), inputRule.of(new InputRule(/->$/, "→")), inputRule.of(new InputRule(/<-$/, "←"))]);
     expect(deleteBackward.handler.get(view.state).filter((handler) => handler === undoInputRule)).toHaveLength(1);
     type(view, "a<-");
     expect(deleteBackward(view.state, view.dispatch)).toBe(true);
@@ -351,7 +340,7 @@ describe("node attributes", () => {
       parseDOM: (dom) => dom.style.textAlign || null,
     });
     const id = nodeAttr.of({ type: "*", attr: "id", default: null, toDOM: "data-id" });
-    const view = mount(union(basics(), align, id), '<p style="text-align: center" data-id="a">x</p><h1 data-id="b">y</h1>');
+    const view = mount([basics(), align, id], '<p style="text-align: center" data-id="a">x</p><h1 data-id="b">y</h1>');
     const [p, h] = [view.state.doc.child(0), view.state.doc.child(1)];
     expect(p.attrs).toEqual({ align: "center", id: "a" });
     expect(h.attrs).toEqual({ level: 1, id: "b" });
@@ -367,7 +356,7 @@ describe("resolving again", () => {
     // hands back a state's plugins, the input rules' and node views' included, and makes another editor its own
     const each: Plugin[] = [];
     const made = plugin.compute([], () => each[each.push(new Plugin({})) - 1] ?? []);
-    const ext = union(basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) }));
+    const ext = [basics(), made, rule(), nodeViews.of({ heading: () => ({ dom: document.createElement("h1") }) })];
     const state = createState(ext);
     const again = resolveExtension(ext, { schema: state.schema, state }).plugins;
     expect(again.every((p, i) => p === state.plugins[i])).toBe(true);
@@ -382,7 +371,7 @@ describe("resolving again", () => {
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
-    const resolved = resolveExtension(union(basics(), plugin.of(a), plugin.of(b), plugin.of(new Plugin({ key: new PluginKey("one") }))));
+    const resolved = resolveExtension([basics(), plugin.of(a), plugin.of(b), plugin.of(new Plugin({ key: new PluginKey("one") }))]);
     expect(resolved.plugins).toContain(a);
     expect(resolved.plugins).not.toContain(b);
     // A key made apart is another key, however it is named. The others are the transaction log's
@@ -394,8 +383,8 @@ describe("resolving again", () => {
   test("a running schema refuses nodes or marks it lacks", () => {
     // against a running editor's schema, a node or mark it lacks is refused, not left out
     const { schema } = resolveExtension(basics());
-    expect(() => resolveExtension(union(basics(), markSpecs.of({ italic: {} })), { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
-    expect(() => resolveExtension(union(basics(), keymap.of({ F2: () => true })), { schema: schema })).not.toThrow();
+    expect(() => resolveExtension([basics(), markSpecs.of({ italic: {} })], { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
+    expect(() => resolveExtension([basics(), keymap.of({ F2: () => true })], { schema: schema })).not.toThrow();
   });
 });
 

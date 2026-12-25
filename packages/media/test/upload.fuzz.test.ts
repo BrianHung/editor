@@ -1,5 +1,5 @@
 import { basicSetup } from "@editor-components/basic";
-import { Compartment, type EditorMode, StateEffect, mode, plugin, undo, union } from "@editor-components/core";
+import { Compartment, type EditorMode, StateEffect, mode, plugin, undo } from "@editor-components/core";
 
 import { setup } from "@editor-components/test-utils";
 import { history } from "@editor-components/extensions/history";
@@ -74,7 +74,7 @@ async function execute(actions: Action[]) {
     });
   let locked = false;
   const lock = plugin.of(new Plugin({ filterTransaction: (tr) => !(locked && tr.docChanged) }));
-  const ed = setup(union(basicSetup(), image({ upload }), file({ upload }), mode({ mode: "edit" }), lock), PAGE);
+  const ed = setup([basicSetup(), image({ upload }), file({ upload }), mode({ mode: "edit" }), lock], PAGE);
   const { view } = ed;
   const errors: string[] = [];
   const fail = (message: string) => errors.push(`${message}:\n${view.state.doc}`);
@@ -196,7 +196,7 @@ test("a second successful replacement undoes in one step", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
   const finishes: ((src: string) => void)[] = [];
   const upload: MediaUploader = () => new Promise((resolve) => finishes.push((src) => resolve({ src })));
-  const { view, destroy } = setup(union(basicSetup(), file({ upload })), PAGE);
+  const { view, destroy } = setup([basicSetup(), file({ upload })], PAGE);
   view.dispatch(history.isolate(view.state.tr));
   const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
   void mediaBlock.replace(view, pdf("first.pdf"), 0);
@@ -230,7 +230,7 @@ test("a swapped uploadPresence is the one used", async () => {
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
   const slot = Compartment.define("slot");
-  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), ({ doc, p }) => doc(p()));
+  const { view, destroy } = setup([basicSetup(), image(), slot.of(uploadPresence.of(first.presence))], ({ doc, p }) => doc(p()));
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
   view.dispatch(StateEffect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
@@ -247,7 +247,7 @@ test("a swapped uploadPresence is the one used", async () => {
 // Word, Excel, PowerPoint and Numbers on macOS (and Google Sheets in Chrome) put a PNG picture of
 // the copied text beside its HTML, which Chrome lists in `clipboardData.files`.
 test("office-app text with a picture pastes as text", () => {
-  const ed = setup(union(basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })), ({ doc, p }) => doc(p()));
+  const ed = setup([basicSetup(), image({ upload: async () => ({ src: `${CDN}x.png` }) })], ({ doc, p }) => doc(p()));
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {
     files: [new File(["png"], "image.png", { type: "image/png" })],

@@ -79,14 +79,13 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(composer(), message());
+const extension = [composer(), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer placeholder="Message" onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Content />
     <MessageComposer.Footer>
@@ -127,7 +126,7 @@ The box goes inside an editor. Every other part, and any control of yours, goes 
 import { Editor } from "@editor-components/react";
 import { MessageComposer } from "@/components/message-composer";
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer>
     <MessageComposer.Header />
     <MessageComposer.Attachments />
@@ -179,13 +178,12 @@ Enter sends, Shift+Enter starts a new line, and Escape cancels an edit. To send 
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>;
 ```
@@ -216,16 +214,15 @@ With `composer({ attachments: true })` and `upload`, pasted, dropped and picked 
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const upload: MediaUploader = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
 
-const extension = union(composer({ attachments: true }), message());
+const extension = [composer({ attachments: true }), message()];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer upload={upload} onSend={({ doc, attachments }) => save({ content: doc.toJSON(), files: attachments.flatMap((a) => a.src ?? []) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
@@ -253,13 +250,12 @@ With `composer.pasteAsAttachment({ minLength })`, a long paste goes to the tray 
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const extension = union(composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 }));
+const extension = [composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 })];
 
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Attachments>{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}</MessageComposer.Attachments>
     <MessageComposer.Content />
@@ -278,7 +274,7 @@ While a reply streams, set `streaming`. The box keeps its text but doesn't send,
 ### Edit mode
 
 ```tsx
-<Editor.Root extension={extension} defaultContent={doc}>
+<Editor.Root extensions={extension} defaultContent={doc}>
   <MessageComposer editing onSend={save} onCancel={() => save(null)}>
     <MessageComposer.Content autoFocus />
     <MessageComposer.Footer>
@@ -299,15 +295,14 @@ Escape cancels. The send key saves and leaves the text in place. `autoFocus` foc
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { useRef, useState } from "react";
 import { messageView, Message } from "@/components/message";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const box = union(composer(), composer.editLastOnArrowUp(), message());
-const edit = union(composer(), message());
+const box = [composer(), composer.editLastOnArrowUp(), message()];
+const edit = [composer(), message()];
 const shown = messageView();
 
 interface Post {
@@ -328,7 +323,7 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
     <>
       {messages.map((m) =>
         m.id === editing ? (
-          <Editor.Root key={m.id} extension={edit} defaultContent={m.doc}>
+          <Editor.Root key={m.id} extensions={edit} defaultContent={m.doc}>
             <MessageComposer editing onSend={({ doc }) => {
               update(m.id, doc);
               close();
@@ -343,10 +338,10 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
             </MessageComposer>
           </Editor.Root>
         ) : (
-          <Message key={m.id} extension={shown} content={m.doc} />
+          <Message key={m.id} extensions={shown} content={m.doc} />
         ),
       )}
-      <Editor.Root extension={box}>
+      <Editor.Root extensions={box}>
         <MessageComposer onSend={({ doc }) => post(doc)} onEditLast={() => setEditing(mine.at(-1)?.id ?? null)}>
           <MessageComposer.Content ref={text} />
           <MessageComposer.Footer>
@@ -369,11 +364,10 @@ Every send runs the named command `composer.send`, from the key, `MessageCompose
 
 ```tsx
 import { composer } from "@editor-components/composer";
-import { union } from "@editor-components/core";
 import { message, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
-const extension = union(composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
+const extension = [composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message()];
 
 <MessageComposer onSend={({ doc }) => post(doc.toJSON())} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
@@ -399,7 +393,7 @@ import { Composer } from "@editor-components/composer/react";
 import { useEditorDispatch, viewComponentsOf } from "@editor-components/react";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 
-// `state` is the app's own, made with `createState(union(composer(), ownedView(), …))`.
+// `state` is the app's own, made with `createState([composer(), ownedView(), …])`.
 const dispatchTransaction = useEditorDispatch(setState);
 
 <ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
@@ -589,14 +583,13 @@ Import the parts and assemble them:
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { union } from "@editor-components/core";
 import { composer } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { Editor } from "@editor-components/react";
 
-const box = union(basicSetup(), composer({ attachments: true }));
+const box = [basicSetup(), composer({ attachments: true })];
 
-<Editor.Root extension={box}>
+<Editor.Root extensions={box}>
   <Composer.Root placeholder="Write a message" onSend={({ doc }) => post(doc.toJSON())}>
     <Composer.Header>
       <Composer.Attachments>

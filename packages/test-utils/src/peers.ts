@@ -1,4 +1,4 @@
-import { createState, StateEffect, type Extension, plugin, union, changedMapping, skipHistory } from "@editor-components/core";
+import { createState, StateEffect, type Extension, plugin, changedMapping, skipHistory } from "@editor-components/core";
 import { applyDispatch, recordTransactions, positionFinder, remoteEffect } from "@editor-components/core/binding";
 
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -61,14 +61,7 @@ export function collabPeers(
   const log: { step: Record<string, unknown>; client: string }[] = [];
   const members = Object.entries(extensions).map(([name, extension]) => {
     const state = createState(
-      wholeDocument
-        ? findPositions
-          ? union(extension, followSteps)
-          : extension
-        : union(
-            extension,
-            plugin.compute([], () => collab({ clientID: name })),
-          ),
+      wholeDocument ? (findPositions ? [extension, followSteps] : extension) : [extension, plugin.compute([], () => collab({ clientID: name }))],
       { content: typeof content === "function" ? docOf(extension, content) : content },
     );
     // What runs prosemirror-collab: the state itself, or the copy beside it.

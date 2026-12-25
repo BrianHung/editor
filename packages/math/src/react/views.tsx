@@ -1,8 +1,8 @@
+import type { Extension } from "@editor-components/core";
 import { joinProps, type NodeViewComponentProps, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
 import { forwardRef, type ReactNode, useMemo } from "react";
 import { type MathEditMode, math as baseMath, type MathOptions } from "@editor-components/math";
 import { renderMath, useKatex } from "./render";
-import { union } from "@editor-components/core";
 import { nodeComponents } from "@editor-components/core/binding";
 
 /** A node view's props, with the open equation's node decoration (`data-editing`) merged in. */
@@ -99,8 +99,8 @@ export const MathBlockView = forwardRef<HTMLDivElement, NodeViewComponentProps>(
 });
 
 /** `math()` from the root entry, drawn with React (`math.views`). */
-export function math(options: MathOptions = {}) {
-  return union(baseMath(options), math.views);
+export function math(options: MathOptions = {}): Extension {
+  return [baseMath(options), math.views];
 }
 
 /**

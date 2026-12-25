@@ -1,4 +1,4 @@
-import { plugin, union } from "@editor-components/core";
+import { plugin, type Extension } from "@editor-components/core";
 
 import {
   type CommentsOptions,
@@ -22,13 +22,8 @@ export { type CommentsOptions, type CommentsState, commentsOf } from "./comments
  * their storage are the app's: load its anchors with `comments.set`, and store what this peer
  * changes from `onChange`.
  */
-export function comments(options?: CommentsOptions) {
-  return union(
-    plugin.compute([], () => commentsPlugin()),
-    commentsListener(options),
-    activeListener(options?.onActiveChange),
-    keptEnds,
-  );
+export function comments(options?: CommentsOptions): Extension {
+  return [plugin.compute([], () => commentsPlugin()), commentsListener(options), activeListener(options?.onActiveChange), keptEnds];
 }
 
 /**

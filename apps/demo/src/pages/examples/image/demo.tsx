@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { image } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";
@@ -7,7 +6,7 @@ import { ImageControls } from "@/components/ui/image-controls";
 import { editorText } from "@/components/editor-text";
 
 // Files become data: URLs here; pass `upload` to send them to your storage instead.
-const extension = union(basicSetup(), editorText, image());
+const extension = [basicSetup(), editorText, image()];
 
 const content = `
   <p>Click the image for its toolbar, or drag its sides to resize it. Drop or paste an image to add one.</p>
@@ -18,7 +17,7 @@ const content = `
 
 export function ImageDemo() {
   return (
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extensions={extension} defaultContent={content}>
       <Editor.Content aria-label="Image demo" className="w-full max-w-xl pl-12" />
       <BlockHandle />
       <ImageControls />

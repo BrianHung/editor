@@ -10,7 +10,6 @@ import {
   type Extension,
   keymap,
   Prec,
-  union,
   plugin,
   effectsIn,
   isInCode,
@@ -625,11 +624,11 @@ export const newLineOnEnter = (): Extension => newLine.keys(["Enter", "Shift-Ent
 
 export const cancelOnEscape = (): Extension => cancelEdit.keys(["Escape"]);
 
-export const recallOnArrows = (): Extension => union(recallPreviousMessage.keys(["ArrowUp"]), recallNextMessage.keys(["ArrowDown"]));
+export const recallOnArrows = (): Extension => [recallPreviousMessage.keys(["ArrowUp"]), recallNextMessage.keys(["ArrowDown"])];
 
 export const editLastOnArrowUp = (): Extension => editLastMessage.keys(["ArrowUp"]);
 
-export const continueListOnSend = (): Extension => union(sendMessage.keyHandler.of(list.continueOrExit), newLine.handler.of(list.continueOrExit));
+export const continueListOnSend = (): Extension => [sendMessage.keyHandler.of(list.continueOrExit), newLine.handler.of(list.continueOrExit)];
 
 /** Options for `pasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {

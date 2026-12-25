@@ -1,5 +1,5 @@
 import { autocompletionOf } from "@editor-components/autocomplete";
-import { createState, union } from "@editor-components/core";
+import { createState } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
@@ -37,7 +37,7 @@ function Completions({ limit }: { limit: number }) {
 
 /** An editor whose state the app keeps, with two parts that each configure the `:` list, either shown or not. */
 function Owned({ a, b }: { a: boolean; b: boolean }) {
-  const [initial] = useState(() => createState(union(basicSetup(), emoji(), emojiCompletions())));
+  const [initial] = useState(() => createState([basicSetup(), emoji(), emojiCompletions()]));
   const { state, dispatchTransaction } = useOwnedState(initial);
   return (
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>

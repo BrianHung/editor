@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { Command, createState, StateEffect, type Extension, union } from "@editor-components/core";
+import { Command, createState, StateEffect, type Extension } from "@editor-components/core";
 import { dispatchTransaction, remoteEffect } from "@editor-components/core/binding";
 
 import { basicSetup } from "@editor-components/basic";
@@ -38,12 +38,12 @@ function mount(extension: Extension, html: string, from: number, to = from) {
 }
 
 test("blockHandle.openMenu moves with keys(); keys([]) frees ⌘/", () => {
-  const moved = mount(union(basicSetup(), blockHandle(), blockHandle.openMenu.keys(["Mod-j"])), "<p>one</p>", 2);
+  const moved = mount([basicSetup(), blockHandle(), blockHandle.openMenu.keys(["Mod-j"])], "<p>one</p>", 2);
   expect(press(moved, "Mod-/")).toBe(false);
   expect(press(moved, "Mod-j")).toBe(true);
   expect(blockHandleOf(moved.state)?.menu).toBe("keyboard");
   moved.destroy();
-  const off = mount(union(basicSetup(), blockHandle(), blockHandle.openMenu.keys([])), "<p>one</p>", 2);
+  const off = mount([basicSetup(), blockHandle(), blockHandle.openMenu.keys([])], "<p>one</p>", 2);
   expect(press(off, "Mod-/")).toBe(false);
   expect(blockHandleOf(off.state)?.menu).toBeFalsy();
 });
@@ -57,7 +57,7 @@ function point(view: EditorView, pos: number) {
 
 test("the hovered block lives outside the state", async () => {
   // the hovered block is kept outside the state: following the pointer and hiding it make no transaction; another peer's edit moves it, typing clears it
-  const view = mount(union(basicSetup(), blockHandle()), "<p>one</p><p>two</p>", 2);
+  const view = mount([basicSetup(), blockHandle()], "<p>one</p><p>two</p>", 2);
   const hover = blockHandle.hoverOf(view);
   if (!hover) throw new Error("No hover");
   let transactions = 0;
@@ -84,7 +84,7 @@ test("the hovered block lives outside the state", async () => {
 
 test("each of a transaction's effects is read in order", async () => {
   // each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed
-  const view = mount(union(basicSetup(), blockHandle()), "<p>one</p><p>two</p>", 2);
+  const view = mount([basicSetup(), blockHandle()], "<p>one</p><p>two</p>", 2);
   point(view, 6);
   Command.sequence(blockHandle.openMenuAtPointer, blockHandle.closeMenu, blockHandle.openMenuAtPointer)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe("pointer");
@@ -93,7 +93,7 @@ test("each of a transaction's effects is read in order", async () => {
 });
 
 test("two editors keep their own hovered block and menu", async () => {
-  const extension = union(basicSetup(), blockHandle());
+  const extension = [basicSetup(), blockHandle()];
   const a = mount(extension, "<p>one</p><p>two</p>", 2);
   const b = new EditorView(document.createElement("div"), { state: stateOf(extension, ({ doc, p }) => doc(p("one"), p("two"))), dispatchTransaction });
   await point(a, 6);

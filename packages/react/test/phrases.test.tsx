@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Compartment, phrases, union, StateEffect } from "@editor-components/core";
+import { Compartment, phrases, StateEffect } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
@@ -21,7 +21,7 @@ test("one translation names the DOM, the views and the parts", async () => {
   // one translation names the editor's own DOM, from toDOM and node views to widgets, and its React parts
   render(
     <Editor.Root
-      extension={union(basicSetup(), language.of(german))}
+      extensions={[basicSetup(), language.of(german)]}
       mode="view"
       defaultContent='<div data-node="checklist-item" data-checked="false"><div>milk</div></div><ul data-node="toggle-list"><li><p>more</p></li></ul>'
     >

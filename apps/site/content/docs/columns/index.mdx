@@ -64,17 +64,16 @@ The package has the nodes, keys, commands and drop handling, without React. `/re
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { columns } from "@editor-components/columns";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ColumnControls } from "@/components/ui/column-controls";
 
-const extension = union(basicSetup(), columns());
+const extension = [basicSetup(), columns()];
 ```
 
 ```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <BlockHandle />
   <ColumnControls />

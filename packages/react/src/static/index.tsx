@@ -1,4 +1,4 @@
-import { createState, StateEffect, type Extension, parseContent, skipHistory, union } from "@editor-components/core";
+import { createState, StateEffect, type Extension, parseContent, skipHistory } from "@editor-components/core";
 import { resolveExtension, remoteEffect } from "@editor-components/core/binding";
 
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
@@ -11,11 +11,11 @@ import { drawsComponents, viewComponentsOf } from "../views";
 /** Props for `Editor.Static`. */
 export interface StaticProps {
   /**
-   * What the document is drawn with: its nodes, marks and React node views, the same extension an
-   * editor of it is made with. Read once. Every `Editor.Static` given the same extension value
-   * shares one schema, so make it once (outside the component, or in `useState`), not per render.
+   * What the document is drawn with: its nodes, marks and React node views, the same extensions an
+   * editor of it is made with. Read once. Every `Editor.Static` given the same value shares one
+   * schema, so make it once (outside the component, or in `useState`), not in place each render.
    */
-  extension: Extension;
+  extensions: Extension;
   /** A schema to use rather than one made from the extension (`createState`'s `schema`). Read once. */
   schema?: Schema | undefined;
   /**
@@ -71,13 +71,13 @@ function replaced(state: EditorState, doc: Node): EditorState {
  * A document drawn, not edited, with an editor's node views and styles and no `EditorView`; put
  * `Editor.Content` inside.
  */
-export function Static({ extension: given, schema: givenSchema, content, decorations, children }: StaticProps) {
+export function Static({ extensions: given, schema: givenSchema, content, decorations, children }: StaticProps) {
   const [extension] = useState(() => given);
   const [schema] = useState(() => givenSchema ?? schemaFor(given));
   // react-prosemirror keys its node views with this plugin: a block keeps its key, and its element, across documents.
   const [keys] = useState(() => reactKeys());
   const [drawn, setDrawn] = useState(() => {
-    const made = createState(union(extension, drawsComponents), { schema, content });
+    const made = createState([extension, drawsComponents], { schema, content });
     return { content, state: made.reconfigure({ plugins: [...made.plugins, keys] }) };
   });
   let { state } = drawn;

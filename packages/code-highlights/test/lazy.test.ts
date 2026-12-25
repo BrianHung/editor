@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, StateEffect, plugin, mode, union, effectsIn } from "@editor-components/core";
+import { createState, StateEffect, plugin, mode, effectsIn } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
@@ -42,7 +42,7 @@ test("Pierre loads once on first language, again after failure", async () => {
     if (fail) throw new Error("offline");
     return highlights;
   });
-  const extension = union(basicSetup(), codeHighlights({ highlighter: load }));
+  const extension = [basicSetup(), codeHighlights({ highlighter: load })];
   const state = stateOf(extension, ({ doc, p, pre }) => doc(p("Intro"), pre("plain")));
   const view = new EditorView(document.createElement("div"), { state });
   const spans = () => view.dom.querySelectorAll("span[data-code-token]").length;
@@ -67,7 +67,7 @@ test("loadLanguage highlights alone; read-only never loads Pierre", async () => 
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
-    const extension = union(basicSetup(), codeHighlights({ highlighter: load, loadLanguage }), mode({ mode: editable ? "edit" : "view" }));
+    const extension = [basicSetup(), codeHighlights({ highlighter: load, loadLanguage }), mode({ mode: editable ? "edit" : "view" })];
     const { view, next } = watched(createState(extension, { content }));
     return { load, view, next, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
@@ -103,7 +103,7 @@ function counting() {
       super.dispose();
     }
   }
-  return { count, extension: union(basicSetup(), codeHighlights({ highlighter: { ...highlights, LiveTokenizer: Counting } })) };
+  return { count, extension: [basicSetup(), codeHighlights({ highlighter: { ...highlights, LiveTokenizer: Counting } })] };
 }
 
 /** Let a microtask run. */
@@ -143,7 +143,7 @@ test("a destroyed view frees only its own state's tokenizers", async () => {
   await tick();
   expect([edited(), count.disposed]).toEqual([1, 0]);
   // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
-  view.updateState(createState(union(extension, plugin.of(new Plugin({}))), { content }));
+  view.updateState(createState([extension, plugin.of(new Plugin({}))], { content }));
   await tick();
   expect([count.made, count.disposed]).toEqual([2, 1]);
   expect(edited()).toBe(2);
@@ -155,7 +155,7 @@ test("a destroyed view frees only its own state's tokenizers", async () => {
 test("two languages painted in one transaction both show", async () => {
   // each of a transaction's effects is read, in order: two languages painted in one transaction both show
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
-  const extension = union(basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage }));
+  const extension = [basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage })];
   const effects: StateEffect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), (tr) => (effects.push(...effectsIn(tr)), true));

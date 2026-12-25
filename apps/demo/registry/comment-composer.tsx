@@ -2,7 +2,7 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, phrases, union } from "@editor-components/core";
+import { type Extension, phrases } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,18 +14,18 @@ import { cn } from "@/lib/utils";
 
 /**
  * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, made once
- * (`const comment = commentComposer()`, outside the component) for `<Editor.Root extension={comment}>`. Pass your own (`union(composer(),
- * message())` for Enter to send) to change its keys or what it takes.
+ * (`const comment = commentComposer()`, outside the component) for `<Editor.Root extensions={comment}>`. Pass your own (`[composer(),
+ * message()]` for Enter to send) to change its keys or what it takes.
  */
-export const commentComposer = (): Extension => union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+export const commentComposer = (): Extension => [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 
 /**
- * The editor's phrases, for a box's editor inside it (`union(commentComposer(), useEditorPhrases())`),
+ * The editor's phrases, for a box's editor inside it (`[commentComposer(), useEditorPhrases()]`),
  * so the box speaks the page's language: its own editor reads only its own extension.
  */
 export function useEditorPhrases(): Extension {
   const records = useEditorState((state) => phrases.get(state));
-  return useMemo(() => union(...records.map((record) => phrases.of(record))), [records]);
+  return useMemo(() => [...records.map((record) => phrases.of(record))], [records]);
 }
 
 export interface CommentComposerProps extends MessageComposerProps {
@@ -59,7 +59,7 @@ function CommentSend() {
 
 /**
  * A comment box for an issue or a page, inside an editor of yours as `MessageComposer` is
- * (`<Editor.Root extension={comment}>`): `MessageComposer`'s parts in a comment's
+ * (`<Editor.Root extensions={comment}>`): `MessageComposer`'s parts in a comment's
  * arrangement, the text, then its actions, Cancel and send at the end. Menus open below the line, and
  * with `editing` and the comment as the editor's `defaultContent` it has Cancel and Save, and Escape
  * cancels.
@@ -150,7 +150,7 @@ export function CommentPopover({
   const say = usePhrase();
   const words = useEditorPhrases();
   // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
-  const extension = useMemo(() => union(composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words), [words]);
+  const extension = useMemo(() => [composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words], [words]);
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open.
   useEffect(() => {
@@ -184,7 +184,7 @@ export function CommentPopover({
         )}
         {...props}
       >
-        <Editor.Root extension={extension}>
+        <Editor.Root extensions={extension}>
           <CommentComposer
             autoFocus
             placeholder={placeholder ?? say("Add a comment…")}
