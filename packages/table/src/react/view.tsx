@@ -55,7 +55,7 @@ function useStickyHeader(on: boolean, area: { current: HTMLElement | null }, tab
 }
 
 /**
- * A table in its scroll area, `<div data-node="table">`, its columns' widths on its `<colgroup>`
+ * A table in its scroll area, `<div data-node="table">` inside the node's element, its columns' widths on its `<colgroup>`
  * (prosemirror-tables' `updateColumnsOnResize`), and its header row kept in view as it scrolls, with
  * `--editor-table-header-offset` and `data-stuck` on the `<table>`. Rows a previewed resize adds
  * (`table.previewResizeAt`) are drawn under its own, `[data-table-preview]`, with nothing to edit.
@@ -87,22 +87,25 @@ export const TableView = forwardRef<HTMLDivElement, NodeViewComponentProps>(func
     return byRow;
   }, [node, pos, parts]);
   return (
-    <div {...props} ref={useMergedDOMRefs(area, ref)} data-node="table">
-      <table ref={table}>
-        <colgroup ref={colgroup} />
-        <tbody ref={contentDOMRef}>
-          <PreviewCells.Provider value={cells}>{children}</PreviewCells.Provider>
-          {parts.rows.map((row, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: new rows are the table's last lines, in order.
-            <tr key={i} data-table-preview="" contentEditable={false}>
-              {row.map((tag, c) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a row's cells are its columns, in order.
-                <PreviewCell key={c} tag={tag} />
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    // The node's element takes the look's attributes; its child is the scroll area, as looks select it.
+    <div {...props} ref={ref}>
+      <div ref={area} data-node="table">
+        <table ref={table}>
+          <colgroup ref={colgroup} />
+          <tbody ref={contentDOMRef}>
+            <PreviewCells.Provider value={cells}>{children}</PreviewCells.Provider>
+            {parts.rows.map((row, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: new rows are the table's last lines, in order.
+              <tr key={i} data-table-preview="" contentEditable={false}>
+                {row.map((tag, c) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a row's cells are its columns, in order.
+                  <PreviewCell key={c} tag={tag} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 });
