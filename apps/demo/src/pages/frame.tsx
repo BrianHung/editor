@@ -56,7 +56,9 @@ export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean 
   const root = document.getElementById("root");
   if (!root) throw new Error("The page has no #root to mount in.");
   createRoot(root).render(
-    <TooltipProvider>
+    // A hint shows once the pointer has rested on its button for 360ms, as in the page app the default
+    // look follows, and the next one at once; each look's surfaces wait as long as its app.
+    <TooltipProvider delay={360}>
       {/* The registry's colors for the whole page; each style sets its own over them. */}
       <PaletteStyle />
       {/* The gallery's 1402px leave its Notion scene's page room for the selection toolbar beside its text column (208px). */}

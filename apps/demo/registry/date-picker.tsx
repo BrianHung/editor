@@ -10,7 +10,7 @@ import { type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
 import { EditorCalendar } from "@/components/ui/editor-calendar";
 import { EditorIcons } from "@/lib/editor-icons";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { menuItem } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
@@ -149,6 +149,7 @@ function SelectRow({
  * `dateMentions()` from `@editor-components/mentions/react`.
  */
 export function DatePicker({ className, ...props }: Omit<EditorPopoverContentProps, "children">) {
+  const finalFocus = useFinalFocus();
   const picker = useDatePicker();
   const { open, value, close, anchor, popupProps } = picker;
   const zone = value?.timeZone ?? undefined;
@@ -174,7 +175,7 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         {...popupProps}
         aria-label={say("Date")}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn(
           "flex max-h-(--available-height) w-auto origin-(--transform-origin) flex-col gap-2 overflow-y-auto p-3 font-[inherit] text-[length:inherit] outline-none",
           "cn-date-picker-editor-popover-content data-open:animate-none data-closed:animate-none rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",

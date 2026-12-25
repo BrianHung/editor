@@ -6,6 +6,7 @@ import { table, type TableAxis } from "@editor-components/table";
 import { TableControls, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const extension = union(basicSetup(), editorText, table());
 
@@ -20,6 +21,7 @@ const content = `
 
 /** A part placed against the hovered table, where `tableAnchor` says. */
 function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add"; axis: TableAxis; children: ReactNode }) {
+  const finalFocus = useFinalFocus();
   const container = usePortalContainer();
   const anchor = controls.hovered ? tableAnchor(controls.hovered, part, axis, controls.dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
@@ -34,7 +36,7 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
           collisionAvoidance={{ side: "none", align: "none" }}
           className="z-40"
         >
-          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+          <Popover.Popup initialFocus={false} finalFocus={finalFocus} role="presentation" className="outline-none">
             {children}
           </Popover.Popup>
         </Popover.Positioner>

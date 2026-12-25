@@ -5,6 +5,7 @@ import { basicSetup } from "@editor-components/basic";
 import { setBlockType, union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const block = (label: string, type: string, attrs?: Record<string, unknown>): Completion => ({
   label,
@@ -23,13 +24,14 @@ const slash: CompletionSource = (context) => {
 const extension = union(basicSetup(), autocompletion({ sources: [slash] }));
 
 function SlashMenu() {
+  const finalFocus = useFinalFocus();
   const list = useAutocomplete();
   const container = usePortalContainer();
   return (
     <Popover.Root open={list.open}>
       <Popover.Portal container={container}>
         <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
-          <Popover.Popup {...list.popupProps} initialFocus={false} finalFocus={false}>
+          <Popover.Popup {...list.popupProps} initialFocus={false} finalFocus={finalFocus}>
             <Autocomplete.Root value={list}>
               <Autocomplete.List aria-label="Blocks">
                 {list.groups.map((group) =>

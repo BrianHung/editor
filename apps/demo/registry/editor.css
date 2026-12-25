@@ -18,9 +18,11 @@
     border: none;
     margin: 0;
   }
-  /* A line between blocks says where a drag lands; text's drop cursor isn't drawn with it, nor the
-     line beside a block a column drop draws its own edge on. */
-  :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
+  /* A line between blocks says where a drag lands; text's drop cursor isn't drawn with it, nor while
+     a block is dragged by its handle, before that line first shows, nor the line beside a block a
+     column drop draws its own edge on. */
+  :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor),
+  :where(:has([data-dragging][contenteditable]) > .editor-drop-cursor) {
     display: none;
   }
 

@@ -4,9 +4,12 @@
 import type { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
+import { contentAttributes, transactionListener, union } from "@editor-components/core";
+import { blockActions } from "@editor-components/extensions/block-actions";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
-import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/registry/styles/chatgpt/block-menu";
 import {
   BlockMenuFilter,
@@ -17,12 +20,31 @@ import {
   useMoveTo,
 } from "@/registry/styles/chatgpt/block-menu-sections";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/registry/styles/chatgpt/editor-menu";
-import { EditorPositioner } from "@/components/ui/editor-popover";
+import { EditorPositioner, useFinalFocus } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/registry/styles/chatgpt/editor-tooltip";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 
-const extension = blockHandle();
+/** Blocks dropped where the drag left them fade in over 200ms, still selected, unless motion is reduced. */
+const fadeInDropped = transactionListener.of(({ view, transactions, state }) => {
+  if (!transactions.some((tr) => tr.getMeta("uiEvent") === "drop" && tr.docChanged)) return;
+  if (view.dom.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const range = blockActions.rangeOf(state, state.selection);
+  if (!range) return;
+  for (let i = range.startIndex, pos = range.from; i < range.endIndex; i++) {
+    const dom = view.nodeDOM(pos);
+    if (dom instanceof HTMLElement) dom.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
+    pos += range.parent.child(i).nodeSize;
+  }
+});
+
+// While a block is dragged the text says so (`data-dragging`), so the drop line between blocks is the
+// only line drawn, not text's drop cursor before it.
+const extension = union(
+  blockHandle(),
+  contentAttributes.of((state) => (blockHandleOf(state)?.dragging ? { "data-dragging": "" } : null)),
+  fadeInDropped,
+);
 
 const handleButton =
   "flex h-6 items-center justify-center text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in focus-visible:editor-focus-ring rounded-[9999px] hover:bg-muted/67.5 data-popup-open:bg-muted/67.5 cn-block-handle";
@@ -62,8 +84,8 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
 /**
  * The handle in a Base UI popover at the start of the block under the pointer (its left, or its
  * right in right-to-left text), centred on its first line, never flipped to the other side. A style can fade it in and out (it shows
- * at once by default); moving to another block it fades out where it was, then shows at the new block
- * at once. The gap to the text is its own padding, so the pointer crossing
+ * at once by default); moving to another block it then fades out where it was as it fades in at the
+ * new one. The gap to the text is its own padding, so the pointer crossing
  * it stays on the handle. On a phone, or a window too narrow for the margin, a tap on a block shows
  * its handle over the end of its first line instead (`data-compact`), so its menu is a tap away.
  * `data-slot="block-handle"`.
@@ -72,9 +94,10 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
  * not a popup but part of the page's margin, so its layer is under every menu and popover (`z-30`).
  */
 function Positioner({ className, children, ...props }: ComponentProps<typeof Popover.Popup>) {
+  const finalFocus = useFinalFocus();
   const handle = useHandle("Positioner");
   const popup = useRef<HTMLDivElement>(null);
-  const moving = useHandleMove(handle, popup);
+  useHandleMove(handle, popup);
   const dir = useTextDirection();
   const compact = useCompact();
   // With no margin to sit in, the handle goes over the end of the block's first line.
@@ -83,7 +106,7 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
     <Popover.Root open={handle.open}>
       <EditorPositioner
         parts={Popover}
-        anchor={moving.anchor}
+        anchor={handle.anchor}
         dir={dir}
         side={compact ? (start === "left" ? "right" : "left") : start}
         align="center"
@@ -96,15 +119,13 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
           data-slot="block-handle"
           {...props}
           ref={popup}
-          data-leaving={moving.leaving || undefined}
-          data-arrived={moving.arrived || undefined}
           initialFocus={false}
-          finalFocus={false}
+          finalFocus={finalFocus}
           role="presentation"
           data-compact={compact || undefined}
           className={cn(
             "flex items-center pe-1 font-sans outline-none data-compact:rounded-md data-compact:bg-background data-compact:ps-1 data-compact:shadow-sm",
-            "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
+            "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arriving:opacity-0 data-arriving:transition-none motion-reduce:transition-none",
             className,
           )}
         >
@@ -132,54 +153,65 @@ const useCompact = () =>
     () => false,
   );
 
+/** The longest of an element's transitions, in ms: 0 when the style doesn't fade it. */
+function fadeOf(el: HTMLElement): number {
+  const style = getComputedStyle(el);
+  const ms = (list: string) => list.split(",").map((t) => Number.parseFloat(t) * (t.trim().endsWith("ms") ? 1 : 1000) || 0);
+  const delays = ms(style.transitionDelay);
+  return Math.max(0, ...ms(style.transitionDuration).map((d, i) => d + (delays[i] ?? 0)));
+}
+
 /**
- * Where the handle shows. When the pointer moves to another block while it shows, and the style
- * fades it, it fades out where it was (`leaving`) and then shows beside the
- * new block at once (`arrived`, for a frame), so it doesn't slide or blink between blocks.
+ * When the pointer moves to another block while the handle shows, and the style fades it, a copy of
+ * it fades out where it was while the handle fades in beside the new block, so the two cross rather
+ * than leave a gap. Run before the positioner is placed again, while it is still where it was.
  */
 function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement | null>) {
-  const { anchor, block, open, menuOpen } = handle;
-  const [shown, setShown] = useState(anchor);
-  const [leaving, setLeaving] = useState(false);
-  const [arrived, setArrived] = useState(false);
+  const { block, open, menuOpen } = handle;
   const from = block?.from ?? null;
   const shownFrom = useRef(from);
-  useEffect(() => {
+  const copies = useRef(new Set<HTMLElement>());
+  useIsomorphicLayoutEffect(() => {
     const el = popup.current;
     const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
-    const settle = () => {
-      shownFrom.current = from;
-      setShown(anchor);
-      setLeaving(false);
-    };
-    if (!el || !moved || !open || menuOpen) return settle();
-    // Leaving, the handle runs the style's fade out, if it has one: the browser says whether it does.
-    el.setAttribute("data-leaving", "");
-    const fades = el.getAnimations?.() ?? [];
-    if (!fades.length) {
-      el.removeAttribute("data-leaving");
-      return settle();
-    }
-    setLeaving(true);
-    let current = true;
-    Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
-      if (!current) return;
-      settle();
-      setArrived(true);
+    shownFrom.current = from;
+    const positioner = el?.parentElement;
+    if (!el || !positioner || !moved || !open || menuOpen) return;
+    const fade = fadeOf(el);
+    if (!fade) return;
+    const copy = positioner.cloneNode(true);
+    if (!(copy instanceof HTMLElement)) return;
+    copy.setAttribute("aria-hidden", "true");
+    copy.inert = true;
+    for (const named of copy.querySelectorAll("[id]")) named.removeAttribute("id");
+    positioner.after(copy);
+    copies.current.add(copy);
+    const leaving = copy.querySelector("[data-slot=block-handle]");
+    leaving?.getBoundingClientRect();
+    leaving?.setAttribute("data-leaving", "");
+    const timer = setTimeout(() => {
+      copy.remove();
+      copies.current.delete(copy);
+    }, fade + 50);
+    // The handle starts clear at the new block, and fades in from there two frames on.
+    el.setAttribute("data-arriving", "");
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => el.removeAttribute("data-arriving"));
     });
     return () => {
-      current = false;
+      cancelAnimationFrame(frame);
+      el.removeAttribute("data-arriving");
+      // A move cut short by the next keeps its copy fading; the handle going takes them all.
+      if (!popup.current) clearTimeout(timer);
     };
-  }, [anchor, from, open, menuOpen, popup]);
+  }, [from, open, menuOpen, popup]);
   useEffect(() => {
-    if (!arrived) return;
-    // Two frames: the new place is painted at full opacity before the fade comes back.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setArrived(false));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [arrived]);
-  return { anchor: shown, leaving, arrived };
+    const all = copies.current;
+    return () => {
+      for (const copy of all) copy.remove();
+      all.clear();
+    };
+  }, []);
 }
 
 /** + with its tooltip: adds a block below (⌥ above), and with `slash` types `/` in it, to open a slash menu. */

@@ -114,7 +114,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
             "cn-link-preview-popup-preview-radius rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md",
             "cn-link-preview-popup-font-size text-sm leading-5",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "cn-link-preview-popup-motion transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
             className,
           )}
         >

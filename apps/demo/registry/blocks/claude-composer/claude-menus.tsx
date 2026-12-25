@@ -1,4 +1,4 @@
-import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import type { Completion, CompletionOption, CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
@@ -169,6 +169,7 @@ export const claudeMentionChips = mentionChips({
 
 /** The description of the option the keys are on, to the list's right, with the query in bold. */
 function SideNote({ text }: { text?: string | undefined }) {
+  const finalFocus = useFinalFocus();
   const container = usePortalContainer();
   const list = useAutocomplete();
   const [option, setOption] = useState<HTMLElement | null>(null);
@@ -193,7 +194,7 @@ function SideNote({ text }: { text?: string | undefined }) {
         sideOffset={2}
         alignOffset={1}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         aria-hidden
         className="pointer-events-none max-w-60 rounded-[6px] bg-black/95.5 dark:bg-popover px-2 py-[3px] font-sans text-popover dark:text-foreground text-[13px] leading-[18px] shadow-[0_1px_2px_--alpha(var(--color-neutral-950)/6%),_0_2px_8px_--alpha(var(--color-neutral-950)/8%)] [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
       >

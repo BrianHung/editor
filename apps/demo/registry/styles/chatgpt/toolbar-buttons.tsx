@@ -47,10 +47,10 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none dark:hover:bg-accent aria-disabled:opacity-40 h-9 min-w-9 rounded-[9999px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5 cn-toolbar-buttons";
+  "gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none dark:hover:bg-accent aria-disabled:opacity-40 h-9 min-w-9 rounded-[9999px] in-data-[slot=bubble-menu]:h-7 in-data-[slot=bubble-menu]:min-w-7 in-data-[slot=bubble-menu]:rounded-[6px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
-export const toolbarIcon = "cn-toolbar-buttons-icon size-4";
+export const toolbarIcon = "size-4 in-data-[slot=bubble-menu]:size-5 cn-toolbar-buttons-icon";
 
 /** A menu a toolbar button opens, at least 11rem wide. */
 export const toolbarMenu = "cn-toolbar-buttons-menu w-auto min-w-44";
@@ -61,7 +61,8 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-transparent", className)}
+      // Its own width and height: your Separator's `data-vertical:` classes don't match Base UI's `data-orientation`.
+      className={cn("mx-0.5 my-1 w-px self-stretch bg-transparent in-data-[slot=bubble-menu]:mx-1 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center in-data-[slot=bubble-menu]:bg-foreground/10", className)}
       {...props}
     />
   );

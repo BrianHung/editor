@@ -5,7 +5,7 @@ import { usePhrase } from "@editor-components/react";
 import { emoji } from "@editor-components/emoji";
 import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
-import { type ReactNode, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { useMenuFocus } from "@/registry/styles/slack/editor-menu";
@@ -132,7 +132,9 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
   );
 }
 
-export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "children" | "className"> {
+type PopoverTriggerProps = ComponentProps<typeof PopoverTrigger>;
+
+export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "children" | "className" | "render"> {
   /** The button's content, such as an icon. */
   children: ReactNode;
   /** Classes for the button. */
@@ -143,13 +145,26 @@ export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "chi
   side?: "top" | "bottom" | undefined;
   /** How the picker lines up with the button. Default `"start"`. */
   align?: "start" | "center" | "end" | undefined;
+  /** The button's element, as Base UI's `render`: `<Toolbar.Button />` for a button in a toolbar. */
+  render?: PopoverTriggerProps["render"] | undefined;
+  /** Spread on the picker when it opens from a bubble toolbar (`useBubbleMenu().partProps`). */
+  partProps?: object | undefined;
 }
 
 /**
  * A toolbar or composer button that opens the picker in `EditorPopoverContent`; picking an emoji inserts
  * it, closes the popover, and returns focus to the text. Put it inside `Editor.Root`.
  */
-export function EmojiPickerButton({ children, className, "aria-label": label, side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
+export function EmojiPickerButton({
+  children,
+  className,
+  "aria-label": label,
+  side = "top",
+  align = "start",
+  render,
+  partProps,
+  ...props
+}: EmojiPickerButtonProps) {
   const say = usePhrase();
   const [open, setOpen] = useState(false);
   const focus = useMenuFocus();
@@ -162,10 +177,11 @@ export function EmojiPickerButton({ children, className, "aria-label": label, si
         setOpen(next);
       }}
     >
-      <PopoverTrigger aria-label={label ?? say("Emoji")} className={className}>
+      <PopoverTrigger aria-label={label ?? say("Emoji")} className={className} render={render}>
         {children}
       </PopoverTrigger>
       <EditorPopoverContent
+        {...partProps}
         data-slot="emoji-picker-popover"
         ref={popup}
         side={side}

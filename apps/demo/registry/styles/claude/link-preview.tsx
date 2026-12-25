@@ -115,7 +115,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
             "cn-link-preview-popup w-80 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
             "bg-popover p-3 text-popover-foreground rounded-[14px] border-0 border-muted-foreground/10 shadow-[0_0_0_1px_--alpha(var(--color-black)/8%),_0_8px_24px_--alpha(var(--color-black)/12%),_0_2px_6px_--alpha(var(--color-black)/8%)] cn-link-preview-popup-preview-radius",
             "cn-link-preview-popup-font-size text-sm leading-5",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--color-white)/4%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)]",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:shadow-[inset_0_0_0_1px_--alpha(var(--color-white)/4%),_0_8px_24px_--alpha(var(--color-black)/32%),_0_2px_6px_--alpha(var(--color-black)/20%)] cn-link-preview-popup-motion",
             className,
           )}
         >

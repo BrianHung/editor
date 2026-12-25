@@ -8,7 +8,7 @@ import { useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/reac
 import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { type MenuCompletion, MenuRow } from "@/registry/styles/linear/autocomplete-row";
 import { menuItem } from "@/registry/styles/linear/editor-menu";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -240,8 +240,13 @@ const ItemIndex = createContext<number | null>(null);
 /** How many options a row of the list holds: more than one in a grid. */
 const Columns = createContext(1);
 
-/** Opened by typing, many times a minute, so there at once in every style, with no fade. */
-const typedOpen = "origin-(--transform-origin)";
+/**
+ * Opened by typing, many times a minute, so there at once by default. A style can fade and scale it
+ * in from its corner by `cn-autocomplete-menu-enter`, whether the keys or the pointer opened it; it
+ * closes at once.
+ */
+const typedOpen =
+  "cn-autocomplete-menu-enter origin-(--transform-origin) transition-[opacity,scale] duration-0 data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** Props for `AutocompleteMenu.Content`. */
 export interface AutocompleteMenuContentProps
@@ -268,6 +273,7 @@ function Content({
   ref,
   ...props
 }: AutocompleteMenuContentProps) {
+  const finalFocus = useFinalFocus();
   const { list, open } = useAutocompleteMenuState("Content");
   const {
     ref: placed,
@@ -286,7 +292,7 @@ function Content({
         ref={popupRef}
         dir={dir}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         role="presentation"
         // Clear, for the card inside.
         className={cn("relative block font-sans", menuGap, offsets, typedOpen, className)}

@@ -9,7 +9,7 @@ import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { message, MessageComposer, type MessageComposerProps, useComposer } from "@/registry/styles/notion/message-composer";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -147,6 +147,7 @@ export function CommentPopover({
   children,
   ...props
 }: CommentPopoverProps) {
+  const finalFocus = useFinalFocus();
   const view = useEditorView();
   const say = usePhrase();
   const words = useEditorPhrases();
@@ -177,7 +178,7 @@ export function CommentPopover({
         collisionBoundary={view?.dom ?? "clipping-ancestors"}
         collisionPadding={8}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-        finalFocus={false}
+        finalFocus={finalFocus}
         // Your popover's surface gives way to the box's own: no fill, ring, padding or motion of its own.
         className={cn(
           "block gap-0 rounded-none bg-transparent p-0 text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none w-[min(var(--available-width),_470px)] [--text-inset:0px] [--block-room:0px] [--list-indent:--spacing(8)] [--checkbox-gap:--spacing(3)]",

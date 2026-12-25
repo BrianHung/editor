@@ -61,7 +61,8 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
     <Toolbar.Separator
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
-      className={cn("mx-0.5 my-1 bg-accent dark:bg-orange-50/8.5", className)}
+      // Its own width and height: your Separator's `data-vertical:` classes don't match Base UI's `data-orientation`.
+      className={cn("mx-0.5 my-1 w-px self-stretch bg-accent dark:bg-orange-50/8.5", className)}
       {...props}
     />
   );

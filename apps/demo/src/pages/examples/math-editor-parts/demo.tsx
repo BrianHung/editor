@@ -5,10 +5,12 @@ import { math, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const extension = union(basicSetup(), editorText, math());
 
 function EquationField() {
+  const finalFocus = useFinalFocus();
   const { open, anchor, close } = useMathEditor();
   const container = usePortalContainer();
   return (
@@ -18,7 +20,7 @@ function EquationField() {
           <Popover.Popup
             aria-label="Equation"
             initialFocus={false}
-            finalFocus={false}
+            finalFocus={finalFocus}
             className="flex w-72 flex-col gap-1 rounded-lg border bg-background p-2 shadow-md outline-none"
           >
             <div className="flex items-start gap-2">

@@ -79,7 +79,7 @@ export default {
     "rounded-[6px] border-0 border-transparent py-2 px-0 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:rounded-[4px] [&:where(.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*)]:py-3",
   "cn-editor-tooltip-kbd": "h-5 min-w-5 rounded-[4px] bg-black px-1 font-normal text-white/97",
   "cn-editor-tooltip-popup":
-    "[transition-timing-function:linear] [flex-direction:column] data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 [&_b]:text-white/97 [&_[data-slot=kbd]]:rounded-[4px]",
+    "[flex-direction:column] data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 [&_b]:text-white/97 [&_[data-slot=kbd]]:rounded-[4px]",
   "cn-emoji-menu-popup": "max-h-[min(var(--available-height),13.75rem)]",
   "cn-emoji-menu-popup-emoji-width": "w-105",
   "cn-emoji-menu-row": "w-5.5 text-[length:22px]",
@@ -99,10 +99,9 @@ export default {
     "rounded-[4px] text-foreground/83.5 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent data-active:bg-muted-foreground/9.5 data-popup-open:bg-transparent data-pressed:text-foreground dark:data-pressed:text-white/97 data-pressed:hover:text-foreground dark:data-pressed:hover:text-white/97",
   "cn-formatting-toolbar-default-buttons": "text-[length:15px]",
   "cn-formatting-toolbar-group": "gap-1",
-  "cn-formatting-toolbar-group-2": "gap-1",
-  "cn-formatting-toolbar-group-toolbar-gap": "gap-1",
+  "cn-formatting-toolbar-popup": "duration-66 ease-out",
   "cn-formatting-toolbar-root":
-    "gap-1 rounded-[8px] border-foreground/12 bg-white dark:bg-black/35 shadow-[var(--shadow-lg,_0_10px_15px_-3px_--alpha(var(--color-black)/10%),_0_4px_6px_-4px_--alpha(var(--color-black)/10%))]",
+    "h-9 gap-1 rounded-[8px] border-0 bg-foreground dark:bg-popover p-1 text-white/85 dark:text-foreground shadow-[0_0_0_1px_--alpha(var(--color-neutral-200)/25%),_0_1px_3px_--alpha(var(--color-black)/8%)]",
   "cn-image-controls-alt-field": "text-foreground/83.5",
   "cn-image-controls-checkbox": "border-transparent",
   "cn-link-dialog": "rounded-none text-[length:15px]",
@@ -160,7 +159,7 @@ export default {
     "rounded-none border-transparent text-foreground/83.5 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-table-of-contents-a": "hover:bg-muted-foreground/9.5",
   "cn-toolbar-buttons":
-    "rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20",
+    "rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 in-data-[slot=bubble-menu]:text-white/85 in-data-[slot=bubble-menu]:hover:bg-white/10 in-data-[slot=bubble-menu]:hover:text-white in-data-[slot=bubble-menu]:aria-expanded:text-white in-data-[slot=bubble-menu]:data-active:text-white in-data-[slot=bubble-menu]:data-active:bg-white/15 dark:in-data-[slot=bubble-menu]:text-foreground dark:in-data-[slot=bubble-menu]:data-active:text-white/97",
   "cn-toolbar-buttons-icon": "w-4.5 h-4.5",
   "cn-user-avatar-fallback": "bg-amber-600/77 dark:bg-amber-500/91 text-white",
   "code-language-menu":
@@ -177,7 +176,7 @@ export default {
     "mx-[calc(0px_*_-1)] h-0 bg-transparent mt-0 mb-0 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:mt-2 [&:where(_.style-slack_:where([data-slot=editor-menu-content]),_.style-slack_:where([data-slot=editor-menu-content])_*_)]:mb-2",
   "editor-menu-shortcut": "tracking-[normal] text-foreground/83.5",
   "editor-tooltip":
-    "gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-80",
+    "gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-60",
   "editor-tooltip-arrow": "bg-foreground dark:bg-popover fill-foreground dark:fill-popover hidden",
   "editor-tooltip-keys": "gap-1",
   "emoji-picker": "text-[length:15px]",
@@ -225,5 +224,6 @@ export default {
   "slash-menu-markdown": "text-foreground/83.5",
   "slash-menu-shortcut": "tracking-[normal] text-foreground/83.5",
   "table-of-contents": "rounded-none",
-  "toolbar-buttons-separator": "bg-foreground/12",
+  "toolbar-buttons-separator":
+    "bg-foreground/12 in-data-[slot=bubble-menu]:mx-0.5 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center in-data-[slot=bubble-menu]:bg-white/20",
 } satisfies Record<string, string>;

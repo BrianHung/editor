@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { clearFormatting, type Command } from "@editor-components/core";
+import { clearFormatting, type Command, modeOf } from "@editor-components/core";
 import { bold } from "@editor-components/extensions/bold";
 import { code } from "@editor-components/extensions/code";
 import { italic } from "@editor-components/extensions/italic";
@@ -21,6 +21,8 @@ import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorM
 import { EditorTooltip, useShortcut } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, commentOnSelection, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
+import { canSuggest, toggleSuggesting } from "@/components/ui/block-menu-sections";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { cn } from "@/lib/utils";
 import { notionPalette as palette } from "./notion-data";
 
@@ -320,14 +322,14 @@ function EquationButton() {
 const row =
   "flex h-7 w-full items-center gap-2 rounded-[6px] pe-2 ps-1.5 text-[14px] text-popover-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in focus-visible:shadow-[0_0_0_2px_var(--primary)] hover:bg-muted data-popup-open:bg-muted cn-notion-page-row";
 
-/** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
+/** "Comment", under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
   const view = useEditorView();
   return (
     <Hint label="Comment" command={commentOnSelection} side="left">
       <Toolbar.Button
         aria-label="Comment"
-        className={row}
+        className={cn(row, "w-auto min-w-0 flex-1")}
         command={(state) => !state.selection.empty}
         onClick={(e) => {
           // The comment box takes focus, so the text doesn't get it back.
@@ -344,13 +346,60 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
   );
 }
 
+/** A reaction to the selection: an emoji, picked, that starts a comment on it. */
+function ReactButton({ onReact }: { onReact: (view: EditorView, emoji: string) => void }) {
+  const partProps = useBubblePart();
+  return (
+    <Hint label="Add reaction">
+      <EmojiPickerButton
+        aria-label="Add reaction"
+        side="bottom"
+        align="end"
+        partProps={partProps}
+        render={<Toolbar.Button className={cn(button, "w-7")} command={(state) => !state.selection.empty} />}
+        onSelect={(selection, view) => onReact(view, selection.emoji)}
+      >
+        <span className={glyph}>
+          <EditorIcons.emoji className="size-[18px]" />
+        </span>
+      </EmojiPickerButton>
+    </Hint>
+  );
+}
+
+/** Suggest edits: the edits from here on are suggestions, until it is pressed again (⌘⇧⌥X). */
+function SuggestButton() {
+  const on = useEditorState((state) => modeOf(state) === "suggest");
+  const shown = useEditorState(canSuggest);
+  if (!shown) return null;
+  return (
+    <Hint label="Suggest edits">
+      <Toolbar.Button aria-label="Suggest edits" aria-pressed={on} data-active={on || undefined} className={cn(button, "w-7")} command={toggleSuggesting}>
+        <span className={glyph}>
+          <EditorIcons.suggest className="size-[18px]" />
+        </span>
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
- * underline, clear formatting, link, strikethrough, code, equation and more, and Comment with `onComment`.
+ * underline, clear formatting, link, strikethrough, code, equation and more, and Comment with `onComment`,
+ * a reaction with `onReact` and Suggest edits beside it where the editor records suggestions. Its AI
+ * rows (Notion's skills and "Edit with AI") are left out.
  * It opens after the selection, below where it ends, as Notion's does however wide the page. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
-export function NotionToolbar({ className, onComment, ...props }: Omit<ComponentProps<typeof BubbleToolbar>, "children" | "placement">) {
+export function NotionToolbar({
+  className,
+  onComment,
+  onReact,
+  ...props
+}: Omit<ComponentProps<typeof BubbleToolbar>, "children" | "placement"> & {
+  /** Reacts to the selection with an emoji, from the smiley beside Comment: start a comment with it. */
+  onReact?: ((view: EditorView, emoji: string) => void) | undefined;
+}) {
   const say = usePhrase();
   const panel = useRef<HTMLDivElement>(null);
   return (
@@ -395,7 +444,11 @@ export function NotionToolbar({ className, onComment, ...props }: Omit<Component
         {onComment && (
           <>
             <Toolbar.Separator orientation="horizontal" className={rule} />
-            <CommentRow onComment={onComment} />
+            <div className="flex items-center gap-1">
+              <CommentRow onComment={onComment} />
+              {onReact && <ReactButton onReact={onReact} />}
+              <SuggestButton />
+            </div>
           </>
         )}
       </Panel.Provider>

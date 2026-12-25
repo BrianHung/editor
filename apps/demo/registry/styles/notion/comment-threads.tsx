@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { CommentComposer, useEditorPhrases } from "@/registry/styles/notion/comment-composer";
 import { message } from "@/registry/styles/notion/message-composer";
 import { messageView, Message } from "@/registry/styles/notion/message";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { EditorIcons } from "@/lib/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -66,6 +66,7 @@ function ActiveThread({
   className,
   ...props
 }: Omit<CommentThreadsProps, "container" | "avatar"> & { avatar: (author: string) => ReactNode }) {
+  const finalFocus = useFinalFocus();
   const { comments, active, setActive } = useComments();
   const say = usePhrase();
   const words = useEditorPhrases();
@@ -84,7 +85,7 @@ function ActiveThread({
         collisionPadding={8}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn(
           "flex w-[min(var(--available-width),24rem)] flex-col gap-3 bg-popover p-3 text-popover-foreground text-sm ring-0 outline-none data-open:animate-none data-closed:animate-none rounded-[10px] shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
           className,

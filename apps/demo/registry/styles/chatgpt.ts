@@ -79,7 +79,7 @@ export default {
   "cn-find-bar-toggle":
     "rounded-[9999px] text-foreground/60 dark:text-muted-foreground hover:bg-muted/67.5 hover:text-foreground/60 dark:hover:text-muted-foreground data-active:bg-muted/67.5 data-popup-open:bg-muted/67.5 data-pressed:text-foreground dark:data-pressed:text-white data-pressed:hover:text-foreground dark:data-pressed:hover:text-white",
   "cn-formatting-toolbar-root":
-    "rounded-[20px] border-transparent shadow-[0_4px_16px_--alpha(var(--color-black)/8%),_0_0_1px_--alpha(var(--color-black)/62%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
+    "rounded-[12px] border-transparent p-1 gap-0.5 shadow-[0_0_0_0.5px_--alpha(var(--color-black)/10%),_0_8px_16px_-4px_--alpha(var(--color-black)/19%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-image-controls-alt-field": "text-foreground/60 dark:text-muted-foreground",
   "cn-image-controls-checkbox": "border-border",
   "cn-link-dialog": "rounded-[12px]",
@@ -144,7 +144,8 @@ export default {
     "rounded-[12px] border-transparent text-foreground/60 dark:text-muted-foreground shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "cn-table-of-contents-a": "hover:bg-muted/67.5",
   "cn-toolbar-buttons":
-    "h-9 min-w-9 rounded-[9999px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5",
+    "h-9 min-w-9 rounded-[9999px] in-data-[slot=bubble-menu]:h-7 in-data-[slot=bubble-menu]:min-w-7 in-data-[slot=bubble-menu]:rounded-[6px] text-foreground/68 duration-0 hover:bg-muted/67.5 hover:text-foreground/68 aria-expanded:bg-muted/67.5 aria-expanded:text-foreground/68 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white data-active:hover:bg-muted/67.5 data-popup-open:bg-muted/67.5",
+  "cn-toolbar-buttons-icon": "in-data-[slot=bubble-menu]:size-5",
   "code-language-menu":
     "rounded-[20px] border-0 border-transparent shadow-[0_0_0_1px_--alpha(var(--color-black)/4%),_0_2px_8px_--alpha(var(--color-black)/4%),_0_4px_80px_8px_--alpha(var(--color-black)/2.5%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)]",
   "code-language-menu-search":
@@ -207,5 +208,6 @@ export default {
   "slash-menu-markdown": "text-foreground/60 dark:text-muted-foreground",
   "slash-menu-shortcut": "tracking-[normal] text-foreground/60 dark:text-muted-foreground",
   "table-of-contents": "rounded-[12px]",
-  "toolbar-buttons-separator": "bg-transparent",
+  "toolbar-buttons-separator":
+    "bg-transparent in-data-[slot=bubble-menu]:mx-1 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center in-data-[slot=bubble-menu]:bg-foreground/10",
 } satisfies Record<string, string>;

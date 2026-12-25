@@ -5,6 +5,7 @@ import { basicSetup } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const TAGS = ["design", "docs", "bug", "feature", "question", "release"];
 
@@ -17,6 +18,7 @@ const tags: CompletionSource = (context) => {
 const extension = union(basicSetup(), editorText, autocompletion({ sources: [tags] }));
 
 function TagMenu() {
+  const finalFocus = useFinalFocus();
   const list = useAutocomplete();
   const container = usePortalContainer();
   return (
@@ -26,7 +28,7 @@ function TagMenu() {
           <Popover.Popup
             {...list.popupProps}
             initialFocus={false}
-            finalFocus={false}
+            finalFocus={finalFocus}
             className="w-48 rounded-lg border bg-background p-1 text-sm shadow-md outline-none"
           >
             <Autocomplete.Root value={list}>

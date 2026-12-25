@@ -6,11 +6,13 @@ import { Editor, usePortalContainer } from "@editor-components/react";
 import { AutocompleteMenu, useAutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const extension = union(basicSetup(), editorText, placeholder({ text: "Type '/' for the block picker" }));
 
 /** The `/` menu's rows in a Base UI popover of the app's: to the right of the query, under a heading of its own. */
 function BlockPicker() {
+  const finalFocus = useFinalFocus();
   const menu = useAutocompleteMenu();
   const container = usePortalContainer();
   return (
@@ -21,7 +23,7 @@ function BlockPicker() {
           <Popover.Popup
             {...menu.popupProps}
             initialFocus={false}
-            finalFocus={false}
+            finalFocus={finalFocus}
             aria-label="Block picker"
             className="flex w-72 flex-col gap-1 rounded-xl border bg-background p-1.5 font-sans shadow-lg outline-none"
           >

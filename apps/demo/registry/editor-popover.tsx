@@ -1,8 +1,8 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { usePortalContainer } from "@editor-components/react";
-import type { ComponentType, ReactNode } from "react";
+import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { type ComponentType, type ReactNode, useCallback, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 /** Where a popup opens: Base UI's positioner props, which shadcn/ui's Content parts keep to side and align. */
@@ -61,6 +61,41 @@ export function EditorPositioner({
       </Positioner>
     </Portal>
   );
+}
+
+/** The element that last took focus in each document: where focus was when a popup holding it went. */
+const lastFocused = new WeakMap<Document, { element: Element | null }>();
+
+function focusOf(doc: Document): { element: Element | null } {
+  let last = lastFocused.get(doc);
+  if (!last) {
+    const kept = { element: doc.activeElement };
+    doc.addEventListener("focusin", (e) => (kept.element = e.target instanceof Element ? e.target : null), true);
+    lastFocused.set(doc, kept);
+    last = kept;
+  }
+  return last;
+}
+
+/**
+ * A popup's `finalFocus`, the one rule every popup the editor draws follows: as it closes, focus that
+ * was in it goes back to the editor's text, so Escape in a field, or a pick, never leaves it on the
+ * page's `<body>`. Focus that never left the text, or that moved on to something else (another popup,
+ * a press outside on a field), stays where it is. Base UI asks once the popup is gone, so focus that
+ * was in it is on the body by then, and the element that had it is out of the page.
+ */
+export function useFinalFocus(): () => HTMLElement | false {
+  const view = useEditorView();
+  useEffect(() => {
+    if (view) focusOf(view.dom.ownerDocument);
+  }, [view]);
+  return useCallback(() => {
+    if (!view || view.isDestroyed) return false;
+    const doc = view.dom.ownerDocument;
+    const had = focusOf(doc).element;
+    const active = doc.activeElement;
+    return (!active || active === doc.body) && had && had !== doc.body && !had.isConnected ? view.dom : false;
+  }, [view]);
 }
 
 export type EditorPopoverContentProps = PopoverPrimitive.Popup.Props &

@@ -116,9 +116,9 @@ export interface EditorTooltipProps extends Omit<TooltipPrimitive.Popup.Props, "
 export function EditorTooltip({ command, className, ...props }: EditorTooltipProps) {
   // Only a command's keys need the editor: a hint without one works on any button.
   return command ? (
-    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-80", className)} {...props} />
+    <CommandTooltip data-slot="editor-tooltip" command={command} className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-60", className)} {...props} />
   ) : (
-    <Hint data-slot="editor-tooltip" className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-80", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
+    <Hint data-slot="editor-tooltip" className={cn("gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] [&_b]:text-white/97 duration-60", className)} {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />
   );
 }
 
@@ -150,12 +150,12 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         <TooltipPrimitive.Popup
           data-slot="editor-tooltip"
           className={cn(
-            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [transition-timing-function:linear] [flex-direction:column] [&_[data-slot=kbd]]:rounded-[4px] gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] cn-editor-tooltip-popup",
+            "flex w-fit max-w-xs items-center whitespace-pre-line px-3 text-center font-sans [flex-direction:column] [&_[data-slot=kbd]]:rounded-[4px] gap-1 rounded-[8px] bg-foreground dark:bg-popover py-2 font-bold text-white/97 text-[length:13px] leading-[1.4] shadow-[0_0_0_1px_transparent] dark:shadow-[0_0_0_1px_--alpha(var(--muted-foreground)/74%)] cn-editor-tooltip-popup",
             "data-[side=top]:mb-3.75 data-[side=bottom]:mt-3.75 data-[side=left]:me-3.75 data-[side=right]:ms-3.75 cn-editor-tooltip-popup-tooltip-offset",
             "[&_b]:[font-weight:inherit] [&_b]:text-white/97 cn-editor-tooltip-popup-tooltip-foreground",
             "cn-editor-tooltip-popup-padding-x **:data-[slot=kbd]:rounded-[max(0px,calc(var(--radius)_-_7px))]",
             // Fades in over 150ms; goes at once, as nothing changes as it ends.
-            "transition-opacity ease-out data-starting-style:opacity-0 motion-reduce:transition-none duration-80 cn-editor-tooltip-popup-tooltip-duration",
+            "transition-opacity ease-out data-starting-style:opacity-0 motion-reduce:transition-none duration-60 cn-editor-tooltip-popup-tooltip-duration",
             className,
           )}
           {...props}

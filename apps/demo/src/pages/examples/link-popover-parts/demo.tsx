@@ -5,12 +5,14 @@ import { linkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const extension = union(basicSetup(), editorText, linkPopover());
 
 const button = "rounded px-1.5 py-0.5 hover:bg-muted data-copied:text-green-600";
 
 function LinkCard() {
+  const finalFocus = useFinalFocus();
   const link = useLinkPopover();
   const container = usePortalContainer();
   return (
@@ -22,7 +24,7 @@ function LinkCard() {
               {...link.popupProps}
               aria-label={link.editing ? "Edit link" : "Link"}
               initialFocus={false}
-              finalFocus={false}
+              finalFocus={finalFocus}
               className="flex items-center gap-1 rounded-lg border bg-background p-1 text-sm shadow-md outline-none"
             >
               {link.editing ? (

@@ -15,6 +15,7 @@ import { messageView, Message } from "@/components/message";
 import { toolbarButton } from "@/components/ui/formatting-toolbar";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 /** The edits offered on a selection before anything is typed. */
 export const aiEdits = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
@@ -113,6 +114,7 @@ function useAiEditSession(transport: AiEditProps["transport"]) {
  * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
  */
 function Root({ transport, edits = aiEdits, children, className, ...props }: AiEditProps) {
+  const finalFocus = useFinalFocus();
   const { target, filter, status, error, stop, reply, busy, instruction, context, close, ask, act, asked } = useAiEditSession(transport);
   const say = usePhrase();
   return (
@@ -126,7 +128,7 @@ function Root({ transport, edits = aiEdits, children, className, ...props }: AiE
             anchor={target?.anchor}
             sideOffset={8}
             className={cn("flex w-[min(var(--available-width),32rem)] flex-col", className)}
-            finalFocus={false}
+            finalFocus={finalFocus}
             {...filter.popup}
             {...props}
           >

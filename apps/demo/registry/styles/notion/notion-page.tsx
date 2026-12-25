@@ -3,7 +3,7 @@
 
 import { autocompletion } from "@editor-components/autocomplete";
 import { comments } from "@editor-components/comments";
-import type { SentMessage } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { createState, union } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
@@ -22,6 +22,7 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { CommentPopover } from "@/registry/styles/notion/comment-composer";
+import { message } from "@/registry/styles/notion/message-composer";
 import { CommentThreads, type Threads } from "@/registry/styles/notion/comment-threads";
 import { commentOnBlock, pageSetup, PageEditor } from "@/registry/styles/notion/page-editor";
 import { people } from "@/registry/styles/notion/sample-data";
@@ -65,6 +66,10 @@ const notionPage = pageSetup({
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
 const extension = union(comments(), suggestions(), clipboard.sourceReader.of(blockJSON));
+/** A reaction's comment: the emoji alone, as a message the thread shows. */
+const reaction = union(composer(), message());
+const reactionDoc = (emoji: string) => createState(reaction, { content: `<p>${emoji}</p>` }).doc;
+
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -172,7 +177,13 @@ function Page({
         <BlockHandle palette={notionPalette} onComment={commentOnBlock(comment)} moveRows={false} moveTo={moveTo} suggestEdits lastEdited={lastEdited} />
         {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword, in its order. */}
         <EmojiMenu columns={12} limit={36} matchBy="search" rank={notionEmojiRank} keywords={notionEmojiKeywords} />
-        <NotionToolbar onComment={comment} />
+        <NotionToolbar
+          onComment={comment}
+          onReact={(view, emoji) => {
+            const id = `comment-${crypto.randomUUID()}`;
+            if (comments.add(id)(view.state, view.dispatch)) post(id, { doc: reactionDoc(emoji), attachments: [] });
+          }}
+        />
         <CommentPopover
           open={commenting}
           onOpenChange={setCommenting}

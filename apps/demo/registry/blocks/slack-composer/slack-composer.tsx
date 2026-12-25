@@ -122,7 +122,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
   // trigger: their left edge 17px left of its glyph.
   return (
     <StylePortal look="slack">
-      <EditorTooltipProvider delay={500}>
+      <EditorTooltipProvider delay={0}>
         <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
           <KeyNames.Provider value={SLACK_KEY_NAMES}>
             {/* The hint under the box shows while it has focus; the room under the box is its. */}

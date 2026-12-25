@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { CommentComposer, useEditorPhrases } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { messageView, Message } from "@/components/message";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { EditorIcons } from "@/lib/editor-icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -65,6 +65,7 @@ function ActiveThread({
   className,
   ...props
 }: Omit<CommentThreadsProps, "container" | "avatar"> & { avatar: (author: string) => ReactNode }) {
+  const finalFocus = useFinalFocus();
   const { comments, active, setActive } = useComments();
   const say = usePhrase();
   const words = useEditorPhrases();
@@ -83,7 +84,7 @@ function ActiveThread({
         collisionPadding={8}
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn(
           "flex w-[min(var(--available-width),24rem)] flex-col gap-3 rounded-lg bg-popover p-3 text-popover-foreground text-sm shadow-md ring-0 outline-none data-open:animate-none data-closed:animate-none",
           className,

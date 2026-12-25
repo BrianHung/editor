@@ -5,7 +5,7 @@ import { usePhrase } from "@editor-components/react";
 import { MathEditor as Parts, useMathEditor } from "@editor-components/math/react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
  * is edited in the line instead, and this never opens.
  */
 export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
+  const finalFocus = useFinalFocus();
   const { open, block, anchor, close } = useMathEditor();
   const say = usePhrase();
   return (
@@ -37,7 +38,7 @@ export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
         collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         aria-label={say(block ? "Block equation" : "Inline equation")}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn(
           "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
           "border bg-popover text-popover-foreground ring-0 rounded-[10px] border-popover-foreground/12 shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)]",

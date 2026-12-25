@@ -365,7 +365,8 @@ export const editorText = union(
         "[[data-stuck]>tbody>tr:first-child>&]:[box-shadow:0_1px_0_var(--border)]",
       ),
       math_block: cn(
-        "my-2 cursor-pointer overflow-x-auto px-2 py-1 text-center",
+        // a long equation scrolls, fading at each end it can still scroll toward
+        "my-2 cursor-pointer overflow-x-auto px-2 py-1 text-center editor-scroll-fade",
         "data-editing:bg-editor-selection [&.ProseMirror-selectednode]:bg-editor-selection pointer-fine:hover:bg-muted",
         "rounded-[10px] data-invalid:bg-destructive/8.5 data-invalid:text-destructive/76.5 data-invalid:text-start",
         "dark:data-invalid:bg-destructive/23.5 dark:data-invalid:text-destructive/90",
@@ -478,7 +479,9 @@ export const editorText = union(
       "code-gutter": "hidden [grid-area:1/1] box-content min-w-[2ch] pe-4 text-end text-muted-foreground",
       "code-preview": "sticky start-0 font-sans empty:hidden in-data-line-numbers:col-span-full",
       "editor-drop-indicator": cn(
-        "absolute z-50 -mt-0.5 h-0.75 rounded-full bg-primary",
+        // 4px of Notion's translucent blue from 8px before the column, fading in over 200ms
+        "absolute z-50 -mt-0.5 -ms-2 box-content h-1 pe-2 rounded-full bg-primary/43",
+        "transition-opacity duration-200 ease-[ease] starting:opacity-0 motion-reduce:transition-none",
         "[:has([data-column-drop])>&]:hidden",
       ),
       "editor-invisible-character": cn(
@@ -496,7 +499,8 @@ export const editorText = union(
       "file-row": "flex min-w-0 flex-1 items-center",
       "file-size": "ms-0.75 flex-none whitespace-pre text-[12px] leading-4 text-foreground/66",
       "math-render": cn(
-        "[direction:ltr] [unicode-bidi:isolate]",
+        // an inline equation at the text's own size: KaTeX draws at 1.21em of what it sits in
+        "[direction:ltr] [unicode-bidi:isolate] in-data-[node=math-inline]:text-[calc(1em/1.21)]",
         "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:border-t",

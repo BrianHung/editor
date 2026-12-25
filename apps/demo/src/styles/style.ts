@@ -21,6 +21,11 @@ export interface Style {
   placeholder?: string | undefined;
   /** The scene also has a conversation view, beside its new-chat page. */
   chat?: boolean | undefined;
+  /**
+   * How long the pointer rests on a button before its hint shows, in ms, and which side it shows on,
+   * as measured in the product; the next button's then shows at once.
+   */
+  tooltip: { delay: number; side?: "top" | "bottom" | undefined };
   /** The product's own page colors, light and dark, for a surface shown alone. */
   surface: { background: string; color: string };
 }

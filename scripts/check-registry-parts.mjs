@@ -9,6 +9,9 @@
 // of separate popups) is listed below with why. A component's classes use Tailwind's scale, as
 // shadcn/ui's own files do: a utility with a pixel value (`gap-[6px]`) fails outside the blocks,
 // which carry a product's measured look. Breakpoints and container queries (`max-[479px]:`) may.
+// A popup never says `finalFocus={false}`, in a part, a block, a demo or a docs page: focus that was in
+// it would be left on the page's body as it closes. It takes `useFinalFocus()` (editor-popover), which
+// sends that focus back to the text and leaves focus that never left the text where it is.
 // Outside the blocks, a doc comment (`/** … */`, what an editor shows for an export and a reader
 // installs) says what a part does, never which product it copies: no "as Notion's".
 import { execFileSync } from "node:child_process";
@@ -121,6 +124,16 @@ for (const file of execFileSync("git", ["ls-files", "apps/demo/registry/*.ts", "
     if (!found) continue;
     const line = text.slice(0, doc.index + found.index).split("\n").length;
     problems.push(`${file}:${line}: a doc comment names ${found[1]}; say what the part does`);
+  }
+}
+const shown = ["apps/demo/registry/**.tsx", "apps/demo/src/**.tsx", "apps/site/content/**.mdx", "apps/site/src/**.tsx"];
+for (const file of execFileSync("git", ["ls-files", ...shown], { encoding: "utf8" })
+  .split("\n")
+  .filter(Boolean)) {
+  const text = readFileSync(file, "utf8");
+  for (const m of text.matchAll(/finalFocus=\{\s*false\s*\}/g)) {
+    const line = text.slice(0, m.index).split("\n").length;
+    problems.push(`${file}:${line}: \`finalFocus={false}\` leaves focus that was in the popup on the page's body; pass \`useFinalFocus()\``);
   }
 }
 for (const key of Object.keys(NO_ELEMENT))

@@ -11,7 +11,7 @@ import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "r
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { menuItem } from "@/registry/styles/linear/editor-menu";
 import { cn } from "@/lib/utils";
@@ -121,6 +121,7 @@ export interface LinkPopoverProps extends Omit<EditorPopoverContentProps, "child
 }
 
 function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ...props }: Omit<LinkPopoverProps, "atCursor">) {
+  const finalFocus = useFinalFocus();
   const link = useLinkPopover();
   const say = usePhrase();
   return (
@@ -144,7 +145,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           {...link.popupProps}
           aria-label={say(link.editing ? "Edit link" : "Link")}
           initialFocus={false}
-          finalFocus={false}
+          finalFocus={finalFocus}
           className={cn(
             "cn-link-popover-editor-popover-content data-[side=bottom]:mt-1.5 data-[side=top]:mb-1.5",
             "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) flex-row items-center gap-1 outline-none dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] cn-link-popover-editor-popover-content-popover-width",

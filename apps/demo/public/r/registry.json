@@ -355,7 +355,9 @@
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/block-handle@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -513,11 +515,16 @@
         "@editor/toolbar-buttons",
         "@editor/toolbar-menus",
         "button",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {
           "path": "registry/formatting-toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/formatting-toolbar-layout.ts",
           "type": "registry:ui"
         }
       ]
@@ -1400,7 +1407,8 @@
         "@editor/editor-menu",
         "@editor/message",
         "@editor/formatting-toolbar",
-        "button"
+        "button",
+        "@editor/editor-popover"
       ],
       "files": [
         {
@@ -1696,7 +1704,9 @@
         "@editor/user-avatar",
         "@editor/block-menu",
         "@editor/autocomplete-row",
-        "@editor/block-menu-sections"
+        "@editor/block-menu-sections",
+        "@editor/emoji-picker",
+        "@editor/message-composer"
       ],
       "files": [
         {
@@ -1870,7 +1880,9 @@
         "@editor/model-menu",
         "@editor/autocomplete-row",
         "@editor/editor-popover",
-        "@editor/editor-icons"
+        "@editor/editor-icons",
+        "@editor/formatting-toolbar",
+        "@editor/link-popover"
       ],
       "files": [
         {

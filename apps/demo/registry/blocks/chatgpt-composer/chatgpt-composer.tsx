@@ -1,4 +1,3 @@
-import { Tooltip } from "@base-ui/react/tooltip";
 import { composer, type SentMessage } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import { codeBlock } from "@editor-components/code-block";
@@ -46,7 +45,9 @@ import {
   type Tool,
 } from "./chatgpt-menus";
 import { ModelPicker } from "./chatgpt-model-menu";
-import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { EditorTooltip, EditorTooltipProvider } from "@/components/ui/editor-tooltip";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
 import { BUTTON, HOVER, OPEN, RING } from "./chatgpt-ui";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -161,7 +162,8 @@ export function ChatGPTComposer({
 
   return (
     <StylePortal look="chatgpt">
-      <Tooltip.Provider>
+      {/* Hints under their buttons after 170ms, the next at once. */}
+      <EditorTooltipProvider side="bottom" delay={170}>
         <div ref={boxRef} data-slot="chatgpt-composer" data-style="chatgpt" className={cn("style-chatgpt @container w-full", className)} {...props}>
           <Editor.Root extension={extension}>
             <MessageComposer
@@ -203,14 +205,18 @@ export function ChatGPTComposer({
               {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's: its arrows ↗↙. */}
               <MessageComposer.Expand className="absolute top-2.5 end-2.5 hidden size-8 group-data-multiline/composer:flex [&_svg]:-scale-x-100" />
               <ChatGPTMenus anchor={box} side={menuSide} />
+              {/* Selected text's toolbar, centred over it once it rests: Aa, then B I U S, then link and code. */}
+              <BubbleToolbar placement="above" settle={240} items={TOOLBAR} onLink={openLink} />
               {children}
             </MessageComposer>
           </Editor.Root>
         </div>
-      </Tooltip.Provider>
+      </EditorTooltipProvider>
     </StylePortal>
   );
 }
+
+const TOOLBAR = [["text-style"], ["strong", "em", "underline", "strike"], ["link", "code"]];
 
 // Multiline, or under files (after their row), the text takes a row of its own, two lines tall at least, and the buttons wrap under it.
 // Multiline, it scrolls to 18px from the box's edge, its scrollbar there, its text 40px further in, clear of ⤢ in the corner.

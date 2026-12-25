@@ -252,7 +252,13 @@
       "type": "registry:ui",
       "title": "Block Handle",
       "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu, also with ⌘/ from the text. Parts (Root, Positioner, Add, Menu, Drag, MenuContent) on @editor-components/block-handle's, for a menu of your own; Block Menu by default.",
-      "dependencies": ["@base-ui/react", "@editor-components/block-handle", "@editor-components/react"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/block-handle",
+        "@editor-components/react",
+        "@editor-components/core",
+        "@editor-components/extensions"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -387,11 +393,16 @@
         "@editor/toolbar-buttons",
         "@editor/toolbar-menus",
         "button",
-        "@editor/editor-popover"
+        "@editor/editor-popover",
+        "@editor/editor-menu"
       ],
       "files": [
         {
           "path": "registry/formatting-toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/formatting-toolbar-layout.ts",
           "type": "registry:ui"
         }
       ]
@@ -1081,7 +1092,15 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message", "@editor/formatting-toolbar", "button"],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/editor-menu",
+        "@editor/message",
+        "@editor/formatting-toolbar",
+        "button",
+        "@editor/editor-popover"
+      ],
       "files": [
         {
           "path": "registry/ai-edit.tsx",
@@ -1308,7 +1327,9 @@
         "@editor/user-avatar",
         "@editor/block-menu",
         "@editor/autocomplete-row",
-        "@editor/block-menu-sections"
+        "@editor/block-menu-sections",
+        "@editor/emoji-picker",
+        "@editor/message-composer"
       ],
       "files": [
         {
@@ -1482,7 +1503,9 @@
         "@editor/model-menu",
         "@editor/autocomplete-row",
         "@editor/editor-popover",
-        "@editor/editor-icons"
+        "@editor/editor-icons",
+        "@editor/formatting-toolbar",
+        "@editor/link-popover"
       ],
       "files": [
         {

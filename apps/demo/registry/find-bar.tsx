@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +66,7 @@ export type FindBarProps = EditorPopoverContentProps & {
 };
 
 export function FindBar({ replace = true, className, ...props }: FindBarProps) {
+  const finalFocus = useFinalFocus();
   const find = useFind();
   const { anchor } = find;
   const { corner, frame } = useFrameCorner(anchor);
@@ -93,7 +94,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
         sticky
         aria-label={say("Find and replace")}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn(
           // 8px in from the corner and the frame's sides: the popup's margins, which its positioner wraps.
           "mx-2 mt-2 block w-[min(calc(var(--available-width)-(--spacing(4))),24rem)] origin-(--transform-origin) gap-0 p-0 text-[length:inherit] outline-none",

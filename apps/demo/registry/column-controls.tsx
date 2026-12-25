@@ -1,7 +1,7 @@
 "use client";
 
 import { useColumnResize } from "@editor-components/columns/react";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export type ColumnControlsProps = Omit<EditorPopoverContentProps, "children">;
  * `EditorPopoverContent`, made clear, places it over the gap.
  */
 export function ColumnControls({ className, ...props }: ColumnControlsProps) {
+  const finalFocus = useFinalFocus();
   const resize = useColumnResize();
   return (
     <Popover open={resize.open}>
@@ -25,7 +26,7 @@ export function ColumnControls({ className, ...props }: ColumnControlsProps) {
         collisionAvoidance={{ side: "none", align: "none" }}
         {...resize.handleProps}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         role="presentation"
         className={cn(
           "flex h-(--anchor-height) w-(--anchor-width) min-w-0 cursor-col-resize flex-row justify-center gap-0 rounded-none bg-transparent p-0 shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",

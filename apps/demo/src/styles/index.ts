@@ -23,6 +23,7 @@ export const STYLES: [Style, ...Style[]] = [
     block: "notion-page",
     Scene: NotionScene,
     mentions: notionMentions(people),
+    tooltip: { delay: 360, side: "bottom" },
     surface: { background: ld("#fff", "#191919"), color: ld("#2c2c2b", "#f0efed") },
   },
   {
@@ -32,6 +33,7 @@ export const STYLES: [Style, ...Style[]] = [
     Scene: LinearScene,
     mentions: linearMentionSections,
     placeholder: "Leave a comment...",
+    tooltip: { delay: 470 },
     surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
   },
   {
@@ -41,6 +43,7 @@ export const STYLES: [Style, ...Style[]] = [
     Scene: SlackScene,
     Composer: SlackComposer,
     placeholder: "Message #general",
+    tooltip: { delay: 0 },
     surface: { background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3") },
   },
   {
@@ -50,6 +53,7 @@ export const STYLES: [Style, ...Style[]] = [
     Scene: ClaudeScene,
     Composer: ClaudeBox,
     chat: true,
+    tooltip: { delay: 300 },
     surface: { background: ld("#fff", "#191919"), color: ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)") },
   },
   {
@@ -60,6 +64,7 @@ export const STYLES: [Style, ...Style[]] = [
     Composer: ChatGPTComposer,
     placeholder: "Ask ChatGPT",
     chat: true,
+    tooltip: { delay: 170, side: "bottom" },
     surface: { background: ld("#fff", "#212121"), color: ld("#0d0d0d", "#fff") },
   },
 ];

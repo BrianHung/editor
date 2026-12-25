@@ -291,7 +291,8 @@ export const editorText = union(
         "[[data-stuck]>tbody>tr:first-child>&]:[box-shadow:0_1px_0_var(--border)]",
       ),
       math_block: cn(
-        "my-2 cursor-pointer overflow-x-auto rounded-[max(0px,calc(var(--radius)-2px))] px-2 py-1 text-center",
+        // a long equation scrolls, fading at each end it can still scroll toward
+        "my-2 cursor-pointer overflow-x-auto rounded-[max(0px,calc(var(--radius)-2px))] px-2 py-1 text-center editor-scroll-fade",
         "data-editing:bg-editor-selection [&.ProseMirror-selectednode]:bg-editor-selection pointer-fine:hover:bg-muted",
         "data-invalid:bg-rose-100/65 data-invalid:text-red-700/70 data-invalid:text-start",
         "dark:data-invalid:bg-orange-600/21.5 dark:data-invalid:text-red-400/90",
@@ -416,7 +417,8 @@ export const editorText = union(
       "file-row": "flex min-w-0 flex-1 items-center",
       "file-size": "ms-0.75 flex-none text-[12px] leading-4 text-muted-foreground",
       "math-render": cn(
-        "[direction:ltr] [unicode-bidi:isolate]",
+        // an inline equation at the text's own size: KaTeX draws at 1.21em of what it sits in
+        "[direction:ltr] [unicode-bidi:isolate] in-data-[node=math-inline]:text-[calc(1em/1.21)]",
         "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:border-t",

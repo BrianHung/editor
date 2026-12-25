@@ -17,12 +17,13 @@ export default {
   "autocomplete-row-enter-hint": "bg-border/60",
   "autocomplete-row-shortcut": "tracking-[normal] text-foreground/45.5 flex",
   "autocomplete-row-skeleton": "gap-px",
-  "block-handle": "pe-4 duration-200",
+  "block-handle": "pe-4 duration-200 ease-[cubic-bezier(0,0,.58,1)]",
   "block-handle-add": "w-6",
   "block-menu-footer": "text-foreground/68 dark:text-foreground/59 p-2",
   "block-menu-search":
     "m-[8px_8px_9px] rounded-[6px] bg-accent/55 px-1.5 placeholder:text-current/66 dark:placeholder:text-current/53 focus:[box-shadow:var(--primary)_0_0_0_1px_inset,var(--primary)_0_0_0_1px]",
   "cn-autocomplete-menu-close-item-kbd": "text-foreground/68 dark:text-foreground/59",
+  "cn-autocomplete-menu-enter": "duration-200 ease-[ease] data-starting-style:scale-96",
   "cn-autocomplete-menu-group":
     "pb-2 text-[length:12px] text-foreground/66 [:is([data-menu=block],[data-menu=block]_*)&]:py-1.75 [:is([data-menu=color],[data-menu=color]_*)&]:p-[6px_8px_9.5px]",
   "cn-autocomplete-menu-group-2": "gap-px",
@@ -68,7 +69,8 @@ export default {
   "cn-editor-calendar-outside": "text-foreground/68 dark:text-foreground/59",
   "cn-editor-calendar-weekday": "text-foreground/68 dark:text-foreground/59",
   "cn-editor-menu-checkbox-item": "bg-primary-foreground",
-  "cn-editor-menu-enter": "duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center",
+  "cn-editor-menu-enter":
+    "duration-200 ease-[ease] data-starting-style:scale-96 data-[menu=block]:origin-center data-instant:transition-[opacity] data-instant:data-starting-style:scale-100",
   "cn-editor-menu-highlighted-muted":
     "group-focus-visible/item:text-foreground/68 dark:group-focus-visible/item:text-foreground/59 group-data-focus-visible/item:text-foreground/68 dark:group-data-focus-visible/item:text-foreground/59 in-data-keys:group-data-highlighted/item:text-foreground/68 dark:in-data-keys:group-data-highlighted/item:text-foreground/59",
   "cn-editor-menu-item":
@@ -113,6 +115,7 @@ export default {
   "cn-link-popover-suggestion-row": "text-foreground/55 dark:text-foreground/67.5",
   "cn-link-popover-suggestion-row-menu-muted": "text-foreground/68 dark:text-foreground/59",
   "cn-link-preview-popup": "w-[max-content] p-1 text-[length:12px] leading-4",
+  "cn-link-preview-popup-motion": "duration-0 data-ending-style:scale-100 data-starting-style:scale-100",
   "cn-link-preview-popup-preview-radius":
     "rounded-[10px] border-0 border-transparent shadow-[0_20px_24px_0_--alpha(var(--foreground)/5%),_0_5px_8px_0_--alpha(var(--foreground)/2.5%),_0_0_0_1px_--alpha(var(--foreground)/7%)] dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)]",
   "cn-math-editor-input": "placeholder:text-foreground/68 dark:placeholder:text-foreground/59",

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BlockHandle } from "@/registry/styles/linear/block-handle";
 import { EmojiMenu } from "@/registry/styles/linear/emoji-menu";
+import { EditorTooltipProvider } from "@/registry/styles/linear/editor-tooltip";
 import { BubbleToolbar, FormattingToolbar } from "@/registry/styles/linear/formatting-toolbar";
 import { SlashMenu } from "@/registry/styles/linear/slash-menu";
 import { MentionMenu } from "@/registry/styles/linear/mention-menu";
@@ -69,7 +70,9 @@ function GalleryCard({
             <MenuPlacement collisionBoundary={preview}>
               {appStyle ? (
                 <StylePortal look={appStyle.id} palette={PALETTES[appStyle.id]}>
-                  <StyleEmoji styleId={appStyle.id}>{children}</StyleEmoji>
+                  <EditorTooltipProvider delay={appStyle.tooltip.delay} side={appStyle.tooltip.side}>
+                    <StyleEmoji styleId={appStyle.id}>{children}</StyleEmoji>
+                  </EditorTooltipProvider>
                 </StylePortal>
               ) : (
                 children

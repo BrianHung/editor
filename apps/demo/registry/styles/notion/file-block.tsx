@@ -10,7 +10,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/registry/styles/notion/editor-menu";
 import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/registry/styles/notion/media-controls";
 import { Input } from "@/components/ui/input";
-import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,7 @@ function RenamePopover({
   onOpenChange: (open: boolean) => void;
   anchor: () => Element | null;
 }) {
+  const finalFocus = useFinalFocus();
   const [name, setName] = useState(file.name);
   const say = usePhrase();
   const submit = (e: FormEvent) => {
@@ -49,7 +50,7 @@ function RenamePopover({
         collisionPadding={8}
         data-slot="file-block-rename"
         aria-label={say("Rename file")}
-        finalFocus={false}
+        finalFocus={finalFocus}
         className={cn("block w-72 gap-0 p-2 font-sans text-sm", mediaSurface)}
       >
         <form className="flex items-center gap-2" onSubmit={submit}>

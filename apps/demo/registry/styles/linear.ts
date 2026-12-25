@@ -85,11 +85,11 @@ export default {
   "cn-find-bar-toggle":
     "rounded-[9999px] text-foreground/77.5 dark:text-foreground/62 hover:bg-muted hover:text-foreground/77.5 dark:hover:text-foreground/62 data-active:bg-muted-foreground/16 data-popup-open:bg-muted data-pressed:text-popover-foreground dark:data-pressed:text-popover-foreground/88 data-pressed:hover:text-popover-foreground dark:data-pressed:hover:text-popover-foreground/88",
   "cn-formatting-toolbar-default-buttons": "text-[length:13px]",
-  "cn-formatting-toolbar-group": "gap-1.5",
-  "cn-formatting-toolbar-group-2": "gap-1.5",
-  "cn-formatting-toolbar-group-toolbar-gap": "gap-1.5",
+  "cn-formatting-toolbar-group": "gap-1",
+  "cn-formatting-toolbar-popup": "duration-50",
   "cn-formatting-toolbar-root":
-    "gap-1.5 rounded-[9999px] border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
+    "gap-1 rounded-[9999px] [border-width:0.5px] border-popover-foreground/20 shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
+  "cn-formatting-toolbar-text-style": "text-[length:13px]",
   "cn-image-controls-alt-field": "text-foreground/77.5 dark:text-foreground/62",
   "cn-image-controls-checkbox": "border-popover-foreground/12",
   "cn-link-dialog": "rounded-[6px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[4px]",
@@ -169,7 +169,7 @@ export default {
   "editor-menu-shortcut":
     "font-medium text-[length:11px] tracking-[normal] text-foreground/77.5 dark:text-foreground/62 gap-0.75 [&:where(.style-linear_[data-menu=toolbar],_.style-linear_[data-menu=toolbar]_*)]:gap-1",
   "editor-tooltip":
-    "rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-foreground text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] [&_b]:text-foreground duration-0 dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
+    "rounded-[8px] bg-popover px-2 py-1.25 font-[450] text-foreground text-[length:11px] leading-[1.4] shadow-[0_3px_6px_-2px_--alpha(var(--color-black)/2%),_0_1px_1px_--alpha(var(--color-black)/4%)] [&_b]:text-foreground duration-50 dark:shadow-[0_0.5px_1px_1px_--alpha(var(--color-black)/30%)]",
   "editor-tooltip-arrow": "bg-popover fill-popover hidden",
   "editor-tooltip-keys": "gap-0.75",
   "emoji-picker": "text-[length:13px]",

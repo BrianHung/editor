@@ -8,7 +8,7 @@ import { type ReactNode, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/registry/styles/notion/editor-menu";
 import { EditorTooltip } from "@/registry/styles/notion/editor-tooltip";
-import { EditorPopoverContent } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +31,7 @@ const placed =
 
 /** The line a dragged grip would drop its row or column on, in the accent color, across the table's edge between two lines. */
 function DropLine({ controls }: { controls: UseTableControls }) {
+  const finalFocus = useFinalFocus();
   const { moving } = controls;
   return (
     <Popover open={!!moving && moving.to !== moving.from}>
@@ -43,7 +44,7 @@ function DropLine({ controls }: { controls: UseTableControls }) {
         sideOffset={-1}
         collisionAvoidance={{ side: "none", align: "none" }}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         role="presentation"
         className={cn(placed, "pointer-events-none")}
       >
@@ -59,6 +60,7 @@ function DropLine({ controls }: { controls: UseTableControls }) {
  * is scrolled out of the table's scroll area.
  */
 function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add" | "corner"; axis: TableAxis; children: ReactNode }) {
+  const finalFocus = useFinalFocus();
   const { hovered, dragging } = controls;
   const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
@@ -74,7 +76,7 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
         sideOffset={part === "add" ? 0 : -8}
         collisionAvoidance={{ side: "none", align: "none" }}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         role="presentation"
         className={cn(
           placed,

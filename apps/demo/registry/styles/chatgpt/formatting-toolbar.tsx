@@ -4,29 +4,35 @@
 import { Popover } from "@base-ui/react/popover";
 import { Command, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useMode, usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, useEffectListener, useExtension, useMode, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
+import { bubbleMenu } from "@editor-components/toolbar";
+import { type ComponentProps, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/registry/styles/chatgpt/color-menu";
-import { EditorPositioner } from "@/components/ui/editor-popover";
+import { EditorPositioner, useFinalFocus } from "@/components/ui/editor-popover";
 import { EditorTooltip } from "@/registry/styles/chatgpt/editor-tooltip";
 import { EditorIcons } from "@/lib/editor-icons";
 import {
+  BlockTypeButton,
   ClearFormattingButton,
   CodeBlockButton,
   EquationButton,
+  HighlightButton,
   LinkButton,
   MarkButtons,
+  markItems,
   QuoteButton,
   ToolbarSeparator,
   toolbarButton,
   toolbarIcon,
 } from "@/registry/styles/chatgpt/toolbar-buttons";
-import { BlockMenu, BubblePartProvider, useBubblePart } from "@/registry/styles/chatgpt/toolbar-menus";
+import { type FormattingToolbarItem, formattingToolbarLayout } from "@/registry/styles/chatgpt/formatting-toolbar-layout";
+import { BlockItem, BlockMenu, BubblePartProvider, MarkItem, ToolbarMenu, useBubblePart } from "@/registry/styles/chatgpt/toolbar-menus";
+import { EditorMenuSeparator } from "@/registry/styles/chatgpt/editor-menu";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -46,6 +52,7 @@ export {
   ToolbarSeparator,
   toolbarButton,
 } from "@/registry/styles/chatgpt/toolbar-buttons";
+export { type FormattingToolbarItem, type FormattingToolbarLayout, formattingToolbarLayout } from "@/registry/styles/chatgpt/formatting-toolbar-layout";
 export { BlockItem, BlockMenu, type BlockMenuProps, MarkItem, ToolbarMenu, useBubblePart } from "@/registry/styles/chatgpt/toolbar-menus";
 
 export interface FormattingToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
@@ -128,13 +135,24 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
 
 export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
   /**
-   * After the selection (the default), over it (`above`), or `beside` the text column where it fits
-   * (`useBubblePlacement`). On a phone it docks at the foot of the screen, above the keyboard, whichever.
+   * Over the selection, centred (`above`), after it (`after`), or `beside` the text column where it
+   * fits (`useBubblePlacement`). On a phone it docks at the foot of the screen, above the keyboard,
+   * whichever. Default the layout's (formatting-toolbar-layout), `above`.
    */
   placement?: BubblePlacement | undefined;
   /** How far from the selection, or beside the column from it, in pixels. Default 16 after and beside, 8 above. */
   offset?: number | undefined;
-  /** The marks to offer, in order; those the schema lacks are left out. */
+  /**
+   * How long the selection rests, in milliseconds, before the toolbar opens, so a selection still
+   * being made (Shift+Arrow, a drag) shows nothing. Alt+F10 opens it at once. Default the layout's, 220.
+   */
+  settle?: number | undefined;
+  /**
+   * The buttons, in groups with a line between them, by name (`FormattingToolbarItem`): `["strong",
+   * "em"], ["link"]`. Default the layout's. Not read when you give `children`.
+   */
+  items?: FormattingToolbarItem[][] | undefined;
+  /** The marks a `"marks"` item offers, in order; those the schema lacks are left out. */
   marks?: string[] | undefined;
   /** Opens your link popover for the selection (`linkPopover.openEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
   onLink?: ((view: EditorView) => void) | undefined;
@@ -143,11 +161,11 @@ export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.R
    * and open your composer. The Comment button shows when this is set, in the comment mode too.
    */
   onComment?: ((view: EditorView) => void) | undefined;
-  /** Your actions after the formatting: comment, Ask AI. */
+  /** Your actions, where the layout puts `actions`: comment, Ask AI. */
   actions?: ReactNode | undefined;
   /** The colors the color menu offers. Default `palette` from color-palette. */
   palette?: Palette | undefined;
-  /** Your own buttons instead of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order. */
+  /** Your own buttons instead of the layout's: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order. */
   children?: ReactNode | undefined;
 }
 
@@ -155,10 +173,12 @@ export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.R
 export const commentOnSelection = Command.define({ name: "commentOnSelection", keys: ["Mod-Shift-m"], prec: Prec.default });
 
 /**
- * A toolbar for selected text, in a Base UI popover after the selection: "Turn into", the marks, a link, color,
- * quote and code block, a list menu, and your actions. It offers only what the editor's schema
- * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
- * the arrows move along it, and Escape goes back. `useBubbleMenu` adds `bubbleMenu` while mounted.
+ * A toolbar for selected text, in a Base UI popover over the selection once it rests: its buttons in
+ * the groups the layout gives (formatting-toolbar-layout, or `items`), "Turn into", the marks, a
+ * link, color, quote and code block, a list menu, and your actions by default. It offers only what
+ * the editor's schema has. In the comment mode it shows only your actions. From the text, Alt+F10
+ * moves focus into it, the arrows move along it, and Escape goes back. `useBubbleMenu` adds
+ * `bubbleMenu` while mounted.
  *
  * It is Base UI's positioner rather than `EditorPopoverContent`: it hides while the selection is
  * scrolled out of its box, by the positioner's `data-anchor-hidden`, which only the positioner has.
@@ -178,13 +198,57 @@ export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
   return <Bubble data-slot="formatting-toolbar-bubble" className={className} {...props} />;
 }
 
-function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children, ...props }: BubbleToolbarProps) {
+/**
+ * Whether a toolbar that may show, `open`, shows: once the selection, `at`, has rested for `ms`, and
+ * then until it may not, however the selection moves. `now` shows it at once.
+ */
+function useSettled(open: boolean, at: unknown, ms: number): [shown: boolean, now: () => void] {
+  const [settled, setSettled] = useState(false);
+  if (!open && settled) setSettled(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new place for the selection starts the wait again.
+  useEffect(() => {
+    if (!open || settled || ms <= 0) return;
+    const timer = setTimeout(() => setSettled(true), ms);
+    return () => clearTimeout(timer);
+  }, [open, settled, at, ms]);
+  return [open && (settled || ms <= 0), useCallback(() => setSettled(true), [])];
+}
+
+const FIRST_BUTTON = "button:not([aria-disabled=true]):not(:disabled)";
+
+function Bubble({
+  className,
+  placement = formattingToolbarLayout.placement,
+  offset,
+  settle = formattingToolbarLayout.settle,
+  items = formattingToolbarLayout.groups,
+  marks,
+  onLink,
+  onComment,
+  actions,
+  palette,
+  children,
+  ...props
+}: BubbleToolbarProps) {
+  const finalFocus = useFinalFocus();
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useMode() === "comment";
-  const open = shown && (!commenting || !!actions || !!onComment);
+  const [open, showNow] = useSettled(shown && (!commenting || !!actions || !!onComment), anchor, settle);
+  // Alt+F10 before the selection has rested opens it at once, and focus goes in once it is there.
+  const focusOnOpen = useRef(false);
+  useEffectListener(bubbleMenu.focusRequested, () => {
+    if (open) return;
+    focusOnOpen.current = true;
+    showNow();
+  });
+  const focusIn = useCallback((node: HTMLElement | null) => {
+    if (!node || !focusOnOpen.current) return;
+    focusOnOpen.current = false;
+    node.querySelector<HTMLElement>(FIRST_BUTTON)?.focus();
+  }, []);
   const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
-  const popupRef = useMergedRef(popupProps.ref, ref);
+  const popupRef = useMergedRef(useMergedRef(popupProps.ref, ref), focusIn);
   const say = usePhrase();
   return (
     <Popover.Root open={open}>
@@ -200,7 +264,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
           {...popupProps}
           ref={popupRef}
           initialFocus={false}
-          finalFocus={false}
+          finalFocus={finalFocus}
           role="presentation"
           // Appears at once, as a style can fade it in; goes at once.
           className="cn-formatting-toolbar-popup origin-(--transform-origin) font-sans outline-none [transition-property:opacity,scale] ease-[ease] data-starting-style:opacity-0 motion-reduce:transition-none"
@@ -210,7 +274,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
             aria-label={say("Formatting")}
             {...props}
             className={cn(
-              "editor-scroll-fade flex max-w-(--available-width) items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none border bg-popover p-1 text-popover-foreground rounded-[20px] border-transparent shadow-[0_4px_16px_--alpha(var(--color-black)/8%),_0_0_1px_--alpha(var(--color-black)/62%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] cn-formatting-toolbar-root",
+              "editor-scroll-fade flex max-w-(--available-width) items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none border bg-popover text-popover-foreground rounded-[12px] border-transparent p-1 gap-0.5 shadow-[0_0_0_0.5px_--alpha(var(--color-black)/10%),_0_8px_16px_-4px_--alpha(var(--color-black)/19%)] dark:shadow-[inset_0_0_1px_--alpha(var(--color-white)/20%)] cn-formatting-toolbar-root",
               className,
             )}
           >
@@ -221,7 +285,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
                   {actions}
                 </>
               ) : (
-                (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
+                (children ?? <LayoutButtons groups={items} marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
               )}
             </BubblePartProvider>
           </Toolbar.Root>
@@ -231,48 +295,95 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   );
 }
 
-/**
- * The default row: "Turn into", the marks, a link, an equation,
- * color and Clear formatting, then quote, code block and lists, then Comment and your actions.
- */
-function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "onComment" | "actions" | "palette">) {
+type ItemProps = Pick<BubbleToolbarProps, "marks" | "onLink" | "onComment" | "actions" | "palette">;
+
+/** Whether an item has what it needs from the host: a link its `onLink`, Comment its `onComment`, `actions` some. */
+const given = (item: FormattingToolbarItem, { onLink, onComment, actions }: ItemProps) =>
+  item === "link" ? !!onLink : item === "comment" ? !!onComment : item === "actions" ? !!actions : true;
+
+/** The layout's groups of buttons, a line between each two that show. */
+function LayoutButtons({ groups, ...props }: ItemProps & { groups: FormattingToolbarItem[][] }) {
+  const shown = groups.map((group) => group.filter((item) => given(item, props))).filter((group) => group.length);
+  return shown.map((group, i) => (
+    <Fragment key={group.join(" ")}>
+      {i > 0 && <ToolbarSeparator />}
+      {group.length === 1 ? (
+        <Item item={group[0] ?? ""} {...props} />
+      ) : (
+        <Toolbar.Group className="cn-formatting-toolbar-group flex items-center gap-0.5">
+          {group.map((item) => (
+            <Item key={item} item={item} {...props} />
+          ))}
+        </Toolbar.Group>
+      )}
+    </Fragment>
+  ));
+}
+
+/** One button of the layout, by name. */
+function Item({ item, marks, onLink, onComment, actions, palette }: ItemProps & { item: FormattingToolbarItem }) {
   const partProps = useBubblePart();
   const say = usePhrase();
-  return (
-    <>
-      <BlockMenu
-        label={say("Turn into")}
-        trigger={(current) => <span className="cn-formatting-toolbar-default-buttons px-0.5 text-sm">{current?.label ?? "Aa"}</span>}
-      />
-      <ToolbarSeparator />
-      <Toolbar.Group aria-label={say("Text style")} className="cn-formatting-toolbar-group flex items-center gap-0.5">
-        <MarkButtons marks={marks} />
-        {onLink && <LinkButton onLink={onLink} />}
-        <EquationButton />
-        <ColorMenu palette={palette} className={toolbarButton} partProps={partProps} />
-        <ClearFormattingButton />
-      </Toolbar.Group>
-      <ToolbarSeparator />
-      <Toolbar.Group aria-label={say("Blocks")} className="cn-formatting-toolbar-group-toolbar-gap flex items-center gap-0.5">
-        <QuoteButton />
-        <CodeBlockButton />
+  switch (item) {
+    case "turn-into":
+      return (
+        <BlockMenu
+          label={say("Turn into")}
+          trigger={(current) => <span className="cn-formatting-toolbar-default-buttons px-0.5 text-sm">{current?.label ?? "Aa"}</span>}
+        />
+      );
+    case "text-style":
+      return <BlockMenu label={say("Text style")} trigger={() => <span className="cn-formatting-toolbar-text-style px-0.5 text-sm">Aa</span>} />;
+    case "block-type":
+      return (
+        <BlockMenu
+          label={say("Turn into")}
+          trigger={(current) =>
+            current?.icon && current.type.id !== "text" ? <current.icon className={toolbarIcon} /> : <EditorIcons.paragraph className={toolbarIcon} />
+          }
+        />
+      );
+    case "more":
+      return (
+        <ToolbarMenu>
+          <MarkItem mark="underline" />
+          <MarkItem mark="strike" />
+          <EditorMenuSeparator />
+          <BlockItem id="quote" />
+          <BlockItem id="code" label={say("Code block")} />
+        </ToolbarMenu>
+      );
+    case "list":
+      return (
         <BlockMenu
           label={say("List")}
           ids={listTypes}
           trigger={(current) => (current?.icon ? <current.icon className={toolbarIcon} /> : <EditorIcons.bulletList className={toolbarIcon} />)}
         />
-      </Toolbar.Group>
-      {(onComment || actions) && (
-        <>
-          <ToolbarSeparator />
-          <Toolbar.Group aria-label={say("Actions")} className="cn-formatting-toolbar-group-2 flex items-center gap-0.5">
-            {onComment && <CommentButton onComment={onComment} />}
-            {actions}
-          </Toolbar.Group>
-        </>
-      )}
-    </>
-  );
+      );
+    case "marks":
+      return <MarkButtons marks={marks} />;
+    case "link":
+      return onLink ? <LinkButton onLink={onLink} /> : null;
+    case "equation":
+      return <EquationButton />;
+    case "color":
+      return <ColorMenu palette={palette} className={toolbarButton} partProps={partProps} />;
+    case "clear":
+      return <ClearFormattingButton />;
+    case "quote":
+      return <QuoteButton />;
+    case "code-block":
+      return <CodeBlockButton />;
+    case "highlight":
+      return <HighlightButton />;
+    case "comment":
+      return onComment ? <CommentButton onComment={onComment} /> : null;
+    case "actions":
+      return actions;
+    default:
+      return markItems([item]).length ? <MarkButtons marks={[item]} /> : <BlockTypeButton id={item} />;
+  }
 }
 
 /** Comment: runs `onComment` for the selection, in the comment mode too. */

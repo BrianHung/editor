@@ -24,7 +24,7 @@ import {
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip } from "@/registry/styles/claude/editor-tooltip";
 import { Input } from "@/components/ui/input";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +58,7 @@ export interface MediaToolbarProps extends Omit<Toolbar.Root.Props, "children"> 
 }
 
 function MediaToolbarPopup({ toolbar, label, children, className, ...props }: MediaToolbarProps) {
+  const finalFocus = useFinalFocus();
   const { open, popupProps } = useBubbleMenu({ show: () => toolbar.selected });
   return (
     <Popover open={toolbar.open && (toolbar.hovered || open)}>
@@ -71,7 +72,7 @@ function MediaToolbarPopup({ toolbar, label, children, className, ...props }: Me
         {...popupProps}
         {...toolbar.popupProps}
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={finalFocus}
         role="presentation"
         data-slot="media-toolbar"
         className="block w-auto gap-0 rounded-none bg-transparent p-0 font-sans text-inherit text-[length:inherit] shadow-none ring-0 outline-none data-open:animate-none data-closed:animate-none"
@@ -366,6 +367,7 @@ export function MediaPicker({
   /** Its width in pixels: 540 for images, 300 otherwise. Default `300`. */
   width?: number | undefined;
 }) {
+  const finalFocus = useFinalFocus();
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Popover
@@ -384,7 +386,7 @@ export function MediaPicker({
         aria-label={label}
         ref={popup}
         initialFocus={() => focusTab(popup.current)}
-        finalFocus={false}
+        finalFocus={finalFocus}
         style={{ width: `min(var(--available-width), ${width}px)`, ...style }}
         className={cn("block w-auto origin-(--transform-origin) gap-0 p-0 font-sans text-sm", mediaSurface, className)}
         {...props}

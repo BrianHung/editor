@@ -11,7 +11,7 @@ import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "r
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { Input } from "@/components/ui/input";
-import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { menuItem } from "@/registry/styles/notion/editor-menu";
 import { cn } from "@/lib/utils";
@@ -121,6 +121,7 @@ export interface LinkPopoverProps extends Omit<EditorPopoverContentProps, "child
 }
 
 function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ...props }: Omit<LinkPopoverProps, "atCursor">) {
+  const finalFocus = useFinalFocus();
   const link = useLinkPopover();
   const say = usePhrase();
   return (
@@ -144,7 +145,7 @@ function Popup({ className, suggestions, suggestionsLabel, searchPlaceholder, ..
           {...link.popupProps}
           aria-label={say(link.editing ? "Edit link" : "Link")}
           initialFocus={false}
-          finalFocus={false}
+          finalFocus={finalFocus}
           className={cn(
             "data-[side=bottom]:mt-2 data-[side=top]:mb-2 cn-link-popover-editor-popover-content",
             "flex origin-(--transform-origin) flex-row items-center gap-1 outline-none w-[min(var(--available-width),_330px)] px-3 py-3.5 dark:shadow-[0_0_0_1px_var(--border),_0_14px_28px_-6px_--alpha(var(--background)/20%),_0_2px_4px_-1px_--alpha(var(--background)/12%)] cn-link-popover-editor-popover-content-popover-width",

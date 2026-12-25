@@ -5,12 +5,14 @@ import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/rea
 import { union } from "@editor-components/core";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
+import { useFinalFocus } from "@/components/ui/editor-popover";
 
 const extension = union(basicSetup(), editorText, blockHandle());
 
 const button = "flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted";
 
 function Handle() {
+  const finalFocus = useFinalFocus();
   const handle = useBlockHandle();
   const container = usePortalContainer();
   return (
@@ -18,7 +20,7 @@ function Handle() {
       <Popover.Root open={handle.open}>
         <Popover.Portal container={container}>
           <Popover.Positioner anchor={handle.anchor} side="left" align="center" className="z-30">
-            <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={false} role="presentation" className="flex pr-1 outline-none">
+            <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={finalFocus} role="presentation" className="flex pr-1 outline-none">
               <BlockHandle.Add insertText="" aria-label="Add a block below" className={button}>
                 +
               </BlockHandle.Add>

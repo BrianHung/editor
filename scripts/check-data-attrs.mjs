@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 const STATES = new Set(
   [
     "active",
+    "arriving",
     "block-selected",
     "copied",
     "docked",
