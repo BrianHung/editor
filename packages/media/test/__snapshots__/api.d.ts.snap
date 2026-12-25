@@ -297,6 +297,7 @@ interface CaptionProps extends PartProps<"figcaption"> {
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const CaptionDataAttributes: {
     readonly placeholder: "data-placeholder";
+    readonly slot: "data-slot";
 };
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;

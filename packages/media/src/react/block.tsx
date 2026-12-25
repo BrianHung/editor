@@ -337,6 +337,7 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
 });
 
 export const CaptionDataAttributes = {
+  ...slotAttribute,
   /** The placeholder, while the cursor is in an empty caption. */
   placeholder: "data-placeholder",
 } as const satisfies PartDataAttributes;
