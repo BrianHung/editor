@@ -158,7 +158,7 @@ test("issue guide: quotes, code, toolbar, keys, @, comment", { tag: "@landing" }
   await page.keyboard.press("Enter");
   await page.keyboard.type("Ship it");
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(page.getByRole("article", { name: "Comment" })).toHaveText("Looks good\nShip it");
+  await expect(page.getByRole("article", { name: "Comment" }).locator("p")).toHaveText(["Looks good", "Ship it"]);
 });
 
 test("prompt box guide: marks, / skills, paste, stop, ↑", { tag: "@landing" }, async ({ page }) => {
