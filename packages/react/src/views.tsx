@@ -1,5 +1,5 @@
-import { addAttrs, type AttributesFor, type Extension, markAttributes, plugin, resolveAttributes, union } from "@editor-components/core";
-import { hasMarkComponents, componentsOf } from "@editor-components/core/binding";
+import { type AttributesFor, type Extension, markAttributes, plugin, union } from "@editor-components/core";
+import { attributedMarkSpec, hasMarkComponents, componentsOf } from "@editor-components/core/binding";
 import { type MarkViewComponentProps, type NodeViewComponentProps, reactKeys, useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import type { DOMOutputSpec, Mark } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -20,8 +20,11 @@ const keys = plugin.of(reactKeys());
  * `viewComponentsOf(state)` and `useEditorDispatch(setState)`.
  */
 export function ownedView(): Extension {
-  return union(keys, hasMarkComponents.of(true));
+  return union(keys, drawsMarks);
 }
+
+/** Every `<ProseMirror>` this package draws, and an owned one, draws marks with `viewComponentsOf`'s components, never the view's mark views. */
+export const drawsMarks: Extension = hasMarkComponents.of(true);
 
 const drawn = new WeakMap<object, WeakMap<object, ViewComponents>>();
 
@@ -60,7 +63,7 @@ function attributedMark(list: MarkAttributes): ComponentType<MarkViewComponentPr
     // biome-ignore lint/correctness/noComponentHookFactories: made once for each list and kept, so React keeps the mark's subtree.
     drawn = forwardRef<HTMLElement, Omit<MarkViewComponentProps, "ref">>(function AttributedMark({ markProps, children }, ref) {
       const { mark, inline, contentDOMRef } = markProps;
-      const spec = addAttrs(mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0], resolveAttributes(list, mark));
+      const spec = attributedMarkSpec(mark, inline, list);
       const both = useMergedDOMRefs<HTMLElement>(ref, contentDOMRef);
       return drawSpec(spec, true, { ref, contentDOMRef, both }, children);
     });

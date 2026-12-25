@@ -270,3 +270,15 @@ test("chat box, as measured: list levels and to-do boxes", async ({ page }) => {
   const number = page.getByLabel("ChatGPT nested lists").locator("ol > li").first();
   expect(await css(number, ["font-variant-numeric"], "::marker")).toEqual({ "font-variant-numeric": "tabular-nums" });
 });
+
+test("conversation: a reply's inline code has its look", async ({ page }) => {
+  // the conversation's replies are drawn, not edited: their code marks still get the look's classes
+  await page.goto("/gallery/#chatgpt");
+  const conversation = page.getByRole("region", { name: "ChatGPT" }).nth(1);
+  const code = conversation.locator("[data-slot=message] code", { hasText: "git branch -m new-name" });
+  await expect(code).toHaveClass(/cn-text-mark-code/);
+  const look = await css(code, ["background-color", "border-top-left-radius", "font-family"]);
+  expect(look["background-color"]).not.toBe("rgba(0, 0, 0, 0)");
+  expect(look["border-top-left-radius"]).toBe("6px");
+  expect(look["font-family"]).toMatch(/mono/i);
+});

@@ -1,4 +1,4 @@
-import { DOMSerializer, type Mark, type Node } from "prosemirror-model";
+import { type DOMOutputSpec, DOMSerializer, type Mark, type Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type MarkViewConstructor } from "prosemirror-view";
 import { changedMapping, changedRanges } from "./change";
@@ -34,7 +34,8 @@ let drawingPlugin: Extension | undefined;
 
 /**
  * For a UI framework's binding that draws marks with its own components, which add the marks'
- * attributes (`markAttributesOf`): the view then gets no mark views from `markAttributes`.
+ * attributes (`attributedMarkSpec`, or `markAttributesOf` in a component of the app's): the view
+ * then gets no mark views from `markAttributes`.
  * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
  */
 export const hasMarkComponents: Facet<boolean, boolean> = Facet.define({
@@ -87,6 +88,16 @@ const nodeContextInput = nodeContextFacet.of(true);
 /** The attributes the editor's `markAttributes` give `mark`, for a mark view or component of a framework's own. */
 export const markAttributesOf = (state: EditorState, mark: Mark): Record<string, string> => resolveAttributes(markAttributes.get(state)[mark.type.name], mark);
 
+/**
+ * What a mark given view attributes is drawn as: its `toDOM`, or a span where it has none, with the
+ * attributes `list` gives it. The view's own mark views draw by it, and so does a framework's
+ * component for such a mark, so a look reaches a mark whichever draws it.
+ */
+export function attributedMarkSpec(mark: Mark, inline: boolean, list: readonly AttributesFor<Mark>[] | undefined): DOMOutputSpec {
+  // prosemirror-view needs a mark's toDOM to draw it at all.
+  return addAttrs(mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0], resolveAttributes(list, mark));
+}
+
 /** The decorations drawn: those on the document's own children, and those deeper. */
 interface Drawn {
   readonly top: DecorationSet;
@@ -99,9 +110,7 @@ function viewAttributes(nodes: ByName<Node>, marks: ByName<Mark>, context: boole
   const markViews: Record<string, MarkViewConstructor> = {};
   for (const [name, list] of Object.entries(marks))
     markViews[name] = (mark, view, inline) => {
-      // prosemirror-view needs a mark's toDOM to draw it at all.
-      const spec = mark.type.spec.toDOM?.(mark, inline) ?? ["span", 0];
-      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, addAttrs(spec, resolveAttributes(list, mark)));
+      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, attributedMarkSpec(mark, inline, list));
       return { dom, contentDOM: contentDOM ?? dom };
     };
   const drawsNodes = context || Object.keys(nodes).length > 0;

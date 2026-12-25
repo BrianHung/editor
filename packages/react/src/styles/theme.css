@@ -5,6 +5,8 @@
  */
 @theme inline {
   --color-editor-selection: var(--editor-selected);
+  --color-editor-comment: var(--editor-comment);
+  --color-editor-inserted: var(--editor-inserted);
   --text-editor: var(--editor-font-size);
   --leading-editor: var(--editor-line-height);
   --spacing-editor-block: var(--editor-block-gap);

@@ -184,10 +184,10 @@ The app provides the palette: names in menu order, each with a text color and a 
 const palette: Palette = {
   red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
 };
-const css = color.paletteCSS(palette); // --editor-color-red and --editor-background-red, with light-dark()
+const css = color.paletteCSS(palette); // --editor-color-red and --editor-background-red, and their dark values under .dark
 ```
 
-The variables use `light-dark()`, so the surrounding `color-scheme` picks light or dark without script. Set the variables under your own selectors for more variants. The document never stores light or dark.
+The dark values are set again under shadcn/ui's `.dark` class, so the class alone switches them. Set the variables under your own selectors for more variants. The document never stores light or dark.
 
 For HTML read outside the editor, write the values for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
 

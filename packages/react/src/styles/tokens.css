@@ -1,8 +1,8 @@
 /* Generated from tokens.ts by `npm run gen:tokens -w @editor-components/react`; edit that file, not
    this one. The editor's style, as component tokens. Every part reads these; set any of them on an
    ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has
-   them, and otherwise follow the light or dark color scheme. Every token is in the
-   `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
+   them, and are dark under shadcn's `.dark`. Every token is in the `editor-components.tokens`
+   layer, so one you set yourself, on :root or closer, wins. */
 @layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
 
 @layer editor-components.tokens {
@@ -32,6 +32,12 @@
        never reads as gray. */
     --editor-selected: oklch(from var(--primary, oklch(0.205 0 0)) 0.62 max(c, 0.17) calc(h + clamp(0, (0.03 - c) * 1000, 1) * (255 - h)) / 16%);
 
+    /* # Comments and suggestions */
+    /* The highlight on text a comment is on. */
+    --editor-comment: oklch(0.905 0.182 98.111 / 40%);
+    /* Text a suggestion inserts; what it deletes reads --destructive. */
+    --editor-inserted: oklch(0.527 0.154 150.069);
+
     /* # Code's colors, by kind of token (@editor-components/code-highlights) */
     /* Code that is none of the kinds below. */
     --editor-code-text: currentColor;
@@ -40,33 +46,33 @@
     /* --editor-code-comment-font-style (unset): Comments' font style, such as `italic`. Without it,
        the code's own. */
     /* Keywords: `const`, `if`, `return`. */
-    --editor-code-keyword: light-dark(#d32a61, #ff678d);
+    --editor-code-keyword: #d32a61;
     /* Operators: `=`, `+`, `=>`. */
     --editor-code-operator: #08c0ef;
     /* Brackets, commas and semicolons. */
     --editor-code-punctuation: #636363;
     /* Strings. */
-    --editor-code-string: light-dark(#199f43, #5ecc71);
+    --editor-code-string: #199f43;
     /* Regular expressions. */
-    --editor-code-regex: light-dark(#17a5af, #64d1db);
+    --editor-code-regex: #17a5af;
     /* Numbers. */
-    --editor-code-number: light-dark(#1ca1c7, #68cdf2);
+    --editor-code-number: #1ca1c7;
     /* Constants: `true`, `null`, and names in capitals. */
-    --editor-code-constant: light-dark(#d5a910, #ffd452);
+    --editor-code-constant: #d5a910;
     /* Functions where they are called or defined. */
-    --editor-code-function: light-dark(#693acf, #9d6afb);
+    --editor-code-function: #693acf;
     /* Types. */
-    --editor-code-type: light-dark(#a631be, #d568ea);
+    --editor-code-type: #a631be;
     /* --editor-code-class (unset): A class where one is named or made: `class Foo`, `new Foo`.
        Without it, the type's color. */
     /* Variables. */
-    --editor-code-variable: light-dark(#d47628, #ffa359);
+    --editor-code-variable: #d47628;
     /* Properties: the `b` in `a.b`. */
-    --editor-code-property: light-dark(#d47628, #ffa359);
+    --editor-code-property: #d47628;
     /* Attributes in markup. */
-    --editor-code-attribute: light-dark(#18a46c, #60d199);
+    --editor-code-attribute: #18a46c;
     /* Tags in markup. */
-    --editor-code-tag: light-dark(#d5512f, #ff855e);
+    --editor-code-tag: #d5512f;
 
     /* # Set by the parts as they run, not themed */
     /* How far below the top of the scrolling box it stays: room for an app's own bar. */
@@ -88,5 +94,22 @@
     /* --editor-fade-end (unset): How far the mask fades at the row's end. */
     /* --editor-page-inset (unset): Read only: the text column's distance from a page's edge, for a
        block that reaches it. */
+  }
+
+  /* # Under shadcn/ui's dark theme: the class `.dark` on the root or any element above the editor. */
+  :where(.dark) {
+    --editor-comment: oklch(0.795 0.184 86.047 / 25%);
+    --editor-inserted: oklch(0.792 0.209 151.711);
+    --editor-code-keyword: #ff678d;
+    --editor-code-string: #5ecc71;
+    --editor-code-regex: #64d1db;
+    --editor-code-number: #68cdf2;
+    --editor-code-constant: #ffd452;
+    --editor-code-function: #9d6afb;
+    --editor-code-type: #d568ea;
+    --editor-code-variable: #ffa359;
+    --editor-code-property: #ffa359;
+    --editor-code-attribute: #60d199;
+    --editor-code-tag: #ff855e;
   }
 }

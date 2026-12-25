@@ -34,4 +34,4 @@ export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export type { Components } from "./config";
 export { type ComponentTypes, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./extension";
 export { type Direction, textDirection } from "./dom";
-export { hasMarkComponents } from "./attributes";
+export { attributedMarkSpec, hasMarkComponents } from "./attributes";

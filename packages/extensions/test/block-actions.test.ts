@@ -187,7 +187,11 @@ describe("colors", () => {
 
   test("a palette is CSS for both schemes, and HTML for one", () => {
     const palette = { red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } };
-    expect(color.paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");
+    expect(color.paletteCSS(palette, ".app")).toBe(
+      ".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: #fdebec;\n}\n" +
+        ":where(.dark) :is(.app), :is(.app):where(.dark) {\n  --editor-background-red: #522e2a;\n}\n",
+    );
+    expect(color.paletteCSS(palette)).toContain(":where(.dark) {\n  --editor-background-red: #522e2a;\n}");
     const { view, run, select } = page(({ doc, p }) => doc(p("hi")));
     select(1, 3);
     run(color.setBackground("red"));
