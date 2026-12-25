@@ -274,7 +274,7 @@ function Bubble({
             aria-label={say("Formatting")}
             {...props}
             className={cn(
-              "editor-scroll-fade flex max-w-(--available-width) items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none border-border h-9 gap-1 rounded-[8px] border-0 bg-foreground dark:bg-popover p-1 text-white/85 dark:text-foreground shadow-[0_0_0_1px_--alpha(var(--color-neutral-200)/25%),_0_1px_3px_--alpha(var(--color-black)/8%)] cn-formatting-toolbar-root",
+              "editor-scroll-fade flex max-w-(--available-width) items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none border-border h-9 gap-1 rounded-[8px] border-0 bg-popover p-1 text-foreground shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_--alpha(var(--color-black)/12%)] cn-formatting-toolbar-root",
               className,
             )}
           >

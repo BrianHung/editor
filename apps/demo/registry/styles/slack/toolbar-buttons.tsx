@@ -47,7 +47,7 @@ export const iconOf = (item: MenuItem): EditorIcon | undefined => (item.icon ? I
  * its text as the toolbar's. Give it as `className` with `render={<Button variant="ghost" />}`.
  */
 export const toolbarButton =
-  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 in-data-[slot=bubble-menu]:text-white/85 in-data-[slot=bubble-menu]:hover:bg-white/10 in-data-[slot=bubble-menu]:hover:text-white in-data-[slot=bubble-menu]:aria-expanded:text-white in-data-[slot=bubble-menu]:data-active:text-white in-data-[slot=bubble-menu]:data-active:bg-white/15 dark:in-data-[slot=bubble-menu]:text-foreground dark:in-data-[slot=bubble-menu]:data-active:text-white/97 cn-toolbar-buttons";
+  "h-7 min-w-7 gap-0.5 border-0 px-1 text-[length:inherit] transition-[color,background-color,box-shadow] motion-reduce:transition-none aria-disabled:opacity-40 rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 in-data-[slot=bubble-menu]:hover:bg-foreground/6 in-data-[slot=bubble-menu]:data-active:bg-foreground/9 cn-toolbar-buttons";
 
 /** A toolbar button's icon, 16px square. */
 export const toolbarIcon = "size-4 w-4.5 h-4.5 cn-toolbar-buttons-icon";
@@ -62,7 +62,7 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof 
       data-slot="toolbar-buttons-separator"
       render={<Separator orientation="vertical" />}
       // Its own width and height: your Separator's `data-vertical:` classes don't match Base UI's `data-orientation`.
-      className={cn("mx-0.5 my-1 w-px self-stretch bg-foreground/12 in-data-[slot=bubble-menu]:mx-0.5 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center in-data-[slot=bubble-menu]:bg-white/20", className)}
+      className={cn("mx-0.5 my-1 w-px self-stretch bg-foreground/12 in-data-[slot=bubble-menu]:mx-0.5 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center", className)}
       {...props}
     />
   );

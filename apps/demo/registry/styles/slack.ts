@@ -101,7 +101,8 @@ export default {
   "cn-formatting-toolbar-group": "gap-1",
   "cn-formatting-toolbar-popup": "duration-66 ease-out",
   "cn-formatting-toolbar-root":
-    "h-9 gap-1 rounded-[8px] border-0 bg-foreground dark:bg-popover p-1 text-white/85 dark:text-foreground shadow-[0_0_0_1px_--alpha(var(--color-neutral-200)/25%),_0_1px_3px_--alpha(var(--color-black)/8%)]",
+    // Slack's popover colours: white with a hairline in light mode, rgb(26,29,33) in dark.
+    "h-9 gap-1 rounded-[8px] border-0 bg-popover p-1 text-foreground shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_--alpha(var(--color-black)/12%)]",
   "cn-image-controls-alt-field": "text-foreground/83.5",
   "cn-image-controls-checkbox": "border-transparent",
   "cn-link-dialog": "rounded-none text-[length:15px]",
@@ -159,7 +160,7 @@ export default {
     "rounded-none border-transparent text-foreground/83.5 shadow-[0_0_0_1px_--alpha(var(--foreground)/13%),_0_4px_12px_0_--alpha(var(--color-black)/8%)]",
   "cn-table-of-contents-a": "hover:bg-muted-foreground/9.5",
   "cn-toolbar-buttons":
-    "rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 in-data-[slot=bubble-menu]:text-white/85 in-data-[slot=bubble-menu]:hover:bg-white/10 in-data-[slot=bubble-menu]:hover:text-white in-data-[slot=bubble-menu]:aria-expanded:text-white in-data-[slot=bubble-menu]:data-active:text-white in-data-[slot=bubble-menu]:data-active:bg-white/15 dark:in-data-[slot=bubble-menu]:text-foreground dark:in-data-[slot=bubble-menu]:data-active:text-white/97",
+    "rounded-[4px] text-foreground/83.5 duration-80 hover:bg-transparent hover:text-foreground/83.5 dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground/83.5 data-active:bg-transparent data-active:text-foreground dark:data-active:text-white/97 data-popup-open:bg-transparent data-active:hover:bg-foreground/20 in-data-[slot=bubble-menu]:hover:bg-foreground/6 in-data-[slot=bubble-menu]:data-active:bg-foreground/9",
   "cn-toolbar-buttons-icon": "w-4.5 h-4.5",
   "cn-user-avatar-fallback": "bg-amber-600/77 dark:bg-amber-500/91 text-white",
   "code-language-menu":
@@ -225,5 +226,5 @@ export default {
   "slash-menu-shortcut": "tracking-[normal] text-foreground/83.5",
   "table-of-contents": "rounded-none",
   "toolbar-buttons-separator":
-    "bg-foreground/12 in-data-[slot=bubble-menu]:mx-0.5 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center in-data-[slot=bubble-menu]:bg-white/20",
+    "bg-foreground/12 in-data-[slot=bubble-menu]:mx-0.5 in-data-[slot=bubble-menu]:h-5 in-data-[slot=bubble-menu]:w-px in-data-[slot=bubble-menu]:self-center",
 } satisfies Record<string, string>;
