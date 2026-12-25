@@ -130,7 +130,7 @@ const REGISTRY_APPS = PACKAGE_MANAGERS.flatMap((pm) => (option("--template") ?? 
 /** Each recipe, and a page that renders its component as its docs page does. */
 const renderPage = (block, component, props = "") =>
   `import { ${component} } from "@/components/${block}";\n\nexport default function Page() {\n  return <${component}${props} />;\n}\n`;
-const onSend = " onSend={(message) => console.log(message.text)}";
+const onSend = " onSend={(message) => console.log(message.doc.toJSON())}";
 const RECIPES = {
   "notion-page": renderPage("notion-page", "NotionPage"),
   "linear-issue": renderPage("linear-issue", "LinearIssue"),
