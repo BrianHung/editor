@@ -6,7 +6,7 @@ const FASTEST = 1500;
 /**
  * How fast, in pixels a second, a block dragged `distance` pixels from the window's edge scrolls
  * it: none outside the zone, then faster the deeper in, from a crawl at its inner side to fast at
- * the edge, as Notion's. A square, so the first pixels in are fine control and the edge is a fling.
+ * the edge. A square, so the first pixels in are fine control and the edge is a fling.
  */
 export function edgeScrollSpeed(distance: number): number {
   if (distance >= EDGE_ZONE) return 0;

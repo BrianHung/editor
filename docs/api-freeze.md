@@ -1265,6 +1265,10 @@ with a fixed argument is gone.
 | link-popover | the field's submit rules lived in `useLinkPopover` | `linkPopover.submit(value): Command` (an address links, normalized; empty unlinks; else it fails); the preview's state machine in the package core | The rule is the editor's, not React's. |
 | media | `MediaResizeSide` from `/react` only; resize math in the hook | also from `@editor-components/media`; the math is pure functions in the package core | It is geometry, not React. |
 | core | `redescribeDoc` (internal export) | removed; it lives in the React binding (`react/src/content/redescribe.ts`) | A react-prosemirror workaround belongs with the binding that needs it. |
+| core | `PointerHover` | adds `byTouch` | A look keeps a part off the line a finger will tap next. |
+| block-handle | `BlockHover { get, subscribe }`; `UseBlockHandle` | `BlockHover.byTouch`; `UseBlockHandle.touch`; the drag image a copy at 0.4 opacity, offset (-20, 20); a 70 px edge zone scrolls from about 60 to 1500 px/s | The handle says a tap showed it, so a look draws it off the text (bug bash 8 P2-5); drags feel as Notion's. |
+| extensions | — | `nestAt(doc, pos)` from `drop-indicator`; a nested drop indents 32 px a level; the block it nests in gets `data-drop-target` | A nested drop is indented a fixed step and its block can be tinted by a look. |
+| core | read-only modes refused input with no `beforeinput` but left it drawn | the text is put back; a `role=checkbox` in the text gets `aria-readonly` | Bug bash 8 P2-3 and P2-4. |
 
 <!-- a15-more -->
 
