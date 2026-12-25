@@ -7,7 +7,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { useMemo, useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useCompartment, useEditorView } from "../src";
+import { Editor, useEditorView, useExtension } from "../src";
 
 afterEach(cleanup);
 
@@ -19,9 +19,9 @@ let view: EditorView;
 function Part() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
-  useCompartment(
-    slot,
+  useExtension(
     useMemo(() => label.of("part"), []),
+    { compartment: slot },
   );
   return null;
 }
@@ -41,8 +41,8 @@ function Owner() {
   );
 }
 
-test("useCompartment holds after the app sets a new state", async () => {
-  // under a <ProseMirror> whose state is the app's, a part's useCompartment still holds after the app sets a new state
+test("a compartment held holds after the app sets a new state", async () => {
+  // under a <ProseMirror> whose state is the app's, a part's compartment still holds after the app sets a new state
   render(<Owner />);
   await act(async () => {});
   expect(label.get(view.state)).toBe("part");

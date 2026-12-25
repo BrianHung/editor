@@ -1,6 +1,6 @@
+import { basicSetup } from "@editor-components/basic";
 import { describe, test } from "vitest";
 import { builders, markdownFor, same } from "./setup";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 
 const { n, m, text, doc, p } = builders();
 
@@ -39,7 +39,7 @@ describe("lists", () => {
 });
 
 describe("flat lists", () => {
-  const flat = markdownFor(flatListSetup());
+  const flat = markdownFor(basicSetup({ flatList: true }));
   const f = builders(flat.schema);
   const item = (kind: string, ...children: Parameters<typeof f.p>) => f.n("list", { kind }, f.p(...children));
 

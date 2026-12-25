@@ -3,8 +3,8 @@
 
 import { type CompletionOption, type CompletionSection, autocompletionOf } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { usePhrase, useTextDirection, type VirtualAnchor, useEditorState } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
+import { usePhrase, type VirtualAnchor, useEditorState } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, useMergedRef, useTextDirection } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { type MenuCompletion, MenuRow } from "@/registry/styles/linear/autocomplete-row";
 import { menuItem } from "@/registry/styles/linear/editor-menu";

@@ -127,13 +127,13 @@ The view records transactions where it dispatches them. `Editor.Root` does this,
 
 Code outside the view listens through the extension it gives the editor, so the listener survives a remount. `addTransactionListener(view, fn)` is for a listener that comes and goes while one view runs.
 
-To run a command when a prop changes, use `useCommandEffect(() => command, deps)`. It runs after React commits and again when `deps` change, without taking focus. `useCommand()` is for event handlers, and returns focus to the text.
+To run a command when a prop changes, run it in react-prosemirror's `useEditorEffect((view) => command(view.state, view.dispatch), deps)`. It runs after React commits and again when `deps` change, without taking focus. `useCommand()` is for event handlers, and returns focus to the text.
 
 ## Hooks and parts
 
 A hook is `use<Name>(options?)`. Its options type is `Use<Name>Options`, and its result is `Use<Name>`.
 
-A hook or part inside a node view reads its node with `useNodeProps()`, so none takes a `nodeProps` prop.
+A hook or part inside a node view reads its node with `useNodeView()`, so none takes a `nodeProps` prop.
 
 Parts live in a namespace named for their extension, such as `Find.Root`, with their props types (`Find.RootProps`). Every part that draws an element forwards a `ref`. A `Root` takes its hook's result as `value`:
 

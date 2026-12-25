@@ -3,7 +3,8 @@ import { nodeSpecs, Prec } from "@editor-components/core";
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useEditable, useEditorState, useEditorView, useMode } from "../src";
+import { mode, modeOf } from "@editor-components/core";
+import { Editor, useEditorState, useEditorView } from "../src";
 
 afterEach(cleanup);
 
@@ -11,7 +12,7 @@ const extension = basicSetup();
 const doc = (...texts: string[]) => ({ type: "doc", content: texts.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
 
 function Probe() {
-  return <output data-editable={String(useEditable())} data-mode={useMode()} data-view={String(useEditorView())} />;
+  return <output data-editable={String(useEditorState(mode.isEditable))} data-mode={useEditorState(modeOf)} data-view={String(useEditorView())} />;
 }
 
 test("Editor.Static draws read-only without a view", () => {

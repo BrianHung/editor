@@ -89,7 +89,7 @@ codeBlock();
 - What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
   value the extension holds in a compartment (`Compartment.define`), read with `facet.get(state)`, never a "configure" command over plugin state. `compartment.reconfigure(extension)` is
   the one way to change it: an effect added to any transaction, as CodeMirror's
-  `compartment.reconfigure` (`useCompartment` in React). Facet values change as the
+  `compartment.reconfigure` (`useExtension(extension, { compartment })` in React). Facet values change as the
   transaction applies; plugins, keys and views once the view's dispatch settles the state
   (core's `dispatchTransaction` and `Editor.Root` do; a view whose state you keep calls `settle`
   from `@editor-components/core/binding`).
@@ -334,14 +334,14 @@ useEffectListener(bubbleMenu.focusRequested, () => toolbar.current?.focus());
 - A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
   returns an object has a named return type `Use<Feature>`: `useBubbleMenu(options?): UseBubbleMenu`.
 - A hook or part inside a node view reads the node it is in from context, never from a `nodeProps`
-  prop: `useNodeProps()` gives react-prosemirror's `nodeProps` to anything inside a component that
+  prop: `useNodeView()` gives react-prosemirror's `nodeProps` to anything inside a component that
   `nodeComponents` draws. It takes only its options: `useCodeBlock()`, `useMediaBlock()`,
   `useTableOfContents(options?)`.
-- A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
-  re-renders only when what it selected changes.
-- A command that follows a prop runs from `useCommandEffect(() => command, deps)`, as `useEffect` runs a
-  function: made as `useMemo` makes a value, run after React commits and again when `deps` change,
-  and without taking focus. Never from a
+- A hook reads the editor through `useEditorState(read, equal?)` with a reader, so a component
+  re-renders only when what it read changes. A feature's reader carries its own equality
+  (`Reader<T>`'s `equal`), so `useEditorState(feature.of)` needs none.
+- A command that follows a prop runs in react-prosemirror's `useEditorEffect`, as `useEffect` runs a
+  function: run after React commits and again when `deps` change, and without taking focus. Never from a
   layout effect, whose dispatch would flush React mid-commit, nor from a `queueMicrotask` of the
   hook's own. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
   `Editor.Root`'s own `mode` prop is the one exception: the root owns the store, which it sets
@@ -566,9 +566,9 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `message/outside-root` | Error | useMessage must be called inside <Message.Root>. |
 | `page/invalid-attr` | RangeError | A page's <attr> can't be <…> |
 | `page/outside-root` | Error | <PageHeader.<part>> must be inside <PageHeader.Root>. |
-| `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state. |
+| `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state, or hold it in a compartment of it with { compartment }. |
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>. |
-| `react/outside-node-view` | Error | useNodeProps() is for a component inside a node view drawn through nodeComponents.of(). |
+| `react/outside-node-view` | Error | useNodeView() is for a component inside a node view drawn through nodeComponents.of(). |
 | `react/schema-changed` | warning | Editor.Root reads `schema` once, when it mounts, and ignored a new one. Give the Root a new `key` to start again with another. |
 | `react/transaction-dropped` | warning | The editor dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |

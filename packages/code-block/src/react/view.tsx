@@ -1,21 +1,12 @@
+import { mode } from "@editor-components/core";
 import { codeBlock } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import {
-  joinProps,
-  type NodeViewComponentProps,
-  useCopy,
-  useEditable,
-  useEditorState,
-  useEditorView,
-  useNodeAttributes,
-  useNodeParts,
-  useNodeProps,
-  usePhrase,
-} from "@editor-components/react";
+import { joinProps, type NodeViewComponentProps, useEditorState, useEditorView, useNodeView, usePhrase } from "@editor-components/react";
+import { useCopy } from "@editor-components/react/utils";
 import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import { useNodePos } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, type CSSProperties, forwardRef, useCallback } from "react";
-import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
+import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 import { CopyButton, LanguageButton, WrapButton } from "./parts";
 
 /**
@@ -25,7 +16,7 @@ import { CopyButton, LanguageButton, WrapButton } from "./parts";
  * `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`, for your own.
  */
 export function CodeBlockHeader() {
-  const part = useNodeParts(useCodeBlock().node);
+  const { part } = useNodeView();
   return (
     <>
       <LanguageButton />
@@ -39,9 +30,9 @@ export function CodeBlockHeader() {
 
 /** The code block a view draws, from its node props: what it puts in `CodeBlockContext`. */
 function useCodeBlockState(): UseCodeBlock {
-  const { node, getPos } = useNodeProps();
+  const { node, getPos } = useNodeView();
   const view = useEditorView();
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   const say = usePhrase();
   const { language, wrap } = codeBlock.attrsOf(node);
   // `getPos` is for effects and handlers; what renders reads the position as a value.
@@ -106,13 +97,14 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const value = useCodeBlockState();
     const { node, language, wrap, menuOpen } = value;
-    const header = useNodeAttributes("code-header", node);
-    const gutter = useNodeAttributes("code-gutter", node);
-    const code = useNodeAttributes("code-text", node);
-    const preview = useNodeAttributes("code-preview", node);
+    const { attrs } = useNodeView();
+    const header = attrs("code-header");
+    const gutter = attrs("code-gutter");
+    const code = attrs("code-text");
+    const preview = attrs("code-preview");
     return (
       <pre
-        {...joinProps(props, useNodeAttributes("code_block", node))}
+        {...joinProps(props, attrs())}
         ref={ref}
         data-language={language || undefined}
         data-wrap={wrap ? "" : undefined}

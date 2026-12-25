@@ -3,7 +3,8 @@ import { autocompletion, type Completion, type CompletionSource } from "@editor-
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
 import { setBlockType } from "@editor-components/core";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 

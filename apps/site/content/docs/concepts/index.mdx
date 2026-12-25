@@ -125,7 +125,7 @@ const start = createState([basicSetup(), typographySlot.of(typography())]);
 view.dispatch(StateEffect.add(view.state.tr, typographySlot.reconfigure([])));
 ```
 
-`compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a react-prosemirror view whose state you keep dispatches with `useEditorDispatch(setState)`. In React, `useCompartment(compartment, extension)` applies an extension while a component is mounted.
+`compartment.reconfigure(extension)` changes a compartment. Plugins in both configurations keep their state. A plain view needs `dispatchTransaction` from `@editor-components/core/binding` to pick up new plugins and keys; a react-prosemirror view whose state you keep dispatches with `useEditorDispatch(setState)` from `@editor-components/react/utils`. In React, `useExtension(extension, { compartment })` applies an extension while a component is mounted.
 
 ## Effects and events
 

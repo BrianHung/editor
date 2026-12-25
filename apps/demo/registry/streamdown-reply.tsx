@@ -1,7 +1,8 @@
 "use client";
 
 import { codeBlock } from "@editor-components/code-block";
-import { useCopy, usePhrase } from "@editor-components/react";
+import { usePhrase } from "@editor-components/react";
+import { useCopy } from "@editor-components/react/utils";
 import type { ComponentProps } from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
 import { EditorIcons } from "@/lib/editor-icons";

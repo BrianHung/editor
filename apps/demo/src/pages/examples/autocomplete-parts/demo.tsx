@@ -2,7 +2,8 @@ import { Popover } from "@base-ui/react/popover";
 import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { editorText } from "@/components/editor-text";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 

@@ -189,7 +189,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   `window`, `instanceof` a DOM constructor, and `new` one from the globals.
 - **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
   where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
-  reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an
+  reads it with `useNodeView()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an
   exported `Use<Thing>` return type.
 - **Files.** `src/index.ts` is the root entry, `src/react/` and `src/markdown/` the others; each hook
   is in `src/react/use-<thing>.ts`.
@@ -396,9 +396,9 @@ reasons live here.
 - **Static documents.** `Editor.Static` draws in react-prosemirror's static mode, so it renders on a
   server and costs a React tree, not a view with its observers, per document: one per message in a
   list of hundreds.
-- **Command effects.** `useCommandEffect` dispatches just after React's commit, on a view still
-  mounted and before a key can reach it: a dispatch from a layout effect would flush React in the
-  middle of its commit.
+- **Command effects.** A command that follows a prop runs in react-prosemirror's `useEditorEffect`,
+  just after React's commit, on a view still mounted and before a key can reach it: a dispatch from
+  a layout effect would flush React in the middle of its commit.
 - **The textbox.** The editable text is `role="textbox"` with `aria-multiline`, so a menu can point
   `aria-activedescendant` at an option while focus stays in the text.
 - **Block diffs.** Blocks without an `id` are matched by a sequence diff, and a removed and an added

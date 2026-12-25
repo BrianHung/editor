@@ -7,8 +7,8 @@ import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { contentAttributes, transactionListener } from "@editor-components/core";
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
+import { useIsomorphicLayoutEffect, useTextDirection } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/registry/styles/chatgpt/block-menu";
 import {

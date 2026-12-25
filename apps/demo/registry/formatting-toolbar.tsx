@@ -1,9 +1,9 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Command, Prec } from "@editor-components/core";
+import { Command, modeOf, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useEffectListener, useExtension, useMode, usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, useEffectListener, useExtension, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
@@ -232,7 +232,7 @@ function Bubble({
   const finalFocus = useFinalFocus();
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
-  const commenting = useMode() === "comment";
+  const commenting = useEditorState(modeOf) === "comment";
   const [open, showNow] = useSettled(shown && (!commenting || !!actions || !!onComment), anchor, settle);
   // Alt+F10 before the selection has rested opens it at once, and focus goes in once it is there.
   const focusOnOpen = useRef(false);

@@ -1,5 +1,5 @@
 import { emoji, type EmojiCompletion, type EmojiCompletionsOptions } from "@editor-components/emoji";
-import { useEditorView, useEditorState, useCompartment, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { useEditorView, useEditorState, useExtension, type VirtualAnchor } from "@editor-components/react";
 import { type EmojiPickerRootProps, EmojiPicker as Parts, useEmojiLabels, useEmojiStore } from "emoji-components";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef, type MouseEvent, type PointerEvent, useCallback, useId, useMemo, useEffect, useSyncExternalStore } from "react";
@@ -21,9 +21,9 @@ export function useEditorEmojiStore(): EmojiStore {
   const view = useEditorView();
   const context = useEmojiStore();
   const store = useEditorState(emojiStoreOf) ?? context;
-  useCompartment(
-    suppliedStore,
+  useExtension(
     useMemo(() => emojiConfig.of({ store: context, lazy: undefined }), [context]),
+    { compartment: suppliedStore },
   );
   useEffect(() => {
     // Only ahead of time: the picker's search waits on the load itself, and meets a failure there.
@@ -261,9 +261,9 @@ const ownedByEditor = (state: EditorState) => emojiCompletionsEnabled.get(state)
  */
 export function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }: UseEmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();
-  useCompartment(
-    listOptions,
+  useExtension(
     useMemo(() => emojiCompletionConfig.of({ limit, minQuery, matchBy, rank, keywords }), [limit, minQuery, matchBy, rank, keywords]),
+    { compartment: listOptions },
   );
   useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }

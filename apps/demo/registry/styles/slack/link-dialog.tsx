@@ -2,7 +2,8 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { link } from "@editor-components/extensions/link";
 import { linkPopover } from "@editor-components/link-popover";
-import { useEditorView, useExtension, usePhrase, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useExtension, usePhrase } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { type ComponentProps, type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";

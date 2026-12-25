@@ -1,13 +1,12 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, MouseEventHandler, MouseEvent, ComponentType, SyntheticEvent, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
+import { ComponentProps, ReactNode, SyntheticEvent, MouseEventHandler, FocusEvent as FocusEvent$1, MouseEvent, ComponentType, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
-import { ChangeDetails, Extension, Content as Content$1, EditorMode, Command, Compartment, StateEffect, TransactionUpdate, KeyBindings, MenuItemState, ChangeSource, MenuItem } from "@editor-components/core";
+import { ChangeDetails, Extension, Content as Content$1, EditorMode, Compartment, Command, Reader, StateEffect, TransactionUpdate, KeyBindings, Popup, MenuItemState, ChangeSource, MenuItem } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
-import { EditorState, Transaction } from "prosemirror-state";
-import { EditorView, DecorationSource } from "prosemirror-view";
-import { Direction } from "@editor-components/core/binding";
+import { Transaction, EditorState } from "prosemirror-state";
+import { DecorationSource, EditorView } from "prosemirror-view";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
     as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
 };
@@ -15,7 +14,6 @@ declare function Content({ as, style, ...given }: ContentProps): react.JSX.Eleme
 declare const ContentDataAttributes: {
     readonly slot: "data-slot";
 };
-declare function useEditorDispatch(setState: (state: EditorState) => void): (this: EditorView, tr: Transaction) => void;
 interface EditorChangeDetails extends ChangeDetails {
     readonly transactions: readonly Transaction[];
     readonly state: EditorState;
@@ -49,31 +47,58 @@ declare namespace index_parts {
     export { index_parts_Content as Content, index_parts_ContentDataAttributes as ContentDataAttributes, type index_parts_ContentProps as ContentProps, index_parts_Root as Root, type index_parts_RootProps as RootProps, index_parts_Static as Static, type index_parts_StaticProps as StaticProps };
 }
 declare function useEditorState(): EditorState;
-declare function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
+declare function useEditorState<T>(read: Reader<T>, equal?: (a: T, b: T) => boolean): T;
 declare function useEditorView(): EditorView | null;
-declare function useMode(): EditorMode;
-declare function useEditable(): boolean;
 declare function useCommand(): (command: Command) => boolean;
-declare function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void;
-declare function useExtension(extension: Extension | null | undefined): void;
+interface UseExtensionOptions {
+    compartment?: Compartment | undefined;
+}
+declare function useExtension(extension: Extension | null | undefined, { compartment }?: UseExtensionOptions): void;
 interface UseKeymapOptions {
     prec?: ((extension: Extension) => Extension) | undefined;
 }
 declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void;
-declare function useCompartment(compartment: Compartment, extension: Extension): void;
 declare function useEffectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
 declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
 type Phrase = (english: string, ...insert: unknown[]) => string;
 declare function usePhrase(): Phrase;
-declare function useTextDirection(): Direction;
-interface UseCopy {
-    copied: boolean;
-    copy: (text: string) => void;
+interface VirtualAnchor {
+    getBoundingClientRect: () => DOMRect;
+    contextElement: Element | undefined;
 }
-interface UseCopyOptions {
-    duration?: number | undefined;
+declare function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor;
+interface DocRange {
+    from: number;
+    to: number;
 }
-declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
+declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null;
+declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
+declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
+declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
+type PreventableEvent<E extends SyntheticEvent> = E & {
+    preventEditorHandler(): void;
+};
+declare const preventEditorHandler: (event: SyntheticEvent) => void;
+interface CloseOptions {
+    focus?: boolean | undefined;
+}
+interface UsePopup<T> {
+    open: boolean;
+    target: T | null;
+    anchor: VirtualAnchor | null;
+    close: (options?: CloseOptions) => void;
+    popupProps: {
+        ref: (element: HTMLElement | null) => void;
+        onBlur: (event: FocusEvent$1<HTMLElement>) => void;
+    };
+    partProps: {
+        "data-popup-part": "";
+        onBlur: (event: FocusEvent$1<HTMLElement>) => void;
+    };
+}
+declare function usePopup<T extends {
+    readonly pos: number;
+}>(popup: Popup<T>): UsePopup<T>;
 interface CommandButtonProps {
     type: "button";
     "aria-pressed": boolean | undefined;
@@ -99,6 +124,15 @@ interface ViewComponents {
 }
 declare function ownedView(): Extension;
 declare function viewComponentsOf(state: EditorState): ViewComponents;
+type AttributeProps = Readonly<{
+    className?: string;
+    style?: CSSProperties;
+} & Record<string, unknown>>;
+declare function joinProps<P extends {
+    className?: string | undefined;
+    style?: CSSProperties | undefined;
+}>(given: P, more: AttributeProps): P;
+declare function withStyle(attrs: AttributeProps, style: CSSProperties): AttributeProps;
 declare module "@editor-components/core/binding" {
     interface ComponentTypes {
         node: ComponentType<NodeViewComponentProps>;
@@ -106,27 +140,11 @@ declare module "@editor-components/core/binding" {
     }
 }
 type NodeProps = NodeViewComponentProps["nodeProps"];
-declare function useNodeProps(): NodeProps;
-interface VirtualAnchor {
-    getBoundingClientRect: () => DOMRect;
-    contextElement: Element | undefined;
+interface NodeView extends NodeProps {
+    attrs: (name?: string) => AttributeProps;
+    part: (slot: string, style?: CSSProperties) => Record<string, unknown>;
 }
-declare function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor;
-interface DocRange {
-    from: number;
-    to: number;
-}
-declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null;
-declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
-declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
-declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
-type PreventableEvent<E extends SyntheticEvent> = E & {
-    preventEditorHandler(): void;
-};
-declare const preventEditorHandler: (event: SyntheticEvent) => void;
-interface CloseOptions {
-    focus?: boolean | undefined;
-}
+declare function useNodeView(): NodeView;
 declare const isComposingKey: (event: KeyboardEvent) => boolean;
 declare const ariaKeyShortcuts: (keys: readonly string[]) => string;
 interface FieldKeyEvent {
@@ -139,18 +157,6 @@ interface PortalContainerProviderProps {
     children?: ReactNode | undefined;
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
-declare function usePortalContainer(): HTMLElement | undefined;
-type AttributeProps = Readonly<{
-    className?: string;
-    style?: CSSProperties;
-} & Record<string, unknown>>;
-declare function useNodeAttributes(name: string, node: Node): AttributeProps;
-declare function joinProps<P extends {
-    className?: string | undefined;
-    style?: CSSProperties | undefined;
-}>(given: P, more: AttributeProps): P;
-declare function useNodeParts(node: Node): (slot: string, style?: CSSProperties) => Record<string, unknown>;
-declare function withStyle(attrs: AttributeProps, style: CSSProperties): AttributeProps;
 type PartState = Readonly<Record<string, unknown>>;
 type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
 type PartProps<E extends ElementType, State extends PartState = PartState> = Omit<ComponentPropsWithRef<E>, "className" | "style" | "children"> & {
@@ -163,10 +169,13 @@ type Kebab<Key extends string> = Key extends `${infer C}${infer Rest}` ? `${C ex
 type PartDataAttributes<State extends PartState = PartState> = {
     readonly [Key in keyof State]: Key extends string ? `data-${Kebab<Key>}` : never;
 };
-export { type CloseOptions, type CommandButtonProps, type CommandState, type DocRange, index_parts as Editor, type FieldKeyEvent, type MenuItemWithState, type NodeProps, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCommandState, useCompartment, useCopy, useEditable, useEditorDispatch, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMenuItems, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, viewComponentsOf, withStyle };
+export { type CloseOptions, type CommandButtonProps, type CommandState, type DocRange, index_parts as Editor, type FieldKeyEvent, type MenuItemWithState, type NodeProps, type NodeView, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseExtensionOptions, type UseKeymapOptions, type UsePopup, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandState, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMenuItems, useNodeView, usePhrase, usePopup, viewComponentsOf, withStyle };
 
 // ./utils
 import { SyntheticEvent, RefCallback, useEffect, ReactElement, Ref, CSSProperties } from "react";
+import { Direction } from "@editor-components/core/binding";
+import { EditorState, Transaction } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
 type PreventableEvent<E extends SyntheticEvent> = E & {
     preventEditorHandler(): void;
 };
@@ -182,6 +191,15 @@ type SetRef<T> = RefCallback<T> | {
     current: T | null;
 } | null | undefined;
 declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
+declare function useTextDirection(): Direction;
+interface UseCopy {
+    copied: boolean;
+    copy: (text: string) => void;
+}
+interface UseCopyOptions {
+    duration?: number | undefined;
+}
+declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
 type PartState = Readonly<Record<string, unknown>>;
 type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
 declare const slotAttribute: {
@@ -211,7 +229,9 @@ interface ValueStore<T> {
 }
 declare function useValueStore<T>(value: T): ValueStore<T>;
 declare function useStoreSlice<T, S>(store: ValueStore<T>, select: (value: T) => S, equal?: (a: S, b: S) => boolean): S;
-export { type SetRef, type UsePartParameters, type ValueStore, defaultAction, mergePartProps, preventable, shallowEqual, skipsEditorHandler, slotAttribute, stateAttributes, useIsomorphicLayoutEffect, useLatest, useMergedRef, usePart, useStoreSlice, useValueStore };
+declare function usePortalContainer(): HTMLElement | undefined;
+declare function useEditorDispatch(setState: (state: EditorState) => void): (this: EditorView, tr: Transaction) => void;
+export { type SetRef, type UseCopy, type UseCopyOptions, type UsePartParameters, type ValueStore, defaultAction, mergePartProps, preventable, shallowEqual, skipsEditorHandler, slotAttribute, stateAttributes, useCopy, useEditorDispatch, useIsomorphicLayoutEffect, useLatest, useMergedRef, usePart, usePortalContainer, useStoreSlice, useTextDirection, useValueStore };
 
 // ./tokens
 type TokenName = `--editor-${string}`;

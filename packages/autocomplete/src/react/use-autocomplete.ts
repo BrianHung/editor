@@ -1,6 +1,7 @@
 import { type ChangeReason, type ChangeSource, markSource } from "@editor-components/core";
-import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useCommandEffect, useExtension } from "@editor-components/react";
+import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useExtension } from "@editor-components/react";
 import { shallowEqual, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
+import { useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, useCallback, useMemo, useState } from "react";
@@ -234,10 +235,11 @@ export interface UseCompletionListOptions {
  */
 export function useCompletionList({ id, label, ownKeys = false, columns = 1 }: UseCompletionListOptions): void {
   const view = useEditorView();
-  useCommandEffect(() => autocompletion.setList(id, { ownKeys, label, columns }), [id, ownKeys, label, columns]);
+  const setList = useMemo(() => autocompletion.setList(id, { ownKeys, label, columns }), [id, ownKeys, label, columns]);
+  useEditorEffect((mounted) => void setList(mounted.state, mounted.dispatch, mounted), [setList]);
   // The list goes when it unmounts or its id changes. A pick unmounts it inside the pick's own
   // dispatch, which React is still committing, so the editor's dispatch waits for a microtask, as
-  // useCommandEffect's does; queued from a layout cleanup, it runs before the next list's.
+  // react-prosemirror's effects do; queued from a layout cleanup, it runs before the next list's.
   useIsomorphicLayoutEffect(() => {
     if (!view) return;
     return () =>

@@ -83,7 +83,7 @@ export function useDeferredContent(dispatcher: Dispatcher, waiting: Content | un
 /**
  * Extensions added while the editor runs (a menu's keys, from `useExtension`), held in a
  * compartment of the Root's own, and the compartments the parts ask to hold something else
- * (`useCompartment`). Each change is a `compartment.reconfigure` the Root dispatches, before paint,
+ * (`useExtension` with a compartment). Each change is a `compartment.reconfigure` the Root dispatches, before paint,
  * so a menu's keys are there before a key can come, and `onStateChange` hears it: every plugin
  * keeps its state, and the schema stays as it is.
  */

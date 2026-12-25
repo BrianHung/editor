@@ -1,18 +1,16 @@
 import {
   type Command,
   type Compartment,
-  type EditorMode,
   editorError,
   StateEffect,
   type Extension,
-  mode,
   type KeyBindings,
   keymap,
-  modeOf,
   type TransactionUpdate,
   Prec,
   type Phrases,
   phrases,
+  type Reader,
   translate,
 } from "@editor-components/core";
 import { addTransactionListener, type Direction, textDirection } from "@editor-components/core/binding";
@@ -26,7 +24,7 @@ import {
 } from "@handlewithcare/react-prosemirror";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DependencyList, type RefCallback, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type RefCallback, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { swapsOf } from "./compartments";
 import { EditorContext } from "./context";
 import { useInProseMirror } from "./rpm";
@@ -67,16 +65,17 @@ const outsideEditor = (hook: string) =>
   editorError("react/outside-editor", `${hook} must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>.`);
 
 /**
- * The editor's state, or a value derived from it such as whether bold is on: react-prosemirror's
+ * The editor's state, or a value read from it such as whether bold is on: react-prosemirror's
  * `useEditorStateSelector`, so every part of one render reads the same state. The component
- * re-renders only when the selected value changes by `equal` (`Object.is` by default): a new value
- * equal to the last is answered with the last, so a selector may return a new object each time
- * when `equal` is `shallowEqual`, say. `select` runs on every state change, so keep it cheap.
+ * re-renders only when the value changes by `equal`: the reader's own (`characterCount.of` says
+ * when two counts are the same), else `Object.is`. A new value equal to the last is answered with
+ * the last, so a reader may return a new object each time. `read` runs on every state change, so
+ * keep it cheap.
  */
 export function useEditorState(): EditorState;
-export function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
-export function useEditorState(select: (state: EditorState) => unknown = same, equal: (a: unknown, b: unknown) => boolean = Object.is): unknown {
-  return useSelected(select, equal, () => {
+export function useEditorState<T>(read: Reader<T>, equal?: (a: T, b: T) => boolean): T;
+export function useEditorState(read: Reader<unknown> = same, equal: (a: unknown, b: unknown) => boolean = read.equal ?? Object.is): unknown {
+  return useSelected(read, equal, () => {
     throw outsideEditor("useEditorState");
   });
 }
@@ -120,22 +119,6 @@ export function useEditorView(): EditorView | null {
   return view;
 }
 
-const viewing = (): EditorMode => "view";
-const never = () => false;
-
-/** The editor's mode (`Editor.Root`'s `mode`): `"edit"`, `"suggest"`, `"comment"` or `"view"`; always `"view"` under `Editor.Static`. */
-export function useMode(): EditorMode {
-  return useEditorState(useIsEditorStatic() ? viewing : modeOf);
-}
-
-/**
- * Whether the person can change the document, directly or as suggestions: false in the `"comment"`
- * and `"view"` modes. A part hides or disables what would edit when it is false.
- */
-export function useEditable(): boolean {
-  return useEditorState(useIsEditorStatic() ? never : mode.isEditable);
-}
-
 /**
  * Run a command on the view, then give the text its focus back, as a button does:
  * `const run = useCommand(); <button onClick={() => run(bold.toggle)}>`. Returns whether it applied,
@@ -154,26 +137,33 @@ export function useCommand(): (command: Command) => boolean {
   );
 }
 
-/** Run the command `make` makes once the view has drawn the render, and again when `deps` change, without taking focus. */
-export function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `deps` are the caller's, for `make`, as useMemo's are.
-  const command = useMemo(make, deps);
-  useEditorEffect(
-    (view) => {
-      if (command) command(view.state, view.dispatch, view);
-    },
-    [command],
-  );
+/** Options for `useExtension`. */
+export interface UseExtensionOptions {
+  /**
+   * Hold the extension in this compartment of the editor's instead of adding it, giving the
+   * compartment back what it held when the component unmounts: a part that swaps a setting (a
+   * composer's placeholder) rather than adding one.
+   */
+  compartment?: Compartment | undefined;
 }
 
 /**
  * Add an extension for as long as the component is mounted: a menu brings its own keys and
  * plugins, and takes them away when it goes. Its nodes and marks are not read (a state's schema
  * never changes). Pass a stable extension (made outside the component, or memoized); a new one
- * each render would be added and removed every time. Only `Editor.Root` keeps a state it can add
- * plugins to: under a `<ProseMirror>` of the app's own, put the extension in its state.
+ * each render would be added and removed every time. With `{ compartment }`, it is held in that
+ * compartment instead, swapped in a transaction (`compartment.reconfigure`) through the editor's
+ * dispatch: `Editor.Root` dispatches it before paint, and under a `<ProseMirror>` whose state is the
+ * app's it is dispatched in a microtask, and again when the app sets a state of its own. Without a
+ * compartment, only `Editor.Root` keeps a state it can add plugins to: under a `<ProseMirror>` of
+ * the app's own, put the extension in its state.
  */
-export function useExtension(extension: Extension | null | undefined): void {
+export function useExtension(extension: Extension | null | undefined, { compartment }: UseExtensionOptions = {}): void {
+  useAdded(compartment ? null : extension);
+  useSwapped(compartment ?? null, compartment ? extension : null);
+}
+
+function useAdded(extension: Extension | null | undefined) {
   const context = useContext(EditorContext);
   const drawnOnly = useIsEditorStatic();
   // Before paint, so the editor has it before the first key can reach it.
@@ -182,10 +172,25 @@ export function useExtension(extension: Extension | null | undefined): void {
     if (!context)
       throw editorError(
         "react/extension-outside-root",
-        "useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state.",
+        "useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state, or hold it in a compartment of it with { compartment }.",
       );
     return context.addExtension(extension);
   }, [context, drawnOnly, extension]);
+}
+
+function useSwapped(compartment: Compartment | null, extension: Extension | null | undefined) {
+  const context = useContext(EditorContext);
+  const drawnOnly = useIsEditorStatic();
+  useIsomorphicLayoutEffect(() => (compartment && extension ? context?.swaps.ask(compartment, extension) : undefined), [context, compartment, extension]);
+  const owned = !context && !drawnOnly;
+  const holds = useEditorState((state) => compartment?.get(state));
+  useEditorEffect((view) => (owned && compartment && extension ? swapsOf(view).ask(compartment, extension) : undefined), [owned, compartment, extension]);
+  useEditorEffect(
+    (view) => {
+      if (owned && compartment) swapsOf(view).restore(compartment);
+    },
+    [owned, compartment, holds],
+  );
 }
 
 /** Options for `useKeymap`. */
@@ -214,29 +219,6 @@ export function useKeymap(keys: KeyBindings, { prec = Prec.default }: UseKeymapO
     return prec(keymap.of(bindings));
   }, [bound, unbound, prec]);
   useExtension(extension);
-}
-
-/**
- * Hold `extension` in `compartment` while the component is mounted, giving the compartment back
- * what the tree put in it when it unmounts. The compartment is swapped in a transaction
- * (`compartment.reconfigure`) through the editor's dispatch, its facet values at once and its
- * plugins as the dispatch settles the state (`applyDispatch`): `Editor.Root` dispatches it before
- * paint, and under a `<ProseMirror>` whose state is the app's it is dispatched in a microtask, and
- * again when the app sets a state of its own. Pass a stable extension (memoized), as to `useExtension`.
- */
-export function useCompartment(compartment: Compartment, extension: Extension): void {
-  const context = useContext(EditorContext);
-  const drawnOnly = useIsEditorStatic();
-  useIsomorphicLayoutEffect(() => context?.swaps.ask(compartment, extension), [context, compartment, extension]);
-  const owned = !context && !drawnOnly;
-  const holds = useEditorState((state) => compartment.get(state));
-  useEditorEffect((view) => (owned ? swapsOf(view).ask(compartment, extension) : undefined), [owned, compartment, extension]);
-  useEditorEffect(
-    (view) => {
-      if (owned) swapsOf(view).restore(compartment);
-    },
-    [owned, compartment, holds],
-  );
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { type CodePreview, mermaid } from "@editor-components/mermaid";
-import { keepFocus, useEditorView, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
+import { keepFocus, useEditorView, useNodeView, usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
 import { BlockActionsButton } from "@/components/ui/block-menu";
 import { CodeBlockMenuItems } from "@/components/ui/block-menu-sections";
@@ -22,7 +22,7 @@ const PREVIEW_MODES = [
 /** For a diagram's code block (Mermaid): show its code, its diagram, or both. */
 function CodePreviewMenu() {
   const { node, getPos } = useCodeBlock();
-  const action = useNodeAttributes("page-code-header-action", node).className;
+  const action = useNodeView().attrs("page-code-header-action").className;
   const view = useEditorView();
   const mode = mermaid.codePreviewOf(node);
   const current = PREVIEW_MODES.find((m) => m.mode === mode);
@@ -55,10 +55,10 @@ function CodePreviewMenu() {
  * Its own buttons take the text's `page-code-header-action` classes, and Delete's wrapper `page-code-header-delete`'s.
  */
 export function CodeHeader({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
-  const { node, editable, remove } = useCodeBlock();
+  const { editable, remove } = useCodeBlock();
   const say = usePhrase();
-  const part = useNodeParts(node);
-  const action = cn(codeHeaderButton, useNodeAttributes("page-code-header-action", node).className);
+  const { part, attrs } = useNodeView();
+  const action = cn(codeHeaderButton, attrs("page-code-header-action").className);
   return (
     <span data-slot="page-code-header" className={cn("contents", className)} {...props}>
       <CodeHeaderLanguage />

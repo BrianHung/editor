@@ -390,7 +390,8 @@ The box works in any editor with `composer()`: one with your own schema that has
 
 ```tsx
 import { Composer } from "@editor-components/composer/react";
-import { useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 
 // `state` is the app's own, made with `createState([composer(), ownedView(), …])`.

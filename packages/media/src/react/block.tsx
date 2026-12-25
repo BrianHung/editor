@@ -3,12 +3,11 @@ import { blockWidth } from "@editor-components/extensions/block-width";
 import {
   keepFocus,
   type NodeViewComponentProps,
-  useNodeProps,
+  useNodeView,
   usePhrase,
   type PartDataAttributes,
   type PartProps,
   type PartState,
-  useNodeAttributes,
 } from "@editor-components/react";
 import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
@@ -32,7 +31,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   ref,
 ) {
   const block = useMediaBlockState({ source, fill, minWidth, minHeight });
-  const attrs = useNodeAttributes(block.node.type.name, block.node);
+  const attrs = useNodeView().attrs();
   const style: Record<`--editor-media-${string}`, string> = {};
   const layout = blockWidth.widthOf(block.node);
   const width = mediaWidthCSS(block.width);
@@ -329,7 +328,7 @@ export interface CaptionProps extends PartProps<"figcaption"> {
  */
 export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ placeholder, render, ...props }, ref) {
   const block = useMediaBlock();
-  const { contentDOMRef } = useNodeProps();
+  const { contentDOMRef } = useNodeView();
   const say = usePhrase();
   return usePart({
     render,

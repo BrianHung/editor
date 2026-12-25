@@ -1,4 +1,4 @@
-import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useNodeAttributes, usePhrase, withStyle } from "@editor-components/react";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useNodeView, usePhrase, withStyle } from "@editor-components/react";
 import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { forwardRef } from "react";
 import { useCodeBlock } from "./use-code-block";
@@ -17,7 +17,7 @@ export const LanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(functio
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   const say = usePhrase();
   return usePart({
-    base: withStyle(useNodeAttributes("code-language", useCodeBlock().node), PRESSABLE),
+    base: withStyle(useNodeView().attrs("code-language"), PRESSABLE),
     render,
     ref,
     defaultTagName: "button",
@@ -55,7 +55,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
   const { copied, copy } = useCodeBlock();
   const say = usePhrase();
   return usePart({
-    base: withStyle(useNodeAttributes("code-copy", useCodeBlock().node), PRESSABLE),
+    base: withStyle(useNodeView().attrs("code-copy"), PRESSABLE),
     render,
     ref,
     state: { copied } satisfies CopyButtonState,
@@ -86,7 +86,7 @@ export const WrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function Wr
   const { editable, wrap, toggleWrap } = useCodeBlock();
   const say = usePhrase();
   return usePart({
-    base: withStyle(useNodeAttributes("code-wrap", useCodeBlock().node), PRESSABLE),
+    base: withStyle(useNodeView().attrs("code-wrap"), PRESSABLE),
     render,
     ref,
     enabled: editable,

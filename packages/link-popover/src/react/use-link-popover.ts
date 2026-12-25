@@ -1,4 +1,4 @@
-import { indent, Prec, editorError, isDOMNode, isDOMElement } from "@editor-components/core";
+import { indent, Prec, editorError, isDOMNode, isDOMElement, mode } from "@editor-components/core";
 import { link } from "@editor-components/extensions/link";
 import { linkPopover, linkPopoverOf, type LinkPreviewTarget } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
@@ -18,7 +18,6 @@ import {
 import {
   type CloseOptions,
   rangeAnchor,
-  useEditable,
   useEditorState,
   useEditorView,
   useExtension,
@@ -102,7 +101,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabind
  */
 export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();
-  const editable = useEditable();
+  const editable = useEditorState(mode.isEditable);
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
 

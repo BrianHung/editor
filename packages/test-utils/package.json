@@ -7,7 +7,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
-    "./flat-list-setup": "./src/flat-list-setup.ts",
     "./react": "./src/react.tsx"
   },
   "scripts": {

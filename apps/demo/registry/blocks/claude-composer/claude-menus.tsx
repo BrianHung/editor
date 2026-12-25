@@ -1,9 +1,10 @@
+import { usePortalContainer } from "@editor-components/react/utils";
 import { EditorPopoverContent, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import type { Completion, CompletionOption, CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { mentions } from "@editor-components/mentions";
-import { usePortalContainer } from "@editor-components/react";
+
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type CSSProperties, useEffect, useState } from "react";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";

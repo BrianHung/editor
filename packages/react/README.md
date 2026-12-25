@@ -29,7 +29,7 @@ export default function Page() {
 }
 ```
 
-`mode` sets what people may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"` (see [Modes](../core/README.md#modes)). It can change at any time. `useMode()` reads it, and `useEditable()` is true in `"edit"` and `"suggest"`. `Editor.Content` describes each mode with an `aria-description` phrase ("Viewing only").
+`mode` sets what people may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"` (see [Modes](../core/README.md#modes)). It can change at any time. `useEditorState(modeOf)` reads it, and `useEditorState(mode.isEditable)` is true in `"edit"` and `"suggest"`. `Editor.Content` describes each mode with an `aria-description` phrase ("Viewing only").
 
 `usePhrase()` returns `say(english, ...args)`, which translates a phrase through the editor's `phrases` facet (see core's [Phrases](../core/README.md#phrases)). Every part uses it. Outside an editor it returns the English. `useTextDirection()` returns the editor's text direction, for a part beside the text or a popup in a portal (`dir={useTextDirection()}`).
 
@@ -38,7 +38,8 @@ The hooks and parts read react-prosemirror's contexts, so they also work inside 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { createState } from "@editor-components/core";
-import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
+import { ownedView, viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { useState } from "react";
 
@@ -54,31 +55,32 @@ export function OwnEditor() {
 }
 ```
 
-`useExtension` isn't available there; put the extension in your state. `useCompartment` swaps the compartment with a transaction, and swaps it in again when you set a new state.
+`useExtension` isn't available there; put the extension in your state. `useExtension(extension, { compartment })` swaps the compartment with a transaction, and swaps it in again when you set a new state.
 
 `extensions`, `schema` and `defaultContent` are read on mount. `extensions` is an extension or an array of them, so it can be written in place: `extensions={[basicSetup(), table()]}`. `schema` replaces the schema made from the extensions, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
 
 ### Hooks
 
-- `useEditorState(select, equal?)` re-renders a component only when its selected value changes. It is react-prosemirror's `useEditorStateSelector`, which keeps every part of one render on one state, plus `equal`: a new value equal to the last keeps the last one's identity.
+- `useEditorState(read, equal?)` re-renders a component only when the value it reads changes: `useEditorState(mode.isEditable)`, `useEditorState(find.of)`. It is react-prosemirror's `useEditorStateSelector`, which keeps every part of one render on one state, plus `equal`, the reader's own (`Reader<T>`) unless given: a new value equal to the last keeps the last one's identity.
 - `useCommandState(item)` gives one menu item (`bold.item`, `markItem(…)`) or command its state, `{ shown, enabled, active }`, with `run` and `buttonProps` for a button of your own: `aria-pressed`, `aria-disabled`, `aria-keyshortcuts`, `data-active`, `data-disabled`, and a press that keeps focus in the text. The button re-renders only when its own state flips. `useMenuItems(items)` does the same for a list, for a toolbar or menu you draw.
 - `useCommand()` runs a command and returns focus to the text.
-- `useCommandEffect(make, deps)` runs a command after commit and when `deps` change, without taking focus: `useCommandEffect(() => setPeople(people), [people])`. `make` is memoized on `deps`; a null command does nothing. Biome's exhaustive-deps rule can check `deps` (see this repo's `biome.jsonc`).
-- `useExtension(extension)` adds plugins and keys while a component is mounted. An extension added by two components stays until both unmount.
+- A command that follows a prop runs in react-prosemirror's `useEditorEffect`, after commit and when `deps` change, without taking focus: `useEditorEffect((view) => void setPeople(people)(view.state, view.dispatch), [people])`.
+- `useExtension(extension, { compartment? })` adds plugins and keys while a component is mounted. An extension added by two components stays until both unmount. With a compartment, it holds that compartment instead, and gives back what it held on unmount.
+- `usePopup(popup)` reads a popup a feature opens at a node (`codeBlock.languageMenu`, `dateMentions.picker`, `math.editor`, `mediaBlock.picker`): `{ open, target, anchor, close, popupProps, partProps }`.
 - `useKeymap(keys, { prec })` binds keys while mounted, at `Prec.default` unless set: `useKeymap({ "Mod-m": openModelPicker })`. `null` unbinds a key below it.
 - `useEffectListener(effect, fn)` runs `fn` for each effect of that kind, such as `bubbleMenu.focusRequested`, while mounted. It works inside your own `<ProseMirror>` too.
 - `useFocusChange(fn)` calls `fn(focused, event)` when the text gains or loses focus, and once with `view.hasFocus()` for a new view.
 
-`<Editor.Static extensions={extension} content={doc}>` renders a document with the extension's node views but no `EditorView`, for a server or a long list of messages. Under it, `useEditable()` is false, `useMode()` is `"view"`, `useEditorView()` is null, and `Editor.Content` is `contenteditable="false"` with no textbox role. Unchanged blocks keep their elements when `content` changes.
+`<Editor.Static extensions={extension} content={doc}>` renders a document with the extension's node views but no `EditorView`, for a server or a long list of messages. Under it, the mode is `"view"` (`mode.isEditable` is false), `useEditorView()` is null, and `Editor.Content` is `contenteditable="false"` with no textbox role. Unchanged blocks keep their elements when `content` changes.
 
-`nodeComponents.of({ image: ImageView })`, a core facet, renders node types as React components through react-prosemirror; `markComponents.of` does the same for marks. A component passes its `ref` to its outer element and `nodeProps.contentDOMRef` to the element holding `children`. A part inside it, such as a caption, reads the same props with `useNodeProps()`.
+`nodeComponents.of({ image: ImageView })`, a core facet, renders node types as React components through react-prosemirror; `markComponents.of` does the same for marks. A component passes its `ref` to its outer element and `nodeProps.contentDOMRef` to the element holding `children`. A part inside it, such as a caption, reads the same props with `useNodeView()`, with `attrs(name?)` and `part(slot)` for the props a look gives it and its parts.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `useEditorDispatch`, `ownedView`, `viewComponentsOf`, `ViewComponents`, `useEditorState`, `useCommandState`, `useMenuItems`, `CommandState`, `CommandButtonProps`, `MenuItemWithState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `useNodeProps`, `useNodeAttributes`, `useNodeParts`, `joinProps`, `withStyle`, `PartProps`, `PartState`, `PartDataAttributes`, `RenderProp`, `PreventableEvent`, `preventEditorHandler`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `keepFocus`, `fieldKeyDown`, `FieldKeyEvent`, `isComposingKey`, `ariaKeyShortcuts`, `CloseOptions`, `PortalContainerProvider`, `usePortalContainer`, `usePhrase`, `Phrase`, `useTextDirection`, `NodeProps`, `PortalContainerProviderProps`, `UseCopy`, `UseCopyOptions`, `UseKeymapOptions`, `VirtualAnchor`, `DocRange` |
-| `@editor-components/react/utils` | `usePart`, `UsePartParameters`, `mergePartProps`, `stateAttributes`, `slotAttribute`, `defaultAction`, `preventable`, `skipsEditorHandler`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`, `useValueStore`, `useStoreSlice`, `ValueStore` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `UseExtensionOptions`, `UseKeymapOptions`, `useCommand`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `UsePopup`, `usePopup`, `CommandButtonProps`, `CommandState`, `MenuItemWithState`, `useCommandState`, `useMenuItems`, `ownedView`, `ViewComponents`, `viewComponentsOf`, `NodeProps`, `NodeView`, `useNodeView`, `DocRange`, `elementAnchor`, `lineAnchor`, `rangeAnchor`, `rectOf`, `VirtualAnchor`, `CloseOptions`, `keepFocus`, `PreventableEvent`, `preventEditorHandler`, `ariaKeyShortcuts`, `FieldKeyEvent`, `fieldKeyDown`, `isComposingKey`, `PortalContainerProvider`, `PortalContainerProviderProps`, `Phrase`, `usePhrase`, `joinProps`, `withStyle`, `PartDataAttributes`, `PartProps`, `PartState`, `RenderProp` |
+| `@editor-components/react/utils` | `defaultAction`, `SetRef`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `mergePartProps`, `slotAttribute`, `stateAttributes`, `usePart`, `UsePartParameters`, `preventable`, `skipsEditorHandler`, `ValueStore`, `useStoreSlice`, `useValueStore`, `UseCopy`, `UseCopyOptions`, `useCopy`, `useTextDirection`, `usePortalContainer`, `useEditorDispatch` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |

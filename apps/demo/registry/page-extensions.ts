@@ -1,3 +1,4 @@
+import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { blockSelection } from "@editor-components/block-selection";
 import type { CodeBlockOptions } from "@editor-components/code-block";
@@ -6,39 +7,15 @@ import { cssVariablesTheme, codeHighlights } from "@editor-components/code-highl
 import { columns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { phrase } from "@editor-components/core";
-import { baseKeymap } from "@editor-components/extensions/base-keymap";
-import { blockActions } from "@editor-components/extensions/block-actions";
-import { type BlockKeysOptions, blockKeys } from "@editor-components/extensions/block-keys";
-import { type BlockquoteOptions, blockquote } from "@editor-components/extensions/blockquote";
-import { bold } from "@editor-components/extensions/bold";
+import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import type { BlockquoteOptions } from "@editor-components/extensions/blockquote";
 import { callout } from "@editor-components/extensions/callout";
-import { checklist } from "@editor-components/extensions/checklist";
-import { clickBelow } from "@editor-components/extensions/click-below";
-import { clipboard } from "@editor-components/extensions/clipboard";
-import { code } from "@editor-components/extensions/code";
 import { color } from "@editor-components/extensions/color";
-import { compositionSpan } from "@editor-components/extensions/composition-span";
-import { doc } from "@editor-components/extensions/doc";
-import { dropIndicator } from "@editor-components/extensions/drop-indicator";
-import { gapCursor } from "@editor-components/extensions/gap-cursor";
-import { hardBreak } from "@editor-components/extensions/hard-break";
 import { heading } from "@editor-components/extensions/heading";
-import { history, type HistoryOptions } from "@editor-components/extensions/history";
-import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { inactiveSelection } from "@editor-components/extensions/inactive-selection";
-import { italic } from "@editor-components/extensions/italic";
-import { link } from "@editor-components/extensions/link";
-import { list } from "@editor-components/extensions/list";
-import { paragraph } from "@editor-components/extensions/paragraph";
+import type { HistoryOptions } from "@editor-components/extensions/history";
+import { flatList } from "@editor-components/extensions/flat-list";
 import { placeholder } from "@editor-components/extensions/placeholder";
-import { selectionSync } from "@editor-components/extensions/selection-sync";
-import { strike } from "@editor-components/extensions/strike";
-import { subscript } from "@editor-components/extensions/subscript";
-import { superscript } from "@editor-components/extensions/superscript";
-import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
-import { collapsibleList } from "@editor-components/extensions/collapsible-list";
 import { typography } from "@editor-components/extensions/typography";
-import { underline } from "@editor-components/extensions/underline";
 import { markdownCopy, markdownPaste } from "@editor-components/markdown";
 import type { Palette } from "@editor-components/extensions/color";
 import type { EmbedOptions } from "@editor-components/embed";
@@ -62,7 +39,6 @@ import { lastColorKey } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { fileBlock } from "@/components/ui/file-block";
 import { tableOfContentsBlock } from "@/components/ui/table-of-contents";
-import { flatList } from "@editor-components/extensions/flat-list";
 import { CodeHeader } from "./page-code-header";
 import { editorText } from "@/components/editor-text";
 
@@ -128,30 +104,23 @@ export function pageSetup({
   history: historyOptions,
   palette = defaultPalette,
 }: PageOptions = {}) {
-  const quote = { trigger: '"', enter: "exit", ...quoteOptions } satisfies BlockquoteOptions;
-  // `> ` makes a toggle list, unless it makes a quote.
-  const toggleTrigger = quote.trigger === ">" ? null : ">";
   return [
-    // The text's classes (editor-text.ts), then basicSetup's features, in its order, with the page's options.
+    // The text's classes (editor-text.ts), then basicSetup's features with the page's options.
     editorText,
-    [doc(), paragraph(), heading()],
-    lists === "flat" ? flatList({ toggleTrigger }) : [list(), collapsibleList({ trigger: toggleTrigger }), checklist()],
-    collapsibleHeading(),
-    blockquote(quote),
-    // A new code block starts in the language picked last. Line numbers are hidden
-    // unless a style shows them.
-    codeBlock({ defaultLanguage: lastCodeLanguage, ...codeBlockOptions, header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
-    [horizontalRule(), hardBreak()],
-    [bold(), italic(), underline(), strike(), code(), subscript(), superscript()],
-    // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
-    color({ paste: color.matchPalette(palette), types: ["paragraph", "heading"] }),
-    link(),
-    clipboard({ colors: { palette, scheme: "light" } }),
-    history(historyOptions),
-    selectionSync(),
-    // Tab nests a block in the one above it, a toggle, quote or list.
-    blockKeys({ tabNests: true, ...blockKeysOptions }),
-    [blockActions(), inactiveSelection(), compositionSpan(), gapCursor(), dropIndicator(), clickBelow(), baseKeymap()],
+    basicSetup({
+      flatList: lists === "flat",
+      blockquote: { enter: "exit", ...quoteOptions },
+      // A new code block starts in the language picked last.
+      codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlockOptions },
+      // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
+      color: { paste: color.matchPalette(palette), types: ["paragraph", "heading"] },
+      clipboard: { colors: { palette, scheme: "light" } },
+      history: historyOptions,
+      // Tab nests a block in the one above it, a toggle, quote or list.
+      blockKeys: { tabNests: true, ...blockKeysOptions },
+    }),
+    // Code blocks drawn with the page's header and a Mermaid preview. Line numbers are hidden unless a style shows them.
+    codeBlock.views({ header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
     // The page's grid, which --editor-page-content-width, -wide-width and -gutter size, and its settings on the doc.
     pageAttrs(),
     callout(),

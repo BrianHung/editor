@@ -4,8 +4,8 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
-import { useEditorView, useTextDirection } from "@editor-components/react";
-import { useMergedRef } from "@editor-components/react/utils";
+import { useEditorView } from "@editor-components/react";
+import { useMergedRef, useTextDirection } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/lib/editor-icons";

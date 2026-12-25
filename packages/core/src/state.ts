@@ -52,6 +52,16 @@ function typesIn(node: Node): string[] {
  * extensions, then use it as ProseMirror does.
  */
 
+/**
+ * What a feature reads from a state, `characterCount.of(state)`, and when two values it read are the
+ * same (`equal`, `Object.is` when absent): what a part that shows the value re-renders by, so
+ * `useEditorState(characterCount.of)` needs no equality of its own.
+ */
+export interface Reader<T> {
+  (state: EditorState): T;
+  readonly equal?: ((a: T, b: T) => boolean) | undefined;
+}
+
 /** Options for `createState`. */
 export interface CreateStateOptions {
   /** The schema, which must hold the extension's nodes and marks. Made from them by default. */

@@ -52,14 +52,14 @@ export function Page() {
 }
 ```
 
-Load saved anchors with `comments.set(anchors)`, run by `useCommandEffect` when the editor is ready and when the anchors change:
+Load saved anchors with `comments.set(anchors)`, run in react-prosemirror's `useEditorEffect` when the editor is ready and when the anchors change:
 
 ```tsx
 import { type CommentAnchor, comments } from "@editor-components/comments";
-import { useCommandEffect } from "@editor-components/react";
+import { useEditorEffect } from "@handlewithcare/react-prosemirror";
 
 function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
-  useCommandEffect(() => comments.set(anchors), [anchors]);
+  useEditorEffect((view) => void comments.set(anchors)(view.state, view.dispatch), [anchors]);
   return null;
 }
 ```

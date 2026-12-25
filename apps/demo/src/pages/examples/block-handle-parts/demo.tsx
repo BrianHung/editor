@@ -2,7 +2,8 @@ import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { blockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
-import { Editor, usePortalContainer } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { usePortalContainer } from "@editor-components/react/utils";
 import { editorText } from "@/components/editor-text";
 import { useFinalFocus } from "@/components/ui/editor-popover";
 
