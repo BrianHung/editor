@@ -155,6 +155,8 @@ const media = cn(
   "data-[align=start]:justify-start data-[align=end]:justify-end",
   "has-data-[slot=media-error]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
   "data-selected:selection:bg-transparent",
+  "**:[figcaption]:w-0 **:[figcaption]:min-w-full **:[figcaption]:pt-1.5 **:[figcaption]:pb-1.5 **:[figcaption]:ps-0.5",
+  "**:[figcaption]:text-[0.875em] **:[figcaption]:leading-[1.4] **:[figcaption]:text-foreground/66",
 );
 /** The buttons to retry an upload or remove it, which read as links. */
 const linkButton = cn(
@@ -320,10 +322,9 @@ export const editorText = union(
         "not-data-wrap:overflow-x-auto",
         "data-line-numbers:grid data-line-numbers:grid-cols-[auto_minmax(0,1fr)]",
         "data-[in^=code-block]:m-0",
-      ),
-      "code-text": cn(
-        "rounded-[4px] font-mono leading-[inherit] text-inherit [direction:ltr] [unicode-bidi:isolate]",
-        "not-in-data-wrap:block not-in-data-wrap:w-fit not-in-data-wrap:min-w-full in-data-line-numbers:[grid-area:1/2]",
+        "*:[code]:rounded-[4px] *:[code]:font-mono *:[code]:leading-[inherit] *:[code]:text-inherit *:[code]:[direction:ltr]",
+        "*:[code]:[unicode-bidi:isolate] not-data-wrap:*:[code]:block not-data-wrap:*:[code]:w-fit",
+        "not-data-wrap:*:[code]:min-w-full data-line-numbers:*:[code]:[grid-area:1/2]",
       ),
       code_figure: boxed,
       code_caption: cn(
@@ -459,7 +460,6 @@ export const editorText = union(
       "file-error": "ms-1.5 flex-none text-[12px] text-destructive/83.5 dark:text-destructive/88.5",
       "file-retry": cn(linkButton, "ms-1 flex-none text-[12px]"),
       "file-remove": cn(linkButton, "ms-1 flex-none text-[12px]"),
-      "media-caption": "w-0 min-w-full pt-1.5 pb-1.5 ps-0.5 text-[0.875em] leading-[1.4] text-foreground/66",
       "media-error-source": "text-foreground/54.5 text-[0.75rem]",
       "media-retry": linkButton,
       "media-remove": linkButton,

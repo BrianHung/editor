@@ -978,7 +978,14 @@
       "type": "registry:block",
       "title": "Comment Composer",
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save. CommentPopover opens one under an editor's selection, for a comment on it.",
-      "dependencies": ["@base-ui/react", "@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/react",
+        "prosemirror-state",
+        "prosemirror-view"
+      ],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message-composer", "popover", "@editor/editor-popover"],
       "files": [
         {

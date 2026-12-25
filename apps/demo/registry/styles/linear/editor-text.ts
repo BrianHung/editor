@@ -134,6 +134,8 @@ const media = cn(
   "data-[align=start]:justify-start data-[align=end]:justify-end",
   "has-data-[slot=media-error]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
   "data-selected:selection:bg-transparent",
+  "**:[figcaption]:w-0 **:[figcaption]:min-w-full **:[figcaption]:pt-1.5 **:[figcaption]:pb-1.5 **:[figcaption]:ps-0.5",
+  "**:[figcaption]:text-[0.875em] **:[figcaption]:leading-[1.4] **:[figcaption]:text-muted-foreground",
 );
 /** The buttons to retry an upload or remove it, which read as links. */
 const linkButton = cn(
@@ -287,12 +289,11 @@ export const editorText = union(
         // with line numbers, the code scrolls beside them
         "data-line-numbers:p-0 data-line-numbers:overflow-x-visible",
         "data-[in^=code-block]:m-0",
-      ),
-      "code-text": cn(
-        "rounded-[0.2em] font-mono [direction:ltr] [unicode-bidi:isolate]",
-        "not-in-data-wrap:block not-in-data-wrap:w-fit not-in-data-wrap:min-w-full in-data-line-numbers:[grid-area:1/2]",
-        "in-data-line-numbers:w-auto in-data-line-numbers:min-w-0 in-data-line-numbers:overflow-x-auto",
-        "in-data-line-numbers:py-3 in-data-line-numbers:pe-4 in-data-line-numbers:ps-0 in-data-line-numbers:in-data-wrap:ps-4",
+        "*:[code]:rounded-[0.2em] *:[code]:font-mono *:[code]:[direction:ltr] *:[code]:[unicode-bidi:isolate]",
+        "not-data-wrap:*:[code]:block not-data-wrap:*:[code]:w-fit not-data-wrap:*:[code]:min-w-full",
+        "data-line-numbers:*:[code]:[grid-area:1/2] data-line-numbers:*:[code]:w-auto data-line-numbers:*:[code]:min-w-0",
+        "data-line-numbers:*:[code]:overflow-x-auto data-line-numbers:*:[code]:py-3 data-line-numbers:*:[code]:pe-4",
+        "data-line-numbers:*:[code]:ps-0 data-line-numbers:data-wrap:*:[code]:ps-4",
       ),
       code_caption: "pt-1.5 pb-1.5 ps-0.5 font-sans text-[0.875em] leading-[1.4] text-muted-foreground",
       horizontal_rule: cn(setApart, "my-3 border-0 border-t border-border"),
@@ -404,7 +405,6 @@ export const editorText = union(
       "file-error": "ms-1.5 flex-none text-[12px] text-destructive",
       "file-retry": cn(linkButton, "ms-1 flex-none text-[12px]"),
       "file-remove": cn(linkButton, "ms-1 flex-none text-[12px]"),
-      "media-caption": "w-0 min-w-full pt-1.5 pb-1.5 ps-0.5 text-[0.875em] leading-[1.4] text-muted-foreground",
       "media-error-source": "text-inherit text-[0.75rem]",
       "media-retry": linkButton,
       "media-remove": linkButton,
