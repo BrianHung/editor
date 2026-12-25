@@ -170,7 +170,7 @@ test("the `/` menu has toggles and callout", async ({ page }) => {
   await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/, /Toggle heading 4/]);
 });
 
-test("the Notion style's `/` menu fits each description on its row", async ({ page }) => {
+test("a `/` row fits its description under the Markdown", async ({ page }) => {
   // the Markdown hint sits on the label's line, so the longest description runs the row's width beneath it
   await page.goto("/gallery/#notion");
   const text = page.getByLabel("Notion page editor");

@@ -64,7 +64,7 @@ for (const binding of ["Yjs", "Loro", "Automerge"]) {
     await grace.press("Shift+ArrowLeft");
     const selection = ada.locator("[data-collaborator-selection]");
     await expect(selection).toHaveText("Yo ");
-    await expect(selection).toHaveCSS("background-color", /rgba?\(|color\(srgb/);
+    await expect(selection).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     // Going offline takes her caret away.
     await graceOnline.click();

@@ -271,7 +271,7 @@ test("chat box, as measured: list levels and to-do boxes", async ({ page }) => {
   expect(await css(number, ["font-variant-numeric"], "::marker")).toEqual({ "font-variant-numeric": "tabular-nums" });
 });
 
-test("conversation: a reply's inline code is a gray chip, with no border", async ({ page }) => {
+test("conversation: inline code is a gray chip without a border", async ({ page }) => {
   // ChatGPT draws a reply's inline code on #ececec, 6px round, without a border; its replies are
   // drawn, not edited, and their code marks still get the look's classes
   await page.goto("/gallery/#chatgpt");
