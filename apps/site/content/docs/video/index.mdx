@@ -56,7 +56,7 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 <PackageManagers install="@editor-components/media" />
 
-The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
+The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and the `useMediaToolbar` and `useMediaPicker` hooks, which `useMediaToolbar("video")` limits to videos.
 
 </TabPanel>
 
@@ -94,14 +94,14 @@ A link to a video site is not a playable file. In the video picker, it becomes a
 
 ## Composition
 
-A video has the same two layers as an [image](/docs/image/#composition). `VideoView` is a node view on the `MediaBlock` parts; `video({ component })` from `/react` takes your own. `VideoControls` is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+A video has the same two layers as an [image](/docs/image/#composition). `VideoView` is a node view on the `MediaBlock` parts; `video({ component })` from `/react` takes your own. `VideoControls` is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useMediaToolbar("video")`:
 
 ```tsx
-import { useVideoToolbar } from "@editor-components/media/react";
+import { useMediaToolbar } from "@editor-components/media/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
 
 export function MyVideoToolbar() {
-  const toolbar = useVideoToolbar();
+  const toolbar = useMediaToolbar("video");
   return (
     <MediaToolbar toolbar={toolbar} label="Video">
       <MediaAlignMenu toolbar={toolbar} sizes />
@@ -113,7 +113,7 @@ export function MyVideoToolbar() {
 }
 ```
 
-`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `useVideoPicker()`.
+`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `useMediaPicker("video")`.
 
 ## Examples
 

@@ -1,9 +1,9 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, SyntheticEvent, MouseEventHandler, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
+import { ComponentProps, ReactNode, DependencyList, MouseEventHandler, MouseEvent, ComponentType, SyntheticEvent, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
-import { ChangeDetails, Extension, Content as Content$1, EditorMode, Command, Compartment, StateEffect, TransactionUpdate, KeyBindings } from "@editor-components/core";
+import { ChangeDetails, Extension, Content as Content$1, EditorMode, Command, Compartment, StateEffect, TransactionUpdate, KeyBindings, MenuItemState, ChangeSource, MenuItem } from "@editor-components/core";
 import { Schema, Node } from "prosemirror-model";
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
@@ -74,6 +74,25 @@ interface UseCopyOptions {
     duration?: number | undefined;
 }
 declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
+interface CommandButtonProps {
+    type: "button";
+    "aria-pressed": boolean | undefined;
+    "aria-disabled": true | undefined;
+    "aria-keyshortcuts": string | undefined;
+    "data-active": string | undefined;
+    "data-disabled": string | undefined;
+    onMouseDown: MouseEventHandler<HTMLElement>;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+interface CommandState extends MenuItemState {
+    run(source?: ChangeSource): boolean;
+    buttonProps: CommandButtonProps;
+}
+declare function useCommandState(target: MenuItem | Command, options?: Partial<MenuItem>): CommandState;
+interface MenuItemWithState extends CommandState {
+    item: MenuItem;
+}
+declare function useMenuItems(items: readonly MenuItem[]): readonly MenuItemWithState[];
 interface ViewComponents {
     nodeViewComponents: Record<string, ComponentType<NodeViewComponentProps>>;
     markViewComponents: Record<string, ComponentType<MarkViewComponentProps>>;
@@ -144,7 +163,7 @@ type Kebab<Key extends string> = Key extends `${infer C}${infer Rest}` ? `${C ex
 type PartDataAttributes<State extends PartState = PartState> = {
     readonly [Key in keyof State]: Key extends string ? `data-${Kebab<Key>}` : never;
 };
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, type NodeProps, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorDispatch, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, viewComponentsOf, withStyle };
+export { type CloseOptions, type CommandButtonProps, type CommandState, type DocRange, index_parts as Editor, type FieldKeyEvent, type MenuItemWithState, type NodeProps, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandEffect, useCommandState, useCompartment, useCopy, useEditable, useEditorDispatch, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMenuItems, useMode, useNodeAttributes, useNodeParts, useNodeProps, usePhrase, usePortalContainer, useTextDirection, viewComponentsOf, withStyle };
 
 // ./utils
 import { SyntheticEvent, RefCallback, useEffect, ReactElement, Ref, CSSProperties } from "react";

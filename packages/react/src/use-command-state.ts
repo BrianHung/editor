@@ -8,8 +8,8 @@ import {
   type MenuItemState,
   menuItemState,
 } from "@editor-components/core";
-import { keepFocus, useEditorState, useEditorView } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
+import { shallowEqual, useEditorState, useEditorView } from "./hooks";
+import { keepFocus } from "./keep-focus";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, type MouseEventHandler, useMemo } from "react";

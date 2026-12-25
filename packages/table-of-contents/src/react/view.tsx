@@ -10,11 +10,6 @@ import { isDOMElement, scrollerOf } from "@editor-components/core";
 /** A link's depth under the shallowest heading listed, for a style to indent it by; a link stays on one line. */
 const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth, whiteSpace: "nowrap" });
 
-/** The document's headings, redrawn only when one of them changes. */
-export function useHeadings(): readonly HeadingEntry[] {
-  return useEditorState(tableOfContents.headingsOf);
-}
-
 /** Options for `useTableOfContents`: which headings it lists, and how a link scrolls to its heading. */
 export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
   /**
@@ -51,7 +46,7 @@ export interface UseTableOfContents {
 export function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents {
   const block = useNodeProps();
   const view = useEditorView();
-  const all = useHeadings();
+  const all = useEditorState(tableOfContents.headingsOf);
   const filter = options?.filter;
   const list = useMemo(() => (filter ? all.filter((h) => filter(h)) : all), [all, filter]);
   useStopEvent((_view, event) => isDOMElement(event.target) && !!event.target.closest("[data-slot=toc-link]"));
@@ -130,7 +125,7 @@ export function filteredTableOfContentsView(filter: (heading: HeadingEntry) => b
 
 /** Options for `useActiveHeading`. */
 export interface UseActiveHeadingOptions {
-  /** The headings to watch, from `useHeadings()`. */
+  /** The headings to watch, as `useEditorState(tableOfContents.headingsOf)` gives them. */
   headings: readonly HeadingEntry[];
   /**
    * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become

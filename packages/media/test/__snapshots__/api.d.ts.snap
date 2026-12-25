@@ -2,9 +2,9 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState, Transaction } from "prosemirror-state";
 import { Node } from "prosemirror-model";
-import { EditorView } from "prosemirror-view";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Facet, Command } from "@editor-components/core";
+import { EditorView } from "prosemirror-view";
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
     id: string;
@@ -55,6 +55,11 @@ interface MediaBlockSpec extends MediaFileOptions {
     claimLinks?: boolean | undefined;
     fileURL?: ((url: string) => boolean) | undefined;
     pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
+    provider?: ((state: EditorState, node: Node) => string | null) | undefined;
+    convertsTo?: ((state: EditorState, node: Node, pos: number) => {
+        type: string;
+        command: Command;
+    } | null) | undefined;
 }
 interface MediaFileOptions {
     accept?: ((file: File) => boolean) | undefined;
@@ -348,11 +353,16 @@ interface UseMediaToolbar {
     width: MediaWidth;
     blockWidth: BlockWidth | null;
     captioned: boolean;
+    alt: string | null;
+    provider: string | null;
+    convertsTo: string | null;
     setAlign: (align: MediaAlign) => void;
     setSize: (share: number | null) => void;
     setWidth: (width: MediaWidth) => void;
     setBlockWidth: (width: BlockWidth | null) => void;
     toggleCaption: () => void;
+    setAlt: (alt: string) => void;
+    convert: () => void;
     replace: () => void;
     remove: () => void;
     anchor: VirtualAnchor | null;
@@ -361,27 +371,22 @@ interface UseMediaToolbar {
         onPointerLeave: () => void;
     };
 }
-interface UseMediaOptions {
-    types?: readonly string[] | undefined;
-}
-declare function useMediaToolbar({ types }?: UseMediaOptions): UseMediaToolbar;
+type MediaKind = string | readonly string[];
+declare function useMediaToolbar(kind?: MediaKind): UseMediaToolbar;
 interface UseMediaPicker {
     open: boolean;
     type: string | null;
     pos: number | null;
     replacing: boolean;
     src: string;
+    alt: string | null;
     accepts: (url: string) => boolean;
     submit: (url: string, attrs?: Record<string, unknown>) => boolean;
     upload: (file: File, attrs?: Record<string, unknown>) => void;
     close: (options?: CloseOptions) => void;
     anchor: VirtualAnchor | null;
 }
-declare function useMediaPicker({ types }?: UseMediaOptions): UseMediaPicker;
-type UseVideoToolbar = UseMediaToolbar;
-declare const useVideoToolbar: () => UseVideoToolbar;
-type UseVideoPicker = UseMediaPicker;
-declare const useVideoPicker: () => UseVideoPicker;
+declare function useMediaPicker(kind?: MediaKind): UseMediaPicker;
 interface UseFileBlock extends FileAttrs {
     status: MediaStatus;
     sizeLabel: string;
@@ -397,15 +402,4 @@ interface UseFileBlock extends FileAttrs {
     remove: () => void;
 }
 declare function useFileBlock(): UseFileBlock;
-type UseFilePicker = UseMediaPicker;
-declare const useFilePicker: () => UseFilePicker;
-interface UseImageToolbar extends UseMediaToolbar {
-    alt: string | null;
-    setAlt: (alt: string) => void;
-}
-declare function useImageToolbar(): UseImageToolbar;
-interface UseImagePicker extends UseMediaPicker {
-    alt: string | null;
-}
-declare function useImagePicker(): UseImagePicker;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, file, image, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar, video };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaPicker, useMediaToolbar, video };

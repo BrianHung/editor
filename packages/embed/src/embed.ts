@@ -285,6 +285,18 @@ const convertEmbed =
     return true;
   };
 
+/**
+ * The other kind a block can be shown as, for the media toolbar: an embed as a bookmark, and a
+ * bookmark as an embed when a provider of its own (not the generic one) takes its link.
+ */
+const convertsTo =
+  (to: "embed" | "bookmark") =>
+  (state: EditorState, node: Node, pos: number): { type: string; command: Command } | null => {
+    const command = convertEmbed(to, pos);
+    if (to === "embed" && resolveIn(state, linkedURLOf(node) ?? "")?.provider.name === genericProvider.name) return null;
+    return command(state) ? { type: to, command } : null;
+  };
+
 /** A link as every path into an embed takes it (`parseEmbedURL`), or "" for none or an unsafe one. */
 const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "") : "");
 
@@ -370,8 +382,10 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       ...(paste === "embed" && {
         pasteLink: pasteEmbedLink((link) => pasteAs("embed", link)),
       }),
+      provider: (state, node) => resolveIn(state, linkedURLOf(node) ?? "")?.provider.title ?? null,
+      convertsTo: convertsTo("bookmark"),
     }),
-    mediaBlock({ name: "bookmark", source: "url" }),
+    mediaBlock({ name: "bookmark", source: "url", convertsTo: convertsTo("embed") }),
     ...given.map((provider) => embedProvider.of(provider)),
     ...(paste === "menu"
       ? [

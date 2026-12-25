@@ -4,7 +4,7 @@
 import type { ComponentProps } from "react";
 
 import { embedProvider, embed } from "@editor-components/embed";
-import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
+import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { useEditorState, usePhrase } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -28,7 +28,7 @@ const listed = (titles: readonly string[], type: "conjunction" | "disjunction" =
  * button that embeds it. Its hint names the sites the editor's providers embed.
  */
 export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useEmbedPicker();
+  const picker = useMediaPicker("embed");
   // The providers' names; the generic one, which takes any page, as "*".
   const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
@@ -77,26 +77,26 @@ export function EmbedToolbar({
   /** With Wide and Full width among its placements, past the text column: for a page with room. */
   breakout?: boolean | undefined;
 }) {
-  const toolbar = useEmbedToolbar();
+  const toolbar = useMediaToolbar(["embed", "bookmark"]);
   const say = usePhrase();
   const original = toolbar.provider ? say("View on $1", toolbar.provider) : say("View original");
   return (
     <MediaToolbar
       toolbar={toolbar}
-      label={say(toolbar.kind === "bookmark" ? "Bookmark" : "Embed")}
+      label={say(toolbar.type === "bookmark" ? "Bookmark" : "Embed")}
       className={className}
       data-slot="embed-controls-toolbar"
       {...props}
     >
-      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} breakout={breakout} />}
+      {toolbar.type === "embed" && <MediaAlignMenu toolbar={toolbar} breakout={breakout} />}
       <MediaCaptionButton toolbar={toolbar} />
-      <MediaViewOriginal href={toolbar.url} label={original} />
-      {toolbar.convertible && (
-        <MediaToolbarButton label={say(toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed")} onClick={toolbar.convert}>
-          {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
+      <MediaViewOriginal href={toolbar.src} label={original} />
+      {toolbar.convertsTo && (
+        <MediaToolbarButton label={say(toolbar.type === "embed" ? "Show as bookmark" : "Show as embed")} onClick={toolbar.convert}>
+          {toolbar.type === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
         </MediaToolbarButton>
       )}
-      {toolbar.kind === "embed" && <MediaReplaceButton toolbar={toolbar} />}
+      {toolbar.type === "embed" && <MediaReplaceButton toolbar={toolbar} />}
       <MediaDeleteButton toolbar={toolbar} />
     </MediaToolbar>
   );

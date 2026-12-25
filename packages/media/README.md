@@ -223,7 +223,7 @@ The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shi
 
 Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 
-`useMediaToolbar({ types? })` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text; `useVideoToolbar`, `useVideoPicker` and `useFilePicker` cover their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
+`useMediaToolbar(kind?)` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `setAlt` (an image's alt text), `convert` (to `convertsTo`, as its spec says), `replace` and `remove`. `useMediaPicker(kind?)` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. A `kind` limits either to some blocks: `useMediaToolbar("image")`, `useMediaPicker(["embed", "bookmark"])`. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
 
 ## Markdown
 

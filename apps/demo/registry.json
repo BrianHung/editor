@@ -677,7 +677,7 @@
       "type": "registry:ui",
       "title": "Embed Controls",
       "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs embed from @editor-components/embed/react.",
-      "dependencies": ["@editor-components/core", "@editor-components/embed", "@editor-components/react"],
+      "dependencies": ["@editor-components/core", "@editor-components/embed", "@editor-components/media", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "@editor/media-controls", "@editor/editor-icons"],
       "files": [
         {

@@ -1,5 +1,5 @@
 import { stateOf } from "@editor-components/test-utils";
-import { Plugin, PluginKey } from "prosemirror-state";
+import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { changeListener, isChangeCanceled, nodeSpecs, plugin, StateEffect, union, ViewPlugin } from "../src";
@@ -9,12 +9,18 @@ import { applyDispatch, dispatchTransaction } from "../src/binding";
 // A feature's value, kept in its plugin's state: a count its effect sets.
 const count = StateEffect.define<number>({ name: "count" });
 const key = new PluginKey<number>("count");
+/** How many times the count's `apply` ran. */
+let applies = 0;
 const counted = plugin.of(
   new Plugin({
     key,
     state: {
       init: () => 0,
-      apply: (tr, value) => (isChangeCanceled(tr, key) ? value : (effectValues(tr, count).at(-1) ?? value)),
+      apply: (tr, value, before, after) => {
+        applies++;
+        const next = effectValues(tr, count).at(-1) ?? value;
+        return isChangeCanceled(tr, key, { value, next, before, after }) ? value : next;
+      },
     },
   }),
 );
@@ -38,7 +44,7 @@ function counting(heard: string[], refuse: (value: number) => boolean, more = un
     counted,
     changeListener(
       key,
-      (state) => key.getState(state),
+      (value) => value,
       (value, details) => {
         heard.push(`first ${value}`);
         if (refuse(value)) details.cancel();
@@ -46,7 +52,7 @@ function counting(heard: string[], refuse: (value: number) => boolean, more = un
     ),
     changeListener(
       key,
-      (state) => key.getState(state),
+      (value) => value,
       (value) => void heard.push(`second ${value}`),
     ),
     more,
@@ -65,7 +71,19 @@ test("a canceled change is never applied, nor heard after", () => {
   view.dispatch(StateEffect.add(view.state.tr, count.of(2)));
   expect(countOf(view)).toBe(1);
   expect(heard).toEqual(["first 1", "second 1", "first 2"]);
-  expect(seen).toEqual([1]);
+  expect(seen).toEqual([1, 1]);
+});
+
+test("cancel on a selection move strips the change once and moves", () => {
+  // a canceled change in a transaction that only moves the selection: the caret still moves, and it applies once
+  const heard: string[] = [];
+  const view = counting(heard, () => true);
+  applies = 0;
+  view.dispatch(StateEffect.add(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)), count.of(7)));
+  expect(view.state.selection.from).toBe(3);
+  expect(countOf(view)).toBe(0);
+  expect(heard).toEqual(["first 7"]);
+  expect(applies).toBe(1);
 });
 
 test("cancel in an edit drops only the feature's change", () => {
@@ -86,7 +104,8 @@ test("onChange hears last, and never a canceled change", () => {
     const applied = applyDispatch(view.state, StateEffect.add(view.state.tr, count.of(value)), { onChange });
     if (applied) view.updateState(applied.state);
   }
-  expect(told).toEqual([1, 3]);
+  // The canceled one applies without its change, and is heard with the value it kept.
+  expect(told).toEqual([1, 1, 3]);
   // `onChange` refusing it is the same refusal.
   const refused = applyDispatch(view.state, StateEffect.add(view.state.tr, count.of(4)), { onChange: (_, details) => details.cancel() });
   expect(refused).toBeNull();
@@ -99,7 +118,7 @@ test("a listener that dispatches is told why it can't", () => {
     () => false,
     changeListener(
       key,
-      (state) => key.getState(state),
+      (value) => value,
       () => view.dispatch(view.state.tr),
     ),
   );

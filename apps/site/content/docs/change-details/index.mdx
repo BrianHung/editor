@@ -68,7 +68,7 @@ Listeners are asked in precedence order: each feature's listeners first, then `E
 
 ## Your own values
 
-`changeListener(key, select, listener)` from `@editor-components/core` hears a value your plugin keeps in its state, with the same details. `select` reads the value from a state, and returns `undefined` where there is none. In the plugin's `apply`, `isChangeCanceled(tr, key)` says a listener canceled the value's change in a transaction that is kept for its edit, so the plugin keeps the old value.
+`changeListener(key, select, listener)` from `@editor-components/core` hears a value your plugin keeps in its state, with the same details. `select` reads the value from the plugin's state, and returns `undefined` where there is none. The plugin's `apply` asks `isChangeCanceled(tr, key, { value, next, before, after })`, which tells the listeners what it is about to make; where one cancels, it keeps the old value. The transaction applies once, and the rest of it (its edit, its selection) is kept.
 
 ```ts
 import { changeListener, isChangeCanceled, plugin, StateEffect, union } from "@editor-components/core";
@@ -83,7 +83,10 @@ const panel = plugin.of(
     key,
     state: {
       init: () => null,
-      apply: (tr, value) => (isChangeCanceled(tr, key) ? value : (StateEffect.valuesOf(tr, openPanel).at(-1) ?? value)),
+      apply: (tr, value, before, after) => {
+        const next = StateEffect.valuesOf(tr, openPanel).at(-1) ?? value;
+        return isChangeCanceled(tr, key, { value, next, before, after }) ? value : next;
+      },
     },
   }),
 );
@@ -91,7 +94,7 @@ const panel = plugin.of(
 /** The panel, which only the person opens: a panel another peer's change opens stays closed. */
 export const panels = union(
   panel,
-  changeListener(key, (state) => key.getState(state), (name, details) => {
+  changeListener(key, (name) => name, (name, details) => {
     if (name && details.reason === "remote") details.cancel();
   }),
 );

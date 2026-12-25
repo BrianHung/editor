@@ -69,7 +69,6 @@ export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type E
 // ./react
 import * as react from "react";
 import { ComponentType } from "react";
-import { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
 import { NodeViewComponentProps } from "@editor-components/react";
 import * as _editor_components_core from "@editor-components/core";
 import { EmbedOptions } from "@editor-components/embed";
@@ -78,17 +77,6 @@ type Props = NodeViewComponentProps & {
 };
 declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
-type UseEmbedPicker = UseMediaPicker;
-declare const useEmbedPicker: () => UseEmbedPicker;
-interface UseEmbedToolbar extends UseMediaToolbar {
-    kind: "embed" | "bookmark" | null;
-    url: string;
-    provider: string | null;
-    sized: boolean;
-    convert: () => void;
-    convertible: boolean;
-}
-declare function useEmbedToolbar(): UseEmbedToolbar;
 interface EmbedViewsOptions {
     component?: ComponentType<NodeViewComponentProps> | undefined;
     bookmark?: ComponentType<NodeViewComponentProps> | undefined;
@@ -97,4 +85,4 @@ declare function embed(options?: EmbedOptions & EmbedViewsOptions): _editor_comp
 declare namespace embed {
     var views: ({ component, bookmark }?: EmbedViewsOptions) => _editor_components_core.Extension;
 }
-export { BookmarkView, EmbedView, type EmbedViewsOptions, type UseEmbedPicker, type UseEmbedToolbar, embed, useEmbedPicker, useEmbedToolbar };
+export { BookmarkView, EmbedView, type EmbedViewsOptions, embed };

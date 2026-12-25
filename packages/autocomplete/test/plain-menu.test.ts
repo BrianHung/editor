@@ -109,3 +109,16 @@ test("a listener's cancel keeps the menu as it was", async () => {
   expect(rows()).toEqual([]);
   refuse = null;
 });
+
+test("a canceled close still lets the caret move", async () => {
+  // clicking out of an open / list whose onOpenChange cancels the close: the caret moves and the list stays as it was
+  heard.length = 0;
+  const view = mount();
+  await type(view, " /");
+  refuse = "open";
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
+  refuse = null;
+  expect(view.state.selection.from).toBe(1);
+  expect(rows().map((row) => row.textContent)).toEqual(["Heading", "Quote", "Divider"]);
+  expect(heard).toContain("open false imperative");
+});

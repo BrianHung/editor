@@ -22,9 +22,13 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-      testMatch: ["block-selection.spec.ts", "editing.spec.ts", "find.spec.ts", "ime.spec.ts", "inline.spec.ts", "link.spec.ts"],
+      testMatch: ["block-selection.spec.ts", "editing.spec.ts", "find.spec.ts", "ime.spec.ts", "inline.spec.ts", "link.spec.ts", "toolbar-menus.spec.ts"],
     },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] }, testMatch: ["editing.spec.ts", "find.spec.ts", "inline.spec.ts", "link.spec.ts"] },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testMatch: ["editing.spec.ts", "find.spec.ts", "inline.spec.ts", "link.spec.ts", "toolbar-menus.spec.ts"],
+    },
   ],
   // A server already on the port is only reused when asked (E2E_REUSE=1, for a dev server you
   // started); otherwise a port another app holds fails at once instead of testing that app.

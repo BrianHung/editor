@@ -1,18 +1,17 @@
 import {
   attrsReader,
   Command,
+  contentAttributes,
   type ViewAttributes,
   isDOMElement,
   nodeAttributes,
   nodeParts,
   phrases,
-  plugin,
   Prec,
   ariaKeyShortcuts,
   translate,
   union,
 } from "@editor-components/core";
-import { Plugin } from "prosemirror-state";
 import type { AttributeSpec, TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "../utils/structure";
 import { flatListAttrsOf } from "./shared";
@@ -104,16 +103,10 @@ const tickAtCursor: Command = (state, dispatch) => {
 export const toggleChecked = Command.define({ name: "toggleChecked", keys: ["Mod-Enter"], prec: Prec.default, fallback: tickAtCursor });
 
 /** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `checklist.toggleChecked` is bound to. */
-export const todoShortcuts = plugin.of(
-  new Plugin({
-    props: {
-      attributes: (state): Record<string, string> => {
-        const keys = state.selection.empty && tickAtCursor(state) ? Command.keysOf(state, toggleChecked) : [];
-        return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : {};
-      },
-    },
-  }),
-);
+export const todoShortcuts = contentAttributes.of((state) => {
+  const keys = state.selection.empty && tickAtCursor(state) ? Command.keysOf(state, toggleChecked) : [];
+  return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : null;
+});
 
 /** A checkbox input, ticked or not, as GitHub's task lists have it: what to-dos are in HTML. */
 export function checkboxInput(doc: Document, checked: boolean): HTMLInputElement {

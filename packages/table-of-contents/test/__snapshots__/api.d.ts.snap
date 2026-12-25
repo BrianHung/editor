@@ -43,7 +43,6 @@ import { CSSProperties, MouseEvent, ComponentType } from "react";
 import { NodeViewComponentProps } from "@editor-components/react";
 import { ScrollToHeadingOptions, HeadingEntry } from "@editor-components/table-of-contents";
 import * as _editor_components_core from "@editor-components/core";
-declare function useHeadings(): readonly HeadingEntry[];
 interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
     filter?: ((heading: HeadingEntry) => boolean) | undefined;
 }
@@ -77,4 +76,4 @@ declare function tableOfContents(options?: TableOfContentsViewsOptions): _editor
 declare namespace tableOfContents {
     var views: ({ component, filter }?: TableOfContentsViewsOptions) => _editor_components_core.Extension;
 }
-export { TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useHeadings, useTableOfContents };
+export { TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, tableOfContents, useActiveHeading, useTableOfContents };

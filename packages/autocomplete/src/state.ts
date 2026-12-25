@@ -380,24 +380,33 @@ export function applyAutocomplete(
   const marked = sourceOf(tr, before);
   // Typing carries no mark of its own: an edit the list follows as typed is input.
   const source = marked.reason === "imperative" && (kind === "typing" || kind === "backspace") ? { reason: "input" } : marked;
-  let changed = settings.active.some((a, i) => a !== value.active[i]);
+  const changed = settings.active.some((a, i) => a !== value.active[i]);
   let { open, outer } = value;
   if (changed || (open && tr.docChanged)) {
     ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
     if (open && !value.open) open = { ...open, highlightReason: source.reason };
   }
   ({ open, outer } = navigate(tr, open, outer, source.reason));
-  // A listener canceled what an edit did to the list: closed for the word, as Escape closes it.
-  if (isChangeCanceled(tr, key) && (open || value.open)) {
-    const was = value.open?.from ?? null;
-    settings.dismissed = open?.from ?? (was === null ? settings.dismissed : changedMapping(tr).map(was, -1));
-    settings.active = settings.active.map(() => inactive);
-    settings.held = false;
-    open = null;
-    outer = [];
-    changed = true;
-  }
-  const { active, dismissed, held, list, under } = settings;
+  const next = made(value, { ...settings, open, outer, picked }, changed, source, tr);
+  if (!isChangeCanceled(tr, key, { value, next, before, after: state })) return next;
+  // A listener canceled the change: a move or a key leaves the list as it was; an edit closes it
+  // for the word, as Escape does.
+  if (!tr.docChanged) return value;
+  const was = value.open?.from ?? null;
+  const dismissed = open?.from ?? (was === null ? settings.dismissed : changedMapping(tr).map(was, -1));
+  const closed = { ...settings, active: settings.active.map(() => inactive), dismissed, held: false, open: null, outer: [], picked };
+  return made(value, closed, true, source, tr);
+}
+
+/** The plugin state `value` becomes with `next`'s parts: `value` itself where none changed. */
+function made(
+  value: PluginState,
+  next: Pick<PluginState, "active" | "open" | "outer" | "dismissed" | "held" | "picked" | "list" | "under">,
+  changed: boolean,
+  source: ChangeSource,
+  tr: Transaction,
+): PluginState {
+  const { active, open, outer, dismissed, held, picked, list, under } = next;
   if (
     !changed &&
     open === value.open &&
@@ -416,7 +425,12 @@ export function applyAutocomplete(
 
 /** What has been typed after the open list's trigger: `ad` in `@ad`; empty while it is closed. */
 export function queryOf(state: EditorState): string {
-  const at = key.getState(state)?.open?.queryFrom;
+  return queryText(key.getState(state)?.open, state);
+}
+
+/** What has been typed after `open`'s trigger, in `state`. */
+function queryText(open: CompletionState | null | undefined, state: EditorState): string {
+  const at = open?.queryFrom;
   const to = state.selection.from;
   return at == null || at > to ? "" : state.doc.textBetween(at, to, "\n", "\ufffc");
 }
@@ -435,7 +449,7 @@ export interface AutocompletionListeners {
 }
 
 /** Why the list changed, as the plugin worked it out: a list an answer opened says what asked. */
-const listSource = (_tr: Transaction, _before: EditorState, after: EditorState): ChangeSource => key.getState(after)?.source ?? { reason: "imperative" };
+const listSource = (_tr: Transaction, _before: EditorState, value: PluginState): ChangeSource => value.source;
 
 /**
  * The change listeners for `listeners`, as `autocompletion({ onOpenChange, … })` gives them. Opening
@@ -444,9 +458,9 @@ const listSource = (_tr: Transaction, _before: EditorState, after: EditorState):
 export function autocompleteListener({ onOpenChange, onQueryChange, onHighlightChange }: AutocompletionListeners): Extension {
   const options = { source: listSource };
   return union(
-    changeListener(key, (state) => !!key.getState(state)?.open, onOpenChange, options),
-    changeListener(key, (state) => (key.getState(state)?.open ? queryOf(state) : undefined), onQueryChange, options),
-    changeListener(key, (state) => key.getState(state)?.open?.highlighted, onHighlightChange, options),
+    changeListener(key, (value) => !!value.open, onOpenChange, options),
+    changeListener(key, (value, state) => (value.open ? queryText(value.open, state) : undefined), onQueryChange, options),
+    changeListener(key, (value) => value.open?.highlighted, onHighlightChange, options),
   );
 }
 

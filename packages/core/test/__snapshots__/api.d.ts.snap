@@ -108,6 +108,7 @@ type ByName<T> = Readonly<Record<string, readonly AttributesFor<T>[]>>;
 declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>>;
 declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>>;
 declare const decorationAttributes: Facet<Readonly<Record<string, ViewAttributes>>, Readonly<Record<string, Readonly<Record<string, string>>>>>;
+declare const contentAttributes: Facet<AttributesFor<EditorState>>;
 declare const decorationAttributesOf: (state: EditorState, name: string, own?: Readonly<Record<string, string>>) => Record<string, string>;
 declare const nodeContext: () => Extension;
 declare const markAttributesOf: (state: EditorState, mark: Mark) => Record<string, string>;
@@ -208,11 +209,17 @@ interface ChangeDetails<Reason extends string = ChangeReason> {
 declare const markSource: (tr: Transaction, source: ChangeSource) => Transaction;
 declare function sourceOf(tr: Transaction, state: EditorState): ChangeSource;
 type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
-interface ChangeListenerOptions {
-    source?: ((tr: Transaction, before: EditorState, after: EditorState) => ChangeSource) | undefined;
+interface ChangeListenerOptions<V = unknown> {
+    source?: ((tr: Transaction, before: EditorState, value: V) => ChangeSource) | undefined;
 }
-declare function changeListener<T>(field: PluginKey, select: (state: EditorState) => T | undefined, listener: ChangeListener<T> | undefined, { source }?: ChangeListenerOptions): Extension;
-declare const isChangeCanceled: (tr: Transaction, field: PluginKey) => boolean;
+declare function changeListener<V, T>(field: PluginKey<V>, select: (value: V, state: EditorState) => T | undefined, listener: ChangeListener<T> | undefined, { source }?: ChangeListenerOptions<V>): Extension;
+interface ProposedChange<V> {
+    readonly value: V;
+    readonly next: V;
+    readonly before: EditorState;
+    readonly after: EditorState;
+}
+declare function isChangeCanceled<V>(tr: Transaction, field: PluginKey<V>, change: ProposedChange<V>): boolean;
 declare class ViewPlugin<V extends PluginView> implements Extension {
     readonly extension?: never;
     static define<V extends PluginView>(create: (view: EditorView) => V, spec: ViewPlugin.Spec): ViewPlugin<V>;
@@ -352,7 +359,7 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, wrapItem };
+export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, Prec, type ProposedChange, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, contentAttributes, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, wrapItem };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";

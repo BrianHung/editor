@@ -14,6 +14,8 @@ export {
   useMode,
 } from "./hooks";
 export { useEditorDispatch } from "./dispatcher";
+// Menus and toolbars of your own: an item's state and a button that runs it, or a list's.
+export { type CommandButtonProps, type CommandState, type MenuItemWithState, useCommandState, useMenuItems } from "./use-command-state";
 export { ownedView, type ViewComponents, viewComponentsOf } from "./views";
 export {
   type MarkViewComponentProps,

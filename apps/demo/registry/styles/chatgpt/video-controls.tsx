@@ -3,7 +3,7 @@
 
 import { usePhrase } from "@editor-components/react";
 import type { ComponentProps } from "react";
-import { useVideoPicker, useVideoToolbar } from "@editor-components/media/react";
+import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -22,7 +22,7 @@ import {
  * editor has `embed()`.
  */
 export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useVideoPicker();
+  const picker = useMediaPicker("video");
   const say = usePhrase();
   return (
     <MediaPicker
@@ -69,7 +69,7 @@ export function VideoToolbar({
   /** With Wide and Full width among its placements, past the text column: for a page with room. */
   breakout?: boolean | undefined;
 }) {
-  const toolbar = useVideoToolbar();
+  const toolbar = useMediaToolbar("video");
   const say = usePhrase();
   return (
     <MediaToolbar toolbar={toolbar} label={say("Video")} className={className} data-slot="video-controls-toolbar" {...props}>

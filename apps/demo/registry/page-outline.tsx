@@ -1,8 +1,8 @@
 "use client";
 
-import { useEditorView, usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { type HeadingEntry, tableOfContents } from "@editor-components/table-of-contents";
-import { useActiveHeading, useHeadings } from "@editor-components/table-of-contents/react";
+import { useActiveHeading } from "@editor-components/table-of-contents/react";
 import type { ComponentProps, MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ const at = (scale: string[], depth: number) => scale[Math.min(depth, scale.lengt
 export function PageOutline({ className, label, minHeadings = 2, container, ...props }: PageOutlineProps) {
   const view = useEditorView();
   const say = usePhrase();
-  const list = useHeadings();
+  const list = useEditorState(tableOfContents.headingsOf);
   const active = useActiveHeading({ headings: list });
   if (list.length < minHeadings) return null;
   const min = Math.min(...list.map((h) => h.level));

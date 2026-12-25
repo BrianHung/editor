@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { uploadPresence, type UploadPresenceEntry } from "../src";
-import { image, useImageToolbar } from "../src/react";
+import { image, useMediaToolbar } from "../src/react";
 import { useDragging } from "../src/react/use-media-block";
 import { remoteEffect } from "@editor-components/core/binding";
 
@@ -33,11 +33,11 @@ const presence = uploadPresence.of({
 const extension = union(basicSetup(), image(), presence);
 
 let view: EditorView;
-let toolbar: ReturnType<typeof useImageToolbar>;
+let toolbar: ReturnType<typeof useMediaToolbar>;
 function Probe() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
-  toolbar = useImageToolbar();
+  toolbar = useMediaToolbar("image");
   return null;
 }
 

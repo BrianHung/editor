@@ -471,7 +471,7 @@ pos?)`). A command at the cursor and its `…At` form share the rest of the name
 have no dry run at all, which is a reason to keep ours honest (`test/dry-runs.test.ts`).
 *Ours:* `bold.toggle(state)` returns whether it applies. Whether it is already active is
 `isActive(state, "strong")`. A hook field that answers the question is the bare adjective
-(`UseComposer.sendable`, `UseFind.replaceable`, `UseEmbedToolbar.convertible`). Where the dry run
+(`UseComposer.sendable`, `UseFind.replaceable`). Where the dry run
 can't answer, because a named command claims its key even with nothing to do, the reader is a
 predicate: `composer.isSendable(state)`.
 

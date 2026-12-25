@@ -1,9 +1,21 @@
 import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@editor-components/media";
-import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
+import {
+  acceptsMediaLink,
+  isMedia,
+  mediaPickerOf,
+  mediaSourceOf,
+  mediaSpec,
+  replaceMediaWith,
+  selectedMediaOf,
+  spansWidth,
+  fileAttrsOf,
+  imageAttrsOf,
+} from "#internal";
 import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
 import { type CloseOptions, elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
-import { NodeSelection, type EditorState } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type MediaStatus, useMediaBlock } from "./use-media-block";
@@ -92,6 +104,12 @@ export interface UseMediaToolbar {
   blockWidth: BlockWidth | null;
   /** It has a caption, or the cursor is in one. */
   captioned: boolean;
+  /** An image's text alternative: `null` until written (and for other blocks), `""` for a decorative image. */
+  alt: string | null;
+  /** Who serves its source, by name for people (`"Video Site"`), as its spec's `provider` says; else null. */
+  provider: string | null;
+  /** The type it can be shown as instead (an embed as a `"bookmark"`), as its spec's `convertsTo` says; else null. */
+  convertsTo: string | null;
   /** Align it; one that spans its column (or reaches past it) gets its own width back. */
   setAlign: (align: MediaAlign) => void;
   /** Size it to a share of the column (`0.5`) in pixels, or its default width with `null`. It goes back in the column. */
@@ -105,6 +123,10 @@ export interface UseMediaToolbar {
   setBlockWidth: (width: BlockWidth | null) => void;
   /** Go to the caption, or from it back to the block. */
   toggleCaption: () => void;
+  /** An image's text alternative; `""` marks it decorative. Keeps it selected. Other blocks have none. */
+  setAlt: (alt: string) => void;
+  /** Show it as `convertsTo`. */
+  convert: () => void;
   /** Open its picker, for another source. */
   replace: () => void;
   remove: () => void;
@@ -114,46 +136,57 @@ export interface UseMediaToolbar {
   popupProps: { onPointerEnter: () => void; onPointerLeave: () => void };
 }
 
-/** Options for `useMediaToolbar` and `useMediaPicker`. */
-export interface UseMediaOptions {
-  /** Only blocks of these types (`["image"]`). By default every media block. */
-  types?: readonly string[] | undefined;
+/** Which media blocks a toolbar or picker is for, by node type: `"image"`, or `["embed", "bookmark"]`. Every media block when left out. */
+export type MediaKind = string | readonly string[];
+
+/** `kind` as a list, the same list for the same kinds, so a list written inline each render is one dependency. */
+function useKinds(kind: MediaKind | undefined): readonly string[] | undefined {
+  const key = kind === undefined ? "" : typeof kind === "string" ? kind : kind.join(" ");
+  return useMemo(() => (key ? key.split(" ") : undefined), [key]);
+}
+
+/** An image's text alternative; other blocks have none. */
+const altOf = (node: Node): string | null => (node.type.name === "image" ? imageAttrsOf(node).alt : null);
+
+/** The block a toolbar is for in `state`, with what it shows: the one selected whole, else the one `hovered`. */
+function toolbarBlock(state: EditorState, view: EditorView | null, types: readonly string[] | undefined, hovered: Element | null) {
+  const found = selectedMediaOf(state, types);
+  const isSelected = !!found && !found.inCaption;
+  let pos = isSelected ? found.pos : null;
+  if (pos === null && hovered && view) pos = posOf(view, hovered);
+  const node = pos === null ? null : state.doc.nodeAt(pos);
+  if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
+  const src = mediaSourceOf(state, node);
+  if (!src || mediaPickerOf(state) === pos) return null;
+  const inCaption = !!found?.inCaption && found.pos === pos;
+  const spec = mediaSpec(state, node.type.name);
+  return {
+    pos,
+    selected: isSelected,
+    hovered: !!hovered && !!view && view.nodeDOM(pos) === hovered,
+    type: node.type.name,
+    src,
+    align: mediaBlock.attrsOf(node).align,
+    width: mediaBlock.attrsOf(node).width,
+    blockWidth: blockWidth.widthOf(node),
+    captioned: inCaption || node.content.size > 0,
+    inCaption,
+    alt: altOf(node),
+    provider: spec?.provider?.(state, node) ?? null,
+    convertsTo: spec?.convertsTo?.(state, node, pos)?.type ?? null,
+  };
 }
 
 /**
  * The media block in the nearest `<Editor.Root>` that a toolbar is for: the one selected whole, or
- * else the one under the pointer. Pass `types` for a toolbar of only some kinds.
+ * else the one under the pointer. Give a `kind` for a toolbar of only some: `useMediaToolbar("image")`.
  */
-export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolbar {
+export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
   const view = useEditorView();
   const run = useCommand();
+  const types = useKinds(kind);
   const { hovered, popupProps } = useHoveredMedia(view);
-  const select = useCallback(
-    (state: Parameters<typeof selectedMediaOf>[0]) => {
-      const found = selectedMediaOf(state, types);
-      const isSelected = !!found && !found.inCaption;
-      let pos = isSelected ? found.pos : null;
-      if (pos === null && hovered && view) pos = posOf(view, hovered);
-      const node = pos === null ? null : state.doc.nodeAt(pos);
-      if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-      const src = mediaSourceOf(state, node);
-      if (!src || mediaPickerOf(state) === pos) return null;
-      const inCaption = !!found?.inCaption && found.pos === pos;
-      return {
-        pos,
-        selected: isSelected,
-        hovered: !!hovered && !!view && view.nodeDOM(pos) === hovered,
-        type: node.type.name,
-        src,
-        align: mediaBlock.attrsOf(node).align,
-        width: mediaBlock.attrsOf(node).width,
-        blockWidth: blockWidth.widthOf(node),
-        captioned: inCaption || node.content.size > 0,
-        inCaption,
-      };
-    },
-    [types, hovered, view],
-  );
+  const select = useCallback((state: EditorState) => toolbarBlock(state, view, types, hovered), [types, hovered, view]);
   const block = useEditorState(select, shallowEqual);
   const pos = block?.pos ?? null;
   return {
@@ -167,6 +200,9 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     width: block?.width ?? null,
     blockWidth: block?.blockWidth ?? null,
     captioned: !!block?.captioned,
+    alt: block?.alt ?? null,
+    provider: block?.provider ?? null,
+    convertsTo: block?.convertsTo ?? null,
     // Aligned, a block that spanned its column or reached past it takes its own width again.
     setAlign: useCallback(
       (align: MediaAlign) => {
@@ -192,6 +228,21 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
       if (block?.inCaption) selectBlock(view, pos);
       else run(mediaBlock.editCaptionAt(pos));
     }, [run, view, pos, block?.inCaption]),
+    setAlt: useCallback(
+      (alt: string) => {
+        if (pos === null || !view) return;
+        // The same alt is no edit, so no undo step; a block that isn't an image is none either.
+        mediaBlock.setAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
+        selectBlock(view, pos);
+        view.focus();
+      },
+      [view, pos],
+    ),
+    convert: useCallback(() => {
+      const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
+      const to = node && pos !== null && view ? mediaSpec(view.state, node.type.name)?.convertsTo?.(view.state, node, pos) : null;
+      if (to) run(to.command);
+    }, [run, view, pos]),
     // The picker takes focus, not the text.
     replace: useCallback(() => pos !== null && view && mediaBlock.openPickerAt(pos)(view.state, view.dispatch), [view, pos]),
     remove: useCallback(() => pos !== null && run(mediaBlock.removeAt(pos)), [run, pos]),
@@ -211,6 +262,8 @@ export interface UseMediaPicker {
   replacing: boolean;
   /** Its source now, to start a link field from. */
   src: string;
+  /** An image's text alternative now, to start a field from; null for other blocks. */
+  alt: string | null;
   /** Whether a link would go in: the block takes it, or another kind of block claims it. */
   accepts: (url: string) => boolean;
   /**
@@ -226,16 +279,20 @@ export interface UseMediaPicker {
   anchor: VirtualAnchor | null;
 }
 
-/** The media picker open in the nearest `<Editor.Root>`; `types` limits it to some kinds. It has no style of its own: put fields of your own in a popover while `open`. */
-export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker {
+/**
+ * The media picker open in the nearest `<Editor.Root>`; a `kind` limits it to some:
+ * `useMediaPicker("image")`. It has no style of its own: put fields of your own in a popover while `open`.
+ */
+export function useMediaPicker(kind?: MediaKind): UseMediaPicker {
   const view = useEditorView();
+  const types = useKinds(kind);
   const picker = useEditorState(
     useCallback(
       (state: Parameters<typeof mediaPickerOf>[0]) => {
         const pos = mediaPickerOf(state);
         const node = pos === null ? null : state.doc.nodeAt(pos);
         if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-        return { pos, type: node.type.name, src: mediaSourceOf(state, node) };
+        return { pos, type: node.type.name, src: mediaSourceOf(state, node), alt: altOf(node) };
       },
       [types],
     ),
@@ -256,6 +313,7 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     pos,
     replacing: !!picker?.src,
     src: picker?.src ?? "",
+    alt: picker?.alt ?? null,
     accepts: useCallback((url: string) => !!view && pos !== null && acceptsMediaLink(view.state, url, pos), [view, pos]),
     submit: useCallback(
       (url: string, attrs?: Record<string, unknown>) => {
@@ -279,16 +337,6 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     anchor: useFrameAnchor(view, pos),
   };
 }
-
-const VIDEO = ["video"] as const;
-
-export type UseVideoToolbar = UseMediaToolbar;
-/** The video selected whole, or under the pointer, in the nearest `<Editor.Root>`, to build a video toolbar from. */
-export const useVideoToolbar = (): UseVideoToolbar => useMediaToolbar({ types: VIDEO });
-
-export type UseVideoPicker = UseMediaPicker;
-/** The video picker open in the nearest `<Editor.Root>`: Upload or a link. A video site's link makes an embed, with `embed`. */
-export const useVideoPicker = (): UseVideoPicker => useMediaPicker({ types: VIDEO });
 
 /** A file block's node view, inside `MediaBlock.Root`: its file, where its upload is, and what can be done to it. */
 export interface UseFileBlock extends FileAttrs {
@@ -357,62 +405,4 @@ export function useFileBlock(): UseFileBlock {
     replace: useCallback(() => run((view, pos) => mediaBlock.openPickerAt(pos)(view.state, view.dispatch)), [run]),
     remove: block.remove,
   };
-}
-
-const FILE = ["file"] as const;
-
-export type UseFilePicker = UseMediaPicker;
-/** The file picker open in the nearest `<Editor.Root>`: Upload, or a link to the file. */
-export const useFilePicker = (): UseFilePicker => useMediaPicker({ types: FILE });
-
-const IMAGE = ["image"] as const;
-
-/** The alt text of the image at `pos`, or null when there is none there. */
-function altAt(state: EditorState, pos: number | null): string | null {
-  const node = pos === null ? null : state.doc.nodeAt(pos);
-  return node ? imageAttrsOf(node).alt : null;
-}
-
-/** The image a toolbar is for, and what can be done to it: the media toolbar, with alt text. */
-export interface UseImageToolbar extends UseMediaToolbar {
-  /** Its text alternative: `null` until written, `""` for a decorative image. */
-  alt: string | null;
-  /** Its text alternative; `""` marks it decorative. Keeps the image selected. */
-  setAlt: (alt: string) => void;
-}
-
-/** The image selected whole, or under the pointer, in the nearest `<Editor.Root>`, to build an image toolbar from. */
-export function useImageToolbar(): UseImageToolbar {
-  const view = useEditorView();
-  const toolbar = useMediaToolbar({ types: IMAGE });
-  const { pos } = toolbar;
-  const alt = useEditorState((state) => altAt(state, pos));
-  return {
-    ...toolbar,
-    alt,
-    setAlt: useCallback(
-      (alt: string) => {
-        if (pos === null || !view) return;
-        // The same alt is no edit, so no undo step.
-        mediaBlock.setAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
-        selectBlock(view, pos);
-        view.focus();
-      },
-      [view, pos],
-    ),
-  };
-}
-
-/** The open image picker: the media picker, with the alt text the image has. */
-export interface UseImagePicker extends UseMediaPicker {
-  /** The alt text the image has, to start the field from. */
-  alt: string | null;
-}
-
-/** The image picker open in the nearest `<Editor.Root>`. It has no style of its own: put your own fields in a popover while `open`. */
-export function useImagePicker(): UseImagePicker {
-  const picker = useMediaPicker({ types: IMAGE });
-  const { pos } = picker;
-  const alt = useEditorState((state) => altAt(state, pos));
-  return { ...picker, alt };
 }

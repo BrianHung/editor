@@ -2,12 +2,12 @@ import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { blockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { tableOfContents } from "../src";
-import { useActiveHeading, useHeadings } from "../src/react";
+import { useActiveHeading } from "../src/react";
 
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ Object.assign(window, { IntersectionObserver: Observer });
 let view: EditorView;
 function Probe() {
   view = useEditorView() ?? view;
-  useActiveHeading({ headings: useHeadings() });
+  useActiveHeading({ headings: useEditorState(tableOfContents.headingsOf) });
   return null;
 }
 

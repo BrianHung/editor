@@ -23,11 +23,12 @@ export {
   nodeViews,
   plugin,
 } from "./extension";
-// What the view draws each node and mark with: classes, styles and other attributes, and where each
-// block sits (`nodeContext`), never the document's.
+// What the view draws the editable element, each node and mark with: classes, styles and other
+// attributes, and where each block sits (`nodeContext`), never the document's.
 export {
   type AttributesFor,
   attributesOf,
+  contentAttributes,
   decorationAttributes,
   decorationAttributesOf,
   markAttributes,
@@ -74,7 +75,7 @@ export {
   wrapItem,
 } from "./menu";
 
-// Why a change happened, and the listeners that hear it before it is kept and can refuse it.
+// Why a change happened, and the listeners that hear it before it is kept and can leave it out.
 export {
   type ChangeDetails,
   type ChangeListener,
@@ -84,6 +85,7 @@ export {
   changeListener,
   isChangeCanceled,
   markSource,
+  type ProposedChange,
   sourceOf,
 } from "./details";
 
