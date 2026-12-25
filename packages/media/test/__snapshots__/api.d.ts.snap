@@ -49,6 +49,7 @@ interface MediaSize {
 interface MediaBlockSpec extends MediaFileOptions {
     name: string;
     source?: string | undefined;
+    parts?: readonly string[] | undefined;
     fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
     measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
     link?: ((url: string, state: EditorState) => Record<string, unknown> | null) | undefined;
@@ -189,7 +190,7 @@ export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type
 
 // ./react
 import * as react from "react";
-import { PointerEvent, KeyboardEvent, ComponentType } from "react";
+import { CSSProperties, PointerEvent, KeyboardEvent, ComponentType } from "react";
 import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
@@ -208,6 +209,7 @@ interface UseMediaBlock {
     node: Node;
     getPos: () => number;
     selected: boolean;
+    part: (slot: string, style?: CSSProperties) => Record<string, unknown>;
     inCaption: boolean;
     pickerOpen: boolean;
     editable: boolean;
@@ -261,6 +263,8 @@ interface FrameProps extends PartProps<"div"> {
 }
 declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const FrameDataAttributes: {
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 interface ResizeState extends PartState {
@@ -272,23 +276,33 @@ interface ResizeProps extends PartProps<"div", ResizeState> {
 declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const ResizeDataAttributes: {
     readonly side: "data-side";
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const ShieldDataAttributes: {
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const PlaceholderDataAttributes: {
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const StatusDataAttributes: {
     readonly state: "data-state";
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const LoadError: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const LoadErrorDataAttributes: {
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 interface CaptionProps extends PartProps<"figcaption"> {
@@ -297,6 +311,8 @@ interface CaptionProps extends PartProps<"figcaption"> {
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const CaptionDataAttributes: {
     readonly placeholder: "data-placeholder";
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
@@ -304,6 +320,8 @@ declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentP
 type FileRowProps = PartProps<"div">;
 declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const FileRowDataAttributes: {
+    readonly selected: "data-selected";
+    readonly status: "data-status";
     readonly slot: "data-slot";
 };
 declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;

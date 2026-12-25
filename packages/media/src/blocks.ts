@@ -134,7 +134,8 @@ const mediaBase: Extension =
  * whichever is first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
  * Its caption (`mediaBlock.caption` in its `toDOM`) takes what `nodeAttributes` give `media-caption`.
  */
-export const mediaBlock = (spec: MediaBlockSpec): Extension => union(mediaBlockFacet.of(spec), nodeParts(spec.name, ["media-caption"]), mediaBase);
+export const mediaBlock = (spec: MediaBlockSpec): Extension =>
+  union(mediaBlockFacet.of(spec), nodeParts(spec.name, [...(spec.parts ?? []), "media-caption"]), mediaBase);
 
 /** A media block's caption in its `toDOM`, after what it shows: `["figure", attrs, ["img", img], mediaBlock.caption]`. */
 mediaBlock.caption = ["figcaption", { "data-slot": "media-caption" }, 0] as const satisfies DOMOutputSpec;

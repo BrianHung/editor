@@ -377,6 +377,7 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
     blockWidth({ type: "embed" }),
     mediaBlock({
       name: "embed",
+      parts: ["embed-frame"],
       source: "url",
       link: (url, state) => {
         const resolved = resolveIn(state, url);

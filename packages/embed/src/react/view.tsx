@@ -1,7 +1,7 @@
 import { embedProvider } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
-import { type NodeViewComponentProps, useEditorState, useEditorView, useNodeParts, usePhrase } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { type CSSProperties, forwardRef, useMemo, useState, useSyncExternalStore } from "react";
 
 /** The narrowest and shortest a dragged frame gets, in CSS pixels. */
@@ -17,20 +17,20 @@ const unchanging = () => () => {};
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
   const block = useMediaBlock();
   const say = usePhrase();
-  const part = useNodeParts(block.node);
+  const { part } = block;
   const url = block.src;
   if (!frame) {
     const href = parseEmbedURL(url)?.href;
     return (
       <div {...part("embed-unsupported")}>
-        <span>{say("This link can't be embedded")}</span>
+        <span {...part("embed-unsupported-text")}>{say("This link can't be embedded")}</span>
         {href ? (
           // A long address breaks anywhere rather than widen the block.
-          <a href={href} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: "anywhere" }}>
+          <a {...part("embed-unsupported-link", { overflowWrap: "anywhere" })} href={href} target="_blank" rel="noopener noreferrer">
             {url}
           </a>
         ) : (
-          <span>{url}</span>
+          <span {...part("embed-unsupported-link")}>{url}</span>
         )}
       </div>
     );
@@ -38,6 +38,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
   return (
     <>
       <iframe
+        {...part("embed-frame")}
         // A sandbox applies from the frame's next navigation: a new one (the page's origin known
         // once hydrated) is a new frame.
         key={`${frame.src} ${frame.sandbox}`}
@@ -136,7 +137,7 @@ function Card() {
   const fail = (src: string) => setBroken((prev) => new Set(prev).add(src));
   // A picture from a document or a peer is drawn only from an `https:` address, as `toDOM` draws it.
   const shown = (src: string | null): src is string => !!src && isSafeEmbedSrc(src) && !broken.has(src);
-  const part = useNodeParts(block.node);
+  const { part } = block;
   return (
     <a
       // A card to press, not text to select.
@@ -157,7 +158,7 @@ function Card() {
         {description && <span {...part("bookmark-description")}>{description}</span>}
         <span {...part("bookmark-url", NOWRAP)}>
           {shown(icon) && <img {...part("bookmark-icon")} src={icon} alt="" onError={() => fail(icon)} />}
-          <span>{href ?? url}</span>
+          <span {...part("bookmark-url-text")}>{href ?? url}</span>
         </span>
       </span>
       {shown(image) && <img {...part("bookmark-image")} src={image} alt="" loading="lazy" onError={() => fail(image)} />}

@@ -163,6 +163,8 @@ export interface MediaBlockSpec extends MediaFileOptions {
   name: string;
   /** The attribute that holds its source, empty while it waits for one. Default `"src"`. */
   source?: string | undefined;
+  /** The parts its `toDOM` draws besides the caption, by `data-slot` (`["media-image"]`), for `nodeParts`. */
+  parts?: readonly string[] | undefined;
   /** The attributes a block takes from its file as it goes in (its name, size and type). */
   fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
   /**

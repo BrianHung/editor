@@ -1,5 +1,5 @@
 import { type AttributesFor, type Extension, markAttributes, nodeAttributes, plugin, union } from "@editor-components/core";
-import { attributedMarkSpec, attributedNodeSpec, componentsOf, drawnByFramework, nodePartsOf } from "@editor-components/core/binding";
+import { attributedMarkSpec, attributedNodeSpec, componentsOf, hasMarkComponents, nodePartsOf } from "@editor-components/core/binding";
 import { type MarkViewComponentProps, type NodeViewComponentProps, reactKeys, useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import type { DOMOutputSpec, Mark } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -26,11 +26,11 @@ export function ownedView(): Extension {
 }
 
 /**
- * Every `<ProseMirror>` this package draws, and an owned one, draws marks and nodes with parts with
- * `viewComponentsOf`'s components, never the view's own mark and node views: react-prosemirror puts
- * an element of its own around a node view's, which would take the node's attributes from its parts' parent.
+ * Every `<ProseMirror>` this package draws, and an owned one, draws marks with `viewComponentsOf`'s
+ * components, never the view's own mark views, which react-prosemirror doesn't draw. Nodes with
+ * parts (`nodeParts`) are always drawn by its components.
  */
-export const drawsComponents: Extension = drawnByFramework.of(true);
+export const drawsComponents: Extension = hasMarkComponents.of(true);
 
 /**
  * The components `<ProseMirror>` draws `state`'s nodes and marks with: the editor's `nodeComponents`
@@ -117,7 +117,8 @@ interface SpecRefs {
 }
 
 /**
- * `spec` as React elements: the outer element takes `ref` and `given`, the props react-prosemirror
+ * `spec` as React elements, as react-prosemirror's own (unexported) `OutputSpec` draws a `toDOM`:
+ * the outer element takes `ref` and `given`, the props react-prosemirror
  * gives a node's element (its decorations' attributes, `ProseMirror-selectednode`), and the one
  * holding the content `children`.
  */

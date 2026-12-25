@@ -90,7 +90,7 @@ export const videoNode: NodeSpec = {
   toDOM: (node): DOMOutputSpec => {
     const attrs = videoAttrsOf(node);
     const { src, poster, title, width, aspectRatio } = attrs;
-    const video: Record<string, string> = { controls: "", preload: "metadata", playsinline: "" };
+    const video: Record<string, string> = { "data-slot": "media-video", controls: "", preload: "metadata", playsinline: "" };
     if (isSafeMediaSrc(src, "video")) video.src = src;
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
@@ -110,6 +110,7 @@ export function video({ upload, accept = (file) => file.type.startsWith("video/"
     blockWidth({ type: "video" }),
     mediaBlock({
       name: "video",
+      parts: ["media-video"],
       upload,
       accept,
       naturalWidth,

@@ -1,6 +1,6 @@
 import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
 import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
-import { useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { useEditable, useEditorState, useEditorView, useNodeParts, useNodeProps } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { useNodePos, useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -8,6 +8,7 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   createContext,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -117,6 +118,12 @@ export interface UseMediaBlock {
   getPos: () => number;
   /** Selected whole. */
   selected: boolean;
+  /**
+   * Props for an element the block draws, by its `data-slot`: the slot, the style it needs to work,
+   * what `nodeAttributes` gives that name, and the block's state (`data-selected`, `data-status`),
+   * so a part styles itself by it: `"media-frame": "data-selected:ring-2"`.
+   */
+  part: (slot: string, style?: CSSProperties) => Record<string, unknown>;
   /** The cursor is in its caption. */
   inCaption: boolean;
   /** Its picker is open. */
@@ -219,10 +226,17 @@ export function useMediaBlockState({
   const status: MediaStatus =
     upload?.status === "failed" || upload?.status === "stale" ? upload.status : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
 
+  const named = useNodeParts(node);
+  const part = useCallback(
+    (slot: string, style?: CSSProperties) => ({ ...named(slot, style), "data-selected": selected ? "" : undefined, "data-status": status }),
+    [named, selected, status],
+  );
+
   return {
     node,
     getPos,
     selected,
+    part,
     inCaption,
     pickerOpen,
     editable,

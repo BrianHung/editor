@@ -1,5 +1,5 @@
 import { slotAttribute, usePart } from "@editor-components/react/utils";
-import { type NodeViewComponentProps, type PartDataAttributes, type PartProps, useNodeAttributes, useNodeParts, usePhrase } from "@editor-components/react";
+import { type NodeViewComponentProps, type PartDataAttributes, type PartProps, usePhrase } from "@editor-components/react";
 import { type ComponentType, forwardRef, useState } from "react";
 import { union } from "@editor-components/core";
 import { type MediaFileOptions, image as baseImage, video as baseVideo, file as baseFile, mediaBlock } from "@editor-components/media";
@@ -31,6 +31,7 @@ function Picture() {
     <>
       {block.src && mediaBlock.isSafeSrc(block.src, "image") && (
         <img
+          {...block.part("media-image")}
           src={block.src}
           alt={block.preview ? say("Uploading…") : (alt ?? undefined)}
           title={title ?? undefined}
@@ -75,8 +76,8 @@ function Player() {
   return (
     <>
       {mediaBlock.isSafeSrc(block.src, "video") && (
-        // biome-ignore lint/a11y/useMediaCaption: the block's caption is the figure's; captions for speech come with the file.
         <video
+          {...block.part("media-video")}
           src={block.src}
           poster={poster && mediaBlock.isSafeSrc(poster, "image") ? poster : undefined}
           title={block.preview ? say("Uploading…") : (title ?? undefined)}
@@ -121,7 +122,7 @@ export type FileRowProps = PartProps<"div">;
 export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
   const file = useFileBlock();
   return usePart({
-    base: useNodeAttributes("file-row", useMediaBlock().node),
+    base: useMediaBlock().part("file-row"),
     render,
     ref,
     props: {
@@ -137,14 +138,20 @@ export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow
   });
 });
 
-export const FileRowDataAttributes = slotAttribute satisfies PartDataAttributes;
+export const FileRowDataAttributes = {
+  ...slotAttribute,
+  /** Present while the block is selected. */
+  selected: "data-selected",
+  /** Where its file is: `empty`, `uploading`, `ready`, `failed` or `stale`. */
+  status: "data-status",
+} as const satisfies PartDataAttributes;
 
 /** A file's name and size keep their spaces and never wrap. */
 const PRE = { whiteSpace: "pre" } as const;
 
 function FileLink({ file }: { file: UseFileBlock }) {
   const say = usePhrase();
-  const part = useNodeParts(useMediaBlock().node);
+  const { part } = useMediaBlock();
   const name = <span {...part("file-name", PRE)}>{file.name}</span>;
   if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
   if (file.status === "uploading")

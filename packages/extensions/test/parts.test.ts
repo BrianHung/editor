@@ -17,8 +17,9 @@ afterEach(() => {
 
 const PARTS = ["callout-icon", "callout-body", "checklist-box", "checklist-text"];
 
-test("every part and decoration takes the classes given its name", () => {
-  // a look gives each part and decoration its own classes by name, and the document's HTML keeps none of them
+// Parts take their classes where React draws them (packages/react/test/view-components.test.tsx).
+test("decorations take their classes; the HTML names parts", () => {
+  // a look gives each decoration its own classes by name, and the document's HTML names each part and keeps none of the classes
   const looks = union(
     nodeAttributes.of(Object.fromEntries(PARTS.map((part) => [part, { class: `look-${part}` }]))),
     decorationAttributes.of({ placeholder: { class: "look-placeholder" }, "inactive-selection": { class: "look-selection" } }),
@@ -29,7 +30,6 @@ test("every part and decoration takes the classes given its name", () => {
     '<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div><p></p>',
   );
   const { view, select } = current;
-  for (const part of PARTS) expect(view.dom.querySelector(`[data-slot=${part}]`)?.classList.contains(`look-${part}`), part).toBe(true);
   select(view.state.doc.content.size - 1);
   expect(view.dom.querySelector("[data-placeholder]")?.classList.contains("look-placeholder")).toBe(true);
   select(3, 5);
@@ -38,4 +38,5 @@ test("every part and decoration takes the classes given its name", () => {
   const html = document.createElement("div");
   html.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
   expect(html.innerHTML).not.toContain("look-");
+  for (const part of PARTS) expect(html.querySelector(`[data-slot=${part}]`), part).not.toBeNull();
 });

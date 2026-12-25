@@ -9,8 +9,6 @@ import {
   type PartProps,
   type PartState,
   useNodeAttributes,
-  withStyle,
-  useNodeParts,
 } from "@editor-components/react";
 import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { forwardRef, type MouseEvent } from "react";
@@ -113,7 +111,7 @@ export interface FrameProps extends PartProps<"div"> {
 export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    base: useNodeAttributes("media-frame", block.node),
+    base: block.part("media-frame"),
     render,
     ref: [block.frameRef, ref],
     props: {
@@ -130,7 +128,16 @@ export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockF
   });
 });
 
-export const FrameDataAttributes = slotAttribute satisfies PartDataAttributes;
+/** What every part of the block carries, as the root does: its slot and the block's state. */
+const partAttributes = {
+  ...slotAttribute,
+  /** Present while the block is selected. */
+  selected: "data-selected",
+  /** Where its file is: `empty`, `uploading`, `ready`, `failed` or `stale`. */
+  status: "data-status",
+} as const satisfies PartDataAttributes;
+
+export const FrameDataAttributes = partAttributes satisfies PartDataAttributes;
 
 /** A resize handle's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
 export interface ResizeState extends PartState {
@@ -153,7 +160,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
   const say = usePhrase();
   const vertical = side !== "bottom";
   return usePart({
-    base: withStyle(useNodeAttributes("media-resize", block.node), { touchAction: "none" }),
+    base: block.part("media-resize", { touchAction: "none" }),
     render,
     ref,
     enabled: block.editable && block.status === "ready" && (side === "bottom" || !block.spans),
@@ -174,7 +181,7 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
 });
 
 export const ResizeDataAttributes = {
-  ...slotAttribute,
+  ...partAttributes,
   /** The side it resizes from. */
   side: "data-side",
 } as const satisfies PartDataAttributes<ResizeState>;
@@ -188,7 +195,7 @@ export const ResizeDataAttributes = {
 export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shield({ render, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    base: useNodeAttributes("media-shield", block.node),
+    base: block.part("media-shield"),
     render,
     ref,
     enabled: !block.selected || block.dragging || block.resizing,
@@ -196,13 +203,13 @@ export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shie
   });
 });
 
-export const ShieldDataAttributes = slotAttribute satisfies PartDataAttributes;
+export const ShieldDataAttributes = partAttributes satisfies PartDataAttributes;
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
 export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ render, onClick, onMouseDown, ...props }, ref) {
   const block = useMediaBlock();
   return usePart({
-    base: useNodeAttributes("media-placeholder", block.node),
+    base: block.part("media-placeholder"),
     render,
     ref,
     defaultTagName: "button",
@@ -220,7 +227,7 @@ export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(fu
   });
 });
 
-export const PlaceholderDataAttributes = slotAttribute satisfies PartDataAttributes;
+export const PlaceholderDataAttributes = partAttributes satisfies PartDataAttributes;
 
 /**
  * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
@@ -231,20 +238,22 @@ export const PlaceholderDataAttributes = slotAttribute satisfies PartDataAttribu
  */
 export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Status({ children, render, ...props }, ref) {
   const block = useMediaBlock();
-  const part = useNodeParts(block.node);
+  const { part } = block;
   const say = usePhrase();
   const { status } = block;
   const uploading = status === "uploading";
   const name = block.uploadName && <span {...part("media-upload-name", { whiteSpace: "nowrap" })}>{block.uploadName}</span>;
   const content = uploading ? (
     <>
-      <span>{say("Uploading…")}</span>
+      <span {...part("media-status-text")}>{say("Uploading…")}</span>
       {!block.preview && name}
-      {block.progress !== null && <progress aria-label={say("Uploading…")} max={1} value={block.progress} />}
+      {block.progress !== null && <progress {...part("media-progress")} aria-label={say("Uploading…")} max={1} value={block.progress} />}
     </>
   ) : (
     <>
-      <span role="alert">{status === "stale" ? say("Upload didn't finish") : say("Upload failed")}</span>
+      <span {...part("media-status-text")} role="alert">
+        {status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
+      </span>
       {!block.preview && name}
       {block.canRetry ? (
         <button type="button" {...part("media-retry")} disabled={!block.editable} onClick={block.retry}>
@@ -258,7 +267,7 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
     </>
   );
   return usePart({
-    base: useNodeAttributes("media-status", block.node),
+    base: block.part("media-status"),
     render,
     ref,
     enabled: uploading || status === "failed" || status === "stale",
@@ -267,7 +276,7 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
 });
 
 export const StatusDataAttributes = {
-  ...slotAttribute,
+  ...partAttributes,
   /** Where the upload is: `uploading`, `failed`, or `stale` when its uploader went away. */
   state: "data-state",
 } as const satisfies PartDataAttributes;
@@ -279,11 +288,11 @@ export const StatusDataAttributes = {
  */
 export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function LoadError({ children, render, ...props }, ref) {
   const block = useMediaBlock();
-  const part = useNodeParts(block.node);
+  const { part } = block;
   const say = usePhrase();
   const host = hostOf(block.src);
   return usePart({
-    base: useNodeAttributes("media-error", block.node),
+    base: block.part("media-error"),
     render,
     ref,
     props: {
@@ -291,7 +300,7 @@ export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function L
       "data-slot": "media-error",
       children: children ?? (
         <>
-          <span>{say("This image couldn't be loaded.")}</span>
+          <span {...part("media-error-text")}>{say("This image couldn't be loaded.")}</span>
           {host && <span {...part("media-error-source")}>{host}</span>}
         </>
       ),
@@ -299,7 +308,7 @@ export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function L
   });
 });
 
-export const LoadErrorDataAttributes = slotAttribute satisfies PartDataAttributes;
+export const LoadErrorDataAttributes = partAttributes satisfies PartDataAttributes;
 
 /** The host a source is on, or null for one on no host (a `data:` or `blob:` URL). */
 function hostOf(src: string | null | undefined): string | null {
@@ -327,7 +336,7 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
     ref: [contentDOMRef, ref],
     defaultTagName: "figcaption",
     // An empty caption is out of the way until the cursor is in it.
-    base: withStyle(useNodeAttributes("media-caption", block.node), block.node.content.size || block.inCaption ? {} : { display: "none" }),
+    base: block.part("media-caption", block.node.content.size || block.inCaption ? {} : { display: "none" }),
     props: {
       ...props,
       "data-slot": "media-caption",
@@ -337,7 +346,7 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ 
 });
 
 export const CaptionDataAttributes = {
-  ...slotAttribute,
+  ...partAttributes,
   /** The placeholder, while the cursor is in an empty caption. */
   placeholder: "data-placeholder",
 } as const satisfies PartDataAttributes;

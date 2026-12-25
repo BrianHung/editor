@@ -70,7 +70,7 @@ test("an app's provider embeds links that round-trip HTML", () => {
   expect(run(embed.insert(VIDEO))).toBe(true);
   const html = savedHTML(view.state);
   expect(html).toContain('data-provider="player"');
-  expect(html).toContain('<iframe src="https://player.example/abc" sandbox="allow-scripts allow-popups"');
+  expect(html).toContain('<iframe data-slot="embed-frame" src="https://player.example/abc" sandbox="allow-scripts allow-popups"');
   // Parsed back: the link and box, never the frame's address.
   const again = page(html);
   expect(again.view.state.doc.firstChild?.attrs).toMatchObject({ url: VIDEO, aspectRatio: 16 / 9 });
@@ -184,9 +184,9 @@ test("an embed stores only its link and box", () => {
   expect(embeds.map((n) => n.attrs.url)).toEqual(["https://evil.example/x", "https://video.example/v/xyz", VIDEO]);
   expect(embeds[2]!.attrs).toEqual({ url: VIDEO, width: null, align: "center", aspectRatio: null, layout: null, height: null });
   const html = savedHTML(view.state);
-  expect(html).not.toContain('<iframe src="https://evil.example');
+  expect(html).not.toContain('src="https://evil.example');
   expect(html).not.toContain("allow-same-origin");
-  expect(html).toContain('<iframe src="https://player.example/xyz"');
+  expect(html).toContain('<iframe data-slot="embed-frame" src="https://player.example/xyz"');
 });
 
 test("a link on an empty line offers bookmark and embed", () => {

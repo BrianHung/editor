@@ -1,6 +1,6 @@
 import { type DOMOutputSpec, DOMSerializer, type Mark, type Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { Decoration, DecorationSet, type MarkViewConstructor, type NodeViewConstructor } from "prosemirror-view";
+import { Decoration, DecorationSet, type MarkViewConstructor } from "prosemirror-view";
 import { changedMapping, changedRanges } from "./change";
 import { plugin } from "./extension";
 import { type Extension, Facet, sameItems } from "./facet";
@@ -40,30 +40,23 @@ const nodePartsFacet = Facet.define<PartsByName, PartsByName>({
     return out;
   },
   compare: (a, b) => sameRecords(a, b, sameItems),
-  // Defined before `drawing`, which reads it.
-  enables: () => drawing(),
 });
 
 /** The plugin that draws the attributes, one for every facet that asks for it. */
 const drawing = (): Extension =>
-  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, nodePartsFacet, drawnByFramework], (ctx) => {
-    const byComponents = ctx.facet(drawnByFramework);
-    const nodes = ctx.facet(nodeAttributes);
-    return [
-      ...viewAttributes(nodes, byComponents ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
-      ...(byComponents ? [] : partViews(ctx.facet(nodePartsFacet), nodes)),
-    ];
-  }));
+  (drawingPlugin ??= plugin.compute([nodeAttributes, markAttributes, nodeContextFacet, hasMarkComponents], (ctx) =>
+    viewAttributes(ctx.facet(nodeAttributes), ctx.facet(hasMarkComponents) ? {} : ctx.facet(markAttributes), ctx.facet(nodeContextFacet)),
+  ));
 let drawingPlugin: Extension | undefined;
 
 /**
- * For a UI framework's binding that draws marks and the nodes with parts (`nodeParts`) with its own
- * components, which add their attributes (`attributedMarkSpec`, `attributedNodeSpec`): the view then
- * gets no mark or node views from `markAttributes` and `nodeParts`.
+ * For a UI framework's binding that draws marks with its own components, which add the marks'
+ * attributes (`attributedMarkSpec`, or `markAttributesOf` in a component of the app's): the view
+ * then gets no mark views from `markAttributes`.
  * `Editor.Root` and `ownedView()` in `@editor-components/react` give it.
  */
-export const drawnByFramework: Facet<boolean, boolean> = Facet.define({
-  name: "drawnByFramework",
+export const hasMarkComponents: Facet<boolean, boolean> = Facet.define({
+  name: "hasMarkComponents",
   combine: (values) => values.some(Boolean),
   enables: drawing,
 });
@@ -87,7 +80,7 @@ export const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>
  * Attributes the view gives each mark's element, by mark name, as `nodeAttributes` gives nodes':
  * `markAttributes.of({ link: { class: "underline" } })`. A mark given some is drawn by a mark view
  * of the view's own, its `toDOM` with them added, or, where a UI framework draws marks
- * (`drawnByFramework`), by the framework's component.
+ * (`hasMarkComponents`), by the framework's component.
  */
 export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>> = Facet.define({
   name: "markAttributes",
@@ -332,21 +325,21 @@ export function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefin
 export const attributesOf = (state: EditorState, name: string, node: Node): Record<string, string> => resolveAttributes(nodeAttributes.get(state)[name], node);
 
 /**
- * Draw node `name` by its `toDOM`, with the parts in it named by `parts` (their `data-slot`) given what `nodeAttributes` give each, as a node view's parts are:
- * `nodeParts("callout", ["callout-icon", "callout-body"])`. The node's HTML, written by the same
- * `toDOM`, leaves them out. The view draws it with a node view of its own while a part is given
- * attributes, and a framework's binding (`drawnByFramework`) with its component, which draws no
- * element of its own around the node's.
+ * Name the parts node `name` draws in its `toDOM` (their `data-slot`), so what `nodeAttributes` give
+ * each reaches it, as a node view's parts are: `nodeParts("callout", ["callout-icon", "callout-body"])`.
+ * The React binding draws such a node as a component of its own, each part an element with its
+ * attributes; the node's HTML, written by the same `toDOM`, names the parts and leaves the
+ * attributes out.
  */
 export const nodeParts = (name: string, parts: readonly string[]): Extension => nodePartsFacet.of({ [name]: parts });
 
-/** The parts each node has, by node name, as `nodeParts` named them: for a framework's component that draws them (`attributedNodeSpec`). */
+/** The parts each node has, by node name, as `nodeParts` named them: for the component that draws them (`attributedNodeSpec`). */
 export const nodePartsOf = (state: EditorState): PartsByName => nodePartsFacet.get(state);
 
 /**
  * What a node with parts is drawn as: its `toDOM`, with each element whose `data-slot` is one of
- * `parts` given what `given` (the editor's `nodeAttributes`) give that name. The view's node views
- * draw by it, and so does a framework's component, so a look reaches a part whichever draws it.
+ * `parts` given what `given` (the editor's `nodeAttributes`) give that name, for a framework's
+ * component to draw, as `attributedMarkSpec` is for a mark's.
  */
 export function attributedNodeSpec(node: Node, parts: readonly string[], given: ByName<Node>): DOMOutputSpec {
   const spec = node.type.spec.toDOM?.(node) ?? ["div", 0];
@@ -359,28 +352,6 @@ function withParts(spec: DOMOutputSpec, parts: readonly string[], given: ByName<
   const drawn: DOMOutputSpec = [tag, ...rest.map((child) => (isArraySpec(child) ? withParts(child, parts, given, node) : child))];
   const slot = isAttrsObject(rest[0]) ? rest[0]["data-slot"] : undefined;
   return slot && parts.includes(slot) ? addAttrs(drawn, resolveAttributes(given[slot], node)) : drawn;
-}
-
-/** The view's node views for the nodes with parts, where a part is given attributes. */
-function partViews(byName: PartsByName, given: ByName<Node>): Plugin[] {
-  const nodeViews: Record<string, NodeViewConstructor> = {};
-  for (const [name, parts] of Object.entries(byName)) {
-    if (!parts.some((part) => given[part])) continue;
-    nodeViews[name] = (node, view) => {
-      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, attributedNodeSpec(node, parts, given));
-      let current = node;
-      return {
-        dom,
-        contentDOM: contentDOM ?? null,
-        update: (next) => {
-          if (!next.sameMarkup(current)) return false;
-          current = next;
-          return true;
-        },
-      };
-    };
-  }
-  return Object.keys(nodeViews).length ? [new Plugin({ props: { nodeViews } })] : [];
 }
 
 /** Put `attrs` on `dom`, a node view's element: classes and styles join the ones it has. */

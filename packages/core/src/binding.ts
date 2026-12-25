@@ -3,7 +3,7 @@
  * (`dispatchTransaction`) or one whose state is kept outside it (`Editor.Root`'s, in React, or your
  * own): each applies what it is dispatched with `applyDispatch`. Also for a collaboration binding's
  * replica, and for a UI framework that draws nodes and marks (`nodeComponents`, `markComponents`,
- * `componentsOf`, `ComponentTypes`, `drawnByFramework`, `attributedMarkSpec`, `attributedNodeSpec`, `nodePartsOf`) or reads the view's direction.
+ * `componentsOf`, `ComponentTypes`, `hasMarkComponents`, `attributedMarkSpec`, `attributedNodeSpec`, `nodePartsOf`) or reads the view's direction.
  *
  * A collaboration binding says which transactions are another peer's (`remoteEffect`, or a test given
  * to `remoteTransaction`) and which are its own undo manager's (`historyTransaction`); features read
@@ -34,4 +34,4 @@ export { keepsBlockMarks, nodeMarksAsAttrs, withNodeMarks } from "./schema";
 export type { Components } from "./config";
 export { type ComponentTypes, type MarkComponent, markComponents, type NodeComponent, nodeComponents } from "./extension";
 export { type Direction, textDirection } from "./dom";
-export { attributedMarkSpec, attributedNodeSpec, drawnByFramework, nodePartsOf } from "./attributes";
+export { attributedMarkSpec, attributedNodeSpec, hasMarkComponents, nodePartsOf } from "./attributes";

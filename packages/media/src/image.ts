@@ -142,6 +142,7 @@ export const imageNode: NodeSpec = {
     const attrs = imageAttrsOf(node);
     const { src, alt, title, width, aspectRatio } = attrs;
     const img = {
+      "data-slot": "media-image",
       ...(isSafeMediaSrc(src, "image") ? { src } : {}),
       ...(alt === null ? {} : { alt }),
       ...(title ? { title } : {}),
@@ -194,6 +195,7 @@ export function image({ upload, accept = (file) => file.type.startsWith("image/"
     blockWidth({ type: "image" }),
     mediaBlock({
       name: "image",
+      parts: ["media-image"],
       upload,
       accept,
       naturalWidth,

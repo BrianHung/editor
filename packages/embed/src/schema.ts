@@ -278,6 +278,7 @@ function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
     ? [
         "iframe",
         {
+          "data-slot": "embed-frame",
           src: resolved.src,
           // The page that shows saved HTML may be on the frame's origin, so never `allow-same-origin`.
           sandbox: frameSandbox(resolved.provider, { sameOrigin: true }),

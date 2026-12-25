@@ -1,5 +1,7 @@
 import { docOf } from "@editor-components/test-utils";
-import { StateEffect, union } from "@editor-components/core";
+import { nodeAttributes, StateEffect, union } from "@editor-components/core";
+import { DOMSerializer } from "prosemirror-model";
+import { NodeSelection } from "prosemirror-state";
 
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -190,4 +192,30 @@ test("an image that fails to load says why", async () => {
   });
   expect(container.querySelector("[data-slot=media-error]")).toBeNull();
   expect(container.querySelector("figure img")?.getAttribute("src")).toBe("https://upload.example.org/b.png");
+});
+
+test("an image's every element is a part with the block's state", async () => {
+  // drawn by React and by toDOM alike, the picture is a part a look classes, and each part says the block is selected
+  const look = nodeAttributes.of({ "media-image": { class: "look-image" }, "media-caption": { class: "look-caption" } });
+  const { container } = render(
+    <Editor.Root
+      extension={union(extension, look)}
+      defaultContent='<figure data-node="image"><img src="/a.png" alt="A"><figcaption>Hills</figcaption></figure>'
+    >
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const img = container.querySelector("img")!;
+  expect(img.getAttribute("data-slot")).toBe("media-image");
+  expect(img.className).toBe("look-image");
+  expect(img.hasAttribute("data-selected")).toBe(false);
+  await act(async () => void view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 0))));
+  const parts = [...container.querySelectorAll("figure [data-slot]")];
+  expect(parts.length).toBeGreaterThan(2);
+  expect(parts.filter((part) => !part.hasAttribute("data-selected")).map((part) => part.getAttribute("data-slot"))).toEqual([]);
+  expect(container.querySelector("figcaption")?.getAttribute("data-status")).toBe("ready");
+  const html = new XMLSerializer().serializeToString(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
+  expect(html).toContain('data-slot="media-image"');
 });

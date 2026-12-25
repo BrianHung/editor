@@ -1,5 +1,5 @@
 import { type NodeSpec, type DOMOutputSpec, type Node, type TagParseRule, Schema } from "prosemirror-model";
-import { Command, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
+import { Command, deleteBackward, enter, indent, inputRule, nodeParts, nodeSpecs, outdent, plugin, Prec, union, changedRanges } from "@editor-components/core";
 import { type BlockType, blockType } from "../blocks/types";
 import { turnInto } from "../blocks/turn-into";
 import {
@@ -500,23 +500,33 @@ const spec = createListSpec();
 const MARKED = new Set(["bullet", "ordered", "task"]);
 
 /**
- * An item's DOM with its marker's needs written on it, by the editor rather than a stylesheet: never
- * selected with the text, and out of the page for a kind that draws none.
+ * An item's DOM with its parts named (`list-marker`, `list-content`) and its marker's needs written
+ * on it, by the editor rather than a stylesheet: never selected with the text, and out of the page
+ * for a kind that draws none.
  */
 function markerStyled(spec: DOMOutputSpec, kind: string | null | undefined): DOMOutputSpec {
   if (!isArraySpec(spec)) return spec;
   const style = MARKED.has(kind ?? "") ? "user-select: none" : "user-select: none; display: none";
   const [tag, ...children] = spec;
-  return [tag, ...children.map((child) => (isMarkerSpec(child) ? [child[0], { ...child[1], style }, ...child.slice(2)] : child))];
+  return [
+    tag,
+    ...children.map((child) =>
+      isPartSpec(child, "list-marker")
+        ? [child[0], { ...child[1], "data-slot": "list-marker", style }, ...child.slice(2)]
+        : isPartSpec(child, "list-content")
+          ? [child[0], { ...child[1], "data-slot": "list-content" }, ...child.slice(2)]
+          : child,
+    ),
+  ];
 }
 
 const isArraySpec = (spec: DOMOutputSpec): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
 
-/** prosemirror-flat-list's marker element, `["div", { class: "list-marker …" }, …]`. */
-const isMarkerSpec = (child: unknown): child is readonly [string, Readonly<Record<string, string>>, ...unknown[]] => {
+/** One of prosemirror-flat-list's elements, by its class: `["div", { class: "list-marker …" }, …]`. */
+const isPartSpec = (child: unknown, name: string): child is readonly [string, Readonly<Record<string, string>>, ...unknown[]] => {
   if (!Array.isArray(child)) return false;
   const attrs: unknown = child[1];
-  return typeof attrs === "object" && attrs !== null && "class" in attrs && typeof attrs.class === "string" && attrs.class.split(" ").includes("list-marker");
+  return typeof attrs === "object" && attrs !== null && "class" in attrs && typeof attrs.class === "string" && attrs.class.split(" ").includes(name);
 };
 
 // One object for every call, so adding the feature twice adds one spec.
@@ -537,6 +547,7 @@ export function flatList({ toggleTrigger = ">" }: FlatListOptions = {}) {
     plugin.of(createListEventPlugin()),
     folding,
     namedBoxes("list"),
+    nodeParts("list", ["list-marker", "list-content"]),
     enter.handler.of(splitPlainLine),
     enter.handler.of(keepingPlainItems(createSplitListCommand({ strict: true }))),
     deleteBackward.handler.of(liftBodyBlock),

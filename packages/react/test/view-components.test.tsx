@@ -2,6 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { createState, markAttributes, nodeAttributes, toggleMark, union } from "@editor-components/core";
 import { callout } from "@editor-components/extensions/callout";
 import { checklist } from "@editor-components/extensions/checklist";
+import { flatList } from "@editor-components/extensions/flat-list";
 import { ProseMirror, ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import { act, cleanup, render } from "@testing-library/react";
 import { type EditorState, TextSelection } from "prosemirror-state";
@@ -64,12 +65,14 @@ test("a node's parts take their classes with no wrapper", async () => {
     checklist_item: { class: "look-todo" },
     "checklist-box": { class: "look-box" },
     "checklist-text": { class: "look-text" },
+    "list-marker": { class: "look-marker" },
+    "list-content": { class: "look-content" },
   });
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
     <Editor.Root
-      extension={union(basicSetup(), callout(), checklist(), parts)}
-      defaultContent='<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div>'
+      extension={union(basicSetup(), callout(), checklist(), flatList(), parts)}
+      defaultContent='<aside data-node="callout"><p>Note</p></aside><div data-node="checklist-item"><div data-slot="checklist-text">Todo</div></div><div data-list-kind="bullet"><p>Item</p></div>'
     >
       <Editor.Content />
       <Probe />
@@ -83,6 +86,9 @@ test("a node's parts take their classes with no wrapper", async () => {
   expect(todo?.parentElement).toBe(view.dom);
   expect(todo?.querySelector(":scope > .look-box")?.getAttribute("role")).toBe("checkbox");
   expect(todo?.querySelector(":scope > .look-text")?.textContent).toBe("Todo");
+  const item = view.dom.querySelector(".look-content")?.parentElement;
+  expect(item?.parentElement).toBe(view.dom);
+  expect(item?.querySelector(":scope > .look-marker")?.getAttribute("data-slot")).toBe("list-marker");
   // typing in the body edits the callout, drawn by the same element
   await act(async () => void view.dispatch(view.state.tr.insertText("!", 6)));
   expect(view.dom.querySelector("aside.look-callout .look-body")?.textContent).toBe("Note!");

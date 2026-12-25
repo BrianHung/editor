@@ -44,7 +44,7 @@ test("media round-trip HTML and drop unsafe sources", () => {
 
   // Its height from its shape, so a page keeps the box before the picture loads.
   expect(htmlOf(view.state.doc)).toContain(
-    '<figure data-node="image" data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320" height="180">',
+    '<figure data-node="image" data-align="start" data-aspect-ratio="1.7778"><img data-slot="media-image" src="/a.png" alt="A chart" width="320" height="180">',
   );
   // Out and back in, and through JSON, nothing changes.
   const again = page(htmlOf(view.state.doc));

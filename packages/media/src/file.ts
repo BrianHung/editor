@@ -86,7 +86,7 @@ export const fileNode: NodeSpec = {
     const attrs: Record<string, string> = { "data-node": "file", ...uploadDOMAttrs(node) };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
-    return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
+    return ["div", attrs, ["a", { "data-slot": "file-link", ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
   leafText: (node) => fileAttrsOf(node).name,
 };
@@ -103,7 +103,7 @@ export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
   return union(
     nodeSpecs.of({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
-    Prec.lowest(mediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs })),
+    Prec.lowest(mediaBlock({ name: "file", parts: ["file-link"], upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs })),
     blockType.of({
       id: "file",
       title: "File",
