@@ -89,6 +89,21 @@ export const decorationAttributes: Facet<Readonly<Record<string, ViewAttributes>
   compare: (a, b) => sameRecords(a, b, (x, y) => sameRecords(x, y, (v, w) => v === w)),
 });
 
+/**
+ * Attributes for the editable element the view draws the document in, fixed or read from the
+ * state: `contentAttributes.of({ class: "prose outline-none" })`. Classes and styles from several
+ * extensions join, through ProseMirror's own `attributes` prop, so they join a plugin's too.
+ */
+export const contentAttributes: Facet<AttributesFor<EditorState>> = Facet.define({
+  name: "contentAttributes",
+  compare: sameItems,
+  enables: (self) =>
+    plugin.compute([self], (ctx) => {
+      const list = ctx.facet(self);
+      return list.length ? new Plugin({ props: { attributes: (state) => resolveAttributes(list, state) } }) : [];
+    }),
+});
+
 const sameRecords = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>, same: (x: T, y: T) => boolean) => {
   const names = Object.entries(a);
   return (
@@ -260,11 +275,14 @@ function contextOf(doc: Node, pos: number, node: Node, parent: Node, index: numb
   return out;
 }
 
+/** An attribute left out: one not given, or an empty class or style. An empty `data-*` is there, as `data-empty=""`. */
+const absent = (name: string, value: string | undefined): value is undefined => value === undefined || (value === "" && (name === "class" || name === "style"));
+
 /** `attrs` with `more` added: classes and styles join, and any other attribute keeps the first value. */
 export function joinAttributes(attrs: Record<string, string>, more: ViewAttributes | null | undefined): Record<string, string> {
   if (!more) return attrs;
   for (const [name, value] of Object.entries(more)) {
-    if (value === undefined || value === "") continue;
+    if (absent(name, value)) continue;
     const before = attrs[name];
     if (before === undefined) attrs[name] = value;
     else if (name === "class") attrs[name] = `${before} ${value}`;
@@ -318,7 +336,7 @@ export const nodeParts = (name: string, parts: readonly string[]): Extension =>
 /** Put `attrs` on `dom`, a node view's element: classes and styles join the ones it has. */
 export function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void {
   for (const [name, value] of Object.entries(attrs)) {
-    if (value === undefined || value === "") continue;
+    if (absent(name, value)) continue;
     if (name === "class") dom.classList.add(...value.split(/\s+/).filter(Boolean));
     else if (name === "style") dom.style.cssText = dom.style.cssText ? `${dom.style.cssText}; ${value}` : value;
     else dom.setAttribute(name, value);

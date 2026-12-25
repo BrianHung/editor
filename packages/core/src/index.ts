@@ -23,11 +23,12 @@ export {
   nodeViews,
   plugin,
 } from "./extension";
-// What the view draws each node and mark with: classes, styles and other attributes, and where each
-// block sits (`nodeContext`), never the document's.
+// What the view draws the editable element, each node and mark with: classes, styles and other
+// attributes, and where each block sits (`nodeContext`), never the document's.
 export {
   type AttributesFor,
   attributesOf,
+  contentAttributes,
   decorationAttributes,
   decorationAttributesOf,
   markAttributes,

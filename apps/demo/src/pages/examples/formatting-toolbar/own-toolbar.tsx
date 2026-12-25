@@ -2,9 +2,9 @@ import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
 import { type MenuItem, markItem, union } from "@editor-components/core";
 import { blockItemsOf } from "@editor-components/extensions/block-types";
-import { Editor, useEditorState, usePortalContainer } from "@editor-components/react";
+import { Editor, useCommandState, useEditorState, usePortalContainer } from "@editor-components/react";
 import { useMergedRef } from "@editor-components/react/utils";
-import { useBubbleMenu, useBubblePlacement, useCommandState, useToolbar } from "@editor-components/toolbar/react";
+import { useBubbleMenu, useBubblePlacement, useToolbar } from "@editor-components/toolbar/react";
 import { editorText } from "@/components/editor-text";
 
 const marks = [markItem("strong", { label: "Bold" }), markItem("em", { label: "Italic" })];

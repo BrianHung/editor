@@ -63,7 +63,7 @@ import { useMediaToolbar } from "@editor-components/media/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
 
 export function AudioToolbar() {
-  const toolbar = useMediaToolbar({ types: ["audio"] });
+  const toolbar = useMediaToolbar("audio");
   return (
     <MediaToolbar toolbar={toolbar} label="Audio">
       <MediaAlignMenu toolbar={toolbar} />

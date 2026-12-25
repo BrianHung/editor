@@ -2,7 +2,7 @@
 
 import { usePhrase } from "@editor-components/react";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
+import { type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { type ComponentProps, useId, useState } from "react";
 import {
   MediaAlignMenu,
@@ -67,7 +67,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
  * or Link. Alt text is the image's own, from its toolbar once it is in.
  */
 export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useImagePicker();
+  const picker = useMediaPicker("image");
   const say = usePhrase();
   return (
     <MediaPicker
@@ -102,7 +102,7 @@ export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof 
 }
 
 /** Edits the selected image's alt text, in a popover from the toolbar. */
-function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
+function AltTextButton({ toolbar }: { toolbar: UseMediaToolbar }) {
   const [open, setOpen] = useState(false);
   const [alt, setAlt] = useState<string | null>(toolbar.alt);
   const missing = toolbar.alt === null;
@@ -167,7 +167,7 @@ export function ImageToolbar({
   /** With Wide and Full width among its placements, past the text column: for a page with room. */
   breakout?: boolean | undefined;
 }) {
-  const toolbar = useImageToolbar();
+  const toolbar = useMediaToolbar("image");
   const say = usePhrase();
   return (
     <MediaToolbar toolbar={toolbar} label={say("Image")} className={className} data-slot="image-controls-toolbar" {...props}>

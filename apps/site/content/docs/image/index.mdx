@@ -58,7 +58,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <PackageManagers install="@editor-components/media" />
 
-The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, `useImageToolbar` and `useImagePicker`.
+The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, and `useMediaToolbar` and `useMediaPicker`, which `"image"` limits to images.
 
 </TabPanel>
 
@@ -136,14 +136,14 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ node
 ));
 ```
 
-`ImageControls` is `ImageToolbar`, Media Controls' parts on `useImageToolbar()`, and `ImagePicker`, a `MediaPicker` on `useImagePicker()`:
+`ImageControls` is `ImageToolbar`, Media Controls' parts on `useMediaToolbar("image")`, and `ImagePicker`, a `MediaPicker` on `useMediaPicker("image")`:
 
 ```tsx
-import { useImageToolbar } from "@editor-components/media/react";
+import { useMediaToolbar } from "@editor-components/media/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
 
 export function MyImageToolbar() {
-  const toolbar = useImageToolbar();
+  const toolbar = useMediaToolbar("image");
   return (
     <MediaToolbar toolbar={toolbar} label="Image">
       <MediaAlignMenu toolbar={toolbar} sizes />
@@ -159,13 +159,13 @@ export function MyImageToolbar() {
 
 ### Your own controls
 
-`useImageToolbar()` returns the hovered or selected image, its actions and an `anchor`. `useImagePicker()` does the same for an empty block. Both are `useMediaToolbar` and `useMediaPicker` with alt text added.
+`useMediaToolbar("image")` returns the hovered or selected image, its actions, its `alt` and an `anchor`. `useMediaPicker("image")` does the same for an empty block.
 
 ```tsx
-import { useImagePicker, useImageToolbar } from "@editor-components/media/react";
+import { useMediaToolbar } from "@editor-components/media/react";
 
 function ImageToolbar() {
-  const image = useImageToolbar();
+  const image = useMediaToolbar("image");
   // Show a toolbar at `image.anchor` while `image.open`, with buttons that call:
   // image.setAlign("start"), image.setSize(0.5), image.setAlt("…"), image.toggleCaption(), image.remove()
   // Spread image.popupProps on its popup, so moving the pointer onto it keeps it open.

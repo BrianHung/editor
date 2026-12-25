@@ -1,9 +1,21 @@
 import { stateOf, tagged } from "@editor-components/test-utils";
 import { Schema } from "prosemirror-model";
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { Compartment, createState, markAttributes, markSpecs, nodeAttributes, nodeContext, nodeSpecs, StateEffect, union } from "../src";
+import {
+  Compartment,
+  contentAttributes,
+  createState,
+  markAttributes,
+  markSpecs,
+  nodeAttributes,
+  nodeContext,
+  nodeSpecs,
+  plugin,
+  StateEffect,
+  union,
+} from "../src";
 import { dispatchTransaction, resolveExtension } from "../src/binding";
 import { htmlOf } from "../src/serialize";
 
@@ -87,6 +99,26 @@ describe("view attributes are the view's", () => {
     view.dispatch(StateEffect.add(view.state.tr, look.reconfigure(union())));
     expect(view.dom.querySelector("h2")?.hasAttribute("class")).toBe(false);
     expect(view.dom.querySelector("em")?.className).toBe("own");
+  });
+
+  test("root attributes join a plugin's and follow the state", () => {
+    const look = Compartment.define("look");
+    const own = new Plugin({ props: { attributes: { class: "own", "data-own": "" } } });
+    const extension = union(
+      nodeSpecs.of(specs.nodes),
+      plugin.of(own),
+      look.of(contentAttributes.of({ class: "prose", style: "color: red" })),
+      contentAttributes.of((state) => ({ class: "text", "data-empty": state.doc.textContent ? undefined : "" })),
+    );
+    const view = mount(createState(extension, { content: "<p></p>" }));
+    expect(view.dom.className.split(" ").sort()).toEqual(["ProseMirror", "own", "prose", "text"]);
+    expect(view.dom.style.color).toBe("red");
+    expect(view.dom.hasAttribute("data-empty")).toBe(true);
+    view.dispatch(view.state.tr.insertText("a", 1));
+    expect(view.dom.hasAttribute("data-empty")).toBe(false);
+    view.dispatch(StateEffect.add(view.state.tr, look.reconfigure(contentAttributes.of({ class: "plain" }))));
+    expect(view.dom.className.split(" ").sort()).toEqual(["ProseMirror", "own", "plain", "text"]);
+    expect(view.dom.style.color).toBe("");
   });
 });
 

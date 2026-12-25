@@ -47,8 +47,7 @@ against both notes.
 - An entry is a folder with an `index.ts`: `src/react/`, `src/markdown/`. All of a package's
   Markdown rules are in `src/markdown/` (in `@editor-components/extensions`, a file per feature
   there: `src/markdown/bold.ts`).
-- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-image.ts` has
-  `useImageToolbar` and `useImagePicker`). Views and parts files hold components.
+- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-media.ts` has `useMediaToolbar` and `useMediaPicker`). Views and parts files hold components.
 - **`styles.css`**: a package that draws something ships its CSS as `src/styles.css`, exported as
   `./styles.css`, listed in `files` and marked in `sideEffects` (`["**/*.css"]`). Its rules select
   `data-node` and `data-slot` (below) inside `:where()`, read `--editor-*` tokens (a color is a

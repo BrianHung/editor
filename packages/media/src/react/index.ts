@@ -8,9 +8,8 @@ export { file } from "./views";
 export { FileView } from "./views";
 export { image } from "./views";
 export { ImageView } from "./views";
-export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-media";
-export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-media";
-export { type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
+export { type UseFileBlock, useFileBlock } from "./use-media";
+export { type MediaKind, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
 export {
   type MediaBlockOptions,
   type MediaResizeSide,
@@ -18,7 +17,6 @@ export {
   type UseMediaBlock,
   useMediaBlock,
 } from "./use-media-block";
-export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-media";
 export { video } from "./views";
 export { VideoView } from "./views";
 export type { MediaViewsOptions } from "./views";

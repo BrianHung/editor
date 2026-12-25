@@ -1,4 +1,4 @@
-import { attrsReader, Facet, editorError } from "@editor-components/core";
+import { attrsReader, type Command, Facet, editorError } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -191,6 +191,13 @@ export interface MediaBlockSpec extends MediaFileOptions {
    * it to the text. See `mediaBlock.pasteURL`.
    */
   pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
+  /** Who serves a block's source, by name for people (`"Video Site"`), or null: the media toolbar's `provider`. */
+  provider?: ((state: EditorState, node: Node) => string | null) | undefined;
+  /**
+   * The type the block at `pos` can be shown as instead (an embed as a `"bookmark"`) and the
+   * command that turns it into one, or null: the media toolbar's `convertsTo` and `convert`.
+   */
+  convertsTo?: ((state: EditorState, node: Node, pos: number) => { type: string; command: Command } | null) | undefined;
 }
 
 /** The options `image`, `video` and `file` take for their files, `image({ upload })`, as a media block's spec does. */

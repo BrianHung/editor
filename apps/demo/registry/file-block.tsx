@@ -1,7 +1,7 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { file, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
+import { file, MediaBlock, type UseFileBlock, useFileBlock, useMediaPicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -155,7 +155,7 @@ export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeVie
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
 export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useFilePicker();
+  const picker = useMediaPicker("file");
   const say = usePhrase();
   return (
     <MediaPicker

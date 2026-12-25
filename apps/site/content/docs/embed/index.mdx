@@ -62,7 +62,7 @@ Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, and in `lib/` the
 
 <PackageManagers install="@editor-components/embed" />
 
-The package has the `embed` and `bookmark` nodes, providers, paste handling and commands, without React. `/react` adds the views and the `useEmbedPicker` and `useEmbedToolbar` hooks.
+The package has the `embed` and `bookmark` nodes, providers, paste handling and commands, without React. `/react` adds the views. The toolbar and picker are `@editor-components/media/react`'s `useMediaToolbar` and `useMediaPicker`; an embed's toolbar has its `provider` and the kind it `convertsTo`.
 
 </TabPanel>
 
@@ -105,26 +105,26 @@ In HTML, an embed is `<figure data-node="embed" data-url="…"><figcaption>…</
 An embed has the same two layers as an [image](/docs/image/#composition):
 
 - The blocks, `EmbedView` and `BookmarkView`, on the `MediaBlock` parts. `embed({ component, bookmark })` from `/react` takes your own.
-- `EmbedControls`: `EmbedToolbar`, from Media Controls' parts on `useEmbedToolbar()`, and `EmbedPicker`.
+- `EmbedControls`: `EmbedToolbar`, from Media Controls' parts on `useMediaToolbar(["embed", "bookmark"])`, and `EmbedPicker`.
 
 ```tsx
-import { useEmbedToolbar } from "@editor-components/embed/react";
+import { useMediaToolbar } from "@editor-components/media/react";
 import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar, MediaViewOriginal } from "@/components/ui/media-controls";
 
 export function MyEmbedToolbar() {
-  const toolbar = useEmbedToolbar();
+  const toolbar = useMediaToolbar(["embed", "bookmark"]);
   return (
-    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}>
-      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
+    <MediaToolbar toolbar={toolbar} label={toolbar.type === "bookmark" ? "Bookmark" : "Embed"}>
+      {toolbar.type === "embed" && <MediaAlignMenu toolbar={toolbar} />}
       <MediaCaptionButton toolbar={toolbar} />
-      <MediaViewOriginal href={toolbar.url} />
+      <MediaViewOriginal href={toolbar.src} />
       <MediaDeleteButton toolbar={toolbar} />
     </MediaToolbar>
   );
 }
 ```
 
-`EmbedPicker` is `MediaPicker` with a link field, on `useEmbedPicker()`.
+`EmbedPicker` is `MediaPicker` with a link field, on `useMediaPicker("embed")`.
 
 ## Examples
 

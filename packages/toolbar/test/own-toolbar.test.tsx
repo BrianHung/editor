@@ -6,9 +6,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useCommandState, useEditorView } from "@editor-components/react";
 import { bubbleMenu } from "../src";
-import { useBubbleMenu, useCommandState, useToolbar } from "../src/react";
+import { useBubbleMenu, useToolbar } from "../src/react";
 
 afterEach(cleanup);
 // jsdom draws nothing: a command that scrolls the selection into view measures it.

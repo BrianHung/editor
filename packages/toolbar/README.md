@@ -79,13 +79,14 @@ What a toolbar offers is data: a `MenuItem` from `@editor-components/core`, whic
 
 ## Build your own selection toolbar
 
-`useCommandState(item)` gives one button its state and `buttonProps`: `aria-pressed`, `aria-disabled`, `aria-keyshortcuts`, `data-active` and `data-disabled`. A press keeps focus in the text. A button re-renders only when its own state flips. `useMenuItems(items)` does the same for a list. `useToolbar({ orientation })` gives the root its keys.
+`useCommandState(item)` from `@editor-components/react` gives one button its state and `buttonProps`: `aria-pressed`, `aria-disabled`, `aria-keyshortcuts`, `data-active` and `data-disabled`. A press keeps focus in the text. A button re-renders only when its own state flips. `useMenuItems(items)` does the same for a list. `useToolbar({ orientation })` gives the root its keys.
 
 ```tsx
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
 import { type MenuItem } from "@editor-components/core";
-import { useBubbleMenu, useCommandState, useToolbar } from "@editor-components/toolbar/react";
+import { useCommandState } from "@editor-components/react";
+import { useBubbleMenu, useToolbar } from "@editor-components/toolbar/react";
 
 const items = [bold.item, italic.item];
 
@@ -126,7 +127,7 @@ The plugin keeps whether the toolbar shows and why it last changed (`bubbleMenuS
 | Import | Contents |
 |---|---|
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `bubbleMenu.focus`, `bubbleMenu.focusRequested`, `bubbleMenu.close`, `bubbleMenu.open`, `BubbleMenuState`, `BubbleMenuShowsOptions` |
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useCommandState`, `useMenuItems`, `useToolbar`, `CommandState`, `CommandButtonProps`, `MenuItemWithState`, `ToolbarOrientation`, `UseToolbar`, `UseToolbarOptions`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useToolbar`, `ToolbarOrientation`, `UseToolbar`, `UseToolbarOptions`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
 
 ## License
 

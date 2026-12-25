@@ -1,10 +1,9 @@
 import { mergePartProps, preventable, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
 import { blockTypeItem, type Command, markItem, type MenuItem, menuItemState, toggleBlockType } from "@editor-components/core";
-import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useEditorState } from "@editor-components/react";
+import { keepFocus, type PartDataAttributes, type PartProps, type PartState, useCommandState, useEditorState } from "@editor-components/react";
 import type { Attrs } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { createContext, forwardRef, type MouseEvent, useContext, useMemo } from "react";
-import { useCommandState } from "./use-command-state";
 import { type ToolbarOrientation, useToolbar } from "./use-toolbar";
 
 /** A toolbar's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */

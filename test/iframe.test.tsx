@@ -2,7 +2,7 @@ import { basicSetup } from "@editor-components/basic";
 import { codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { createState, type Extension, requestMeasure, union } from "@editor-components/core";
 import { math } from "@editor-components/math";
-import { image, useImageToolbar } from "@editor-components/media/react";
+import { image, useMediaToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
 import { pageAttrs } from "@editor-components/page";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -108,11 +108,11 @@ test("math: KaTeX pasted from the frame keeps its TeX", () => {
 });
 
 let view: EditorView;
-let toolbar: ReturnType<typeof useImageToolbar>;
+let toolbar: ReturnType<typeof useMediaToolbar>;
 function ImageProbe() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
-  toolbar = useImageToolbar();
+  toolbar = useMediaToolbar("image");
   return null;
 }
 
