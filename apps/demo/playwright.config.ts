@@ -26,7 +26,9 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      use: { ...devices["Desktop Firefox"] },
+      // Firefox's bounce-tracking protection judges a test server that each test opens afresh, with
+      // no person on it, a tracker, and says so on the page's console; off, as for any local site.
+      use: { ...devices["Desktop Firefox"], launchOptions: { firefoxUserPrefs: { "privacy.bounceTrackingProtection.mode": 0 } } },
       testMatch: ["editing.spec.ts", "find.spec.ts", "inline.spec.ts", "link.spec.ts", "toolbar-menus.spec.ts"],
     },
   ],
