@@ -1127,6 +1127,13 @@ never the schema's; and every binding applies a dispatch with one function.
 | toolbar/react | `useToolbar` took every key and focus that React bubbled to it, a portaled menu's too; Tab from a floating toolbar was the browser's | `useToolbar` answers only to its own items; `useBubbleMenu`'s popup sends Tab to the page's next stop after the editor (or back to the text), and Shift+Tab to the text | A menu a toolbar button opens walks by its own keys, and Tab never leaves focus on the page. |
 | core | a key on a node view's button ran the editor's keymap (Enter split the block and cancelled the press) | a key whose target is a control in the text (focusable and not editable) is the control's | One rule for every node view's control, rather than a `stopEvent` on each. |
 
+### Round a11: marks drawn one way
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core/binding | (none) | `attributedMarkSpec(mark, inline, list)` | What a mark given `markAttributes` is drawn as, for the view's own mark views and a framework's components alike. |
+| react | `Editor.Static` drew marks with the extension's `markComponents` alone, so `Message.Root` and every read-only document lost `markAttributes` | `Editor.Static`, `Editor.Root` and an owned view all draw with `viewComponentsOf(state)` | One path from a look to a mark's element, whichever `<ProseMirror>` draws it. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked
@@ -1146,7 +1153,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 362 values and 368 types.
+107 entries: 363 values and 368 types.
 
 | Entry | Names |
 |---|---|
@@ -1176,7 +1183,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `ResolvedComposerSettings` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
 | `@editor-components/composer/react` | `composer as Composer`, `useAttachment`, `useComposer`, `UseAttachment` (type), `UseComposer` (type) |
 | `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `announcement`, `attributesOf`, `attrsReader`, `blockTypeItem`, `changeListener`, `clearFormatting`, `commandItem`, `correction`, `createState`, `deleteBackward`, `deleteForward`, `effectListener`, `enter`, `fileDropHandler`, `filePasteHandler`, `indent`, `inputRule`, `insertNode`, `isActive`, `isChangeCanceled`, `keymap`, `markAttributes`, `markAttributesOf`, `markItem`, `markSource`, `markSpecs`, `menuItemKeys`, `menuItemState`, `mode`, `modeOf`, `nodeAttr`, `nodeAttributes`, `nodeContext`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `resolveAttributes`, `setAttributes`, `setBlockType`, `setContent`, `sourceOf`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `union`, `wrapItem`, `AttributesFor` (type), `AttrsOf` (type), `ChangeDetails` (type), `ChangeListener` (type), `ChangeListenerOptions` (type), `ChangeReason` (type), `ChangeSource` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `MenuItem` (type), `MenuItemOptions` (type), `MenuItemState` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `TransactionListener` (type), `TransactionUpdate` (type), `ViewAttributes` (type) |
-| `@editor-components/core/binding` | `addTransactionListener`, `applyDispatch`, `carryOver`, `componentsOf`, `copyMeta`, `correctTransaction`, `dispatchTransaction`, `hasMarkComponents`, `historyTransaction`, `isHistoryTransaction`, `isOwnUndoEvent`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `ownUndoEvent`, `positionFinder`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `AppliedDispatch` (type), `ApplyDispatchOptions` (type), `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
+| `@editor-components/core/binding` | `addTransactionListener`, `applyDispatch`, `attributedMarkSpec`, `carryOver`, `componentsOf`, `copyMeta`, `correctTransaction`, `dispatchTransaction`, `hasMarkComponents`, `historyTransaction`, `isHistoryTransaction`, `isOwnUndoEvent`, `isRemoteTransaction`, `keepsBlockMarks`, `keptPosition`, `markComponents`, `nodeComponents`, `nodeMarksAsAttrs`, `ownUndoEvent`, `positionFinder`, `rebaseTransaction`, `recordTransactions`, `remoteEffect`, `remoteTransaction`, `resolveExtension`, `settle`, `textDirection`, `withNodeMarks`, `AppliedDispatch` (type), `ApplyDispatchOptions` (type), `ComponentTypes` (type), `Components` (type), `Direction` (type), `KeptPosition` (type), `MarkComponent` (type), `NodeComponent` (type), `ResolveExtensionOptions` (type), `ResolvedExtension` (type) |
 | `@editor-components/core/serialize` | `htmlOf`, `textOf`, `HTMLOptions` (type) |
 | `@editor-components/embed` | `embed`, `embedProvider`, `BookmarkAttrs` (type), `BookmarkFetcher` (type), `BookmarkMetadata` (type), `EmbedAttrs` (type), `EmbedBlockAttrs` (type), `EmbedMatch` (type), `EmbedOptions` (type), `EmbedProvider` (type) |
 | `@editor-components/embed/react` | `BookmarkView`, `EmbedView`, `embed`, `useEmbedPicker`, `useEmbedToolbar`, `EmbedViewsOptions` (type), `UseEmbedPicker` (type), `UseEmbedToolbar` (type) |

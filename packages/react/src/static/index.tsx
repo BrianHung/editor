@@ -1,12 +1,12 @@
-import { nodeViewsOf } from "../components";
-import { createState, StateEffect, type Extension, parseContent, skipHistory } from "@editor-components/core";
+import { createState, StateEffect, type Extension, parseContent, skipHistory, union } from "@editor-components/core";
 import { resolveExtension, remoteEffect } from "@editor-components/core/binding";
 
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DecorationSource } from "prosemirror-view";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { drawsMarks, viewComponentsOf } from "../views";
 
 /** Props for `Editor.Static`. */
 export interface StaticProps {
@@ -77,7 +77,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
   // react-prosemirror keys its node views with this plugin: a block keeps its key, and its element, across documents.
   const [keys] = useState(() => reactKeys());
   const [drawn, setDrawn] = useState(() => {
-    const made = createState(extension, { schema, content });
+    const made = createState(union(extension, drawsMarks), { schema, content });
     return { content, state: made.reconfigure({ plugins: [...made.plugins, keys] }) };
   });
   let { state } = drawn;
@@ -86,7 +86,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
     state = replaced(state, parseContent(schema, content));
     setDrawn({ content, state });
   }
-  const resolved = useMemo(() => resolveExtension(extension, { schema }), [extension, schema]);
+  const views = viewComponentsOf(state);
   // Nothing edits it: drawn `static`, `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
   return (
     <ProseMirror
@@ -94,8 +94,8 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
       state={state}
       attributes={TRANSLATABLE}
       {...(decorations && { decorations })}
-      nodeViewComponents={nodeViewsOf(resolved.components.nodes)}
-      markViewComponents={resolved.components.marks}
+      nodeViewComponents={views.nodeViewComponents}
+      markViewComponents={views.markViewComponents}
     >
       {children}
     </ProseMirror>
