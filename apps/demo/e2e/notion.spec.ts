@@ -390,7 +390,7 @@ test.describe("motion", () => {
     await text.focus();
     await page.keyboard.press("ControlOrMeta+/");
     await expect(menu).toBeVisible();
-    await expect(menu).toHaveCSS("transition-duration", "0s");
+    await expect(menu).toHaveCSS("transition-property", "none");
   });
 });
 
