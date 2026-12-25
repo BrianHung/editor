@@ -1,7 +1,6 @@
-import { characterCount } from "@editor-components/character-count";
-import { useCharacterCount } from "@editor-components/character-count/react";
+import { characterCount, characterCountOf } from "@editor-components/character-count";
 import { basicSetup } from "@editor-components/basic";
-import { Editor } from "@editor-components/react";
+import { Editor, useEditorState } from "@editor-components/react";
 import { cn } from "@/lib/utils";
 import { editorText } from "@/components/editor-text";
 
@@ -13,7 +12,7 @@ const extension = [basicSetup(), editorText, characterCount({ maxCharacters: LIM
 
 /** The count under the text: the selection's while there is one, else the document's, and what is left. */
 function Count() {
-  const { characters, words, selection, maxCharacters } = useCharacterCount();
+  const { characters, words, selection, maxCharacters } = useEditorState(characterCountOf);
   const remaining = maxCharacters === null ? null : maxCharacters - characters;
   const shown = selection ?? { characters, words };
   return (

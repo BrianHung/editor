@@ -1,10 +1,10 @@
 // notion's copy of registry/page-header.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { type PageFont, pageAttrs } from "@editor-components/page";
-import { PageHeader as Header, isImageIcon, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
+import { type PageAttrs, type PageFont, pageAttrs, pageAttrsOf } from "@editor-components/page";
+import { PageHeader as Header, isImageIcon, type UsePageHeader, usePageHeader } from "@editor-components/page/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +22,13 @@ import { MediaLinkForm, MediaPickerTabs, mediaSurface } from "@/registry/styles/
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+/** The page's settings, and a way to change them in one undoable step that leaves focus where it is (in a picker or a menu). */
+function usePageSettings() {
+  const view = useEditorView();
+  const set = (attrs: Partial<PageAttrs>) => !!view && pageAttrs.set(attrs)(view.state, view.dispatch);
+  return [useEditorState(pageAttrsOf), set] as const;
+}
 
 /** A cover the gallery offers: its name, and the image's URL. */
 export interface PageCover {
@@ -97,7 +104,7 @@ export function CoverPicker({
   /** The button that opens it. */
   trigger: ReactNode;
 }) {
-  const page = usePageAttrs();
+  const [page, set] = usePageSettings();
   const say = usePhrase();
   return (
     <HeaderPopover data-slot="page-header-cover-picker" label={say("Cover")} trigger={trigger} className={className} {...props}>
@@ -109,7 +116,7 @@ export function CoverPicker({
                 variant="ghost"
                 className={removeButton}
                 onClick={() => {
-                  page.set({ cover: null });
+                  set({ cover: null });
                   close();
                 }}
               >
@@ -131,7 +138,7 @@ export function CoverPicker({
                         aria-pressed={page.cover === cover.url}
                         className="h-16 overflow-hidden outline-none ring-primary hover:opacity-85 focus-visible:ring-2 aria-pressed:ring-2 rounded-[6px]"
                         onClick={() => {
-                          page.set({ cover: cover.url, coverPosition: 50 });
+                          set({ cover: cover.url, coverPosition: 50 });
                           close();
                         }}
                       >
@@ -152,7 +159,7 @@ export function CoverPicker({
                     error={say("That isn't an image link.")}
                     onSubmit={(url) => {
                       if (!isImageURL(url)) return false;
-                      page.set({ cover: url.trim(), coverPosition: 50 });
+                      set({ cover: url.trim(), coverPosition: 50 });
                       close();
                       return true;
                     }}
@@ -176,7 +183,7 @@ export function IconPicker({
   /** The button that opens it. */
   trigger: ReactNode;
 }) {
-  const page = usePageAttrs();
+  const [, set] = usePageSettings();
   const say = usePhrase();
   return (
     <HeaderPopover data-slot="page-header-icon-picker" label={say("Icon")} trigger={trigger} className={className} {...props}>
@@ -188,7 +195,7 @@ export function IconPicker({
                 variant="ghost"
                 className={removeButton}
                 onClick={() => {
-                  page.set({ icon: null });
+                  set({ icon: null });
                   close();
                 }}
               >
@@ -203,7 +210,7 @@ export function IconPicker({
                   <EmojiPickerPanel
                     className="w-auto m-[calc(12px_8px_8px_*_-1)] cn-page-header-emoji-picker-panel"
                     onSelect={(selection) => {
-                      page.set({ icon: selection.emoji });
+                      set({ icon: selection.emoji });
                       close();
                     }}
                   />
@@ -219,7 +226,7 @@ export function IconPicker({
                     error={say("That isn't an image link.")}
                     onSubmit={(url) => {
                       if (!isImageURL(url)) return false;
-                      page.set({ icon: url.trim() });
+                      set({ icon: url.trim() });
                       close();
                       return true;
                     }}
@@ -402,13 +409,13 @@ const FONT_FAMILIES: Record<PageFont, string> = {
  * an `EditorMenuContent`; they read and set the page's settings in the editor around it.
  */
 export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps<typeof EditorMenuGroup>, "children">) {
-  const page = usePageAttrs();
+  const [page, set] = usePageSettings();
   const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="page-header-appearance-items" className={cn("contents", className)} {...props}>
       <EditorMenuGroup>
         <EditorMenuLabel>{say("Style")}</EditorMenuLabel>
-        <EditorMenuRadioGroup value={page.font} onValueChange={(font: PageFont) => page.set({ font })} className="grid grid-cols-3 gap-1 px-1 pb-1">
+        <EditorMenuRadioGroup value={page.font} onValueChange={(font: PageFont) => set({ font })} className="grid grid-cols-3 gap-1 px-1 pb-1">
           {pageAttrs.fonts.map((font) => (
             <MenuPrimitive.RadioItem
               key={font}
@@ -430,7 +437,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
           indicator="switch"
           icon={<EditorIcons.textFormat className="size-4" />}
           checked={page.smallText}
-          onCheckedChange={(smallText) => page.set({ smallText })}
+          onCheckedChange={(smallText) => set({ smallText })}
         >
           {say("Small text")}
         </EditorMenuCheckboxItem>
@@ -438,7 +445,7 @@ export function PageAppearanceItems({ className, ...props }: Omit<ComponentProps
           indicator="switch"
           icon={<EditorIcons.fullWidth className="size-4" />}
           checked={page.fullWidth}
-          onCheckedChange={(fullWidth) => page.set({ fullWidth })}
+          onCheckedChange={(fullWidth) => set({ fullWidth })}
         >
           {say("Full width")}
         </EditorMenuCheckboxItem>

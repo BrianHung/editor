@@ -7,7 +7,7 @@ import { nodeComponents } from "@editor-components/core/binding";
 import { imageAttrsOf, videoAttrsOf } from "#internal";
 import { Caption, Frame, LoadError, Placeholder, Resize, Root, Status, Shield } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { type UseFileBlock, useFileBlock } from "./use-media";
+import type { BlockFile } from "./use-media";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
 const MIN_IMAGE_WIDTH = 64;
@@ -120,7 +120,7 @@ export type FileRowProps = PartProps<"div">;
  * `[data-slot=file-progress]` and failure, or a link that downloads it, with `children` after it.
  */
 export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow({ children, render, ...props }, ref) {
-  const file = useFileBlock();
+  const block = useMediaBlock();
   return usePart({
     base: useMediaBlock().part("file-row"),
     render,
@@ -130,8 +130,8 @@ export const FileRow = forwardRef<HTMLDivElement, FileRowProps>(function FileRow
       ...props,
       children: (
         <>
-          <FileLink file={file} />
-          {file.status !== "empty" && children}
+          <FileLink />
+          {block.status !== "empty" && children}
         </>
       ),
     },
@@ -149,31 +149,33 @@ export const FileRowDataAttributes = {
 /** A file's name and size keep their spaces and never wrap. */
 const PRE = { whiteSpace: "pre" } as const;
 
-function FileLink({ file }: { file: UseFileBlock }) {
+function FileLink() {
   const say = usePhrase();
-  const { part } = useMediaBlock();
+  const block = useMediaBlock();
+  const { part } = block;
+  const file: Partial<BlockFile> = block.file ?? {};
   const name = <span {...part("file-name", PRE)}>{file.name}</span>;
-  if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
-  if (file.status === "uploading")
+  if (block.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
+  if (block.status === "uploading")
     return (
       <span {...part("file-link")} role="status">
         {name}
-        <progress {...part("file-progress")} aria-label={say("Uploading $1", file.name)} max={1} value={file.progress ?? undefined} />
+        <progress {...part("file-progress")} aria-label={say("Uploading $1", file.name)} max={1} value={block.progress ?? undefined} />
       </span>
     );
-  if (file.status === "failed" || file.status === "stale")
+  if (block.status === "failed" || block.status === "stale")
     return (
-      <span {...part("file-link")} data-state={file.status}>
+      <span {...part("file-link")} data-state={block.status}>
         {name}
         <span {...part("file-error")} role="alert">
-          {file.status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
+          {block.status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
         </span>
-        {file.canRetry ? (
-          <button type="button" {...part("file-retry")} disabled={!file.editable} onClick={file.retry}>
+        {block.canRetry ? (
+          <button type="button" {...part("file-retry")} disabled={!block.editable} onClick={block.retry}>
             {say("Retry")}
           </button>
         ) : (
-          <button type="button" {...part("file-remove")} disabled={!file.editable} onClick={file.remove}>
+          <button type="button" {...part("file-remove")} disabled={!block.editable} onClick={block.remove}>
             {say("Remove")}
           </button>
         )}
@@ -237,6 +239,6 @@ export function file(options: MediaFileOptions & MediaViewsOptions = {}): Extens
 
 /**
  * File blocks drawn with React: `FileView`, or a view of your own (`component`) built on
- * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Build the picker from `useMediaPicker("file")`.
+ * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useMediaBlock().file`. Build the picker from `useMediaPicker("file")`.
  */
 file.views = ({ component = FileView }: MediaViewsOptions = {}) => nodeComponents.of({ file: component });

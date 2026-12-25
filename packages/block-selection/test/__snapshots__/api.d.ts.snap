@@ -1,8 +1,9 @@
 // .
-import { Command, Extension } from "@editor-components/core";
+import { Reader, Command, Extension } from "@editor-components/core";
 import { ResolvedPos, Node } from "prosemirror-model";
 import { Selection, SelectionBookmark } from "prosemirror-state";
 import { Mappable } from "prosemirror-transform";
+import { BlockRange } from "@editor-components/extensions/block-actions";
 declare class BlockSelection extends Selection {
     readonly origin: number;
     constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number);
@@ -34,6 +35,10 @@ declare class BlockSelection extends Selection {
     getBookmark(): SelectionBookmark;
 }
 declare const isBlockSelection: (selection: Selection) => selection is BlockSelection;
+interface SelectedBlocks extends BlockRange {
+    count: number;
+}
+declare const selectedBlocksOf: Reader<SelectedBlocks | null>;
 declare const keepBlockSelection: (command: Command) => Command;
 interface BlockSelectionOptions {
     marquee?: boolean | undefined;
@@ -50,12 +55,4 @@ declare namespace blockSelection {
     var selectAll: Command.Named;
     var toggle: Command.Named;
 }
-export { BlockSelection, type BlockSelectionOptions, blockSelection, isBlockSelection, keepBlockSelection };
-
-// ./react
-import { BlockRange } from "@editor-components/extensions/block-actions";
-interface UseSelectedBlocks extends BlockRange {
-    count: number;
-}
-declare function useSelectedBlocks(): UseSelectedBlocks | null;
-export { type UseSelectedBlocks, useSelectedBlocks };
+export { BlockSelection, type BlockSelectionOptions, type SelectedBlocks, blockSelection, isBlockSelection, keepBlockSelection, selectedBlocksOf };

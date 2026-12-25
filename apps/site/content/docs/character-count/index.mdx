@@ -19,18 +19,18 @@ import demo from "@/pages/examples/character-count/demo.tsx?raw";
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { characterCount } from "@editor-components/character-count";
-import { useCharacterCount } from "@editor-components/character-count/react";
+import { characterCount, characterCountOf } from "@editor-components/character-count";
+import { useEditorState } from "@editor-components/react";
 
 const extension = [basicSetup(), characterCount({ maxCharacters: 280 })];
 
 function Count() {
-  const { characters, words, selection, maxCharacters } = useCharacterCount();
+  const { characters, words, selection, maxCharacters } = useEditorState(characterCountOf);
   return <span>{selection ? `${selection.words} of ${words} words` : `${characters} of ${maxCharacters}`}</span>;
 }
 ```
 
-`useCharacterCount()` re-renders only when a count or limit changes. Outside React, use `characterCountOf(state)`. `characterCount.countText(doc, range?)` and `characterCount.selectionOf(state)` work without the extension.
+`characterCountOf` is a reader with its own equality: `useEditorState(characterCountOf)` re-renders only when a count or limit changes, and outside React `characterCountOf(state)` gives the same. `characterCount.countText(doc, range?)` and `characterCount.selectionOf(state)` work without the extension.
 
 - Characters count as people see them: an emoji or an accented letter is one.
 - Words follow the language's word breaks, so languages without spaces count correctly.
@@ -40,14 +40,14 @@ function Count() {
 
 ## Composition
 
-There are no parts. Call `useCharacterCount()` anywhere inside `Editor.Root`:
+There are no parts. Read `characterCountOf` anywhere inside `Editor.Root`:
 
 ```tsx
-import { Editor } from "@editor-components/react";
-import { useCharacterCount } from "@editor-components/character-count/react";
+import { characterCountOf } from "@editor-components/character-count";
+import { Editor, useEditorState } from "@editor-components/react";
 
 function Count() {
-  const { characters, maxCharacters } = useCharacterCount();
+  const { characters, maxCharacters } = useEditorState(characterCountOf);
   return <span aria-live="polite">{maxCharacters === null ? characters : `${characters} / ${maxCharacters}`}</span>;
 }
 
@@ -63,6 +63,6 @@ function Count() {
 
 <PropsTable rows={api.characterCountOptions} />
 
-### useCharacterCount
+### characterCountOf
 
 <PropsTable rows={api.useCharacterCountResult} />

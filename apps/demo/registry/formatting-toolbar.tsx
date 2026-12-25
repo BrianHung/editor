@@ -4,8 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { Command, modeOf, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
-import { useLatest, useMergedRef } from "@editor-components/react/utils";
-import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
+import { useLatest } from "@editor-components/react/utils";
+import { type BubblePlacement, Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
@@ -128,7 +128,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
 export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
   /**
    * After the selection (the default), over it (`above`), or `beside` the text column where it fits
-   * (`useBubblePlacement`). On a phone it docks at the foot of the screen, above the keyboard, whichever.
+   * (`useBubbleMenu`'s `placement`). On a phone it docks at the foot of the screen, above the keyboard, whichever.
    */
   placement?: BubblePlacement | undefined;
   /** How far from the selection, or beside the column from it, in pixels. Default 16 after and beside, 8 above. */
@@ -178,12 +178,11 @@ export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
 }
 
 function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children, ...props }: BubbleToolbarProps) {
-  const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
+  const { open: shown, position: placed, popupProps, partProps } = useBubbleMenu({ placement, offset });
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useEditorState(modeOf) === "comment";
   const open = shown && (!commenting || !!actions || !!onComment);
-  const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
-  const popupRef = useMergedRef(popupProps.ref, ref);
+  const { hidesWithAnchor, ...position } = placed;
   const say = usePhrase();
   return (
     <Popover.Root open={open}>
@@ -197,7 +196,6 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
       >
         <Popover.Popup
           {...popupProps}
-          ref={popupRef}
           initialFocus={false}
           finalFocus={false}
           role="presentation"

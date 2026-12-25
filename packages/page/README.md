@@ -82,7 +82,7 @@ function Header() {
 | `PageHeader.Cover`   | The cover image at `coverPosition`. While repositioning it is a vertical slider: drag, or ↑ and ↓, then Enter or Escape. |
 | `PageHeader.Icon`    | The icon, an emoji or an image, hidden from assistive technology: put it in a button that says what it does.          |
 | `usePageHeader()`    | The header's state: the settings, `set`, and `reposition`, `savePosition` and `cancelReposition` for the cover.        |
-| `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
+| `pageAttrsOf`        | A reader: `useEditorState(pageAttrsOf)` gives the settings anywhere in `Editor.Root`, for a settings menu; `pageAttrs.set` changes them. |
 
 Saving a new position is one undo step, however long the drag. The parts have no styles of their own: the registry's `editor.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
 

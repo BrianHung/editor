@@ -1260,7 +1260,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 355 values and 369 types.
+103 entries: 349 values and 363 types.
 
 | Entry | Names |
 |---|---|
@@ -1270,10 +1270,8 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/block-handle` | `blockHandle`, `blockHandleOf`, `BlockHandleState` (type), `BlockHover` (type) |
 | `@editor-components/block-handle/react` | `parts as BlockHandle`, `useBlockHandle`, `UseBlockHandle` (type) |
 | `@editor-components/block-ids` | `blockIds`, `BlockIdsOptions` (type) |
-| `@editor-components/block-selection` | `BlockSelection`, `blockSelection`, `isBlockSelection`, `keepBlockSelection`, `BlockSelectionOptions` (type) |
-| `@editor-components/block-selection/react` | `useSelectedBlocks`, `UseSelectedBlocks` (type) |
+| `@editor-components/block-selection` | `BlockSelection`, `blockSelection`, `isBlockSelection`, `keepBlockSelection`, `selectedBlocksOf`, `BlockSelectionOptions` (type), `SelectedBlocks` (type) |
 | `@editor-components/character-count` | `characterCount`, `characterCountOf`, `CharacterCount` (type), `CharacterCountOptions` (type), `CharacterCountState` (type) |
-| `@editor-components/character-count/react` | `useCharacterCount`, `UseCharacterCount` (type) |
 | `@editor-components/code-block` | `codeBlock`, `CodeBlockOptions` (type), `CodeLanguage` (type) |
 | `@editor-components/code-block/react` | `parts as CodeBlock`, `CodeBlockHeader`, `codeBlock`, `useCodeBlock`, `useCodeLanguageMenu`, `CodeBlockViewsOptions` (type), `UseCodeBlock` (type), `UseCodeLanguageMenu` (type), `UseCodeLanguageMenuOptions` (type) |
 | `@editor-components/code-highlights` | `codeHighlights`, `cssVariablesTheme`, `CodeHighlighter` (type), `CodeHighlightsOptions` (type), `CodeLexer` (type), `CodeTheme` (type), `CodeToken` (type) |
@@ -1282,11 +1280,9 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/collaboration/yjs` | `yjsSync`, `YjsCursorsOptions` (type), `YjsSyncOptions` (type), `YjsUndoOptions` (type) |
 | `@editor-components/collaboration/loro` | `loroSync`, `LoroCursorsOptions` (type) |
 | `@editor-components/collaboration/automerge` | `automergeSync`, `AutomergeCursor` (type), `AutomergeCursorPresence` (type), `AutomergeCursorsOptions` (type), `AutomergeDocHandle` (type), `AutomergePresence` (type), `AutomergePresenceEvent` (type), `AutomergeSyncOptions` (type) |
-| `@editor-components/collaboration/react` | `useCollaborators` |
 | `@editor-components/columns` | `columns`, `ColumnDrop` (type), `ColumnSide` (type), `ColumnWidthsPreview` (type), `PlaceBesideOptions` (type) |
 | `@editor-components/columns/react` | `useColumnResize`, `ColumnGap` (type), `UseColumnResize` (type) |
 | `@editor-components/comments` | `comments`, `commentsOf`, `CommentAnchor` (type), `CommentRange` (type), `CommentsOptions` (type), `CommentsState` (type) |
-| `@editor-components/comments/react` | `useComments`, `CommentRangeWithAnchor` (type), `UseComments` (type) |
 | `@editor-components/composer` | `composer`, `composerOf`, `Attachment` (type), `AttachmentFile` (type), `AttachmentFiles` (type), `ComposerHandlers` (type), `ComposerOptions` (type), `ComposerSettings` (type), `ComposerState` (type), `PasteAsAttachmentOptions` (type), `ResolvedComposerSettings` (type), `SendRule` (type), `SentAttachment` (type), `SentMessage` (type), `UploadProgress` (type) |
 | `@editor-components/composer/react` | `composer as Composer`, `useAttachment`, `useComposer`, `UseAttachment` (type), `UseComposer` (type) |
 | `@editor-components/core` | `Command`, `Compartment`, `Facet`, `Prec`, `StateEffect`, `ViewPlugin`, `announce`, `announcement`, `attributesOf`, `attrsReader`, `blockTypeItem`, `changeListener`, `clearFormatting`, `commandItem`, `contentAttributes`, `correction`, `createState`, `decorationAttributes`, `decorationAttributesOf`, `deleteBackward`, `deleteForward`, `effectListener`, `enter`, `fileDropHandler`, `filePasteHandler`, `indent`, `inputRule`, `insertNode`, `isActive`, `isChangeCanceled`, `keymap`, `markAttributes`, `markAttributesOf`, `markItem`, `markSource`, `markSpecs`, `menuItemKeys`, `menuItemState`, `mode`, `modeOf`, `nodeAttr`, `nodeAttributes`, `nodeContext`, `nodeParts`, `nodeSpecs`, `nodeViews`, `outdent`, `parseContent`, `phrase`, `phrases`, `plugin`, `redo`, `requestMeasure`, `resolveAttributes`, `setAttributes`, `setBlockType`, `setContent`, `sourceOf`, `toggleBlockType`, `toggleMark`, `toggleWrap`, `transactionListener`, `undo`, `wrapItem`, `AttributesFor` (type), `AttrsOf` (type), `ChangeDetails` (type), `ChangeListener` (type), `ChangeListenerOptions` (type), `ChangeReason` (type), `ChangeSource` (type), `Content` (type), `CreateStateOptions` (type), `DiagnosticCode` (type), `DiagnosticCodes` (type), `EditorDiagnostic` (type), `EditorError` (type), `EditorMode` (type), `Extension` (type), `ExtensionContext` (type), `FileDropContext` (type), `FileHandler` (type), `FilePasteContext` (type), `KeyBindings` (type), `MeasureRequest` (type), `MenuItem` (type), `MenuItemOptions` (type), `MenuItemState` (type), `ModeOptions` (type), `NodeAttrSpec` (type), `Phrases` (type), `Popup` (type), `ProposedChange` (type), `Reader` (type), `TransactionListener` (type), `TransactionUpdate` (type), `ViewAttributes` (type) |
@@ -1348,7 +1344,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/math` | `math`, `MathEditMode` (type), `MathEditing` (type), `MathExit` (type), `MathOptions` (type), `MathSelect` (type), `OpenMathOptions` (type) |
 | `@editor-components/math/react` | `editor as MathEditor`, `math`, `useMathEditor`, `MathCloseOptions` (type), `UseMathEditor` (type) |
 | `@editor-components/media` | `file`, `image`, `mediaBlock`, `mediaUpload`, `uploadPresence`, `video`, `FileAttrs` (type), `ImageAttrs` (type), `MediaAlign` (type), `MediaAttrs` (type), `MediaBlockAttrs` (type), `MediaBlockAttrsOf` (type), `MediaBlockSpec` (type), `MediaFigureAttrs` (type), `MediaFileOptions` (type), `MediaMeasureOptions` (type), `MediaSize` (type), `MediaUploadOptions` (type), `MediaUploadProgress` (type), `MediaUploader` (type), `MediaWidth` (type), `SetMediaAttrs` (type), `SetMediaAttrsOptions` (type), `SetMediaLinkOptions` (type), `UploadPresence` (type), `UploadPresenceEntry` (type), `UploadPresenceStatus` (type), `VideoAttrs` (type) |
-| `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useFileBlock`, `useMediaBlock`, `useMediaPicker`, `useMediaToolbar`, `video`, `MediaBlockOptions` (type), `MediaKind` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseFileBlock` (type), `UseMediaBlock` (type), `UseMediaPicker` (type), `UseMediaToolbar` (type) |
+| `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useMediaBlock`, `useMediaPicker`, `useMediaToolbar`, `video`, `BlockFile` (type), `MediaBlockOptions` (type), `MediaKind` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseMediaBlock` (type), `UseMediaPicker` (type), `UseMediaToolbar` (type) |
 | `@editor-components/mentions` | `mentions`, `LinkMetadata` (type), `LinkResolver` (type), `MentionAttrs` (type), `MentionKind` (type), `MentionSpecOptions` (type), `MentionsOptions` (type), `PageResolver` (type), `ResolvedMentionAttrs` (type) |
 | `@editor-components/mentions/dates` | `dateMentions`, `DateChange` (type), `DateFormat` (type), `DateFormatOptions` (type), `DateMentionsOptions` (type), `DatePicker` (type), `DateSuggestion` (type), `DateValue` (type), `InsertDateMentionOptions` (type), `ResolvedDateValue` (type), `Weekday` (type) |
 | `@editor-components/mentions/dates/format` | `dateLabel`, `dateSuggestions`, `dayAndTime`, `firstDayOfWeek`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `DateFormatOptions` (type), `DateSuggestion` (type), `Weekday` (type) |
@@ -1358,18 +1354,18 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/message` | `copyOf`, `Copied` (type), `CopyOptions` (type) |
 | `@editor-components/message/react` | `message as Message`, `useMessage`, `UseMessage` (type) |
 | `@editor-components/page` | `pageAttrs`, `pageAttrsOf`, `pageTitle`, `pageTitleOf`, `PageAttrs` (type), `PageFont` (type), `PageTitleOptions` (type) |
-| `@editor-components/page/react` | `parts as PageHeader`, `isImageIcon`, `usePageAttrs`, `usePageHeader`, `UsePageAttrs` (type), `UsePageHeader` (type) |
+| `@editor-components/page/react` | `parts as PageHeader`, `isImageIcon`, `usePageHeader`, `UsePageHeader` (type) |
 | `@editor-components/react` | `index_parts as Editor`, `PortalContainerProvider`, `ariaKeyShortcuts`, `elementAnchor`, `fieldKeyDown`, `isComposingKey`, `joinProps`, `keepFocus`, `lineAnchor`, `ownedView`, `preventEditorHandler`, `rangeAnchor`, `rectOf`, `useCommand`, `useCommandState`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `useMenuItems`, `useNodeView`, `usePhrase`, `usePopup`, `viewComponentsOf`, `withStyle`, `CloseOptions` (type), `CommandButtonProps` (type), `CommandState` (type), `DocRange` (type), `FieldKeyEvent` (type), `MenuItemWithState` (type), `NodeProps` (type), `NodeView` (type), `PartDataAttributes` (type), `PartProps` (type), `PartState` (type), `Phrase` (type), `PortalContainerProviderProps` (type), `PreventableEvent` (type), `RenderProp` (type), `UseExtensionOptions` (type), `UseKeymapOptions` (type), `UsePopup` (type), `ViewComponents` (type), `VirtualAnchor` (type) |
 | `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `preventable`, `shallowEqual`, `skipsEditorHandler`, `slotAttribute`, `stateAttributes`, `useCopy`, `useEditorDispatch`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `usePart`, `usePortalContainer`, `useStoreSlice`, `useTextDirection`, `useValueStore`, `SetRef` (type), `UseCopy` (type), `UseCopyOptions` (type), `UsePartParameters` (type), `ValueStore` (type) |
 | `@editor-components/react/tokens` | `editorTokens`, `isEditorToken`, `tokenGroups`, `EditorToken` (type), `TokenGroup` (type), `TokenName` (type), `TokenSpec` (type) |
 | `@editor-components/react/tokens.stylex` | `tokens` |
 | `@editor-components/review` | `review`, `suggestions`, `BlocksReplacedReason` (type), `Change` (type), `ReplacedBlocks` (type), `SuggestionsOptions` (type) |
-| `@editor-components/review/react` | `useReview`, `ReviewItem` (type), `UseReview` (type) |
+| `@editor-components/review/react` | `changeAnchor` |
 | `@editor-components/table` | `table`, `InsertTableOptions` (type), `TableAxis` (type), `TableCellTag` (type), `TableLine` (type), `TableOptions` (type), `TablePreviewPart` (type), `TableResize` (type), `TableResizePreview` (type) |
 | `@editor-components/table/react` | `controls as TableControls`, `table`, `tableAnchor`, `useTableControls`, `HoveredTable` (type), `TableAnchor` (type), `TableDragProps` (type), `TableLineCommand` (type), `TableLineItem` (type), `TableMenu` (type), `TableMenuChange` (type), `TableMove` (type), `UseTableControls` (type) |
 | `@editor-components/table-of-contents` | `tableOfContents`, `HeadingEntry` (type), `ScrollToHeadingOptions` (type), `TableOfContentsAttrs` (type) |
 | `@editor-components/table-of-contents/react` | `TableOfContentsView`, `tableOfContents`, `useActiveHeading`, `useTableOfContents`, `TableOfContentsViewProps` (type), `TableOfContentsViewsOptions` (type), `UseActiveHeadingOptions` (type), `UseTableOfContents` (type), `UseTableOfContentsOptions` (type) |
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `BubbleMenuShowsOptions` (type), `BubbleMenuState` (type) |
-| `@editor-components/toolbar/react` | `toolbar as Toolbar`, `useBubbleMenu`, `useBubblePlacement`, `useToolbar`, `BubbleAnchors` (type), `BubblePlacement` (type), `BubblePlacementResult` (type), `ToolbarOrientation` (type), `UseBubbleMenu` (type), `UseBubbleMenuOptions` (type), `UseBubblePlacementOptions` (type), `UseToolbar` (type), `UseToolbarOptions` (type) |
+| `@editor-components/toolbar/react` | `toolbar as Toolbar`, `useBubbleMenu`, `useToolbar`, `BubbleAnchors` (type), `BubblePlacement` (type), `BubblePlacementOptions` (type), `BubblePosition` (type), `ToolbarOrientation` (type), `UseBubbleMenu` (type), `UseBubbleMenuOptions` (type), `UseToolbar` (type), `UseToolbarOptions` (type) |
 
 <!-- /frozen-surface -->

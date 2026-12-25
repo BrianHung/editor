@@ -23,7 +23,6 @@ export interface DiagnosticCodes {
   "code-block/outside-block": "code-block";
   "code-highlights/line-out-of-range": "code-highlights";
   "code-highlights/unknown-language": "code-highlights";
-  "collaboration/missing-cursors": "collaboration";
   "collaboration/not-in-schema": "collaboration";
   "columns/no-block": "columns";
   "comments/no-item": "comments";

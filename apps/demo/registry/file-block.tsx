@@ -1,7 +1,7 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { file, MediaBlock, type UseFileBlock, useFileBlock, useMediaPicker } from "@editor-components/media/react";
+import { type BlockFile, file, MediaBlock, useMediaBlock, useMediaPicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ function RenamePopover({
   onOpenChange,
   anchor,
 }: {
-  file: UseFileBlock;
+  file: BlockFile;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   anchor: () => Element | null;
@@ -79,10 +79,11 @@ function RenamePopover({
  * Rename, Replace and Delete, in Editor Menu.
  */
 function FileMenu({ anchor }: { anchor: () => Element | null }) {
-  const file = useFileBlock();
+  const block = useMediaBlock();
+  const { file } = block;
   const [renaming, setRenaming] = useState(false);
   const say = usePhrase();
-  if (file.status !== "ready") return null;
+  if (!file || block.status !== "ready") return null;
   const external = !!file.href && /^https?:/i.test(file.href);
   return (
     <>
@@ -107,21 +108,21 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
                 {say("View original")}
               </EditorMenuItem>
             )}
-            {file.editable && (
+            {block.editable && (
               <>
                 <EditorMenuItem icon={<EditorIcons.edit className="size-4" />} onClick={() => setRenaming(true)}>
                   {say("Rename")}
                 </EditorMenuItem>
-                <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={file.replace}>
+                <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={() => block.setPickerOpen(true)}>
                   {say("Replace")}
                 </EditorMenuItem>
               </>
             )}
           </EditorMenuGroup>
-          {file.editable && (
+          {block.editable && (
             <>
               <EditorMenuSeparator />
-              <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={file.remove}>
+              <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={block.remove}>
                 {say("Delete")}
               </EditorMenuItem>
             </>

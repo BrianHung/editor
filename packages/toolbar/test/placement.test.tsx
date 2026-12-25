@@ -4,7 +4,10 @@ import { Editor, type VirtualAnchor } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { bubbleMenu } from "../src";
-import { type BubblePlacement, type BubblePlacementResult, useBubblePlacement } from "../src/react";
+import type { BubblePlacement, BubblePosition } from "../src/react";
+import { useBubblePlacement } from "../src/react/use-bubble-menu";
+
+type BubblePlacementResult = BubblePosition;
 
 // Where the toolbar goes, for every placement, on a phone or not, with room beside the column or
 // without: docked on a phone whatever the placement; beside only where its width fits; else above,

@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { type PartDataAttributes, type PartProps, type PartState, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
-import { mergePartProps, preventable, shallowEqual, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
+import { mergePartProps, preventable, skipsEditorHandler, slotAttribute, usePart } from "@editor-components/react/utils";
 import { type PageAttrs, pageAttrsOf, pageAttrs } from "@editor-components/page";
 import { editorError, mode } from "@editor-components/core";
 
@@ -206,25 +206,12 @@ export const IconDataAttributes = {
   image: "data-image",
 } as const satisfies PartDataAttributes<IconState>;
 
-/** The page's settings in the nearest `<Editor.Root>`, and a way to change them. */
-export interface UsePageAttrs extends PageAttrs {
+/** What `PageHeader`'s parts share: the page's settings, and the cover while it is being repositioned. */
+export interface UsePageHeader extends PageAttrs {
   /** Change some settings in one undoable step; false when nothing changed. */
   set: (attrs: Partial<PageAttrs>) => boolean;
   /** Whether the editor can be changed. */
   editable: boolean;
-}
-
-/** The page's settings, to draw a header or a settings menu from. Add `pageAttrs()` to the editor. */
-export function usePageAttrs(): UsePageAttrs {
-  const view = useEditorView();
-  const editable = useEditorState(mode.isEditable);
-  const attrs = useEditorState(pageAttrsOf, shallowEqual);
-  const set = useCallback((next: Partial<PageAttrs>) => !!view && pageAttrs.set(next)(view.state, view.dispatch), [view]);
-  return useMemo(() => ({ ...attrs, set, editable }), [attrs, set, editable]);
-}
-
-/** What `PageHeader`'s parts share: the page's settings, and the cover while it is being repositioned. */
-export interface UsePageHeader extends UsePageAttrs {
   /** Whether the cover is being dragged to a new position. */
   repositioning: boolean;
   /** The cover's position as shown: the one being dragged while repositioning. */
@@ -246,7 +233,11 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
  * your own: the page's settings, and the cover while it is being repositioned.
  */
 export function usePageHeader(): UsePageHeader {
-  const attrs = usePageAttrs();
+  const view = useEditorView();
+  const editable = useEditorState(mode.isEditable);
+  const settings = useEditorState(pageAttrsOf);
+  const change = useCallback((next: Partial<PageAttrs>) => !!view && pageAttrs.set(next)(view.state, view.dispatch), [view]);
+  const attrs = useMemo(() => ({ ...settings, set: change, editable }), [settings, change, editable]);
   const [repositioning, setRepositioning] = useState(false);
   const [dragged, setDragged] = useState(attrs.coverPosition);
   const position = repositioning ? dragged : attrs.coverPosition;

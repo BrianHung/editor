@@ -191,11 +191,62 @@ export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type
 // ./react
 import * as react from "react";
 import { CSSProperties, PointerEvent, KeyboardEvent, ComponentType } from "react";
-import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
-import { MediaAlign, MediaWidth, MediaFileOptions, FileAttrs } from "@editor-components/media";
+import { CloseOptions, VirtualAnchor, PartProps, PartState, NodeViewComponentProps } from "@editor-components/react";
+import { FileAttrs, MediaAlign, MediaWidth, MediaFileOptions } from "@editor-components/media";
+import { BlockWidth } from "@editor-components/extensions/block-width";
 import { Node } from "prosemirror-model";
 import { ChangeSource, Extension } from "@editor-components/core";
-import { BlockWidth } from "@editor-components/extensions/block-width";
+interface UseMediaToolbar {
+    open: boolean;
+    selected: boolean;
+    hovered: boolean;
+    type: string | null;
+    pos: number | null;
+    src: string;
+    align: MediaAlign;
+    width: MediaWidth;
+    blockWidth: BlockWidth | null;
+    captioned: boolean;
+    alt: string | null;
+    provider: string | null;
+    convertsTo: string | null;
+    setAlign: (align: MediaAlign) => void;
+    setSize: (share: number | null) => void;
+    setWidth: (width: MediaWidth) => void;
+    setBlockWidth: (width: BlockWidth | null) => void;
+    toggleCaption: () => void;
+    setAlt: (alt: string) => void;
+    convert: () => void;
+    replace: () => void;
+    remove: () => void;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        onPointerEnter: () => void;
+        onPointerLeave: () => void;
+    };
+}
+type MediaKind = string | readonly string[];
+declare function useMediaToolbar(kind?: MediaKind): UseMediaToolbar;
+interface UseMediaPicker {
+    open: boolean;
+    type: string | null;
+    pos: number | null;
+    replacing: boolean;
+    src: string;
+    alt: string | null;
+    accepts: (url: string) => boolean;
+    submit: (url: string, attrs?: Record<string, unknown>) => boolean;
+    upload: (file: File, attrs?: Record<string, unknown>) => void;
+    close: (options?: CloseOptions) => void;
+    anchor: VirtualAnchor | null;
+}
+declare function useMediaPicker(kind?: MediaKind): UseMediaPicker;
+interface BlockFile extends FileAttrs {
+    sizeLabel: string;
+    href: string | undefined;
+    download: () => void;
+    rename: (name: string) => void;
+}
 type MediaResizeSide = "left" | "right" | "bottom";
 type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
 interface MediaBlockOptions {
@@ -234,6 +285,7 @@ interface UseMediaBlock {
     startResize: (side: MediaResizeSide) => (event: PointerEvent<HTMLElement>) => void;
     resizeByKey: (side: MediaResizeSide) => (event: KeyboardEvent<HTMLElement>) => void;
     frameRef: (el: HTMLDivElement | null) => void;
+    file: BlockFile | null;
 }
 declare function useMediaBlock(): UseMediaBlock;
 type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions & {
@@ -367,64 +419,4 @@ declare const parts_StatusDataAttributes: typeof StatusDataAttributes;
 declare namespace parts {
     export { parts_Caption as Caption, parts_CaptionDataAttributes as CaptionDataAttributes, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, parts_FileRowDataAttributes as FileRowDataAttributes, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, parts_FrameDataAttributes as FrameDataAttributes, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_LoadErrorDataAttributes as LoadErrorDataAttributes, parts_Placeholder as Placeholder, parts_PlaceholderDataAttributes as PlaceholderDataAttributes, parts_Resize as Resize, parts_ResizeDataAttributes as ResizeDataAttributes, type parts_ResizeProps as ResizeProps, type parts_ResizeState as ResizeState, parts_Root as Root, parts_RootCssVars as RootCssVars, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, parts_Shield as Shield, parts_ShieldDataAttributes as ShieldDataAttributes, parts_Status as Status, parts_StatusDataAttributes as StatusDataAttributes };
 }
-interface UseMediaToolbar {
-    open: boolean;
-    selected: boolean;
-    hovered: boolean;
-    type: string | null;
-    pos: number | null;
-    src: string;
-    align: MediaAlign;
-    width: MediaWidth;
-    blockWidth: BlockWidth | null;
-    captioned: boolean;
-    alt: string | null;
-    provider: string | null;
-    convertsTo: string | null;
-    setAlign: (align: MediaAlign) => void;
-    setSize: (share: number | null) => void;
-    setWidth: (width: MediaWidth) => void;
-    setBlockWidth: (width: BlockWidth | null) => void;
-    toggleCaption: () => void;
-    setAlt: (alt: string) => void;
-    convert: () => void;
-    replace: () => void;
-    remove: () => void;
-    anchor: VirtualAnchor | null;
-    popupProps: {
-        onPointerEnter: () => void;
-        onPointerLeave: () => void;
-    };
-}
-type MediaKind = string | readonly string[];
-declare function useMediaToolbar(kind?: MediaKind): UseMediaToolbar;
-interface UseMediaPicker {
-    open: boolean;
-    type: string | null;
-    pos: number | null;
-    replacing: boolean;
-    src: string;
-    alt: string | null;
-    accepts: (url: string) => boolean;
-    submit: (url: string, attrs?: Record<string, unknown>) => boolean;
-    upload: (file: File, attrs?: Record<string, unknown>) => void;
-    close: (options?: CloseOptions) => void;
-    anchor: VirtualAnchor | null;
-}
-declare function useMediaPicker(kind?: MediaKind): UseMediaPicker;
-interface UseFileBlock extends FileAttrs {
-    status: MediaStatus;
-    sizeLabel: string;
-    progress: number | null;
-    href: string | undefined;
-    editable: boolean;
-    pickerOpen: boolean;
-    canRetry: boolean;
-    retry: () => void;
-    download: () => void;
-    rename: (name: string) => void;
-    replace: () => void;
-    remove: () => void;
-}
-declare function useFileBlock(): UseFileBlock;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaPicker, useMediaToolbar, video };
+export { type BlockFile, FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useMediaBlock, useMediaPicker, useMediaToolbar, video };

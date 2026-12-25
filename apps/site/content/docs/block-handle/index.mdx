@@ -181,7 +181,7 @@ const blocks = [basicSetup(), blockSelection()];
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />
 
-`useSelectedBlocks()` from `/react` returns the selected blocks and their count, or null for a text selection. Both items of a list are two blocks, not the list.
+`selectedBlocksOf(state)` from `@editor-components/block-selection` returns the selected blocks and their count, or null for a text selection; in React, `useEditorState(selectedBlocksOf)`. Both items of a list are two blocks, not the list.
 
 Input-method typing starts after selected blocks instead of erasing them. On Android, Backspace deletes them.
 

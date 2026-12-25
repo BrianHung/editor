@@ -1,7 +1,7 @@
 import { Switch } from "@base-ui/react/switch";
-import { useCollaborators } from "@editor-components/collaboration/react";
 import { Compartment, type Content, type Extension, plugin } from "@editor-components/core";
-import { Editor, useExtension } from "@editor-components/react";
+import { collaborationCursors } from "@editor-components/collaboration";
+import { Editor, useEditorState, useExtension } from "@editor-components/react";
 import { type Command, Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";
 
@@ -67,7 +67,7 @@ function Online({ compartment, connection }: { compartment: Compartment; connect
 
 /** Who else is in the document, as this editor knows from presence. */
 function Here() {
-  const others = useCollaborators();
+  const others = useEditorState(collaborationCursors.collaboratorsOf) ?? [];
   return (
     <span className="flex items-center gap-1">
       <span className="sr-only">Also here: {others.map((c) => c.name).join(", ") || "no one"}</span>

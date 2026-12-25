@@ -56,7 +56,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 <PackageManagers install="@editor-components/media" />
 
-The package has the media nodes, uploads and commands. `/react` adds the views, `useMediaPicker("file")`, and `MediaBlock.FileRow` and `useFileBlock` for your own view.
+The package has the media nodes, uploads and commands. `/react` adds the views, `useMediaPicker("file")`, and `MediaBlock.FileRow` and `useMediaBlock().file` for your own view.
 
 </TabPanel>
 
@@ -99,12 +99,12 @@ An uploading file is already in the document, with its name, size and an `upload
 `fileBlock()` draws a file with `FileBlock`, a node view on the `MediaBlock` parts. The frame holds the file's icon, name and size, and its upload status. `FilePicker` is a Base UI popover on `useMediaPicker("file")` for a file block that has no file yet:
 
 ```tsx
-import { MediaBlock, useFileBlock } from "@editor-components/media/react";
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { forwardRef } from "react";
 
 function Row() {
-  const { name, sizeLabel } = useFileBlock();
+  const { name, sizeLabel } = useMediaBlock().file ?? { name: "", sizeLabel: "" };
   return (
     <span>
       {name} · {sizeLabel}

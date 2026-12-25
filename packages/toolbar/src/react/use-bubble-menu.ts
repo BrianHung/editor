@@ -3,16 +3,16 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useExtension, type VirtualAnchor } from "@editor-components/react";
-import { shallowEqual, useIsomorphicLayoutEffect } from "@editor-components/react/utils";
+import { shallowEqual, useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
 import { type ChangeReason, type Extension, isDOMNode, isDOMElement, plugin, Prec, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
 
-/** Options for `useBubbleMenu`. */
-export interface UseBubbleMenuOptions {
+/** Options for `useBubbleMenu`: when it shows, and where. */
+export interface UseBubbleMenuOptions extends BubblePlacementOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code (`textSelected`). */
   show?: ((state: EditorState) => boolean) | undefined;
 }
 
-/** Where a bubble menu shows, and whether it does: what `useBubblePlacement` places it by. */
+/** Where a bubble menu shows, and whether it does. */
 export interface BubbleAnchors {
   /** Whether it shows (`bubbleMenuShows`): text is selected and the editor or the toolbar has focus. */
   open: boolean;
@@ -24,6 +24,12 @@ export interface BubbleAnchors {
 
 /** What `useBubbleMenu` returns. */
 export interface UseBubbleMenu extends BubbleAnchors {
+  /**
+   * The positioner's props, as Base UI's and Floating UI's take them: where `placement` puts it
+   * (or the dock, on a phone), and `hidesWithAnchor`, whether to hide it once the selection scrolls
+   * out of sight. `popupProps.ref` measures the popup for it.
+   */
+  position: BubblePosition;
   /** Why it last changed (`BubbleMenuState.source`): `"pointer"`, `"keyboard"`, `"focus"`, `"focus-out"`. */
   reason: ChangeReason;
   /** Spread on the toolbar's popup. */
@@ -77,7 +83,7 @@ function focusAfter(view: EditorView, popup: HTMLElement): boolean {
  * Under `Editor.Root` it adds `bubbleMenu()` itself; under a `<ProseMirror>` of the app's own, put
  * `bubbleMenu()` in its state. It is closed until the editor has it.
  */
-export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMenu {
+export function useBubbleMenu({ show, placement, offset, dock }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   // Asked once: an editor given `bubbleMenu()` keeps it, and one the hook gave it keeps the hook's.
   const given = useEditorState((state) => bubbleMenuOf(state) !== null);
   const [adds] = useState(!given);
@@ -129,12 +135,17 @@ export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMen
     },
     [view],
   );
+  const shown = !!view && open;
+  const anchor = useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]);
+  const endAnchor = useMemo(() => (view ? endOf(view, to) : null), [view, to]);
+  const { ref: measure, ...position } = useBubblePlacement({ open: shown, anchor, endAnchor }, { placement, offset, dock });
   return {
-    open: !!view && open,
+    open: shown,
     reason,
-    anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
-    endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
-    popupProps: { "data-slot": "bubble-menu", ref, onFocus, onBlur, onKeyDown },
+    anchor,
+    endAnchor,
+    position,
+    popupProps: { "data-slot": "bubble-menu", ref: useMergedRef(ref, measure), onFocus, onBlur, onKeyDown },
     partProps: useMemo(() => ({ onFocus, onBlur }), [onFocus, onBlur]),
   };
 }
@@ -146,8 +157,8 @@ export function useBubbleMenu({ show }: UseBubbleMenuOptions = {}): UseBubbleMen
  */
 export type BubblePlacement = "above" | "after" | "beside";
 
-/** Options for `useBubblePlacement`. */
-export interface UseBubblePlacementOptions {
+/** Where `useBubbleMenu` places its toolbar. */
+export interface BubblePlacementOptions {
   /** Where it goes. Default `"after"`. */
   placement?: BubblePlacement | undefined;
   /** How far from the selection, the column or the dock, in px. Default 8 above or docked, 16 after or beside. */
@@ -159,8 +170,8 @@ export interface UseBubblePlacementOptions {
   dock?: string | null | undefined;
 }
 
-/** What `useBubblePlacement` returns: the positioner's props, as Base UI's and Floating UI's take them. */
-export interface BubblePlacementResult {
+/** `useBubbleMenu`'s `position`: the positioner's props, as Base UI's and Floating UI's take them. */
+export interface BubblePosition {
   /** What it is placed against: the selection, its end, the column's end level with it, or the dock. */
   anchor: VirtualAnchor | null;
   side: "top" | "bottom" | "right";
@@ -174,26 +185,26 @@ export interface BubblePlacementResult {
   collisionBoundary: Element | undefined;
   /** Whether it hides once the selection scrolls out of sight: above it or beside the column, but not after it or docked, where it is what is scrolled to. */
   hidesWithAnchor: boolean;
-  /** For the popup, which it measures: beside the column it goes only where its width fits. */
-  ref: RefCallback<HTMLElement>;
 }
 
 const PHONE = "(max-width: 639px)";
 
-/** Whether `query` matches in the editor's window, kept as it changes; false on the server and for null. */
+const media = (win: Window | null, query: string | null) => (query && typeof win?.matchMedia === "function" ? win.matchMedia(query) : null);
+
+/** Whether `query` matches in the editor's window, kept as it changes; false on the server, for null, and where the window has no `matchMedia` (jsdom). */
 function useMatches(view: EditorView | null, query: string | null): boolean {
   const win = view?.dom.ownerDocument.defaultView ?? null;
   return useSyncExternalStore(
     useCallback(
       (changed) => {
-        const list = query && win?.matchMedia(query);
+        const list = media(win, query);
         if (!list) return () => {};
         list.addEventListener("change", changed);
         return () => list.removeEventListener("change", changed);
       },
       [win, query],
     ),
-    () => !!query && !!win?.matchMedia(query).matches,
+    () => !!media(win, query)?.matches,
     () => false,
   );
 }
@@ -315,23 +326,16 @@ function useDockMargin(view: EditorView | null, covered: number) {
 }
 
 /**
- * Where a toolbar over the selected text goes, for `useBubbleMenu`'s `menu`: above or after the
- * selection, or beside the text column while it fits there, and docked above the keyboard on a phone,
- * where the view scrolls the selection clear of it (its `scrollMargin` grows by the toolbar's height).
- * The geometry is the editor's own document's, so it works in a frame, and beside the column it
- * fits again whenever the popup's width changes (a field swapped in for its buttons) or what the
- * text scrolls in is resized.
- *
- * ```tsx
- * const menu = useBubbleMenu();
- * const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placement: "beside" });
- * <Popover.Positioner {...position}><Popover.Popup {...menu.popupProps} ref={useMergedRef(menu.popupProps.ref, ref)}>…
- * ```
+ * Where a toolbar over the selected text goes: above or after the selection, or beside the text
+ * column while it fits there, and docked above the keyboard on a phone, where the view scrolls the
+ * selection clear of it (its `scrollMargin` grows by the toolbar's height). The geometry is the
+ * editor's own document's, so it works in a frame, and beside the column it fits again whenever the
+ * popup's width changes (a field swapped in for its buttons) or what the text scrolls in is resized.
  */
 export function useBubblePlacement(
   { open, anchor, endAnchor }: BubbleAnchors,
-  { placement = "after", offset, dock = PHONE }: UseBubblePlacementOptions = {},
-): BubblePlacementResult {
+  { placement = "after", offset, dock = PHONE }: BubblePlacementOptions,
+): BubblePosition & { ref: RefCallback<HTMLElement> } {
   const view = useEditorView();
   const docked = useMatches(view, dock);
   const dockAnchor = useDock(view, docked);

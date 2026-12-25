@@ -1,4 +1,4 @@
-import { nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension } from "@editor-components/core";
+import { nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension, type Reader } from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -51,19 +51,34 @@ export function isPageAttr(name: keyof PageAttrs, value: unknown): boolean {
   }
 }
 
-/** The page's settings in `state`, with the defaults for any the document doesn't have. */
-export const pageAttrsOf = (state: EditorState): PageAttrs => {
-  const attrs = state.doc.attrs;
-  const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
-  return {
-    fullWidth: read("fullWidth"),
-    cover: read("cover"),
-    coverPosition: read("coverPosition"),
-    icon: read("icon"),
-    font: read("font"),
-    smallText: read("smallText"),
-  };
-};
+/**
+ * The page's settings in `state`, with the defaults for any the document doesn't have. A reader
+ * whose value is the same while every setting is, so `useEditorState(pageAttrsOf)` re-renders a
+ * settings menu only when one changes.
+ */
+export const pageAttrsOf: Reader<PageAttrs> = Object.assign(
+  (state: EditorState): PageAttrs => {
+    const attrs = state.doc.attrs;
+    const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
+    return {
+      fullWidth: read("fullWidth"),
+      cover: read("cover"),
+      coverPosition: read("coverPosition"),
+      icon: read("icon"),
+      font: read("font"),
+      smallText: read("smallText"),
+    };
+  },
+  {
+    equal: (a: PageAttrs, b: PageAttrs) =>
+      a.fullWidth === b.fullWidth &&
+      a.cover === b.cover &&
+      a.coverPosition === b.coverPosition &&
+      a.icon === b.icon &&
+      a.font === b.font &&
+      a.smallText === b.smallText,
+  },
+);
 
 /**
  * Change some of the page's settings, in one undoable step: `pageAttrs.set({ fullWidth: true })`.

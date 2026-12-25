@@ -813,14 +813,15 @@ const words: Reader<string[]> = Object.assign((state: EditorState) => state.doc.
   equal: (a: string[], b: string[]) => a.join(" ") === b.join(" "),
 });
 
-test("a reader's own equality decides when its part re-renders", async () => {
+let wordRenders = 0;
+function Words() {
+  useEditorState(words);
+  wordRenders++;
+  return null;
+}
+
+test("a reader's own equality decides when its part re-wordRenders", async () => {
   // useEditorState(reader) uses the reader's equal: a change that leaves the words alone (a selection) draws nothing
-  let renders = 0;
-  function Words() {
-    useEditorState(words);
-    renders++;
-    return null;
-  }
   render(
     <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("one two")))}>
       <Probe />
@@ -829,9 +830,9 @@ test("a reader's own equality decides when its part re-renders", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  const before = renders;
+  const before = wordRenders;
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3))));
-  expect(renders).toBe(before);
+  expect(wordRenders).toBe(before);
   await act(async () => void view.dispatch(view.state.tr.insertText(" three", 8)));
-  expect(renders).toBe(before + 1);
+  expect(wordRenders).toBe(before + 1);
 });

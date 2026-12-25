@@ -7,9 +7,9 @@ import type { SentMessage } from "@editor-components/composer";
 import { createState } from "@editor-components/core";
 import { clipboard } from "@editor-components/extensions/clipboard";
 import { blockJSON } from "@editor-components/extensions/clipboard/block-json";
-import { pageTitleOf } from "@editor-components/page";
+import { pageAttrsOf, pageTitleOf } from "@editor-components/page";
 import { suggestions } from "@editor-components/review";
-import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
+import { isImageIcon } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import type { Slice } from "prosemirror-model";
 import { type ComponentProps, useMemo, useState } from "react";
@@ -296,13 +296,13 @@ function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | nu
 
 /** The outline at the page's right edge, below the cover while the page has one. */
 function Outline({ container }: { container: HTMLElement | null }) {
-  const { cover } = usePageAttrs();
+  const { cover } = useEditorState(pageAttrsOf);
   return <PageOutline container={container} className={`hidden @min-[880px]:block ${cover ? "top-[calc(44px+min(30vh,280px)+32px)]" : "top-[174px]"}`} />;
 }
 
 /** The top bar's page: its icon and title as the page has them, "New page" while untitled. */
 function PageCrumb({ container }: { container: HTMLElement | null }) {
-  const { icon } = usePageAttrs();
+  const { icon } = useEditorState(pageAttrsOf);
   const title = useEditorState(pageTitleOf);
   if (!container) return null;
   return createPortal(

@@ -12,26 +12,27 @@ npm install @editor-components/review
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useCommand } from "@editor-components/react";
+import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { review } from "@editor-components/review";
-import { useReview } from "@editor-components/review/react";
 
 const extension = [basicSetup(), review()];
 
 function ReviewBar({ earlier }: { earlier: string }) {
   const run = useCommand();
-  const { active, changes, current, next, previous, accept, reject, acceptAll, rejectAll } = useReview();
+  const active = useEditorState(review.isShown);
+  const changes = useEditorState(review.changesOf);
+  const current = useEditorState(review.currentChangeOf);
   // Compare the document with an earlier version: a node, its JSON, or HTML.
   if (!active) return <button type="button" onClick={() => run(review.show(earlier))}>Review changes</button>;
   return (
     <div role="toolbar" aria-label="Review">
       <span>{changes.length} changes</span>
-      <button type="button" onClick={previous}>Previous</button>
-      <button type="button" onClick={next}>Next</button>
-      <button type="button" disabled={!current} onClick={() => current && accept(current.id)}>Accept</button>
-      <button type="button" disabled={!current} onClick={() => current && reject(current.id)}>Reject</button>
-      <button type="button" onClick={acceptAll}>Accept all</button>
-      <button type="button" onClick={rejectAll}>Reject all</button>
+      <button type="button" onClick={() => run(review.previous)}>Previous</button>
+      <button type="button" onClick={() => run(review.next)}>Next</button>
+      <button type="button" disabled={!current} onClick={() => current && run(review.accept(current.id))}>Accept</button>
+      <button type="button" disabled={!current} onClick={() => current && run(review.reject(current.id))}>Reject</button>
+      <button type="button" onClick={() => run(review.acceptAll)}>Accept all</button>
+      <button type="button" onClick={() => run(review.rejectAll)}>Reject all</button>
     </div>
   );
 }
@@ -118,7 +119,7 @@ An edit re-diffs only the blocks it touched (`changedRanges`). Typing in a revie
 
 ## React
 
-`useReview()` from `/react` returns the changes from both sources, the current change, and the commands above bound to the view: `next`, `previous`, `select`, `accept`, `reject`, `acceptAll` and `rejectAll`. `active` says whether a review is shown. Each change has an `anchor` for a popover or margin note. The hook renders no markup or styles.
+`review.changesOf`, `review.currentChangeOf` and `review.isShown` are readers with their own equality, so `useEditorState(review.changesOf)` re-renders a list only when a change moves, comes or goes; run the commands above with `useCommand()`. `changeAnchor(view, change)` from `/react` places a popover or margin note against a change.
 
 ## Suggestions
 

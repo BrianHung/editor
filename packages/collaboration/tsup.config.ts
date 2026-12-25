@@ -11,12 +11,4 @@ export default defineConfig([
     sourcemap: true,
     external,
   },
-  {
-    entry: { "react/index": "src/react/index.ts" },
-    format: ["esm"],
-    dts: true,
-    sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/collaboration", "#internal"],
-    banner: { js: '"use client";' },
-  },
 ]);

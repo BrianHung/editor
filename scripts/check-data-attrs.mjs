@@ -56,6 +56,7 @@ const STATES = new Set(
     "table-preview",
     // A popup part's membership, beside its own `data-slot`.
     "date-picker-part",
+    "popup-part",
     "block-handle-part",
   ].map((name) => `data-${name}`),
 );

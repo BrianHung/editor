@@ -1,4 +1,4 @@
-import { plugin, type Extension } from "@editor-components/core";
+import { Command, plugin, Prec, type Extension } from "@editor-components/core";
 
 import {
   type CommentsOptions,
@@ -11,6 +11,8 @@ import {
   setActiveComment,
   setComments,
   commentsAt,
+  openCommentThread,
+  threadOpened,
 } from "./comments";
 
 export type { CommentAnchor, CommentRange } from "./comments";
@@ -23,8 +25,16 @@ export { type CommentsOptions, type CommentsState, commentsOf } from "./comments
  * changes from `onChange`.
  */
 export function comments(options?: CommentsOptions): Extension {
-  return [plugin.compute([], () => commentsPlugin()), commentsListener(options), activeListener(options?.onActiveChange), keptEnds];
+  return [
+    plugin.compute([], () => commentsPlugin()),
+    commentsListener(options),
+    activeListener(options?.onActiveChange),
+    keptEnds,
+    openThread.handler.of(openCommentThread),
+  ];
 }
+
+const openThread = Command.define({ name: "openCommentThread", keys: ["Alt-Enter"], prec: Prec.default });
 
 /**
  * Anchor a comment to `range`, the selection by default. An id already used moves to the new range.
@@ -35,8 +45,21 @@ comments.add = addComment;
 /** Remove a comment's anchor. */
 comments.remove = removeComment;
 
-/** Make a comment active (its text gets `data-active`), or none with null; `source` says why, for `onActiveChange`. */
+/**
+ * Make a comment active (its text gets `data-active`), or none with null; `source` says why, for
+ * `onActiveChange`. A click in a comment's text makes it active, and so does moving the cursor into
+ * it by the keyboard; moving out of every comment, by either, makes none active.
+ */
 comments.setActive = setActiveComment;
+
+/**
+ * Open the thread of the comment the cursor is in, Alt-Enter by default: it becomes active, and
+ * `comments.threadOpened` tells its thread to take focus. Rebind with `comments.openThread.keys([…])`.
+ */
+comments.openThread = openThread;
+
+/** An event with the comment's id, as `comments.openThread` opens its thread: `useEffectListener(comments.threadOpened, focusReply)`. */
+comments.threadOpened = threadOpened;
 
 /**
  * Replace every anchor with the app's, as its storage has them now. `onChange` isn't called for

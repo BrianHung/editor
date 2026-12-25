@@ -6,7 +6,6 @@
     "prosemirror",
     "editor",
     "rich-text",
-    "react",
     "character-count",
     "word-count",
     "limit"
@@ -34,11 +33,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./react": {
-      "@editor-components/source": "./src/react/index.ts",
-      "types": "./dist/react/index.d.ts",
-      "default": "./dist/react/index.js"
-    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -49,18 +43,8 @@
   },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.1",
-    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-model": "^1.25.13",
-    "prosemirror-state": "^1.4.4",
-    "react": "^18.2.0 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@editor-components/react": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    }
+    "prosemirror-state": "^1.4.4"
   },
   "devDependencies": {
     "@editor-components/basic": "^1.0.0-alpha.1",
