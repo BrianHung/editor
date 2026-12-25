@@ -11,14 +11,13 @@ The registry's `editor-text.ts`, which `@editor/init` installs, highlights comme
 
 ## Usage
 
-`comments.add(id)` anchors a comment to the selection. `useComments()` reads the anchors, each with an `anchor` element for positioning its thread. Your app stores the threads:
+`comments.add(id)` anchors a comment to the selection. `useEditorState(commentsOf)` reads the anchors and the active one, and `rangeAnchor(view, comment)` positions a thread against one. Your app stores the threads:
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { comments } from "@editor-components/comments";
-import { useComments } from "@editor-components/comments/react";
+import { comments, commentsOf } from "@editor-components/comments";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useCommand } from "@editor-components/react";
+import { Editor, rangeAnchor, useCommand, useEditorState, useEditorView } from "@editor-components/react";
 
 const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
 
@@ -28,12 +27,14 @@ function CommentButton() {
 }
 
 function ActiveThread() {
-  const { comments, active, setActive } = useComments();
-  const comment = comments.find((c) => c.id === active);
+  const view = useEditorView();
+  const run = useCommand();
+  const { comments: list, active } = useEditorState(commentsOf);
+  const comment = list.find((c) => c.id === active);
   return (
-    <Popover.Root open={!!comment} onOpenChange={(open) => !open && setActive(null)}>
+    <Popover.Root open={!!comment} onOpenChange={(open) => !open && run(comments.setActive(null))}>
       <Popover.Portal>
-        <Popover.Positioner anchor={comment?.anchor} side="bottom" align="start" sideOffset={8}>
+        <Popover.Positioner anchor={view && comment ? rangeAnchor(view, comment) : undefined} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -106,12 +107,15 @@ The default styles tint both yellow. Restyle them with a rule on those attribute
 | `comments.remove(id)` | Removes an anchor. |
 | `comments.set(anchors)` | Replaces every anchor with your app's. |
 | `comments.setActive(id \| null)` | Makes a comment active, or none. |
+| `comments.openThread` | Alt-Enter in a comment's text: makes it active and sends `comments.threadOpened` with its id. |
 
 | Helper | Returns |
 |---|---|
-| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
+| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. A reader with its own equality. |
 | `comments.at(state, pos)` | The comments whose text covers `pos`. |
 
-`useComments()` returns `comments`, `active`, `setActive(id | null)` and `remove(id)`. Each comment has an `anchor` for positioning a popover or margin note (`anchor?.getBoundingClientRect().top`). It re-renders only when an anchor moves or the active comment changes.
+`useEditorState(commentsOf)` re-renders only when an anchor moves or the active comment changes. `rangeAnchor(view, comment)` positions a popover or margin note (`getBoundingClientRect().top`).
+
+A thread is reachable by the keyboard alone, at any width: moving the cursor into commented text makes its comment active, as a click does, and Alt-Enter there (`comments.openThread`) sends `comments.threadOpened` with its id, for the thread to move focus into its reply box (`useEffectListener(comments.threadOpened, …)`).
 
 The registry's `CommentThreads` (`@editor/comment-threads`) builds on it. It shows a count beside each commented block in the right margin, and a thread below its text on click. Its `container` is the page's scroll container, which needs `@container`. The counts show at 640px and wider; on a narrower page, clicking commented text still opens the thread. The breakpoint is a class (`@min-[640px]` on `[data-slot=comment-threads-margin]`), since container queries can't read CSS variables.

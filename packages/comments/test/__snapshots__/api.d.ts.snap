@@ -1,8 +1,7 @@
 // .
 import * as prosemirror_state from "prosemirror-state";
-import { EditorState } from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
-import { ChangeListener, Extension } from "@editor-components/core";
+import { ChangeListener, Reader, Extension, Command } from "@editor-components/core";
 interface CommentAnchor {
     id: string;
     from: number;
@@ -15,7 +14,7 @@ interface CommentsState {
     comments: readonly CommentRange[];
     active: string | null;
 }
-declare function commentsOf(state: EditorState): CommentsState;
+declare const commentsOf: Reader<CommentsState>;
 interface CommentsOptions {
     onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
     onActiveChange?: ChangeListener<string | null> | undefined;
@@ -25,25 +24,12 @@ declare namespace comments {
     var add: (id: string, range?: {
         from: number;
         to: number;
-    }) => _editor_components_core.Command;
-    var remove: (id: string) => _editor_components_core.Command;
-    var setActive: (id: string | null, source?: _editor_components_core.ChangeSource) => _editor_components_core.Command;
-    var set: (anchors: readonly CommentAnchor[]) => _editor_components_core.Command;
+    }) => Command;
+    var remove: (id: string) => Command;
+    var setActive: (id: string | null, source?: _editor_components_core.ChangeSource) => Command;
+    var openThread: Command.Named;
+    var threadOpened: _editor_components_core.StateEffect.Type<string>;
+    var set: (anchors: readonly CommentAnchor[]) => Command;
     var at: (state: prosemirror_state.EditorState, pos: number) => readonly CommentRange[];
 }
 export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, comments, commentsOf };
-
-// ./react
-import { CommentRange } from "@editor-components/comments";
-import { VirtualAnchor } from "@editor-components/react";
-interface CommentRangeWithAnchor extends CommentRange {
-    anchor: VirtualAnchor | null;
-}
-interface UseComments {
-    comments: readonly CommentRangeWithAnchor[];
-    active: string | null;
-    setActive: (id: string | null) => void;
-    remove: (id: string) => void;
-}
-declare function useComments(): UseComments;
-export { type CommentRangeWithAnchor, type UseComments, useComments };

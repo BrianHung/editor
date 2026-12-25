@@ -9,7 +9,7 @@ export { file } from "./views";
 export { FileView } from "./views";
 export { image } from "./views";
 export { ImageView } from "./views";
-export { type UseFileBlock, useFileBlock } from "./use-media";
+export type { BlockFile } from "./use-media";
 export { type MediaKind, type UseMediaToolbar, useMediaToolbar } from "./use-media";
 export {
   type MediaBlockOptions,

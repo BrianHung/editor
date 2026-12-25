@@ -31,4 +31,4 @@ view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, f
 
 `isBlockSelection(selection)` checks for a block selection and narrows the type to `BlockSelection`. Its `blocks` lists the selected blocks and their positions; `anchorBlock` and `headBlock` are where it started and where it grew to. `keepBlockSelection(command)` runs a text command, such as a block type or a color, on the selected blocks' text and keeps them selected. It dispatches the command's own transaction, with its meta and effects. Called without `dispatch`, it only reports whether the command applies.
 
-`@editor-components/block-selection/react` adds `useSelectedBlocks()`, which returns the selected blocks and their count, or null.
+`selectedBlocksOf(state)` returns the selected blocks and their count, or null; in React, `useEditorState(selectedBlocksOf)`.

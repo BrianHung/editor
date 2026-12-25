@@ -3,8 +3,8 @@ import { basicSetup } from "@editor-components/basic";
 import { type MenuItem, markItem } from "@editor-components/core";
 import { blockItemsOf } from "@editor-components/extensions/block-types";
 import { Editor, useCommandState, useEditorState } from "@editor-components/react";
-import { useMergedRef, usePortalContainer } from "@editor-components/react/utils";
-import { useBubbleMenu, useBubblePlacement, useToolbar } from "@editor-components/toolbar/react";
+import { usePortalContainer } from "@editor-components/react/utils";
+import { useBubbleMenu, useToolbar } from "@editor-components/toolbar/react";
 import { editorText } from "@/components/editor-text";
 
 const marks = [markItem("strong", { label: "Bold" }), markItem("em", { label: "Italic" })];
@@ -23,8 +23,7 @@ function ItemButton({ item }: { item: MenuItem }) {
 
 function SelectionToolbar() {
   const menu = useBubbleMenu();
-  const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu);
-  const popupRef = useMergedRef(menu.popupProps.ref, ref);
+  const { hidesWithAnchor, ...position } = menu.position;
   const { rootProps } = useToolbar();
   const headings = useEditorState((state) =>
     blockItemsOf(state)
@@ -36,7 +35,7 @@ function SelectionToolbar() {
     <Popover.Root open={menu.open}>
       <Popover.Portal container={container}>
         <Popover.Positioner {...position} className={hidesWithAnchor ? "data-anchor-hidden:invisible" : undefined}>
-          <Popover.Popup {...menu.popupProps} ref={popupRef} initialFocus={false} finalFocus={false} className="rounded-lg border bg-popover p-1 shadow-md">
+          <Popover.Popup {...menu.popupProps} initialFocus={false} finalFocus={false} className="rounded-lg border bg-popover p-1 shadow-md">
             <div {...rootProps} role="toolbar" aria-label="Selection" className="flex gap-1">
               {[...marks, ...headings].map((item) => (
                 <ItemButton key={item.name} item={item} />

@@ -36,7 +36,7 @@ export function App() {
 
 ## Over the selection
 
-Call `useBubbleMenu()`. It says whether to show a toolbar over the selected text, and returns an `anchor` for your popover and `endAnchor` for the selection's end. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself, and is closed until the editor has it; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. `useBubblePlacement(menu)` places the popover after, above or beside the selection.
+Call `useBubbleMenu()`. It says whether to show a toolbar over the selected text, and returns an `anchor` for your popover and `endAnchor` for the selection's end. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself, and is closed until the editor has it; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. Its `position` places the popover after, above or beside the selection (`placement`).
 
 ```tsx
 import { Popover } from "@base-ui/react/popover"; // or any popover
@@ -64,11 +64,11 @@ The toolbar shows when text outside code is selected, the editor or toolbar has 
 
 Alt+F10 in the text moves focus into the toolbar. Escape and Shift+Tab return it to the text, and Tab goes on to the page's next stop after the editor. A second Escape in the text puts the toolbar away (`bubbleMenu.closeOnEscape`). It is the named command `bubbleMenu.focus`. Rebind it with `bubbleMenu.focus.keys(["Mod-Shift-y"])`, or remove it with `bubbleMenu.focus.keys([])`. The command sends the event `bubbleMenu.focusRequested`, which `useBubbleMenu` handles. Your own toolbar listens with `useEffectListener(bubbleMenu.focusRequested, …)`. While text is selected, the editable's `aria-keyshortcuts` names the bound keys (`Command.keysOf(state, bubbleMenu.focus)`) for screen readers.
 
-`useBubblePlacement(menu, { placement, offset, dock })` returns positioner props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`). `placement` is `"after"` the selection (the default), `"above"` it, or `"beside"` the text column. `"beside"` falls back to `"after"` when the scroll container is too narrow for the popup. Where the `dock` media query matches, `"(max-width: 639px)"` by default, the toolbar docks at the bottom of the visual viewport, above the keyboard. `hidesWithAnchor` says whether to hide it once the selection scrolls away. Spread `ref` on the popup.
+`useBubbleMenu({ placement, offset, dock })` places it too: its `position` is the positioner's props (`anchor`, `side`, `align`, `sideOffset`, `collisionBoundary`). `placement` is `"after"` the selection (the default), `"above"` it, or `"beside"` the text column. `"beside"` falls back to `"after"` when the scroll container is too narrow for the popup. Where the `dock` media query matches, `"(max-width: 639px)"` by default, the toolbar docks at the bottom of the visual viewport, above the keyboard. `position.hidesWithAnchor` says whether to hide it once the selection scrolls away. `popupProps.ref` measures the popup, so spread `popupProps` on it.
 
 ```tsx fragment
-const menu = useBubbleMenu();
-const { ref, hidesWithAnchor, ...position } = useBubblePlacement(menu, { placement: "beside" });
+const menu = useBubbleMenu({ placement: "beside" });
+const { hidesWithAnchor, ...position } = menu.position;
 ```
 
 ## Items
@@ -127,7 +127,7 @@ The plugin keeps whether the toolbar shows and why it last changed (`bubbleMenuS
 | Import | Contents |
 |---|---|
 | `@editor-components/toolbar` | `bubbleMenu`, `bubbleMenuOf`, `bubbleMenuShows`, `textSelected`, `bubbleMenu.focus`, `bubbleMenu.focusRequested`, `bubbleMenu.close`, `bubbleMenu.open`, `BubbleMenuState`, `BubbleMenuShowsOptions` |
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useToolbar`, `ToolbarOrientation`, `UseToolbar`, `UseToolbarOptions`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `useBubblePlacement`, `BubbleAnchors`, `BubblePlacement`, `BubblePlacementResult`, `UseBubblePlacementOptions` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useToolbar`, `ToolbarOrientation`, `UseToolbar`, `UseToolbarOptions`, `useBubbleMenu`, `UseBubbleMenu`, `UseBubbleMenuOptions`, `BubbleAnchors`, `BubblePlacement`, `BubblePosition`, `BubblePlacementOptions` |
 
 ## License
 

@@ -119,11 +119,11 @@ collaborationCursors.set([{ id: "grace", name: "Grace", color: "#d44c47", anchor
 
 ## Presence
 
-`useCollaborators()` from `@editor-components/collaboration/react` lists who else is present as `{ id, name, color }`. It re-renders only when someone arrives, leaves, or changes name or color.
+`useEditorState(collaborationCursors.collaboratorsOf)` lists who else is present as `{ id, name, color }`, or null without cursors. The reader has its own equality, so it re-renders only when someone arrives, leaves, or changes name or color.
 
 ## Styling and accessibility
 
-A name fades when its person is idle (`idleAfter`, 3000 ms by default) and returns on hover. The registry's `editor-text.ts` draws carets and selections in `--editor-collab-color`. Carets are `aria-hidden` and movement isn't announced, so list who is present as text with `useCollaborators()`.
+A name fades when its person is idle (`idleAfter`, 3000 ms by default) and returns on hover. The registry's `editor-text.ts` draws carets and selections in `--editor-collab-color`. Carets are `aria-hidden` and movement isn't announced, so list who is present as text from `collaborationCursors.collaboratorsOf`.
 
 ## Plugins that write
 

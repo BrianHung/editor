@@ -523,7 +523,6 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `code-block/outside-block` | Error | useCodeBlock must be inside a code block's header or preview. |
 | `code-highlights/line-out-of-range` | RangeError | Line <line> is past the block's <…> lines. |
 | `code-highlights/unknown-language` | Error | No @pierre/highlights language "<name>" |
-| `collaboration/missing-cursors` | Error | useCollaborators needs collaborationCursors(), or a binding's cursors (yjsSync.cursors), in the editor's extension. |
 | `collaboration/not-in-schema` | RangeError | "<name>" isn't in the editor's schema. |
 | `columns/no-block` | RangeError | No block at <at> to place beside |
 | `comments/no-item` | RangeError | No item at <i> |

@@ -7,7 +7,7 @@ import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type MediaStatus, useMediaBlock } from "./use-media-block";
+import type { MediaStatus } from "./use-media-block";
 import { isDOMElement, formatFileSize, posAtDOMOrNull } from "@editor-components/core";
 
 /**
@@ -240,29 +240,16 @@ export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
   };
 }
 
-/** A file block's node view, inside `MediaBlock.Root`: its file, where its upload is, and what can be done to it. */
-export interface UseFileBlock extends FileAttrs {
-  status: MediaStatus;
+/** A file block's file, `useMediaBlock().file`: its name and size, where it is, and what can be done to it. */
+export interface BlockFile extends FileAttrs {
   /** Its size as people read it (`24.5 KB`), or empty when it isn't known. */
   sizeLabel: string;
-  /** The share uploaded, 0 to 1, while it uploads here and the upload says; else null. */
-  progress: number | null;
   /** Its address, when it is one a link may open; else undefined. */
   href: string | undefined;
-  editable: boolean;
-  /** Its picker is open. */
-  pickerOpen: boolean;
-  /** The file's upload, running or failed, is this peer's, so Retry has its file; elsewhere, Remove. */
-  canRetry: boolean;
-  /** Upload the file that failed again. */
-  retry: () => void;
   /** Download it, or open it in a new tab when its address is on another site. */
   download: () => void;
   /** Give it another name. */
   rename: (name: string) => void;
-  /** Open its picker, for another file. */
-  replace: () => void;
-  remove: () => void;
 }
 
 /**
@@ -279,32 +266,27 @@ function downloadFile(src: string, name: string, ownerDocument: Document): void 
   link.click();
 }
 
-/** The file block a part is in (inside `MediaBlock.Root`), for a view of your own. */
-export function useFileBlock(): UseFileBlock {
-  const view = useEditorView();
-  const block = useMediaBlock();
-  const { getPos } = block;
-  const attrs = fileAttrsOf(block.node);
-  const run = useCallback(
-    (fn: (view: EditorView, pos: number) => void) => {
-      if (view && !view.isDestroyed) fn(view, getPos());
+/** @internal A file block's file, for `MediaBlock.Root` to give its parts; null for other blocks. */
+export function useFileOf(view: EditorView | null, node: Node, getPos: () => number, status: MediaStatus): BlockFile | null {
+  const attrs = useMemo(() => (node.type.name === "file" ? fileAttrsOf(node) : null), [node]);
+  const src = attrs?.src ?? "";
+  const name = attrs?.name ?? "";
+  const download = useCallback(() => view && downloadFile(src, name, view.dom.ownerDocument), [view, src, name]);
+  const rename = useCallback(
+    (next: string) => {
+      if (view && !view.isDestroyed) mediaBlock.setAttrs({ name: next }, { pos: getPos(), name: "file" })(view.state, view.dispatch);
     },
     [view, getPos],
   );
-  return {
-    ...attrs,
-    status: block.status,
-    sizeLabel: formatFileSize(attrs.size),
-    progress: block.progress,
-    href: block.status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
-    editable: block.editable,
-    pickerOpen: block.pickerOpen,
-    canRetry: block.canRetry,
-    retry: block.retry,
-    download: useCallback(() => view && downloadFile(attrs.src, attrs.name, view.dom.ownerDocument), [view, attrs.src, attrs.name]),
-    rename: useCallback((name: string) => run((view, pos) => mediaBlock.setAttrs({ name }, { pos, name: "file" })(view.state, view.dispatch)), [run]),
-    // The picker takes focus, not the text.
-    replace: useCallback(() => run((view, pos) => mediaBlock.openPickerAt(pos)(view.state, view.dispatch)), [run]),
-    remove: block.remove,
-  };
+  return useMemo(
+    () =>
+      attrs && {
+        ...attrs,
+        sizeLabel: formatFileSize(attrs.size),
+        href: status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
+        download,
+        rename,
+      },
+    [attrs, status, download, rename],
+  );
 }

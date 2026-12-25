@@ -30,7 +30,7 @@ import {
 import { marquee, selectAcrossBlocks, shiftClick } from "./marquee";
 
 export { keepBlockSelection } from "./commands";
-export { BlockSelection, isBlockSelection } from "./selection";
+export { BlockSelection, isBlockSelection, type SelectedBlocks, selectedBlocksOf } from "./selection";
 
 const moveUp = Command.define({ name: "moveBlockSelectionUp", keys: ["ArrowUp"], prec: Prec.high, fallback: moveBlockSelection(-1) });
 const moveDown = Command.define({ name: "moveBlockSelectionDown", keys: ["ArrowDown"], prec: Prec.high, fallback: moveBlockSelection(1) });

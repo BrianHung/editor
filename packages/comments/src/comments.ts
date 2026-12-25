@@ -15,6 +15,8 @@ import {
   skipsHistory,
   positionFinderOf,
   decorationAttributesOf,
+  type Reader,
+  sourceOf,
 } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction, keptPosition } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
@@ -320,17 +322,15 @@ const removeEffect = StateEffect.define<string>({ name: "removeEffect" });
 /** Make a comment active, or none (null). */
 const activeEffect = StateEffect.define<string | null>({ name: "activeEffect" });
 
+/**
+ * An event: the active comment's thread was asked to open and take focus, by `comments.openThread`
+ * (Alt-Enter in its text). A thread drawn anywhere, a margin's or a narrow screen's popover, listens
+ * for it to move focus into its reply box.
+ */
+export const threadOpened = StateEffect.define<string>({ name: "threadOpened" });
+
 const key = new PluginKey<PluginState>("comments");
 const empty: CommentsState = { comments: [], active: null };
-
-/** The comments and the active one. */
-export function commentsOf(state: EditorState): CommentsState {
-  const value = key.getState(state);
-  return value ? { comments: value.comments, active: value.active } : empty;
-}
-
-export const commentsAt = (state: EditorState, pos: number): readonly CommentRange[] =>
-  commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
 const same = (a: readonly CommentRange[], b: readonly CommentRange[]) =>
   a.length === b.length &&
@@ -338,6 +338,35 @@ const same = (a: readonly CommentRange[], b: readonly CommentRange[]) =>
     const d = b[i];
     return !!d && c.id === d.id && c.from === d.from && c.to === d.to;
   });
+
+/**
+ * The comments and the active one. A reader the same while every anchor and the active comment
+ * are, so `useEditorState(commentsOf)` re-renders a margin when an anchor moves or the active
+ * comment changes, not on every keystroke elsewhere.
+ */
+export const commentsOf: Reader<CommentsState> = Object.assign(
+  (state: EditorState): CommentsState => {
+    const value = key.getState(state);
+    return value ? { comments: value.comments, active: value.active } : empty;
+  },
+  {
+    equal: (a: CommentsState, b: CommentsState) =>
+      a.active === b.active &&
+      (a.comments === b.comments || (same(a.comments, b.comments) && a.comments.every((c, i) => c.orphaned === b.comments[i]?.orphaned))),
+  },
+);
+
+export const commentsAt = (state: EditorState, pos: number): readonly CommentRange[] =>
+  commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
+
+/** Of `list`, the shortest comment whose text covers `pos`, where comments overlap; null outside any. */
+const shortestAt = (list: readonly CommentRange[], pos: number): string | null =>
+  list
+    .filter((c) => !c.orphaned && c.from <= pos && pos <= c.to)
+    .reduce<CommentRange | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null)?.id ?? null;
+
+/** Whether a selection moved for this reason makes the comment it lands in active, as a click does: a key's, or typing's. */
+const followsCursor = (reason: string) => reason === "keyboard" || reason === "input";
 
 /**
  * One inline decoration per stretch of text with the same comments on it, so overlapping comments
@@ -403,6 +432,7 @@ export const activeListener = (listener: ChangeListener<string | null> | undefin
 function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "journal" | "active">) {
   let { comments, journal, active } = held;
   let told = false;
+  let asked = false;
   for (const effect of effectsIn(tr)) {
     if (effect.is(setEffect)) {
       const loaded = effect.value.map(comment);
@@ -426,10 +456,11 @@ function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments"
       journal = forget(journal, removed);
     } else if (effect.is(activeEffect)) {
       active = effect.value;
+      asked = true;
     } else continue;
     told = true;
   }
-  return { comments, journal, active, told };
+  return { comments, journal, active, told, asked };
 }
 
 /**
@@ -465,6 +496,9 @@ export function commentsPlugin(): Plugin<PluginState> {
         } else journal = record(journal, tr, state, prev.comments, comments);
         const effects = applyCommentEffects(tr, { comments, journal, active: prev.active });
         ({ comments, journal } = effects);
+        // The cursor moved by a key into a comment's text, or out of all of them: the comment it is
+        // in is active, as a click there makes it, so a thread is reachable by the keyboard alone.
+        if (!effects.asked && tr.selectionSet && followsCursor(sourceOf(tr, before).reason)) effects.active = shortestAt(comments, state.selection.head);
         const { told } = effects;
         const exists = (id: string | null) => (id && comments.some((c) => c.id === id) ? id : null);
         // A listener canceled the change of the active comment: the one before stays, where it still is.
@@ -490,9 +524,7 @@ export function commentsPlugin(): Plugin<PluginState> {
     props: {
       decorations: (state) => key.getState(state)?.decorations,
       handleClick(view, pos, event) {
-        const under = commentsAt(view.state, pos);
-        const shortest = under.reduce<CommentRange | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null);
-        const id = shortest?.id ?? null;
+        const id = shortestAt(commentsOf(view.state).comments, pos);
         if (id !== commentsOf(view.state).active) setActiveComment(id, { reason: "pointer", event })(view.state, view.dispatch);
         // The click still places the cursor.
         return false;
@@ -552,3 +584,15 @@ export const setActiveComment =
   (state, dispatch) =>
     (id === null || commentsOf(state).comments.some((c) => c.id === id)) &&
     run(state, dispatch && source ? (tr) => dispatch(markSource(tr, source)) : dispatch, activeEffect.of(id));
+
+/**
+ * Open the thread of the comment the cursor is in: make it active, and tell its thread to take focus
+ * (`threadOpened`). Fails outside a comment's text.
+ */
+export const openCommentThread: Command = (state, dispatch) => {
+  if (!key.getState(state)) return false;
+  const id = shortestAt(commentsOf(state).comments, state.selection.head);
+  if (!id) return false;
+  dispatch?.(skipHistory(StateEffect.add(state.tr, activeEffect.of(id), threadOpened.of(id))));
+  return true;
+};

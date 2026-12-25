@@ -111,11 +111,12 @@ collaborationCursors.set([
 
 `collaborationCursors.collaboratorsOf(state)` lists the other people as `{ id, name, color, anchor?, head? }`, or returns null without the extension. With an adapter, it lists everyone in the awareness, store or presence. The Yjs and Loro adapters leave positions out, since their plugins place the carets.
 
-`useCollaborators()`, from `@editor-components/collaboration/react`, gives the same list in a component. It re-renders only when someone arrives, leaves, or changes name or color:
+It is a reader with its own equality, so `useEditorState(collaborationCursors.collaboratorsOf)` gives the same list in a component, re-rendering only when someone arrives, leaves, or changes name or color:
 
 ```tsx fragment
 function Avatars() {
-  return useCollaborators().map((c) => <span key={c.id} title={c.name} style={{ background: c.color }} />);
+  const people = useEditorState(collaborationCursors.collaboratorsOf) ?? [];
+  return people.map((c) => <span key={c.id} title={c.name} style={{ background: c.color }} />);
 }
 ```
 
@@ -140,4 +141,4 @@ The caret has `data-idle` after `idleAfter` without activity. The default styles
 
 ## Accessibility
 
-Carets are `aria-hidden`, so names aren't read as text, and movement isn't announced. Show who is present as text elsewhere, with `useCollaborators()`.
+Carets are `aria-hidden`, so names aren't read as text, and movement isn't announced. Show who is present as text elsewhere, with `useEditorState(collaborationCursors.collaboratorsOf)`.

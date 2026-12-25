@@ -1,7 +1,7 @@
 import { composer, type SentMessage } from "@editor-components/composer";
-import { useComments } from "@editor-components/comments/react";
+import { comments as commentsExtension, commentsOf } from "@editor-components/comments";
 import type { Node } from "prosemirror-model";
-import { Editor, useEditorView, usePhrase } from "@editor-components/react";
+import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type ReactNode, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -64,18 +64,20 @@ function ActiveThread({
   className,
   ...props
 }: Omit<CommentThreadsProps, "container" | "avatar"> & { avatar: (author: string) => ReactNode }) {
-  const { comments, active, setActive } = useComments();
+  const view = useEditorView();
+  const { comments, active } = useEditorState(commentsOf);
   const say = usePhrase();
   const words = useEditorPhrases();
   const reply = useMemo(() => [composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words], [words]);
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
+  const anchor = useMemo(() => (view && comment ? rangeAnchor(view, comment) : undefined), [view, comment]);
   return (
-    <Popover open={!!thread} onOpenChange={(open) => !open && setActive(null)}>
+    <Popover open={!!thread} onOpenChange={(open) => !open && view && commentsExtension.setActive(null)(view.state, view.dispatch)}>
       <EditorPopoverContent
         data-slot="comment-threads"
         aria-label={say("Comments")}
-        anchor={comment?.anchor}
+        anchor={anchor}
         side="bottom"
         align="start"
         sideOffset={8}
@@ -128,7 +130,7 @@ const blockAt = (doc: Node, pos: number) => {
 function Margin({ threads, container }: { threads: Threads; container: HTMLElement | null }) {
   const view = useEditorView();
   const say = usePhrase();
-  const { comments, setActive } = useComments();
+  const { comments } = useEditorState(commentsOf);
   const [markers, setMarkers] = useState<Marker[]>([]);
 
   useIsomorphicLayoutEffect(() => {
@@ -176,7 +178,7 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
           data-slot="comment-threads-marker"
           aria-label={say(marker.count === 1 ? "$1 comment" : "$1 comments", marker.count)}
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setActive(marker.ids[0] ?? null)}
+          onClick={() => view && commentsExtension.setActive(marker.ids[0] ?? null)(view.state, view.dispatch)}
           className="pointer-events-auto absolute flex h-6 items-center gap-1 rounded-md px-1 text-sm text-muted-foreground hover:bg-accent"
           style={{ top: marker.top, left: marker.left }}
         >

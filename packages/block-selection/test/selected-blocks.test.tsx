@@ -1,25 +1,24 @@
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { BlockSelection, blockSelection } from "../src";
-import { type UseSelectedBlocks, useSelectedBlocks } from "../src/react";
+import { BlockSelection, blockSelection, type SelectedBlocks, selectedBlocksOf } from "../src";
 
 afterEach(cleanup);
 
 let view: EditorView;
-let selected: UseSelectedBlocks | null = null;
+let selected: SelectedBlocks | null = null;
 function Probe() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
-  selected = useSelectedBlocks();
+  selected = useEditorState(selectedBlocksOf);
   return null;
 }
 
-test("useSelectedBlocks counts list items, not the list", async () => {
-  // useSelectedBlocks counts the blocks the selection holds: both items of a list are two, not the list
+test("selectedBlocksOf counts list items, not the list", async () => {
+  // selectedBlocksOf counts the blocks the selection holds: both items of a list are two, not the list
   render(
     <Editor.Root
       extensions={[basicSetup(), blockSelection({ marquee: false })]}

@@ -1,4 +1,5 @@
 import { type MediaAlign, type MediaResizeSide, type MediaWidth, mediaBlock } from "@editor-components/media";
+import type { BlockFile } from "./use-media";
 
 export type { MediaResizeSide };
 import { type StoredSize, mediaPickerOf, mediaUploadAt, optionalNumberAttr, resizeAttrs, resizedSize, resizeKeyStep, spansWidth } from "#internal";
@@ -173,6 +174,8 @@ export interface UseMediaBlock {
   resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
   frameRef: (el: HTMLDivElement | null) => void;
+  /** In a file block, its file: its name, size and address, `download` and `rename`; null in other blocks. */
+  file: BlockFile | null;
 }
 
 type Size = StoredSize;
@@ -189,7 +192,7 @@ export function useMediaBlockState({
   fill = false,
   minWidth = MIN_MEDIA_WIDTH,
   minHeight = MIN_MEDIA_HEIGHT,
-}: MediaBlockOptions = {}): UseMediaBlock {
+}: MediaBlockOptions = {}): Omit<UseMediaBlock, "file"> {
   const { node, getPos, part: named } = useNodeView();
   const view = useEditorView();
   const editable = useEditorState(mode.isEditable);

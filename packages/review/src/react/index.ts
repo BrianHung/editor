@@ -1,73 +1,27 @@
-import { rangeAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useMemo } from "react";
-import { type Change, review } from "@editor-components/review";
-import { reviewBaseOf } from "#internal";
-
-/** A change, with where it is on screen. */
-export interface ReviewItem extends Change {
-  /** The change's box: its block, the widget showing what was removed, or its text. Null before the view mounts. */
-  anchor: VirtualAnchor | null;
-}
-
-/** What `useReview` returns. */
-export interface UseReview {
-  /** Whether a review against an earlier document is shown (`review.show`). */
-  active: boolean;
-  /** The changes, suggestions and reviewed blocks alike, in document order. */
-  changes: readonly ReviewItem[];
-  /** The change last moved to, or the one the cursor is in. */
-  current: ReviewItem | null;
-  /** Move to the next change, or the previous one, wrapping around. */
-  next: () => void;
-  previous: () => void;
-  /** Move to a change. */
-  select: (id: string) => void;
-  accept: (id: string) => void;
-  reject: (id: string) => void;
-  acceptAll: () => void;
-  rejectAll: () => void;
-}
+import type { Change } from "@editor-components/review";
 
 function elementOf(view: EditorView, id: string): Element | null {
   for (const el of view.dom.querySelectorAll("[data-review-id]")) if (el.getAttribute("data-review-id") === id) return el;
   return null;
 }
 
-function anchorOf(view: EditorView, change: Change): VirtualAnchor {
+/**
+ * Where a change is on screen, for a popover or a margin note: a suggestion's text, or a reviewed
+ * block's element (its block, or the widget showing what was removed). Measured each time it is
+ * asked, so it follows edits and scrolling.
+ *
+ * ```tsx
+ * const current = useEditorState(review.currentChangeOf);
+ * const anchor = useMemo(() => (view && current ? changeAnchor(view, current) : null), [view, current]);
+ * ```
+ */
+export function changeAnchor(view: EditorView, change: Change): VirtualAnchor {
   const range = rangeAnchor(view, change);
   if (change.source === "suggestion") return range;
   return {
     getBoundingClientRect: () => elementOf(view, change.id)?.getBoundingClientRect() ?? range.getBoundingClientRect(),
     contextElement: view.dom,
-  };
-}
-
-const sameChanges = (a: readonly Change[], b: readonly Change[]) =>
-  a.length === b.length && a.every((c, i) => c.id === b[i]?.id && c.kind === b[i]?.kind && c.from === b[i]?.from && c.to === b[i]?.to);
-
-/**
- * The changes in the nearest `Editor.Root`, suggestions and reviewed blocks alike (`review.changesOf`): the
- * current one, and how to move between them and accept or reject them. Behaviour only; draw the
- * list, the counter and the buttons as you like, and anchor a popover to a change with its `anchor`.
- */
-export function useReview(): UseReview {
-  const view = useEditorView();
-  const run = useCommand();
-  const active = useEditorState((state) => reviewBaseOf(state) !== null);
-  const found = useEditorState(review.changesOf, sameChanges);
-  const currentId = useEditorState((state) => review.currentChangeOf(state)?.id ?? null);
-  const changes = useMemo<ReviewItem[]>(() => found.map((change) => ({ ...change, anchor: view ? anchorOf(view, change) : null })), [found, view]);
-  return {
-    active,
-    changes,
-    current: changes.find((c) => c.id === currentId) ?? null,
-    next: useCallback(() => void run(review.next), [run]),
-    previous: useCallback(() => void run(review.previous), [run]),
-    select: useCallback((id: string) => void run(review.select(id)), [run]),
-    accept: useCallback((id: string) => void run(review.accept(id)), [run]),
-    reject: useCallback((id: string) => void run(review.reject(id)), [run]),
-    acceptAll: useCallback(() => void run(review.acceptAll), [run]),
-    rejectAll: useCallback(() => void run(review.rejectAll), [run]),
   };
 }

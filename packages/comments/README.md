@@ -11,21 +11,22 @@ npm install @editor-components/comments
 ## Usage
 
 ```tsx
-import { comments } from "@editor-components/comments";
-import { useComments } from "@editor-components/comments/react";
+import { comments, commentsOf } from "@editor-components/comments";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useCommand } from "@editor-components/react";
+import { Editor, rangeAnchor, useCommand, useEditorState, useEditorView } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 
 const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
 
 function ActiveThread() {
-  const { comments, active, setActive } = useComments();
-  const comment = comments.find((c) => c.id === active);
+  const view = useEditorView();
+  const run = useCommand();
+  const { comments: list, active } = useEditorState(commentsOf);
+  const comment = list.find((c) => c.id === active);
   return (
-    <Popover.Root open={!!comment} onOpenChange={(open) => !open && setActive(null)}>
+    <Popover.Root open={!!comment} onOpenChange={(open) => !open && run(comments.setActive(null))}>
       <Popover.Portal>
-        <Popover.Positioner anchor={comment?.anchor} side="bottom" align="start" sideOffset={8}>
+        <Popover.Positioner anchor={view && comment ? rangeAnchor(view, comment) : undefined} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -67,10 +68,11 @@ Adding, moving and removing anchors isn't part of the undo history.
 | `comments.remove(id)` | Removes an anchor. |
 | `comments.set(anchors)` | Replaces every anchor with your app's. Anchors equal to the ones held change nothing. |
 | `comments.setActive(id \| null)` | Makes a comment active, or none. |
+| `comments.openThread` | Alt-Enter in a comment's text: makes it active and sends `comments.threadOpened` with its id, for its thread to take focus. Rebind with `comments.openThread.keys([…])`. |
 
 | Helper | Returns |
 |---|---|
-| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
+| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. A reader with its own equality. |
 | `comments.at(state, pos)` | The comments whose text covers `pos`. |
 
 ## Storing comments
@@ -86,7 +88,7 @@ Positions stored in a CRDT by several writers can't merge, so use cursors there.
 
 ## Styling
 
-Commented text is wrapped in a decoration with `data-comment`, and its comments' ids in `data-comment-ids`. Overlapping comments split the text into pieces that list every id. The active comment's pieces have `data-active`. Clicking commented text activates its shortest comment; clicking other text clears it.
+Commented text is wrapped in a decoration with `data-comment`, and its comments' ids in `data-comment-ids`. Overlapping comments split the text into pieces that list every id. The active comment's pieces have `data-active`. Clicking commented text, or moving the cursor into it by the keyboard, activates its shortest comment; clicking or moving elsewhere clears it.
 
 ```css
 [data-comment] {
@@ -100,13 +102,9 @@ Commented text is wrapped in a decoration with `data-comment`, and its comments'
 
 ## React
 
-`useComments()` from `@editor-components/comments/react` returns:
+`useEditorState(commentsOf)` re-renders only when an anchor moves or the active comment changes. `rangeAnchor(view, comment)` from `@editor-components/react` measures a comment's text on each read: pass it to a popover's `anchor`, or read its `getBoundingClientRect().top` to place a thread in a margin.
 
-- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text on each read. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
-- `active`: the active comment's id, or null.
-- `setActive(id | null)` and `remove(id)`.
-
-It re-renders only when an anchor moves or the active comment changes.
+The keyboard reaches a thread without the margin, which a narrow screen hides: moving the cursor into a comment makes it active, so a thread drawn for the active comment shows under its text, and Alt-Enter sends `comments.threadOpened`, which the thread hears with `useEffectListener(comments.threadOpened, (id) => …)` to move focus into its reply box. Its Escape gives focus back with `view.focus()`.
 
 ## License
 

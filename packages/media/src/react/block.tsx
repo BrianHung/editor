@@ -3,6 +3,7 @@ import { blockWidth } from "@editor-components/extensions/block-width";
 import {
   keepFocus,
   type NodeViewComponentProps,
+  useEditorView,
   useNodeView,
   usePhrase,
   type PartDataAttributes,
@@ -14,6 +15,7 @@ import { forwardRef, type MouseEvent } from "react";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
 import { isDOMElement } from "@editor-components/core";
+import { useFileOf } from "./use-media";
 
 /** Props for `MediaBlock.Root`. */
 export type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
@@ -30,7 +32,8 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   { children, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
   ref,
 ) {
-  const block = useMediaBlockState({ source, fill, minWidth, minHeight });
+  const state = useMediaBlockState({ source, fill, minWidth, minHeight });
+  const block = { ...state, file: useFileOf(useEditorView(), state.node, state.getPos, state.status) };
   const attrs = useNodeView().attrs();
   const style: Record<`--editor-media-${string}`, string> = {};
   const layout = blockWidth.widthOf(block.node);

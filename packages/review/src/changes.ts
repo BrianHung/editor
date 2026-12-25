@@ -1,4 +1,4 @@
-import { Command, StateEffect, modeOf } from "@editor-components/core";
+import { Command, StateEffect, modeOf, type Reader } from "@editor-components/core";
 import { history } from "@editor-components/extensions/history";
 import { type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { reviewOf, withCurrent, placed } from "./state";
@@ -101,7 +101,13 @@ const DIFFED = { inserted: "insert", deleted: "delete", changed: "replace" } as 
 /** Each state's changes, worked out once however many readers ask. */
 const known = new WeakMap<EditorState, readonly Change[]>();
 
-export function changesOf(state: EditorState): readonly Change[] {
+const sameChanges = (a: readonly Change[], b: readonly Change[]) =>
+  a === b || (a.length === b.length && a.every((c, i) => c.id === b[i]?.id && c.kind === b[i]?.kind && c.from === b[i]?.from && c.to === b[i]?.to));
+
+/** The changes in the document, a reader the same while each change is. */
+export const changesOf: Reader<readonly Change[]> = Object.assign(readChanges, { equal: sameChanges });
+
+function readChanges(state: EditorState): readonly Change[] {
   const cached = known.get(state);
   if (cached) return cached;
   const suggested = suggestionsIn(state).map((suggestion): Change => ({ ...suggestion, source: "suggestion" }));
@@ -113,7 +119,12 @@ export function changesOf(state: EditorState): readonly Change[] {
   return changes;
 }
 
-export function currentChangeOf(state: EditorState): Change | null {
+/** The current change, a reader the same while it is. */
+export const currentChangeOf: Reader<Change | null> = Object.assign(readCurrentChange, {
+  equal: (a: Change | null, b: Change | null) => a === b || (!!a && !!b && sameChanges([a], [b])),
+});
+
+function readCurrentChange(state: EditorState): Change | null {
   const changes = changesOf(state);
   const review = reviewOf(state);
   const diff = review?.current ? changes.find((c) => c.source === "diff" && c.id === review.current) : undefined;
