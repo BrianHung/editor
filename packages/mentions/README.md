@@ -80,7 +80,7 @@ import { dateMentions, mentions } from "@editor-components/mentions/react";
 const extension = [basicSetup(), mentions(), dateMentions({ locale: "fr-FR" })];
 ```
 
-Everything below comes from `/dates`, except `useDatePicker()` and `DateMentionView` from `/react`. Without `dateMentions()`, a date mention shows its written-out label.
+Everything below comes from `/dates`, except `DateMentionView` from `/react`. Without `dateMentions()`, a date mention shows its written-out label.
 
 A date mention has `kind: "date"` and its date in `attrs.date`, in ISO 8601. It is one of two kinds:
 
@@ -139,7 +139,7 @@ From `@editor-components/mentions/dates/format`, for a picker or menu of your ow
 
 `dateMentions({ locale })` sets the locale for the view, the `@` list and the picker. `dateMentions.localeOf(state)` reads it; without one, the runtime's locale applies.
 
-In React, `useDatePicker()` returns `{ open, value, locale, setDate, change, close, anchor, popupProps, partProps }` for building a picker. It throws without `dateMentions()`. `setDate` sets the date and closes; `change` applies a `DateChange` and stays open. Spread `popupProps` on the popup and `partProps` on any popup inside it, such as a select's list. The picker closes when focus leaves all of them and the text.
+In React, `usePopup(dateMentions.picker)` from `@editor-components/react` returns `{ open, target, anchor, close, popupProps, partProps }` for building a picker; `target` is the open mention's `pos` and value. It throws without `dateMentions()`. `dateMentions.setDate(value, target.pos)` changes the mention (a `DateChange` too), and `close` closes the picker; `dateMentions.localeOf` is the locale to write days in. Spread `popupProps` on the popup and `partProps` on any popup inside it, such as a select's list. The picker closes when focus leaves all of them and the text.
 
 `DateMentionView` draws a date as a button with `aria-haspopup="dialog"` and `aria-expanded`. On the server and during hydration, a date shows its label until the next render.
 

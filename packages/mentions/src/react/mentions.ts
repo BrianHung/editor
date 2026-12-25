@@ -22,3 +22,6 @@ export function dateMentions(options: DateMentionsOptions = {}): Extension {
  * draws it. Above `mentions.views`, which it replaces.
  */
 dateMentions.views = Prec.high(nodeComponents.of({ mention: DateMentionView }));
+
+/** The date picker as a popup, `dateMentions.picker` from `/dates`: `usePopup(dateMentions.picker)`. */
+dateMentions.picker = baseDateMentions.picker;

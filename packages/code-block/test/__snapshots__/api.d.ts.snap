@@ -9,6 +9,10 @@ interface CodeLanguage {
     id: string;
     label: string;
 }
+interface CodeLanguageMenu {
+    pos: number;
+    language: string;
+}
 declare function targetCodeBlock(state: EditorState, pos?: number): {
     pos: number;
     node: Node;
@@ -64,21 +68,26 @@ declare namespace codeBlock {
     var openLanguageMenu: prosemirror_state.Command;
     var openLanguageMenuAt: (pos: number) => _editor_components_core.Command;
     var closeLanguageMenu: prosemirror_state.Command;
+    var languageMenu: _editor_components_core.Popup<CodeLanguageMenu>;
+    var pickLanguageAt: (pos: number, language: string, source?: _editor_components_core.ChangeSource) => _editor_components_core.Command;
+    var offeredLanguages: (languages: readonly CodeLanguage[], language: string) => readonly CodeLanguage[];
     var indentLines: (unit: string) => _editor_components_core.Command;
     var set: _editor_components_core.Command.Named;
     var setCaption: (caption: string | null, pos?: number) => _editor_components_core.Command;
     var setLanguage: (language: string, pos?: number) => _editor_components_core.Command;
     var setWrap: (wrap: boolean, pos?: number) => _editor_components_core.Command;
 }
-export { type CodeBlockOptions, type CodeLanguage, codeBlock };
+export { type CodeBlockOptions, type CodeLanguage, type CodeLanguageMenu, codeBlock };
 
 // ./react
 import { Node } from "prosemirror-model";
-import { CodeLanguage, CodeBlockOptions } from "@editor-components/code-block";
-import { CloseOptions, VirtualAnchor, PartProps, PartState } from "@editor-components/react";
-import { ChangeSource, ChangeListener, Extension } from "@editor-components/core";
 import * as react from "react";
 import { ComponentType } from "react";
+import { PartProps, PartState } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import * as _editor_components_code_block from "@editor-components/code-block";
+import { CodeBlockOptions } from "@editor-components/code-block";
 interface UseCodeBlock {
     node: Node;
     language: string;
@@ -96,19 +105,6 @@ interface UseCodeBlock {
     getPos: () => number;
 }
 declare function useCodeBlock(): UseCodeBlock;
-interface UseCodeLanguageMenu {
-    open: boolean;
-    language: string;
-    languages: readonly CodeLanguage[];
-    pick: (language: string, source?: ChangeSource) => void;
-    close: (options?: CloseOptions) => void;
-    anchor: VirtualAnchor | null;
-}
-interface UseCodeLanguageMenuOptions {
-    languages?: readonly CodeLanguage[] | undefined;
-    onPick?: ChangeListener<string> | undefined;
-}
-declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
 type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const LanguageButtonDataAttributes: {
@@ -148,5 +144,6 @@ interface CodeBlockViewsOptions {
 declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewsOptions): Extension;
 declare namespace codeBlock {
     var views: ({ header, preview, lineNumbers }?: CodeBlockViewsOptions) => Extension;
+    var languageMenu: _editor_components_core.Popup<_editor_components_code_block.CodeLanguageMenu>;
 }
-export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewsOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, codeBlock, useCodeBlock, useCodeLanguageMenu };
+export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewsOptions, type UseCodeBlock, codeBlock, useCodeBlock };

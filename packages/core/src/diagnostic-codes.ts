@@ -60,7 +60,6 @@ export interface DiagnosticCodes {
   "media/invalid-width": "media";
   "media/not-data-url": "media";
   "media/outside-root": "media";
-  "mentions/missing-extension": "mentions";
   "message/no-content": "message";
   "message/no-markdown-rules": "message";
   "message/outside-root": "message";
@@ -69,6 +68,7 @@ export interface DiagnosticCodes {
   "react/extension-outside-root": "react";
   "react/outside-editor": "react";
   "react/outside-node-view": "react";
+  "react/popup-missing-extension": "react";
   "react/schema-changed": "react";
   "react/transaction-dropped": "react";
   "review/block-marks-not-kept": "review";

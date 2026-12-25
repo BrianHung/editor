@@ -1,18 +1,7 @@
 import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@editor-components/media";
-import {
-  acceptsMediaLink,
-  isMedia,
-  mediaPickerOf,
-  mediaSourceOf,
-  mediaSpec,
-  replaceMediaWith,
-  selectedMediaOf,
-  spansWidth,
-  fileAttrsOf,
-  imageAttrsOf,
-} from "#internal";
+import { isMedia, mediaPickerOf, mediaSourceOf, mediaSpec, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
 import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
-import { type CloseOptions, elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
@@ -248,93 +237,6 @@ export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
     remove: useCallback(() => pos !== null && run(mediaBlock.removeAt(pos)), [run, pos]),
     anchor: useFrameAnchor(view, pos),
     popupProps,
-  };
-}
-
-/** The open media picker, where an empty block (or one being replaced) takes its source. */
-export interface UseMediaPicker {
-  open: boolean;
-  /** The block's node type: `"image"`, `"video"`, `"embed"`. */
-  type: string | null;
-  /** The block's position. */
-  pos: number | null;
-  /** The block already has a source, which the choice replaces. */
-  replacing: boolean;
-  /** Its source now, to start a link field from. */
-  src: string;
-  /** An image's text alternative now, to start a field from; null for other blocks. */
-  alt: string | null;
-  /** Whether a link would go in: the block takes it, or another kind of block claims it. */
-  accepts: (url: string) => boolean;
-  /**
-   * Use a link as the block's source, with any other attributes (`{ alt }`), and close. Returns
-   * false, changing nothing, when no block takes it.
-   */
-  submit: (url: string, attrs?: Record<string, unknown>) => boolean;
-  /** Upload a file as the block's source (with its `upload`), showing it meanwhile, and close. */
-  upload: (file: File, attrs?: Record<string, unknown>) => void;
-  /** Close. The text gets focus back unless `focus` is false (a click went elsewhere). */
-  close: (options?: CloseOptions) => void;
-  /** The block, to position the picker against. */
-  anchor: VirtualAnchor | null;
-}
-
-/**
- * The media picker open in the nearest `<Editor.Root>`; a `kind` limits it to some:
- * `useMediaPicker("image")`. It has no style of its own: put fields of your own in a popover while `open`.
- */
-export function useMediaPicker(kind?: MediaKind): UseMediaPicker {
-  const view = useEditorView();
-  const types = useKinds(kind);
-  const picker = useEditorState(
-    useCallback(
-      (state: Parameters<typeof mediaPickerOf>[0]) => {
-        const pos = mediaPickerOf(state);
-        const node = pos === null ? null : state.doc.nodeAt(pos);
-        if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-        return { pos, type: node.type.name, src: mediaSourceOf(state, node), alt: altOf(node) };
-      },
-      [types],
-    ),
-    shallowEqual,
-  );
-  const pos = picker?.pos ?? null;
-  const close = useCallback(
-    ({ focus = true }: CloseOptions = {}) => {
-      if (!view) return;
-      mediaBlock.closePicker(view.state, view.dispatch);
-      if (focus) view.focus();
-    },
-    [view],
-  );
-  return {
-    open: pos !== null,
-    type: picker?.type ?? null,
-    pos,
-    replacing: !!picker?.src,
-    src: picker?.src ?? "",
-    alt: picker?.alt ?? null,
-    accepts: useCallback((url: string) => !!view && pos !== null && acceptsMediaLink(view.state, url, pos), [view, pos]),
-    submit: useCallback(
-      (url: string, attrs?: Record<string, unknown>) => {
-        if (!view || pos === null) return false;
-        const done = mediaBlock.setLink(url, { attrs, pos })(view.state, view.dispatch);
-        if (done) view.focus();
-        return done;
-      },
-      [view, pos],
-    ),
-    upload: useCallback(
-      (file: File, attrs?: Record<string, unknown>) => {
-        if (!view || pos === null) return;
-        selectBlock(view, pos);
-        close();
-        void replaceMediaWith(view, file, pos, attrs);
-      },
-      [view, pos, close],
-    ),
-    close,
-    anchor: useFrameAnchor(view, pos),
   };
 }
 

@@ -13,6 +13,7 @@ import {
   removeClosedEmpty,
   setMathSource,
   mathEditingOf,
+  mathEditor,
   mathOpened,
   closeMathTo,
   mathArrow,
@@ -332,6 +333,13 @@ math.close = closeMath;
 
 /** Close the open equation with the cursor `exit`: before it, after it, or onto it, selected. */
 math.closeTo = closeMathTo;
+
+/**
+ * The equation open in a popover, as a popup at it: `usePopup(math.editor)` in React. Its `target`
+ * is `editingOf`'s (`latex`, `block`); `math.setLatex` changes the source, and `math.closeTo(exit)`
+ * closes it with the cursor before or after it. `MathEditor`'s parts in `/react` are built on it.
+ */
+math.editor = mathEditor;
 
 /**
  * The selected text in a line as an inline equation's source, or a new empty one open for editing: ⌘⌥E.

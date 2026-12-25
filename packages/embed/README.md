@@ -28,7 +28,7 @@ export function Page() {
 }
 ```
 
-The registry's `embed-controls` adds the link field and the toolbar on a selected embed, built on `useMediaPicker("embed")` and `useMediaToolbar(["embed", "bookmark"])` from `@editor-components/media/react`; the toolbar's `provider` and `convertsTo` are the embed's. Its `paste-menu` adds the menu under a pasted link, and its `slash-menu` has an "Embed" item.
+The registry's `embed-controls` adds the link field and the toolbar on a selected embed, built on `usePopup(mediaBlock.picker("embed"))` and `useMediaToolbar(["embed", "bookmark"])` from `@editor-components/media/react`; the toolbar's `provider` and `convertsTo` are the embed's. Its `paste-menu` adds the menu under a pasted link, and its `slash-menu` has an "Embed" item.
 
 | Input | Result |
 |---|---|

@@ -108,6 +108,10 @@ interface Popup<T extends {
     readonly open: Reader<T | null>;
     readonly close: Command$1;
     readonly anchor?: string | undefined;
+    readonly requires?: {
+        readonly extension: string;
+        readonly has: (state: EditorState) => boolean;
+    } | undefined;
 }
 type Phrases = Readonly<Record<string, string>>;
 declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
@@ -347,7 +351,6 @@ interface DiagnosticCodes {
     "media/invalid-width": "media";
     "media/not-data-url": "media";
     "media/outside-root": "media";
-    "mentions/missing-extension": "mentions";
     "message/no-content": "message";
     "message/no-markdown-rules": "message";
     "message/outside-root": "message";
@@ -356,6 +359,7 @@ interface DiagnosticCodes {
     "react/extension-outside-root": "react";
     "react/outside-editor": "react";
     "react/outside-node-view": "react";
+    "react/popup-missing-extension": "react";
     "react/schema-changed": "react";
     "react/transaction-dropped": "react";
     "review/block-marks-not-kept": "review";

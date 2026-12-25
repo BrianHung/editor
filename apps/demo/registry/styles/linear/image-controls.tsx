@@ -1,9 +1,10 @@
 // linear's copy of registry/image-controls.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
+import { useEditorView, usePhrase, usePopup } from "@editor-components/react";
+import { mediaBlock } from "@editor-components/media";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
+import { type UseMediaToolbar, useMediaToolbar } from "@editor-components/media/react";
 import { type ComponentProps, useId, useState } from "react";
 import {
   MediaAlignMenu,
@@ -19,6 +20,7 @@ import {
   mediaField,
   mediaPrimary,
   mediaSurface,
+  mediaPickerActions,
 } from "@/registry/styles/linear/media-controls";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -68,12 +70,13 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
  * or Link. Alt text is the image's own, from its toolbar once it is in.
  */
 export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useMediaPicker("image");
+  const picker = usePopup(mediaBlock.picker("image"));
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker, { alt: picker.target?.alt });
   const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={say(picker.replacing ? "Replace image" : "Add an image")}
+      label={say(picker.target?.replacing ? "Replace image" : "Add an image")}
       width={540}
       data-slot="image-controls-picker"
       className={className}
@@ -82,7 +85,7 @@ export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof 
         {
           value: "upload",
           label: say("Upload"),
-          content: <MediaUploadButton accept="image/*" label={say("Upload file")} onFile={(file) => picker.upload(file, { alt: picker.alt })} />,
+          content: <MediaUploadButton accept="image/*" label={say("Upload file")} onFile={upload} />,
         },
         {
           value: "link",
@@ -93,7 +96,7 @@ export function ImagePicker({ className, ...props }: Omit<ComponentProps<typeof 
               submitLabel={say("Embed image")}
               hint={say("Works with any image from the web")}
               error={say("Paste a link that starts with https://.")}
-              onSubmit={(url) => picker.submit(url, { alt: picker.alt })}
+              onSubmit={submit}
             />
           ),
         },

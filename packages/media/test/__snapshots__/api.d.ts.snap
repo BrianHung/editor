@@ -3,7 +3,7 @@ import * as prosemirror_state from "prosemirror-state";
 import { EditorState, Transaction } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
-import { Extension, Facet, Command } from "@editor-components/core";
+import { Extension, Facet, Command, Popup } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
@@ -126,8 +126,16 @@ declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, att
     pos?: number | undefined;
     attrs?: Record<string, unknown> | undefined;
 }): Promise<boolean>;
-declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
+declare function replaceMedia(view: EditorView, file: File, pos?: number, attrs?: Record<string, unknown>): Promise<boolean>;
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
+interface MediaPicker {
+    pos: number;
+    type: string;
+    src: string;
+    replacing: boolean;
+    alt: string | null;
+}
+declare function mediaPicker(kind?: string | readonly string[]): Popup<MediaPicker>;
 declare const mediaBlock: {
     (spec: MediaBlockSpec): Extension;
     caption: readonly [
@@ -181,18 +189,19 @@ declare const mediaBlock: {
     openPicker: prosemirror_state.Command;
     openPickerAt: (pos: number) => Command;
     closePicker: prosemirror_state.Command;
+    picker: typeof mediaPicker;
     upload: typeof uploadMedia;
     replace: typeof replaceMedia;
     retryUpload: typeof retryMediaUpload;
     pasteURL: typeof pasteMediaURL;
 };
 type MediaResizeSide = "left" | "right" | "bottom";
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFigureAttrs, type MediaFileOptions, type MediaMeasureOptions, type MediaResizeSide, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrs, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFigureAttrs, type MediaFileOptions, type MediaMeasureOptions, type MediaPicker, type MediaResizeSide, type MediaSize, type MediaUploadOptions, type MediaUploadProgress, type MediaUploader, type MediaWidth, type SetMediaAttrs, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, file, image, mediaBlock, mediaUpload, uploadPresence, video };
 
 // ./react
 import * as react from "react";
 import { CSSProperties, PointerEvent, KeyboardEvent, ComponentType } from "react";
-import { PartProps, PartState, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { PartProps, PartState, NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, MediaResizeSide, MediaFileOptions, FileAttrs } from "@editor-components/media";
 export { MediaResizeSide } from "@editor-components/media";
 import { Node } from "prosemirror-model";
@@ -399,20 +408,6 @@ interface UseMediaToolbar {
 }
 type MediaKind = string | readonly string[];
 declare function useMediaToolbar(kind?: MediaKind): UseMediaToolbar;
-interface UseMediaPicker {
-    open: boolean;
-    type: string | null;
-    pos: number | null;
-    replacing: boolean;
-    src: string;
-    alt: string | null;
-    accepts: (url: string) => boolean;
-    submit: (url: string, attrs?: Record<string, unknown>) => boolean;
-    upload: (file: File, attrs?: Record<string, unknown>) => void;
-    close: (options?: CloseOptions) => void;
-    anchor: VirtualAnchor | null;
-}
-declare function useMediaPicker(kind?: MediaKind): UseMediaPicker;
 interface UseFileBlock extends FileAttrs {
     status: MediaStatus;
     sizeLabel: string;
@@ -428,4 +423,4 @@ interface UseFileBlock extends FileAttrs {
     remove: () => void;
 }
 declare function useFileBlock(): UseFileBlock;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaPicker, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaPicker, useMediaToolbar, video };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, type MediaKind, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseMediaBlock, type UseMediaToolbar, VideoView, file, image, useFileBlock, useMediaBlock, useMediaToolbar, video };

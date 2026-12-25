@@ -62,7 +62,7 @@ Adds `components/ui/embed-controls.tsx`, `media-controls.tsx`, and in `lib/` the
 
 <PackageManagers install="@editor-components/embed" />
 
-The package has the `embed` and `bookmark` nodes, providers, paste handling and commands, without React. `/react` adds the views. The toolbar and picker are `@editor-components/media/react`'s `useMediaToolbar` and `useMediaPicker`; an embed's toolbar has its `provider` and the kind it `convertsTo`.
+The package has the `embed` and `bookmark` nodes, providers, paste handling and commands, without React. `/react` adds the views. The toolbar and picker are `@editor-components/media/react`'s `useMediaToolbar`, with `usePopup(mediaBlock.picker(kind))` for the picker; an embed's toolbar has its `provider` and the kind it `convertsTo`.
 
 </TabPanel>
 
@@ -123,7 +123,7 @@ export function MyEmbedToolbar() {
 }
 ```
 
-`EmbedPicker` is `MediaPicker` with a link field, on `useMediaPicker("embed")`.
+`EmbedPicker` is `MediaPicker` with a link field, on `usePopup(mediaBlock.picker("embed"))`.
 
 ## Examples
 

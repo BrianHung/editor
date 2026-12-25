@@ -47,7 +47,7 @@ against both notes.
 - An entry is a folder with an `index.ts`: `src/react/`, `src/markdown/`. All of a package's
   Markdown rules are in `src/markdown/` (in `@editor-components/extensions`, a file per feature
   there: `src/markdown/bold.ts`).
-- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-media.ts` has `useMediaToolbar` and `useMediaPicker`). Views and parts files hold components.
+- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-media.ts` has `useMediaToolbar` and `useFileBlock`). Views and parts files hold components.
 - **`styles.css`**: a package that draws something ships its CSS as `src/styles.css`, exported as
   `./styles.css`, listed in `files` and marked in `sideEffects` (`["**/*.css"]`). Its rules select
   `data-node` and `data-slot` (below) inside `:where()`, read `--editor-*` tokens (a color is a
@@ -368,7 +368,7 @@ where something shows; you put it in a popover of your own (Base UI's `Popover`,
 | `<part>Props` | Spread on one part: `dragProps` on a drag handle. |
 | `get<Part>Props(arg)` | Props that depend on an argument, from a function: `getLinkProps(heading)`, `getDragProps(axis)`. |
 | `menuOpen`, `setMenuOpen(open)` | A menu the hook keeps: Base UI's `open` and `onOpenChange`. Others follow the same pattern (`pickerOpen`, `setPickerOpen`). |
-| `close(options?)` | Closes a popover that the editor opened (the link popover, find). It gives the text its focus back unless `{ focus: false }` (a click went elsewhere): `CloseOptions` from `@editor-components/react`, which a hook's own options extend (`MathCloseOptions` adds `exit`). |
+| `close(options?)` | Closes a popover that the editor opened (the link popover, find). It gives the text its focus back unless `{ focus: false }` (a click went elsewhere): `CloseOptions` from `@editor-components/react`, which a hook's own options extend. |
 
 ### Anchors
 
@@ -560,7 +560,6 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `media/invalid-width` | RangeError | Unknown media width: <…> |
 | `media/not-data-url` | TypeError | Not read as a data: URL |
 | `media/outside-root` | Error | MediaBlock parts go inside <MediaBlock.Root>. |
-| `mentions/missing-extension` | Error | useDatePicker needs dateMentions() in the editor's extension. |
 | `message/no-content` | Error | Message.Root: give it the message, as `content` or `markdownSource`. |
 | `message/no-markdown-rules` | Error | Message.Root: `markdownSource` needs Markdown rules in the extension (each package's define*Markdown()). |
 | `message/outside-root` | Error | useMessage must be called inside <Message.Root>. |
@@ -569,6 +568,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/extension-outside-root` | Error | useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state, or hold it in a compartment of it with { compartment }. |
 | `react/outside-editor` | Error | <hook> must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>. |
 | `react/outside-node-view` | Error | useNodeView() is for a component inside a node view drawn through nodeComponents.of(). |
+| `react/popup-missing-extension` | Error | usePopup needs <extension> in the editor's extension. |
 | `react/schema-changed` | warning | Editor.Root reads `schema` once, when it mounts, and ignored a new one. Give the Root a new `key` to start again with another. |
 | `react/transaction-dropped` | warning | The editor dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |

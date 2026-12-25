@@ -6,6 +6,7 @@
  */
 export { mediaBlock } from "./blocks";
 export type { MediaBlockAttrs, MediaBlockAttrsOf, SetMediaAttrs, SetMediaAttrsOptions, SetMediaLinkOptions } from "./commands";
+export type { MediaPicker } from "./picker";
 export { file } from "./file";
 export type { FileAttrs } from "./file";
 export { image } from "./image";

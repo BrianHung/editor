@@ -14,7 +14,7 @@ import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { sharedEnds } from "#internal";
-import { useMathEditor } from "./use-math-editor";
+import { useOpenEquation } from "./open-equation";
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
 const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
@@ -44,7 +44,7 @@ type FieldProps = PartProps<"textarea">;
 const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
   const select = useEditorState((state) => math.editingOf(state)?.select ?? "all");
-  const { latex, block, error, setLatex, close } = useMathEditor();
+  const { latex, block, error, setLatex, close } = useOpenEquation();
   const ref = useRef<HTMLTextAreaElement | null>(null);
   // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
   useEffect(() => {
@@ -127,7 +127,7 @@ const Field = forwardRef<HTMLTextAreaElement, FieldProps>(function Field({ onCha
 
 /** Closes the equation, as Enter does. */
 export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children, onClick, onMouseDown, render, ...props }, ref) {
-  const { close } = useMathEditor();
+  const { close } = useOpenEquation();
   const say = usePhrase();
   return usePart({
     render,
@@ -149,7 +149,7 @@ export const DoneDataAttributes = slotAttribute satisfies PartDataAttributes;
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
 export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
-  const { error } = useMathEditor();
+  const { error } = useOpenEquation();
   return usePart({
     render,
     ref,

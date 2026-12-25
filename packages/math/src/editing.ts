@@ -11,6 +11,7 @@ import {
   mapPos,
   isInCode,
   arrowIsForward,
+  type Popup,
 } from "@editor-components/core";
 import type { Node as PMNode, Fragment, Slice, NodeType, Schema } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -161,6 +162,19 @@ export const closeMath: Command = (state, dispatch) => {
   const open = openOf(state);
   const node = open && state.doc.nodeAt(open.pos);
   return !!node && closeMathTo(node.isBlock ? "select" : "after")(state, dispatch);
+};
+
+/**
+ * An equation open in a popover (`math({ edit: "popover" })`, the default) as a popup at it. One
+ * edited in place has none.
+ */
+export const mathEditor: Popup<MathEditing> = {
+  open: (state) => {
+    const open = mathEditingOf(state);
+    return open?.edit === "popover" ? open : null;
+  },
+  close: closeMath,
+  requires: { extension: "math()", has: (state) => key.getState(state) !== undefined },
 };
 
 export const closeMathTo =

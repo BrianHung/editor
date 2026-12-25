@@ -23,10 +23,13 @@ export function codeBlock(options: CodeBlockOptions & CodeBlockViewsOptions = {}
 }
 
 /**
- * Code blocks drawn with a header: the language, which opens the language menu (see
- * `useCodeLanguageMenu`), Copy and Wrap; and a block's caption, showing a placeholder while empty. Pass
+ * Code blocks drawn with a header: the language, which opens the language menu (`usePopup(codeBlock.languageMenu)`),
+ * Copy and Wrap; and a block's caption, showing a placeholder while empty. Pass
  * `header` to draw your own from `useCodeBlock()`, `preview` for what shows under the code, and
  * `lineNumbers` for a gutter of line numbers.
  */
 codeBlock.views = ({ header, preview, lineNumbers = false }: CodeBlockViewsOptions = {}) =>
   nodeComponents.of({ code_block: codeBlockView(header, preview, lineNumbers), code_caption: CodeCaptionView });
+
+/** The language menu as a popup, `codeBlock.languageMenu` from the root entry: `usePopup(codeBlock.languageMenu)`. */
+codeBlock.languageMenu = baseCodeBlock.languageMenu;

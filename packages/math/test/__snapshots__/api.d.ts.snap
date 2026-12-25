@@ -32,15 +32,18 @@ declare namespace math {
     var insertBlock: prosemirror_state.Command;
     var close: prosemirror_state.Command;
     var closeTo: (exit: MathExit) => _editor_components_core.Command;
+    var editor: _editor_components_core.Popup<MathEditing>;
     var insertInline: _editor_components_core.Command.Named;
 }
 export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, math };
 
 // ./react
 import * as react from "react";
-import { PartProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
-import { MathExit, MathOptions } from "@editor-components/math";
+import { PartProps } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
+import * as _editor_components_math from "@editor-components/math";
+import { MathOptions } from "@editor-components/math";
 declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
 declare const InputDataAttributes: {
     readonly slot: "data-slot";
@@ -62,21 +65,9 @@ declare const editor_InputDataAttributes: typeof InputDataAttributes;
 declare namespace editor {
     export { editor_Done as Done, editor_DoneDataAttributes as DoneDataAttributes, editor_ErrorMessage as ErrorMessage, editor_ErrorMessageDataAttributes as ErrorMessageDataAttributes, editor_Input as Input, editor_InputDataAttributes as InputDataAttributes };
 }
-interface MathCloseOptions extends CloseOptions {
-    exit?: MathExit | undefined;
-}
-interface UseMathEditor {
-    open: boolean;
-    latex: string;
-    block: boolean;
-    error: string | null;
-    setLatex: (latex: string) => void;
-    close: (options?: MathCloseOptions) => void;
-    anchor: VirtualAnchor | null;
-}
-declare function useMathEditor(): UseMathEditor;
 declare function math(options?: MathOptions): Extension;
 declare namespace math {
     var views: Extension;
+    var editor: _editor_components_core.Popup<_editor_components_math.MathEditing>;
 }
-export { type MathCloseOptions, editor as MathEditor, type UseMathEditor, math, useMathEditor };
+export { editor as MathEditor, math };

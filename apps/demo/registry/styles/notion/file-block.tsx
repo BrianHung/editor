@@ -2,13 +2,23 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { file, MediaBlock, type UseFileBlock, useFileBlock, useMediaPicker } from "@editor-components/media/react";
-import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { file, MediaBlock, type UseFileBlock, useFileBlock } from "@editor-components/media/react";
+import { mediaBlock } from "@editor-components/media";
+import { type NodeViewComponentProps, useEditorView, usePhrase, usePopup } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/registry/styles/notion/editor-menu";
-import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/registry/styles/notion/media-controls";
+import {
+  MediaLinkForm,
+  MediaPicker,
+  MediaUploadButton,
+  mediaButton,
+  mediaPickerActions,
+  mediaField,
+  mediaPrimary,
+  mediaSurface,
+} from "@/registry/styles/notion/media-controls";
 import { Input } from "@/components/ui/input";
 import { EditorPopoverContent } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
@@ -156,17 +166,18 @@ export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeVie
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
 export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useMediaPicker("file");
+  const picker = usePopup(mediaBlock.picker("file"));
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker);
   const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={say(picker.replacing ? "Replace file" : "Add a file")}
+      label={say(picker.target?.replacing ? "Replace file" : "Add a file")}
       data-slot="file-block-picker"
       className={className}
       {...props}
       tabs={[
-        { value: "upload", label: say("Upload"), content: <MediaUploadButton accept="" label={say("Choose a file")} onFile={(file) => picker.upload(file)} /> },
+        { value: "upload", label: say("Upload"), content: <MediaUploadButton accept="" label={say("Choose a file")} onFile={upload} /> },
         {
           value: "link",
           label: say("Link"),
@@ -176,7 +187,7 @@ export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof M
               submitLabel={say("Embed link")}
               hint={say("Works with a link to any file.")}
               error={say("Paste a link that starts with https://.")}
-              onSubmit={picker.submit}
+              onSubmit={submit}
             />
           ),
         },

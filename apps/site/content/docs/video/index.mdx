@@ -56,7 +56,7 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 <PackageManagers install="@editor-components/media" />
 
-The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and the `useMediaToolbar` and `useMediaPicker` hooks, which `useMediaToolbar("video")` limits to videos.
+The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and `useMediaToolbar`, which `useMediaToolbar("video")` limits to videos; the picker is `usePopup(mediaBlock.picker("video"))`.
 
 </TabPanel>
 
@@ -112,7 +112,7 @@ export function MyVideoToolbar() {
 }
 ```
 
-`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `useMediaPicker("video")`.
+`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `usePopup(mediaBlock.picker("video"))`.
 
 ## Examples
 
@@ -128,7 +128,7 @@ Three attributes place a media block:
 
 `aspectRatio` is width over height, so the block keeps its size before the file loads. The peer that inserts it reads it from the file or the link.
 
-A file uploads into a block already in the document. Its `upload` attribute holds the upload's id until it finishes, so every peer sees it uploading. The uploading peer also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block unchanged, with Retry on that peer. `useMediaToolbar` and `useMediaPicker` work for every media block, and the `MediaBlock` parts draw your own.
+A file uploads into a block already in the document. Its `upload` attribute holds the upload's id until it finishes, so every peer sees it uploading. The uploading peer also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block unchanged, with Retry on that peer. `useMediaToolbar` and `usePopup(mediaBlock.picker(kind))` work for every media block, and the `MediaBlock` parts draw your own.
 
 <DefList rows={api.mediaCommands} />
 

@@ -5,7 +5,7 @@ import { joinProps, type NodeViewComponentProps, useEditorState, useNodeView } f
 import { useIsNodeSelected, useNodePos } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";
 import { type ResolvedDateValue, dateMentions } from "@editor-components/mentions/dates";
-import { useToday } from "./use-date-picker";
+import { useToday } from "./use-today";
 
 /** Whether an icon is a picture's address rather than an emoji. */
 const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);

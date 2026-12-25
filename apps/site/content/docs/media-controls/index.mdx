@@ -78,7 +78,9 @@ export function AudioToolbar() {
 ## Composition
 
 ```tsx
-import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
+import { mediaBlock } from "@editor-components/media";
+import { useMediaToolbar } from "@editor-components/media/react";
+import { useEditorView, usePopup } from "@editor-components/react";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -89,11 +91,13 @@ import {
   MediaToolbar,
   MediaUploadButton,
   MediaViewOriginal,
+  mediaPickerActions,
 } from "@/components/ui/media-controls";
 
 function Controls() {
   const toolbar = useMediaToolbar();
-  const picker = useMediaPicker();
+  const picker = usePopup(mediaBlock.picker());
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker);
   return (
     <>
       <MediaToolbar toolbar={toolbar} label="Media">
@@ -107,11 +111,11 @@ function Controls() {
         picker={picker}
         label="Add a file"
         tabs={[
-          { value: "upload", label: "Upload", content: <MediaUploadButton accept="*/*" label="Choose a file" onFile={picker.upload} /> },
+          { value: "upload", label: "Upload", content: <MediaUploadButton accept="*/*" label="Choose a file" onFile={upload} /> },
           {
             value: "link",
             label: "Link",
-            content: <MediaLinkForm placeholder="Paste the link…" submitLabel="Add" error="That isn't a link." onSubmit={picker.submit} />,
+            content: <MediaLinkForm placeholder="Paste the link…" submitLabel="Add" error="That isn't a link." onSubmit={submit} />,
           },
         ]}
       />

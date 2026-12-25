@@ -18,15 +18,15 @@ KaTeX is included. It loads in its own chunk when the first equation is drawn. I
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { MathEditor, math, useMathEditor } from "@editor-components/math/react";
+import { MathEditor, math } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
-import { Editor } from "@editor-components/react";
+import { Editor, usePopup } from "@editor-components/react";
 import "@editor-components/math/katex.css";
 
 const extension = [basicSetup(), math()];
 
 function EquationPopover() {
-  const { open, anchor, close } = useMathEditor();
+  const { open, anchor, close } = usePopup(math.editor);
   return (
     <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close({ focus: reason === "escape-key" })}>
       <Popover.Portal>
@@ -92,7 +92,7 @@ Commands: `math.insertInline`, `math.insertBlock`, `math.openAt(pos, { select })
 
 `@editor-components/math` has no React. The open equation has a node decoration with `data-editing` set to its mode, so any node view can show it.
 
-The `/react` entry has `math()` with the KaTeX views (`math.views` alone), the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`), and `useMathEditor()`, which returns `open` and an `anchor`. The registry's `math-editor` component is the example above, styled.
+The `/react` entry has `math()` with the KaTeX views (`math.views` alone), the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`), and `math.editor`, the open equation as a popup: `usePopup(math.editor)` returns `open`, the equation as `target` and an `anchor`. The registry's `math-editor` component is the example above, styled.
 
 The views are `[data-node=math-inline]` and `[data-node=math-block]`, with `data-empty`, `data-editing`, `data-invalid`, and `data-loading` while KaTeX loads. Inside, `[data-slot=math-render]` is the equation, with MathML for screen readers, and `[data-slot=math-source]` is the source during in-place editing. An equation with nothing to render shows `[data-slot=math-placeholder]`. Its text is phrases, translated with core's `phrases` facet.
 
