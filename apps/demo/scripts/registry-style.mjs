@@ -89,12 +89,7 @@ function edits(code, file, style) {
   const visit = (node) => {
     // a cn-* hook in a class string: the style's classes, merged into its cn() call's strings
     const lit = piece(node);
-    // the text's classes (`cn-text-*`, registry/editor-text.ts): a style gives them whole, resolved with the base's
-    const text = lit && hooksIn(lit.text).find((c) => c.startsWith("cn-text-") && c in style);
-    if (text) {
-      const merged = `${style[text]} ${text}`.trim();
-      out.push({ start: lit.getStart(source), end: lit.getEnd(), text: ts.isStringLiteral(lit) ? quote(merged) : written(lit, merged) });
-    } else if (lit && /(^|\s)cn-[a-z0-9-]+/.test(lit.text)) {
+    if (lit && /(^|\s)cn-[a-z0-9-]+/.test(lit.text)) {
       const hooks = hooksIn(lit.text).filter((c) => style[c]);
       if (hooks.length) {
         const call = cnCall(lit.parent);

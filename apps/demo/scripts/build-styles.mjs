@@ -7,7 +7,9 @@
 // (registry-style.mjs), and every module between them and what shows the style, its block and the
 // gallery's surfaces, importing the copies: `registry/styles/<style>/<file>` for the registry's
 // files and the block's, `src/styles/<style>/<file>` for the site's. A module the style doesn't
-// reach stays the one module, so a context in it is shared. `--check` fails when a copy is out of date
+// reach stays the one module, so a context in it is shared. A copy a style writes itself, with no
+// header, is its own: kept as it is, and imported by the copies around it, as the text's classes
+// (`registry/styles/<style>/editor-text.ts`) are. `--check` fails when a copy is out of date
 // (`npm run check`).
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
@@ -22,6 +24,7 @@ const STYLES = { notion: "notion-page", linear: "linear-issue", slack: "slack-co
 // and a scene's (`src/styles/<style>/scene.tsx`) parts, which it imports from the style's copies.
 const SHOWN_IN = ["pages/gallery/surfaces.tsx"];
 const check = process.argv.includes("--check");
+const WRITTEN = "written by `npm run build:styles`";
 
 /** A style's map, from its module: `export default { … } satisfies …`. */
 export function readStyle(style) {
@@ -52,15 +55,21 @@ const importsOf = (code) => [...code.matchAll(IMPORT), ...code.matchAll(SIDE_IMP
  * what shows a style (the kit, the showcase) are shared by every style, so the closure stays in the registry. */
 const isPart = (path) =>
   path.startsWith(registry) && !path.startsWith(join(registry, "blocks")) && !path.startsWith(join(registry, "styles")) && /\.tsx?$/.test(path);
-/** The modules a style restyles: their own hooks, or a module they import. */
-function restyledSet(map) {
+/** A style's own copy of a registry part, which it writes itself, if it has one. */
+function ownCopy(style, path) {
+  const at = join(registry, "styles", style, basename(path));
+  return isPart(path) && existsSync(at) && !readFileSync(at, "utf8").includes(WRITTEN) ? at : undefined;
+}
+
+/** The modules a style restyles: its own copies, their own hooks, or a module they import. */
+function restyledSet(style, map) {
   const memo = new Map();
   const visit = (path, stack = new Set()) => {
     if (memo.has(path)) return memo.get(path);
     if (stack.has(path)) return false;
     stack.add(path);
     const code = readFileSync(path, "utf8");
-    let yes = [...hooksOf(code, path)].some((hook) => map[hook] || (hook.startsWith("cn-text-") && hook in map));
+    let yes = Boolean(ownCopy(style, path)) || [...hooksOf(code, path)].some((hook) => map[hook]);
     for (const spec of importsOf(code)) {
       const target = resolve(spec, path);
       if (target && isPart(target) && visit(target, stack)) yes = true;
@@ -82,13 +91,13 @@ function copyOf(style, path) {
 const written = new Map();
 for (const [style, block] of Object.entries(STYLES)) {
   const map = readStyle(style);
-  const restyled = restyledSet(map);
+  const restyled = restyledSet(style, map);
   const blockDir = join(registry, "blocks", block);
   // and the parts a style's own scene imports as the style's copies
   const own = join(src, "styles", style);
   const sceneImports = (existsSync(own) ? readdirSync(own) : [])
     .map((f) => join(own, f))
-    .filter((f) => /\.tsx?$/.test(f) && !readFileSync(f, "utf8").includes("written by `npm run build:styles`"))
+    .filter((f) => /\.tsx?$/.test(f) && !readFileSync(f, "utf8").includes(WRITTEN))
     .flatMap((f) => importsOf(readFileSync(f, "utf8")))
     .filter((spec) => spec.startsWith(`@/registry/styles/${style}/`))
     .map((spec) => file(join(registry, spec.slice(`@/registry/styles/${style}/`.length))))
@@ -116,6 +125,7 @@ for (const [style, block] of Object.entries(STYLES)) {
     }
   }
   for (const path of copied) {
+    if (ownCopy(style, path)) continue;
     const to = copyOf(style, path);
     let code = readFileSync(path, "utf8");
     if (!path.startsWith(blockDir)) code = applyStyle(code, map, path);
@@ -148,7 +158,7 @@ for (const dir of dirs) {
   if (!existsSync(dir)) continue;
   for (const f of readdirSync(dir)) {
     const path = join(dir, f);
-    if (!/\.tsx?$/.test(f) || !readFileSync(path, "utf8").includes("written by `npm run build:styles`")) continue;
+    if (!/\.tsx?$/.test(f) || !readFileSync(path, "utf8").includes(WRITTEN)) continue;
     if (!written.has(path)) stale.push(path);
   }
 }

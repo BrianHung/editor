@@ -68,7 +68,9 @@ for (const sheet of stylesheets())
 // The token docs, which tokens.css publishes, and the grouping they describe.
 const manifest = "packages/react/src/styles/tokens.ts";
 for (const problem of tokenDocProblems(tokenGroups)) problems.push(`${manifest}: ${problem}`);
-for (const problem of strayTokens(tokenGroups, usedIn)) problems.push(`${manifest}: ${problem}`);
+// The table of contents sets its entries' depth and reads it alone; the text no longer restyles its entries.
+const ownedByOnePart = new Set(["--editor-toc-depth"]);
+for (const problem of strayTokens(tokenGroups, usedIn, ownedByOnePart)) problems.push(`${manifest}: ${problem}`);
 // The packages ship no CSS but the tokens: what editing needs the editor sets on its elements.
 const shipped = new Set(["@editor-components/react ./tokens.css", "@editor-components/react ./theme.css", "@editor-components/math ./katex.css"]);
 for (const dir of packageDirs()) {
