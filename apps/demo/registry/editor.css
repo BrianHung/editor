@@ -102,6 +102,7 @@
 
   /* An inline equation at the text's own size, not KaTeX's 1.21em; important, as KaTeX's sheet is unlayered. */
   :where([data-node="math-inline"]) .katex {
+    /* biome-ignore lint/complexity/noImportantStyles: KaTeX's own sheet is unlayered, so a layered rule needs it to win. */
     font-size: 1em !important;
   }
   /* KaTeX's hidden MathML sits at the line's top, above the smaller equation: held inside its box, so
