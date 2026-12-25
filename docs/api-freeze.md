@@ -1127,11 +1127,15 @@ never the schema's; and every binding applies a dispatch with one function.
 | toolbar/react | `useToolbar` took every key and focus that React bubbled to it, a portaled menu's too; Tab from a floating toolbar was the browser's | `useToolbar` answers only to its own items; `useBubbleMenu`'s popup sends Tab to the page's next stop after the editor (or back to the text), and Shift+Tab to the text | A menu a toolbar button opens walks by its own keys, and Tab never leaves focus on the page. |
 | core | a key on a node view's button ran the editor's keymap (Enter split the block and cancelled the press) | a key whose target is a control in the text (focusable and not editable) is the control's | One rule for every node view's control, rather than a `stopEvent` on each. |
 
-### Round a11: marks drawn one way
+### Round a11: marks drawn one way, dark by `.dark`
 
 | Package | Before | After | Reason |
 |---|---|---|---|
 | core/binding | (none) | `attributedMarkSpec(mark, inline, list)` | What a mark given `markAttributes` is drawn as, for the view's own mark views and a framework's components alike. |
+| react | (none) | `--editor-comment`, `--editor-inserted` | A comment's highlight and a suggestion's inserted text, which shadcn has no variable for; deleted text reads `--destructive`. 41 tokens. |
+| react | `tokens.css` defaults in `light-dark()`, which follows `color-scheme` | light on `:where(:root)`, dark under `:where(.dark)`; `TokenSpec.dark` | The defaults switch with shadcn/ui's `.dark` class alone. |
+| react | `tokens.stylex` left out every token with no default | every token; one with no default is `initial`, which leaves it unset | A StyleX style can read and set every token. StyleX has no class condition, so its dark defaults stay `light-dark()`. |
+| extensions/color | `color.paletteCSS` wrote `light-dark()` | the light values on `selector`, the dark ones under `.dark` on it or above it | As shadcn/ui themes dark. |
 | react | `Editor.Static` drew marks with the extension's `markComponents` alone, so `Message.Root` and every read-only document lost `markAttributes` | `Editor.Static`, `Editor.Root` and an owned view all draw with `viewComponentsOf(state)` | One path from a look to a mark's element, whichever `<ProseMirror>` draws it. |
 
 ## Frozen surface

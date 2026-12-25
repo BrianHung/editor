@@ -76,17 +76,24 @@ export type Palette = Readonly<Record<string, PaletteEntry>>;
 export const paletteLabel = (palette: Palette, name: string) =>
   (Object.hasOwn(palette, name) ? palette[name]?.label : undefined) ?? name.charAt(0).toUpperCase() + name.slice(1);
 
-const cssValue = (value: PaletteValue) => (typeof value === "string" ? value : `light-dark(${value.light}, ${value.dark})`);
+const ROOT = ":where(:root)";
 
-export function paletteCSS(palette: Palette, selector = ":where(:root)"): string {
-  const lines: string[] = [];
+/** Where shadcn/ui's dark theme is on: `.dark` on `selector` or above it, or anywhere for the root's. */
+const darkOf = (selector: string) => (selector === ROOT ? ":where(.dark)" : `:where(.dark) :is(${selector}), :is(${selector}):where(.dark)`);
+
+export function paletteCSS(palette: Palette, selector = ROOT): string {
+  const light: string[] = [];
+  const dark: string[] = [];
   for (const [name, entry] of Object.entries(palette)) {
     for (const kind of KINDS) {
       const value = entry[kind];
-      if (value !== undefined) lines.push(`  --editor-${kind}-${name}: ${cssValue(value)};`);
+      if (value === undefined) continue;
+      light.push(`  --editor-${kind}-${name}: ${typeof value === "string" ? value : value.light};`);
+      if (typeof value !== "string") dark.push(`  --editor-${kind}-${name}: ${value.dark};`);
     }
   }
-  return `${selector} {\n${lines.join("\n")}\n}\n`;
+  const block = (on: string, lines: string[]) => `${on} {\n${lines.join("\n")}\n}\n`;
+  return block(selector, light) + (dark.length ? block(darkOf(selector), dark) : "");
 }
 
 /**

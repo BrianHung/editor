@@ -13,13 +13,16 @@ function shown(value: string): string {
   return pair ? `${code(pair[1] ?? "")} / ${code(pair[2] ?? "")}` : code(value.trim());
 }
 
+/** A token's defaults: light, then dark under `.dark` where it has one. */
+const defaults = (value: string, dark: string | undefined) => (dark === undefined ? shown(value) : `${code(value)} / ${code(dark)}`);
+
 /** Each group's rows, under its heading: the token, its default and what it styles. */
 export function tokenTables(): Record<string, string[][]> {
   const tables: Record<string, string[][]> = {};
   for (const { heading, tokens } of tokenGroups)
-    tables[heading] = tokens.map(({ name, value, fallback, reads, doc = "" }) => [
+    tables[heading] = tokens.map(({ name, value, dark, fallback, reads, doc = "" }) => [
       code(name),
-      value !== undefined ? shown(value) : fallback ? `unset, falls back to ${code(fallback)}` : reads ? `unset, reads ${shown(reads)}` : "unset",
+      value !== undefined ? defaults(value, dark) : fallback ? `unset, falls back to ${code(fallback)}` : reads ? `unset, reads ${shown(reads)}` : "unset",
       doc,
     ]);
   return tables;
@@ -30,7 +33,7 @@ const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.
 /** Each token's default as the tables show it, for those that have one. */
 function tokenIndex(): Map<string, string | undefined> {
   const index = new Map<string, string | undefined>();
-  for (const { tokens } of tokenGroups) for (const { name, value } of tokens) index.set(name, value === undefined ? undefined : shown(value));
+  for (const { tokens } of tokenGroups) for (const { name, value, dark } of tokens) index.set(name, value === undefined ? undefined : defaults(value, dark));
   return index;
 }
 

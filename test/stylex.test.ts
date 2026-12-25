@@ -50,6 +50,9 @@ test("tokens.stylex compiles to the editor's variables", async () => {
   expect(code).toContain('"--editor-font-size": "var(--editor-font-size)"');
   expect(css).toMatch(/--editor-font-size:1rem/);
   expect(css).toMatch(/--editor-block-gap:0\.125rem/);
+  // A token with no default is there too, left unset, so a read of it falls back.
+  expect(code).toContain('"--editor-page-wide-width": "var(--editor-page-wide-width)"');
+  expect(css).toMatch(/--editor-page-wide-width:initial/);
 });
 
 test("the Styling page's StyleX sample compiles", async () => {

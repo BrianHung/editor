@@ -49,7 +49,7 @@ export function tokensCss(groups: readonly TokenGroup[] = tokenGroups): string {
   const body = groups.map(groupCss).flatMap((lines, i) => (i ? ["", ...lines] : lines));
   return [
     comment(
-      `${NOTE} The editor's style, as component tokens. Every part reads these; set any of them on an ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has them, and otherwise follow the light or dark color scheme. Every token is in the \`editor-components.tokens\` layer, so one you set yourself, on :root or closer, wins.`,
+      `${NOTE} The editor's style, as component tokens. Every part reads these; set any of them on an ancestor (or :root) to restyle it. Defaults read shadcn/ui's theme variables where the page has them, and are dark under shadcn's \`.dark\`. Every token is in the \`editor-components.tokens\` layer, so one you set yourself, on :root or closer, wins.`,
       "",
     ),
     `@layer ${LAYERS.map((layer) => `editor-components.${layer}`).join(", ")};`,
@@ -58,21 +58,31 @@ export function tokensCss(groups: readonly TokenGroup[] = tokenGroups): string {
     "  :where(:root) {",
     ...body,
     "  }",
+    "",
+    comment("# Under shadcn/ui's dark theme: the class `.dark` on the root or any element above the editor.", "  "),
+    "  :where(.dark) {",
+    ...groups.flatMap((group) => group.tokens.flatMap(({ name, dark }) => (dark === undefined ? [] : [`    ${name}: ${dark};`]))),
+    "  }",
     "}",
     "",
   ].join("\n");
 }
 
-/** `stylex.defineVars` with the same names and defaults, so a StyleX style and tokens.css read the same variables. */
+/**
+ * A token's default for StyleX, whose variables take no class condition: light and dark in one
+ * `light-dark()`, and an unset token `initial`, the value that leaves it unset, so a read falls back.
+ */
+const stylexValue = ({ value, dark }: TokenGroup["tokens"][number]) =>
+  value === undefined ? "initial" : dark === undefined ? value : `light-dark(${value}, ${dark})`;
+
+/** `stylex.defineVars` with every token and its default, so a StyleX style and tokens.css read the same variables. */
 export function tokensStylex(groups: readonly TokenGroup[] = tokenGroups): string {
-  const lines = groups.flatMap((group) =>
-    group.tokens.flatMap(({ name, value }) => (value === undefined ? [] : [`  ${JSON.stringify(name)}: ${JSON.stringify(value)},`])),
-  );
+  const lines = groups.flatMap((group) => group.tokens.map((token) => `  ${JSON.stringify(token.name)}: ${JSON.stringify(stylexValue(token))},`));
   return [
     `/* ${NOTE} */`,
     'import * as stylex from "@stylexjs/stylex";',
     "",
-    '/** The editor\'s tokens for StyleX, named as in tokens.css: `color: tokens["--editor-foreground"]`. */',
+    '/** The editor\'s tokens for StyleX, named as in tokens.css: `fontSize: tokens["--editor-font-size"]`. */',
     `export const tokens = stylex.defineVars({\n${lines.join("\n")}\n});`,
     "",
   ].join("\n");

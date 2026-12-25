@@ -1,6 +1,7 @@
 /*
  * The editor's own variables, beside shadcn/ui's: the few things a document has that shadcn has no word
- * for (its text size, the gap between blocks, the page's column, the selection, code's colors), and
+ * for (its text size, the gap between blocks, the page's column, the selection, a comment's highlight
+ * and a suggestion's text, code's colors), and
  * the values a part sets as it runs. Everything else is a class in the component you own, reading
  * shadcn's variables (--background, --popover, --border, --ring, --radius), so the editor takes your
  * shadcn theme. tokens.css (the defaults)
@@ -17,6 +18,8 @@ export interface TokenSpec<Name extends TokenName = TokenName> {
   readonly name: Name;
   /** The default tokens.css sets on the root. None leaves the token unset, for a look to set. */
   readonly value?: string;
+  /** Its default under `.dark`, shadcn/ui's dark theme, where that differs from `value`. */
+  readonly dark?: string;
   /** The token read in its place while it is unset. */
   readonly fallback?: TokenName;
   /** What a part reads in its place while it is unset, when that is no token: a shadcn/ui variable or a value. */
@@ -52,24 +55,38 @@ const groups = [
       doc: "The one tint on what is selected whole: blocks, an image, an equation, text while focus is in a menu. The drop line draws it at three times its alpha. By default it is --primary's hue at 16%, and blue where --primary is gray (the Neutral, Stone and Zinc bases), so a selection never reads as gray.",
     },
   ]),
+  group("Comments and suggestions", [
+    {
+      name: "--editor-comment",
+      value: "oklch(0.905 0.182 98.111 / 40%)",
+      dark: "oklch(0.795 0.184 86.047 / 25%)",
+      doc: "The highlight on text a comment is on.",
+    },
+    {
+      name: "--editor-inserted",
+      value: "oklch(0.527 0.154 150.069)",
+      dark: "oklch(0.792 0.209 151.711)",
+      doc: "Text a suggestion inserts; what it deletes reads --destructive.",
+    },
+  ]),
   group("Code's colors, by kind of token (@editor-components/code-highlights)", [
     { name: "--editor-code-text", value: "currentColor", doc: "Code that is none of the kinds below." },
     { name: "--editor-code-comment", value: "#737373", doc: "Comments." },
     { name: "--editor-code-comment-font-style", doc: "Comments' font style, such as `italic`. Without it, the code's own." },
-    { name: "--editor-code-keyword", value: "light-dark(#d32a61, #ff678d)", doc: "Keywords: `const`, `if`, `return`." },
+    { name: "--editor-code-keyword", value: "#d32a61", dark: "#ff678d", doc: "Keywords: `const`, `if`, `return`." },
     { name: "--editor-code-operator", value: "#08c0ef", doc: "Operators: `=`, `+`, `=>`." },
     { name: "--editor-code-punctuation", value: "#636363", doc: "Brackets, commas and semicolons." },
-    { name: "--editor-code-string", value: "light-dark(#199f43, #5ecc71)", doc: "Strings." },
-    { name: "--editor-code-regex", value: "light-dark(#17a5af, #64d1db)", doc: "Regular expressions." },
-    { name: "--editor-code-number", value: "light-dark(#1ca1c7, #68cdf2)", doc: "Numbers." },
-    { name: "--editor-code-constant", value: "light-dark(#d5a910, #ffd452)", doc: "Constants: `true`, `null`, and names in capitals." },
-    { name: "--editor-code-function", value: "light-dark(#693acf, #9d6afb)", doc: "Functions where they are called or defined." },
-    { name: "--editor-code-type", value: "light-dark(#a631be, #d568ea)", doc: "Types." },
+    { name: "--editor-code-string", value: "#199f43", dark: "#5ecc71", doc: "Strings." },
+    { name: "--editor-code-regex", value: "#17a5af", dark: "#64d1db", doc: "Regular expressions." },
+    { name: "--editor-code-number", value: "#1ca1c7", dark: "#68cdf2", doc: "Numbers." },
+    { name: "--editor-code-constant", value: "#d5a910", dark: "#ffd452", doc: "Constants: `true`, `null`, and names in capitals." },
+    { name: "--editor-code-function", value: "#693acf", dark: "#9d6afb", doc: "Functions where they are called or defined." },
+    { name: "--editor-code-type", value: "#a631be", dark: "#d568ea", doc: "Types." },
     { name: "--editor-code-class", doc: "A class where one is named or made: `class Foo`, `new Foo`. Without it, the type's color." },
-    { name: "--editor-code-variable", value: "light-dark(#d47628, #ffa359)", doc: "Variables." },
-    { name: "--editor-code-property", value: "light-dark(#d47628, #ffa359)", doc: "Properties: the `b` in `a.b`." },
-    { name: "--editor-code-attribute", value: "light-dark(#18a46c, #60d199)", doc: "Attributes in markup." },
-    { name: "--editor-code-tag", value: "light-dark(#d5512f, #ff855e)", doc: "Tags in markup." },
+    { name: "--editor-code-variable", value: "#d47628", dark: "#ffa359", doc: "Variables." },
+    { name: "--editor-code-property", value: "#d47628", dark: "#ffa359", doc: "Properties: the `b` in `a.b`." },
+    { name: "--editor-code-attribute", value: "#18a46c", dark: "#60d199", doc: "Attributes in markup." },
+    { name: "--editor-code-tag", value: "#d5512f", dark: "#ff855e", doc: "Tags in markup." },
   ]),
   group("Set by the parts as they run, not themed", [
     { name: "--editor-table-sticky-top", value: "0px", doc: "How far below the top of the scrolling box it stays: room for an app's own bar." },

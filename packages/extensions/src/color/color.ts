@@ -359,8 +359,8 @@ color.matchPalette = matchPalette;
 
 /**
  * A palette as CSS: `--editor-color-<name>` and `--editor-background-<name>` on `selector` (default
- * `:where(:root)`), each `light-dark()` where it has two, so the `color-scheme` of where it is drawn
- * picks one. Put it in a `<style>`, or a stylesheet at build time.
+ * `:where(:root)`), and an entry's dark values again under shadcn/ui's `.dark`, on that element or
+ * above it. Put it in a `<style>`, or a stylesheet at build time.
  */
 color.paletteCSS = paletteCSS;
 

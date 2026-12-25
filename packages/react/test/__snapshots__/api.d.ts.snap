@@ -199,6 +199,7 @@ type TokenName = `--editor-${string}`;
 interface TokenSpec<Name extends TokenName = TokenName> {
     readonly name: Name;
     readonly value?: string;
+    readonly dark?: string;
     readonly fallback?: TokenName;
     readonly reads?: string;
     readonly doc?: string;
@@ -207,7 +208,7 @@ interface TokenGroup<Name extends TokenName = TokenName> {
     readonly heading: string;
     readonly tokens: readonly TokenSpec<Name>[];
 }
-declare const groups: (TokenGroup<"--editor-font-size" | "--editor-line-height"> | TokenGroup<"--editor-block-gap"> | TokenGroup<"--editor-page-content-width" | "--editor-page-wide-width" | "--editor-page-gutter"> | TokenGroup<"--editor-selected"> | TokenGroup<"--editor-code-text" | "--editor-code-comment" | "--editor-code-comment-font-style" | "--editor-code-keyword" | "--editor-code-operator" | "--editor-code-punctuation" | "--editor-code-string" | "--editor-code-regex" | "--editor-code-number" | "--editor-code-constant" | "--editor-code-function" | "--editor-code-type" | "--editor-code-class" | "--editor-code-variable" | "--editor-code-property" | "--editor-code-attribute" | "--editor-code-tag"> | TokenGroup<"--editor-table-sticky-top" | "--editor-table-header-offset" | "--editor-toc-depth" | "--editor-collab-color" | "--editor-code-theme-background" | "--editor-code-theme-foreground" | "--editor-media-width" | "--editor-media-height" | "--editor-media-aspect" | "--editor-column-width" | "--editor-column-preview-width" | "--editor-fade" | "--editor-fade-start" | "--editor-fade-end" | "--editor-page-inset">)[];
+declare const groups: (TokenGroup<"--editor-font-size" | "--editor-line-height"> | TokenGroup<"--editor-block-gap"> | TokenGroup<"--editor-page-content-width" | "--editor-page-wide-width" | "--editor-page-gutter"> | TokenGroup<"--editor-selected"> | TokenGroup<"--editor-comment" | "--editor-inserted"> | TokenGroup<"--editor-code-text" | "--editor-code-comment" | "--editor-code-comment-font-style" | "--editor-code-keyword" | "--editor-code-operator" | "--editor-code-punctuation" | "--editor-code-string" | "--editor-code-regex" | "--editor-code-number" | "--editor-code-constant" | "--editor-code-function" | "--editor-code-type" | "--editor-code-class" | "--editor-code-variable" | "--editor-code-property" | "--editor-code-attribute" | "--editor-code-tag"> | TokenGroup<"--editor-table-sticky-top" | "--editor-table-header-offset" | "--editor-toc-depth" | "--editor-collab-color" | "--editor-code-theme-background" | "--editor-code-theme-foreground" | "--editor-media-width" | "--editor-media-height" | "--editor-media-aspect" | "--editor-column-width" | "--editor-column-preview-width" | "--editor-fade" | "--editor-fade-start" | "--editor-fade-end" | "--editor-page-inset">)[];
 declare const tokenGroups: readonly TokenGroup[];
 type Declared = (typeof groups)[number] extends TokenGroup<infer Name> ? Name : never;
 type EditorToken = Declared;
@@ -222,10 +223,14 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-line-height": string;
     "--editor-block-gap": string;
     "--editor-page-content-width": string;
+    "--editor-page-wide-width": string;
     "--editor-page-gutter": string;
     "--editor-selected": string;
+    "--editor-comment": string;
+    "--editor-inserted": string;
     "--editor-code-text": string;
     "--editor-code-comment": string;
+    "--editor-code-comment-font-style": string;
     "--editor-code-keyword": string;
     "--editor-code-operator": string;
     "--editor-code-punctuation": string;
@@ -235,10 +240,25 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-code-constant": string;
     "--editor-code-function": string;
     "--editor-code-type": string;
+    "--editor-code-class": string;
     "--editor-code-variable": string;
     "--editor-code-property": string;
     "--editor-code-attribute": string;
     "--editor-code-tag": string;
     "--editor-table-sticky-top": string;
+    "--editor-table-header-offset": string;
+    "--editor-toc-depth": string;
+    "--editor-collab-color": string;
+    "--editor-code-theme-background": string;
+    "--editor-code-theme-foreground": string;
+    "--editor-media-width": string;
+    "--editor-media-height": string;
+    "--editor-media-aspect": string;
+    "--editor-column-width": string;
+    "--editor-column-preview-width": string;
+    "--editor-fade": string;
+    "--editor-fade-start": string;
+    "--editor-fade-end": string;
+    "--editor-page-inset": string;
 }>, symbol>;
 export { tokens };
