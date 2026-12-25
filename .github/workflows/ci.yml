@@ -47,9 +47,6 @@ jobs:
         run: npm run check:exports
       - name: Every tarball holds what it should
         run: npm run check:pack
-      # check:install screenshots the looks in the stock shadcn app, light and dark
-      - name: Install the browser
-        run: npx playwright install --with-deps chromium
       - name: The documented quickstarts install from the tarballs and build
         run: npm run check:install
       - name: Registry is up to date
