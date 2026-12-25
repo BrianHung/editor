@@ -7,7 +7,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { Editor, ownedView, useEditorDispatch, useEditorView, viewComponentsOf } from "../src";
 
 afterEach(cleanup);
@@ -65,6 +65,7 @@ test("a node's parts take their classes with no wrapper", async () => {
     "checklist-box": { class: "look-box" },
     "checklist-text": { class: "look-text" },
   });
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
     <Editor.Root
       extension={union(basicSetup(), callout(), checklist(), parts)}
@@ -85,4 +86,7 @@ test("a node's parts take their classes with no wrapper", async () => {
   // typing in the body edits the callout, drawn by the same element
   await act(async () => void view.dispatch(view.state.tr.insertText("!", 6)));
   expect(view.dom.querySelector("aside.look-callout .look-body")?.textContent).toBe("Note!");
+  // and React has nothing to say of the islands ProseMirror keeps (the box is uneditable)
+  expect(errors).not.toHaveBeenCalled();
+  errors.mockRestore();
 });

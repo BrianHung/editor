@@ -156,6 +156,8 @@ function reactProps(attrs: Readonly<Record<string, unknown>>): Record<string, un
     if (name === "style") out.style = styleObject(String(value));
     else out[propNames[name] ?? name] = value;
   }
+  // ProseMirror, not React, keeps what is in an uneditable island of the document (a to-do's box).
+  if (out.contentEditable != null) out.suppressContentEditableWarning = true;
   return out;
 }
 
