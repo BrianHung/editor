@@ -37,7 +37,7 @@ test("BlockHandle.Add respects a prevented onClick", async () => {
   await act(async () => {});
   view.posAtCoords = () => ({ pos: 1, inside: -1, affinity: 0 });
   await act(async () => {
-    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Add a block below" })));

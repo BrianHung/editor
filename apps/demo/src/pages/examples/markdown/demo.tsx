@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { callout } from "@editor-components/extensions/callout";
 import { markdownCopy, markdownPaste, markdownOf } from "@editor-components/markdown";
 import { math } from "@editor-components/math/react";
-import { table } from "@editor-components/table";
+import { table } from "@editor-components/table/react";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { editorText } from "@/components/editor-text";

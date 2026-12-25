@@ -2,8 +2,8 @@ import {
   Command,
   StateEffect,
   plugin,
+  PointerHover,
   Prec,
-  requestMeasure,
   transactionListener,
   type TransactionUpdate,
   ViewPlugin,
@@ -95,22 +95,6 @@ export interface BlockHover {
   subscribe(listener: () => void): () => void;
 }
 
-/** The block under the pointer, written only by the handle's plugin view. */
-class Hover implements BlockHover {
-  private value: number | null = null;
-  private listeners = new Set<() => void>();
-  get = (): number | null => this.value;
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
-  set(value: number | null) {
-    if (value === this.value) return;
-    this.value = value;
-    for (const listener of this.listeners) listener();
-  }
-}
-
 const blockHoverOf = (view: EditorView): BlockHover | null => handles.get(view)?.hover ?? null;
 
 /** Whether an event is a drag's, from any window. */
@@ -176,30 +160,27 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
 
 /** The plugin view that follows the pointer to the block under it and ends a block's drag however it ends. */
 class HandleView implements PluginView {
-  readonly hover = new Hover();
-  /** Where the pointer is, for the next measure to find the block under; null when nothing should follow it. */
-  private point: { x: number; y: number } | null = null;
+  /**
+   * The block under the pointer, over the editor alone, left as it is while a button is held. A tap
+   * shows the tapped block's handle where it ends, so the block's menu is a tap away on a phone too.
+   */
+  readonly hover: PointerHover<number>;
   /** A drag's picture, put in the page for the browser to take, and the timer that takes it away. */
   private image: { element: Element; timer: number } | null = null;
-  private pressed = false;
-  /** The last pointer was a finger, which hovers nothing. */
-  private touch = false;
-  private readonly canHover: MediaQueryList | undefined;
   private listening = false;
 
   constructor(
     private readonly view: EditorView,
     private readonly win: Window & typeof globalThis,
   ) {
-    // A finger hovers nothing, nor does a device whose primary pointer can't hover, whatever pointer
-    // the events claim. A tap shows the tapped block's handle instead, from the mouse events it fires
-    // once it ends, so the block's menu is a tap away on a phone too.
-    this.canHover = this.win.matchMedia?.("(hover: hover)");
-    view.dom.addEventListener("mousemove", this.move);
-    this.win.addEventListener("pointerdown", this.pointer, true);
-    this.win.addEventListener("pointermove", this.pointer, true);
-    this.win.addEventListener("mousedown", this.down, true);
-    this.win.addEventListener("mouseup", this.up, true);
+    this.hover = new PointerHover<number>(view, {
+      pressed: "pause",
+      taps: true,
+      find: (view, point) => {
+        if (!point || view.composing || key.getState(view.state)?.dragging !== false) return undefined;
+        return blockAtPoint(view, point.x, point.y);
+      },
+    });
   }
 
   update() {
@@ -207,19 +188,10 @@ class HandleView implements PluginView {
   }
 
   destroy() {
-    this.point = null;
     this.dropImage();
     this.hover.set(null);
-    this.view.dom.removeEventListener("mousemove", this.move);
-    this.win.removeEventListener("pointerdown", this.pointer, true);
-    this.win.removeEventListener("pointermove", this.pointer, true);
-    this.win.removeEventListener("mousedown", this.down, true);
-    this.win.removeEventListener("mouseup", this.up, true);
+    this.hover.destroy();
     this.listenWhileDragging(false);
-  }
-
-  private hovers() {
-    return !this.touch && (this.canHover?.matches ?? true);
   }
 
   /** Remove a drag's picture once the browser has taken it: in the next task of the editor's window. */
@@ -234,45 +206,6 @@ class HandleView implements PluginView {
     this.image.element.remove();
     this.image = null;
   }
-
-  /** In the view's next measure, find the block under the pointer at (`x`, `y`) and hover it. */
-  private follow(x: number, y: number) {
-    this.point = { x, y };
-    requestMeasure(this.view, {
-      key: this,
-      read: (view) => {
-        const { point } = this;
-        if (!point || this.pressed || view.composing || key.getState(view.state)?.dragging !== false) return undefined;
-        return blockAtPoint(view, point.x, point.y);
-      },
-      write: (block) => {
-        if (block !== undefined) this.hover.set(block);
-      },
-    });
-  }
-
-  private pointer = (e: PointerEvent) => {
-    this.touch = e.pointerType === "touch";
-  };
-
-  private down = () => {
-    this.pressed = true;
-    this.point = null;
-  };
-
-  private up = (e: MouseEvent) => {
-    this.pressed = false;
-    if ((this.touch || this.hovers()) && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.follow(e.clientX, e.clientY);
-  };
-
-  private move = (e: MouseEvent) => {
-    if (e.buttons) {
-      this.point = null;
-      return;
-    }
-    this.pressed = false;
-    if (this.hovers()) this.follow(e.clientX, e.clientY);
-  };
 
   // The handle hides while a block is dragged, so the button that started the drag may be gone when
   // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror

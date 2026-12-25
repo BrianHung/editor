@@ -73,6 +73,5 @@ export interface DiagnosticCodes {
   "react/transaction-dropped": "react";
   "review/block-marks-not-kept": "review";
   "table-of-contents/component-with-filter": "table-of-contents";
-  "table/invalid-colwidth": "table";
   "table/outside-root": "table";
 }

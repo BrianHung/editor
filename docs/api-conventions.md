@@ -573,7 +573,6 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `react/transaction-dropped` | warning | The editor dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows. |
 | `review/block-marks-not-kept` | warning | This edit can't be suggested: the collaboration binding doesn't keep marks on blocks, where it would be recorded. Type within a block, or switch to editing. |
 | `table-of-contents/component-with-filter` | Error | tableOfContents.views: a component of your own takes its filter through useTableOfContents. |
-| `table/invalid-colwidth` | TypeError | colwidth must be null or an array of numbers |
 | `table/outside-root` | Error | <TableControls.<part>> must be inside <TableControls.Root>. |
 <!-- diagnostics:end -->
 

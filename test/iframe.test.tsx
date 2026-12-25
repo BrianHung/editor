@@ -166,7 +166,11 @@ test("media: hovering a framed image shows its toolbar", async () => {
   );
   await act(async () => {});
   view.posAtCoords = () => null;
-  fireEvent.pointerOver(container.querySelector("img")!);
+  await act(async () => {
+    fireEvent.pointerMove(container.querySelector("img")!);
+    // The hover is measured in the view's next frame.
+    requestMeasure.flush(view);
+  });
   expect(toolbar.hovered).toBe(true);
 
   Object.defineProperty(container.querySelector("figure")!, "clientWidth", { value: 700, configurable: true });

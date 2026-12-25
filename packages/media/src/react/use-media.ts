@@ -17,9 +17,9 @@ import { shallowEqual } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { type MediaStatus, useMediaBlock } from "./use-media-block";
-import { isDOMElement, formatFileSize, posAtDOMOrNull } from "@editor-components/core";
+import { isDOMElement, formatFileSize, PointerHover, posAtDOMOrNull } from "@editor-components/core";
 
 /**
  * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or
@@ -54,33 +54,30 @@ const HOVER_GRACE = 150;
  * is on the toolbar instead.
  */
 function useHoveredMedia(view: EditorView | null) {
-  const [hovered, setHovered] = useState<Element | null>(null);
-  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const stay = useCallback(() => clearTimeout(leave.current), []);
-  const go = useCallback(() => {
-    clearTimeout(leave.current);
-    leave.current = setTimeout(() => setHovered(null), HOVER_GRACE);
-  }, []);
+  const [hover, setHover] = useState<PointerHover<Element> | null>(null);
   useEffect(() => {
-    const dom = view?.dom;
-    if (!dom?.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
-    const over = (event: PointerEvent) => {
-      const block = isDOMElement(event.target) ? event.target.closest("[data-slot=media-block]") : null;
-      if (block && dom.contains(block)) {
-        stay();
-        setHovered(block);
-      } else go();
-    };
-    dom.addEventListener("pointerover", over);
-    dom.addEventListener("pointerleave", go);
+    if (!view) return;
+    const made = new PointerHover<Element>(view, {
+      over: "window",
+      grace: HOVER_GRACE,
+      find: (view, point) => {
+        const block = point?.target?.closest("[data-slot=media-block]");
+        return block && view.dom.contains(block) ? block : null;
+      },
+    });
+    setHover(made);
     return () => {
-      dom.removeEventListener("pointerover", over);
-      dom.removeEventListener("pointerleave", go);
-      clearTimeout(leave.current);
+      made.destroy();
+      setHover(null);
     };
-  }, [view, stay, go]);
-  return { hovered: hovered?.isConnected ? hovered : null, popupProps: { onPointerEnter: stay, onPointerLeave: go } };
+  }, [view]);
+  const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
+  const popupProps = useMemo(() => ({ onPointerEnter: () => hover?.hold(true), onPointerLeave: () => hover?.hold(false) }), [hover]);
+  return { hovered: hovered?.isConnected ? hovered : null, popupProps };
 }
+
+const noStore = () => () => {};
+const nothing = () => null;
 
 /** The media block a toolbar is for, and what can be done to it. */
 export interface UseMediaToolbar {

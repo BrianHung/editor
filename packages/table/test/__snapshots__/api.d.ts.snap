@@ -12,11 +12,6 @@ interface TableResizePreview {
     column: number;
 }
 type TableCellTag = "td" | "th";
-type TablePreviewPart = {
-    cell: TableCellTag;
-} | {
-    row: readonly TableCellTag[];
-};
 interface TableLine {
     axis: TableAxis;
     index: number;
@@ -47,31 +42,16 @@ declare namespace table {
     var moveLineAt: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
     var selectLineAt: (tablePos: number, line: TableLine) => Command;
 }
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, table };
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TableResize, type TableResizePreview, table };
 
 // ./react
 import * as react from "react";
 import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
-import { TableAxis, TableLine, TableOptions } from "@editor-components/table";
-import { VirtualAnchor, PartProps, PartState } from "@editor-components/react";
+import { TableLine, TableAxis, TableOptions } from "@editor-components/table";
+import { VirtualAnchor, PartProps, PartState, NodeViewComponentProps } from "@editor-components/react";
 import { Command, MenuItem, Extension } from "@editor-components/core";
-interface HoveredTable {
-    pos: number;
-    rect: DOMRect;
-    visible: DOMRect;
-    row: {
-        index: number;
-        count: number;
-        rect: DOMRect;
-    };
-    column: {
-        index: number;
-        count: number;
-        rect: DOMRect;
-    };
-}
-type TableAnchor = VirtualAnchor;
-declare function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis?: TableAxis, dragging?: readonly TableAxis[] | null): TableAnchor | null;
+import { HoveredTable, TableMove } from "#internal";
+export { HoveredTable, TableAnchor, TableMove, tableAnchor } from "#internal";
 interface TableDragProps extends DOMAttributes<Element> {
     onPointerDown: (e: PointerEvent<Element>) => void;
     onPointerMove: (e: PointerEvent<Element>) => void;
@@ -79,12 +59,6 @@ interface TableDragProps extends DOMAttributes<Element> {
     onPointerCancel: (e: PointerEvent<Element>) => void;
     onLostPointerCapture: (e: PointerEvent<Element>) => void;
     onClickCapture: (e: MouseEvent<Element>) => void;
-}
-interface TableMove {
-    axis: TableAxis;
-    from: number;
-    to: number;
-    anchor: TableAnchor;
 }
 interface TableMenu {
     line: TableLine;
@@ -195,4 +169,6 @@ declare function table(options?: TableOptions): Extension;
 declare namespace table {
     var views: Extension;
 }
-export { type HoveredTable, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableLineItem, type TableMenu, type TableMenuChange, type TableMove, type UseTableControls, table, tableAnchor, useTableControls };
+declare const TableView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const TableRowView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLTableRowElement>>;
+export { controls as TableControls, type TableDragProps, type TableLineCommand, type TableLineItem, type TableMenu, type TableMenuChange, TableRowView, TableView, type UseTableControls, table, useTableControls };

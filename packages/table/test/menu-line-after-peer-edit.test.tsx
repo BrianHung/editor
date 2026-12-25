@@ -1,3 +1,4 @@
+import { requestMeasure } from "@editor-components/core";
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -40,7 +41,10 @@ test("the open menu's line follows a row a peer adds above it", async () => {
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" })));
+  await act(async () => {
+    window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" }));
+    requestMeasure.flush(view);
+  });
   // Unlaid out, the pointer is nearest the last row: "b".
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Row 2 options" })));
   expect(controls.menu?.line).toEqual({ axis: "row", index: 1 });

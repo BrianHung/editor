@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { table } from "@editor-components/table";
+import { table } from "@editor-components/table/react";
 import type { CSSProperties } from "react";
 import { TableControls } from "@/components/ui/table-controls";
 import { editorText } from "@/components/editor-text";

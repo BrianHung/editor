@@ -50,7 +50,7 @@ async function mount() {
 async function hover(pos: number) {
   view.posAtCoords = () => ({ pos, inside: -1, affinity: 0 });
   await act(async () => {
-    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    view.dom.dispatchEvent(new MouseEvent("pointermove", { clientX: 1, clientY: 1 }));
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
 }
