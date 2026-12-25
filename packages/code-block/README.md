@@ -77,7 +77,7 @@ A caption is a node. A `code_figure` (`codeBlock.figureSpec`) holds the code blo
 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
-import { codeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 
 const extension = [basicSetup(), codeBlock.views()];
 ```
@@ -92,7 +92,7 @@ Each block gets a header (`[data-slot=code-header]`): the language button, then 
 
 `codeBlock.views({ lineNumbers: true })` adds a line-number gutter (`[data-slot=code-gutter]`). It is hidden while lines wrap, and until a style sets `[data-slot=code-gutter] { display: block }`.
 
-The language button opens the language menu. `useCodeLanguageMenu({ languages, onPick })` gives `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and the button as `anchor`. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice.
+The language button opens the language menu. `usePopup(codeBlock.languageMenu)` from `@editor-components/react` gives `open`, the block as `target` (its `pos` and `language`), `close`, and the button as `anchor`. `codeBlock.offeredLanguages(languages, language)` is what to offer (the block's own first if the list lacks it), and `codeBlock.pickLanguageAt(pos, id)` sets the language and closes the menu. The registry's `code-language-menu` is a Base UI `Combobox` built on them.
 
 ## Markdown
 

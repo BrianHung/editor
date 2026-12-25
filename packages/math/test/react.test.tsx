@@ -1,13 +1,13 @@
 import { StateEffect } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorView, usePopup } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { type MathEditMode, math as mathCommands } from "../src";
-import { math, MathEditor, useMathEditor } from "../src/react";
+import { math, MathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
 import { remoteEffect } from "@editor-components/core/binding";
 
@@ -22,7 +22,8 @@ function Probe() {
 
 /** The parts in a bare dialog, as an app would put them in its own popover. */
 function Popover() {
-  const { open, block } = useMathEditor();
+  const { open, target } = usePopup(math.editor);
+  const block = !!target?.block;
   if (!open) return null;
   return (
     <div role="dialog" aria-label={block ? "Block equation" : "Inline equation"}>

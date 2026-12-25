@@ -1260,7 +1260,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 355 values and 369 types.
+107 entries: 351 values and 365 types.
 
 | Entry | Names |
 |---|---|
@@ -1274,8 +1274,8 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/block-selection/react` | `useSelectedBlocks`, `UseSelectedBlocks` (type) |
 | `@editor-components/character-count` | `characterCount`, `characterCountOf`, `CharacterCount` (type), `CharacterCountOptions` (type), `CharacterCountState` (type) |
 | `@editor-components/character-count/react` | `useCharacterCount`, `UseCharacterCount` (type) |
-| `@editor-components/code-block` | `codeBlock`, `CodeBlockOptions` (type), `CodeLanguage` (type) |
-| `@editor-components/code-block/react` | `parts as CodeBlock`, `CodeBlockHeader`, `codeBlock`, `useCodeBlock`, `useCodeLanguageMenu`, `CodeBlockViewsOptions` (type), `UseCodeBlock` (type), `UseCodeLanguageMenu` (type), `UseCodeLanguageMenuOptions` (type) |
+| `@editor-components/code-block` | `codeBlock`, `CodeBlockOptions` (type), `CodeLanguage` (type), `CodeLanguageMenu` (type) |
+| `@editor-components/code-block/react` | `parts as CodeBlock`, `CodeBlockHeader`, `codeBlock`, `useCodeBlock`, `CodeBlockViewsOptions` (type), `UseCodeBlock` (type) |
 | `@editor-components/code-highlights` | `codeHighlights`, `cssVariablesTheme`, `CodeHighlighter` (type), `CodeHighlightsOptions` (type), `CodeLexer` (type), `CodeTheme` (type), `CodeToken` (type) |
 | `@editor-components/code-highlights/languages` | `loadLanguage` |
 | `@editor-components/collaboration` | `collaborationCursors`, `CollaborationCursorsOptions` (type), `Collaborator` (type), `CollaboratorIdentity` (type) |
@@ -1346,13 +1346,13 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/markdown` | `Markdown`, `looksLikeMarkdown`, `markdown`, `markdownCopy`, `markdownOf`, `markdownPaste`, `markdownSlice`, `streamMarkdown`, `MarkdownPasteOptions` (type), `MarkdownStream` (type) |
 | `@editor-components/markdown/rules` | `closedBefore`, `closingToken`, `container`, `delimiterFlanks`, `formatAttrs`, `htmlElement`, `htmlTag`, `inlineMarkdown`, `leafContainer`, `markdownRule`, `parseAttrs`, `skipBlankLine`, `tokenAttrs`, `writeContainer`, `AttrValue` (type), `Flank` (type), `FrontMatterRule` (type), `HTMLElementOptions` (type), `MarkSerializerSpec` (type), `MarkdownItPlugin` (type), `MarkdownRule` (type), `NodeSerializer` (type) |
 | `@editor-components/math` | `math`, `MathEditMode` (type), `MathEditing` (type), `MathExit` (type), `MathOptions` (type), `MathSelect` (type), `OpenMathOptions` (type) |
-| `@editor-components/math/react` | `editor as MathEditor`, `math`, `useMathEditor`, `MathCloseOptions` (type), `UseMathEditor` (type) |
-| `@editor-components/media` | `file`, `image`, `mediaBlock`, `mediaUpload`, `uploadPresence`, `video`, `FileAttrs` (type), `ImageAttrs` (type), `MediaAlign` (type), `MediaAttrs` (type), `MediaBlockAttrs` (type), `MediaBlockAttrsOf` (type), `MediaBlockSpec` (type), `MediaFigureAttrs` (type), `MediaFileOptions` (type), `MediaMeasureOptions` (type), `MediaSize` (type), `MediaUploadOptions` (type), `MediaUploadProgress` (type), `MediaUploader` (type), `MediaWidth` (type), `SetMediaAttrs` (type), `SetMediaAttrsOptions` (type), `SetMediaLinkOptions` (type), `UploadPresence` (type), `UploadPresenceEntry` (type), `UploadPresenceStatus` (type), `VideoAttrs` (type) |
-| `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useFileBlock`, `useMediaBlock`, `useMediaPicker`, `useMediaToolbar`, `video`, `MediaBlockOptions` (type), `MediaKind` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseFileBlock` (type), `UseMediaBlock` (type), `UseMediaPicker` (type), `UseMediaToolbar` (type) |
+| `@editor-components/math/react` | `editor as MathEditor`, `math` |
+| `@editor-components/media` | `file`, `image`, `mediaBlock`, `mediaUpload`, `uploadPresence`, `video`, `FileAttrs` (type), `ImageAttrs` (type), `MediaAlign` (type), `MediaAttrs` (type), `MediaBlockAttrs` (type), `MediaBlockAttrsOf` (type), `MediaBlockSpec` (type), `MediaFigureAttrs` (type), `MediaFileOptions` (type), `MediaMeasureOptions` (type), `MediaPicker` (type), `MediaSize` (type), `MediaUploadOptions` (type), `MediaUploadProgress` (type), `MediaUploader` (type), `MediaWidth` (type), `SetMediaAttrs` (type), `SetMediaAttrsOptions` (type), `SetMediaLinkOptions` (type), `UploadPresence` (type), `UploadPresenceEntry` (type), `UploadPresenceStatus` (type), `VideoAttrs` (type) |
+| `@editor-components/media/react` | `FileView`, `ImageView`, `parts as MediaBlock`, `VideoView`, `file`, `image`, `useFileBlock`, `useMediaBlock`, `useMediaToolbar`, `video`, `MediaBlockOptions` (type), `MediaKind` (type), `MediaResizeSide` (type), `MediaStatus` (type), `MediaViewsOptions` (type), `UseFileBlock` (type), `UseMediaBlock` (type), `UseMediaToolbar` (type) |
 | `@editor-components/mentions` | `mentions`, `LinkMetadata` (type), `LinkResolver` (type), `MentionAttrs` (type), `MentionKind` (type), `MentionSpecOptions` (type), `MentionsOptions` (type), `PageResolver` (type), `ResolvedMentionAttrs` (type) |
 | `@editor-components/mentions/dates` | `dateMentions`, `DateChange` (type), `DateFormat` (type), `DateFormatOptions` (type), `DateMentionsOptions` (type), `DatePicker` (type), `DateSuggestion` (type), `DateValue` (type), `InsertDateMentionOptions` (type), `ResolvedDateValue` (type), `Weekday` (type) |
 | `@editor-components/mentions/dates/format` | `dateLabel`, `dateSuggestions`, `dayAndTime`, `firstDayOfWeek`, `formatDateRange`, `formatLongDate`, `fromISODate`, `toISODate`, `DateFormatOptions` (type), `DateSuggestion` (type), `Weekday` (type) |
-| `@editor-components/mentions/react` | `DateMentionView`, `MentionView`, `dateMentions`, `mentions`, `useDatePicker`, `MentionViewProps` (type), `UseDatePicker` (type) |
+| `@editor-components/mentions/react` | `DateMentionView`, `MentionView`, `dateMentions`, `mentions`, `MentionViewProps` (type) |
 | `@editor-components/mermaid` | `mermaid`, `renderMermaid`, `CodePreview` (type), `DiagramImageOptions` (type), `MermaidApi` (type), `MermaidResult` (type), `RenderMermaidOptions` (type) |
 | `@editor-components/mermaid/react` | `MermaidPreview`, `useMermaidDiagram`, `MermaidPreviewProps` (type), `UseMermaidDiagram` (type) |
 | `@editor-components/message` | `copyOf`, `Copied` (type), `CopyOptions` (type) |

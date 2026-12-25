@@ -9,6 +9,7 @@ import {
   closeDatePicker,
   openDatePickerAt,
   setMentionDate,
+  datePicker,
   datePickerOf,
   dateValueOf,
 } from "./picker";
@@ -32,7 +33,7 @@ export interface DateMentionsOptions {
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
  * is selected, or Alt+↓ beside it opens its picker (`dateMentions.pickerOf`). Add it beside
  * `mentions()`, which has the node; in React, `dateMentions()` from
- * `@editor-components/mentions/react` draws dates relative to today and `useDatePicker()` builds the picker.
+ * `@editor-components/mentions/react` draws dates relative to today and `usePopup(dateMentions.picker)` builds the picker.
  */
 export function dateMentions({ locale }: DateMentionsOptions = {}): Extension {
   return [
@@ -89,6 +90,13 @@ dateMentions.setDate = setMentionDate;
 
 /** The date mention whose picker is open, if any. */
 dateMentions.pickerOf = datePickerOf;
+
+/**
+ * The date picker, opened by a click on a date mention, Enter on a selected one, Alt+↓ beside one,
+ * or `/date`, as a popup: `usePopup(dateMentions.picker)` in React. Its `target` is `pickerOf`'s;
+ * `setDate(value, target.pos)` changes the mention, and `close` closes it.
+ */
+dateMentions.picker = datePicker;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
 dateMentions.dateOf = dateValueOf;

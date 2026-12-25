@@ -58,9 +58,19 @@ import {
 } from "./commands";
 import { codeBlockMarkdown, fenceOnEnter, fenceToCode } from "./markdown";
 import { codeBlockAttrsOf, codeBlockSpec, targetCodeBlock } from "./node";
-import { closeCodeLanguageMenu, openCodeLanguageMenu, openCodeLanguageMenuAt, vscodePastePlugin, languageMenuPlugin } from "./view";
+import {
+  closeCodeLanguageMenu,
+  codeLanguageMenu,
+  offeredCodeLanguages,
+  openCodeLanguageMenu,
+  openCodeLanguageMenuAt,
+  pickCodeLanguageAt,
+  vscodePastePlugin,
+  languageMenuPlugin,
+} from "./view";
 
 export type { CodeLanguage } from "./languages";
+export type { CodeLanguageMenu } from "./view";
 
 /** Options for `codeBlock`. */
 export interface CodeBlockOptions {
@@ -294,6 +304,18 @@ codeBlock.openLanguageMenuAt = openCodeLanguageMenuAt;
 
 /** Close the language menu. */
 codeBlock.closeLanguageMenu = closeCodeLanguageMenu;
+
+/**
+ * The language menu as a popup under the block's language button: `usePopup(codeBlock.languageMenu)`
+ * in React. Its `target` is the block's `pos` and `language`; `codeBlock.pickLanguageAt(target.pos, id)` picks.
+ */
+codeBlock.languageMenu = codeLanguageMenu;
+
+/** Set the language of the code block at `pos` and close its menu, in one change; `source` says why. */
+codeBlock.pickLanguageAt = pickCodeLanguageAt;
+
+/** What a language menu offers: the given list, with the block's own language first if the list lacks it. */
+codeBlock.offeredLanguages = offeredCodeLanguages;
 
 /**
  * Tab in code indents each line the selection touches by `unit` at its start, the caret's line

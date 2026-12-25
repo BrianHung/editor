@@ -1,4 +1,4 @@
-import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, mode, skipHistory } from "@editor-components/core";
+import { type Command, type Popup, type Reader, StateEffect, changedMapping, isComposing, mapPosOrNull, mode, skipHistory } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
@@ -36,11 +36,17 @@ export const dateMentionAttrs = (value: string | DateValue): MentionAttrs | null
 /** Whether the editor keeps a date picker's state: it has `dateMentions()`. */
 export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
 
-export const datePickerOf = (state: EditorState): DatePicker | null => {
-  const pos = key.getState(state);
-  const value = pos == null ? null : dateValueOf(state.doc.nodeAt(pos));
-  return pos != null && value ? { pos, ...value } : null;
-};
+export const datePickerOf: Reader<DatePicker | null> = Object.assign(
+  (state: EditorState): DatePicker | null => {
+    const pos = key.getState(state);
+    const value = pos == null ? null : dateValueOf(state.doc.nodeAt(pos));
+    return pos != null && value ? { pos, ...value } : null;
+  },
+  {
+    equal: (a: DatePicker | null, b: DatePicker | null) =>
+      a === b || (!!a && !!b && a.pos === b.pos && a.date === b.date && a.end === b.end && a.timeZone === b.timeZone && a.format === b.format),
+  },
+);
 
 /** Open the date picker on the date mention at `pos`, as a click on it does. */
 export const openDatePickerAt =
@@ -56,6 +62,13 @@ export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
   dispatch?.(skipHistory(StateEffect.add(state.tr, setOpen.of(null))));
   return true;
+};
+
+/** The date picker as a popup at its mention: `usePopup(dateMentions.picker)` in React. */
+export const datePicker: Popup<DatePicker> = {
+  open: datePickerOf,
+  close: closeDatePicker,
+  requires: { extension: "dateMentions()", has: hasDatePicker },
 };
 
 /** A change a date picker makes to a date mention; see `dateMentions.setDate`. */

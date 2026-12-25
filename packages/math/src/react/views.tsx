@@ -106,7 +106,10 @@ export function math(options: MathOptions = {}): Extension {
 /**
  * Equations rendered with KaTeX, previewing the source as it is edited; edited in place, the source
  * shows in the line. KaTeX is imported with the first equation drawn, in a chunk of its own; until
- * then an equation shows its source. Add `MathEditor`'s parts in a popover to edit them there (see
- * `useMathEditor`), and KaTeX's stylesheet, `@editor-components/math/katex.css`.
+ * then an equation shows its source. Add `MathEditor`'s parts in a popover to edit them there (built on
+ * `usePopup(math.editor)`), and KaTeX's stylesheet, `@editor-components/math/katex.css`.
  */
 math.views = nodeComponents.of({ math_inline: MathInlineView, math_block: MathBlockView });
+
+/** The equation open in a popover, as a popup: `math.editor` from the root entry, for `usePopup(math.editor)`. */
+math.editor = baseMath.editor;

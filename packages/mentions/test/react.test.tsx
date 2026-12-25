@@ -1,12 +1,12 @@
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorView, usePopup } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { dateMentions, mentions, useDatePicker } from "../src/react";
-import { useToday } from "../src/react/use-date-picker";
+import { dateMentions, mentions } from "../src/react";
+import { useToday } from "../src/react/use-today";
 
 afterEach(cleanup);
 
@@ -100,7 +100,7 @@ test("without date mentions a date shows as text", async () => {
 });
 
 function Picker() {
-  useDatePicker();
+  usePopup(dateMentions.picker);
   return null;
 }
 
@@ -108,7 +108,7 @@ function Today() {
   return <>{useToday() ?? "unknown"}</>;
 }
 
-test("useDatePicker needs dateMentions", () => {
+test("the date picker popup needs dateMentions", () => {
   const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
@@ -116,7 +116,7 @@ test("useDatePicker needs dateMentions", () => {
         <Picker />
       </Editor.Root>,
     ),
-  ).toThrow("useDatePicker needs dateMentions()");
+  ).toThrow("usePopup needs dateMentions()");
   quiet.mockRestore();
 });
 

@@ -215,7 +215,7 @@ export function image(options: MediaFileOptions & MediaViewsOptions = {}): Exten
 /**
  * Images drawn with React: `ImageView`, or a view of your own (`component`) built on `MediaBlock`'s
  * parts. Build the toolbar and picker from `useMediaToolbar("image")` and
- * `useMediaPicker("image")`. Images in a line keep their plain `<img>`.
+ * `usePopup(mediaBlock.picker("image"))`. Images in a line keep their plain `<img>`.
  */
 image.views = ({ component = ImageView }: MediaViewsOptions = {}) => nodeComponents.of({ image: component });
 
@@ -226,7 +226,7 @@ export function video(options: MediaFileOptions & MediaViewsOptions = {}): Exten
 
 /**
  * Videos drawn with React: `VideoView`, or a view of your own (`component`) built on `MediaBlock`'s
- * parts. Build the toolbar and picker from `useMediaToolbar("video")` and `useMediaPicker("video")`.
+ * parts. Build the toolbar and picker from `useMediaToolbar("video")` and `usePopup(mediaBlock.picker("video"))`.
  */
 video.views = ({ component = VideoView }: MediaViewsOptions = {}) => nodeComponents.of({ video: component });
 
@@ -237,6 +237,6 @@ export function file(options: MediaFileOptions & MediaViewsOptions = {}): Extens
 
 /**
  * File blocks drawn with React: `FileView`, or a view of your own (`component`) built on
- * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Build the picker from `useMediaPicker("file")`.
+ * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Build the picker from `usePopup(mediaBlock.picker("file"))`.
  */
 file.views = ({ component = FileView }: MediaViewsOptions = {}) => nodeComponents.of({ file: component });

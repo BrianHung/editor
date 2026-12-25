@@ -1,10 +1,10 @@
 // slack's copy of registry/code-language-menu.tsx, written by `npm run build:styles` from it and registry/styles/slack.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
+import { useEditorView, usePhrase, usePopup } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
-import type { CodeLanguage } from "@editor-components/code-block";
-import { CodeBlock, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
+import { type CodeLanguage, codeBlock } from "@editor-components/code-block";
+import { CodeBlock, useCodeBlock } from "@editor-components/code-block/react";
 import type { ComponentProps } from "react";
 import { EditorIcons } from "@/lib/editor-icons";
 import { menuEnter, menuItem } from "@/registry/styles/slack/editor-menu";
@@ -117,14 +117,22 @@ export function CodeLanguageMenu({
   /** Hears each choice, to start the next block in it. Default `rememberCodeLanguage`. */
   onPick?: ((language: string) => void) | undefined;
 }) {
-  const menu = useCodeLanguageMenu({ languages, onPick });
+  const menu = usePopup(codeBlock.languageMenu);
+  const view = useEditorView();
   const say = usePhrase();
-  const value = menu.languages.find((l) => l.id === menu.language) ?? null;
+  const language = menu.target?.language ?? "";
+  const offered = codeBlock.offeredLanguages(languages ?? codeBlock.languages, language);
+  const value = offered.find((l) => l.id === language) ?? null;
   return (
     <Combobox.Root
-      items={menu.languages}
+      items={offered}
       value={value}
-      onValueChange={(next: CodeLanguage | null, details) => next && menu.pick(next.id, details)}
+      onValueChange={(next: CodeLanguage | null, details) => {
+        if (!next || !view || !menu.target) return;
+        onPick(next.id);
+        codeBlock.pickLanguageAt(menu.target.pos, next.id, details)(view.state, view.dispatch);
+        view.focus();
+      }}
       itemToStringLabel={(l: CodeLanguage) => l.label}
       itemToStringValue={(l: CodeLanguage) => l.id}
       isItemEqualToValue={(a: CodeLanguage, b: CodeLanguage) => a.id === b.id}

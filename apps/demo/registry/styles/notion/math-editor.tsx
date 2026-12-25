@@ -1,8 +1,8 @@
 // notion's copy of registry/math-editor.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
-import { MathEditor as Parts, useMathEditor } from "@editor-components/math/react";
+import { usePhrase, usePopup } from "@editor-components/react";
+import { math, MathEditor as Parts } from "@editor-components/math/react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorPopoverContent, type EditorPopoverContentProps } from "@/components/ui/editor-popover";
@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
  * is edited in the line instead, and this never opens.
  */
 export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
-  const { open, block, anchor, close } = useMathEditor();
+  const { open, target, anchor, close } = usePopup(math.editor);
+  const block = !!target?.block;
   const say = usePhrase();
   return (
     <Popover

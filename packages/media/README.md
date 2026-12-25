@@ -222,7 +222,7 @@ The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shi
 
 Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 
-`useMediaToolbar(kind?)` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `setAlt` (an image's alt text), `convert` (to `convertsTo`, as its spec says), `replace` and `remove`. `useMediaPicker(kind?)` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. A `kind` limits either to some blocks: `useMediaToolbar("image")`, `useMediaPicker(["embed", "bookmark"])`. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
+`useMediaToolbar(kind?)` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `setAlt` (an image's alt text), `convert` (to `convertsTo`, as its spec says), `replace` and `remove`. `usePopup(mediaBlock.picker(kind?))` from `@editor-components/react` returns the open picker: its `target` (`pos`, `type`, `src`, `replacing`, `alt`), `anchor` and `close`; `mediaBlock.setLink(url, { pos, attrs })` and `mediaBlock.replace(view, file, pos, attrs)` give the block its source and close it. A `kind` limits either to some blocks: `useMediaToolbar("image")`, `mediaBlock.picker(["embed", "bookmark"])`. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
 
 ## Markdown
 
