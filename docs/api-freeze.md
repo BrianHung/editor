@@ -1227,6 +1227,8 @@ with a fixed argument is gone.
 | core | features' inferred return types | every exported feature is typed `: Extension` | A feature's value is opaque; that it is an array inside is not its contract. |
 | react | `Editor.Root`'s, `Editor.Static`'s and `Message.Root`'s `extension` | `extensions` (the one prop name, wherever an editor or a drawn document takes its configuration) | Named for what it is given, a list, as CodeMirror's `EditorState.create({ extensions })` and Tiptap's `useEditor({ extensions })`. The registry's `PageEditor`, `PagePreview` and `ChatThread` take `extensions` too. |
 | react | `react/extension-changed`: a warning when `Editor.Root` was given a new `extension` | `react/schema-changed`: only a new `schema` warns; `extensions` is read once, as `defaultContent` is | An array written in place (`extensions={[basicSetup(), table()]}`) is new every render; it is read once on mount, as React's `defaultValue` is, without a warning. A schema is made once by the app, so a new one is still worth saying. `check-extension-props` now checks only drawn documents (`Editor.Static`, `Message`), whose schema is shared by identity. |
+| basic | `basicSetup()`, no options: copy its thirty features to change one | `basicSetup(options?: BasicSetupOptions)`: each feature by its extension's name takes its options or `false` (`{ codeBlock: false, heading: { levels: 3 } }`); `flatList` (`true` or its options) in place of the nested lists; `placeholder` (text or options), off by default | Tiptap's StarterKit: a first editor tunes the bundle rather than copying it. The page (`pageSetup`) and the message box (`message()`) re-listed it with forty imports; each is now `basicSetup({ … })` and its extras. Naming rule R18 says so. When the quote takes `> `, the toggle list's trigger is none, which the page computed itself. |
+| test-utils | `flatListSetup()` | removed: `basicSetup({ flatList: true })` | The copy the old rule asked for. |
 
 <!-- a15-more -->
 
@@ -1249,13 +1251,13 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-107 entries: 360 values and 363 types.
+107 entries: 360 values and 364 types.
 
 | Entry | Names |
 |---|---|
 | `@editor-components/autocomplete` | `CompletionContext`, `autocompletion`, `autocompletionOf`, `completionSource`, `AutocompletionListeners` (type), `AutocompletionOptions` (type), `Completion` (type), `CompletionListOptions` (type), `CompletionOption` (type), `CompletionResult` (type), `CompletionSection` (type), `CompletionSource` (type), `CompletionState` (type), `LabelMatch` (type), `LabelMatchRanges` (type) |
 | `@editor-components/autocomplete/react` | `parts as Autocomplete`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup` (type), `CompletionPreview` (type), `UseAutocomplete` (type), `UseAutocompleteOptions` (type), `UseCompletionListOptions` (type), `UseCompletionPreviewOptions` (type) |
-| `@editor-components/basic` | `basicSetup` |
+| `@editor-components/basic` | `basicSetup`, `BasicSetupOptions` (type) |
 | `@editor-components/block-handle` | `blockHandle`, `blockHandleOf`, `BlockHandleState` (type), `BlockHover` (type) |
 | `@editor-components/block-handle/react` | `parts as BlockHandle`, `useBlockHandle`, `UseBlockHandle` (type) |
 | `@editor-components/block-ids` | `blockIds`, `BlockIdsOptions` (type) |

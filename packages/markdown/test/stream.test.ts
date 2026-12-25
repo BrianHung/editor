@@ -1,10 +1,10 @@
+import { basicSetup } from "@editor-components/basic";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Node } from "prosemirror-model";
 import { describe, expect, test, vi } from "vitest";
 import { streamMarkdown, type Markdown, markdownOf } from "../src";
 import { markdown, markdownFor, page } from "./setup";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { createState } from "@editor-components/core";
 
 const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixtures", name), "utf8");
@@ -190,7 +190,7 @@ describe("lifted blocks", () => {
 });
 
 describe("against an oracle", () => {
-  const flat = markdownOf(createState(flatListSetup()));
+  const flat = markdownOf(createState(basicSetup({ flatList: true })));
 
   const blocks = [
     "Para with **bold** and *it* and `code`.",

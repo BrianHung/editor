@@ -1,23 +1,8 @@
+import { basicSetup } from "@editor-components/basic";
 import { type CodeBlockOptions, codeBlock } from "@editor-components/code-block";
 import type { Extension } from "@editor-components/core";
-import { baseKeymap } from "@editor-components/extensions/base-keymap";
-import { blockquote } from "@editor-components/extensions/blockquote";
-import { bold } from "@editor-components/extensions/bold";
-import { clipboard, type TableText } from "@editor-components/extensions/clipboard";
-import { code } from "@editor-components/extensions/code";
-import { doc } from "@editor-components/extensions/doc";
-import { gapCursor } from "@editor-components/extensions/gap-cursor";
-import { hardBreak } from "@editor-components/extensions/hard-break";
-import { heading } from "@editor-components/extensions/heading";
-import { history, type HistoryOptions } from "@editor-components/extensions/history";
-import { horizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { italic } from "@editor-components/extensions/italic";
-import { link } from "@editor-components/extensions/link";
-import { list } from "@editor-components/extensions/list";
-import { paragraph } from "@editor-components/extensions/paragraph";
-import { selectionSync } from "@editor-components/extensions/selection-sync";
-import { strike } from "@editor-components/extensions/strike";
-import { underline } from "@editor-components/extensions/underline";
+import type { TableText } from "@editor-components/extensions/clipboard";
+import type { HistoryOptions } from "@editor-components/extensions/history";
 import { emoji } from "@editor-components/emoji";
 import type { MentionsOptions } from "@editor-components/mentions";
 import { mentions } from "@editor-components/mentions/react";
@@ -73,28 +58,34 @@ export function message({
   const chat = inlineSyntax === "chat";
   return [
     editorText,
-    doc(),
-    paragraph(),
-    blocks.includes("list") ? list() : [],
-    blocks.includes("quote") ? blockquote() : [],
-    blocks.includes("code") ? [codeBlock(codeBlockOptions), leaveCode] : [],
-    blocks.includes("heading") ? heading({ levels: 3 }) : [],
-    blocks.includes("divider") ? horizontalRule() : [],
-    hardBreak(),
-    bold({ delimiters: chat ? ["**", "*"] : ["**"] }),
-    italic({ delimiters: chat ? ["_"] : ["*", "_"] }),
-    underline(),
-    strike(),
-    code(),
-    link(),
+    // basicSetup's features a message has: its blocks, marks, links, clipboard and history.
+    basicSetup({
+      list: blocks.includes("list") ? undefined : false,
+      blockquote: blocks.includes("quote") ? { trigger: ">" } : false,
+      codeBlock: blocks.includes("code") ? (codeBlockOptions ?? {}) : false,
+      heading: blocks.includes("heading") ? { levels: 3 } : false,
+      horizontalRule: blocks.includes("divider") ? undefined : false,
+      bold: { delimiters: chat ? ["**", "*"] : ["**"] },
+      italic: { delimiters: chat ? ["_"] : ["*", "_"] },
+      // Copied out a line per block, as Shift+Enter makes them; a pasted table, with no tables, as `tableText`.
+      clipboard: { plainText: "lines", tableText },
+      history: historyOptions,
+      // No to-dos, toggles, colors, block moves or page behaviours in a message.
+      collapsibleList: false,
+      checklist: false,
+      collapsibleHeading: false,
+      subscript: false,
+      superscript: false,
+      color: false,
+      blockKeys: false,
+      blockActions: false,
+      inactiveSelection: false,
+      compositionSpan: false,
+      dropIndicator: false,
+      clickBelow: false,
+    }),
+    blocks.includes("code") ? leaveCode : [],
     emoji(),
     mentions(mentionOptions),
-    // Copied out a line per block, as Shift+Enter makes them; a pasted table, with no tables, as `tableText`.
-    clipboard({ plainText: "lines", tableText }),
-    history(historyOptions),
-    selectionSync(),
-    // A cursor before a code block that starts the message.
-    gapCursor(),
-    baseKeymap(),
   ];
 }

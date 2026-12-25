@@ -381,19 +381,16 @@ too (`codeBlock.views(options)`, `math.views`), for an app that adds the root fe
 (`yjsSync()`, `automergeSync()`, `mermaid()`). A clipboard format is named for the format, not the
 app that writes it (`blockJSON` reads the block-JSON clipboard format). A product name may appear in demos, registry blocks and their parity tests (`chatGPTMenus()`).
 
-**R18. A bundle is an array of feature calls, named `<scope>Setup`, and takes no options.**
-*Because:* `basicSetup` and `minimalSetup` "do not allow customization". You copy the array. The
-same holds for Wordgard's `basicSchema()` and `fullSchema()`. A bundle with options becomes a
-second, worse API for every feature it holds.
-*Ours:* `basicSetup()` replaces `defineBasicExtension(options)`. Choices it takes today (`lists`,
-`blockquote`, the opt-ins) become editing the array, which the registry already invites. This
-refines the current options-taking bundle.
-
-As built, `basicSetup()` takes no options, and its doc comment and README say to copy it.
-`BasicExtensionOptions` and the `lists: "flat"` choice are gone. The repo's own tests that want
-flat lists use `flatListSetup()` from `@editor-components/test-utils`: a copy of the
-array with `flatList()`, which is the move the README asks of an app. It is not a published
-bundle; a second setup in `basic` would bring back the choice R18 removes.
+**R18. A bundle is an array of feature calls, named `<scope>Setup`, and takes each feature's options, or `false`, by the feature's name.**
+*Because:* Tiptap's StarterKit (`StarterKit.configure({ heading: { levels: 2 }, codeBlock: false })`)
+shows the bundle a first editor needs is one you tune, not one you copy: copying CodeMirror's
+`basicSetup` array meant re-listing thirty features to change one, which the page and the message
+box both did. The bundle restates nothing: each key is the feature's own name and its value is the
+feature's own options type, so there is still one API per feature.
+*Ours:* `basicSetup({ codeBlock: false, heading: { levels: 3 }, flatList: true, placeholder: "Write…" })`.
+A feature with no options takes only `false`. Opt-ins that change the schema in place of a default
+(`flatList`) are a key too; features that only add (callouts, typography, Markdown paste) stay
+beside the bundle in the extensions array.
 
 ### Typed attrs and collisions
 

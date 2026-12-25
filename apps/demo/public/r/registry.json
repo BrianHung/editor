@@ -1136,6 +1136,7 @@
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block, ready-made or from its parts (Root, Content, Controls) with a header, a title or menus of your own.",
       "dependencies": [
+        "@editor-components/basic@1.0.0-alpha.1",
         "@editor-components/code-block@1.0.0-alpha.1",
         "@editor-components/code-highlights@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
@@ -1220,6 +1221,7 @@
       "title": "Message Composer",
       "description": "A message box from parts: MessageComposer owns the editor and the key that sends; put MessageComposer.Content, .Send and controls of your own anywhere inside. @, / and : menus, an edit mode, a pending send.",
       "dependencies": [
+        "@editor-components/basic@1.0.0-alpha.1",
         "@editor-components/code-block@1.0.0-alpha.1",
         "@editor-components/composer@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",

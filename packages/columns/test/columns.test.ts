@@ -1,6 +1,5 @@
 import { undo } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { flatListSetup } from "@editor-components/test-utils/flat-list-setup";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { callout } from "@editor-components/extensions/callout";
@@ -173,7 +172,7 @@ test("Backspace on a column's first list item makes it text", () => {
 test("Backspace on a special block starting a column keeps it", () => {
   // Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays
   for (const flat of [false, true]) {
-    const extension = [flat ? flatListSetup() : basicSetup(), columns()];
+    const extension = [flat ? basicSetup({ flatList: true }) : basicSetup(), columns()];
     const b = tagged<"list" | "checklist_item" | "toggle_heading" | "column_list" | "column">(extension);
     const blocks: [Tagged, string][] = flat
       ? [
