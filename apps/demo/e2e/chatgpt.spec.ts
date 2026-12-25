@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
-import { css, listLayout } from "./measured";
+import { css, listLayout, painted } from "./measured";
 import { positioned } from "./position";
 
 async function chatgpt(page: Page) {
@@ -271,14 +271,14 @@ test("chat box, as measured: list levels and to-do boxes", async ({ page }) => {
   expect(await css(number, ["font-variant-numeric"], "::marker")).toEqual({ "font-variant-numeric": "tabular-nums" });
 });
 
-test("conversation: a reply's inline code has its look", async ({ page }) => {
-  // the conversation's replies are drawn, not edited: their code marks still get the look's classes
+test("conversation: a reply's inline code is a gray chip, with no border", async ({ page }) => {
+  // ChatGPT draws a reply's inline code on #ececec, 6px round, without a border; its replies are
+  // drawn, not edited, and their code marks still get the look's classes
   await page.goto("/gallery/#chatgpt");
   const conversation = page.getByRole("region", { name: "ChatGPT" }).nth(1);
   const code = conversation.locator("[data-slot=message] code", { hasText: "git branch -m new-name" });
-  await expect(code).toHaveClass(/cn-text-mark-code/);
-  const look = await css(code, ["background-color", "border-top-left-radius", "font-family"]);
-  expect(look["background-color"]).not.toBe("rgba(0, 0, 0, 0)");
-  expect(look["border-top-left-radius"]).toBe("6px");
+  const look = await css(code, ["border-top-width", "border-top-left-radius", "font-family"]);
+  expect(look).toMatchObject({ "border-top-width": "0px", "border-top-left-radius": "6px" });
   expect(look["font-family"]).toMatch(/mono/i);
+  expect(await painted(code)).toBe("rgb(236, 236, 236)");
 });

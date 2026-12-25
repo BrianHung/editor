@@ -93,7 +93,7 @@ function ColorButtons() {
 
 `"#e03e3e"` draws as is; `"yellow"` draws as `var(--editor-background-yellow)`.
 
-A name reads the CSS variables `--editor-color-<name>` and `--editor-background-<name>`, which your app sets. `color.paletteCSS` writes them from a palette with `light-dark()`, so the document never stores light or dark values.
+A name reads the CSS variables `--editor-color-<name>` and `--editor-background-<name>`, which your app sets. `color.paletteCSS` writes them from a palette, a dark value under `.dark`, so the document never stores light or dark values.
 
 ```ts
 import { type Palette, color } from "@editor-components/extensions/color";
@@ -101,7 +101,7 @@ import { type Palette, color } from "@editor-components/extensions/color";
 const palette: Palette = {
   red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
 };
-const css = color.paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
+const css = color.paletteCSS(palette); // :where(:root) { --editor-background-red: #fdebec; … } :where(.dark) { --editor-background-red: #522e2a }
 ```
 
 Options for `color`:

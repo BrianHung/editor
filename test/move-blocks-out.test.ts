@@ -39,9 +39,8 @@ const unmount = () => {
 };
 afterEach(unmount);
 
-// Each test mounts a page per block, and jsdom makes drawing the look's classes most of that: a
-// test's budget is the mounts', not one edit's.
-const mounts = { timeout: 30_000 };
+// Each test mounts a page per block: a test's budget is the mounts', not one edit's.
+const mounts = { timeout: 10_000 };
 
 /** A page whose host keeps what Move to hands it, and can refuse the editor's dispatches. One is on screen at a time. */
 function page() {

@@ -43,8 +43,8 @@ const decorations = cn(
   "editor:[&_[data-inactive-selection]]:bg-editor-selection",
   "editor:data-commenting:[&_[data-inactive-selection]]:border-b-0",
   "editor:data-commenting:[&_[data-inactive-selection]]:pb-0",
-  "editor:[&_[data-comment]]:bg-yellow-500/18 editor:[&_[data-comment]]:border-b-0 editor:[&_[data-comment]]:pb-0",
-  "editor:[&_[data-comment][data-active]]:bg-yellow-500/38.5",
+  "editor:[&_[data-comment]]:bg-editor-comment/50 editor:[&_[data-comment]]:border-b-0 editor:[&_[data-comment]]:pb-0",
+  "editor:[&_[data-comment][data-active]]:bg-editor-comment",
   "editor:[&_[data-block-selected]]:rounded-[max(0px,calc(var(--radius)-6px))]",
   "editor:[&_[data-block-selected]]:[clip-path:none]",
   "editor:[&_[data-block-selected]]:[box-shadow:inset_0_0_0_100vmax_var(--editor-selected)]",
@@ -195,7 +195,7 @@ export const editorText = union(
       ordered_list: cn("ps-7", numbers),
       toggle_list: "ps-7 list-none",
       list_item: cn(
-        "mt-0.5 marker:[font:inherit] marker:tabular-nums",
+        "mt-0.5 marker:tabular-nums",
         // a page's list starts where its first item does
         "[[data-page]>*>&]:first:mt-0",
         // a toggle's summary, which its button sits beside, and the blocks it folds, right under it
@@ -230,7 +230,7 @@ export const editorText = union(
         "data-[list-kind=bullet]:*:[.list-marker]:w-0 data-[list-kind=bullet]:*:[.list-marker]:list-outside",
         "data-[list-kind=ordered]:*:[.list-marker]:list-item data-[list-kind=ordered]:*:[.list-marker]:start-7",
         "data-[list-kind=ordered]:*:[.list-marker]:w-0 data-[list-kind=ordered]:*:[.list-marker]:list-outside",
-        "*:[.list-marker]:marker:[font:inherit] *:[.list-marker]:marker:tabular-nums",
+        "*:[.list-marker]:marker:tabular-nums",
         "data-[list-kind=bullet]:*:[.list-marker]:list-disc",
         "data-[list-kind=bullet]:data-[depth=1]:*:[.list-marker]:list-[circle]",
         "data-[list-kind=bullet]:data-[depth=2]:*:[.list-marker]:list-[square]",
@@ -280,10 +280,7 @@ export const editorText = union(
         "*:[figcaption]:pt-1.5 *:[figcaption]:pb-1.5 *:[figcaption]:ps-0.5 *:[figcaption]:font-sans",
         "*:[figcaption]:text-[0.875em] *:[figcaption]:leading-[1.4] *:[figcaption]:text-muted-foreground",
       ),
-      horizontal_rule: cn(
-        "my-2 border-0 border-t border-muted-foreground/45",
-        "dark:border-muted-foreground/37",
-      ),
+      horizontal_rule: cn("my-2 border-0 border-t border-muted-foreground/45", "dark:border-muted-foreground/37"),
       column_list: "flex gap-11.5 max-sm:flex-col max-sm:gap-0",
       column: cn(
         "flex-[var(--editor-column-preview-width,var(--editor-column-width,1))_1_0] min-w-0 py-3",
@@ -599,8 +596,8 @@ export const editorText = union(
       strong: "[font-weight:bolder]",
       subscript: "text-[0.75em] leading-0",
       superscript: "text-[0.75em] leading-0",
-      insertion: "data-id:bg-emerald-400/12 data-id:text-green-700 data-id:underline dark:data-id:text-green-400",
-      deletion: "data-id:text-red-700 data-id:line-through dark:data-id:text-red-400",
+      insertion: "data-id:bg-editor-inserted/12 data-id:text-editor-inserted data-id:underline",
+      deletion: "data-id:text-destructive data-id:line-through",
     }),
   ),
 );

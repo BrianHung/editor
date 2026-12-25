@@ -72,7 +72,7 @@ export default {
   "cn-editor-menu-highlighted-muted":
     "group-focus-visible/item:text-foreground/68 dark:group-focus-visible/item:text-foreground/59 group-data-focus-visible/item:text-foreground/68 dark:group-data-focus-visible/item:text-foreground/59 in-data-keys:group-data-highlighted/item:text-foreground/68 dark:in-data-keys:group-data-highlighted/item:text-foreground/59",
   "cn-editor-menu-item":
-    "min-h-8 rounded-[6px] leading-[1.2] data-highlighted:focus-visible:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [:where([data-arrowed])_&]:data-highlighted:data-focus-visible:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [:where([data-arrowed])_&]:data-highlighted:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:py-px [.cn-notion-turn-into_&]:rounded-[6px]",
+    "relative min-h-8 rounded-[6px] leading-[1.2] data-highlighted:focus-visible:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [:where([data-arrowed])_&]:data-highlighted:data-focus-visible:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [:where([data-arrowed])_&]:data-highlighted:[box-shadow:var(--background)_0_0_0_2px,var(--primary)_0_0_0_4px,var(--background)_0_0_0_6px] [&:where(.style-notion_[data-menu=color],_.style-notion_[data-menu=color]_*)]:py-px [.cn-notion-turn-into_&]:rounded-[6px]",
   "cn-editor-menu-row": "text-foreground/68 dark:text-foreground/59 block",
   "cn-editor-menu-submenu-align":
     "data-[side=left]:data-[align=start]:-mt-[calc(--spacing(1)+0px)] data-[side=right]:data-[align=start]:-mt-[calc(--spacing(1)+0px)] data-[side=left]:data-[align=end]:-mb-[calc(--spacing(1)+0px)] data-[side=right]:data-[align=end]:-mb-[calc(--spacing(1)+0px)]",
@@ -157,6 +157,9 @@ export default {
   "cn-slash-menu-actions-icon-glyph-size": "w-5 h-5",
   "cn-slash-menu-block-row": "w-11.5 h-11.5 rounded-[4px] border-border/70 bg-background text-foreground/95",
   "cn-slash-menu-block-row-description-display": "text-foreground/68 dark:text-foreground/59 block",
+  // Notion's hints sit on the label's line, so a description runs the row's full width beneath them
+  "cn-slash-menu-block-row-hints":
+    "absolute end-2 top-1/2 -translate-y-1/2 group-has-data-[slot=slash-menu-description]/item:top-2.75 group-has-data-[slot=slash-menu-description]/item:translate-y-0",
   "cn-slash-menu-block-row-menu-muted": "text-foreground/68 dark:text-foreground/59",
   "cn-slash-menu-icon": "w-5 h-5",
   "cn-table-controls-add": "border-border text-foreground/55 dark:text-foreground/67.5 rounded-[4px] [&_svg]:w-3 [&_svg]:h-3",

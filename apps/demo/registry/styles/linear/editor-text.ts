@@ -43,8 +43,8 @@ const decorations = cn(
   "editor:[&_[data-inactive-selection]]:bg-editor-selection",
   "editor:data-commenting:[&_[data-inactive-selection]]:border-b-0",
   "editor:data-commenting:[&_[data-inactive-selection]]:pb-0",
-  "editor:[&_[data-comment]]:bg-yellow-500/18 editor:[&_[data-comment]]:border-b-0 editor:[&_[data-comment]]:pb-0",
-  "editor:[&_[data-comment][data-active]]:bg-yellow-500/38.5",
+  "editor:[&_[data-comment]]:bg-editor-comment/50 editor:[&_[data-comment]]:border-b-0 editor:[&_[data-comment]]:pb-0",
+  "editor:[&_[data-comment][data-active]]:bg-editor-comment",
   "editor:[&_[data-block-selected]]:rounded-[max(0px,calc(var(--radius)-6px))]",
   "editor:[&_[data-block-selected]]:[clip-path:none]",
   "editor:[&_[data-block-selected]]:[box-shadow:inset_0_0_0_100vmax_var(--editor-selected)]",
@@ -164,8 +164,7 @@ export const editorText = union(
   nodeAttributes.of(
     classes<Node>({
       // the block under a page's heading sits close to it
-      heading: ({ attrs }) =>
-        cn("font-semibold", attrs.level <= 3 && "text-popover-foreground", headings[attrs.level]),
+      heading: ({ attrs }) => cn("font-semibold", attrs.level <= 3 && "text-popover-foreground", headings[attrs.level]),
       // a page's title, at its top; anywhere else, a first heading
       title: cn(
         "mt-12 text-[1.875em] font-semibold leading-[1.3] tracking-[-0.07px] text-popover-foreground",
@@ -188,7 +187,7 @@ export const editorText = union(
       ordered_list: cn("ps-6 not-data-in:data-[after=paragraph]:mt-1.5", numbers),
       toggle_list: "list-none not-data-in:data-[after=paragraph]:mt-1.5",
       list_item: cn(
-        "mt-1.5 marker:[font:inherit] marker:tabular-nums",
+        "mt-1.5 marker:tabular-nums",
         // a page's list starts where its first item does
         "[[data-page]>*>&]:first:mt-0",
         // a toggle's summary, which its button sits beside, and the blocks it folds, right under it
@@ -241,7 +240,7 @@ export const editorText = union(
         "data-[list-kind=bullet]:*:[.list-marker]:before:[font:unset]",
         "data-[list-kind=ordered]:*:[.list-marker]:list-item data-[list-kind=ordered]:*:[.list-marker]:start-6",
         "data-[list-kind=ordered]:*:[.list-marker]:w-0 data-[list-kind=ordered]:*:[.list-marker]:list-outside",
-        "*:[.list-marker]:marker:[font:inherit] *:[.list-marker]:marker:tabular-nums",
+        "*:[.list-marker]:marker:tabular-nums",
         "[--list-bullet:disc] data-[depth=1]:[--list-bullet:circle] data-[depth=4]:[--list-bullet:circle]",
         // numbers count from the first of a run, or from the number it starts at
         "data-[list-kind=ordered]:[counter-increment:editor-list]",
@@ -448,7 +447,7 @@ export const editorText = union(
         "**:data-[slot=page-code-header-delete]:before:w-px **:data-[slot=page-code-header-delete]:before:bg-border",
         "**:data-[slot=page-code-header-delete]:before:content-['']",
       ),
-            "code-gutter": cn(
+      "code-gutter": cn(
         "[grid-area:1/1] box-content block min-w-[2ch] pe-5 text-end text-muted-foreground/96",
         "in-data-line-numbers:py-3 in-data-line-numbers:ps-4",
       ),
@@ -625,8 +624,8 @@ export const editorText = union(
       strong: "font-semibold",
       subscript: "text-[0.75em] leading-0",
       superscript: "text-[0.75em] leading-0",
-      insertion: "data-id:bg-emerald-400/12.5 data-id:text-green-700 data-id:underline dark:data-id:text-green-400",
-      deletion: "data-id:text-red-700 data-id:line-through dark:data-id:text-red-400",
+      insertion: "data-id:bg-editor-inserted/12 data-id:text-editor-inserted data-id:underline",
+      deletion: "data-id:text-destructive data-id:line-through",
     }),
   ),
 );

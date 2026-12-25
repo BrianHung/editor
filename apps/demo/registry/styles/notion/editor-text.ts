@@ -206,7 +206,7 @@ export const editorText = union(
       ordered_list: cn("ps-0 not-data-in:pe-0", numbers, listRoom),
       toggle_list: cn("ps-0.5 list-none not-data-in:pe-0 in-data-[slot=comment-popover]:ps-0", listRoom),
       list_item: cn(
-        "mt-editor-block marker:[font:inherit] marker:tabular-nums",
+        "mt-editor-block marker:tabular-nums",
         // a page's list starts where its first item does
         "[[data-page]>*>&]:first:mt-0",
         // a bullet or a number, drawn before the item
@@ -685,7 +685,7 @@ export const editorText = union(
       strong: "[font-weight:bolder]",
       subscript: "text-[0.75em] leading-0",
       superscript: "text-[0.75em] leading-0",
-      insertion: "data-id:bg-emerald-400/12 data-id:text-green-700 data-id:underline dark:data-id:text-green-400",
+      insertion: "data-id:bg-editor-inserted/12 data-id:text-editor-inserted data-id:underline",
       deletion: "data-id:text-destructive data-id:line-through",
     }),
   ),
