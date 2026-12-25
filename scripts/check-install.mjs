@@ -429,7 +429,11 @@ try {
       for (const start = Date.now(); ; await new Promise((r) => setTimeout(r, 250))) {
         if (exited !== undefined) throw new Error(`${name}: vite preview exited (${exited})`);
         if (Date.now() - start > 60_000) throw new Error(`${name}: vite preview didn't start`);
-        if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break;
+        const answered = await fetch(`http://localhost:${port}/`).then(
+          (r) => r.ok,
+          () => false,
+        );
+        if (answered) break;
       }
       browser = await chromium.launch();
       for (const scheme of ["light", "dark"]) {
