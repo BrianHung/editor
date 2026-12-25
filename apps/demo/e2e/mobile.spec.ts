@@ -26,13 +26,24 @@ test("phone: the issue truncates its title on one line", async ({ page }) => {
   expect(Math.abs((idBox?.y ?? 0) - (titleBox?.y ?? 0))).toBeLessThan(2);
 });
 
-test("phone: a tap shows no block handle", async ({ page }) => {
+test("phone: a tap shows the block's handle, whose menu duplicates and deletes it", async ({ page }) => {
+  // a finger hovers nothing: a tap on a block shows its handle on the screen, and its menu duplicates and deletes the block
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  await text.getByText("Ship the gallery").tap();
-  // The handle follows the pointer a frame later.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await expect(page.getByRole("button", { name: "Block options" })).toHaveCount(0);
+  const line = text.getByText("Ship the gallery");
+  await line.tap();
+  const options = page.getByRole("button", { name: "Block options" });
+  await expect(options).toBeVisible();
+  const box = (await options.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
+  await options.tap();
+  await page.getByRole("menuitem", { name: /^Duplicate/ }).tap();
+  await expect(text.getByText("Ship the gallery")).toHaveCount(2);
+  await text.getByText("Ship the gallery").first().tap();
+  await options.tap();
+  await page.getByRole("menuitem", { name: /^Delete/ }).tap();
+  await expect(text.getByText("Ship the gallery")).toHaveCount(1);
 });
 
 test("phone: the toolbar's Turn into opens on the screen", async ({ page }) => {

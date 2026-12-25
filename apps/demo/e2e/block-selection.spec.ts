@@ -234,7 +234,7 @@ test("a click beside any page editor's text puts the caret there", async ({ page
     const line = (await text.locator(":scope > p").first().boundingBox())!;
     const editor = (await text.boundingBox())!;
     // Right of the line: the block handle takes a press on its left.
-    const presses = [
+    const presses: [number, number][] = [
       [line.x + line.width + 16, line.y + line.height / 2],
       [line.x + 40, editor.y + editor.height - 0.5],
     ];

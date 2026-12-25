@@ -1752,6 +1752,7 @@
         "@editor/link-popover",
         "@editor/mention-menu",
         "@editor/message-composer",
+        "@editor/message",
         "@editor/page-editor",
         "@editor/sample-data",
         "@editor/slash-menu",

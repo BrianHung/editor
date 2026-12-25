@@ -5,7 +5,7 @@ import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, blockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, useTextDirection, usePhrase } from "@editor-components/react";
-import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/components/ui/block-menu";
 import {
   BlockMenuFilter,
@@ -63,7 +63,9 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
  * right in right-to-left text), centred on its first line, never flipped to the other side. A style can fade it in and out (it shows
  * at once by default); moving to another block it fades out where it was, then shows at the new block
  * at once. The gap to the text is its own padding, so the pointer crossing
- * it stays on the handle. `data-slot="block-handle"`.
+ * it stays on the handle. On a phone, or a window too narrow for the margin, a tap on a block shows
+ * its handle over the end of its first line instead (`data-compact`), so its menu is a tap away.
+ * `data-slot="block-handle"`.
  *
  * It is `EditorPositioner` with a popup of its own rather than `EditorPopoverContent`: the handle is
  * not a popup but part of the page's margin, so its layer is under every menu and popover (`z-30`).
@@ -73,15 +75,18 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
   const popup = useRef<HTMLDivElement>(null);
   const moving = useHandleMove(handle, popup);
   const dir = useTextDirection();
+  const compact = useCompact();
+  // With no margin to sit in, the handle goes over the end of the block's first line.
+  const start = dir === "rtl" ? "right" : "left";
   return (
     <Popover.Root open={handle.open}>
       <EditorPositioner
         parts={Popover}
         anchor={moving.anchor}
         dir={dir}
-        side={dir === "rtl" ? "right" : "left"}
+        side={compact ? (start === "left" ? "right" : "left") : start}
         align="center"
-        sideOffset={0}
+        sideOffset={compact ? ({ positioner }) => -positioner.width : 0}
         collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
         className="z-30"
       >
@@ -95,9 +100,9 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
           initialFocus={false}
           finalFocus={false}
           role="presentation"
+          data-compact={compact || undefined}
           className={cn(
-            // Not on a phone: a window too narrow for the margin, or a finger, which hovers nothing.
-            "flex items-center pe-1 font-sans outline-none max-[479px]:hidden pointer-coarse:hidden",
+            "flex items-center pe-1 font-sans outline-none data-compact:rounded-md data-compact:bg-background data-compact:ps-1 data-compact:shadow-sm",
             "[transition-property:opacity] ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
             className,
           )}
@@ -108,6 +113,23 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
     </Popover.Root>
   );
 }
+
+/** A window too narrow for the margin, or a finger: where the handle can't sit beside the text. */
+const COMPACT = "(max-width: 479px), (pointer: coarse)";
+
+const watchCompact = (change: () => void) => {
+  const query = matchMedia(COMPACT);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+
+/** Whether the handle has no margin to sit in (`COMPACT`); never on a server. */
+const useCompact = () =>
+  useSyncExternalStore(
+    watchCompact,
+    () => matchMedia(COMPACT).matches,
+    () => false,
+  );
 
 /**
  * Where the handle shows. When the pointer moves to another block while it shows, and the style

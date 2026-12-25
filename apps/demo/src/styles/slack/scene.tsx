@@ -13,13 +13,13 @@ import { people } from "@/components/sample-data";
 import { SlackComposer, slackMessage, slackText } from "@/registry/styles/slack/slack-composer";
 import { ld, SceneFrame } from "../kit";
 
-/** A message: its text, and its document, as the box wrote it or as a plain line. */
-type Post = { id: number; author: string; color: string; time: string; text: string; doc: Node | Record<string, unknown> };
+/** A message: its document, as the box wrote it or as a plain line. */
+type Post = { id: number; author: string; color: string; time: string; doc: Node | Record<string, unknown> };
 
 /** A plain message as a document. */
 const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: text ? [{ type: "text", text }] : [] }] });
 
-const post = (id: number, author: string, color: string, time: string, text: string): Post => ({ id, author, color, time, text, doc: plain(text) });
+const post = (id: number, author: string, color: string, time: string, text: string): Post => ({ id, author, color, time, doc: plain(text) });
 
 const INITIAL: Post[] = [
   post(1, "Grace Hopper", "#2d9ee0", "9:58 AM", "standup in 2, who's taking notes?"),
@@ -39,8 +39,8 @@ export function SlackScene() {
   const [messages, setMessages] = useState(INITIAL);
   // The message open to edit: ↑ in the empty box opens your last, as in Slack.
   const [editing, setEditing] = useState<number | null>(null);
-  const save = (id: number, text: string, doc: Node) => {
-    setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, text, doc } : m)));
+  const save = (id: number, doc: Node) => {
+    setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, doc } : m)));
     setEditing(null);
   };
   const list = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ export function SlackScene() {
         {/* The hint under the box ("Shift + Return to add a new line") takes the 24px below it. */}
         <div className="shrink-0 px-5 pb-1">
           <SlackComposer
-            onSend={({ text, doc }) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
+            onSend={({ doc }) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", doc }])}
             onEditLast={() => setEditing([...messages].reverse().find((m) => m.author === ME)?.id ?? null)}
           />
         </div>
@@ -146,11 +146,11 @@ function Tabs() {
 const ME = "Ada Lovelace";
 
 /** Your message, open to edit in place: Slack's keys, with Cancel and Save; Escape cancels, Enter saves. */
-function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: number, text: string, doc: Node) => void; onCancel: () => void }) {
+function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: number, doc: Node) => void; onCancel: () => void }) {
   const [extension] = useState(slackMessage);
   return (
     <Editor.Root extension={extension} defaultContent={message.doc}>
-      <MessageComposer editing onSend={({ text, doc }) => onSave(message.id, text, doc)} onCancel={onCancel} className="mt-1">
+      <MessageComposer editing onSend={({ doc }) => onSave(message.id, doc)} onCancel={onCancel} className="mt-1">
         <MessageComposer.Content autoFocus className="min-h-[38.5px] py-2" />
         <MessageComposer.Footer className="px-1.5 py-1.5">
           <MessageComposer.Start />

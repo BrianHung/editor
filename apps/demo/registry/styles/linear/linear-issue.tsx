@@ -13,6 +13,7 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { CommentComposer } from "@/registry/styles/linear/comment-composer";
+import { Message, messageView } from "@/registry/styles/linear/message";
 import { message } from "@/registry/styles/linear/message-composer";
 import { pageSetup, PageEditor } from "@/registry/styles/linear/page-editor";
 import { BlockHandle } from "@/registry/styles/linear/block-handle";
@@ -59,6 +60,8 @@ const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
 const commentExtension = union(composer(), linearMentionView, linearKeys, composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+/** A sent comment, drawn as it was written: the box's nodes and marks, mentions and code. */
+const commentView = union(linearMentionView, messageView());
 
 // The page's colors are the style's tokens (linear.css), but for the panel behind them.
 const TITLE = "cn-linear-issue-title text-popover-foreground";
@@ -73,7 +76,11 @@ const WIDE = "@min-[640px]:-ms-2 @min-[640px]:w-[612px]";
 const DESCRIPTION =
   "<p>The editor menus should open where the caret is, and keys go to the menu while it's open.</p><ul><li><p>Slash menu</p></li><li><p>Mentions, with <code>@</code></p></li></ul>";
 
-type Comment = { id: number; author: string; color: string; time: string; text: string };
+/** A comment as the issue keeps it: its document, as the comment box sent it (`doc.toJSON()`). */
+type Comment = { id: number; author: string; color: string; time: string; content: Record<string, unknown> };
+
+/** A comment written before the page loaded: one paragraph. */
+const paragraph = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
 const COMMENTS: Comment[] = [
   {
@@ -81,9 +88,9 @@ const COMMENTS: Comment[] = [
     author: "Grace Hopper",
     color: "#f97316",
     time: "2d ago",
-    text: "Repro'd on Safari 18: the menu opened under the toolbar when the page was scrolled. Flipping it fixes it.",
+    content: paragraph("Repro'd on Safari 18: the menu opened under the toolbar when the page was scrolled. Flipping it fixes it."),
   },
-  { id: 2, author: "Alan Turing", color: "#22c55e", time: "1d ago", text: "Nice catch. Shipping the fix with the next release." },
+  { id: 2, author: "Alan Turing", color: "#22c55e", time: "1d ago", content: paragraph("Nice catch. Shipping the fix with the next release.") },
 ];
 
 /**
@@ -151,7 +158,8 @@ function Description() {
 
 function Activity() {
   const [comments, setComments] = useState(COMMENTS);
-  const send = ({ text }: SentMessage) => setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }]);
+  const send = ({ doc }: SentMessage) =>
+    setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", content: doc.toJSON() }]);
   return (
     <>
       <div className="mt-[22.3px] flex h-[23px] items-center">
@@ -178,7 +186,7 @@ function Activity() {
               <span className={`font-medium text-[13px] ${TITLE}`}>{c.author}</span>
               <span className={`font-[450] text-[13px] ${MUTED}`}>{c.time}</span>
             </header>
-            <p className={`mt-2 whitespace-pre-wrap ${BODY}`}>{c.text}</p>
+            <Message extension={commentView} content={c.content} className={`mt-2 ${BODY}`} />
           </article>
         ))}
       </div>

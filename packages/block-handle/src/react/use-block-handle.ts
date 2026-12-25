@@ -152,11 +152,12 @@ export function useBlockHandle(): UseBlockHandle {
 
   // Leaving the text, the handle or a popup of it for another of them keeps the handle; leaving for
   // anywhere else hides it, unless a button is down (a press on the handle may be starting a drag)
-  // or the menu is open (it acts on the selection, not on the pointer).
+  // or the menu is open (it acts on the selection, not on the pointer). A finger "leaves" as it lifts,
+  // which is a tap, not the pointer moving away.
   const leave = useCallback(
-    (e: { relatedTarget: EventTarget | null; buttons: number }) => {
+    (e: { relatedTarget: EventTarget | null; buttons: number; pointerType?: string }) => {
       const to = e.relatedTarget;
-      if (!view || view.isDestroyed || e.buttons || isPart(to) || (isDOMNode(to) && view.dom.contains(to))) return;
+      if (!view || view.isDestroyed || e.buttons || e.pointerType === "touch" || isPart(to) || (isDOMNode(to) && view.dom.contains(to))) return;
       if (!blockHandleOf(view.state)?.menu) blockHandle.hide(view);
     },
     [view],

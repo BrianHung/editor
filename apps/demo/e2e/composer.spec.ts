@@ -111,3 +111,36 @@ for (const { name, viewport } of sizes)
         }
       });
     });
+
+test("every composer block's sent message keeps its bold and code", async ({ page }) => {
+  // a message sent from any composer block shows what its box showed: inline code and bold, in the Gallery's conversations, Linear's comments and each tab's Message composer card
+  const boxes = [
+    ["Linear", "Leave a comment…", "ControlOrMeta+Enter"],
+    ["Slack", "Message #general", "Enter"],
+    ["Claude", "How can I help you today?", "Enter"],
+    ["ChatGPT", "Ask ChatGPT", "Enter"],
+    ...["Notion", "Linear", "Slack", "Claude", "ChatGPT"].map((tab) => [tab, "card", "Enter"] as const),
+  ] as const;
+  for (const [tab, label, send] of boxes) {
+    await page.goto("/gallery/");
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    const scene = page.getByRole("region", { name: tab }).first();
+    const card = page.locator("[data-slot=card]").filter({ hasText: "Enter sends, Shift+Enter breaks the line." });
+    const box = label === "card" ? card.locator("[contenteditable=true]").first() : scene.getByRole("textbox", { name: label }).first();
+    await box.scrollIntoViewIfNeeded();
+    await box.click();
+    const token = `sent${tab}${label === "card" ? "Card" : ""}`;
+    // Pasted, as every box takes it: one of them keeps ⌘B to itself.
+    await box.evaluate((el, token) => {
+      const data = new DataTransfer();
+      data.setData("text/html", `<p>${token} run <code>npm i</code> then <strong>bold</strong></p>`);
+      data.setData("text/plain", `${token} run npm i then bold`);
+      el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    }, token);
+    await expect(box.locator("code"), `${tab} ${label}`).toHaveText("npm i");
+    await page.keyboard.press(send);
+    const sent = page.locator("[data-slot=message]").filter({ hasText: token });
+    await expect(sent.locator("code"), `${tab} ${label}`).toHaveText("npm i");
+    await expect(sent.locator("strong"), `${tab} ${label}`).toHaveText("bold");
+  }
+});

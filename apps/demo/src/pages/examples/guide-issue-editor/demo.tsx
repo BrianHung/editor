@@ -113,7 +113,14 @@ export function IssueEditorDemo() {
       </PageEditor.Root>
       {comments.map((comment, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
-        <Message key={i} render={<article />} aria-label="Comment" className="mt-4 rounded-lg border px-4 py-3 text-sm" extension={commentView} content={comment.doc} />
+        <Message
+          key={i}
+          render={<article />}
+          aria-label="Comment"
+          className="mt-4 rounded-lg border px-4 py-3 text-sm"
+          extension={commentView}
+          content={comment.doc}
+        />
       ))}
       <div className="mt-4">
         <Editor.Root extension={commentBox}>

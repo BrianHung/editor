@@ -1,5 +1,5 @@
 // claude's copy of src/pages/gallery/surfaces.tsx, written by `npm run build:styles` from it and registry/styles/claude.ts: edit those.
-import { composer } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
@@ -15,6 +15,7 @@ import { EmojiMenu } from "@/registry/styles/claude/emoji-menu";
 import { BubbleToolbar, FormattingToolbar } from "@/registry/styles/claude/formatting-toolbar";
 import { SlashMenu } from "@/registry/styles/claude/slash-menu";
 import { MentionMenu } from "@/registry/styles/claude/mention-menu";
+import { Message, messageView } from "@/registry/styles/claude/message";
 import { message, MessageComposer } from "@/registry/styles/claude/message-composer";
 import { MenuPlacement } from "@/registry/styles/claude/autocomplete-menu";
 import { openLink } from "@/registry/styles/claude/link-popover";
@@ -201,7 +202,7 @@ const placeholder = (appStyle: Style) => appStyle.placeholder ?? "How can I help
  * which imports the style's copies of the parts.
  */
 export function StyleGallery({ appStyle }: { appStyle: Style }) {
-  const [sent, setSent] = React.useState<string[]>([]);
+  const [sent, setSent] = React.useState<SentMessage["doc"][]>([]);
   const Composer = appStyle.Composer ?? PlainComposer;
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -248,13 +249,11 @@ export function StyleGallery({ appStyle }: { appStyle: Style }) {
         appStyle={appStyle}
         previewClassName="justify-end gap-3"
       >
-        {sent.map((text, i) => (
+        {sent.map((doc, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: sent messages only append
-          <p key={i} className="whitespace-pre-wrap text-[15px]">
-            {text}
-          </p>
+          <Message key={i} extension={sentView} content={doc} className="text-[15px]" />
         ))}
-        <Composer placeholder={placeholder(appStyle)} onSend={({ text }) => setSent((s) => [...s, text])}>
+        <Composer placeholder={placeholder(appStyle)} onSend={({ doc }) => setSent((s) => [...s, doc])}>
           {/* A style's own composer has its own `@`. */}
           {!appStyle.Composer && <StyleMentions appStyle={appStyle} />}
         </Composer>
@@ -311,6 +310,9 @@ export function StyleGallery({ appStyle }: { appStyle: Style }) {
 }
 
 /** The message box of a style that has none of its own: the text, and send under it. */
+/** A sent message, drawn as the box showed it, whichever style's box sent it. */
+const sentView = messageView();
+
 function PlainComposer({ children, ...props }: StyleComposerProps) {
   const [extension] = React.useState(() => union(composer(), message()));
   return (
