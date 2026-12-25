@@ -88,9 +88,11 @@ const extension = [basicSetup(), table()];
 </Editor.Root>
 ```
 
-Insert a table with a command, from a button or a slash menu item:
+Insert a table with a command, from a button or a slash menu item. The commands are the root entry's `table`; `/react`'s adds the views to it:
 
 ```ts
+import { table } from "@editor-components/table";
+
 table.insert({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
