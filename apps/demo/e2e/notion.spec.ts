@@ -246,6 +246,8 @@ test("the selection panel opens after the selection's end", async ({ page }) => 
     "Equation",
     "More formatting",
     "Comment",
+    "Add reaction",
+    "Suggest edits",
   ]);
   // Notion's panel names a paragraph "Normal Text"; its menu calls the same block "Text"
   await expect(bar.getByRole("button", { name: "Turn into: Text" })).toHaveText("Normal Text");
@@ -341,56 +343,37 @@ test.describe("motion", () => {
     await expect(handle).toBeVisible();
   });
 
-  test("the handle fades out, then shows on the next block", async ({ page }) => {
-    // the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle
+  test("the handle crossfades to the next block", async ({ page }) => {
+    // the handle on the last block fades out where it was while the next block's fades in, no gap between; its menu grows from its middle
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     // The title has no handle: the blocks are after it.
     const blocks = text.locator(":scope > :not([data-node=title])");
-    const handle = page.locator("[data-slot=block-handle]");
+    const handle = page.locator("[data-slot=block-handle]:not([data-leaving])");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");
-    // Each frame: where the handle is, and whether it is on its way out. Recording runs until ten
-    // frames after the handle has moved, however long the hover below takes to arrive.
-    await handle.evaluate((el) => {
-      const frames: [number, boolean][] = [];
-      const record = window as unknown as { frames_: typeof frames; moved_: boolean };
-      record.frames_ = frames;
-      const start = Math.round(el.getBoundingClientRect().y);
-      const step = () => {
-        frames.push([Math.round(el.getBoundingClientRect().y), el.hasAttribute("data-leaving")]);
-        const moved = frames.findIndex(([y]) => y !== start);
-        if (moved >= 0 && frames.length >= moved + 10) record.moved_ = true;
-        else requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+    const first = (await handle.boundingBox())!.y;
     await blocks.nth(1).hover();
-    const recorded = () =>
-      page.evaluate(() => {
-        const record = window as unknown as { frames_: [number, boolean][]; moved_?: boolean };
-        return { frames: record.frames_, moved: record.moved_ === true };
-      });
-    await expect.poll(async () => (await recorded()).moved).toBe(true);
-    const { frames } = await recorded();
-    const first = frames[0]![0];
-    const leaving = frames.filter(([, out]) => out);
-    expect(leaving.length).toBeGreaterThan(0);
-    expect(leaving.every(([y]) => y === first)).toBe(true);
-    expect(frames.at(-1)![0]).toBeGreaterThan(first);
+    // Both at once: the old one leaving at the first block, the new one at the next.
+    const leaving = page.locator("[data-slot=block-handle][data-leaving]");
+    await expect(leaving).toHaveCount(1);
+    expect(Math.round((await leaving.boundingBox())!.y)).toBe(Math.round(first));
+    await expect.poll(async () => (await handle.boundingBox())!.y).toBeGreaterThan(first);
+    await expect(leaving).toHaveCount(0);
+    await expect(handle).toHaveCSS("opacity", "1");
 
     await page.getByRole("button", { name: "Block options" }).click();
     const menu = page.locator("[data-menu=block]");
     await expect(menu).toBeVisible();
     const origin = await menu.evaluate((el: HTMLElement) => [getComputedStyle(el).transformOrigin, `${el.offsetWidth / 2}px ${el.offsetHeight / 2}px`]);
     expect(origin[0]).toBe(origin[1]);
-    // Clicked open it fades in over 200ms; opened by ⌘/ it is there at once.
+    // Clicked open it fades and grows over 200ms; opened by ⌘/ it only fades.
     await expect(menu).toHaveCSS("transition-duration", "0.2s");
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await text.focus();
     await page.keyboard.press("ControlOrMeta+/");
     await expect(menu).toBeVisible();
-    await expect(menu).toHaveCSS("transition-property", "none");
+    await expect(menu).toHaveCSS("transition-property", "opacity");
   });
 });
 

@@ -481,8 +481,8 @@ export const editorText = [
       "code-gutter": "hidden [grid-area:1/1] box-content min-w-[2ch] pe-4 text-end text-muted-foreground",
       "code-preview": "sticky start-0 font-sans empty:hidden in-data-line-numbers:col-span-full",
       "editor-drop-indicator": cn(
-        // 4px of Notion's translucent blue from 8px before the column, fading in over 200ms
-        "absolute z-50 -mt-0.5 -ms-2 box-content h-1 pe-2 rounded-full bg-primary/43",
+        // 4px of Notion's translucent blue from 8px before the block, fading in over 200ms
+        "absolute z-50 -mt-0.5 -ms-2 h-1 rounded-full bg-primary/43",
         "transition-opacity duration-200 ease-[ease] starting:opacity-0 motion-reduce:transition-none",
         "[:has([data-column-drop])>&]:hidden",
       ),
@@ -501,8 +501,7 @@ export const editorText = [
       "file-row": "flex min-w-0 flex-1 items-center",
       "file-size": "ms-0.75 flex-none whitespace-pre text-[12px] leading-4 text-foreground/66",
       "math-render": cn(
-        // an inline equation at the text's own size: KaTeX draws at 1.21em of what it sits in
-        "[direction:ltr] [unicode-bidi:isolate] in-data-[node=math-inline]:text-[calc(1em/1.21)]",
+        "[direction:ltr] [unicode-bidi:isolate]",
         "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:border-t",

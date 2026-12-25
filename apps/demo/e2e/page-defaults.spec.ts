@@ -65,20 +65,20 @@ test("Escape leaves the toolbar menu, then the toolbar", async ({ page }) => {
   await expect(line).toHaveAttribute("data-block-selected", "");
 });
 
-test("the toolbar opens below and right of the selection", async ({ page }) => {
-  // the toolbar opens 16px below and right of where the selection ends, not over the line above
+test("the toolbar opens above the selection, centred", async ({ page }) => {
+  // the toolbar opens over the selected text, centred on it, not over the text below
   await selectWord(page);
   const toolbar = page.locator("[data-slot=bubble-menu]");
   await expect(toolbar).toBeVisible();
-  const end = await page.evaluate(() => {
-    const rects = getSelection()?.getRangeAt(0).getClientRects() ?? [];
-    const last = rects[rects.length - 1];
-    return { right: last?.right ?? 0, bottom: last?.bottom ?? 0 };
+  const sel = await page.evaluate(() => {
+    const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
+    return { top: r.top, centre: r.left + r.width / 2 };
   });
   const box = await positioned(toolbar);
-  // The line's box and the selected text's differ by a pixel or two of leading.
-  expect(Math.abs(box.x - (end.right + 16))).toBeLessThan(3);
-  expect(Math.abs(box.y - (end.bottom + 16))).toBeLessThan(3);
+  expect(Math.abs(box.x + box.width / 2 - sel.centre)).toBeLessThan(3);
+  const gap = sel.top - (box.y + box.height);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(16);
 });
 
 test("a toolbar row with a side menu opens on hover", async ({ page }) => {

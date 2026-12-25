@@ -420,8 +420,7 @@ export const editorText = [
       "file-row": "flex min-w-0 flex-1 items-center",
       "file-size": "ms-0.75 flex-none text-[12px] leading-4 text-muted-foreground",
       "math-render": cn(
-        // an inline equation at the text's own size: KaTeX draws at 1.21em of what it sits in
-        "[direction:ltr] [unicode-bidi:isolate] in-data-[node=math-inline]:text-[calc(1em/1.21)]",
+        "[direction:ltr] [unicode-bidi:isolate]",
         "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
         "in-[[data-node=math-block][data-editing=in-place]]:border-t",

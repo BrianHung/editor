@@ -31,7 +31,8 @@ test("page: menus sit 1px left, 6.5px below the chip", async ({ page }) => {
   ] as const) {
     const { dx, dy } = await offset(page, "Notion", typed, menu);
     expect(dx).toBeCloseTo(-1, 0);
-    expect(dy).toBeCloseTo(6.5, 0);
+    // Placed on whole pixels from a chip at a fractional one, so up to half a pixel either way.
+    expect(Math.abs(dy - 6.5)).toBeLessThanOrEqual(0.5);
   }
 });
 
