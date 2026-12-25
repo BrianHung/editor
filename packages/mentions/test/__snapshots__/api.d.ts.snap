@@ -136,7 +136,8 @@ declare namespace dateMentions {
     var closePicker: prosemirror_state.Command;
     var openPickerAt: (pos: number) => _editor_components_core.Command;
     var setDate: (value: string | DateValue | DateChange, pos?: number) => _editor_components_core.Command;
-    var pickerOf: (state: prosemirror_state.EditorState) => DatePicker | null;
+    var pickerOf: _editor_components_core.Reader<DatePicker | null>;
+    var picker: _editor_components_core.Popup<DatePicker>;
     var dateOf: typeof dateValueOf;
     var localeOf: (state: prosemirror_state.EditorState) => Intl.LocalesArgument;
 }
@@ -177,8 +178,9 @@ export { type DateFormatOptions, type DateSuggestion, type Weekday, dateLabel, d
 
 // ./react
 import * as react from "react";
-import { ReactNode, FocusEvent } from "react";
-import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
+import { ReactNode } from "react";
+import { NodeViewComponentProps } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
 import { MentionsOptions } from "@editor-components/mentions";
 type MentionViewProps = NodeViewComponentProps & {
@@ -188,35 +190,15 @@ type MentionViewProps = NodeViewComponentProps & {
 declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const DateMentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
-interface DateValue {
-    date: string;
-    end?: string | null | undefined;
-    timeZone?: string | null | undefined;
-    format?: DateFormat | null | undefined;
-}
 interface ResolvedDateValue {
     date: string;
     end: string | null;
     timeZone: string | null;
     format: DateFormat | null;
 }
-type DateChange = {
-    days: {
-        from: string;
-        to?: string | null | undefined;
-    };
-} | {
-    time: string;
-    of?: "start" | "end" | undefined;
-} | {
-    includeEnd: boolean;
-} | {
-    includeTime: boolean;
-} | {
-    format: DateFormat | null;
-} | {
-    timeZone: string | null;
-};
+interface DatePicker extends ResolvedDateValue {
+    pos: number;
+}
 interface DateMentionsOptions {
     locale?: Intl.LocalesArgument | undefined;
 }
@@ -227,24 +209,6 @@ declare namespace mentions {
 declare function dateMentions(options?: DateMentionsOptions): Extension;
 declare namespace dateMentions {
     var views: Extension;
+    var picker: _editor_components_core.Popup<DatePicker>;
 }
-interface UseDatePicker {
-    open: boolean;
-    value: ResolvedDateValue | null;
-    locale: Intl.LocalesArgument;
-    setDate: (date: string | DateValue) => void;
-    change: (change: DateChange) => void;
-    close: (options?: CloseOptions) => void;
-    anchor: VirtualAnchor | null;
-    popupProps: {
-        ref: (element: HTMLElement | null) => void;
-        "data-slot": "date-picker";
-        onBlur: (event: FocusEvent<HTMLElement>) => void;
-    };
-    partProps: {
-        "data-date-picker-part": "";
-        onBlur: (event: FocusEvent<HTMLElement>) => void;
-    };
-}
-declare function useDatePicker(): UseDatePicker;
-export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, dateMentions, mentions, useDatePicker };
+export { DateMentionView, MentionView, type MentionViewProps, dateMentions, mentions };

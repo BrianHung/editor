@@ -44,7 +44,7 @@ export const defaultAction =
     if (!skipsEditorHandler(event)) action(event);
   };
 
-/** How a hook's `close` closes its popover: `UseFind.close`, `UseLinkPopover.close`, `UseMathEditor.close`. */
+/** How a hook's `close` closes its popover: `UseFind.close`, `UseLinkPopover.close`, `UsePopup.close`. */
 export interface CloseOptions {
   /** Give the text its focus back. Default true; false when a click went elsewhere. */
   focus?: boolean | undefined;

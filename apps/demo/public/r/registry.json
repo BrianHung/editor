@@ -1138,6 +1138,32 @@
       ]
     },
     {
+      "name": "editor",
+      "type": "registry:block",
+      "title": "Editor",
+      "description": "A rich-text editor in one file you own: the text, a toolbar over the selection, a / menu, a handle beside each block and the link at the cursor, doing what the extensions you give it do: <Editor extensions={[basicSetup()]} />.",
+      "dependencies": [
+        "@editor-components/basic@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-model@^1.25.13"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/block-handle",
+        "@editor/formatting-toolbar",
+        "@editor/link-popover",
+        "@editor/slash-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/editor.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:block",
       "title": "Page Editor",

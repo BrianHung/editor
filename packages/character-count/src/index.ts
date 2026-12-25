@@ -1,4 +1,4 @@
-import { type Extension, Facet, plugin, imeCompositionOf, leafText } from "@editor-components/core";
+import { type Extension, Facet, plugin, imeCompositionOf, leafText, type Reader } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
@@ -146,16 +146,27 @@ export interface CharacterCountState extends CharacterCount {
   maxWords: number | null;
 }
 
-/** The count of an editor's document and selection, and its limits. */
-export function characterCountOf(state: EditorState): CharacterCountState {
-  const { characters, words } = countText(state.doc);
-  const { maxCharacters, maxWords } = characterCountFacet.get(state);
-  return { characters, words, selection: state.selection.empty ? null : selectionCountOf(state), maxCharacters, maxWords };
-}
+const sameCount = (a: CharacterCount | null, b: CharacterCount | null) => a === b || (!!a && !!b && a.characters === b.characters && a.words === b.words);
+
+/**
+ * The count of an editor's document and selection, and its limits. A reader: in React,
+ * `useEditorState(characterCountOf)` re-renders only when a count or a limit changes.
+ */
+export const characterCountOf: Reader<CharacterCountState> = Object.assign(
+  (state: EditorState): CharacterCountState => {
+    const { characters, words } = countText(state.doc);
+    const { maxCharacters, maxWords } = characterCountFacet.get(state);
+    return { characters, words, selection: state.selection.empty ? null : selectionCountOf(state), maxCharacters, maxWords };
+  },
+  {
+    equal: (a: CharacterCountState, b: CharacterCountState) =>
+      sameCount(a, b) && sameCount(a.selection, b.selection) && a.maxCharacters === b.maxCharacters && a.maxWords === b.maxWords,
+  },
+);
 
 /**
  * A cap on the characters or words a document has (`maxCharacters`, `maxWords`), which
- * `characterCountOf` and `useCharacterCount` report. Counting needs no extension:
+ * `characterCountOf` reports. Counting needs no extension:
  * `characterCount.countText(state.doc)`.
  */
 export function characterCount(options: CharacterCountOptions = {}): Extension {

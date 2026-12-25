@@ -208,7 +208,6 @@ const TABLES: Record<string, Spec> = {
   useLinkPopoverResult: { from: "@editor-components/link-popover/react", type: "$.UseLinkPopover", returned: true },
   useBlockHandleResult: { from: "@editor-components/block-handle/react", type: "$.UseBlockHandle", returned: true },
   useTableControlsResult: { from: "@editor-components/table/react", type: "$.UseTableControls", returned: true },
-  useMathEditorResult: { from: "@editor-components/math/react", type: "$.UseMathEditor", returned: true },
   useMediaBlockResult: { from: "@editor-components/media/react", type: "$.UseMediaBlock", returned: true },
   // (end of the headless parts)
 };

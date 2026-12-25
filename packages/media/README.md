@@ -218,11 +218,11 @@ The views are built from the `MediaBlock` parts: `Root`, `Frame`, `Resize`, `Shi
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` shows progress and the file name, or Retry and Remove after a failure. For your own status, `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove`. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`). `useFileBlock()` returns its state and actions: `download`, `rename`, `replace`, `retry`, `remove`. The registry styles every part with shadcn's variables. The text is phrases, translated with core's `phrases` facet.
+`Status` shows progress and the file name, or Retry and Remove after a failure. For your own status, `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove`. A file's row is `MediaBlock.FileRow` (`[data-slot=file-row]`). In a file block, `useMediaBlock().file` gives the file, with its `sizeLabel`, `href`, `download()` and `rename(name)`. The registry styles every part with shadcn's variables. The text is phrases, translated with core's `phrases` facet.
 
 Resize handles are focusable separators. Arrow keys move a handle 10 pixels, or 50 with Shift. A centered block grows on both sides.
 
-`useMediaToolbar(kind?)` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `setAlt` (an image's alt text), `convert` (to `convertsTo`, as its spec says), `replace` and `remove`. `useMediaPicker(kind?)` returns the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. A `kind` limits either to some blocks: `useMediaToolbar("image")`, `useMediaPicker(["embed", "bookmark"])`. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
+`useMediaToolbar(kind?)` returns the selected or hovered block, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setBlockWidth`, `toggleCaption`, `setAlt` (an image's alt text), `convert` (to `convertsTo`, as its spec says), `replace` and `remove`. `usePopup(mediaBlock.picker(kind?))` from `@editor-components/react` returns the open picker: its `target` (`pos`, `type`, `src`, `replacing`, `alt`), `anchor` and `close`; `mediaBlock.setLink(url, { pos, attrs })` and `mediaBlock.replace(view, file, pos, attrs)` give the block its source and close it. A `kind` limits either to some blocks: `useMediaToolbar("image")`, `mediaBlock.picker(["embed", "bookmark"])`. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` components are built from them.
 
 ## Markdown
 

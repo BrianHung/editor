@@ -432,8 +432,12 @@ export { doc };
 import { Extension } from "@editor-components/core";
 import { Node, Slice } from "prosemirror-model";
 declare function blockDrop(doc: Node, pos: number, slice: Slice): Slice | null;
+declare function nestAt(doc: Node, pos: number): {
+    pos: number;
+    depth: number;
+} | null;
 declare function dropIndicator(): Extension;
-export { blockDrop, dropIndicator };
+export { blockDrop, dropIndicator, nestAt };
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";

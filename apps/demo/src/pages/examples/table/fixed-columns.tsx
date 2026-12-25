@@ -1,6 +1,6 @@
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-import { table } from "@editor-components/table";
+import { table } from "@editor-components/table/react";
 import { editorText } from "@/components/editor-text";
 
 const extension = [basicSetup(), editorText, table({ resizable: false })];

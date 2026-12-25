@@ -6,7 +6,7 @@ import { Command, modeOf, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useEffectListener, useExtension, usePhrase } from "@editor-components/react";
 import { useLatest, useMergedRef } from "@editor-components/react/utils";
-import { type BubblePlacement, Toolbar, useBubbleMenu, useBubblePlacement } from "@editor-components/toolbar/react";
+import { type BubblePlacement, Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { bubbleMenu } from "@editor-components/toolbar";
@@ -136,7 +136,7 @@ export function FormattingToolbar({ className, children, marks, palette, collaps
 export interface BubbleToolbarProps extends Omit<ComponentProps<typeof Toolbar.Root>, "children"> {
   /**
    * Over the selection, centred (`above`), after it (`after`), or `beside` the text column where it
-   * fits (`useBubblePlacement`). On a phone it docks at the foot of the screen, above the keyboard,
+   * fits (`useBubbleMenu`'s `placement`). On a phone it docks at the foot of the screen, above the keyboard,
    * whichever. Default the layout's (formatting-toolbar-layout), `above`.
    */
   placement?: BubblePlacement | undefined;
@@ -231,7 +231,7 @@ function Bubble({
   ...props
 }: BubbleToolbarProps) {
   const finalFocus = useFinalFocus();
-  const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
+  const { open: shown, anchor, position: placed, popupProps, partProps } = useBubbleMenu({ placement, offset });
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useEditorState(modeOf) === "comment";
   const [open, showNow] = useSettled(shown && (!commenting || !!actions || !!onComment), anchor, settle);
@@ -247,8 +247,8 @@ function Bubble({
     focusOnOpen.current = false;
     node.querySelector<HTMLElement>(FIRST_BUTTON)?.focus();
   }, []);
-  const { ref, hidesWithAnchor, ...position } = useBubblePlacement({ open, anchor, endAnchor }, { placement, offset });
-  const popupRef = useMergedRef(useMergedRef(popupProps.ref, ref), focusIn);
+  const { hidesWithAnchor, ...position } = placed;
+  const popupRef = useMergedRef(popupProps.ref, focusIn);
   const say = usePhrase();
   return (
     <Popover.Root open={open}>

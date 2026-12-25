@@ -1,5 +1,5 @@
 // .
-import { Extension, Command } from "@editor-components/core";
+import { Extension, Command, Reader } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 interface PageTitleOptions {
     placeholder?: string | undefined;
@@ -17,7 +17,7 @@ interface PageAttrs {
     font: PageFont;
     smallText: boolean;
 }
-declare const pageAttrsOf: (state: EditorState) => PageAttrs;
+declare const pageAttrsOf: Reader<PageAttrs>;
 declare const pageTitleOf: (state: EditorState) => string | null;
 declare function pageAttrs(): Extension;
 declare namespace pageAttrs {
@@ -64,12 +64,9 @@ declare const IconDataAttributes: {
     readonly image: "data-image";
     readonly slot: "data-slot";
 };
-interface UsePageAttrs extends PageAttrs {
+interface UsePageHeader extends PageAttrs {
     set: (attrs: Partial<PageAttrs>) => boolean;
     editable: boolean;
-}
-declare function usePageAttrs(): UsePageAttrs;
-interface UsePageHeader extends UsePageAttrs {
     repositioning: boolean;
     position: number;
     reposition: () => void;
@@ -92,4 +89,4 @@ type parts_RootState = RootState;
 declare namespace parts {
     export { parts_Cover as Cover, parts_CoverDataAttributes as CoverDataAttributes, type parts_CoverProps as CoverProps, parts_Icon as Icon, parts_IconDataAttributes as IconDataAttributes, type parts_IconProps as IconProps, type parts_IconState as IconState, parts_Root as Root, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, type parts_RootState as RootState };
 }
-export { parts as PageHeader, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };
+export { parts as PageHeader, type UsePageHeader, isImageIcon, usePageHeader };

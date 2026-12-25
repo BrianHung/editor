@@ -266,7 +266,7 @@ test("typing in a long review diffs only typed blocks", () => {
   const read = vi.spyOn(Object.getPrototypeOf(state.doc), "eq");
   for (let i = 0; i < 50; i++) {
     state = state.apply(state.tr.insertText("x", at + i));
-    // What useReview reads for each state.
+    // What a review bar reads for each state.
     review.changesOf(state);
     review.currentChangeOf(state);
   }

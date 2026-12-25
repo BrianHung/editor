@@ -77,6 +77,12 @@ export interface UseBlockHandle {
   block: BlockRange | null;
   /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
   anchor: VirtualAnchor | null;
+  /**
+   * The handle was shown by a finger's tap. A finger's next tap goes where it looks, so put the
+   * handle beside the line or above it (`side="top"`), never over its text, which it would cover
+   * and whose tap it would take.
+   */
+  touch: boolean;
   /** Whether the block's menu is open. */
   menuOpen: boolean;
   /**
@@ -169,6 +175,7 @@ export function useBlockHandle(): UseBlockHandle {
     open: !!view && editable && block !== null && !dragging && (menuOpen || !selecting),
     block,
     anchor: useMemo(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
+    touch: !!hover?.byTouch,
     menuOpen,
     setMenuOpen,
     openedFromKeyboard: menu === "keyboard",

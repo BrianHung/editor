@@ -1,5 +1,5 @@
 // .
-import { Extension } from "@editor-components/core";
+import { Extension, Reader } from "@editor-components/core";
 import { Node } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 interface CharacterCount {
@@ -16,7 +16,7 @@ interface CharacterCountState extends CharacterCount {
     maxCharacters: number | null;
     maxWords: number | null;
 }
-declare function characterCountOf(state: EditorState): CharacterCountState;
+declare const characterCountOf: Reader<CharacterCountState>;
 declare function characterCount(options?: CharacterCountOptions): Extension;
 declare namespace characterCount {
     var countText: (doc: Node, range?: {
@@ -26,10 +26,3 @@ declare namespace characterCount {
     var selectionOf: typeof selectionCountOf;
 }
 export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf };
-
-// ./react
-import { CharacterCountState } from "@editor-components/character-count";
-interface UseCharacterCount extends CharacterCountState {
-}
-declare function useCharacterCount(): UseCharacterCount;
-export { type UseCharacterCount, useCharacterCount };

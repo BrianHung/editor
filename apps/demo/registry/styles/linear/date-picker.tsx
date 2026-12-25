@@ -4,9 +4,8 @@
 import { dayAndTime, firstDayOfWeek, formatLongDate, fromISODate, toISODate } from "@editor-components/mentions/dates/format";
 import { Select } from "@base-ui/react/select";
 import { Switch } from "@base-ui/react/switch";
-import { type DateFormat, dateMentions } from "@editor-components/mentions/dates";
-import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
-import { type Phrase, useEditorState, usePhrase } from "@editor-components/react";
+import { type DateChange, type DateFormat, type DatePicker as OpenDate, type DateValue, dateMentions } from "@editor-components/mentions/dates";
+import { type Phrase, type UsePopup, useEditorState, useEditorView, usePhrase, usePopup } from "@editor-components/react";
 import { usePortalContainer } from "@editor-components/react/utils";
 import { type ReactNode, useId, useMemo } from "react";
 import type { DateRange } from "react-day-picker";
@@ -105,7 +104,7 @@ function SelectRow({
   value: string;
   items: Record<string, string>;
   onValueChange: (value: string) => void;
-  partProps: UseDatePicker["partProps"];
+  partProps: UsePopup<OpenDate>["partProps"];
 }) {
   const container = usePortalContainer();
   const id = useId();
@@ -152,8 +151,18 @@ function SelectRow({
  */
 export function DatePicker({ className, ...props }: Omit<EditorPopoverContentProps, "children">) {
   const finalFocus = useFinalFocus();
-  const picker = useDatePicker();
-  const { open, value, close, anchor, popupProps } = picker;
+  const popup = usePopup(dateMentions.picker);
+  const { open, target: value, close, anchor, popupProps } = popup;
+  const view = useEditorView();
+  const picker: Picker = {
+    ...popup,
+    locale: useEditorState(dateMentions.localeOf),
+    change: (change) => void (view && value && dateMentions.setDate(change, value.pos)(view.state, view.dispatch)),
+    setDate: (date) => {
+      if (view && value) dateMentions.setDate(date, value.pos)(view.state, view.dispatch);
+      close();
+    },
+  };
   const zone = value?.timeZone ?? undefined;
   const start = value && dayAndTime(value.date, zone);
   const end = value?.end ? dayAndTime(value.end, zone) : null;
@@ -166,8 +175,8 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
         if (!next) close({ focus: reason === "escape-key" });
       }}
     >
-      {/* `popupProps` carries `data-slot="date-picker"`. */}
       <EditorPopoverContent
+        data-slot="date-picker"
         anchor={anchor}
         side="bottom"
         align="start"
@@ -200,8 +209,15 @@ export function DatePicker({ className, ...props }: Omit<EditorPopoverContentPro
 
 type DayAndTime = { day: string; time: string | null };
 
+/** The open picker, with what its fields do: `setDate` sets the date and closes, `change` keeps it open. */
+interface Picker extends UsePopup<OpenDate> {
+  locale: Intl.LocalesArgument;
+  setDate: (date: string | DateValue) => void;
+  change: (change: DateChange) => void;
+}
+
 /** The date's start (with Today, for a plain date) and its end, each with its time. */
-function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
+function DateFields({ picker, start, end }: { picker: Picker; start: DayAndTime; end: DayAndTime | null }) {
   const { locale, setDate, change } = picker;
   const ranged = !!end;
   const say = usePhrase();
@@ -240,7 +256,7 @@ function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayA
 }
 
 /** The month, picking a day, or a range while the date has an end. */
-function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
+function DateCalendar({ picker, start, end }: { picker: Picker; start: DayAndTime; end: DayAndTime | null }) {
   const { locale, setDate, change } = picker;
   // Which mention it is open on: its calendar is drawn afresh, on its month, for each.
   const pos = useEditorState((state) => dateMentions.pickerOf(state)?.pos ?? null);
@@ -282,8 +298,8 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
 }
 
 /** End date and Include time, the format, and with a time its zone. */
-function DateFormatOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
-  const { value, change, partProps } = picker;
+function DateFormatOptions({ picker, timed, ranged }: { picker: Picker; timed: boolean; ranged: boolean }) {
+  const { target: value, change, partProps } = picker;
   const say = usePhrase();
   const formats = useMemo(() => Object.fromEntries(dateMentions.formats.map((format) => [format, say(FORMAT_LABELS[format])])), [say]);
   const zones = useMemo(() => (timed ? timeZones(say) : {}), [timed, say]);

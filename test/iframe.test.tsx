@@ -1,11 +1,11 @@
 import { basicSetup } from "@editor-components/basic";
-import { codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "@editor-components/code-block/react";
+import { codeBlock } from "@editor-components/code-block/react";
 import { createState, type Extension, requestMeasure } from "@editor-components/core";
 import { math } from "@editor-components/math";
 import { image, useMediaToolbar } from "@editor-components/media/react";
 import { copyOf } from "@editor-components/message";
 import { pageAttrs } from "@editor-components/page";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorView, usePopup } from "@editor-components/react";
 import { blockIds } from "@editor-components/block-ids";
 import { tableOfContents } from "@editor-components/table-of-contents";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -166,7 +166,11 @@ test("media: hovering a framed image shows its toolbar", async () => {
   );
   await act(async () => {});
   view.posAtCoords = () => null;
-  fireEvent.pointerOver(container.querySelector("img")!);
+  await act(async () => {
+    fireEvent.pointerMove(container.querySelector("img")!);
+    // The hover is measured in the view's next frame.
+    requestMeasure.flush(view);
+  });
   expect(toolbar.hovered).toBe(true);
 
   Object.defineProperty(container.querySelector("figure")!, "clientWidth", { value: 700, configurable: true });
@@ -175,9 +179,9 @@ test("media: hovering a framed image shows its toolbar", async () => {
   expect(view.state.doc.firstChild!.attrs.width).toBe(350);
 });
 
-let menu: UseCodeLanguageMenu;
+let menu: ReturnType<typeof usePopup>;
 function Menu() {
-  menu = useCodeLanguageMenu({ onPick: () => {} });
+  menu = usePopup(codeBlock.languageMenu);
   return null;
 }
 

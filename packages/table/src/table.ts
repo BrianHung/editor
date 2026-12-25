@@ -3,10 +3,10 @@ import {
   indent,
   keymap,
   nodeSpecs,
-  nodeViews,
   outdent,
   plugin,
   Prec,
+  Facet,
   arrowIsForward,
   isDOMElement,
   insertParagraph,
@@ -19,6 +19,7 @@ import { Plugin, Selection, TextSelection, type Transaction, type EditorState } 
 import {
   addRowAfter,
   columnResizing,
+  columnResizingPluginKey,
   goToNextCell,
   isInTable,
   nextCell,
@@ -30,7 +31,6 @@ import {
 } from "prosemirror-tables";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
 import { previewPlugin, previewTableResize } from "./preview";
-import { TableView } from "./view";
 import { tableMarkdown } from "./markdown";
 import {
   resizeTable,
@@ -44,11 +44,6 @@ import {
 } from "./lines";
 import { moveTableLine } from "./move";
 
-/**
- * A cell selection's outline: each cell on an edge of the selected range says which, in
- * `data-selection-edge` ("top left"), so a look can draw a ring around the range,
- * where prosemirror-tables' `.selectedCell` marks every cell alike.
- */
 /**
  * prosemirror-tables' editing plugin, whose repair of a table (`fixTables`, after an edit or a peer's
  * change) passes the mode's guard: it keeps the table well formed, so it isn't an edit of the person's.
@@ -65,6 +60,11 @@ function tableEditingIn(): Plugin {
   });
 }
 
+/**
+ * A cell selection by name: each selected cell has `data-cell-selected`, and each on an edge of the
+ * selected range says which, in `data-selection-edge` ("top left"), so a look can draw a ring around
+ * the range. (prosemirror-tables' own `.selectedCell` class marks the same cells.)
+ */
 const selectionEdges = new Plugin({
   props: {
     decorations({ doc, selection }) {
@@ -83,11 +83,82 @@ const selectionEdges = new Plugin({
           cell.right === range.right && "right",
         ].filter(Boolean);
         const node = table.nodeAt(pos);
-        if (edges.length && node) decorations.push(Decoration.node(start + pos, start + pos + node.nodeSize, { "data-selection-edge": edges.join(" ") }));
+        if (!node) continue;
+        const attrs: Record<string, string> = { "data-cell-selected": "" };
+        if (edges.length) attrs["data-selection-edge"] = edges.join(" ");
+        decorations.push(Decoration.node(start + pos, start + pos + node.nodeSize, attrs));
       }
       return DecorationSet.create(doc, decorations);
     },
   },
+});
+
+/**
+ * prosemirror-tables' column resizing, its parts by name: the editor says `data-column-resizing`
+ * while the pointer is on a column's border, and the border's handle is
+ * `[data-slot=column-resize-handle]` (its own `.resize-cursor` and `.column-resize-handle` classes
+ * stay). The table is drawn by its view (`table()` from `/react`), not the plugin's.
+ */
+function columnResizingIn(cellMinWidth: number): Plugin {
+  const { spec } = columnResizing({ View: null, cellMinWidth });
+  const active = (state: EditorState) => {
+    const at = columnResizingPluginKey.getState(state)?.activeHandle ?? -1;
+    return at > -1 ? at : null;
+  };
+  return new Plugin({
+    ...spec,
+    props: {
+      ...spec.props,
+      attributes: (state): Record<string, string> => (active(state) === null ? {} : { class: "resize-cursor", "data-column-resizing": "" }),
+      decorations: (state) => {
+        const at = active(state);
+        return at === null ? null : resizeHandles(state, at);
+      },
+    },
+  });
+}
+
+/** The handle on each cell along the border at the right of the cell at `cellPos`, as prosemirror-tables draws them. */
+function resizeHandles(state: EditorState, cellPos: number): DecorationSet {
+  const $cell = state.doc.resolve(cellPos);
+  const table = $cell.node(-1);
+  if (!table || !$cell.nodeAfter) return DecorationSet.empty;
+  const map = TableMap.get(table);
+  const start = $cell.start(-1);
+  // The cell's last column: the border is at its right.
+  const col = map.findCell($cell.pos - start).right - 1;
+  const dragging = !!columnResizingPluginKey.getState(state)?.dragging;
+  const decorations: Decoration[] = [];
+  for (let row = 0; row < map.height; row++) {
+    const index = col + row * map.width;
+    const at = map.map[index];
+    const node = at === undefined ? null : table.nodeAt(at);
+    if (at === undefined || !node) continue;
+    // Once per cell: not again for a cell spanning past the border, or down from the row above.
+    if (!((col === map.width - 1 || at !== map.map[index + 1]) && (row === 0 || at !== map.map[index - map.width]))) continue;
+    if (dragging) decorations.push(Decoration.node(start + at, start + at + node.nodeSize, { class: "column-resize-dragging", "data-resizing": "" }));
+    decorations.push(
+      Decoration.widget(start + at + node.nodeSize - 1, (view) => {
+        const handle = view.dom.ownerDocument.createElement("div");
+        handle.className = "column-resize-handle";
+        handle.setAttribute("data-slot", "column-resize-handle");
+        return handle;
+      }),
+    );
+  }
+  return DecorationSet.create(state.doc, decorations);
+}
+
+/** How the table is drawn, for its view: `table()`'s options. */
+export interface TableSettings {
+  stickyHeader: boolean;
+  minColumnWidth: number;
+}
+
+/** `table()`'s drawing options, which its view (`/react`'s) reads. The highest input wins. */
+export const tableSettings = Facet.define<TableSettings, TableSettings>({
+  name: "tableSettings",
+  combine: (inputs) => inputs[0] ?? { stickyHeader: true, minColumnWidth: 32 },
 });
 
 /** Options for `table.insert`. */
@@ -355,22 +426,16 @@ export interface TableOptions {
 
 /**
  * Tables on prosemirror-tables' own model, with its cell selection, merging, column resizing and
- * header commands, and Tab between cells.
+ * header commands, and Tab between cells. `table()` from `@editor-components/table/react` draws
+ * them: each in its scroll area, with its columns' widths and a header row kept in view.
  */
 export function table({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}): Extension {
-  // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
-  class View extends TableView {
-    constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth: number, view: EditorView) {
-      super(node, stickyHeader, view.dom.ownerDocument);
-    }
-  }
   return [
     nodeSpecs.of(tableSpecs),
-    // Resizing draws the table with its view, and comes before cell selection so a press on a border
-    // resizes; without it, the same view still draws the table.
-    resizable ? [] : nodeViews.of({ table: (node, view) => new View(node, minColumnWidth, view) }),
+    tableSettings.of({ stickyHeader, minColumnWidth }),
     Prec.high([
-      resizable ? plugin.of(columnResizing({ View, cellMinWidth: minColumnWidth })) : [],
+      // Before cell selection, so a press on a border resizes.
+      resizable ? plugin.of(columnResizingIn(minColumnWidth)) : [],
       // A table selected whole is a block (the block handle selects it so), not all its cells.
       plugin.of(tableEditingIn()),
       plugin.of(selectionEdges),
@@ -419,7 +484,7 @@ table.toggleHeaderAt = toggleTableHeader;
 
 /**
  * Show what `table.resizeAt(tablePos, resize)` would do without doing it: rows and columns it adds are
- * drawn as decorations, and empty ones it removes are hidden, while the document stays as it is. What
+ * drawn by the table's view, and empty ones it removes are hidden, while the document stays as it is. What
  * the "+" bars show while they are dragged. It is this editor's own state, so other peers see nothing
  * until `table.resizeAt` makes the change, which also ends the preview. `null` ends it without a change.
  */

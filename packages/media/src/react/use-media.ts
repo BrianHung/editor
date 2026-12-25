@@ -1,25 +1,14 @@
 import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@editor-components/media";
-import {
-  acceptsMediaLink,
-  isMedia,
-  mediaPickerOf,
-  mediaSourceOf,
-  mediaSpec,
-  replaceMediaWith,
-  selectedMediaOf,
-  spansWidth,
-  fileAttrsOf,
-  imageAttrsOf,
-} from "#internal";
+import { isMedia, mediaPickerOf, mediaSourceOf, mediaSpec, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
 import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
-import { type CloseOptions, elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type MediaStatus, useMediaBlock } from "./use-media-block";
-import { isDOMElement, formatFileSize, posAtDOMOrNull } from "@editor-components/core";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { MediaStatus } from "./use-media-block";
+import { isDOMElement, formatFileSize, PointerHover, posAtDOMOrNull } from "@editor-components/core";
 
 /**
  * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or
@@ -54,33 +43,30 @@ const HOVER_GRACE = 150;
  * is on the toolbar instead.
  */
 function useHoveredMedia(view: EditorView | null) {
-  const [hovered, setHovered] = useState<Element | null>(null);
-  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const stay = useCallback(() => clearTimeout(leave.current), []);
-  const go = useCallback(() => {
-    clearTimeout(leave.current);
-    leave.current = setTimeout(() => setHovered(null), HOVER_GRACE);
-  }, []);
+  const [hover, setHover] = useState<PointerHover<Element> | null>(null);
   useEffect(() => {
-    const dom = view?.dom;
-    if (!dom?.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
-    const over = (event: PointerEvent) => {
-      const block = isDOMElement(event.target) ? event.target.closest("[data-slot=media-block]") : null;
-      if (block && dom.contains(block)) {
-        stay();
-        setHovered(block);
-      } else go();
-    };
-    dom.addEventListener("pointerover", over);
-    dom.addEventListener("pointerleave", go);
+    if (!view) return;
+    const made = new PointerHover<Element>(view, {
+      over: "window",
+      grace: HOVER_GRACE,
+      find: (view, point) => {
+        const block = point?.target?.closest("[data-slot=media-block]");
+        return block && view.dom.contains(block) ? block : null;
+      },
+    });
+    setHover(made);
     return () => {
-      dom.removeEventListener("pointerover", over);
-      dom.removeEventListener("pointerleave", go);
-      clearTimeout(leave.current);
+      made.destroy();
+      setHover(null);
     };
-  }, [view, stay, go]);
-  return { hovered: hovered?.isConnected ? hovered : null, popupProps: { onPointerEnter: stay, onPointerLeave: go } };
+  }, [view]);
+  const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
+  const popupProps = useMemo(() => ({ onPointerEnter: () => hover?.hold(true), onPointerLeave: () => hover?.hold(false) }), [hover]);
+  return { hovered: hovered?.isConnected ? hovered : null, popupProps };
 }
+
+const noStore = () => () => {};
+const nothing = () => null;
 
 /** The media block a toolbar is for, and what can be done to it. */
 export interface UseMediaToolbar {
@@ -251,116 +237,16 @@ export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
   };
 }
 
-/** The open media picker, where an empty block (or one being replaced) takes its source. */
-export interface UseMediaPicker {
-  open: boolean;
-  /** The block's node type: `"image"`, `"video"`, `"embed"`. */
-  type: string | null;
-  /** The block's position. */
-  pos: number | null;
-  /** The block already has a source, which the choice replaces. */
-  replacing: boolean;
-  /** Its source now, to start a link field from. */
-  src: string;
-  /** An image's text alternative now, to start a field from; null for other blocks. */
-  alt: string | null;
-  /** Whether a link would go in: the block takes it, or another kind of block claims it. */
-  accepts: (url: string) => boolean;
-  /**
-   * Use a link as the block's source, with any other attributes (`{ alt }`), and close. Returns
-   * false, changing nothing, when no block takes it.
-   */
-  submit: (url: string, attrs?: Record<string, unknown>) => boolean;
-  /** Upload a file as the block's source (with its `upload`), showing it meanwhile, and close. */
-  upload: (file: File, attrs?: Record<string, unknown>) => void;
-  /** Close. The text gets focus back unless `focus` is false (a click went elsewhere). */
-  close: (options?: CloseOptions) => void;
-  /** The block, to position the picker against. */
-  anchor: VirtualAnchor | null;
-}
-
-/**
- * The media picker open in the nearest `<Editor.Root>`; a `kind` limits it to some:
- * `useMediaPicker("image")`. It has no style of its own: put fields of your own in a popover while `open`.
- */
-export function useMediaPicker(kind?: MediaKind): UseMediaPicker {
-  const view = useEditorView();
-  const types = useKinds(kind);
-  const picker = useEditorState(
-    useCallback(
-      (state: Parameters<typeof mediaPickerOf>[0]) => {
-        const pos = mediaPickerOf(state);
-        const node = pos === null ? null : state.doc.nodeAt(pos);
-        if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-        return { pos, type: node.type.name, src: mediaSourceOf(state, node), alt: altOf(node) };
-      },
-      [types],
-    ),
-    shallowEqual,
-  );
-  const pos = picker?.pos ?? null;
-  const close = useCallback(
-    ({ focus = true }: CloseOptions = {}) => {
-      if (!view) return;
-      mediaBlock.closePicker(view.state, view.dispatch);
-      if (focus) view.focus();
-    },
-    [view],
-  );
-  return {
-    open: pos !== null,
-    type: picker?.type ?? null,
-    pos,
-    replacing: !!picker?.src,
-    src: picker?.src ?? "",
-    alt: picker?.alt ?? null,
-    accepts: useCallback((url: string) => !!view && pos !== null && acceptsMediaLink(view.state, url, pos), [view, pos]),
-    submit: useCallback(
-      (url: string, attrs?: Record<string, unknown>) => {
-        if (!view || pos === null) return false;
-        const done = mediaBlock.setLink(url, { attrs, pos })(view.state, view.dispatch);
-        if (done) view.focus();
-        return done;
-      },
-      [view, pos],
-    ),
-    upload: useCallback(
-      (file: File, attrs?: Record<string, unknown>) => {
-        if (!view || pos === null) return;
-        selectBlock(view, pos);
-        close();
-        void replaceMediaWith(view, file, pos, attrs);
-      },
-      [view, pos, close],
-    ),
-    close,
-    anchor: useFrameAnchor(view, pos),
-  };
-}
-
-/** A file block's node view, inside `MediaBlock.Root`: its file, where its upload is, and what can be done to it. */
-export interface UseFileBlock extends FileAttrs {
-  status: MediaStatus;
+/** A file block's file, `useMediaBlock().file`: its name and size, where it is, and what can be done to it. */
+export interface BlockFile extends FileAttrs {
   /** Its size as people read it (`24.5 KB`), or empty when it isn't known. */
   sizeLabel: string;
-  /** The share uploaded, 0 to 1, while it uploads here and the upload says; else null. */
-  progress: number | null;
   /** Its address, when it is one a link may open; else undefined. */
   href: string | undefined;
-  editable: boolean;
-  /** Its picker is open. */
-  pickerOpen: boolean;
-  /** The file's upload, running or failed, is this peer's, so Retry has its file; elsewhere, Remove. */
-  canRetry: boolean;
-  /** Upload the file that failed again. */
-  retry: () => void;
   /** Download it, or open it in a new tab when its address is on another site. */
   download: () => void;
   /** Give it another name. */
   rename: (name: string) => void;
-  /** Open its picker, for another file. */
-  replace: () => void;
-  remove: () => void;
 }
 
 /**
@@ -377,32 +263,27 @@ function downloadFile(src: string, name: string, ownerDocument: Document): void 
   link.click();
 }
 
-/** The file block a part is in (inside `MediaBlock.Root`), for a view of your own. */
-export function useFileBlock(): UseFileBlock {
-  const view = useEditorView();
-  const block = useMediaBlock();
-  const { getPos } = block;
-  const attrs = fileAttrsOf(block.node);
-  const run = useCallback(
-    (fn: (view: EditorView, pos: number) => void) => {
-      if (view && !view.isDestroyed) fn(view, getPos());
+/** @internal A file block's file, for `MediaBlock.Root` to give its parts; null for other blocks. */
+export function useFileOf(view: EditorView | null, node: Node, getPos: () => number, status: MediaStatus): BlockFile | null {
+  const attrs = useMemo(() => (node.type.name === "file" ? fileAttrsOf(node) : null), [node]);
+  const src = attrs?.src ?? "";
+  const name = attrs?.name ?? "";
+  const download = useCallback(() => view && downloadFile(src, name, view.dom.ownerDocument), [view, src, name]);
+  const rename = useCallback(
+    (next: string) => {
+      if (view && !view.isDestroyed) mediaBlock.setAttrs({ name: next }, { pos: getPos(), name: "file" })(view.state, view.dispatch);
     },
     [view, getPos],
   );
-  return {
-    ...attrs,
-    status: block.status,
-    sizeLabel: formatFileSize(attrs.size),
-    progress: block.progress,
-    href: block.status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
-    editable: block.editable,
-    pickerOpen: block.pickerOpen,
-    canRetry: block.canRetry,
-    retry: block.retry,
-    download: useCallback(() => view && downloadFile(attrs.src, attrs.name, view.dom.ownerDocument), [view, attrs.src, attrs.name]),
-    rename: useCallback((name: string) => run((view, pos) => mediaBlock.setAttrs({ name }, { pos, name: "file" })(view.state, view.dispatch)), [run]),
-    // The picker takes focus, not the text.
-    replace: useCallback(() => run((view, pos) => mediaBlock.openPickerAt(pos)(view.state, view.dispatch)), [run]),
-    remove: block.remove,
-  };
+  return useMemo(
+    () =>
+      attrs && {
+        ...attrs,
+        sizeLabel: formatFileSize(attrs.size),
+        href: status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
+        download,
+        rename,
+      },
+    [attrs, status, download, rename],
+  );
 }

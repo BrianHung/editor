@@ -1,7 +1,8 @@
 // .
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Content, Command, StateEffect } from "@editor-components/core";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import { Extension, Content, Command, StateEffect } from "@editor-components/core";
 interface Change {
     id: string;
     kind: "insert" | "delete" | "replace" | "format";
@@ -9,8 +10,6 @@ interface Change {
     to: number;
     source: "suggestion" | "diff";
 }
-declare function changesOf(state: EditorState): readonly Change[];
-declare function currentChangeOf(state: EditorState): Change | null;
 declare function review(): Extension;
 declare namespace review {
     var show: typeof showReview;
@@ -21,8 +20,9 @@ declare namespace review {
     var accept: (id: string) => Command;
     var reject: (id: string) => Command;
     var rejectAll: prosemirror_state.Command;
-    var changesOf: typeof changesOf;
-    var currentChangeOf: typeof currentChangeOf;
+    var changesOf: _editor_components_core.Reader<readonly Change[]>;
+    var isShown: (state: EditorState) => boolean;
+    var currentChangeOf: _editor_components_core.Reader<Change | null>;
     var next: prosemirror_state.Command;
     var previous: prosemirror_state.Command;
     var select: (id: string) => Command;
@@ -63,21 +63,7 @@ export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type Sugge
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";
+import { EditorView } from "prosemirror-view";
 import { Change } from "@editor-components/review";
-interface ReviewItem extends Change {
-    anchor: VirtualAnchor | null;
-}
-interface UseReview {
-    active: boolean;
-    changes: readonly ReviewItem[];
-    current: ReviewItem | null;
-    next: () => void;
-    previous: () => void;
-    select: (id: string) => void;
-    accept: (id: string) => void;
-    reject: (id: string) => void;
-    acceptAll: () => void;
-    rejectAll: () => void;
-}
-declare function useReview(): UseReview;
-export { type ReviewItem, type UseReview, useReview };
+declare function changeAnchor(view: EditorView, change: Change): VirtualAnchor;
+export { changeAnchor };

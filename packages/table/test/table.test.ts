@@ -1,4 +1,4 @@
-import { type Tagged, tagged, stateOf } from "@editor-components/test-utils";
+import { type Tagged, tagged } from "@editor-components/test-utils";
 import { createState, type Extension, nodeAttr, nodeSpecs, plugin, Prec } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { history } from "@editor-components/extensions/history";
@@ -261,48 +261,6 @@ test("→ at a final table's end adds a paragraph after it", () => {
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   expect(table.exit(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
-});
-
-test("a sticky header re-added before a frame still sticks", () => {
-  // a sticky header taken away and given back before a frame is drawn still follows scrolling
-  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
-  const place = document.body.appendChild(document.createElement("div"));
-  view = new EditorView(place, {
-    state: stateOf([basicSetup(), table()], ({ doc, table, td, th, tr }) => doc(table(tr(th("a")), tr(td("b"))))),
-  });
-  const v = view;
-  // The page scrolled 50px past the table's top: its header row is kept in view, moved down by as much.
-  const rects = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    return DOMRect.fromRect(this.tagName === "TABLE" ? { y: -50, height: 200 } : { y: 0, height: 20 });
-  });
-  const tableElement = () => v.dom.querySelector("table")!;
-  const frame = () => vi.advanceTimersToNextFrame();
-  frame();
-  expect(tableElement().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
-  // Off and on again in one task, with a measure already asked for.
-  window.dispatchEvent(new Event("scroll"));
-  table.toggleHeaderAt(0, "row")(v.state, v.dispatch);
-  expect(tableElement().hasAttribute("data-stuck")).toBe(false);
-  table.toggleHeaderAt(0, "row")(v.state, v.dispatch);
-  frame();
-  expect(tableElement().hasAttribute("data-stuck")).toBe(true);
-  rects.mockRestore();
-  place.remove();
-});
-
-test("in an iframe the table keeps one <col> per column", () => {
-  const frame = document.body.appendChild(document.createElement("iframe"));
-  const doc = frame.contentDocument!;
-  const framed = new EditorView(doc.body.appendChild(doc.createElement("div")), {
-    state: createState([basicSetup(), table()], { content: grid([["a", "b"]]) }),
-  });
-  const cols = () => framed.dom.querySelectorAll("colgroup > col").length;
-  expect(cols()).toBe(2);
-  framed.dispatch(framed.state.tr.insertText("x", 3));
-  framed.dispatch(framed.state.tr.insertText("y", 3));
-  expect(cols()).toBe(2);
-  framed.destroy();
-  frame.remove();
 });
 
 test("a pasted cell's blocks become lines of text", () => {

@@ -1,3 +1,4 @@
+import { requestMeasure } from "@editor-components/core";
 import { docOf } from "@editor-components/test-utils";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -29,10 +30,11 @@ function Controls() {
   );
 }
 const pointer = (target: Element | Window, type: string, clientY: number) =>
-  act(
-    async () =>
-      void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
-  );
+  act(async () => {
+    target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" }));
+    // The controls measure in the view's next frame.
+    requestMeasure.flush(view);
+  });
 
 // A grip's drag moves the line it pressed, wherever another peer's edit has put it since the press.
 test("a grip-dragged row moves after a peer adds a row above", async () => {

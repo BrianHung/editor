@@ -29,7 +29,7 @@ function Handle() {
       <Popover.Root open={handle.open}>
         <Popover.Portal>
           <Popover.Positioner anchor={handle.anchor} side="left">
-            <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={false}>
+            <Popover.Popup {...handle.popupProps} initialFocus={false}>
               <BlockHandle.Add>+</BlockHandle.Add>
               {/* The press may start a drag: Drag opens the menu on the click that ends it. */}
               <Menu.Root open={handle.menuOpen} onOpenChange={(open, { event }) => !(open && event.type === "mousedown") && handle.setMenuOpen(open)}>

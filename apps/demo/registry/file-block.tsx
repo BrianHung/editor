@@ -1,13 +1,23 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
-import { file, MediaBlock, type UseFileBlock, useFileBlock, useMediaPicker } from "@editor-components/media/react";
-import { type NodeViewComponentProps, usePhrase } from "@editor-components/react";
+import { type BlockFile, file, MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import { mediaBlock } from "@editor-components/media";
+import { type NodeViewComponentProps, useEditorView, usePhrase, usePopup } from "@editor-components/react";
 import { type ComponentProps, type FormEvent, type Ref, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/components/ui/editor-menu";
-import { MediaLinkForm, MediaPicker, MediaUploadButton, mediaButton, mediaField, mediaPrimary, mediaSurface } from "@/components/ui/media-controls";
+import {
+  MediaLinkForm,
+  MediaPicker,
+  MediaUploadButton,
+  mediaButton,
+  mediaPickerActions,
+  mediaField,
+  mediaPrimary,
+  mediaSurface,
+} from "@/components/ui/media-controls";
 import { Input } from "@/components/ui/input";
 import { EditorPopoverContent, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
@@ -20,7 +30,7 @@ function RenamePopover({
   onOpenChange,
   anchor,
 }: {
-  file: UseFileBlock;
+  file: BlockFile;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   anchor: () => Element | null;
@@ -80,10 +90,11 @@ function RenamePopover({
  * Rename, Replace and Delete, in Editor Menu.
  */
 function FileMenu({ anchor }: { anchor: () => Element | null }) {
-  const file = useFileBlock();
+  const block = useMediaBlock();
+  const { file } = block;
   const [renaming, setRenaming] = useState(false);
   const say = usePhrase();
-  if (file.status !== "ready") return null;
+  if (!file || block.status !== "ready") return null;
   const external = !!file.href && /^https?:/i.test(file.href);
   return (
     <>
@@ -108,21 +119,21 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
                 {say("View original")}
               </EditorMenuItem>
             )}
-            {file.editable && (
+            {block.editable && (
               <>
                 <EditorMenuItem icon={<EditorIcons.edit className="size-4" />} onClick={() => setRenaming(true)}>
                   {say("Rename")}
                 </EditorMenuItem>
-                <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={file.replace}>
+                <EditorMenuItem icon={<EditorIcons.replace className="size-4" />} onClick={() => block.setPickerOpen(true)}>
                   {say("Replace")}
                 </EditorMenuItem>
               </>
             )}
           </EditorMenuGroup>
-          {file.editable && (
+          {block.editable && (
             <>
               <EditorMenuSeparator />
-              <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={file.remove}>
+              <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={block.remove}>
                 {say("Delete")}
               </EditorMenuItem>
             </>
@@ -156,17 +167,18 @@ export function FileBlock({ nodeProps: _, children: __, ref, ...props }: NodeVie
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
 export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useMediaPicker("file");
+  const picker = usePopup(mediaBlock.picker("file"));
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker);
   const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={say(picker.replacing ? "Replace file" : "Add a file")}
+      label={say(picker.target?.replacing ? "Replace file" : "Add a file")}
       data-slot="file-block-picker"
       className={className}
       {...props}
       tabs={[
-        { value: "upload", label: say("Upload"), content: <MediaUploadButton accept="" label={say("Choose a file")} onFile={(file) => picker.upload(file)} /> },
+        { value: "upload", label: say("Upload"), content: <MediaUploadButton accept="" label={say("Choose a file")} onFile={upload} /> },
         {
           value: "link",
           label: say("Link"),
@@ -176,7 +188,7 @@ export function FilePicker({ className, ...props }: Omit<ComponentProps<typeof M
               submitLabel={say("Embed link")}
               hint={say("Works with a link to any file.")}
               error={say("Paste a link that starts with https://.")}
-              onSubmit={picker.submit}
+              onSubmit={submit}
             />
           ),
         },

@@ -74,13 +74,13 @@ An **extension** is a value that configures an editor: nodes, marks, plugins, ke
 
 ```ts
 import { basicSetup } from "@editor-components/basic";
-import { table } from "@editor-components/table";
+import { table } from "@editor-components/table/react";
 import { math } from "@editor-components/math";
 
 const extension = [basicSetup(), table(), math({ inline: false })];
 ```
 
-`union` flattens nested unions and keeps a repeated value once. Create extensions outside your components; a new value on each render reconfigures the editor each time.
+Arrays nest at any depth, and a value given twice is used once, where it ranks highest. Create extensions outside your components; a new value on each render reconfigures the editor each time.
 
 ### Precedence
 

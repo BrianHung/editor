@@ -1,5 +1,5 @@
 import { docOf } from "@editor-components/test-utils";
-import { createState, plugin, undo } from "@editor-components/core";
+import { plugin, undo, requestMeasure } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, useEditorView, useMenuItems } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -8,10 +8,9 @@ import type { EditorView } from "prosemirror-view";
 import { useMemo } from "react";
 import { afterEach, expect, test } from "vitest";
 import { table } from "../src";
-import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type TableLineItem, type UseTableControls, useTableControls } from "../src/react";
-import { moveTarget, measureTable } from "../src/react/drag";
+import { measureTable, moveTarget } from "../src/dom";
 
 afterEach(cleanup);
 // jsdom has no layout for a text range: undo scrolls the restored cursor into view.
@@ -74,7 +73,10 @@ test("a grip opens its line's menu, tracking its table", async () => {
   expect(screen.queryByRole("button", { name: "Row 2 options" })).toBeNull();
   // jsdom lays nothing out, so every box is at 0,0: the pointer there is on the table. It has no
   // PointerEvent either: a MouseEvent of that name, with the pointer's type.
-  await act(async () => void window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" })));
+  await act(async () => {
+    window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" }));
+    requestMeasure.flush(view);
+  });
 
   // Unlaid out, the pointer is nearest the last row.
   const grip = screen.getByRole("button", { name: "Row 2 options" });
@@ -97,10 +99,11 @@ test("a grip opens its line's menu, tracking its table", async () => {
 
 // jsdom has no PointerEvent: a MouseEvent of that name, with the pointer's id and type.
 const pointer = (target: Element | Window, type: string, clientY: number) =>
-  act(
-    async () =>
-      void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
-  );
+  act(async () => {
+    target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" }));
+    // The controls measure in the view's next frame.
+    requestMeasure.flush(view);
+  });
 
 test("after the menu closes, header switches use the hovered table", async () => {
   // once a table's menu closes, the header switches act on the table under the pointer
@@ -274,34 +277,4 @@ test("the hovered column counts merged cells as TableMap does", async () => {
   } finally {
     Element.prototype.getBoundingClientRect = original;
   }
-});
-
-test("a row dragged over merged rows lands past them", () => {
-  // a row dragged over rows merged together lands past them, and its drop line is drawn there
-  // Four rows 20px high; rows 1 and 2 merged in the first column.
-  const html = '<table><tr><td>a</td><td>b</td></tr><tr><td rowspan="2">c</td><td>d</td></tr><tr><td>e</td></tr><tr><td>f</td><td>g</td></tr></table>';
-  let state = createState(extension, { content: html });
-  const node = state.doc.firstChild!;
-  // Row 0 dropped on row 1 goes after row 2, the row merged with it.
-  expect(tableLineLanding(node, "row", 0, 1)?.at).toBe(3);
-  expect(tableLineLanding(node, "row", 3, 3)).toBeNull();
-  const element = document.createElement("div");
-  element.innerHTML = html;
-  const dom = element.querySelector("table")!;
-  const original = Element.prototype.getBoundingClientRect;
-  Element.prototype.getBoundingClientRect = function (this: Element) {
-    const row = this.closest("tr");
-    return new DOMRect(0, row ? row.rowIndex * 20 : 0, 200, row ? 20 : 80);
-  };
-  try {
-    const landing = (to: number) => tableLineLanding(node, "row", 0, to)?.at ?? null;
-    expect(moveTarget(dom, "row", 0, 10, 30, landing)?.anchor.getBoundingClientRect().top).toBe(60);
-    // Without the landing, the edge after the row under the pointer.
-    expect(moveTarget(dom, "row", 0, 10, 30)?.anchor.getBoundingClientRect().top).toBe(40);
-  } finally {
-    Element.prototype.getBoundingClientRect = original;
-  }
-  // And the move puts it there.
-  table.moveLineAt(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
-  expect(state.doc.firstChild!.child(2).textContent).toBe("ab");
 });

@@ -1,5 +1,8 @@
-import { type MediaAlign, type MediaWidth, mediaBlock } from "@editor-components/media";
-import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
+import { type MediaAlign, type MediaResizeSide, type MediaWidth, mediaBlock } from "@editor-components/media";
+import type { BlockFile } from "./use-media";
+
+export type { MediaResizeSide };
+import { type StoredSize, mediaPickerOf, mediaUploadAt, optionalNumberAttr, resizeAttrs, resizedSize, resizeKeyStep, spansWidth } from "#internal";
 import { useEditorState, useEditorView, useNodeView } from "@editor-components/react";
 import { shallowEqual } from "@editor-components/react/utils";
 import { useNodePos, useStopEvent } from "@handlewithcare/react-prosemirror";
@@ -84,9 +87,6 @@ export function useDragging(): boolean {
 export const MIN_MEDIA_WIDTH = 64;
 /** The shortest a frame with its own height gets, in CSS pixels. */
 export const MIN_MEDIA_HEIGHT = 80;
-
-/** A side a block is resized from: its width from `left` or `right`, its height from `bottom`. */
-export type MediaResizeSide = "left" | "right" | "bottom";
 
 /**
  * Where a media block is: waiting for a source (`empty`), filling in from a file (`uploading`, here
@@ -174,9 +174,11 @@ export interface UseMediaBlock {
   resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
   frameRef: (el: HTMLDivElement | null) => void;
+  /** In a file block, its file: its name, size and address, `download` and `rename`; null in other blocks. */
+  file: BlockFile | null;
 }
 
-type Size = { width: MediaWidth; height: number | null };
+type Size = StoredSize;
 
 /**
  * @internal The behaviour of a media block's node view: whether it is selected, its caption, its picker, its
@@ -190,7 +192,7 @@ export function useMediaBlockState({
   fill = false,
   minWidth = MIN_MEDIA_WIDTH,
   minHeight = MIN_MEDIA_HEIGHT,
-}: MediaBlockOptions = {}): UseMediaBlock {
+}: MediaBlockOptions = {}): Omit<UseMediaBlock, "file"> {
   const { node, getPos, part: named } = useNodeView();
   const view = useEditorView();
   const editable = useEditorState(mode.isEditable);
@@ -312,22 +314,12 @@ function useMediaResize({ view, editable, frame, node, getPos, width, height, al
 
   /** Its width in pixels, when it has one; a share of the column is measured instead. */
   const px = typeof width === "number" ? width : null;
-
-  /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
-  const sizeFor = (side: MediaResizeSide, rect: { width: number; height: number }, column: number, dx: number, dy: number): Size => {
-    if (side === "bottom") return { width, height: Math.round(Math.max(minHeight, rect.height + dy)) };
-    const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
-    const w = Math.round(Math.min(column, Math.max(minWidth, rect.width + dx * pace)));
-    // As wide as the column, a block that fills it by default needs no width of its own.
-    return { width: fill && w >= column ? null : w, height };
-  };
+  const from = { width, height, align, fill, minWidth, minHeight };
   /** Store a size a handle gave, when it changed, on the block if it is still there. */
   const commitSize = (side: MediaResizeSide, next: Size) => {
     if (!view || view.isDestroyed || view.state.doc.nodeAt(getPos())?.type !== node.type) return;
-    // A width of its own puts a block that reached past the column back in it.
-    const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
-    const changed = side === "bottom" ? next.height !== height : next.width !== width;
-    if (changed) mediaBlock.setAttrs(attrs, { pos: getPos() })(view.state, view.dispatch);
+    const attrs = resizeAttrs(side, next, { width, height });
+    if (attrs) mediaBlock.setAttrs(attrs, { pos: getPos() })(view.state, view.dispatch);
   };
 
   const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {
@@ -343,7 +335,7 @@ function useMediaResize({ view, editable, frame, node, getPos, width, height, al
     const start = { x: event.clientX, y: event.clientY };
     let next: Size = { width, height };
     const move = (e: PointerEvent) => {
-      next = sizeFor(side, rect, column, e.clientX - start.x, e.clientY - start.y);
+      next = resizedSize(side, from, rect, column, e.clientX - start.x, e.clientY - start.y);
       setLive(next);
     };
     const stop = () => {
@@ -364,15 +356,13 @@ function useMediaResize({ view, editable, frame, node, getPos, width, height, al
 
   const resizeByKey = (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => {
     const box = frame.current;
-    const keys: Readonly<Record<string, number>> = side === "bottom" ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
-    const direction = keys[event.key];
-    if (!editable || !view || !box || !direction) return;
+    const step = resizeKeyStep(side, event.key, event.shiftKey);
+    if (!editable || !view || !box || step === null) return;
     event.preventDefault();
-    const step = (event.shiftKey ? 50 : 10) * direction;
     const rect = box.getBoundingClientRect();
     const column = box.parentElement?.clientWidth ?? rect.width;
     // From its stored size, so keys pressed faster than it draws each count.
-    commitSize(side, sizeFor(side, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
+    commitSize(side, resizedSize(side, from, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
   };
 
   return { live, startResize, resizeByKey };

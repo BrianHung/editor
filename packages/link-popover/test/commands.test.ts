@@ -66,3 +66,16 @@ test("the popover edits a link unless a toolbar holds it", () => {
   expect(linkPopover.editorOf(apply(held, t.doc(t.p(t.a("on<a>e"))), linkPopover.openEditor, t.doc(t.p(t.a("on<a>e")))))).toBe("popover");
   expect(linkPopover.editorOf(apply(held, t.doc(t.p("<a>one<b> two")), linkPopover.close, null))).toBe(null);
 });
+
+describe("linkPopover.submit", () => {
+  test("an address links, normalized; an empty field unlinks", () => {
+    const linked = apply(extension, doc(p("<a>one<b>")), linkPopover.submit("example.com"), doc(p(a("one"))));
+    expect(linkPopover.isEditorOpen(linked)).toBe(false);
+    apply(extension, doc(p(a("on<a>e"))), linkPopover.submit("  "), doc(p("one")));
+  });
+
+  test("words or a script are no link: it fails, changing nothing", () => {
+    apply(extension, doc(p("<a>one<b>")), linkPopover.submit("not a link"), null);
+    apply(extension, doc(p("<a>one<b>")), linkPopover.submit("javascript:alert(1)"), null);
+  });
+});

@@ -58,7 +58,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <PackageManagers install="@editor-components/media" />
 
-The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, and `useMediaToolbar` and `useMediaPicker`, which `"image"` limits to images.
+The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, and `useMediaToolbar`, with `usePopup(mediaBlock.picker(kind))` for the picker, which `"image"` limits to images.
 
 </TabPanel>
 
@@ -135,7 +135,7 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ node
 ));
 ```
 
-`ImageControls` is `ImageToolbar`, Media Controls' parts on `useMediaToolbar("image")`, and `ImagePicker`, a `MediaPicker` on `useMediaPicker("image")`:
+`ImageControls` is `ImageToolbar`, Media Controls' parts on `useMediaToolbar("image")`, and `ImagePicker`, a `MediaPicker` on `usePopup(mediaBlock.picker("image"))`:
 
 ```tsx
 import { useMediaToolbar } from "@editor-components/media/react";
@@ -158,7 +158,7 @@ export function MyImageToolbar() {
 
 ### Your own controls
 
-`useMediaToolbar("image")` returns the hovered or selected image, its actions, its `alt` and an `anchor`. `useMediaPicker("image")` does the same for an empty block.
+`useMediaToolbar("image")` returns the hovered or selected image, its actions, its `alt` and an `anchor`. `usePopup(mediaBlock.picker("image"))` does the same for an empty block.
 
 ```tsx
 import { useMediaToolbar } from "@editor-components/media/react";

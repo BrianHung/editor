@@ -126,8 +126,14 @@ review.reject = rejectChange;
 /** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */
 review.rejectAll = rejectAllChanges;
 
-/** The changes in the document, from both sources, in document order. */
+/**
+ * The changes in the document, from both sources, in document order. A reader the same while each
+ * change is: `useEditorState(review.changesOf)` re-renders a list only when one moves, comes or goes.
+ */
 review.changesOf = changesOf;
+
+/** Whether a review against an earlier document is shown (`review.show`): a reader. */
+review.isShown = (state: EditorState): boolean => reviewBaseOf(state) !== null;
 
 /**
  * The change last moved to with `review.select`, while the cursor stays there, or the one the cursor

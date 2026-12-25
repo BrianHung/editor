@@ -1,6 +1,5 @@
 // .
-import { Extension, Command } from "@editor-components/core";
-import { EditorState } from "prosemirror-state";
+import { Extension, Command, Reader } from "@editor-components/core";
 interface CollaboratorIdentity {
     id: string;
     name: string;
@@ -17,10 +16,9 @@ interface CollaborationCursorsOptions {
 declare function collaborationCursors({ collaborators, idleAfter }?: CollaborationCursorsOptions): Extension;
 declare namespace collaborationCursors {
     var set: typeof setCollaborators;
-    var collaboratorsOf: typeof collaboratorsOf;
+    var collaboratorsOf: Reader<readonly Collaborator[] | null>;
 }
 declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
-declare function collaboratorsOf(state: EditorState): readonly Collaborator[] | null;
 export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaborationCursors };
 
 // ./yjs
@@ -125,8 +123,3 @@ declare namespace automergeSync {
     var cursors: typeof automergeCursors;
 }
 export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type AutomergeDocHandle, type AutomergePresence, type AutomergePresenceEvent, type AutomergeSyncOptions, automergeSync };
-
-// ./react
-import { Collaborator } from "@editor-components/collaboration";
-declare function useCollaborators(): readonly Collaborator[];
-export { useCollaborators };

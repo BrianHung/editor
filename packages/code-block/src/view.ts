@@ -1,8 +1,20 @@
 // What a code block does in a view: its language menu's state and code pasted from VS Code.
-import { type Command, StateEffect, isInCode, changedMapping, mapPosOrNull, skipHistory, textSlice } from "@editor-components/core";
+import {
+  type ChangeSource,
+  type Command,
+  markSource,
+  type Popup,
+  type Reader,
+  StateEffect,
+  isInCode,
+  changedMapping,
+  mapPosOrNull,
+  skipHistory,
+  textSlice,
+} from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { normalizeCodeLanguage } from "./languages";
-import { isCodeBlock, targetCodeBlock } from "./node";
+import { type CodeLanguage, codeLanguageLabel, normalizeCodeLanguage } from "./languages";
+import { codeBlockAttrsOf, isCodeBlock, targetCodeBlock } from "./node";
 
 /** Which code block's language menu is open, by position. */
 export const menuKey = new PluginKey<number | null>("code-language-menu");
@@ -50,6 +62,51 @@ export const closeCodeLanguageMenu: Command = (state, dispatch) => {
   dispatch?.(skipHistory(StateEffect.add(state.tr, setMenu.of(null))));
   return true;
 };
+
+/** The code block whose language menu is open: where it is, and its language. */
+export interface CodeLanguageMenu {
+  pos: number;
+  language: string;
+}
+
+const openLanguageMenu: Reader<CodeLanguageMenu | null> = Object.assign(
+  (state: EditorState): CodeLanguageMenu | null => {
+    const pos = codeLanguageMenuOf(state);
+    const node = pos === null ? null : state.doc.nodeAt(pos);
+    return pos === null || !node ? null : { pos, language: codeBlockAttrsOf(node).language };
+  },
+  { equal: (a: CodeLanguageMenu | null, b: CodeLanguageMenu | null) => a?.pos === b?.pos && a?.language === b?.language },
+);
+
+/** The language menu as a popup, under the block's language button. */
+export const codeLanguageMenu: Popup<CodeLanguageMenu> = {
+  open: openLanguageMenu,
+  close: closeCodeLanguageMenu,
+  anchor: "[data-slot=code-language]",
+  requires: { extension: "codeBlock()", has: (state) => menuKey.getState(state) !== undefined },
+};
+
+/**
+ * Set the language of the code block at `pos` and close its menu, in one transaction; `source` says
+ * why (a combobox's change details). Closes the menu even when the block has the language already.
+ */
+export const pickCodeLanguageAt =
+  (pos: number, language: string, source?: ChangeSource): Command =>
+  (state, dispatch) => {
+    const block = targetCodeBlock(state, pos);
+    if (!block) return false;
+    if (dispatch) {
+      const normal = normalizeCodeLanguage(language);
+      const tr = StateEffect.add(state.tr, setMenu.of(null));
+      if (codeBlockAttrsOf(block.node).language !== normal) tr.setNodeAttribute(block.pos, "language", normal);
+      dispatch(source ? markSource(tr, source) : tr);
+    }
+    return true;
+  };
+
+/** What a language menu offers: `languages`, with the block's own `language` first if they lack it (pasted, or set by an agent). */
+export const offeredCodeLanguages = (languages: readonly CodeLanguage[], language: string): readonly CodeLanguage[] =>
+  language && !languages.some((l) => l.id === language) ? [{ id: language, label: codeLanguageLabel(language) }, ...languages] : languages;
 
 /** One key for every copy, so an editor given code blocks twice keeps one paste handler. */
 export const pasteKey = new PluginKey("code-block-vscode-paste");

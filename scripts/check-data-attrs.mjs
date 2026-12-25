@@ -11,6 +11,9 @@ const STATES = new Set(
     "active",
     "arriving",
     "block-selected",
+    // A table's cells in a cell selection, and the editor while the pointer is on a column's border.
+    "cell-selected",
+    "column-resizing",
     "copied",
     "docked",
     "commenting",
@@ -55,8 +58,9 @@ const STATES = new Set(
     "comment",
     "inactive-selection",
     "table-preview",
+    "drop-target",
     // A popup part's membership, beside its own `data-slot`.
-    "date-picker-part",
+    "popup-part",
     "block-handle-part",
   ].map((name) => `data-${name}`),
 );

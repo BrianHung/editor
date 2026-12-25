@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { basicSetup } from "@editor-components/basic";
-import { math, MathEditor, useMathEditor } from "@editor-components/math/react";
-import { Editor } from "@editor-components/react";
+import { math, MathEditor } from "@editor-components/math/react";
+import { Editor, usePopup } from "@editor-components/react";
 import { usePortalContainer } from "@editor-components/react/utils";
 import "@editor-components/math/katex.css";
 import { editorText } from "@/components/editor-text";
@@ -11,7 +11,7 @@ const extension = [basicSetup(), editorText, math()];
 
 function EquationField() {
   const finalFocus = useFinalFocus();
-  const { open, anchor, close } = useMathEditor();
+  const { open, anchor, close } = usePopup(math.editor);
   const container = usePortalContainer();
   return (
     <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close({ focus: reason === "escape-key" })}>

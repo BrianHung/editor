@@ -161,6 +161,24 @@ const closeLinkPopover: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * The link editor's field submitted: link the text to `value`, normalized (`example.com` is
+ * `https://example.com`), closing the editor. An empty field takes the link off, or with no link
+ * there closes the popover. Fails, changing nothing, when `value` isn't a link (`javascript:`, words),
+ * so the field can say so.
+ */
+const submitLink =
+  (value: string): Command =>
+  (state, dispatch) => {
+    if (!value.trim()) {
+      if (link.at(state)) return link.remove(state, dispatch) || closeLinkEditor(state, dispatch);
+      return closeLinkPopover(state, dispatch) || true;
+    }
+    const href = link.normalizeHref(value);
+    if (!href) return false;
+    return link.set(href)(state, dispatch) || closeLinkEditor(state, dispatch) || true;
+  };
+
 function apply(tr: Transaction, value: PluginState, state: EditorState): PluginState {
   let { editing, dismissed } = value;
   // A click, a key or an edit here closes the editor. Another peer's edit maps what is open, and so
@@ -207,6 +225,12 @@ linkPopover.close = closeLinkPopover;
 
 /** Close the link editor without changing anything; the link at the cursor shows again in view mode. */
 linkPopover.closeEditor = closeLinkEditor;
+
+/**
+ * Apply what the link editor's field holds: an href, normalized, links the text; an empty field takes
+ * the link off. Fails, changing nothing, when `value` isn't a link, so the field can say it's invalid.
+ */
+linkPopover.submit = submitLink;
 
 /** Whether the link editor is open: a popover shows a field for the href while it is. */
 linkPopover.isEditorOpen = isLinkEditorOpen;

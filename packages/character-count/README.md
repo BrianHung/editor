@@ -47,15 +47,16 @@ A change that would pass a limit is refused: typing stops, and a paste that woul
 ## React
 
 ```tsx
-import { useCharacterCount } from "@editor-components/character-count/react";
+import { characterCountOf } from "@editor-components/character-count";
+import { useEditorState } from "@editor-components/react";
 
 function Count() {
-  const { characters, words, selection, maxCharacters } = useCharacterCount();
+  const { characters, words, selection, maxCharacters } = useEditorState(characterCountOf);
   return <span>{selection ? `${selection.words} of ${words} words` : `${characters} of ${maxCharacters} characters`}</span>;
 }
 ```
 
-`useCharacterCount()` returns `characterCountOf` for the nearest `<Editor.Root>`, and re-renders only when a count or limit changes.
+`characterCountOf` is a reader with its own equality, so `useEditorState(characterCountOf)` re-renders only when a count or limit changes.
 
 ## License
 

@@ -1,3 +1,3 @@
 export * as PageHeader from "./parts";
 export { isImageIcon } from "./header";
-export { type UsePageAttrs, type UsePageHeader, usePageAttrs, usePageHeader } from "./header";
+export { type UsePageHeader, usePageHeader } from "./header";

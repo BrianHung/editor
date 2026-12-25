@@ -18,6 +18,7 @@ import { isCopiedImage, pasteMediaURL } from "./paste";
 import { measureMedia } from "./measure";
 import { mediaPlugin } from "./media-view";
 import { uploadMedia, replaceMedia, retryMediaUpload } from "./upload";
+import { mediaPicker } from "./picker";
 import {
   isMedia,
   type MediaBlockSpec,
@@ -233,6 +234,14 @@ mediaBlock.openPickerAt = openMediaPickerAt;
 mediaBlock.closePicker = closeMediaPicker;
 
 /**
+ * The media picker as a popup at its block, for the blocks of `kind` (every media block by
+ * default): `usePopup(mediaBlock.picker("image"))` in React. Its `target` is the block's `pos`,
+ * `type`, `src`, `replacing` and `alt`; `mediaBlock.setLink(url, { pos })` and
+ * `mediaBlock.replace(view, file, pos)` give it its source, closing the picker.
+ */
+mediaBlock.picker = mediaPicker;
+
+/**
  * Upload files and put each in as the media block that takes it (an image file as an image, a
  * video as a video, any other file as a file block), where they were dropped or pasted (`pos`), or
  * at the selection. Each block shows its file while it uploads. Resolves, when every upload has
@@ -243,8 +252,9 @@ mediaBlock.upload = uploadMedia;
 /**
  * Upload a file as the source of the media block at `pos` (the selected one by default): its first
  * file, or one in place of its source. The block shows the file meanwhile and takes the file's
- * attributes (`fileAttrs`); the new source and those attributes are one undo step. Resolves with
- * whether the source is in.
+ * attributes (`fileAttrs`), and `attrs` with them (`{ alt }`); the new source and those attributes
+ * are one undo step. A picker open on the block hands it the file: the block is selected and the
+ * picker closes. Resolves with whether the source is in.
  */
 mediaBlock.replace = replaceMedia;
 

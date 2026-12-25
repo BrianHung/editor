@@ -75,6 +75,8 @@ test("a block dropped at either end goes first or last", { tag: "@landing" }, as
 
 test("a dragged block shows its drop line until the drop", async ({ page }) => {
   // a block dragged by its handle shows a line between blocks where it will land, gone on the drop
+  // Tall enough that the drop is far from the window's edge, where the page would scroll under the drag.
+  await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const blocks = editor.locator(":scope > :not([data-node=title])");
@@ -157,3 +159,21 @@ for (const { lists, url, region } of [
     await expect.poll(landed).toEqual([true, true]);
   });
 }
+
+test("a block dragged to the window's edge scrolls the page", async ({ page }) => {
+  // near the bottom edge the page scrolls under the drag, faster than the browser's own sliver, and stops when the drag ends
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/examples/page-editor/");
+  const editor = page.getByLabel("Page text").first();
+  const handle = page.getByRole("button", { name: "Block options" });
+  const first = (await editor.locator(":scope > *").first().boundingBox())!;
+  await page.mouse.move(first.x + 30, first.y + 8);
+  const from = (await handle.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(first.x + 30, 590, { steps: 10 });
+  const before = await page.evaluate(() => window.scrollY);
+  for (let i = 0; i < 10; i++) await page.mouse.move(first.x + 30 + (i % 2), 590);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
+  await page.mouse.up();
+});

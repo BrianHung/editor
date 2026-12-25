@@ -23,6 +23,7 @@ import * as focusMode from "@editor-components/extensions/focus-mode";
 import * as heading from "@editor-components/extensions/heading";
 import * as invisibleCharacters from "@editor-components/extensions/invisible-characters";
 import * as link from "@editor-components/extensions/link";
+import * as linkPopover from "@editor-components/link-popover";
 import * as textAlign from "@editor-components/extensions/text-align";
 import * as toggleHeading from "@editor-components/extensions/collapsible-heading";
 import { folding } from "@editor-components/extensions/folding";
@@ -369,6 +370,8 @@ const creatorsOn = ({
   "blockWidth.set": () => [blockWidth.blockWidth.set("wide", tablePos)],
   "codeBlock.setCaption": () => [codeBlock.codeBlock.setCaption("caption", codePos)],
   "codeBlock.setLanguage": () => [codeBlock.codeBlock.setLanguage("ts", codePos)],
+  "codeBlock.pickLanguageAt": () => [codeBlock.codeBlock.pickLanguageAt(codePos, "ts")],
+  "linkPopover.submit": () => ["https://example.com", "", "words"].map((value) => linkPopover.linkPopover.submit(value)),
   "mermaid.setCodePreview": () => [mermaid.mermaid.setCodePreview("split", codePos)],
   "codeBlock.setWrap": () => [codeBlock.codeBlock.setWrap(true, codePos)],
   "collaborationCursors.set": () => [collaboration.collaborationCursors.set([])],

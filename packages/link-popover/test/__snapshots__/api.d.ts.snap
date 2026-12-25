@@ -30,6 +30,7 @@ declare function linkPopover({ atCursor }?: LinkPopoverOptions): Extension;
 declare namespace linkPopover {
     var close: prosemirror_state.Command;
     var closeEditor: prosemirror_state.Command;
+    var submit: (value: string) => Command;
     var isEditorOpen: (state: EditorState) => boolean;
     var previewTargetAt: (view: EditorView, element: Element) => LinkPreviewTarget | null;
     var edit: Command.Named;

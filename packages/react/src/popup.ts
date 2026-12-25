@@ -1,4 +1,5 @@
-import { isDOMElement, type Popup } from "@editor-components/core";
+import { editorError, isDOMElement, type Popup } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
 import { useEditorEventListener } from "@handlewithcare/react-prosemirror";
 import { type FocusEvent, useCallback, useMemo, useRef } from "react";
 import { elementAnchor, type VirtualAnchor } from "./anchor";
@@ -27,12 +28,14 @@ export interface UsePopup<T> {
 
 /**
  * A popup a feature opens at a node, from the plugin state that holds it: `usePopup(codeBlock.languageMenu)`,
- * `usePopup(dateMentions.picker)`, `usePopup(math.editor)`, `usePopup(mediaBlock.picker)`. It has no
- * content of its own: draw one while `open`, against `anchor`, from `target` and the feature's
- * commands, which take `target.pos`.
+ * `usePopup(dateMentions.picker)`, `usePopup(math.editor)`, `usePopup(mediaBlock.picker("image"))`.
+ * It has no content of its own: draw one while `open`, against `anchor`, from `target` and the
+ * feature's commands, which take `target.pos`. Throws when the feature's extension is missing.
  */
 export function usePopup<T extends { readonly pos: number }>(popup: Popup<T>): UsePopup<T> {
   const view = useEditorView();
+  const has = useEditorState(useCallback((state: EditorState) => popup.requires?.has(state) ?? true, [popup]));
+  if (!has) throw editorError("react/popup-missing-extension", `usePopup needs ${popup.requires?.extension} in the editor's extension.`);
   const target = useEditorState(popup.open);
   const pos = target?.pos ?? null;
   const element = useRef<HTMLElement | null>(null);
@@ -66,7 +69,7 @@ export function usePopup<T extends { readonly pos: number }>(popup: Popup<T>): U
     return elementAnchor(() => {
       const dom = view.isDestroyed ? null : view.nodeDOM(pos);
       if (!isDOMElement(dom)) return null;
-      return selector ? dom.querySelector(selector) : dom;
+      return (selector && dom.querySelector(selector)) || dom;
     }, view.dom);
   }, [view, pos, selector]);
 

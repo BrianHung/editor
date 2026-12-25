@@ -1,9 +1,9 @@
 import { StateEffect, mode, randomId, skipHistory } from "@editor-components/core";
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
 import { optionalTextAttr, mediaSpec, specFor } from "./schema";
-import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadOf, uploadRetried } from "./upload-state";
+import { addUploads, mediaKey, mediaPickerOf, setMediaPicker, type Upload, uploadAt, uploadDone, uploadOf, uploadRetried } from "./upload-state";
 import { uploadPresence } from "./uploader";
 import { uploadsOf } from "./media-view";
 import { type Uploads, holdersOf, marker, setAttrs } from "./uploads";
@@ -130,15 +130,12 @@ function blockAt(state: EditorState, pos?: number) {
 /**
  * Upload a file as the source of the media block at `pos` (the selected one by default): its first
  * file, or one in place of its source. The block shows the file meanwhile and takes the file's
- * attributes (`fileAttrs`); the new source and those attributes are one undo step. Resolves with
- * whether the source is in.
+ * attributes (`fileAttrs`), and `attrs` (an alt the picker was given) with them; the new source and
+ * those attributes are one undo step. A picker open on the block hands it the file: the block is
+ * selected and the picker closes. Resolves with whether the source is in; a file the block refuses
+ * changes nothing.
  */
-export function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean> {
-  return replaceMediaWith(view, file, pos);
-}
-
-/** `mediaBlock.replace`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
-export function replaceMediaWith(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
+export function replaceMedia(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const block = blockAt(view.state, pos);
   if (!block || !mediaKey.getState(view.state) || !mode.isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
   const { node, spec } = block;
@@ -159,6 +156,7 @@ export function replaceMediaWith(view: EditorView, file: File, pos?: number, att
   // pasted meanwhile, and copies taken meanwhile and pasted later. A copy's is the original's, left to run.
   const takeOver = { ...fileAttrs, ...marker(upload.id, file.name) };
   const tr = view.state.tr;
+  if (mediaPickerOf(view.state) === block.pos) setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, block.pos)), null);
   for (const pos of running ? holdersOf(view.state.doc, running) : [block.pos]) setAttrs(tr, pos, takeOver);
   if (running) StateEffect.add(tr, uploadDone.of({ id: running.id, settle: takeOver }));
   view.dispatch(StateEffect.add(mode.markBookkeeping(tr), addUploads.of([upload])));

@@ -4,8 +4,9 @@
 import type { ComponentProps } from "react";
 
 import { embedProvider, embed } from "@editor-components/embed";
-import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
-import { useEditorState, usePhrase } from "@editor-components/react";
+import { useMediaToolbar } from "@editor-components/media/react";
+import { useEditorState, useEditorView, usePhrase, usePopup } from "@editor-components/react";
+import { mediaBlock } from "@editor-components/media";
 import { shallowEqual } from "@editor-components/react/utils";
 import { EditorIcons } from "@/lib/editor-icons";
 import {
@@ -18,6 +19,7 @@ import {
   MediaToolbar,
   MediaToolbarButton,
   MediaViewOriginal,
+  mediaPickerActions,
 } from "@/registry/styles/chatgpt/media-controls";
 
 /** "A, B and C", or "A, B or C": the sites the editor embeds, listed as the reader's language lists them. */
@@ -28,7 +30,8 @@ const listed = (titles: readonly string[], type: "conjunction" | "disjunction" =
  * button that embeds it. Its hint names the sites the editor's providers embed.
  */
 export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useMediaPicker("embed");
+  const picker = usePopup(mediaBlock.picker("embed"));
+  const { submit } = mediaPickerActions(useEditorView(), picker);
   // The providers' names; the generic one, which takes any page, as "*".
   const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
   const named = sites.filter((site) => site !== "*");
@@ -37,7 +40,7 @@ export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof 
   return (
     <MediaPicker
       picker={picker}
-      label={say(picker.replacing ? "Replace embed" : "Embed a link")}
+      label={say(picker.target?.replacing ? "Replace embed" : "Embed a link")}
       data-slot="embed-controls-picker"
       className={className}
       {...props}
@@ -47,14 +50,14 @@ export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof 
           label: say("Link"),
           content: (
             <MediaLinkForm
-              initial={picker.src}
+              initial={picker.target?.src ?? ""}
               placeholder={say("Paste in https://…")}
-              submitLabel={say(picker.replacing ? "Replace link" : "Embed link")}
+              submitLabel={say(picker.target?.replacing ? "Replace link" : "Embed link")}
               hint={any ? say("Works with most sites that allow it.") : named.length ? say("Works with $1.", listed(named)) : undefined}
               error={
                 named.length && !any ? say("This link can't be embedded. Try one from $1.", listed(named, "disjunction")) : say("This link can't be embedded.")
               }
-              onSubmit={picker.submit}
+              onSubmit={submit}
             />
           ),
         },

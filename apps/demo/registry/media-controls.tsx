@@ -3,9 +3,9 @@
 import { Field } from "@base-ui/react/field";
 import { Tabs } from "@base-ui/react/tabs";
 import { Toolbar } from "@base-ui/react/toolbar";
-import type { MediaAlign } from "@editor-components/media";
-import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
-import { usePhrase } from "@editor-components/react";
+import { type MediaAlign, type MediaPicker as OpenPicker, mediaBlock } from "@editor-components/media";
+import type { UseMediaToolbar } from "@editor-components/media/react";
+import { type UsePopup, type useEditorView, usePhrase } from "@editor-components/react";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type ComponentProps, type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -342,6 +342,31 @@ const focusTab = (popup: HTMLElement | null) => {
   return false;
 };
 
+/** The open picker: `usePopup(mediaBlock.picker(kind))` from `@editor-components/react`. */
+export type MediaPickerState = UsePopup<OpenPicker>;
+
+/**
+ * What a picker's fields do with the block it is open on: `submit` a link as its source (false,
+ * changing nothing, when no block takes it) and `upload` a file as one, each with `attrs` (an
+ * image's alt) and the text's focus back.
+ */
+export function mediaPickerActions(view: ReturnType<typeof useEditorView>, picker: MediaPickerState, attrs?: Record<string, unknown>) {
+  const pos = picker.target?.pos;
+  return {
+    submit: (url: string) => {
+      if (!view || pos === undefined) return false;
+      const done = mediaBlock.setLink(url, { attrs, pos })(view.state, view.dispatch);
+      if (done) view.focus();
+      return done;
+    },
+    upload: (file: File) => {
+      if (!view || pos === undefined) return;
+      view.focus();
+      void mediaBlock.replace(view, file, pos, attrs);
+    },
+  };
+}
+
 /**
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
  * their panels, in `EditorPopoverContent`, which flips above the block or shifts along it when there is no
@@ -357,8 +382,8 @@ export function MediaPicker({
   style,
   ...props
 }: Omit<EditorPopoverContentProps, "children"> & {
-  /** The picker's state: `useMediaPicker()` from `@editor-components/media/react`. */
-  picker: UseMediaPicker;
+  /** The picker's state: `usePopup(mediaBlock.picker(kind))`. */
+  picker: MediaPickerState;
   /** The popup's accessible name. */
   label: string;
   /** Its tabs, the first open. */
@@ -391,7 +416,7 @@ export function MediaPicker({
         {...props}
       >
         {/* Remount per block, so a field never carries over to the next one. */}
-        {picker.open && <MediaPickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
+        {picker.target && <MediaPickerTabs key={`${picker.target.pos}:${picker.target.src}`} tabs={tabs} />}
       </EditorPopoverContent>
     </Popover>
   );

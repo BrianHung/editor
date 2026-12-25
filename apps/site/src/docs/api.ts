@@ -51,7 +51,6 @@ export const entryPoints: string[][] = [
     "`blockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle(view)`, `dragBlock`",
   ],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
-  ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   [
@@ -548,7 +547,7 @@ export const pageHeaderParts: [string, string][] = [
   ],
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
   ["usePageHeader()", "The header's state, for `PageHeader.Root`: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
-  ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
+  ["useEditorState(pageAttrsOf)", "Anywhere in the editor: the settings, for a settings menu; `pageAttrs.set` changes them."],
   ["pageTitleOf(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 

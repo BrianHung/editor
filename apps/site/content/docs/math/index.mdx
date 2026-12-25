@@ -98,10 +98,11 @@ The nodes are `math_inline` and `math_block`. Their text is the TeX, so concurre
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
-import { MathEditor, useMathEditor } from "@editor-components/math/react";
+import { math, MathEditor } from "@editor-components/math/react";
+import { usePopup } from "@editor-components/react";
 
 export function MyMathEditor() {
-  const { open, anchor, close } = useMathEditor();
+  const { open, anchor, close } = usePopup(math.editor);
   return (
     <Popover.Root open={open} onOpenChange={(next) => !next && close()}>
       <Popover.Portal>
@@ -148,13 +149,14 @@ One plugin handles both kinds, so leaving one out is an option, not a separate e
 
 ### Your own popover
 
-`useMathEditor()` returns `open` and an `anchor` for your own popover:
+`usePopup(math.editor)` returns `open` and an `anchor` for your own popover, and `target`, the open equation's `latex` and `block`:
 
 ```tsx
-import { MathEditor, useMathEditor } from "@editor-components/math/react";
+import { math, MathEditor } from "@editor-components/math/react";
+import { usePopup } from "@editor-components/react";
 
 function EquationPopover() {
-  const { open, anchor, close } = useMathEditor();
+  const { open, anchor, close } = usePopup(math.editor);
   // Show a popover at `anchor` while `open`, containing:
   return (
     <>
@@ -182,7 +184,7 @@ Each component takes `className`, merged with its own classes through `cn`, and 
 
 ### Data attributes
 
-[`useMathEditor`](/docs/math/#built-on-usematheditor) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+The parts set these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
 
 <PartsData parts="mathEditor" />
 
@@ -192,7 +194,7 @@ Set these on `:root`, or on an element to change only its contents. [Theming](/d
 
 <CssVariables page="math" />
 
-### Built on `useMathEditor`
+### Built on `usePopup(math.editor)`
 
 The parts of an equation's editor: the TeX field, the parse error and Done. They render no styles and position nothing.
 
@@ -209,10 +211,11 @@ Install the parts alone:
 Arrange the parts:
 
 ```tsx
-import { MathEditor, useMathEditor } from "@editor-components/math/react";
+import { math, MathEditor } from "@editor-components/math/react";
+import { usePopup } from "@editor-components/react";
 
 function MyMathEditor() {
-  const { open } = useMathEditor();
+  const { open } = usePopup(math.editor);
   if (!open) return null;
   return (
     <div role="dialog" aria-label="Equation">
@@ -229,12 +232,13 @@ Anchor it at `anchor`. The editor needs `math()`. With `edit: "in-place"`, this 
 #### Hook
 
 ```tsx
-import { useMathEditor } from "@editor-components/math/react";
+import { math } from "@editor-components/math/react";
+import { usePopup } from "@editor-components/react";
 
-const { open, anchor, close } = useMathEditor();
+const { open, target, anchor, close } = usePopup(math.editor);
 ```
 
-<PropsTable rows={api.useMathEditorResult} />
+`target` is the open equation: its `pos`, `latex` and `block`. `math.setLatex(latex)` changes its source and `math.closeTo(exit)` closes it with the cursor `"before"` or `"after"` it; `close()` closes it as Escape does.
 
 <AttrTable head={["Part", "What it is"]} rows={api.mathEditorParts} />
 

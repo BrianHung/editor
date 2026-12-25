@@ -1,9 +1,10 @@
 // linear's copy of registry/video-controls.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.
 "use client";
 
-import { usePhrase } from "@editor-components/react";
+import { useEditorView, usePhrase, usePopup } from "@editor-components/react";
+import { mediaBlock } from "@editor-components/media";
 import type { ComponentProps } from "react";
-import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
+import { useMediaToolbar } from "@editor-components/media/react";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -14,6 +15,7 @@ import {
   MediaToolbar,
   MediaUploadButton,
   MediaViewOriginal,
+  mediaPickerActions,
 } from "@/registry/styles/linear/media-controls";
 
 /**
@@ -22,12 +24,13 @@ import {
  * editor has `embed()`.
  */
 export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof MediaPicker>, "picker" | "label" | "tabs" | "width">) {
-  const picker = useMediaPicker("video");
+  const picker = usePopup(mediaBlock.picker("video"));
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker);
   const say = usePhrase();
   return (
     <MediaPicker
       picker={picker}
-      label={say(picker.replacing ? "Replace video" : "Add a video")}
+      label={say(picker.target?.replacing ? "Replace video" : "Add a video")}
       data-slot="video-controls-picker"
       className={className}
       {...props}
@@ -35,7 +38,7 @@ export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof 
         {
           value: "upload",
           label: say("Upload"),
-          content: <MediaUploadButton accept="video/*" label={say("Choose a video")} onFile={(file) => picker.upload(file)} />,
+          content: <MediaUploadButton accept="video/*" label={say("Choose a video")} onFile={upload} />,
         },
         {
           value: "link",
@@ -46,7 +49,7 @@ export function VideoPicker({ className, ...props }: Omit<ComponentProps<typeof 
               submitLabel={say("Embed video")}
               hint={say("Works with YouTube, Vimeo, Loom and video files.")}
               error={say("Paste a link to a video file, or to YouTube, Vimeo or Loom.")}
-              onSubmit={picker.submit}
+              onSubmit={submit}
             />
           ),
         },

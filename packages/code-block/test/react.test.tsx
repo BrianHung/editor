@@ -1,15 +1,15 @@
 import { docOf } from "@editor-components/test-utils";
 import { phrases } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, type UsePopup, useEditorView, usePopup } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "@editor-components/core";
-import { codeBlock as codeBlockCommands } from "@editor-components/code-block";
+import { type CodeLanguageMenu, codeBlock as codeBlockCommands } from "@editor-components/code-block";
 import { doc } from "@editor-components/extensions/doc";
 import { paragraph } from "@editor-components/extensions/paragraph";
 import { afterEach, expect, test } from "vitest";
-import { CodeBlock, codeBlock, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
+import { CodeBlock, codeBlock } from "../src/react";
 
 afterEach(cleanup);
 
@@ -20,10 +20,9 @@ function Probe() {
   return null;
 }
 
-const picked: string[] = [];
-let menu: UseCodeLanguageMenu;
+let menu: UsePopup<CodeLanguageMenu>;
 function Menu() {
-  menu = useCodeLanguageMenu({ onPick: (l) => picked.push(l) });
+  menu = usePopup(codeBlockCommands.languageMenu);
   return null;
 }
 
@@ -39,19 +38,18 @@ async function mount(content = '<pre data-language="ts"><code>let a = 1</code></
 }
 
 test("the language button opens, picks and closes the menu", async () => {
-  // the language button opens the menu at itself; pick sets the language and hears it; close closes
+  // the language button opens the menu at itself; picking sets the language and closes; close closes
   await mount();
   expect(menu.open).toBe(false);
   const button = screen.getByRole("button", { name: "Language: TypeScript" });
   await act(async () => void fireEvent.click(button));
   expect(menu.open).toBe(true);
   expect(button.getAttribute("aria-expanded")).toBe("true");
-  expect(menu.language).toBe("typescript");
+  expect(menu.target?.language).toBe("typescript");
   expect(menu.anchor?.contextElement).toBe(button);
-  await act(async () => menu.pick("python"));
+  await act(async () => void codeBlockCommands.pickLanguageAt(menu.target!.pos, "python")(view.state, view.dispatch));
   expect(menu.open).toBe(false);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");
-  expect(picked).toEqual(["python"]);
 
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: Python" })));
   await act(async () => menu.close({ focus: false }));
@@ -60,7 +58,7 @@ test("the language button opens, picks and closes the menu", async () => {
   // One the list lacks is offered first.
   await act(async () => void view.dispatch(view.state.tr.setNodeAttribute(0, "language", "zig")));
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: zig" })));
-  expect(menu.languages[0]!.id).toBe("zig");
+  expect(codeBlockCommands.offeredLanguages(codeBlockCommands.languages, menu.target!.language)[0]!.id).toBe("zig");
 });
 
 test("a caption renders as figcaption with a placeholder", async () => {

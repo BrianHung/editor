@@ -1,7 +1,8 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark, PluginKey, type EditorState } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
-import { announcement, StateEffect, phrase, editorError } from "@editor-components/core";
+import { announcement, StateEffect, phrase, editorError, type Reader } from "@editor-components/core";
+import type { BlockRange } from "@editor-components/extensions/block-actions";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
@@ -162,3 +163,25 @@ export const announceCount = announcement.of((before, after) => {
   const count = blocksIn(after.selection);
   return count !== blocksIn(before.selection) ? (count ? said(after, count) : "") : null;
 });
+
+/** The blocks selected as blocks: their range, and how many there are. */
+export interface SelectedBlocks extends BlockRange {
+  count: number;
+}
+
+/**
+ * The blocks selected as blocks, or null while the selection is text: for a count ("3 blocks"), or a
+ * toolbar that acts on blocks. They are the selection's own, as its decorations and announcements
+ * count them: both items of a list are two blocks, not the list. A reader whose value is the same
+ * while the range is, so `useEditorState(selectedBlocksOf)` re-renders only when they change.
+ */
+export const selectedBlocksOf: Reader<SelectedBlocks | null> = Object.assign(
+  ({ selection }: EditorState): SelectedBlocks | null => {
+    if (!isBlockSelection(selection)) return null;
+    const { from, to, $from, $to } = selection;
+    // Grown up into the block above, it spans their shared parent's children from that block on.
+    const depth = $from.sharedDepth(to);
+    return { from, to, parent: $from.node(depth), startIndex: $from.index(depth), endIndex: $to.indexAfter(depth), count: selection.blocks.length };
+  },
+  { equal: (a: SelectedBlocks | null, b: SelectedBlocks | null) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent },
+);

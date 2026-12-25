@@ -6,6 +6,7 @@ import {
   plugin,
   ViewPlugin,
   Prec,
+  type Reader,
   changedMapping,
   decorationAttributesOf,
   setAttributes,
@@ -350,10 +351,16 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
   };
 }
 
-/** Who else is here, with their cursors mapped through every change since they were set; null without the extension. */
-export function collaboratorsOf(state: EditorState): readonly Collaborator[] | null {
-  return key.getState(state)?.collaborators ?? null;
-}
+/**
+ * Who else is here, with their cursors mapped through every change since they were set; null
+ * without the extension. A reader whose values are the same while the same people are here with
+ * the same names and colors, so `useEditorState(collaborationCursors.collaboratorsOf)` re-renders
+ * for a row of avatars when someone arrives or leaves, not when a cursor moves.
+ */
+export const collaboratorsOf: Reader<readonly Collaborator[] | null> = Object.assign(
+  (state: EditorState): readonly Collaborator[] | null => key.getState(state)?.collaborators ?? null,
+  { equal: (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) => a === b || (!!a && !!b && samePeople(a, b)) },
+);
 
 /**
  * Keeps `collaboratorsOf(state)` in step with a binding's presence: `read` gives who is here, and
