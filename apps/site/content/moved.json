@@ -13,7 +13,7 @@
   "find-parts": "find/#built-on-usefind",
   "hover-preview": "link-popover/",
   "link-popover-parts": "link-popover/#built-on-uselinkpopover",
-  "math-editor-parts": "math/#built-on-usematheditor",
+  "math-editor-parts": "math/#built-on-usepopupmatheditor",
   "media-block-parts": "image/#built-on-usemediablock",
   "message-parts": "message/#built-on-usemessage",
   "table-controls-parts": "table/#built-on-usetablecontrols",
