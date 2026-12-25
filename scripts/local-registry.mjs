@@ -57,6 +57,9 @@ export async function startRegistry(packages, { files = {} } = {}) {
       res.end(String(error));
     }
   });
+  // A client reusing an idle connection the moment the server drops it reads ECONNRESET (shadcn's
+  // fetch did, in CI); holding idle connections longer than any client does lets the client close first.
+  server.keepAliveTimeout = 60_000;
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
   const published = new Date().toISOString();
