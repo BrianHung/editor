@@ -174,7 +174,6 @@ export const editorText = union(
       "checklist-text": "flex-1 min-w-0",
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: cn(
-        checkbox,
         // a list in a list, or after one, as far under what is before it as items are apart
         "relative ps-(--list-indent,--spacing(8)) [.list-content>&]:mt-(--list-gap,var(--editor-block-gap))",
         "[.prosemirror-flat-list+&]:mt-(--list-gap,var(--editor-block-gap))",
