@@ -1,0 +1,91 @@
+---
+title: Editor
+description: A rich-text editor in one file you own, doing what the extensions you give it do.
+---
+
+import { EditorDemo } from "@/pages/examples/editor/demo";
+import demo from "@/pages/examples/editor/demo.tsx?raw";
+import { EditorWithoutCode } from "@/pages/examples/editor/no-code-blocks";
+import withoutCodeDemo from "@/pages/examples/editor/no-code-blocks.tsx?raw";
+import { EditorWithTable } from "@/pages/examples/editor/with-table";
+import withTableDemo from "@/pages/examples/editor/with-table.tsx?raw";
+import editor from "@/registry/editor.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <EditorDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/editor" />
+
+Adds `components/editor.tsx`, with the toolbar, the `/` menu, the block handle and the link popover it composes.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/editor.tsx" label="editor.tsx" code={editor} />
+</CodeTabs>
+
+<RegistryNeeds items="editor" />
+
+</Step>
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+`Editor` takes its features in `extensions`. `basicSetup()` is the usual value: headings, lists, quotes, code blocks, marks, history and clipboard handling in one extension.
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@/components/editor";
+
+const extensions = [basicSetup()];
+
+export function Notes() {
+  return <Editor extensions={extensions} defaultContent="<p>Hello</p>" />;
+}
+```
+
+Make the array outside the component, or memoize it: the editor reads it once, when it mounts.
+
+## Remove a feature
+
+Each feature of `basicSetup` takes its options, or `false` to leave it out. The `/` menu and the toolbar offer only what the editor has.
+
+<ComponentPreview code={withoutCodeDemo} align="start">
+  <EditorWithoutCode />
+</ComponentPreview>
+
+See [Basic setup](/docs/basic/#configure-it) for every feature it holds.
+
+## Add a feature
+
+Put the feature's extension beside the setup, and its part, if it has one, inside the editor.
+
+<ComponentPreview code={withTableDemo} align="start">
+  <EditorWithTable />
+</ComponentPreview>
+
+The file is yours: to change what the editor shows, edit `components/editor.tsx`. Each part it composes has its own page: [Formatting Toolbar](/docs/formatting-toolbar/), [Slash Menu](/docs/slash-menu/), [Block Handle](/docs/block-handle/) and [Link Popover](/docs/link-popover/).

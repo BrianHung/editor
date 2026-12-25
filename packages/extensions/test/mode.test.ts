@@ -29,6 +29,13 @@ const page = (editorMode: EditorMode, content: Parameters<typeof setup>[1]) => (
 describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
 
+  test("a to-do's box is read-only", () => {
+    // a screen reader hears the box can't be ticked here
+    const { view } = page(editorMode, '<div data-node="checklist-item"><div data-slot="checklist-text">Ship</div></div>');
+    const box = view.dom.querySelector("[data-slot=checklist-box]");
+    expect(box?.getAttribute("aria-readonly")).toBe("true");
+  });
+
   test("nothing the person does changes the document", () => {
     // nothing the person does changes the document: typing, paste, drop, Enter, Backspace, Tab
     const { view, doc, type, press, select } = page(editorMode, CONTENT);

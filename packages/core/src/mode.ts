@@ -1,7 +1,9 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { Compartment, plugin } from "./extension";
 import { Facet, type Extension } from "./facet";
 import { isHistoryTransaction, isRemoteTransaction } from "./origin";
+import { ViewPlugin } from "./view";
 import { addEffects, effectValues, StateEffect, skipHistory } from "./transaction";
 
 // What a transaction says to the mode's guard: let through, and not as a suggestion.
@@ -77,13 +79,68 @@ function allows(state: EditorState, tr: Transaction): boolean {
 export const refusesEdit = (state: EditorState, tr: Transaction): boolean => !canEditIn(modeOf(state)) && !allows(state, tr);
 
 /**
+ * The text while the mode can't edit. What the browser changed in it without a `beforeinput` (a
+ * text expander's or a grammar tool's `execCommand`, some IMEs) is put back as the `input` that
+ * follows arrives: the view reads the change and the guard refuses it, but nothing would draw the
+ * text again over it. And its controls (a to-do's box) say they are read-only, as the text does:
+ * `aria-readonly` on the text doesn't reach them.
+ */
+class ReadOnlyText {
+  private readonly observer: MutationObserver | null;
+  private watching = false;
+
+  constructor(private readonly view: EditorView) {
+    const Observer = view.dom.ownerDocument.defaultView?.MutationObserver;
+    // Delivered records are what the binding drew: only those still pending at an `input` are the browser's.
+    this.observer = Observer ? new Observer(() => {}) : null;
+    this.update();
+  }
+
+  update() {
+    const watch = !canEditIn(modeOf(this.view.state));
+    // Each update, as the binding may have drawn a box again.
+    if (watch || this.watching)
+      for (const box of this.view.dom.querySelectorAll("[role=checkbox]")) {
+        if (watch) box.setAttribute("aria-readonly", "true");
+        else box.removeAttribute("aria-readonly");
+      }
+    if (!this.observer || watch === this.watching) return;
+    this.watching = watch;
+    if (watch) this.observer.observe(this.view.dom, { childList: true, characterData: true, characterDataOldValue: true, subtree: true });
+    else this.observer.disconnect();
+  }
+
+  /** Undo what the browser did since the last records were delivered, newest first. */
+  putBack() {
+    const records = this.observer?.takeRecords() ?? [];
+    for (const record of records.reverse()) {
+      if (record.type === "characterData") record.target.nodeValue = record.oldValue;
+      else if (record.type === "childList") {
+        for (const node of record.addedNodes) if (node.parentNode === record.target) record.target.removeChild(node);
+        const before = record.nextSibling?.parentNode === record.target ? record.nextSibling : null;
+        for (const node of record.removedNodes) record.target.insertBefore(node, before);
+      }
+    }
+    this.observer?.takeRecords();
+  }
+
+  destroy() {
+    this.observer?.disconnect();
+  }
+}
+
+const readOnlyText = ViewPlugin.define((view) => new ReadOnlyText(view), { name: "readOnlyText" });
+
+/**
  * The filter that keeps each mode's changes, and the view's ARIA attributes. The view stays
  * editable in every mode: the caret, keyboard selection and every binding that leaves the document
  * alone (Alt+F10, Escape, the arrows) need it. What the
- * browser would type or delete itself is refused before it does, and the rest by the filter.
+ * browser would type or delete itself is refused before it does, the rest by the filter, and what
+ * it changed with no `beforeinput` is put back (`ReadOnlyText`).
  */
 const guard = new Plugin({
   filterTransaction: (tr, state) => allows(state, tr),
+  view: readOnlyText.view,
   props: {
     attributes: (state): Record<string, string> => {
       const mode = modeOf(state);
@@ -95,6 +152,10 @@ const guard = new Plugin({
         if (canEditIn(modeOf(view.state))) return false;
         event.preventDefault();
         return true;
+      },
+      input: (view) => {
+        if (!canEditIn(modeOf(view.state))) readOnlyText.get(view)?.putBack();
+        return false;
       },
     },
   },

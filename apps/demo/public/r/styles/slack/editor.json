@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor",
+  "title": "Editor",
+  "description": "A rich-text editor in one file you own: the text, a toolbar over the selection, a / menu, a handle beside each block and the link at the cursor, doing what the extensions you give it do: <Editor extensions={[basicSetup()]} />.",
+  "dependencies": [
+    "@editor-components/basic@1.0.0-alpha.1",
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "prosemirror-model@^1.25.13"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "utils",
+    "@editor/block-handle",
+    "@editor/formatting-toolbar",
+    "@editor/link-popover",
+    "@editor/slash-menu"
+  ],
+  "files": [
+    {
+      "path": "registry/editor.tsx",
+      "content": "\"use client\";\n\nimport type { Content, Extension } from \"@editor-components/core\";\nimport { Editor as Parts, usePhrase } from \"@editor-components/react\";\nimport type { Node } from \"prosemirror-model\";\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { editorText } from \"@/components/editor-text\";\nimport { BlockHandle } from \"@/components/ui/block-handle\";\nimport { BubbleToolbar } from \"@/components/ui/formatting-toolbar\";\nimport { LinkPopover, openLink } from \"@/components/ui/link-popover\";\nimport { SlashMenu } from \"@/components/ui/slash-menu\";\n\n/** Props for `Editor`: its extensions and first document, and the rest for the text. */\nexport interface EditorProps extends Omit<ComponentProps<typeof Parts.Content>, \"children\" | \"defaultValue\"> {\n  /** What the editor can do: `basicSetup()`, usually, and what you add beside it. Read once, when it mounts. */\n  extensions: Extension;\n  /** The first document, as HTML or ProseMirror JSON. Read once. */\n  defaultContent?: Content | undefined;\n  /** Called with each new document. */\n  onDocChange?: ((doc: Node) => void) | undefined;\n  /** Parts of your own after the text, such as the controls an extension you add comes with. */\n  children?: ReactNode | undefined;\n}\n\n/**\n * A rich-text editor: the text, a toolbar over the selection, a `/` menu of the block types, a\n * handle beside each block, and the link at the cursor. It does what its `extensions` give it, and\n * the menus offer what they find there. The text takes the editor's classes (`editorText`).\n */\nexport function Editor({ extensions, defaultContent, onDocChange, children, ...props }: EditorProps) {\n  return (\n    <Parts.Root extensions={[editorText, extensions]} defaultContent={defaultContent} onDocChange={onDocChange}>\n      <Text {...props} />\n      <BubbleToolbar onLink={openLink} />\n      <SlashMenu />\n      <BlockHandle />\n      <LinkPopover />\n      {children}\n    </Parts.Root>\n  );\n}\n\n/** The text, \"Text\" to a screen reader unless labelled. */\nfunction Text({ \"aria-label\": label, ...props }: ComponentProps<typeof Parts.Content>) {\n  const say = usePhrase();\n  return <Parts.Content aria-label={label ?? say(\"Text\")} {...props} />;\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:block"
+}

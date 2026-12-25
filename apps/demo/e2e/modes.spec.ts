@@ -16,8 +16,13 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await paragraph.click();
   await page.keyboard.type("typed");
   for (const key of ["Enter", "Backspace", "Tab", "/"]) await page.keyboard.press(key);
+  // Text a tool inserts with no beforeinput (execCommand: a text expander, a grammar extension) is put back.
+  await paragraph.click();
+  await page.evaluate(() => document.execCommand("insertText", false, "EXEC"));
+  await expect(text).not.toContainText("EXEC");
   await page.locator("[data-slot=checklist-box]").click();
   await expect(text.locator("[data-node=checklist-item]")).toHaveAttribute("data-checked", "false");
+  await expect(page.locator("[data-slot=checklist-box]")).toHaveAttribute("aria-readonly", "true");
   await paragraph.hover();
   await expect(page.locator("[data-slot=block-handle]")).toHaveCount(0);
   await paragraph.dblclick();
@@ -51,6 +56,7 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await choose("Suggesting");
   await expect(text).toHaveAttribute("contenteditable", "true");
   await expect(text).not.toHaveAttribute("aria-readonly", "true");
+  await expect(page.locator("[data-slot=checklist-box]")).not.toHaveAttribute("aria-readonly", "true");
   await text.locator("h2").click();
   await page.keyboard.press("End");
   await page.keyboard.type(" soon");
