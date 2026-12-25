@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 // The text's look: the document's classes, then each node's and mark's, and the parts node views
 // draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
-// `data-in` names the nodes around it, nearest first, `data-after` the block before it, `data-depth`
-// how many lists of its own kind it is in, and `data-first` and `data-last` mark a parent's ends.
+// `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
+// `data-first` and `data-last` mark a parent's ends.
 // Tailwind reads `_` as a space, so a name with one is matched by its start: `data-[in^=toggle]`.
 
 /** Each name's classes as its attributes: a string, or a function of the node or mark. */
@@ -114,13 +114,19 @@ const setApart = cn(
 );
 
 /** A list's markers, as lists in lists turn theirs. */
+// Markers cycle by level at any depth: a list takes the next of its parent's three styles, which its
+// items pass on (`--list-bullet-in-*`), and a list of the other kind in between leaves them be.
 const bullets = cn(
-  "list-disc data-[depth=1]:list-[circle] data-[depth=4]:list-[circle]",
-  "[--list-bullet:disc] data-[depth=1]:[--list-bullet:circle] data-[depth=4]:[--list-bullet:circle]",
+  "[--list-bullet:var(--list-bullet-1)]",
+  "[--list-bullet-1:var(--list-bullet-in-2,disc)] [--list-bullet-2:var(--list-bullet-in-3,circle)]",
+  "[--list-bullet-3:var(--list-bullet-in-1,disc)] *:[--list-bullet-in-1:var(--list-bullet-1)]",
+  "*:[--list-bullet-in-2:var(--list-bullet-2)] *:[--list-bullet-in-3:var(--list-bullet-3)]",
 );
 const numbers = cn(
-  "list-decimal data-[depth=1]:list-[lower-alpha] data-[depth=2]:list-[lower-roman]",
-  "data-[depth=4]:list-[lower-alpha] data-[depth=5]:list-[lower-roman]",
+  "[--list-number:var(--list-number-1)]",
+  "[--list-number-1:var(--list-number-in-2,decimal)] [--list-number-2:var(--list-number-in-3,lower-alpha)]",
+  "[--list-number-3:var(--list-number-in-1,lower-roman)] *:[--list-number-in-1:var(--list-number-1)]",
+  "*:[--list-number-in-2:var(--list-number-2)] *:[--list-number-in-3:var(--list-number-3)]",
 );
 
 /** A to-do's box, in a checklist item or a flat list's task. */
@@ -183,8 +189,8 @@ export const editorText = union(
         "*:data-[slot=callout-body]:flex-1 *:data-[slot=callout-body]:min-w-0 *:data-[slot=callout-body]:p-0",
       ),
       // a list right under a paragraph keeps close to it
-      bullet_list: cn("not-data-in:data-[after=paragraph]:mt-1.5", bullets),
-      ordered_list: cn("ps-6 not-data-in:data-[after=paragraph]:mt-1.5", numbers),
+      bullet_list: cn("list-(--list-bullet) not-data-in:data-[after=paragraph]:mt-1.5", bullets),
+      ordered_list: cn("list-(--list-number) ps-6 not-data-in:data-[after=paragraph]:mt-1.5", numbers),
       toggle_list: "list-none not-data-in:data-[after=paragraph]:mt-1.5",
       list_item: cn(
         "mt-1.5 marker:tabular-nums",
@@ -215,60 +221,60 @@ export const editorText = union(
         "data-[checked=true]:*:data-[slot=checklist-text]:opacity-65",
       ),
       // A flat list's item (`flatList`): its marker, then its blocks.
-      list: cn(
-        "relative ps-6",
-        // a list keeps close to a paragraph above it, and to a list or a list's item around it
-        "not-data-in:data-[after=paragraph]:mt-1.5 [.prosemirror-flat-list+&]:mt-1.5 [.list-content>&]:mt-1.5",
-        "in-data-[slot=message-composer]:[.prosemirror-flat-list+&]:mt-0.5",
-        "in-data-[slot=message-composer]:[.list-content>&]:mt-0.5",
-        // a list of another kind at the top level stands apart
-        "not-data-in:[&:not([data-list-kind=bullet])+[data-list-kind=bullet]]:mt-4",
-        "not-data-in:[&:not([data-list-kind=ordered])+[data-list-kind=ordered]]:mt-4",
-        "not-data-in:[&:not([data-list-kind=task])+[data-list-kind=task]]:mt-4",
-        "not-data-in:[&:not([data-list-kind=toggle])+[data-list-kind=toggle]]:mt-4",
-        "*:[.list-marker]:absolute *:[.list-marker]:start-0 *:[.list-marker]:flex *:[.list-marker]:justify-center",
-        "*:[.list-marker]:w-[7.5px] *:[.list-marker]:py-0",
-        "not-data-list-kind:*:[.list-marker]:hidden data-[list-kind=toggle]:*:[.list-marker]:hidden",
-        "data-[list-kind=plain]:*:[.list-marker]:hidden data-[list-kind=plain]:ps-0",
-        "data-[list-kind=plain]:[&>.list-content>:not(:first-child)]:ms-6",
-        // a bullet drawn as text, centered in the indent; a number is the marker's own, outside it
-        "data-[list-kind=bullet]:*:[.list-marker]:block data-[list-kind=bullet]:*:[.list-marker]:list-none",
-        "data-[list-kind=bullet]:*:[.list-marker]:start-[3.75px]",
-        "data-[list-kind=bullet]:*:[.list-marker]:before:block",
-        "data-[list-kind=bullet]:*:[.list-marker]:before:text-center",
-        "data-[list-kind=bullet]:*:[.list-marker]:before:content-[counter(list-item,var(--list-bullet))]",
-        "data-[list-kind=bullet]:*:[.list-marker]:before:[font:unset]",
-        "data-[list-kind=ordered]:*:[.list-marker]:list-item data-[list-kind=ordered]:*:[.list-marker]:start-6",
-        "data-[list-kind=ordered]:*:[.list-marker]:w-0 data-[list-kind=ordered]:*:[.list-marker]:list-outside",
-        "*:[.list-marker]:marker:tabular-nums",
-        "[--list-bullet:disc] data-[depth=1]:[--list-bullet:circle] data-[depth=4]:[--list-bullet:circle]",
-        // numbers count from the first of a run, or from the number it starts at
-        "data-[list-kind=ordered]:[counter-increment:editor-list]",
-        "data-[list-kind=ordered]:*:[.list-content]:[contain:style]",
-        "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
-        "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
-        "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
-        "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
-        "data-[list-kind=ordered]:*:[.list-marker]:marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
-        "data-[depth=1]:[--list-number:lower-alpha] data-[depth=2]:[--list-number:lower-roman]",
-        "data-[depth=4]:[--list-number:lower-alpha] data-[depth=5]:[--list-number:lower-roman]",
-        // a task's box, and its text dimmed once done
-        "data-[list-kind=task]:ps-6 data-[list-kind=task]:*:[.list-marker]:justify-start",
-        "data-[list-kind=task]:*:[.list-marker]:w-auto",
-        checkbox,
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:border-foreground",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:bg-foreground",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:absolute",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:inset-0",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:block",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:content-['']",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:bg-popover",
-        "dark:data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:bg-background",
-        "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2010%208%27%3E%3Cpath%20d=%27M3.47%205.708%201.884%204.122a.576.576%200%200%200-.815.815l1.996%201.994a.576.576%200%200%200%20.815%200L8.931%201.883a.576.576%200%200%200-.815-.814z%27/%3E%3C/svg%3E')_1px_2px/10px_9px_no-repeat]",
-        "data-list-checked:[&>.list-content>:first-child]:opacity-65",
-        "data-[list-kind=toggle]:[&>.list-content>:first-child]:relative",
-        "data-[list-kind=toggle]:[&>.list-content>:first-child+*]:mt-0",
-      ),
+      list: ({ attrs }) =>
+        cn(
+          "relative ps-6",
+          // a list keeps close to a paragraph above it, and to a list or a list's item around it
+          "not-data-in:data-[after=paragraph]:mt-1.5 [.prosemirror-flat-list+&]:mt-1.5 [.list-content>&]:mt-1.5",
+          "in-data-[slot=message-composer]:[.prosemirror-flat-list+&]:mt-0.5",
+          "in-data-[slot=message-composer]:[.list-content>&]:mt-0.5",
+          // a list of another kind at the top level stands apart
+          "not-data-in:[&:not([data-list-kind=bullet])+[data-list-kind=bullet]]:mt-4",
+          "not-data-in:[&:not([data-list-kind=ordered])+[data-list-kind=ordered]]:mt-4",
+          "not-data-in:[&:not([data-list-kind=task])+[data-list-kind=task]]:mt-4",
+          "not-data-in:[&:not([data-list-kind=toggle])+[data-list-kind=toggle]]:mt-4",
+          "*:[.list-marker]:absolute *:[.list-marker]:start-0 *:[.list-marker]:flex *:[.list-marker]:justify-center",
+          "*:[.list-marker]:w-[7.5px] *:[.list-marker]:py-0",
+          "not-data-list-kind:*:[.list-marker]:hidden data-[list-kind=toggle]:*:[.list-marker]:hidden",
+          "data-[list-kind=plain]:*:[.list-marker]:hidden data-[list-kind=plain]:ps-0",
+          "data-[list-kind=plain]:[&>.list-content>:not(:first-child)]:ms-6",
+          // a bullet drawn as text, centered in the indent; a number is the marker's own, outside it
+          "data-[list-kind=bullet]:*:[.list-marker]:block data-[list-kind=bullet]:*:[.list-marker]:list-none",
+          "data-[list-kind=bullet]:*:[.list-marker]:start-[3.75px]",
+          "data-[list-kind=bullet]:*:[.list-marker]:before:block",
+          "data-[list-kind=bullet]:*:[.list-marker]:before:text-center",
+          "data-[list-kind=bullet]:*:[.list-marker]:before:content-[counter(list-item,var(--list-bullet))]",
+          "data-[list-kind=bullet]:*:[.list-marker]:before:[font:unset]",
+          "data-[list-kind=ordered]:*:[.list-marker]:list-item data-[list-kind=ordered]:*:[.list-marker]:start-6",
+          "data-[list-kind=ordered]:*:[.list-marker]:w-0 data-[list-kind=ordered]:*:[.list-marker]:list-outside",
+          "*:[.list-marker]:marker:tabular-nums",
+          // numbers count from the first of a run, or from the number it starts at
+          "data-[list-kind=ordered]:[counter-increment:editor-list]",
+          "data-[list-kind=ordered]:*:[.list-content]:[contain:style]",
+          "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
+          "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
+          "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
+          "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
+          "data-[list-kind=ordered]:*:[.list-marker]:marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
+          // a task's box, and its text dimmed once done
+          "data-[list-kind=task]:ps-6 data-[list-kind=task]:*:[.list-marker]:justify-start",
+          "data-[list-kind=task]:*:[.list-marker]:w-auto",
+          checkbox,
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:border-foreground",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:bg-foreground",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:absolute",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:inset-0",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:block",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:content-['']",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:bg-popover",
+          "dark:data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:bg-background",
+          "data-list-checked:[&>.list-marker>[data-slot=checklist-box]]:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2010%208%27%3E%3Cpath%20d=%27M3.47%205.708%201.884%204.122a.576.576%200%200%200-.815.815l1.996%201.994a.576.576%200%200%200%20.815%200L8.931%201.883a.576.576%200%200%200-.815-.814z%27/%3E%3C/svg%3E')_1px_2px/10px_9px_no-repeat]",
+          "data-list-checked:[&>.list-content>:first-child]:opacity-65",
+          "data-[list-kind=toggle]:[&>.list-content>:first-child]:relative",
+          "data-[list-kind=toggle]:[&>.list-content>:first-child+*]:mt-0",
+          attrs.kind === "bullet" && bullets,
+          attrs.kind === "ordered" && numbers,
+        ),
       toggle_heading: "ps-[1.6em] *:first:relative [&>:not(:first-child)]:ms-0 not-data-in:data-first:*:first:mt-0",
       code_block: cn(
         setApart,

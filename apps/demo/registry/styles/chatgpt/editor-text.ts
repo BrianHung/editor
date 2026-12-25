@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 // The text's look: the document's classes, then each node's and mark's, and the parts node views
 // draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
-// `data-in` names the nodes around it, nearest first, `data-after` the block before it, `data-depth`
-// how many lists of its own kind it is in, and `data-first` and `data-last` mark a parent's ends.
+// `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
+// `data-first` and `data-last` mark a parent's ends.
 // Tailwind reads `_` as a space, so a name with one is matched by its start: `data-[in^=toggle]`.
 
 /** Each name's classes as its attributes: a string, or a function of the node or mark. */
