@@ -417,17 +417,20 @@ try {
   async function parity(dir, name) {
     const { chromium } = await import("playwright");
     const port = 4800 + Math.floor(Math.random() * 400);
-    const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "pipe", detached: true });
+    const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "ignore", detached: true });
     const out = join(work, "parity");
     mkdirSync(out, { recursive: true });
     const failures = [];
     let browser;
     try {
-      await new Promise((ready, fail) => {
-        const timer = setTimeout(() => fail(new Error(`${name}: vite preview didn't start`)), 60_000);
-        preview.stdout.on("data", (chunk) => String(chunk).includes(`:${port}`) && (clearTimeout(timer), ready()));
-        preview.on("exit", (code) => fail(new Error(`${name}: vite preview exited (${code})`)));
-      });
+      // ready when it answers: what vite prints differs where colors are forced (CI bolds the port)
+      let exited;
+      preview.on("exit", (code) => (exited = code ?? "signal"));
+      for (const start = Date.now(); ; await new Promise((r) => setTimeout(r, 250))) {
+        if (exited !== undefined) throw new Error(`${name}: vite preview exited (${exited})`);
+        if (Date.now() - start > 60_000) throw new Error(`${name}: vite preview didn't start`);
+        if (await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)) break;
+      }
       browser = await chromium.launch();
       for (const scheme of ["light", "dark"]) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
