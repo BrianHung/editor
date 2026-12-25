@@ -17,13 +17,15 @@ The registry's components use Tailwind classes, in files that are yours to edit.
 
 ## Tailwind CSS
 
-Edit a class where it is written. Each node and mark has its own entry in `editor-text.ts`, as a component has its own `className`:
+Edit a class where it is written. Each node and mark has its own entry in `editor-text.ts`, as a component has its own `className`; `classes` turns each into the `{ class }` that `nodeAttributes` takes:
 
 ```ts title="components/editor-text.ts" fragment
-nodeAttributes.of({
-  blockquote: { class: "border-s-3 border-current ps-[0.9em]" },
-  heading: (node) => ({ class: node.attrs.level === 1 ? "mt-[1.4em] text-[1.875em] font-semibold" : "mt-[1em] font-semibold" }),
-});
+nodeAttributes.of(
+  classes<Node>({
+    blockquote: "border-s-3 border-current ps-[0.9em]",
+    heading: ({ attrs }) => headings[attrs.level] ?? "",
+  }),
+);
 ```
 
 `nodeContext()`, which `editorText` includes, says on each block where it sits, so a class can depend on it with a `data-*` variant:
@@ -33,7 +35,7 @@ nodeAttributes.of({
   rows={[
     ["`data-in`", "The nodes the block is in, nearest first; none at the top", "`not-data-in:mb-5`"],
     ["`data-after`", "The block before it", "`data-[after=heading]:mt-2`"],
-    ["`data-depth`", "How many lists of its own kind it is in", "`data-[depth=1]:list-[circle]`"],
+    ["`data-depth`", "How many nodes of its own type it is in; none at the top", "`data-[depth=1]:list-[circle]`"],
     ["`data-first`, `data-last`", "The first or last of its parent's blocks", "`data-first:mt-0`"],
   ]}
 />
