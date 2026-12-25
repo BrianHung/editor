@@ -516,6 +516,44 @@ test("a sent comment keeps its thread in the margin", { tag: "@landing" }, async
   await expect(thread).toBeVisible();
 });
 
+test("Escape out of any popup gives the text its focus back", async ({ page }) => {
+  // Escape from a thread's reply box, the block menu, the toolbar and its menus, the link box and the / menu leaves focus in the text
+  const scene = page.getByRole("region", { name: "Notion" });
+  const text = await atEnd(page);
+  const back = async (what: string) => {
+    await page.keyboard.press("Escape");
+    await expect(text, what).toBeFocused();
+  };
+  await page.keyboard.type("worth a word");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Alt+F10");
+  await expect(page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" }).getByRole("button").first()).toBeFocused();
+  await back("the toolbar");
+
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByRole("combobox", { name: "Link" })).toBeFocused();
+  await back("the link box");
+
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await page.keyboard.type("Which word?");
+  await page.keyboard.press("Enter");
+  await text.locator("[data-comment]").click();
+  const thread = page.getByRole("dialog", { name: "Comments" });
+  await thread.getByRole("textbox").click();
+  await back("a thread's reply box");
+  await expect(thread).toBeHidden();
+
+  await page.keyboard.press("ControlOrMeta+/");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await back("the block menu");
+
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await back("the / menu");
+});
+
 test("copied blocks paste back via their own clipboard data", async ({ page }) => {
   // blocks copied from Notion paste as themselves: a toggle with its body, from Notion's own clipboard data
   const text = await atEnd(page);
