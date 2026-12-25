@@ -27,6 +27,8 @@ const STATES = new Set(
     "icon",
     "idle",
     "image",
+    // Base UI's: a popup opened by a key, shown at once.
+    "instant",
     "leaving",
     "line-numbers",
     "list-checked",
