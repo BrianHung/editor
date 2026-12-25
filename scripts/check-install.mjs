@@ -21,7 +21,8 @@
 //   wrote is edited. The Vite app with npm then adds every other item, so each one's imports
 //   type-check against what the rest installed, and is served showing the page editor and the Notion
 //   block, screenshotted light and under shadcn's own `.dark` with no `color-scheme`: it fails unless
-//   both are dark there (`parity`). Each Vite app is then installed afresh from its
+//   both are dark there (`parity`), then shows the Editor item alone, typed in, a word made bold and
+//   undone, and its `/` menu opened (`editorInUse`). Each Vite app is then installed afresh from its
 //   package.json alone, without the lockfile. Any install that fails to resolve fails the check, as
 //   does prosemirror-view or react-prosemirror saved at another version than the registry's, a
 //   second prosemirror-view after any install or `shadcn add` (in every check, `--quick` too), or
@@ -406,15 +407,8 @@ try {
     return dir;
   }
 
-  /**
-   * The looks in the stock app, as a shadcn app shows them: the built app served, the Installation
-   * page's page editor and the Recipes block screenshotted light and then dark, where dark is shadcn's
-   * own switch, the `dark` class on <html>, with no `color-scheme` set. Under `.dark` alone each must
-   * draw a dark page with light text: a look whose dark values follow `color-scheme` (`light-dark()`)
-   * stays white there. The screenshots are left in `<work>/parity` (and copied beside the round's
-   * visual audit when its folder is there).
-   */
-  async function parity(dir, name) {
+  /** The built app at `dir` served by `vite preview`, and a browser, for `use(browser, url)`; both stopped after. */
+  async function inBrowser(dir, name, use) {
     const { chromium } = await import("playwright");
     // CI's build job installs no browsers (the e2e job's are on another machine); a no-op where they are
     if (process.env.CI || !existsSync(chromium.executablePath())) {
@@ -423,9 +417,6 @@ try {
     }
     const port = 4800 + Math.floor(Math.random() * 400);
     const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "ignore", detached: true });
-    const out = join(work, "parity");
-    mkdirSync(out, { recursive: true });
-    const failures = [];
     let browser;
     try {
       // ready when it answers: what vite prints differs where colors are forced (CI bolds the port)
@@ -441,9 +432,64 @@ try {
         if (answered) break;
       }
       browser = await chromium.launch();
+      await use(browser, `http://localhost:${port}/`);
+    } finally {
+      await browser?.close();
+      try {
+        process.kill(-preview.pid, "SIGTERM");
+      } catch {}
+    }
+  }
+
+  /**
+   * The Editor item in the stock app, used as a person would: typed in, a word made bold with the
+   * key and undone, and `/` opening the block menu.
+   */
+  async function editorInUse(dir, name) {
+    await inBrowser(dir, name, async (browser, url) => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(url);
+      const text = page.getByRole("textbox", { name: "Text" });
+      await text.waitFor({ timeout: 30_000 });
+      await text.click();
+      await page.keyboard.press("End");
+      await page.keyboard.type(" typed");
+      for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowLeft");
+      await page.keyboard.press("ControlOrMeta+b");
+      const bold = text.locator("strong", { hasText: "typed" });
+      await bold.waitFor({ timeout: 5_000 });
+      await page.keyboard.press("ControlOrMeta+z");
+      await bold.waitFor({ state: "detached", timeout: 5_000 });
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("/");
+      await page.locator("[data-slot=slash-menu]").waitFor({ timeout: 5_000 });
+      await page.keyboard.press("Escape");
+      if (!(await text.textContent())?.includes("typed")) throw new Error(`${name}: the Editor lost what was typed`);
+      if (errors.length) throw new Error(`${name}: the Editor's page threw: ${errors.join("; ")}`);
+      await page.close();
+    });
+    console.log(`\n${name}: the Editor item types, formats, undoes and opens its / menu`);
+  }
+
+  /**
+   * The looks in the stock app, as a shadcn app shows them: the built app served, the Installation
+   * page's page editor and the Recipes block screenshotted light and then dark, where dark is shadcn's
+   * own switch, the `dark` class on <html>, with no `color-scheme` set. Under `.dark` alone each must
+   * draw a dark page with light text: a look whose dark values follow `color-scheme` (`light-dark()`)
+   * stays white there. The screenshots are left in `<work>/parity` (and copied beside the round's
+   * visual audit when its folder is there).
+   */
+  async function parity(dir, name) {
+    const out = join(work, "parity");
+    mkdirSync(out, { recursive: true });
+    const failures = [];
+    await inBrowser(dir, name, async (browser, url) => {
       for (const scheme of ["light", "dark"]) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-        await page.goto(`http://localhost:${port}/`);
+        await page.goto(url);
         if (scheme === "dark") await page.evaluate(() => document.documentElement.classList.add("dark"));
         await page.locator(".style-notion [contenteditable]").first().waitFor({ timeout: 30_000 });
         await page.waitForTimeout(500);
@@ -494,12 +540,7 @@ try {
         }
         await page.close();
       }
-    } finally {
-      await browser?.close();
-      try {
-        process.kill(-preview.pid, "SIGTERM");
-      } catch {}
-    }
+    });
     const audit = "/Volumes/870 Evo 1TB/brian/visual-shots/looks4";
     if (existsSync(dirname(audit))) cpSync(out, join(audit, "install-parity"), { recursive: true });
     console.log(`\n${name}: the looks' screenshots, light and under .dark, are in ${out}`);
@@ -602,9 +643,11 @@ try {
       if (!Block) throw new Error(`registry: no page for the Recipes page's block ${block}`);
       // The Installation page's page, and beside it the Message Composer page's box and the block.
       const pageEditor = sample("installation", "## Components", "app/page.tsx").replace("export default function Page", "function PageEditorPage");
-      const messageBox = `<Editor.Root extension={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
+      const messageBox = `<Editor.Root extensions={messageBox}>\n        <MessageComposer${onSend}>\n          <MessageComposer.Content />\n          <MessageComposer.Footer>\n            <MessageComposer.End>\n              <MessageComposer.Send />\n            </MessageComposer.End>\n          </MessageComposer.Footer>\n        </MessageComposer>\n      </Editor.Root>`;
       const appSource = (clientOnly) =>
-        `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { union } from "@editor-components/core";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = union(composer(), message());\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
+        `${clientOnly ? '"use client";\n\n' : ""}import { composer } from "@editor-components/composer";\nimport { Editor } from "@editor-components/react";\nimport { message, MessageComposer } from "@/components/message-composer";\nimport { ${Block} } from "@/components/${block}";\n${pageEditor}\nconst messageBox = [composer(), message()];\n\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      ${messageBox}\n      <div className="flex h-dvh">\n        <${Block}${block.endsWith("composer") ? onSend : ""} />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
+      // The Editor item as its page has it: basicSetup() and a first document.
+      const editorSource = `import { basicSetup } from "@editor-components/basic";\nimport { Editor } from "@/components/editor";\n\nconst extensions = [basicSetup()];\n\nexport default function App() {\n  return (\n    <main className="mx-auto max-w-2xl p-12">\n      <Editor extensions={extensions} defaultContent="<p>Hello</p>" />\n    </main>\n  );\n}\n\nexport { App };\n`;
       const paritySource = `import { NotionPage } from "@/components/notion-page";\n${pageEditor}\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      <div className="flex h-dvh">\n        <NotionPage />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
       await settled(
         REGISTRY_APPS.map(({ pm, template }) =>
@@ -633,6 +676,9 @@ try {
               write(app, paritySource);
               await runScript(dir, pm, "build");
               await parity(dir, name);
+              write(app, editorSource);
+              await runScript(dir, pm, "build");
+              await editorInUse(dir, name);
               write(app, appSource(false));
             }
             const saved = json(join(dir, "package.json")).dependencies;
