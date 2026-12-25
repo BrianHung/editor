@@ -416,15 +416,16 @@ test("Tab on a bullet after a toggle nests it inside", async ({ page }) => {
   await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("ab");
 });
 
-test("in a phone-narrow window the handle stays hidden", async ({ page }) => {
-  // in a window as narrow as a phone's, the block handle stays hidden rather than clipped at the edge
+test("in a phone-narrow window the handle sits over the line", async ({ page }) => {
+  // in a window as narrow as a phone's, with no margin for it, the block handle sits over the end of the line, inside the window
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/examples/page-editor/");
   const line = textOf(page).locator(":scope > p").first();
   await line.hover();
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await expect(page.locator("[data-slot=block-handle]")).toBeHidden();
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await line.hover({ position: { x: 10, y: 5 } });
-  await expect(page.getByRole("button", { name: "Block options" }).first()).toBeVisible();
+  const options = page.getByRole("button", { name: "Block options" }).first();
+  await expect(options).toBeVisible();
+  const box = (await options.boundingBox())!;
+  const text = (await line.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(text.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
 });

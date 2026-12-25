@@ -17,7 +17,7 @@ test("resting on a page mention shows a preview card", async ({ page }) => {
 
   // The page's own blocks, drawn by a read-only editor.
   const preview = card.getByRole("img", { name: "🗺️ Roadmap" });
-  await expect(preview.locator("[contenteditable=false] h2", { hasText: "This quarter" })).toBeVisible();
+  await expect(preview.locator("[aria-readonly=true] h2", { hasText: "This quarter" })).toBeVisible();
   await preview.hover();
   await page.waitForTimeout(300);
   await expect(card.getByText("What ships this quarter")).toBeVisible();
