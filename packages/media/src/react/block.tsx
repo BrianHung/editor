@@ -247,11 +247,11 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
       <span role="alert">{status === "stale" ? say("Upload didn't finish") : say("Upload failed")}</span>
       {!block.preview && name}
       {block.canRetry ? (
-        <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
+        <button type="button" {...part("media-retry")} disabled={!block.editable} onClick={block.retry}>
           {say("Retry")}
         </button>
       ) : (
-        <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
+        <button type="button" {...part("media-remove")} disabled={!block.editable} onClick={block.remove}>
           {say("Remove")}
         </button>
       )}
@@ -279,6 +279,7 @@ export const StatusDataAttributes = {
  */
 export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function LoadError({ children, render, ...props }, ref) {
   const block = useMediaBlock();
+  const part = useNodeParts(block.node);
   const say = usePhrase();
   const host = hostOf(block.src);
   return usePart({
@@ -291,7 +292,7 @@ export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function L
       children: children ?? (
         <>
           <span>{say("This image couldn't be loaded.")}</span>
-          {host && <span data-slot="media-error-source">{host}</span>}
+          {host && <span {...part("media-error-source")}>{host}</span>}
         </>
       ),
     },

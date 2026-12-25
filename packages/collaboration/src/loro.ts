@@ -11,6 +11,7 @@ import {
   loroUndoPluginKey,
 } from "loro-prosemirror";
 import { Plugin, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs, bindingTransactions, type Collaborator, cursorsWith, presencePlugin } from "./plugin";
 
 /** The origin this editor's writes kept out of the undo history (`skipHistory`) are committed to Loro under. */
@@ -113,17 +114,17 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  */
 function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
-  // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
+  // loro-prosemirror builds a caret with no view to hand: as the view it draws in draws them,
   // which the presence below remembers.
-  let ownerDocument: Document | null = null;
+  let drawnIn: EditorView | null = null;
   const identity = (peer: string) => {
     const who = isPeerID(peer) ? store.getAll()[peer]?.user : undefined;
     return identify(peer, who);
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
     ...(user && { user }),
-    createCursor: (peer) => activity.caret(identity(peer), ownerDocument ?? document),
-    createSelection: (peer) => selectionAttrs(identity(peer)),
+    createCursor: (peer) => activity.caret(identity(peer), drawnIn?.dom.ownerDocument ?? document, drawnIn?.state),
+    createSelection: (peer) => selectionAttrs(identity(peer), drawnIn?.state),
   });
 
   const self = (view: { state: Parameters<typeof loroSyncPluginKey.getState>[0] }) => loroSyncPluginKey.getState(view.state)?.doc.peerIdStr;
@@ -137,7 +138,7 @@ function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursor
   };
 
   const presence = presencePlugin(activity, read, (view, changed) => {
-    ownerDocument = view.dom.ownerDocument;
+    drawnIn = view;
     const last = new Map<string, string>();
     const key = (peer: string) => {
       const state = isPeerID(peer) ? store.get(peer) : undefined;
@@ -171,8 +172,8 @@ function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursor
     return () => {
       stopDoc?.();
       stopStore();
-      // Let go of the document with the view, unless a later view of this extension has taken it.
-      if (ownerDocument === view.dom.ownerDocument) ownerDocument = null;
+      // Let go of the view, unless a later view of this extension has taken it.
+      if (drawnIn === view) drawnIn = null;
     };
   });
 

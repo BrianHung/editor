@@ -1,4 +1,4 @@
-import { StateEffect, plugin, type Extension, skipHistory, scrollerOf } from "@editor-components/core";
+import { StateEffect, plugin, type Extension, skipHistory, scrollerOf, decorationAttributesOf } from "@editor-components/core";
 
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -45,7 +45,9 @@ export function inactiveSelection(): Extension {
         decorations(state) {
           const { selection } = state;
           if (key.getState(state) || selection.empty || !(selection instanceof TextSelection)) return null;
-          return DecorationSet.create(state.doc, [Decoration.inline(selection.from, selection.to, { "data-inactive-selection": "" })]);
+          return DecorationSet.create(state.doc, [
+            Decoration.inline(selection.from, selection.to, decorationAttributesOf(state, "inactive-selection", { "data-inactive-selection": "" })),
+          ]);
         },
         handleDOMEvents: {
           focus: (view) => (setFocus(view, true), false),

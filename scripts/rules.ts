@@ -265,6 +265,7 @@ export const RECORD_FACETS = new Set([
   "markSpecs",
   "nodeAttributes",
   "markAttributes",
+  "decorationAttributes",
   "nodeViews",
   "nodeComponents",
   "markComponents",

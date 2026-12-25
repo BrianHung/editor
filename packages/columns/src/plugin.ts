@@ -1,4 +1,4 @@
-import { type Command, correction, StateEffect, changedRanges, mode, skipHistory } from "@editor-components/core";
+import { type Command, correction, StateEffect, changedRanges, mode, skipHistory, decorationAttributesOf } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -254,7 +254,10 @@ export function columnsPlugin() {
         const decorations: Decoration[] = [];
         const drop = columnDrop(state);
         const node = drop && state.doc.nodeAt(drop.pos);
-        if (drop && node) decorations.push(Decoration.node(drop.pos, drop.pos + node.nodeSize, { "data-column-drop": drop.side }));
+        if (drop && node)
+          decorations.push(
+            Decoration.node(drop.pos, drop.pos + node.nodeSize, decorationAttributesOf(state, "column-drop", { "data-column-drop": drop.side })),
+          );
         const preview = columnWidthsPreviewOf(state);
         const list = preview && state.doc.nodeAt(preview.pos);
         if (preview && list) {

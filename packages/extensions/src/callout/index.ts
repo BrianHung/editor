@@ -1,4 +1,4 @@
-import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeSpecs, union, sameFor } from "@editor-components/core";
+import { attrsReader, type Command, toggleWrap, deleteBackward, isActive, nodeParts, nodeSpecs, union, sameFor } from "@editor-components/core";
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { blockType, turnInto } from "../block-types";
 import { liftAtLineStart } from "../utils/schema";
@@ -59,15 +59,19 @@ const calloutSpecs = sameFor(
   }),
 );
 
+const calloutParts = nodeParts("callout", ["callout-icon", "callout-body"]);
+
 /**
  * Callouts: blocks in a tinted box with an emoji, and `callout.toggle`. The colour is a name your
  * theme styles (`[data-color=yellow]`). The icon (`[data-slot=callout-icon]`) is decoration, hidden from
- * screen readers; to let people change it, draw it as a button in a node view. Backspace at the
+ * screen readers; to let people change it, draw it as a button in a node view. The icon and the
+ * body (`[data-slot=callout-body]`) take what `nodeAttributes` give their names. Backspace at the
  * start of its first line undoes the callout, leaving its blocks.
  */
 export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
     nodeSpecs.of(calloutSpecs(icon, color)),
+    calloutParts,
     deleteBackward.handler.of(unwrapAtStart),
     blockType.of({
       id: "callout",

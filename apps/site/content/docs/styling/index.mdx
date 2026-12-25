@@ -10,7 +10,7 @@ The editor needs no CSS. What editing needs, such as how text wraps and what a f
 There are three places to put them:
 
 - **The parts.** Every part takes `className` and `style`, as a value or as a function of its state, and a `render` prop. Its state is on the element too, as `data-*` attributes such as `data-active`.
-- **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node view's parts are named by their `data-slot`, such as `code-header`. These attributes are the view's: the document's HTML, and what is copied, leave them out.
+- **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node's parts are named by their `data-slot`, such as `code-header` or `callout-icon`. `decorationAttributes` does the same for what features draw over the text, by name: `comment`, `inactive-selection`, `block-selected`, `placeholder`, `collaborator-caret` and the rest. These attributes are the view's: the document's HTML, and what is copied, leave them out.
 - **The tokens.** `tokens.css` sets the editor's few variables, such as `--editor-font-size` and `--editor-selected`, and reads shadcn/ui's for colors. It is optional.
 
 The registry's components use Tailwind classes, in files that are yours to edit. `components/editor-text.ts`, which `init` adds, gives the text its classes: headings, lists, quotes, code, tables, callouts and the rest, each on its own node. A style installs its own copy.
@@ -45,7 +45,7 @@ export const nodeClasses = nodeAttributes.of({
   ]}
 />
 
-A node's name is written kebab-case, `bullet-list` for `bullet_list`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. A node view's parts are named by their `data-slot`, such as `code-header`, and take classes the same way.
+A node's name is written kebab-case, `bullet-list` for `bullet_list`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. A node's parts are named by their `data-slot`, such as `code-header`, and take classes the same way. What features draw over the text takes its own through `decorationAttributes`, with its state as a variant: `decorationAttributes.of({ comment: { class: "bg-yellow-100 data-active:bg-yellow-200" } })`.
 
 The document's own rules, on the editor's element, wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you give `Editor.Content` wins over them. Your own extension can add classes beside `editorText`; they join a node's own, so to change one, edit it in `editor-text.ts`:
 

@@ -1,4 +1,15 @@
-import { Command, deleteBackward, deleteForward, StateEffect, enter, plugin, Prec, union, changedMapping } from "@editor-components/core";
+import {
+  Command,
+  deleteBackward,
+  deleteForward,
+  StateEffect,
+  enter,
+  plugin,
+  Prec,
+  union,
+  changedMapping,
+  decorationAttributesOf,
+} from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
@@ -85,7 +96,7 @@ export function blockSelection({ marquee: box = true, margin = 120, typingReplac
         props: {
           decorations(state) {
             const { selection } = state;
-            const selected = { "data-block-selected": "" };
+            const selected = decorationAttributesOf(state, "block-selected", { "data-block-selected": "" });
             // A block of text selected as a node, as the block handle selects one for its menu, shows as selected blocks do.
             if (selection instanceof NodeSelection && selection.node.isBlock && !selection.node.isAtom) {
               return DecorationSet.create(state.doc, [Decoration.node(selection.from, selection.to, selected)]);

@@ -1,7 +1,8 @@
 import { type DOMOutputSpec, DOMSerializer, type Mark, type Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { Decoration, DecorationSet, type MarkViewConstructor } from "prosemirror-view";
+import { Decoration, DecorationSet, type MarkViewConstructor, type NodeViewConstructor } from "prosemirror-view";
 import { changedMapping, changedRanges } from "./change";
+import { isDOMElement } from "./dom";
 import { plugin } from "./extension";
 import { type Extension, Facet, sameItems } from "./facet";
 import { addAttrs } from "./schema";
@@ -71,6 +72,37 @@ export const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>
   compare: sameByName,
   enables: drawing,
 });
+
+/**
+ * Attributes for what plugins draw over the text, by the name each plugin gives its decoration or
+ * widget: `decorationAttributes.of({ comment: { class: "bg-yellow-100 data-active:bg-yellow-200" } })`.
+ * A plugin names its own in its docs (`"comment"`, `"inactive-selection"`, `"collaborator-caret"`)
+ * and draws them with `decorationAttributesOf`. Classes and styles from several extensions join.
+ */
+export const decorationAttributes: Facet<Readonly<Record<string, ViewAttributes>>, Readonly<Record<string, Readonly<Record<string, string>>>>> = Facet.define({
+  name: "decorationAttributes",
+  combine: (inputs) => {
+    const out: Record<string, Record<string, string>> = {};
+    for (const input of inputs) for (const [name, attrs] of Object.entries(input)) joinAttributes((out[name] ??= {}), attrs);
+    return out;
+  },
+  compare: (a, b) => sameRecords(a, b, (x, y) => sameRecords(x, y, (v, w) => v === w)),
+});
+
+const sameRecords = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>, same: (x: T, y: T) => boolean) => {
+  const names = Object.entries(a);
+  return (
+    names.length === Object.keys(b).length &&
+    names.every(([name, x]) => {
+      const y = b[name];
+      return y !== undefined && same(x, y);
+    })
+  );
+};
+
+/** `own`, the attributes a plugin gives its decoration `name`, with those the editor's `decorationAttributes` give it. */
+export const decorationAttributesOf = (state: EditorState, name: string, own: Readonly<Record<string, string>> = {}): Record<string, string> =>
+  joinAttributes({ ...own }, decorationAttributes.get(state)[name]);
 
 const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", combine: (inputs) => inputs.length > 0, enables: drawing });
 
@@ -253,6 +285,35 @@ export function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefin
  * `data-slot`, for a node view to put on what it draws: `setAttributes(header, attributesOf(state, "code-header", node))`.
  */
 export const attributesOf = (state: EditorState, name: string, node: Node): Record<string, string> => resolveAttributes(nodeAttributes.get(state)[name], node);
+
+/**
+ * Draw node `name` by its `toDOM`, with the parts in it named by `parts` (their `data-slot`) given what `nodeAttributes` give each, as a node view's parts are:
+ * `nodeParts("callout", ["callout-icon", "callout-body"])`. The node's HTML, written by the same
+ * `toDOM`, leaves them out. It draws nothing of its own while no part is given attributes.
+ */
+export const nodeParts = (name: string, parts: readonly string[]): Extension =>
+  plugin.compute([nodeAttributes], (ctx) => {
+    const given = ctx.facet(nodeAttributes);
+    if (!parts.some((part) => given[part])) return [];
+    const view: NodeViewConstructor = (node, view) => {
+      const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, node.type.spec.toDOM?.(node) ?? ["div", 0]);
+      // The content isn't drawn yet, so every part found is the node's own.
+      if (isDOMElement(dom))
+        for (const part of parts)
+          for (const el of dom.querySelectorAll<HTMLElement>(`[data-slot="${part}"]`)) setAttributes(el, resolveAttributes(given[part], node));
+      let current = node;
+      return {
+        dom,
+        contentDOM: contentDOM ?? null,
+        update: (next) => {
+          if (!next.sameMarkup(current)) return false;
+          current = next;
+          return true;
+        },
+      };
+    };
+    return new Plugin({ props: { nodeViews: { [name]: view } } });
+  });
 
 /** Put `attrs` on `dom`, a node view's element: classes and styles join the ones it has. */
 export function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void {

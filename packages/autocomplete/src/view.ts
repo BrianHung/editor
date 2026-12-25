@@ -16,6 +16,7 @@ import {
   union,
   type ChangeSource,
   markSource,
+  decorationAttributesOf,
 } from "@editor-components/core";
 import { type PluginView, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { type EditorView, Decoration, DecorationSet } from "prosemirror-view";
@@ -540,7 +541,13 @@ export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocom
         const decorations: Decoration[] = [];
         // The trigger is its value, so a style can draw `/` as a chip and leave `@` plain.
         if (pos > open.from)
-          decorations.push(Decoration.inline(open.from, pos, { "data-autocomplete-query": state.doc.textBetween(open.from, open.from + 1) }));
+          decorations.push(
+            Decoration.inline(
+              open.from,
+              pos,
+              decorationAttributesOf(state, "autocomplete-query", { "data-autocomplete-query": state.doc.textBetween(open.from, open.from + 1) }),
+            ),
+          );
         // Only where nothing follows in the block, or the hint would sit against the text after it.
         if (open.placeholder && open.queryFrom === pos && endsBlock(state, pos)) {
           const hint = phrase(state, open.placeholder);

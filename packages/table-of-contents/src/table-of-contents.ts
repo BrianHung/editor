@@ -10,6 +10,7 @@ import {
   changedRanges,
   isDOMElement,
   scrollerOf,
+  decorationAttributesOf,
 } from "@editor-components/core";
 import { blockType } from "@editor-components/extensions/block-types";
 import { leafContainer, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
@@ -259,7 +260,11 @@ const targetPlugin = new Plugin<Target | null>({
     decorations(state) {
       const target = targetKey.getState(state);
       const node = target && state.doc.nodeAt(target.pos);
-      return target && node ? DecorationSet.create(state.doc, [Decoration.node(target.pos, target.pos + node.nodeSize, { [TARGET_ATTR]: "" })]) : null;
+      return target && node
+        ? DecorationSet.create(state.doc, [
+            Decoration.node(target.pos, target.pos + node.nodeSize, decorationAttributesOf(state, "toc-target", { [TARGET_ATTR]: "" })),
+          ])
+        : null;
     },
     // The heading gone to scrolls to the top of its box, where prosemirror-view would only bring the cursor into view.
     handleScrollToSelection(view) {

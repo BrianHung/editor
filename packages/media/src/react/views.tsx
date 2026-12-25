@@ -149,31 +149,31 @@ function FileLink({ file }: { file: UseFileBlock }) {
   if (file.status === "empty") return <Placeholder>{say("Upload or embed a file")}</Placeholder>;
   if (file.status === "uploading")
     return (
-      <span data-slot="file-link" role="status">
+      <span {...part("file-link")} role="status">
         {name}
-        <progress data-slot="file-progress" aria-label={say("Uploading $1", file.name)} max={1} value={file.progress ?? undefined} />
+        <progress {...part("file-progress")} aria-label={say("Uploading $1", file.name)} max={1} value={file.progress ?? undefined} />
       </span>
     );
   if (file.status === "failed" || file.status === "stale")
     return (
-      <span data-slot="file-link" data-state={file.status}>
+      <span {...part("file-link")} data-state={file.status}>
         {name}
-        <span data-slot="file-error" role="alert">
+        <span {...part("file-error")} role="alert">
           {file.status === "stale" ? say("Upload didn't finish") : say("Upload failed")}
         </span>
         {file.canRetry ? (
-          <button type="button" data-slot="file-retry" disabled={!file.editable} onClick={file.retry}>
+          <button type="button" {...part("file-retry")} disabled={!file.editable} onClick={file.retry}>
             {say("Retry")}
           </button>
         ) : (
-          <button type="button" data-slot="file-remove" disabled={!file.editable} onClick={file.remove}>
+          <button type="button" {...part("file-remove")} disabled={!file.editable} onClick={file.remove}>
             {say("Remove")}
           </button>
         )}
       </span>
     );
   return (
-    <a data-slot="file-link" href={file.href} download={file.name} target="_blank" rel="noopener noreferrer" draggable={false}>
+    <a {...part("file-link")} href={file.href} download={file.name} target="_blank" rel="noopener noreferrer" draggable={false}>
       {name}
       {file.sizeLabel && <span {...part("file-size", PRE)}>{file.sizeLabel}</span>}
     </a>

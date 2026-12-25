@@ -8,26 +8,28 @@ import {
   useEditorState,
   useEditorView,
   useNodeAttributes,
+  useNodeParts,
   useNodeProps,
   usePhrase,
 } from "@editor-components/react";
 import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 import { useNodePos } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, type CSSProperties, forwardRef, useCallback } from "react";
-import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
+import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 import { CopyButton, LanguageButton, WrapButton } from "./parts";
 
 /**
  * The header `codeBlock.views` draws by default: the language at the start, which opens the
  * language menu, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`). Unstyled: give
- * them classes through `nodeAttributes` (`"code-header"`), or compose the parts,
+ * them classes through `nodeAttributes` (`"code-header"`, `"code-actions"`), or compose the parts,
  * `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`, for your own.
  */
 export function CodeBlockHeader() {
+  const part = useNodeParts(useCodeBlock().node);
   return (
     <>
       <LanguageButton />
-      <span data-slot="code-actions">
+      <span {...part("code-actions")}>
         <CopyButton />
         <WrapButton />
       </span>

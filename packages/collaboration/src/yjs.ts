@@ -277,13 +277,13 @@ function othersIn(awareness: Awareness): Awareness {
  */
 function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
-  // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
+  // y-prosemirror builds a caret with no view to hand: as the view it draws in draws them, which
   // the presence below remembers (it draws once the view has made its binding).
-  let ownerDocument: Document | null = null;
+  let drawnIn: EditorView | null = null;
   const identity = (u: AwarenessUser | undefined, clientId: number) => identify(String(clientId), u, String(clientId));
   const cursors = yCursorPlugin(othersIn(awareness), {
-    cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), ownerDocument ?? document),
-    selectionBuilder: (u: AwarenessUser, clientId: number) => selectionAttrs(identity(u, clientId)),
+    cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), drawnIn?.dom.ownerDocument ?? document, drawnIn?.state),
+    selectionBuilder: (u: AwarenessUser, clientId: number) => selectionAttrs(identity(u, clientId), drawnIn?.state),
   });
 
   const read = () => {
@@ -295,7 +295,7 @@ function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCurs
   };
 
   const presence = presencePlugin(activity, read, (view, changed) => {
-    ownerDocument = view.dom.ownerDocument;
+    drawnIn = view;
     if (user) awareness.setLocalStateField("user", user);
     const last = new Map<number, string>();
     const onChange = ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }) => {
@@ -325,8 +325,8 @@ function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCurs
     return () => {
       awareness.off("change", onChange);
       awareness.doc.off("afterTransaction", onTransaction);
-      // Let go of the document with the view, unless a later view of this extension has taken it.
-      if (ownerDocument === view.dom.ownerDocument) ownerDocument = null;
+      // Let go of the view, unless a later view of this extension has taken it.
+      if (drawnIn === view) drawnIn = null;
     };
   });
 

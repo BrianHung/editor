@@ -120,7 +120,7 @@ test("unsafe frames are refused; sandbox and allow are cut", () => {
   expect(frame.allow).toBe("fullscreen");
 });
 
-test("a frame's sandbox holds only what its browser knows, on every path", () => {
+test("a frame's sandbox is what its browser knows, on every path", () => {
   // a frame drawn where its browser is unknown (saved HTML, a server, hydrating) gets only allowances every browser knows; a live one, what its own supports
   const asks: EmbedProvider = { ...player, sandbox: ["allow-scripts", "allow-same-origin", "allow-presentation"] };
   const { view } = page(b.doc(b.p()), { providers: [asks] });

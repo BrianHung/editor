@@ -1,6 +1,19 @@
-import { attrsReader, Command, phrases, plugin, Prec, ariaKeyShortcuts, isDOMElement, translate } from "@editor-components/core";
+import {
+  attrsReader,
+  Command,
+  type ViewAttributes,
+  isDOMElement,
+  nodeAttributes,
+  nodeParts,
+  phrases,
+  plugin,
+  Prec,
+  ariaKeyShortcuts,
+  translate,
+  union,
+} from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
-import { type AttributeSpec, DOMSerializer, type Node, type TagParseRule } from "prosemirror-model";
+import type { AttributeSpec, TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "../utils/structure";
 import { flatListAttrsOf } from "./shared";
 
@@ -20,37 +33,14 @@ const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], 
 /** What a to-do's box is called, for people who can't see it: a phrase, as `toDOM` writes it in HTML. */
 export const checkboxName = "Done";
 
-/**
- * Where the editor's `phrases` translate "Done", a node view drawing `name` as its `toDOM` does
- * with its to-do box so named: `toDOM` has no state to translate with. Any change to the node's
- * markup draws it again. In English there is no node view: `toDOM` already says it.
- */
-export const namedBoxes = (name: string) =>
-  plugin.compute([phrases], (ctx) => {
-    const said = translate(ctx.facet(phrases), checkboxName, []);
-    if (said === checkboxName) return [];
-    return new Plugin({
-      props: {
-        nodeViews: {
-          [name]: (node, view) => {
-            const { dom, contentDOM } = DOMSerializer.renderSpec(view.dom.ownerDocument, node.type.spec.toDOM?.(node) ?? ["div", 0]);
-            if (isDOMElement(dom))
-              for (const box of dom.querySelectorAll("[data-slot=checklist-box]")) if (!contentDOM?.contains(box)) box.setAttribute("aria-label", said);
-            let current: Node = node;
-            return {
-              dom,
-              contentDOM: contentDOM ?? null,
-              update: (next: Node) => {
-                if (!next.sameMarkup(current)) return false;
-                current = next;
-                return true;
-              },
-            };
-          },
-        },
-      },
-    });
-  });
+/** A to-do's box named in the editor's language: `toDOM` has no state to translate "Done" with. */
+const boxName = nodeAttributes.compute([phrases], (ctx): Record<string, ViewAttributes> => {
+  const said = translate(ctx.facet(phrases), checkboxName, []);
+  return said === checkboxName ? {} : { "checklist-box": { "aria-label": said } };
+});
+
+/** Node `name`'s to-do boxes and text, named and drawn as the editor's `nodeAttributes` give them. */
+export const namedBoxes = (name: string) => union(boxName, nodeParts(name, ["checklist-box", "checklist-text"]));
 
 /** Whether a list item is a to-do. */
 export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === "checkbox" || boxOf(li) !== null;

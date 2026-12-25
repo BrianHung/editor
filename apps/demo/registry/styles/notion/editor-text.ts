@@ -1,5 +1,5 @@
 // Notion's text: its copy of registry/editor-text.ts.
-import { markAttributes, nodeAttributes, nodeContext, plugin, union } from "@editor-components/core";
+import { decorationAttributes, markAttributes, nodeAttributes, nodeContext, plugin, union } from "@editor-components/core";
 import type { Mark, Node } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { cn } from "@/lib/utils";
@@ -41,69 +41,69 @@ const document = cn(
   "in-data-[slot=message]:[&>*+*]:mt-editor-block",
 );
 
-// What plugins draw over the text, by the attribute each puts on its decoration.
-const decorations = cn(
-  "editor:[&_[data-placeholder]]:before:pointer-events-none editor:[&_[data-placeholder]]:before:float-start",
-  "editor:[&_[data-placeholder]]:before:h-0 editor:[&_[data-placeholder]]:before:text-yellow-950/31.5",
-  "editor:dark:[&_[data-placeholder]]:before:text-amber-50/30.5",
-  "editor:[&_[data-placeholder]]:before:content-[attr(data-placeholder)]",
-  "editor:[&_[data-inactive-selection]]:bg-editor-selection",
-  // a comment, and the text being commented on, underlined in yellow
-  "editor:[&_[data-comment]]:bg-yellow-400/13 editor:[&_[data-comment]]:border-b-2 editor:[&_[data-comment]]:pb-px",
-  "editor:[&_[data-comment]]:border-yellow-300/65 editor:dark:[&_[data-comment]]:border-yellow-400/35.5",
-  "editor:[&_[data-comment][data-active]]:bg-yellow-400/26.5",
-  "editor:data-commenting:[&_[data-inactive-selection]]:bg-yellow-400/13",
-  "editor:data-commenting:[&_[data-inactive-selection]]:border-b-2",
-  "editor:data-commenting:[&_[data-inactive-selection]]:pb-px",
-  "editor:data-commenting:[&_[data-inactive-selection]]:border-yellow-300/65",
-  "editor:dark:data-commenting:[&_[data-inactive-selection]]:border-yellow-400/35.5",
-  // a selected block's tint reaches 4px past its sides, and stops 2px short of its neighbours
-  "editor:[&_[data-block-selected]]:rounded-[4px]",
-  "editor:[&_[data-block-selected]]:[clip-path:inset(2px_-4px_round_4px)]",
-  "editor:[&_[data-block-selected]]:shadow-[inset_0_0_0_100vmax_var(--editor-selected),0_0_0_4px_var(--editor-selected)]",
-  "editor:[&_[data-toc-target]]:scroll-mt-16 editor:[&_[data-toc-target]]:rounded-[4px]",
-  "editor:[&_[data-toc-target]]:bg-editor-selection",
+// What marks and blocks draw inside the text that no part of theirs reaches.
+const within = cn(
   "editor:[&_mark]:text-inherit editor:[&_mark]:rounded-[max(0px,calc(var(--radius)-7px))]",
-  "editor:[&_mark]:box-decoration-clone",
-  "editor:[&_:not(span,mark)[data-background]]:rounded-[6px]",
+  "editor:[&_mark]:box-decoration-clone editor:[&_:not(span,mark)[data-background]]:rounded-[6px]",
   "editor:[&_span:has(>[data-slot=toggle-placeholder])]:contents",
-  // a search's text and the completion after it, as one chip
-  "editor:[&_[data-autocomplete-query]]:-mx-[5.5px] editor:[&_[data-autocomplete-query]]:p-[5.5px]",
-  "editor:[&_[data-autocomplete-query]]:rounded-[6px] editor:[&_[data-autocomplete-query]]:bg-border/22.5",
-  "editor:[&_[data-autocomplete-query]]:box-decoration-clone",
-  "editor:[&_[data-autocomplete-query]:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:me-0",
-  "editor:[&_[data-autocomplete-query]:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:pe-0",
-  "editor:[&_[data-autocomplete-query]:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:rounded-e-none",
-  // where a block dragged beside a column lands
-  "editor:[&_[data-column-drop]]:relative editor:[&_[data-column-drop]]:after:pointer-events-none",
-  "editor:[&_[data-column-drop]]:after:absolute editor:[&_[data-column-drop]]:after:inset-y-0",
-  "editor:[&_[data-column-drop]]:after:w-0.5 editor:[&_[data-column-drop]]:after:bg-primary",
-  "editor:[&_[data-column-drop]]:after:content-['']",
-  "editor:[&_[data-column-drop=left]]:after:-start-1 editor:[&_[data-column-drop=right]]:after:-end-1",
 );
 
-// Another person's caret and selection, in their color.
-const collaborators = cn(
-  "editor:[&_[data-collaborator-selection]]:bg-(--editor-collab-color)/25",
-  "editor:[&_[data-slot=collaborator-caret]]:relative editor:[&_[data-slot=collaborator-caret]]:-mx-px",
-  "editor:[&_[data-slot=collaborator-caret]]:border-s-2",
-  "editor:[&_[data-slot=collaborator-caret]]:border-(--editor-collab-color)",
-  "editor:[&_[data-slot=collaborator-caret]]:before:absolute",
-  "editor:[&_[data-slot=collaborator-caret]]:before:inset-y-0",
-  "editor:[&_[data-slot=collaborator-caret]]:before:-inset-x-1",
-  "editor:[&_[data-slot=collaborator-caret]]:before:content-['']",
-  "editor:[&_[data-slot=collaborator-caret]]:before:pointer-events-auto",
-  "editor:[&_[data-slot=collaborator-label]]:absolute editor:[&_[data-slot=collaborator-label]]:bottom-full",
-  "editor:[&_[data-slot=collaborator-label]]:-start-0.5 editor:[&_[data-slot=collaborator-label]]:px-1",
-  "editor:[&_[data-slot=collaborator-label]]:rounded-[3px] editor:[&_[data-slot=collaborator-label]]:rounded-es-none",
-  "editor:[&_[data-slot=collaborator-label]]:bg-(--editor-collab-color)",
-  "editor:[&_[data-slot=collaborator-label]]:text-primary-foreground",
-  "editor:[&_[data-slot=collaborator-label]]:font-sans editor:[&_[data-slot=collaborator-label]]:text-[11px]",
-  "editor:[&_[data-slot=collaborator-label]]:not-italic editor:[&_[data-slot=collaborator-label]]:font-medium",
-  "editor:[&_[data-slot=collaborator-label]]:leading-4 editor:[&_[data-slot=collaborator-label]]:transition-opacity",
-  "editor:motion-reduce:[&_[data-slot=collaborator-label]]:transition-none",
-  "editor:[&_[data-slot=collaborator-caret][data-idle]:not(:hover)_[data-slot=collaborator-label]]:opacity-0",
-);
+// What plugins draw over the text, by the name each gives what it draws (`decorationAttributes`): the
+// comments, the selection, another person's caret and selection, in their color.
+const decorations: Record<string, string> = {
+  "placeholder": cn(
+    "editor:before:pointer-events-none editor:before:float-start editor:before:h-0",
+    "editor:before:text-yellow-950/31.5 editor:dark:before:text-amber-50/30.5",
+    "editor:before:content-[attr(data-placeholder)]",
+  ),
+  "inactive-selection": cn(
+    "editor:bg-editor-selection editor:in-data-commenting:bg-yellow-400/13",
+    "editor:in-data-commenting:border-b-2 editor:in-data-commenting:pb-px",
+    "editor:in-data-commenting:border-yellow-300/65 editor:dark:in-data-commenting:border-yellow-400/35.5",
+  ),
+  // a comment, and the text being commented on, underlined in yellow
+  "comment": cn(
+    "editor:bg-yellow-400/13 editor:border-b-2 editor:pb-px editor:border-yellow-300/65",
+    "editor:dark:border-yellow-400/35.5 editor:data-active:bg-yellow-400/26.5",
+  ),
+  // a selected block's tint reaches 4px past its sides, and stops 2px short of its neighbours
+  "block-selected": cn(
+    "editor:rounded-[4px] editor:[clip-path:inset(2px_-4px_round_4px)]",
+    "editor:shadow-[inset_0_0_0_100vmax_var(--editor-selected),0_0_0_4px_var(--editor-selected)]",
+  ),
+  "toc-target": cn(
+    "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-editor-selection",
+  ),
+  // a search's text and the completion after it, as one chip
+  "autocomplete-query": cn(
+    "editor:-mx-[5.5px] editor:p-[5.5px] editor:rounded-[6px] editor:bg-border/22.5",
+    "editor:box-decoration-clone",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:me-0",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:pe-0",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:rounded-e-none",
+  ),
+  // where a block dragged beside a column lands
+  "column-drop": cn(
+    "editor:relative editor:after:pointer-events-none editor:after:absolute editor:after:inset-y-0",
+    "editor:after:w-0.5 editor:after:bg-primary editor:after:content-['']",
+    "editor:data-[column-drop=left]:after:-start-1 editor:data-[column-drop=right]:after:-end-1",
+  ),
+  "collaborator-selection": cn(
+    "editor:bg-(--editor-collab-color)/25",
+  ),
+  "collaborator-caret": cn(
+    "editor:relative editor:-mx-px editor:border-s-2 editor:border-(--editor-collab-color)",
+    "editor:before:absolute editor:before:inset-y-0 editor:before:-inset-x-1 editor:before:content-['']",
+    "editor:before:pointer-events-auto",
+  ),
+  "collaborator-label": cn(
+    "editor:absolute editor:bottom-full editor:-start-0.5 editor:px-1 editor:rounded-[3px]",
+    "editor:rounded-es-none editor:bg-(--editor-collab-color) editor:text-primary-foreground",
+    "editor:font-sans editor:text-[11px] editor:not-italic editor:font-medium editor:leading-4",
+    "editor:transition-opacity editor:motion-reduce:transition-none",
+    "editor:in-[[data-idle]:not(:hover)]:opacity-0",
+  ),
+};
 
 /** Each heading level's classes. */
 // A block's room is its padding, as Notion's is: 8px above and below one at the top, 3px in a list.
@@ -183,7 +183,8 @@ const uploading = cn(
 
 export const editorText = union(
   nodeContext(),
-  plugin.of(new Plugin({ props: { attributes: { class: cn(document, decorations, collaborators) } } })),
+  plugin.of(new Plugin({ props: { attributes: { class: cn(document, within) } } })),
+  decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
   nodeAttributes.of(
     classes<Node>({
       heading: ({ attrs }) => headings[attrs.level] ?? "",

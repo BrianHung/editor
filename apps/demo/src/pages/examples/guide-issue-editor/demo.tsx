@@ -98,7 +98,7 @@ const commentView = messageView();
 
 /** An issue's description, with `/`, a toolbar, tracker keys, `@` issues and people and `:` emoji, and a comment box under it where ⌘Enter sends. */
 export function IssueEditorDemo() {
-  const [comments, setComments] = useState<readonly SentMessage[]>([]);
+  const [comments, setComments] = useState<readonly { id: number; doc: SentMessage["doc"] }[]>([]);
   return (
     <div className="w-full max-w-xl">
       <h1 className="mb-6 font-semibold text-2xl">Menus open at the caret</h1>
@@ -111,10 +111,9 @@ export function IssueEditorDemo() {
         <MentionMenu sections={MENTIONS} />
         <EmojiMenu limit={12} matchBy="search" rank={EMOJI_RANK} keywords={EMOJI_KEYWORDS} />
       </PageEditor.Root>
-      {comments.map((comment, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
+      {comments.map((comment) => (
         <Message
-          key={i}
+          key={comment.id}
           render={<article />}
           aria-label="Comment"
           className="mt-4 rounded-lg border px-4 py-3 text-sm"
@@ -124,7 +123,7 @@ export function IssueEditorDemo() {
       ))}
       <div className="mt-4">
         <Editor.Root extension={commentBox}>
-          <CommentComposer placeholder="Leave a comment…" onSend={(comment) => setComments((all) => [...all, comment])} />
+          <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => setComments((all) => [...all, { id: all.length, doc }])} />
         </Editor.Root>
       </div>
     </div>

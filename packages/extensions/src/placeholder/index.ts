@@ -1,4 +1,4 @@
-import { plugin, isInCode } from "@editor-components/core";
+import { plugin, isInCode, decorationAttributesOf } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -52,7 +52,9 @@ export function placeholder({ text, show = "block", markEmptyBlock = true }: Pla
           if (!node) return null;
           const label = typeof text === "string" ? text : text({ type: node.type.name, attrs: node.attrs }, state);
           if (!label) return null;
-          return DecorationSet.create(doc, [Decoration.node(pos, pos + node.nodeSize, { "data-placeholder": label })]);
+          return DecorationSet.create(doc, [
+            Decoration.node(pos, pos + node.nodeSize, decorationAttributesOf(state, "placeholder", { "data-placeholder": label })),
+          ]);
         },
       },
     }),

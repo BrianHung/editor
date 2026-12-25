@@ -1,4 +1,4 @@
-import { stateOf } from "@editor-components/test-utils";
+import { stateOf, tagged } from "@editor-components/test-utils";
 import { Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -92,6 +92,7 @@ describe("view attributes are the view's", () => {
 
 describe("where each block sits", () => {
   const extension = union(nodeSpecs.of(specs.nodes), markSpecs.of(specs.marks), nodeContext());
+  const { doc, p, block_quote: quote } = tagged<"block_quote">(extension);
   /** Each block's context attributes, by its text, as the view draws them. */
   const contextOf = (view: EditorView) =>
     [...view.dom.querySelectorAll("p, h2, blockquote")].map((el) => [
@@ -100,7 +101,7 @@ describe("where each block sits", () => {
     ]);
 
   test("is drawn on each block, and nowhere in the document's HTML", () => {
-    const view = mount(stateOf(extension, ({ doc, p, block_quote: quote }) => doc(p("a"), quote(p("b"), quote(p("c"))), p("d"))));
+    const view = mount(stateOf(extension, doc(p("a"), quote(p("b"), quote(p("c"))), p("d"))));
     expect(contextOf(view)).toEqual([
       ["a", { "data-first": "" }],
       ["quote", { "data-after": "paragraph" }],
@@ -113,13 +114,13 @@ describe("where each block sits", () => {
   });
 
   test("follows edits as a view drawn afresh would draw it", () => {
-    const view = mount(stateOf(extension, ({ doc, p, block_quote: quote }) => doc(p("a"), quote(p("b"), p("c")), p("d"))));
+    const view = mount(stateOf(extension, doc(p("a"), quote(p("b"), p("c")), p("d"))));
     const { schema } = view.state;
-    const p = (text: string) => schema.nodes.paragraph!.create(null, schema.text(text));
+    const para = (text: string) => schema.nodes.paragraph!.create(null, schema.text(text));
     const edits = [
-      () => view.state.tr.insert(0, p("first")),
+      () => view.state.tr.insert(0, para("first")),
       () => view.state.tr.delete(0, view.state.doc.firstChild!.nodeSize),
-      () => view.state.tr.insert(view.state.doc.content.size, p("last")),
+      () => view.state.tr.insert(view.state.doc.content.size, para("last")),
       () => view.state.tr.split(view.state.doc.resolve(6).pos),
       () => view.state.tr.insertText("x", 2),
       () => view.state.tr.delete(4, 9),

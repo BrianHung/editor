@@ -14,6 +14,7 @@ import {
   editorError,
   skipsHistory,
   positionFinderOf,
+  decorationAttributesOf,
 } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction, keptPosition } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
@@ -342,7 +343,7 @@ const same = (a: readonly CommentRange[], b: readonly CommentRange[]) =>
  * One inline decoration per stretch of text with the same comments on it, so overlapping comments
  * split into pieces that each list all of theirs.
  */
-function decorate(doc: Node, comments: readonly CommentRange[], active: string | null): DecorationSet {
+function decorate(state: EditorState, comments: readonly CommentRange[], active: string | null): DecorationSet {
   const live = comments.filter((c) => !c.orphaned);
   if (live.length === 0) return DecorationSet.empty;
   const edges = [...new Set(live.flatMap((c) => [c.from, c.to]))].sort((a, b) => a - b);
@@ -352,11 +353,11 @@ function decorate(doc: Node, comments: readonly CommentRange[], active: string |
     if (to === undefined) return;
     const ids = live.filter((c) => c.from <= from && to <= c.to).map((c) => c.id);
     if (ids.length === 0) return;
-    const attrs: Record<string, string> = { "data-comment": "", "data-comment-ids": ids.join(" ") };
-    if (active && ids.includes(active)) attrs["data-active"] = "";
-    decorations.push(Decoration.inline(from, to, attrs));
+    const own: Record<string, string> = { "data-comment": "", "data-comment-ids": ids.join(" ") };
+    if (active && ids.includes(active)) own["data-active"] = "";
+    decorations.push(Decoration.inline(from, to, decorationAttributesOf(state, "comment", own)));
   });
-  return DecorationSet.create(doc, decorations);
+  return DecorationSet.create(state.doc, decorations);
 }
 
 /**
@@ -480,7 +481,7 @@ export function commentsPlugin(): Plugin<PluginState> {
         const decorations =
           !told && tr.docChanged && !restored && !wroteAtInnerEdge(tr, prev.comments)
             ? prev.decorations.map(changedMapping(tr), tr.doc)
-            : decorate(state.doc, comments, active);
+            : decorate(state, comments, active);
         return { comments, active, decorations, journal };
       },
     },

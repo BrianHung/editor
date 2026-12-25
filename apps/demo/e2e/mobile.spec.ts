@@ -26,7 +26,7 @@ test("phone: the issue truncates its title on one line", async ({ page }) => {
   expect(Math.abs((idBox?.y ?? 0) - (titleBox?.y ?? 0))).toBeLessThan(2);
 });
 
-test("phone: a tap shows the block's handle, whose menu duplicates and deletes it", async ({ page }) => {
+test("phone: a tap shows a block's handle, whose menu edits it", async ({ page }) => {
   // a finger hovers nothing: a tap on a block shows its handle on the screen, and its menu duplicates and deletes the block
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

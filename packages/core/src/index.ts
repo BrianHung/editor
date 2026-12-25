@@ -28,10 +28,13 @@ export {
 export {
   type AttributesFor,
   attributesOf,
+  decorationAttributes,
+  decorationAttributesOf,
   markAttributes,
   markAttributesOf,
   nodeAttributes,
   nodeContext,
+  nodeParts,
   resolveAttributes,
   setAttributes,
   type ViewAttributes,

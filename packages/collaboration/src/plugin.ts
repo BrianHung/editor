@@ -8,6 +8,8 @@ import {
   ViewPlugin,
   Prec,
   changedMapping,
+  decorationAttributesOf,
+  setAttributes,
   skipHistory,
 } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
@@ -39,11 +41,12 @@ export const identify = (
 
 /**
  * Another person's caret: an `aria-hidden` line in their color with their name, the label getting
- * `data-idle` while they are idle.
+ * `data-idle` while they are idle. The caret and its label take the attributes the editor's
+ * `decorationAttributes` give `"collaborator-caret"` and `"collaborator-label"`.
  */
 function createCaret(
   { id, name, color }: CollaboratorIdentity,
-  { idle = false, ownerDocument }: { idle?: boolean | undefined; ownerDocument: Document },
+  { idle = false, ownerDocument, state }: { idle?: boolean | undefined; ownerDocument: Document; state?: EditorState | undefined },
 ): HTMLElement {
   const caret = ownerDocument.createElement("span");
   caret.setAttribute("data-slot", "collaborator-caret");
@@ -59,14 +62,19 @@ function createCaret(
   label.style.whiteSpace = "nowrap";
   label.style.userSelect = "none";
   label.textContent = name;
+  if (state) {
+    setAttributes(caret, decorationAttributesOf(state, "collaborator-caret"));
+    setAttributes(label, decorationAttributesOf(state, "collaborator-label"));
+  }
   // Word joiners keep the caret on the line of the text beside it.
   caret.append("⁠", label, "⁠");
   return caret;
 }
 
-/** The attributes of another person's selection: `data-collaborator-selection`, in their color. */
-export function selectionAttrs({ id, color }: CollaboratorIdentity): DecorationAttrs {
-  return { "data-collaborator-selection": "", "data-collaborator": id, style: `--editor-collab-color: ${color}` };
+/** The attributes of another person's selection: `data-collaborator-selection`, in their color, with those `"collaborator-selection"` is given in `state`. */
+export function selectionAttrs({ id, color }: CollaboratorIdentity, state?: EditorState | undefined): DecorationAttrs {
+  const own = { "data-collaborator-selection": "", "data-collaborator": id, style: `--editor-collab-color: ${color}` };
+  return state ? decorationAttributesOf(state, "collaborator-selection", own) : own;
 }
 
 /** How long a collaborator who hasn't moved keeps their name shown, by default. */
@@ -96,9 +104,9 @@ export class Activity {
     };
   }
 
-  /** A caret for them (`createCaret`) in `ownerDocument`, idle as they are now, which follows their activity from here on. */
-  caret(identity: CollaboratorIdentity, ownerDocument: Document): HTMLElement {
-    const caret = createCaret(identity, { idle: this.isIdle(identity.id), ownerDocument });
+  /** A caret for them (`createCaret`) in `ownerDocument`, drawn as `state` draws carets, idle as they are now, which follows their activity from here on. */
+  caret(identity: CollaboratorIdentity, ownerDocument: Document, state?: EditorState | undefined): HTMLElement {
+    const caret = createCaret(identity, { idle: this.isIdle(identity.id), ownerDocument, state });
     this.hold(caret);
     return caret;
   }
@@ -205,7 +213,11 @@ const replaceCollaborators = StateEffect.define<{ collaborators: readonly Collab
 /** A position inside the document, for one an app resolved against a document a moment older. */
 const clamp = (doc: Node, pos: number) => Math.max(0, Math.min(pos, doc.content.size));
 
-function decorate(doc: Node, collaborators: readonly Collaborator[], caret: (view: EditorView, identity: CollaboratorIdentity) => HTMLElement): DecorationSet {
+function decorate(
+  state: EditorState,
+  collaborators: readonly Collaborator[],
+  caret: (view: EditorView, identity: CollaboratorIdentity) => HTMLElement,
+): DecorationSet {
   const decorations: Decoration[] = [];
   for (const c of collaborators) {
     if (!hasCursor(c)) continue;
@@ -220,14 +232,14 @@ function decorate(doc: Node, collaborators: readonly Collaborator[], caret: (vie
     );
     if (c.anchor !== c.head) {
       decorations.push(
-        Decoration.inline(Math.min(c.anchor, c.head), Math.max(c.anchor, c.head), selectionAttrs(identity), {
+        Decoration.inline(Math.min(c.anchor, c.head), Math.max(c.anchor, c.head), selectionAttrs(identity, state), {
           inclusiveStart: false,
           inclusiveEnd: true,
         }),
       );
     }
   }
-  return DecorationSet.create(doc, decorations);
+  return DecorationSet.create(state.doc, decorations);
 }
 
 function movedBetween(before: readonly Collaborator[], after: readonly Collaborator[]): string[] {
@@ -282,17 +294,18 @@ export function collaborationCursors({ collaborators, idleAfter }: Collaboration
 export function cursorsWith(activity: () => Activity, initial: readonly Collaborator[] = NONE): Extension {
   const cursors = ViewPlugin.define((view) => new Cursors(view, activity()), { name: "cursors" });
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
-    cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
+    cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument, view.state) ??
+    createCaret(identity, { ownerDocument: view.dom.ownerDocument, state: view.state });
   const cursorsPlugin = new Plugin<PluginState>({
     key,
     state: {
-      init: (_, { doc }) => {
-        const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
-        return { collaborators, decorations: decorate(doc, collaborators, caret) };
+      init: (_, state) => {
+        const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(state.doc, c.anchor), head: clamp(state.doc, c.head) } : c));
+        return { collaborators, decorations: decorate(state, collaborators, caret) };
       },
-      apply(tr: Transaction, prev: PluginState): PluginState {
+      apply(tr: Transaction, prev: PluginState, _old: EditorState, state: EditorState): PluginState {
         const next = StateEffect.valuesOf(tr, replaceCollaborators).at(-1);
-        if (next) return { collaborators: next.collaborators, decorations: decorate(tr.doc, next.collaborators, caret) };
+        if (next) return { collaborators: next.collaborators, decorations: decorate(state, next.collaborators, caret) };
         if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
         // whole-document replace only where it changed something.

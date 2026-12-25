@@ -62,7 +62,7 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await expect(text.locator("h2")).toHaveText("Launch plan soon");
 });
 
-test("viewing and commenting: the keyboard alone selects and comments", async ({ page }) => {
+test("read-only modes: the keyboard alone selects and comments", async ({ page }) => {
   // with no pointer, the read-only text has a caret: Shift+arrows select, Alt+F10 reaches Comment, Enter comments, and no key changes the page
   await page.goto("/examples/modes/");
   const text = page.getByLabel("Page in modes");
