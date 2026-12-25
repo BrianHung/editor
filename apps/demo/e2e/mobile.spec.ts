@@ -27,7 +27,7 @@ test("phone: the issue truncates its title on one line", async ({ page }) => {
 });
 
 test("phone: a tap shows a block's handle, whose menu edits it", async ({ page }) => {
-  // a finger hovers nothing: a tap on a block shows its handle on the screen, and its menu duplicates and deletes the block
+  // a finger hovers nothing: a tap on a block shows its handle on the screen above its line, and its menu duplicates and deletes the block
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const line = text.getByText("Ship the gallery");
@@ -37,6 +37,9 @@ test("phone: a tap shows a block's handle, whose menu edits it", async ({ page }
   const box = (await options.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(375);
+  // Above the line, so it covers none of its words.
+  const words = (await line.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(words.y + 1);
   await options.tap();
   await page.getByRole("menuitem", { name: /^Duplicate/ }).tap();
   await expect(text.getByText("Ship the gallery")).toHaveCount(2);

@@ -79,7 +79,8 @@ function Ready({ children }: { children?: ReactNode | undefined }) {
 
 /**
  * The handle in a Base UI popover at the start of the block under the pointer (its left, or its
- * right in right-to-left text), centred on its first line, never flipped to the other side. A style can fade it in and out (it shows
+ * right in right-to-left text), centred on its first line, never flipped to the other side; shown
+ * by a finger, above the line at its end. A style can fade it in and out (it shows
  * at once by default); moving to another block it then fades out where it was as it fades in at the
  * new one. The gap to the text is its own padding, so the pointer crossing
  * it stays on the handle. On a phone, or a window too narrow for the margin, a tap on a block shows
@@ -96,17 +97,19 @@ function Positioner({ className, children, ...props }: ComponentProps<typeof Pop
   useHandleMove(handle, popup);
   const dir = useTextDirection();
   const compact = useCompact();
-  // With no margin to sit in, the handle goes over the end of the block's first line.
+  // With no margin to sit in, the handle goes over the end of the block's first line; shown by a
+  // finger, above the line, so it doesn't cover the last word under it.
   const start = dir === "rtl" ? "right" : "left";
+  const above = handle.touch;
   return (
     <Popover.Root open={handle.open}>
       <EditorPositioner
         parts={Popover}
         anchor={handle.anchor}
         dir={dir}
-        side={compact ? (start === "left" ? "right" : "left") : start}
-        align="center"
-        sideOffset={compact ? ({ positioner }) => -positioner.width : 0}
+        side={above ? "top" : compact ? (start === "left" ? "right" : "left") : start}
+        align={above ? "end" : "center"}
+        sideOffset={above ? 4 : compact ? ({ positioner }) => -positioner.width : 0}
         collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
         className="z-30"
       >
