@@ -46,6 +46,8 @@
   },
   "overrides": [
     { "includes": ["**/*.md"], "formatter": { "enabled": false } },
+    // The text's classes read a line of them at a time, as a component's do.
+    { "includes": ["apps/demo/registry/**/editor-text.ts"], "formatter": { "lineWidth": 120 } },
     {
       // A check's helpers live at the top of a long file; a local of the same name shadowed one (a job
       // limiter) and the check ran nothing.

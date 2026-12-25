@@ -49,13 +49,7 @@ The editor adds a few variables of its own, for what shadcn has none for: the te
 
 The components follow shadcn/ui's `.dark` class. Your theme sets its dark variables under `.dark`, and each [style](#styles) sets its own under `.style-<name>:where(.dark, .dark *)`, along with `color-scheme: dark`, so the class alone switches the components, the text and every style.
 
-The defaults in `tokens.css`, such as the code colors, use `light-dark()`, which follows `color-scheme` instead. If your app's `.dark` doesn't set `color-scheme`, as a stock shadcn/ui app's doesn't, add it so these defaults switch too:
-
-```css title="app/globals.css"
-.dark {
-  color-scheme: dark;
-}
-```
+The defaults in `tokens.css`, such as the code colors, switch under `.dark` too, so they need no `color-scheme`.
 
 ## Restyling a component
 
@@ -82,7 +76,7 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 
 ## Styles
 
-A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes and of `editor-text.ts`, and a stylesheet with its variables on a class and the few rules no class can write.
+A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes and of `editor-text.ts`, and a stylesheet with its variables on a class and the few rules no class can write. A style's text is that copy's classes, node by node, so a heading that is tighter in one style is that style's `heading` entry.
 
 <AttrTable head={["Block", "Class"]} rows={api.shippedStyles} />
 

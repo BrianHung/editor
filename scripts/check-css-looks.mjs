@@ -10,8 +10,9 @@
 //   it (a pseudo-element of ProseMirror's, an element a plugin draws outside the text). None says
 //   `!important`, reaches another look's block, or restyles a folded block, which the base's state layer hides.
 // - `registry/styles/<look>.ts` gives each part it restyles its classes, by the part's `data-slot` or
-//   `cn-*` hook, and the text its classes by `cn-text-*` (`npm run build:styles` writes its copies of
-//   the parts and of editor-text.ts from it). Every hook is one a part has, and no class is
+//   `cn-*` hook (`npm run build:styles` writes its copies of the parts from it), and
+//   `registry/styles/<look>/editor-text.ts`, the look's own copy of editor-text.ts, gives the text its
+//   classes. Every hook is one a part has, and no class is
 //   `!important` or sets a variable of Tailwind's own (`--tw-*`). Its classes, its block's and the
 //   default text's set no physical side: left and right are start and end (`ps-`, `me-`, `start-`,
 //   `border-s`, `rounded-ss`, four sides written out alike left and right), so a look laid out right to
@@ -22,9 +23,12 @@
 // beats a position or size its primitive writes inline. Their comments
 // say what a part does, never which product it copies: a comment that cites one fails, outside the
 // looks' own files and the embed providers, where the product is the point.
+// The text's classes (editor-text.ts, and each look's copy) read as a component's do: a line of them
+// at a time, no longer than TEXT_LINE but for a data URL, and no `&&`, which only pads specificity,
+// unless a comment just above says why.
 // Each fixture in scripts/check-css-fixtures is one violation, which must fail: `vars-*.css` and
 // `rule-*.css` are added to Notion's sheet, `style-*.ts` replaces its classes, `part-*.tsx` is a
-// registry part, `cites-*.tsx` a registry comment, `block-*.tsx` a look's block file.
+// registry part, `cites-*.tsx` a registry comment, `block-*.tsx` a look's block file, `text-*.ts` the text's classes.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -298,11 +302,34 @@ const partFiles = () =>
         f !== "apps/demo/registry/editor-text.ts",
     );
 
-/** The files whose classes are a look's besides its map: each look's block, and the default look's text. */
-const lookFiles = () =>
-  execFileSync("git", ["ls-files", "apps/demo/registry/blocks", "apps/demo/registry/editor-text.ts"], { cwd: root, encoding: "utf8" })
+/** The text's classes: the default look's, and each look's own copy. */
+const textFiles = () => [
+  "apps/demo/registry/editor-text.ts",
+  ...LOOKS.map((look) => `apps/demo/registry/styles/${look}/editor-text.ts`).filter((f) => existsSync(join(root, f))),
+];
+
+/** The files whose classes are a look's besides its map: each look's block, and the text's. */
+const lookFiles = () => [
+  ...execFileSync("git", ["ls-files", "apps/demo/registry/blocks"], { cwd: root, encoding: "utf8" })
     .split("\n")
-    .filter((f) => /\.tsx?$/.test(f));
+    .filter((f) => /\.tsx?$/.test(f)),
+  ...textFiles(),
+];
+
+/** The longest line the text's classes take. */
+export const TEXT_LINE = 120;
+
+/** What is wrong with the text's classes: a line past TEXT_LINE, or `&&` with no reason above it. */
+export function lintText(file, text) {
+  const lines = text.split("\n");
+  return lines.flatMap((line, i) => {
+    if (line.length > TEXT_LINE + 15 && !/url\(/.test(line)) return [`${file}:${i + 1}: a line of ${line.length} characters: break it`];
+    const strings = [...line.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+    if (strings.some((c) => c.includes("&&")) && !/^\s*\/\//.test(lines[i - 1] ?? ""))
+      return [`${file}:${i + 1}: \`&&\` pads specificity: say why in a comment above, or drop it`];
+    return [];
+  });
+}
 
 /** A look's classes in a source file: a class (one with an arbitrary value) that writes out a color. A palette's
  * data (`light-dark(rgb(…), …)`, an avatar's `#e16259`) is no class, and stays. */
@@ -400,6 +427,7 @@ export function lookProblems() {
   }
   for (const file of partFiles()) problems.push(...lintPart(file, readFileSync(join(root, file), "utf8")));
   for (const file of lookFiles()) problems.push(...lintLookFile(file, readFileSync(join(root, file), "utf8")));
+  for (const file of textFiles()) problems.push(...lintText(file, readFileSync(join(root, file), "utf8")));
   for (const file of citingFiles())
     for (const { line, name } of citedProducts(file, readFileSync(join(root, file), "utf8")))
       problems.push(`${file}:${line}: a comment cites ${name}; say what the part does instead`);
@@ -418,10 +446,11 @@ export function lookProblems() {
     part: (f) => lintPart(f, read(f)).length > 0,
     cites: (f) => citedProducts(f, read(f)).length > 0,
     block: (f) => lintLookFile(f, read(f)).length > 0,
+    text: (f) => lintText(f, read(f)).length > 0,
   };
   for (const f of readdirSync(fixtures)) {
-    const kind = /^(vars|rule|style|part|cites|block)-/.exec(f)?.[1];
-    if (!kind) problems.push(`scripts/check-css-fixtures/${f}: name it vars-, rule-, style-, part-, cites- or block-, for what it breaks`);
+    const kind = /^(vars|rule|style|part|cites|block|text)-/.exec(f)?.[1];
+    if (!kind) problems.push(`scripts/check-css-fixtures/${f}: name it vars-, rule-, style-, part-, cites-, block- or text-, for what it breaks`);
     else if (!fails[kind](f)) problems.push(`scripts/check-css-fixtures/${f}: the violation passes; the lint must catch it`);
   }
   return { problems, own };

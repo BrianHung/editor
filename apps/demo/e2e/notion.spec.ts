@@ -170,6 +170,19 @@ test("the `/` menu has toggles and callout", async ({ page }) => {
   await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/, /Toggle heading 4/]);
 });
 
+test("a `/` row fits its description under the Markdown", async ({ page }) => {
+  // the Markdown hint sits on the label's line, so the longest description runs the row's width beneath it
+  await page.goto("/gallery/#notion");
+  const text = page.getByLabel("Notion page editor");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/toggle");
+  const descriptions = page.getByRole("listbox", { name: "Blocks" }).locator("[data-slot=slash-menu-description]");
+  await expect(descriptions).toHaveCount(5);
+  expect(await descriptions.evaluateAll((all) => all.filter((d) => d.scrollWidth > d.clientWidth).map((d) => d.textContent))).toEqual([]);
+});
+
 test("a `/` search ranks blocks and actions together", async ({ page }) => {
   // a `/` search ranks the blocks and actions together, best match first, under Filtered results
   await atEnd(page);

@@ -13,26 +13,50 @@ There are three places to put them:
 - **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node view's parts are named by their `data-slot`, such as `code-header`. These attributes are the view's: the document's HTML, and what is copied, leave them out.
 - **The tokens.** `tokens.css` sets the editor's few variables, such as `--editor-font-size` and `--editor-selected`, and reads shadcn/ui's for colors. It is optional.
 
-The registry's components use Tailwind classes, in files that are yours to edit. `components/editor-text.ts`, which `init` adds, gives the text its classes: headings, lists, quotes, code, tables, callouts and the rest. A style installs its own copy.
+The registry's components use Tailwind classes, in files that are yours to edit. `components/editor-text.ts`, which `init` adds, gives the text its classes: headings, lists, quotes, code, tables, callouts and the rest, each on its own node. A style installs its own copy.
 
 ## Tailwind CSS
 
-Edit a class where it is written. To make headings tighter, change `heading` in `editor-text.ts`; to give a menu's rows more room, change the row's `className` in `components/ui`. Your own extension can add classes too:
+Edit a class where it is written. Each node and mark has its own entry in `editor-text.ts`, as a component has its own `className`:
+
+```ts title="components/editor-text.ts"
+import { nodeAttributes } from "@editor-components/core";
+
+const headings: Record<number, string> = {
+  1: "mt-[1.4em] text-[1.875em] font-semibold",
+  2: "mt-[1.2em] text-[1.5em] font-semibold",
+};
+
+export const nodeClasses = nodeAttributes.of({
+  blockquote: { class: "border-s-3 border-current ps-[0.9em]" },
+  heading: ({ attrs }) => ({ class: headings[attrs.level] ?? "" }),
+});
+```
+
+`nodeContext()`, which `editorText` includes, says on each block where it sits, so a class can depend on it with a `data-*` variant:
+
+<AttrTable
+  head={["Attribute", "What it says", "Variant"]}
+  rows={[
+    ["`data-in`", "The nodes the block is in, nearest first; none at the top", "`not-data-in:mb-5`"],
+    ["`data-after`", "The block before it", "`data-[after=heading]:mt-2`"],
+    ["`data-depth`", "How many nodes of its own type it is in; none at the top", "`data-[depth=1]:ps-4`"],
+    ["`data-first`, `data-last`", "The first or last of its parent's blocks", "`data-first:mt-0`"],
+  ]}
+/>
+
+A node's name with an underscore, such as `bullet_list`, is matched by its start, `data-[in^=bullet]`, as Tailwind reads `_` in a variant as a space. A node view's parts are named by their `data-slot`, such as `code-header`, and take classes the same way.
+
+The document's own rules, on the editor's element, wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you give `Editor.Content` wins over them. Your own extension can add classes beside `editorText`; they join a node's own, so to change one, edit it in `editor-text.ts`:
 
 ```ts title="components/my-text.ts"
 import { markAttributes, nodeAttributes, union } from "@editor-components/core";
 
 export const myText = union(
-  nodeAttributes.of({
-    heading: (node) => ({ class: node.attrs.level === 1 ? "mt-8 text-3xl font-bold" : "mt-6 text-xl font-semibold" }),
-    blockquote: { class: "border-s-2 ps-4 text-muted-foreground" },
-    "code-header": { class: "flex items-center gap-1 px-2 text-xs" },
-  }),
-  markAttributes.of({ link: { class: "text-primary underline underline-offset-4" } }),
+  nodeAttributes.of({ "code-header": { class: "gap-1 px-2" } }),
+  markAttributes.of({ link: { class: "text-primary" } }),
 );
 ```
-
-Add it to the editor's extension beside `editorText`. The text's classes wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you add, on a node's element or on an element around the text, wins over them.
 
 A part's state reaches its classes through a function or a `data-*` variant:
 

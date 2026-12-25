@@ -274,12 +274,14 @@ export function BlockRow({
         {description && (
           <>
             {" "}
-            <span className="truncate text-xs text-foreground/68 dark:text-foreground/59 block cn-slash-menu-block-row-description-display">{description}</span>
+            <span data-slot="slash-menu-description" className="truncate text-xs text-foreground/68 dark:text-foreground/59 block cn-slash-menu-block-row-description-display">
+              {description}
+            </span>
           </>
         )}
       </span>
       {(markdown || shortcut) && (
-        <span className="ml-auto flex flex-none items-center gap-2">
+        <span className="ml-auto flex flex-none items-center gap-2 absolute end-2 top-1/2 -translate-y-1/2 group-has-data-[slot=slash-menu-description]/item:top-2.75 group-has-data-[slot=slash-menu-description]/item:translate-y-0 cn-slash-menu-block-row-hints">
           {/* The Markdown shows unless a style hides it; the keys only where it shows shortcuts. */}
           {markdown && (
             <kbd
