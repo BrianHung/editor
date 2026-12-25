@@ -416,6 +416,11 @@ try {
    */
   async function parity(dir, name) {
     const { chromium } = await import("playwright");
+    // CI's build job installs no browsers (the e2e job's are on another machine); a no-op where they are
+    if (process.env.CI || !existsSync(chromium.executablePath())) {
+      const deps = process.env.CI && process.platform === "linux" ? ["--with-deps"] : [];
+      await run("npx", ["playwright", "install", ...deps, "chromium"], root);
+    }
     const port = 4800 + Math.floor(Math.random() * 400);
     const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "ignore", detached: true });
     const out = join(work, "parity");
