@@ -36,6 +36,11 @@ const rules = [
     registry: true,
   },
   { form: /\/Mac\|iP/, use: "prosemirror-keymap's own `Mod`, or a named command, rather than a test of the platform" },
+  {
+    form: /\bview\??\.editable\b/,
+    use: "mode.isEditable(view.state) from @editor-components/core: the view stays editable in every mode, for the caret, and the mode says whether the person may change the document",
+    registry: true,
+  },
 ];
 
 /**

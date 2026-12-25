@@ -1,3 +1,4 @@
+import { composer } from "@editor-components/composer";
 import { comments } from "@editor-components/comments";
 import { useState } from "react";
 import { pageSetup, PageEditor } from "@/components/page-editor";
@@ -39,9 +40,9 @@ export function PageEditorDemo() {
         extension={extension}
         className="pl-10 max-sm:pl-0"
         mentions={mentions}
-        onCommentSend={(view, { text }) => {
+        onCommentSend={(view, { doc }) => {
           const { from, to } = view.state.selection;
-          setComment(`Comment on “${view.state.doc.textBetween(from, to, " ")}”: ${text}`);
+          setComment(`Comment on “${view.state.doc.textBetween(from, to, " ")}”: ${composer.messageText(doc)}`);
           comments.add(crypto.randomUUID())(view.state, view.dispatch);
           setCount((n) => n + 1);
         }}

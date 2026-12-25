@@ -58,13 +58,21 @@ describe.each(["view", "comment"] as const)("the %s mode", (editorMode) => {
     expect(view.state.selection.to).toBe(6);
   });
 
-  test("the text is read-only but focusable", () => {
+  test("the text is read-only, with a caret and its keys", () => {
+    // the text keeps its caret and every key that leaves the document alone; an editing key falls through to the browser, which types nothing
     const { view } = page(editorMode, CONTENT);
-    expect(view.editable).toBe(false);
-    expect(view.dom.getAttribute("contenteditable")).toBe("false");
+    expect(view.dom.getAttribute("contenteditable")).toBe("true");
     expect(view.dom.getAttribute("aria-readonly")).toBe("true");
     expect(view.dom.getAttribute("data-mode")).toBe(editorMode);
-    expect(view.dom.getAttribute("tabindex")).toBe("0");
+    expect(view.dom.getAttribute("inputmode")).toBe("none");
+    // Tab in the second item would indent it: refused, so the browser's Tab moves focus on.
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 24)));
+    const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(false);
+    const typed = new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(typed);
+    expect(typed.defaultPrevented).toBe(true);
   });
 
   test("to-dos don't tick; toggles still fold", () => {

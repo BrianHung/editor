@@ -7,6 +7,7 @@ import {
   changedMapping,
   editorError,
   isDOMNode,
+  mode,
   mapPos,
   isInCode,
   arrowIsForward,
@@ -282,7 +283,7 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
       // and KaTeX's glyphs reach past the equation's own box, so a click on its edge can resolve to
       // the text around it.
       handleClick(view, _pos, event) {
-        if (!view.editable || !isDOMNode(event.target)) return false;
+        if (!mode.isEditable(view.state) || !isDOMNode(event.target)) return false;
         const pos = view.posAtDOM(event.target, 0);
         const $pos = view.state.doc.resolve(pos);
         // In place, a click in an open equation's source puts the cursor there, as in any text.
@@ -409,7 +410,7 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
 export const mathArrow =
   (dir: "left" | "right" | "up" | "down"): Command =>
   (state, dispatch, view) => {
-    if (view && !view.editable) return false;
+    if (view && !mode.isEditable(view.state)) return false;
     const { selection } = state;
     if (!(selection instanceof TextSelection) || !selection.empty) return false;
     const $cursor = selection.$from;
@@ -439,7 +440,9 @@ export const mathArrow =
 export const mathEnter: Command = (state, dispatch, view) => {
   const { selection } = state;
   if (selection instanceof NodeSelection && isMath(selection.node))
-    return (!view || view.editable) && openMathAt(selection.from, { select: mathEditModeOf(state) === "in-place" ? "end" : "all" })(state, dispatch);
+    return (
+      (!view || mode.isEditable(view.state)) && openMathAt(selection.from, { select: mathEditModeOf(state) === "in-place" ? "end" : "all" })(state, dispatch)
+    );
   return !!openOf(state) && closeMath(state, dispatch);
 };
 

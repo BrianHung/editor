@@ -1,4 +1,5 @@
 // .
+import * as prosemirror_model from "prosemirror-model";
 import { Node } from "prosemirror-model";
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
@@ -33,7 +34,6 @@ interface UploadProgress {
     subscribe(listener: () => void): () => void;
 }
 interface SentMessage {
-    text: string;
     doc: Node;
     attachments: readonly SentAttachment[];
 }
@@ -95,6 +95,7 @@ declare namespace composer {
     var uploadProgressOf: (view: EditorView) => UploadProgress | null;
     var connect: typeof connectComposer;
     var isEmpty: typeof isComposerEmpty;
+    var messageText: (doc: prosemirror_model.Node) => string;
     var isSending: (state: prosemirror_state.EditorState) => boolean;
     var refusalOf: (state: prosemirror_state.EditorState) => string | null;
     var sendRule: _editor_components_core.Facet<SendRule, readonly SendRule[]>;

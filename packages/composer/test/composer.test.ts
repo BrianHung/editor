@@ -63,7 +63,7 @@ function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Ex
 const settle = () => vi.runAllTimersAsync();
 
 const sender = () => vi.fn((_: SentMessage): unknown => undefined);
-const texts = (onSend: ReturnType<typeof sender>) => onSend.mock.calls.map(([message]) => message.text);
+const texts = (onSend: ReturnType<typeof sender>) => onSend.mock.calls.map(([message]) => composer.messageText(message.doc));
 
 test("Enter sends, Shift+Enter breaks, empty Enter does nothing", async () => {
   // Enter sends the text and empties the box; Shift+Enter starts a line; Enter in an empty box does nothing
@@ -163,7 +163,7 @@ test("a send that throws is the host's to report", async () => {
   await settle();
   expect(onSendError).toHaveBeenCalledTimes(1);
   expect(onSendError.mock.calls[0]?.[0]).toBeInstanceOf(TypeError);
-  expect(onSendError.mock.calls[0]?.[1].text).toBe("hi");
+  expect(composer.messageText(onSendError.mock.calls[0]![1].doc)).toBe("hi");
   current?.destroy();
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const again = box({ onSend });
@@ -262,7 +262,7 @@ test("send waits for uploads, then carries and clears files", async () => {
   press("Enter");
   await settle();
   const message = onSend.mock.calls[0]?.[0];
-  expect(message?.text).toBe("");
+  expect(message && composer.messageText(message.doc)).toBe("");
   expect(message?.attachments.map((a) => [a.file.name, a.src])).toEqual([["notes.txt", "https://files/notes"]]);
   expect(composer.attachmentsOf(view.state)).toEqual([]);
   // Sent, the file leaves the view: it is the app's now.

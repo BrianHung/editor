@@ -8,6 +8,7 @@ import { Editor } from "@editor-components/react";
 import { type BlockType, blockType } from "@editor-components/extensions/block-types";
 import { code } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
+import { Message } from "@/components/message";
 import { message } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
@@ -52,9 +53,8 @@ const notionComment = (text: Text) =>
 
 interface Comment {
   id: number;
-  text: string;
-  /** The comment as written, to edit it with its marks and mentions. */
-  doc?: Node | undefined;
+  /** The comment as written, marks and mentions and all: shown with `Message`, and edited in place. */
+  doc: Node | Record<string, unknown>;
 }
 
 /** A comment written before the page loaded, as a document. */
@@ -64,37 +64,38 @@ const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", c
 function Thread({ styleId, keys, text, placeholder }: { styleId: "linear" | "notion"; keys: (text: Text) => Extension; text: Text; placeholder: string }) {
   // One host's keys and blocks, made once: each box's editor reads its extension as it mounts.
   const extension = React.useMemo(() => keys(text), [keys, text]);
-  const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
+  const shown = React.useMemo(() => text(), [text]);
+  const [comments, setComments] = React.useState<Comment[]>([{ id: 1, doc: plain("Can we ship this on Friday?") }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
     <div data-style={styleId} className={`style-${styleId} flex w-full max-w-xl flex-col gap-3 text-foreground`}>
       <StylePortal look={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
-            <Editor.Root key={c.id} extension={extension} defaultContent={c.doc ?? plain(c.text)}>
+            <Editor.Root key={c.id} extension={extension} defaultContent={c.doc}>
               <CommentComposer
                 editing
                 autoFocus
-                onSend={({ text, doc }) => {
-                  setComments((cs) => cs.map((o) => (o.id === c.id ? { ...o, text, doc } : o)));
+                onSend={({ doc }) => {
+                  setComments((cs) => cs.map((o) => (o.id === c.id ? { ...o, doc } : o)));
                   setEditing(null);
                 }}
                 onCancel={() => setEditing(null)}
               />
             </Editor.Root>
           ) : (
-            <p key={c.id} className="flex items-baseline gap-2 text-[14px]">
-              <span className="flex-1 whitespace-pre-wrap">{c.text}</span>
+            <div key={c.id} className="flex items-baseline gap-2 text-[14px]">
+              <Message extension={shown} content={c.doc} className="flex-1" />
               <button type="button" onClick={() => setEditing(c.id)} className="text-muted-foreground text-[13px] hover:underline">
                 Edit
               </button>
-            </p>
+            </div>
           ),
         )}
         <Editor.Root extension={extension}>
           <CommentComposer
             placeholder={placeholder}
-            onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}
+            onSend={({ doc }) => setComments((cs) => [...cs, { id: Date.now(), doc }])}
             actions={
               <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-muted-foreground">
                 <SFPaperclip size={14} />

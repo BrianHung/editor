@@ -13,6 +13,7 @@ import {
   isDOMElement,
   isDOMNode,
   mapPos,
+  mode,
   skipHistory,
 } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
@@ -52,7 +53,8 @@ const handleTr = (state: EditorState, ...effects: StateEffect<unknown>[]) => ski
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
   (state, dispatch) => {
-    if (!key.getState(state) || (from === "keyboard" && !blockActions.rangeOf(state))) return false;
+    // The menu's actions edit the blocks: no menu in a mode that can't.
+    if (!key.getState(state) || !mode.isEditable(state) || (from === "keyboard" && !blockActions.rangeOf(state))) return false;
     dispatch?.(handleTr(state, setMenu.of(from)));
     return true;
   };
@@ -189,9 +191,9 @@ class HandleView implements PluginView {
     private readonly view: EditorView,
     private readonly win: Window & typeof globalThis,
   ) {
-    // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
-    // and the block's menu is ⌘/ away. Nor does a device whose primary pointer can't hover, whatever
-    // pointer the events claim.
+    // A finger hovers nothing, nor does a device whose primary pointer can't hover, whatever pointer
+    // the events claim. A tap shows the tapped block's handle instead, from the mouse events it fires
+    // once it ends, so the block's menu is a tap away on a phone too.
     this.canHover = this.win.matchMedia?.("(hover: hover)");
     view.dom.addEventListener("mousemove", this.move);
     this.win.addEventListener("pointerdown", this.pointer, true);
@@ -260,7 +262,7 @@ class HandleView implements PluginView {
 
   private up = (e: MouseEvent) => {
     this.pressed = false;
-    if (this.hovers() && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.follow(e.clientX, e.clientY);
+    if ((this.touch || this.hovers()) && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.follow(e.clientX, e.clientY);
   };
 
   private move = (e: MouseEvent) => {

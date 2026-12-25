@@ -95,16 +95,27 @@ const EMBED_REFERRER_POLICY = "strict-origin-when-cross-origin";
 const NEVER = /^allow-(top-navigation(-.*)?|modals|downloads)$/;
 
 /**
+ * Sandbox allowances every browser knows. Safari logs an error for each allowance it doesn't
+ * (`allow-presentation`) wherever the attribute is set, so a frame whose browser is unknown (drawn on
+ * a server, hydrating, saved as HTML) gets only these.
+ */
+const PORTABLE = new Set(["allow-forms", "allow-pointer-lock", "allow-popups", "allow-popups-to-escape-sandbox", "allow-same-origin", "allow-scripts"]);
+
+/**
  * A provider's `sandbox` as a frame gets it, without `allow-same-origin` when `sameOrigin`: with
- * `allow-scripts`, it would let the frame lift its own sandbox. Given the document the frame is
- * made in, without what its browser doesn't know: Safari logs an error for each such allowance,
- * `allow-presentation` among them.
+ * `allow-scripts`, it would let the frame lift its own sandbox. Only what the frame's browser knows:
+ * what `doc`'s frames support when given the document the frame is made in, else what every
+ * browser does (`PORTABLE`). Every frame's sandbox is made here.
  */
 function frameSandbox(provider: EmbedProvider, { sameOrigin, doc = null }: { sameOrigin: boolean; doc?: Document | null }): string {
   const known = doc?.createElement("iframe").sandbox;
   return provider.sandbox
     .filter(
-      (token) => /^allow-[a-z-]+$/.test(token) && !NEVER.test(token) && !(sameOrigin && token === "allow-same-origin") && (!known || known.supports(token)),
+      (token) =>
+        /^allow-[a-z-]+$/.test(token) &&
+        !NEVER.test(token) &&
+        !(sameOrigin && token === "allow-same-origin") &&
+        (known ? known.supports(token) : PORTABLE.has(token)),
     )
     .join(" ");
 }

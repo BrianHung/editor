@@ -1,4 +1,4 @@
-import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, skipHistory } from "@editor-components/core";
+import { type Command, StateEffect, changedMapping, isComposing, mapPosOrNull, mode, skipHistory } from "@editor-components/core";
 import { isRemoteTransaction } from "@editor-components/core/binding";
 
 import type { Node } from "prosemirror-model";
@@ -162,7 +162,7 @@ export const insertToday: Command = (state, dispatch) => insertDateMention(toISO
 
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {
-  if (!direct || !view.editable || !isDateMention(node)) return false;
+  if (!direct || !mode.isEditable(view.state) || !isDateMention(node)) return false;
   view.dispatch(skipHistory(StateEffect.add(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
   return true;
 }
@@ -224,7 +224,7 @@ export const datePickerPlugin = () =>
       handleKeyDown(view, event) {
         const selected = event.key === "Enter" && view.state.selection instanceof NodeSelection;
         const opener = event.key === "ArrowDown" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-        if (!view.editable || !(selected || opener) || isComposing(view, event)) return false;
+        if (!mode.isEditable(view.state) || !(selected || opener) || isComposing(view, event)) return false;
         const pos = dateMentionAtCursor(view.state);
         return pos !== null && openDatePickerAt(pos)(view.state, view.dispatch);
       },

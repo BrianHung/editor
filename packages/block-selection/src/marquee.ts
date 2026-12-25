@@ -1,4 +1,4 @@
-import { StateEffect, type MeasureRequest, requestMeasure, isDOMElement, scrollerOf } from "@editor-components/core";
+import { StateEffect, mode, type MeasureRequest, requestMeasure, isDOMElement, isDOMNode, scrollerOf } from "@editor-components/core";
 import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -124,7 +124,7 @@ function pageScroller(win: Window, scroll: HTMLElement | null) {
 
 /** Whether a press starts a box: a plain left press on the editor's padding or the page around it, near its text. */
 function startsBox(view: EditorView, e: MouseEvent, margin: number): boolean {
-  if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !view.editable) return false;
+  if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !mode.isEditable(view.state)) return false;
   const target = isDOMElement(e.target) ? e.target : null;
   if (!target) return false;
   // The text's own padding, or the page around it: an element that holds the editor. A control, a
@@ -157,12 +157,14 @@ function edgeStep(y: number, { top, bottom }: { top: number; bottom: number }): 
 }
 
 /**
- * A click beside the text: the editor's own click handlers first (a click below the last block starts
- * one there), as ProseMirror would have run them; otherwise the cursor goes to the end of the nearest
- * block, as a click past a line's end does.
+ * A click beside the text: on the editor's own padding, its click handlers first (a click below the
+ * last block starts one there), as ProseMirror would have run them; otherwise the cursor goes to the
+ * end of the nearest block, as a click past a line's end does. A press on the page around the editor
+ * isn't a click in the document, whose handlers may read its target: ProseMirror never gives them
+ * one from outside, and neither does this.
  */
 function clickBeside(view: EditorView, e: MouseEvent) {
-  const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
+  const at = isDOMNode(e.target) && view.dom.contains(e.target) ? view.posAtCoords({ left: e.clientX, top: e.clientY }) : null;
   if (at && view.someProp("handleClick", (f) => f(view, at.pos, e))) return;
   const pos = nearestBlock(view, textBox(view), e.clientY);
   if (pos === null) return;
@@ -322,7 +324,7 @@ export function shiftClick(view: EditorView, event: MouseEvent): boolean {
  * instead: whole blocks are what a pointer crossing them means.
  */
 export function selectAcrossBlocks(view: EditorView, event: MouseEvent) {
-  if (event.button !== 0 || !view.editable) return;
+  if (event.button !== 0 || !mode.isEditable(view.state)) return;
   const doc = view.dom.ownerDocument;
   const up = () => {
     doc.removeEventListener("mouseup", up);

@@ -1,5 +1,5 @@
 import { autocompletion } from "@editor-components/autocomplete";
-import { composer } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUploader } from "@editor-components/media";
 import { Editor, keepFocus, useCommand } from "@editor-components/react";
@@ -8,6 +8,7 @@ import { EditorIcons } from "@/lib/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { Message, messageView } from "@/components/message";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const people: Mentionable[] = [
@@ -72,23 +73,28 @@ function SlashButton() {
  */
 export function MessageComposerDemo() {
   const [model, setModel] = React.useState("Balanced");
-  const [messages, setMessages] = React.useState<string[]>([]);
+  const [messages, setMessages] = React.useState<{ doc: SentMessage["doc"]; files: string[]; model: string }[]>([]);
   const [extension] = React.useState(() => union(composer({ attachments: true }), message()));
+  const [shown] = React.useState(() => messageView());
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      {messages.map((text, i) => (
+      {messages.map(({ doc, files, model }, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <p key={i} className="self-end rounded-2xl bg-muted px-3.5 py-2 text-sm whitespace-pre-wrap">
-          {text}
-        </p>
+        <Message key={i} variant="bubble" extension={shown} content={doc}>
+          <Message.Content />
+          {files.map((name) => (
+            <span key={name} className="block text-sm">
+              📎 {name}
+            </span>
+          ))}
+          <span className="text-muted-foreground text-xs">{model}</span>
+        </Message>
       ))}
       <Editor.Root extension={extension}>
         <MessageComposer
           placeholder="Message"
           upload={upload}
-          onSend={({ text, attachments }) =>
-            setMessages((m) => [...m, [text, ...attachments.map((a) => `📎 ${a.file.name}`), `(${model})`].filter(Boolean).join("\n")])
-          }
+          onSend={({ doc, attachments }) => setMessages((m) => [...m, { doc, files: attachments.map((a) => a.file.name), model }])}
         >
           <MessageComposer.Attachments />
           <MessageComposer.Content />

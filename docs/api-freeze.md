@@ -1138,6 +1138,19 @@ never the schema's; and every binding applies a dispatch with one function.
 | extensions/color | `color.paletteCSS` wrote `light-dark()` | the light values on `selector`, the dark ones under `.dark` on it or above it | As shadcn/ui themes dark. |
 | react | `Editor.Static` drew marks with the extension's `markComponents` alone, so `Message.Root` and every read-only document lost `markAttributes` | `Editor.Static`, `Editor.Root` and an owned view all draw with `viewComponentsOf(state)` | One path from a look to a mark's element, whichever `<ProseMirror>` draws it. |
 
+### Round a12: read-only text keeps its caret, a sent message its document
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `"comment"` and `"view"` made the view `editable: false` (`contenteditable="false"`, `tabindex="0"`): no caret, and prosemirror-view runs no key binding in an uneditable view, so Shift+arrows selected nothing and Alt+F10 never reached the toolbar | the view stays editable in every mode, as CodeMirror's does with `readOnly`; the mode's guard refuses the edits, `beforeinput` is refused before the browser types, and the text has `aria-readonly`, `inputmode="none"` and `spellcheck="false"` | A comment-only reader selects and comments from the keyboard, as in Google Docs. |
+| core | a key binding whose edit the mode refused still took its key | a binding whose transactions the mode refuses doesn't apply (`composingKeymap`), so the key goes on to the next binding and the browser | Every binding that leaves the document alone runs in every mode; none marks itself. Tab in a list moves focus on in a read-only text. |
+| all | features read `view.editable` for whether the person may edit | `mode.isEditable(view.state)`; `check-helpers` refuses `view.editable` | The mode says it, once; a view is editable in every mode. |
+| block-handle | `blockHandle.openMenu` opened in every mode | applies only where the mode can edit | The menu's actions edit blocks. |
+| block-handle | the handle followed a mouse alone; a tap showed none, so a phone had no way to the block's menu | a tap shows the tapped block's handle | Move, duplicate and delete on touch, through the same handle and menu. |
+| block-selection | a click beside the text ran the `handleClick` props with a press on the page around the editor, whose target is outside the document (math resolved `posAtDOM` to -1 and threw) | only for a press on the editor's own element; the page around it puts the cursor in the nearest block | ProseMirror never gives a click handler a target outside the document, and neither does a feature. |
+| embed | a frame drawn without its document (saved HTML, a server, hydrating) kept every allowance, so Safari logged `allow-presentation` | those frames get only the allowances every browser knows | One function makes every frame's sandbox, from what its browser knows. |
+| composer | `SentMessage.text` beside `doc` | `doc` alone; `composer.messageText(doc)` | A host that kept the text dropped the message's marks, code and mentions. Keeping the document, which `Message.Root`'s `content` takes, is now the only way to keep the message. |
+
 ## Frozen surface
 
 The public API at the freeze. A name below changes only with a major version. Everything marked

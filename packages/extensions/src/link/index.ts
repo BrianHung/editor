@@ -275,7 +275,7 @@ const openOnClick = new Plugin({
   props: {
     handleDOMEvents: {
       click(view, event) {
-        if (view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
+        if (mode.isEditable(view.state) || event.button !== 0 || !isDOMElement(event.target)) return false;
         const link = event.target.closest("a[href]");
         const href = link?.getAttribute("href");
         if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;

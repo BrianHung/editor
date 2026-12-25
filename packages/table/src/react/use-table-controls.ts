@@ -3,7 +3,7 @@ import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
 import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
-import type { Command } from "@editor-components/core";
+import { type Command, mode } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -252,13 +252,13 @@ export function useTableControls(): UseTableControls {
   const toggleHeader = useCallback(
     (axis: TableAxis) => {
       const pos = view && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
-      if (view?.editable && pos >= 0) tables.toggleHeaderAt(pos, axis)(view.state, view.dispatch);
+      if (view && mode.isEditable(view.state) && pos >= 0) tables.toggleHeaderAt(pos, axis)(view.state, view.dispatch);
     },
     [view, hovered, menuTable],
   );
   const append = useCallback(
     (axis: TableAxis) => {
-      if (view?.editable && hovered) tables.appendLineAt(hovered.pos, axis)(view.state, view.dispatch);
+      if (view && mode.isEditable(view.state) && hovered) tables.appendLineAt(hovered.pos, axis)(view.state, view.dispatch);
     },
     [view, hovered],
   );
@@ -377,7 +377,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
     (open: boolean, details: TableMenuChange = {}) => {
       if (!open) return closeMenu(details.reason !== "outside-press" && details.reason !== "focus-out");
       const { axis = "row", trigger } = details;
-      if (!view?.editable || !hovered || !trigger) return;
+      if (!view || !mode.isEditable(view.state) || !hovered || !trigger) return;
       const at = axis === "row" ? hovered.row : hovered.column;
       const line = { axis, index: at.index };
       if (!tables.selectLineAt(hovered.pos, line)(view.state, view.dispatch)) return;
@@ -392,7 +392,7 @@ function useTableMenu(view: EditorView | null, hovered: HoveredTable | null) {
   /** The open menu's table and line in `state`, or null once its cells are no longer selected. */
   const menuLine = useCallback(
     (state: EditorState): { pos: number; line: TableLine } | null => {
-      if (!view?.editable || !menu || !menuTable.current) return null;
+      if (!view || !mode.isEditable(view.state) || !menu || !menuTable.current) return null;
       const pos = tablePos(view, menuTable.current);
       const cells = pos >= 0 ? selectedCells(state, pos) : null;
       if (!cells) return null;

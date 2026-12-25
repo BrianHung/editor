@@ -42,6 +42,7 @@ import {
   type AttachmentFiles,
   type ComposerHandlers,
   type SentAttachment,
+  type SentMessage,
   type UploadProgress,
   type AttachmentFile,
   type Attaching,
@@ -243,7 +244,7 @@ class ComposerView {
       const file = this.files.get(a.id);
       return file ? [{ ...a, ...file }] : [];
     });
-    const message = { text: messageText(doc), doc, attachments };
+    const message: SentMessage = { doc, attachments };
     const outcome = Promise.resolve()
       .then(() => this.handlers?.onSend?.(message))
       .then(

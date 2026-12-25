@@ -1,4 +1,4 @@
-import { plugin, Prec, insertParagraph, isDOMElement, skipHistory } from "@editor-components/core";
+import { plugin, Prec, insertParagraph, isDOMElement, mode, skipHistory } from "@editor-components/core";
 
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -37,7 +37,7 @@ export function clickBelow({ type: name = "paragraph" }: ClickBelowOptions = {})
               const type = schema.nodes[name];
               const { doc } = view.state;
               const last = doc.lastChild;
-              if (!type || !last || !view.editable || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;
+              if (!type || !last || !mode.isEditable(view.state) || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;
               const end = doc.content.size;
               if (last.type === type && last.content.size === 0) {
                 view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.create(doc, end - 1)).scrollIntoView()));

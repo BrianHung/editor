@@ -69,14 +69,33 @@ function allows(state: EditorState, tr: Transaction): boolean {
   return mode === "suggest" ? !tr.docChanged : !tr.docChanged && !tr.storedMarksSet;
 }
 
-/** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
+/**
+ * @internal Whether the mode of `state` refuses `tr` outright: in a mode that can't change the
+ * document, a change the guard won't let through. A key binding whose change it refuses doesn't
+ * apply there, so the key does what it does in any read-only text (Tab leaves it).
+ */
+export const refusesEdit = (state: EditorState, tr: Transaction): boolean => !canEditIn(modeOf(state)) && !allows(state, tr);
+
+/**
+ * The filter that keeps each mode's changes, and the view's ARIA attributes. The view stays
+ * editable in every mode: the caret, keyboard selection and every binding that leaves the document
+ * alone (Alt+F10, Escape, the arrows) need it. What the
+ * browser would type or delete itself is refused before it does, and the rest by the filter.
+ */
 const guard = new Plugin({
   filterTransaction: (tr, state) => allows(state, tr),
   props: {
-    editable: (state) => canEditIn(modeOf(state)),
     attributes: (state): Record<string, string> => {
       const mode = modeOf(state);
-      return canEditIn(mode) ? { "data-mode": mode } : { "data-mode": mode, "aria-readonly": "true", tabindex: "0" };
+      // No on-screen keyboard and no spelling marks for text the person can't change.
+      return canEditIn(mode) ? { "data-mode": mode } : { "data-mode": mode, "aria-readonly": "true", inputmode: "none", spellcheck: "false" };
+    },
+    handleDOMEvents: {
+      beforeinput: (view, event) => {
+        if (canEditIn(modeOf(view.state))) return false;
+        event.preventDefault();
+        return true;
+      },
     },
   },
 });

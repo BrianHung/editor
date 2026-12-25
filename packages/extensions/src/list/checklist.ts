@@ -1,4 +1,4 @@
-import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, union, type Extension, isDOMElement } from "@editor-components/core";
+import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, union, type Extension, isDOMElement, mode } from "@editor-components/core";
 import { Schema, type NodeSpec } from "prosemirror-model";
 import { blockType } from "../blocks/types";
 import { setBlockTypeKeepingAttrs, turnInto } from "../blocks/turn-into";
@@ -132,7 +132,7 @@ const pressToTick = () =>
     props: {
       handleDOMEvents: {
         mousedown(view, event) {
-          if (!view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
+          if (!mode.isEditable(view.state) || event.button !== 0 || !isDOMElement(event.target)) return false;
           const box = event.target.closest("[data-slot=checklist-box]");
           if (!box || !view.dom.contains(box)) return false;
           // The to-do's text is its content, so a position in it resolves to the to-do.

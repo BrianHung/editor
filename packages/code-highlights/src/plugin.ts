@@ -1,4 +1,4 @@
-import { StateEffect, changedMapping, changedRanges, effectsIn, isInCode, skipHistory } from "@editor-components/core";
+import { StateEffect, changedMapping, changedRanges, effectsIn, isInCode, mode, skipHistory } from "@editor-components/core";
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -248,7 +248,7 @@ class HighlightsView implements PluginView {
   /** Once the first paint is done, load Pierre while nothing else is happening. */
   private schedulePreload() {
     const state = this.current;
-    if (this.cancelPreload || !state || state.pierre || !this.view.editable || !state.languages.size) return;
+    if (this.cancelPreload || !state || state.pierre || !mode.isEditable(this.view.state) || !state.languages.size) return;
     const run = () => {
       this.idle = true;
       this.load();

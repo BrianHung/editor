@@ -1,6 +1,6 @@
 import { stateOf } from "@editor-components/test-utils";
 // @vitest-environment jsdom
-import { createState, StateEffect, plugin, union, effectsIn } from "@editor-components/core";
+import { createState, StateEffect, plugin, mode, union, effectsIn } from "@editor-components/core";
 
 import { basicSetup } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
@@ -21,11 +21,10 @@ const settled = () => vi.runAllTimersAsync();
  * and a highlighter are built by Pierre's own asynchronous work, which no clock of the test's runs.
  * `hold` keeps a transaction from the view when it returns true.
  */
-function watched(state: EditorState, editable: boolean, hold?: (tr: Transaction) => boolean) {
+function watched(state: EditorState, hold?: (tr: Transaction) => boolean) {
   let waiting: (() => void)[] = [];
   const view: EditorView = new EditorView(document.createElement("div"), {
     state,
-    editable: () => editable,
     dispatchTransaction(tr) {
       if (!hold?.(tr)) view.updateState(view.state.apply(tr));
       const woken = waiting;
@@ -68,8 +67,8 @@ test("loadLanguage highlights alone; read-only never loads Pierre", async () => 
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
-    const extension = union(basicSetup(), codeHighlights({ highlighter: load, loadLanguage }));
-    const { view, next } = watched(createState(extension, { content }), editable);
+    const extension = union(basicSetup(), codeHighlights({ highlighter: load, loadLanguage }), mode({ mode: editable ? "edit" : "view" }));
+    const { view, next } = watched(createState(extension, { content }));
     return { load, view, next, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
 
@@ -159,7 +158,7 @@ test("two languages painted in one transaction both show", async () => {
   const extension = union(basicSetup(), codeHighlights({ highlighter: () => new Promise(() => {}), loadLanguage }));
   const effects: StateEffect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
-  const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));
+  const { view, next } = watched(createState(extension, { content }), (tr) => (effects.push(...effectsIn(tr)), true));
   await next();
   await next();
   expect(effects.length).toBe(2);

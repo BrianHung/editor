@@ -220,3 +220,34 @@ test("Shift-↑ from a toggle takes the nested line above", async ({ page }) => 
   await page.keyboard.press("Shift+ArrowUp");
   await expect(selected).toHaveText([/^first/, /^Details/]);
 });
+
+test("a click beside any page editor's text puts the caret there", async ({ page }) => {
+  // a press beside a page editor's text, on its padding, the page around it, or the page beyond the window's edge, puts the caret in the text and throws nothing, in every look
+  for (const [where, look] of [
+    ["/examples/page-editor/", ""],
+    ...["Notion", "Linear", "Slack", "Claude", "ChatGPT"].map((look) => ["/gallery/", look] as const),
+  ] as const) {
+    await page.goto(where);
+    if (look) await page.getByRole("tab", { name: look, exact: true }).click();
+    const text = page.getByRole("textbox", { name: look ? `${look} page editor` : "Page text" }).first();
+    await text.scrollIntoViewIfNeeded();
+    const line = (await text.locator(":scope > p").first().boundingBox())!;
+    const editor = (await text.boundingBox())!;
+    // Right of the line: the block handle takes a press on its left.
+    const presses = [
+      [line.x + line.width + 16, line.y + line.height / 2],
+      [line.x + 40, editor.y + editor.height - 0.5],
+    ];
+    for (const [x, y] of presses) {
+      await text.blur();
+      await page.mouse.click(x, y);
+      await expect(text, look || "default look").toBeFocused();
+    }
+    // The editor's top half scrolled out of the window: a press above the window's edge, in the
+    // editor's band, lands on the page itself (`<html>`).
+    await text.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + 40));
+    await text.blur();
+    await page.mouse.click(line.x + 40, -5);
+    await expect(text, look || "default look").toBeFocused();
+  }
+});

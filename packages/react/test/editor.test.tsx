@@ -797,7 +797,6 @@ test("the mode prop makes view and comment read-only", async () => {
   await act(async () => {});
   const content = document.querySelector("[data-slot=editor-content]")!;
   expect(shownMode).toBe("view");
-  expect(content.getAttribute("contenteditable")).toBe("false");
   expect(content.getAttribute("aria-readonly")).toBe("true");
   expect(content.getAttribute("aria-description")).toBe("Viewing only");
   await act(async () => {
@@ -830,7 +829,7 @@ test("the mode prop makes view and comment read-only", async () => {
   rerender(page("view"));
   await act(async () => {});
   expect(shownMode).toBe("view");
-  expect(content.getAttribute("contenteditable")).toBe("false");
+  expect(content.getAttribute("aria-readonly")).toBe("true");
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */

@@ -107,7 +107,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 const comment = union(composer(), composer.sendOnEnter(), message({ blocks: [] }));
 
 <Editor.Root extension={comment}>
-  <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ text }) => reply(text)}>
+  <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ doc }) => reply(doc.toJSON())}>
     <MentionMenu sections={[{ items: people }]} />
   </CommentComposer>
 </Editor.Root>;

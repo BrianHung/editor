@@ -5,24 +5,26 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { editorText } from "@/components/editor-text";
+import { Message } from "@/components/message";
 
-const box = union(basicSetup(), editorText, composer());
+const text = union(basicSetup(), editorText);
+const box = union(text, composer());
 
 export function ComposerPartsDemo() {
-  const [sent, setSent] = useState<{ id: number; text: string }[]>([]);
+  const [sent, setSent] = useState<{ id: number; content: Record<string, unknown> }[]>([]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <ul className="flex flex-col gap-1 text-sm">
-        {sent.map(({ id, text }) => (
+        {sent.map(({ id, content }) => (
           <li key={id} className="rounded-md bg-muted px-3 py-1.5">
-            {text}
+            <Message extension={text} content={content} />
           </li>
         ))}
       </ul>
       <Editor.Root extension={box}>
         <Composer.Root
           placeholder="Write a message"
-          onSend={({ text }) => setSent((list) => [...list, { id: list.length, text }])}
+          onSend={({ doc }) => setSent((list) => [...list, { id: list.length, content: doc.toJSON() }])}
           className="flex flex-col rounded-lg border data-focused:border-foreground/40"
         >
           <Composer.Content aria-label="Composer parts demo" className="px-3 py-2" />

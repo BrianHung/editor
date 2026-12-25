@@ -75,13 +75,13 @@ The description (`DESCRIPTION`) and comments (`COMMENTS`) are constants in `line
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-`onSend` receives the message: its text, document and attachments. `onEditLast` runs on ↑ in an empty box, to edit the last message.
+`onSend` receives the message: its document and attachments. Show it with [Message](/docs/message/), which draws the document as it was written. `onEditLast` runs on ↑ in an empty box, to edit the last message.
 
 ```tsx title="app/channel.tsx"
 import { SlackComposer } from "@/components/slack-composer";
 
 export function Channel() {
-  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.text)} onEditLast={editLast} />;
+  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.doc.toJSON())} onEditLast={editLast} />;
 }
 ```
 
@@ -95,7 +95,7 @@ export function Channel() {
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
 export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ChatGPTComposer onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
 }
 ```
 
@@ -109,7 +109,7 @@ It takes the same props as `ChatGPTComposer`, plus `docked`. A docked box is one
 import { ClaudeComposer } from "@/components/claude-composer";
 
 export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+  return <ClaudeComposer docked onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
 }
 ```
 

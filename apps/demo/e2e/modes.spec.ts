@@ -11,7 +11,6 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   // Viewing: nothing typed, pressed, pasted or ticked changes the page; no handle and no toolbar.
   await choose("Viewing");
   await expect(text).toHaveAttribute("aria-readonly", "true");
-  await expect(text).toHaveAttribute("contenteditable", "false");
   await expect(text).toHaveAttribute("aria-description", "Viewing only");
   const paragraph = text.locator(":scope > p").first();
   await paragraph.click();
@@ -61,6 +60,33 @@ test("modes: view, comment and suggest behave", { tag: "@landing" }, async ({ pa
   await page.getByRole("button", { name: "Accept all" }).click();
   await expect(text.locator("ins")).toHaveCount(0);
   await expect(text.locator("h2")).toHaveText("Launch plan soon");
+});
+
+test("viewing and commenting: the keyboard alone selects and comments", async ({ page }) => {
+  // with no pointer, the read-only text has a caret: Shift+arrows select, Alt+F10 reaches Comment, Enter comments, and no key changes the page
+  await page.goto("/examples/modes/");
+  const text = page.getByLabel("Page in modes");
+  const before = await text.textContent();
+  const selected = () => page.evaluate(() => getSelection()?.toString() ?? "");
+  for (const mode of ["Viewing", "Commenting"]) {
+    await page.locator("label", { hasText: mode }).click();
+    for (let i = 0; i < 10 && !(await text.evaluate((root) => root === document.activeElement)); i++) await page.keyboard.press("Tab");
+    await expect(text).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+ArrowUp");
+    for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(selected).toMatch(/^Launch/);
+    for (const key of ["a", "Enter", "Backspace", "Delete", "ControlOrMeta+b", "ControlOrMeta+x", "ControlOrMeta+v", "ControlOrMeta+z"])
+      await page.keyboard.press(key);
+    await expect(text).toHaveText(before!);
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(selected).not.toBe("");
+  }
+  await page.keyboard.press("Alt+F10");
+  const comment = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" });
+  await expect(comment).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=modes-status]")).toContainText("1 comment");
+  await expect(text).toHaveText(before!);
 });
 
 test("commenting: a double-click after a click away selects it", async ({ page }) => {

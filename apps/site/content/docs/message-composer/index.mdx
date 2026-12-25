@@ -87,7 +87,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 const extension = union(composer(), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
+  <MessageComposer placeholder="Message" onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Content />
     <MessageComposer.Footer>
       <MessageComposer.End>
@@ -101,7 +101,7 @@ const extension = union(composer(), message());
 
 `message` and `MessageComposer` come from the `message-composer` files you copied, not from a package.
 
-`onSend` receives the text (line breaks as `\n`), the document and the files, and the box empties. If it returns a promise, the send stays pending until it settles, and a rejection restores the text. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
+`onSend` receives the message's document and its files, and the box empties. Keep the document (`doc.toJSON()`) and show it with [Message](/docs/message/)'s `content`, so the message keeps its marks, mentions and code. `composer.messageText(doc)` gives its text alone, for a notification or a search. If `onSend` returns a promise, the send stays pending until it settles, and a rejection puts the message back. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
 
 A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addAttachments()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
 
@@ -186,7 +186,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>;
 ```
 
@@ -226,7 +226,7 @@ const upload: MediaUploader = async (file, { onProgress, signal }) => ({ src: aw
 const extension = union(composer({ attachments: true }), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.flatMap((a) => a.src ?? []) })}>
+  <MessageComposer upload={upload} onSend={({ doc, attachments }) => save({ content: doc.toJSON(), files: attachments.flatMap((a) => a.src ?? []) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
     <MessageComposer.Footer>
@@ -260,7 +260,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 const extension = union(composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 }));
 
 <Editor.Root extension={extension}>
-  <MessageComposer onSend={({ text }) => post(text)}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Attachments>{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}</MessageComposer.Attachments>
     <MessageComposer.Content />
   </MessageComposer>
@@ -272,7 +272,7 @@ const extension = union(composer({ attachments: true }), message(), composer.pas
 While a reply streams, set `streaming`. The box keeps its text but doesn't send, and `Send` becomes `Stop`, which calls `onStop`.
 
 ```tsx
-<MessageComposer streaming={replying} onStop={stopReply} onSend={({ text }) => post(text)}>…</MessageComposer>
+<MessageComposer streaming={replying} onStop={stopReply} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 ```
 
 ### Edit mode
@@ -375,7 +375,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 // Over 4,000 characters, nothing sends, and trying says why.
 const extension = union(composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message());
 
-<MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
+<MessageComposer onSend={({ doc }) => post(doc.toJSON())} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
 
 A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
@@ -446,7 +446,7 @@ For comments, see [Comment Composer](/docs/comment-composer/). To show sent mess
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { MessageComposer } from "@/components/message-composer";
 
-<MessageComposer onSend={(message) => post(message.text)}>
+<MessageComposer onSend={(message) => post(message.doc.toJSON())}>
   <MessageComposer.Content />
   <LinkDialog />
 </MessageComposer>;
@@ -597,7 +597,7 @@ import { Editor } from "@editor-components/react";
 const box = union(basicSetup(), composer({ attachments: true }));
 
 <Editor.Root extension={box}>
-  <Composer.Root placeholder="Write a message" onSend={({ text }) => post(text)}>
+  <Composer.Root placeholder="Write a message" onSend={({ doc }) => post(doc.toJSON())}>
     <Composer.Header>
       <Composer.Attachments>
         {() => (

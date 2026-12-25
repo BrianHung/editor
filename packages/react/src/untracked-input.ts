@@ -1,4 +1,4 @@
-import { type Command, enter, readMutations, redo, undo } from "@editor-components/core";
+import { type Command, enter, mode, readMutations, redo, undo } from "@editor-components/core";
 
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -52,7 +52,7 @@ export function untrackedInput(): Plugin {
         const mutations = take(event.timeStamp);
         const type = "inputType" in event ? String(event.inputType) : "";
         const composing = view.composing || ("isComposing" in event && event.isComposing === true) || type.includes("Composition");
-        if (composing || !mutations.length || !view.editable) return;
+        if (composing || !mutations.length || !mode.isEditable(view.state)) return;
         // Read as ProseMirror's observer would; a prosemirror-view that keeps it otherwise replays the input instead.
         const read = (taken || type.startsWith("history") ? null : readMutations(view, mutations)) ?? [];
         revert(mutations);

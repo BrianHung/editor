@@ -11,6 +11,7 @@ import { list } from "@editor-components/extensions/list";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { CommentComposer } from "@/components/comment-composer";
+import { Message, messageView } from "@/components/message";
 import { message } from "@/components/message-composer";
 import { pageSetup, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
@@ -92,6 +93,8 @@ const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 // The comment box's keys: ⌘Enter sends, Enter starts a line.
 const commentBox = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
+/** A sent comment, drawn as it was written. */
+const commentView = messageView();
 
 /** An issue's description, with `/`, a toolbar, tracker keys, `@` issues and people and `:` emoji, and a comment box under it where ⌘Enter sends. */
 export function IssueEditorDemo() {
@@ -110,9 +113,7 @@ export function IssueEditorDemo() {
       </PageEditor.Root>
       {comments.map((comment, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: comments only append
-        <article key={i} aria-label="Comment" className="mt-4 whitespace-pre-wrap rounded-lg border px-4 py-3 text-sm">
-          {comment.text}
-        </article>
+        <Message key={i} render={<article />} aria-label="Comment" className="mt-4 rounded-lg border px-4 py-3 text-sm" extension={commentView} content={comment.doc} />
       ))}
       <div className="mt-4">
         <Editor.Root extension={commentBox}>

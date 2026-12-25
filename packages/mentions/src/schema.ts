@@ -378,7 +378,7 @@ export const openLinkMentions = () =>
     props: {
       handleClickOn(view, _pos, node, _nodePos, event, direct) {
         const url = isLinkMention(node) ? mentionAttrsOf(node).url : null;
-        if (view.editable || !direct || event.button !== 0 || !url || !link.isSafeURL(url)) return false;
+        if (mode.isEditable(view.state) || !direct || event.button !== 0 || !url || !link.isSafeURL(url)) return false;
         view.dom.ownerDocument.defaultView?.open(url, "_blank", "noopener,noreferrer");
         return true;
       },

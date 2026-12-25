@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import type { VirtualAnchor } from "@editor-components/react";
-import { isDOMElement } from "@editor-components/core";
+import { isDOMElement, mode } from "@editor-components/core";
 
 /* Measuring the drawn tables: which one is under the pointer, its lines, and where its controls go. */
 
@@ -382,7 +382,7 @@ export function usePointerDrag<D extends PointerDrag>(
         onPointerDown: (e) => {
           justDragged.current = false;
           // The app's own handler runs first, and may take the press.
-          if (e.defaultPrevented || e.button !== 0 || e.pointerType === "touch" || current.current || !view?.editable) return;
+          if (e.defaultPrevented || e.button !== 0 || e.pointerType === "touch" || current.current || !view || !mode.isEditable(view.state)) return;
           const drag = start(e, view);
           if (!drag) return;
           e.currentTarget.setPointerCapture?.(e.pointerId);

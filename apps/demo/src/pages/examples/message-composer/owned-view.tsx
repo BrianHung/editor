@@ -4,15 +4,16 @@ import { createState, union } from "@editor-components/core";
 import { ownedView, useEditorDispatch, viewComponentsOf } from "@editor-components/react";
 import { ProseMirror } from "@handlewithcare/react-prosemirror";
 import * as React from "react";
+import { Message, messageView } from "@/components/message";
 import { message } from "@/components/message-composer";
 
-/** What was sent, in a list under the box. */
-function Sent({ messages }: { messages: string[] }) {
-  return messages.map((text, i) => (
+const shown = messageView();
+
+/** What was sent, in a list under the box, drawn as it was written. */
+function Sent({ messages }: { messages: SentMessage["doc"][] }) {
+  return messages.map((doc, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-    <p key={i} data-testid="sent" className="self-end rounded-2xl bg-muted px-3.5 py-2 text-sm whitespace-pre-wrap">
-      {text}
-    </p>
+    <Message key={i} data-testid="sent" variant="bubble" extension={shown} content={doc} />
   ));
 }
 
@@ -25,7 +26,7 @@ const description = union(composer(), composer.sendOnModEnter(), composer.newLin
  */
 export function OwnedViewDemo() {
   const [state, setState] = React.useState(() => createState(description));
-  const [sent, setSent] = React.useState<string[]>([]);
+  const [sent, setSent] = React.useState<SentMessage["doc"][]>([]);
   // Applies each transaction as Editor.Root does, then hands the new state to setState.
   const dispatchTransaction = useEditorDispatch(setState);
   return (
@@ -33,7 +34,7 @@ export function OwnedViewDemo() {
       <ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
         <Composer.Root
           placeholder="Describe the issue"
-          onSend={({ text }: SentMessage) => setSent((s) => [...s, text])}
+          onSend={({ doc }: SentMessage) => setSent((s) => [...s, doc])}
           className="flex flex-col gap-2 rounded-lg border border-input p-3 focus-within:border-ring"
         >
           <Composer.Content className="min-h-12 px-1 [--editor-block-gap:0]" />

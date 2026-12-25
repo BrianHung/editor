@@ -1,9 +1,12 @@
-import { composer } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
+import { Message, messageView } from "@/components/message";
 import { message, MessageComposer } from "@/components/message-composer";
+
+const shown = messageView();
 
 const failed = new Set<string>();
 
@@ -37,21 +40,24 @@ const upload: MediaUploader = (file, { onProgress, signal }) =>
  * into the tray and Backspace removes the file there. A file named `fail…` fails once, for Retry.
  */
 export function AttachmentsDemo() {
-  const [sent, setSent] = React.useState<{ text: string; files: string[] }[]>([]);
+  const [sent, setSent] = React.useState<{ doc: SentMessage["doc"]; files: string[] }[]>([]);
   const [extension] = React.useState(() => union(composer({ attachments: true }), message()));
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((message, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <p key={i} data-testid="sent" className="self-end rounded-2xl bg-muted px-3.5 py-2 text-sm whitespace-pre-wrap">
-          {[message.text, ...message.files.map((name) => `📎 ${name}`)].filter(Boolean).join("\n")}
-        </p>
+        <div key={i} data-testid="sent" className="flex flex-col gap-1 self-end rounded-2xl bg-muted px-3.5 py-2 text-sm">
+          {composer.messageText(message.doc) && <Message extension={shown} content={message.doc} />}
+          {message.files.map((name) => (
+            <span key={name}>📎 {name}</span>
+          ))}
+        </div>
       ))}
       <Editor.Root extension={extension}>
         <MessageComposer
           placeholder="Message, or paste a file"
           upload={upload}
-          onSend={({ text, attachments }) => setSent((s) => [...s, { text, files: attachments.map((a) => a.file.name) }])}
+          onSend={({ doc, attachments }) => setSent((s) => [...s, { doc, files: attachments.map((a) => a.file.name) }])}
         >
           <MessageComposer.Attachments />
           <MessageComposer.Content />

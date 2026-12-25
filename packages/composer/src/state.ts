@@ -104,8 +104,8 @@ export const takesFiles = (state: EditorState): boolean => !!key.getState(state)
 
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
 
-/** The text that would be sent: mentions as their text, trimmed. */
-export const messageText = (doc: Node) => textOf(doc, "\n").trim();
+/** A message's text: a mention as its text, blocks and line breaks as newlines, trimmed. */
+export const messageText = (doc: Node): string => textOf(doc, "\n").trim();
 
 /** Whether there is nothing to send: no text (a mention counts) and no files attached. */
 export function isComposerEmpty(state: EditorState): boolean {
@@ -204,9 +204,11 @@ export interface UploadProgress {
 
 /** What `onSend` is given. */
 export interface SentMessage {
-  /** The text: a mention as its text, blocks and line breaks as newlines, trimmed. */
-  text: string;
-  /** The document, for showing the message with its marks and mentions. */
+  /**
+   * The message as written, marks, mentions and blocks and all: show it with `Message.Root`'s
+   * `content`, and keep it as `doc.toJSON()`, which `content` takes too. Its text alone, for a
+   * notification or a search, is `composer.messageText(doc)`.
+   */
   doc: Node;
   /** The files in the tray, each uploaded. */
   attachments: readonly SentAttachment[];

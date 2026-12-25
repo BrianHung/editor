@@ -151,7 +151,7 @@ test("Send sends and empties; a promise holds it pending", async () => {
   type("hi");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("hi");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("hi");
   expect(root()?.dataset.sending).toBe("");
   type("next");
   expect(state().sending).toBe(true);
@@ -201,7 +201,7 @@ test("Send runs composer.send, honouring its handlers", async () => {
   act(() => view.dispatch(view.state.tr.delete(4, view.state.doc.content.size)));
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("far");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("far");
 });
 
 /** A send button of the app's own, which notes what `send()` said. */
@@ -240,7 +240,7 @@ test("with continueListOnSend, Enter adds an item, Send sends", async () => {
   type("two");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("one\ntwo");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("one\ntwo");
 });
 
 test("autoFocus puts the caret at the end or start", async () => {
@@ -321,7 +321,7 @@ test("editing starts with the message; Save and Cancel end it", async () => {
   expect(root()?.dataset.editing).toBe("");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("typo");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("typo");
   expect(view.state.doc.textContent).toBe("typo");
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await settle();
@@ -622,7 +622,7 @@ test("useComposer works anywhere in the editor", async () => {
   type("from outside");
   fireEvent.click(screen.getByRole("button", { name: "Post" }));
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("from outside");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("from outside");
 });
 
 test("props are live without a new editor", async () => {
@@ -642,7 +642,7 @@ test("props are live without a new editor", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
   expect(first).not.toHaveBeenCalled();
-  expect(second.mock.calls[0]?.[0].text).toBe("hi");
+  expect(composer.messageText(second.mock.calls[0]![0].doc)).toBe("hi");
 });
 
 test("the box takes an app's schema with the message's nodes", async () => {
@@ -670,7 +670,7 @@ test("the box takes an app's schema with the message's nodes", async () => {
   fireEvent.keyDown(view.dom, { key: "Enter" });
   await settle();
   expect(onSend.mock.calls[0]?.[0].doc.type.schema).toBe(schema);
-  expect(onSend.mock.calls[0]?.[0].text).toBe("in my schema");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("in my schema");
 });
 
 /** An editor whose state the app keeps, in its own `<ProseMirror>`, with the box's parts inside. */
@@ -708,7 +708,7 @@ test("under an app's own ProseMirror the box serves its view", async () => {
   expect(state().sendable).toBe(true);
   fireEvent.keyDown(view.dom, { key: "Enter" });
   await settle();
-  expect(onSend.mock.calls[0]?.[0].text).toBe("a bug");
+  expect(composer.messageText(onSend.mock.calls[0]![0].doc)).toBe("a bug");
   expect(view.state.doc.textContent).toBe("");
   // Editing, live: Save keeps the text, and the tray takes a picker's files.
   rerender(<OwnedBox onSend={onSend} editing />);
@@ -716,7 +716,7 @@ test("under an app's own ProseMirror the box serves its view", async () => {
   type("fixed");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
-  expect(onSend.mock.calls[1]?.[0].text).toBe("fixed");
+  expect(composer.messageText(onSend.mock.calls[1]![0].doc)).toBe("fixed");
   expect(view.state.doc.textContent).toBe("fixed");
   act(() => {
     composer.addAttachments([file("log.txt")])(view.state, view.dispatch);

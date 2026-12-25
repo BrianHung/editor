@@ -120,6 +120,31 @@ test("unsafe frames are refused; sandbox and allow are cut", () => {
   expect(frame.allow).toBe("fullscreen");
 });
 
+test("a frame's sandbox holds only what its browser knows, on every path", () => {
+  // a frame drawn where its browser is unknown (saved HTML, a server, hydrating) gets only allowances every browser knows; a live one, what its own supports
+  const asks: EmbedProvider = { ...player, sandbox: ["allow-scripts", "allow-same-origin", "allow-presentation"] };
+  const { view } = page(b.doc(b.p()), { providers: [asks] });
+  embed.insert(VIDEO)(view.state, view.dispatch);
+  expect(savedHTML(view.state)).toContain('sandbox="allow-scripts"');
+  const resolved = resolveEmbed(VIDEO, [asks])!;
+  expect(embedFrameAttrs(resolved, null).sandbox).toBe("allow-scripts");
+  expect(embedFrameAttrs(resolved, "https://app.example").sandbox).toBe("allow-scripts allow-same-origin");
+  const knows = (supported: string[]) => {
+    const doc = document.implementation.createHTMLDocument();
+    const create = doc.createElement.bind(doc);
+    doc.createElement = ((name: string) => {
+      const element = create(name);
+      if (name === "iframe") Object.defineProperty(element, "sandbox", { value: { supports: (token: string) => supported.includes(token) } });
+      return element;
+    }) as typeof doc.createElement;
+    return doc;
+  };
+  expect(embedFrameAttrs(resolved, "https://app.example", knows(["allow-scripts", "allow-same-origin"])).sandbox).toBe("allow-scripts allow-same-origin");
+  expect(embedFrameAttrs(resolved, "https://app.example", knows(["allow-scripts", "allow-same-origin", "allow-presentation"])).sandbox).toBe(
+    "allow-scripts allow-same-origin allow-presentation",
+  );
+});
+
 test("the generic provider is opt-in and never offered", () => {
   // the generic provider stays opt-in, after the app's, and the paste menu never offers it
   expect(page(b.doc(b.p())).run(embed.insert("https://example.com/page"))).toBe(false);

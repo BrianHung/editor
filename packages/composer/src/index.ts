@@ -46,6 +46,7 @@ import {
   sendRule,
   trayFocusRequested,
   attachmentsOf,
+  messageText,
   type ComposerOptions,
 } from "./state";
 
@@ -191,6 +192,12 @@ composer.connect = connectComposer;
 
 /** Whether there is nothing to send: no text (a mention counts) and no files attached. */
 composer.isEmpty = isComposerEmpty;
+
+/**
+ * A message's text, for a notification, a preview or a search: a mention as its text, blocks and
+ * line breaks as newlines, trimmed. `composer.messageText(message.doc)`.
+ */
+composer.messageText = messageText;
 
 /** Whether a message was sent and its `onSend` hasn't settled. */
 composer.isSending = isSending;

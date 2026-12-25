@@ -38,7 +38,8 @@ const appSchema = new Schema({
 export function OwnSchemaDemo() {
   const [extension] = React.useState(() => union(composer(), message()));
   const [sent, setSent] = React.useState<string[]>([]);
-  const record = ({ text, doc }: SentMessage) => setSent((s) => [...s, `${text}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
+  const record = ({ doc }: SentMessage) =>
+    setSent((s) => [...s, `${composer.messageText(doc)}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <Editor.Root extension={extension} schema={appSchema}>

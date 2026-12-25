@@ -1,4 +1,4 @@
-import { type Command, correction, StateEffect, changedRanges, skipHistory } from "@editor-components/core";
+import { type Command, correction, StateEffect, changedRanges, mode, skipHistory } from "@editor-components/core";
 import { isRemoteTransaction, isHistoryTransaction } from "@editor-components/core/binding";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -172,7 +172,7 @@ class DropBeside implements PluginView {
   private over = (event: DragEvent) => {
     const { view } = this;
     if (view.isDestroyed) return;
-    const block = view.editable ? draggedBlock(view) : null;
+    const block = mode.isEditable(view.state) ? draggedBlock(view) : null;
     const drop = block && findColumnDrop(view, event.clientX, event.clientY);
     if (!block || !drop || !placeBeside({ ...block, target: drop.pos, side: drop.side })(view.state)) return this.set(null);
     event.preventDefault();

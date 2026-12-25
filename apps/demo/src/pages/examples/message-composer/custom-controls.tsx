@@ -1,10 +1,11 @@
 import { autocompletion } from "@editor-components/autocomplete";
-import { composer } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/lib/editor-icons";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { Message, messageView } from "@/components/message";
 import { message, MessageComposer } from "@/components/message-composer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -50,18 +51,20 @@ function SlashButton() {
 
 export function CustomControlsDemo() {
   const [tone, setTone] = React.useState("Plain");
-  const [sent, setSent] = React.useState<string[]>([]);
+  const [sent, setSent] = React.useState<{ doc: SentMessage["doc"]; tone: string }[]>([]);
   const [extension] = React.useState(() => union(composer(), message()));
+  const [shown] = React.useState(() => messageView());
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      {sent.map((text, i) => (
+      {sent.map(({ doc, tone }, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
-        <p key={i} className="self-end rounded-2xl bg-muted px-3.5 py-2 text-sm whitespace-pre-wrap">
-          {text}
-        </p>
+        <Message key={i} variant="bubble" extension={shown} content={doc}>
+          <Message.Content />
+          <span className="text-muted-foreground text-xs">{tone}</span>
+        </Message>
       ))}
       <Editor.Root extension={extension}>
-        <MessageComposer placeholder="Write a reply" onSend={({ text }) => setSent((s) => [...s, `${text} (${tone})`])}>
+        <MessageComposer placeholder="Write a reply" onSend={({ doc }) => setSent((s) => [...s, { doc, tone }])}>
           <MessageComposer.Content />
           <MessageComposer.Footer>
             <MessageComposer.Start>

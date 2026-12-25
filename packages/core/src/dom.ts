@@ -1,7 +1,8 @@
 import { keydownHandler } from "prosemirror-keymap";
 import { markSource } from "./details";
+import { refusesEdit } from "./mode";
 import { restartClickCount } from "./view-internals";
-import { type Command, Plugin } from "prosemirror-state";
+import { type Command, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 // The platform as prosemirror-keymap and prosemirror-view test for it; neither exports its test.
@@ -73,13 +74,24 @@ export const isComposing = (view: EditorView, event: KeyboardEvent): boolean => 
 /**
  * prosemirror-keymap's plugin, leaving the keys of a composition to the IME. What a key's command
  * dispatches is marked with the key (`markSource`), so its listeners hear `"keyboard"` (`sourceOf`).
+ * A command whose change the mode refuses (an edit in `"comment"` or `"view"`) doesn't apply, so
+ * the key goes on to the next binding and the browser: every binding that leaves the document alone
+ * works in every mode, and no editing one swallows its key.
  */
 export function composingKeymap(bindings: Readonly<Record<string, Command>>): Plugin {
   let pressed: KeyboardEvent | null = null;
   const marked: Record<string, Command> = {};
   for (const [key, command] of Object.entries(bindings))
-    marked[key] = (state, dispatch, view) =>
-      command(state, dispatch && ((tr) => dispatch(pressed ? markSource(tr, { reason: "keyboard", event: pressed }) : tr)), view);
+    marked[key] = (state, dispatch, view) => {
+      let refused = false;
+      const send =
+        dispatch &&
+        ((tr: Transaction) => {
+          if (refusesEdit(state, tr)) refused = true;
+          else dispatch(pressed ? markSource(tr, { reason: "keyboard", event: pressed }) : tr);
+        });
+      return command(state, send, view) && !refused;
+    };
   const handle = keydownHandler(marked);
   return new Plugin({
     props: {

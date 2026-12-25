@@ -28,7 +28,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 const extension = union(composer(), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer onSend={({ text }) => post(text)}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
     <MessageComposer.Content />
   </MessageComposer>
 </Editor.Root>
@@ -51,7 +51,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 const extension = union(composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>;
 ```
 
@@ -66,7 +66,7 @@ import { message, MessageComposer } from "@/components/message-composer";
 const extension = union(composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message());
 
 <Editor.Root extension={extension}>
-  <MessageComposer onEditLast={editLast} onSend={({ text }) => post(text)}>…</MessageComposer>
+  <MessageComposer onEditLast={editLast} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
 </Editor.Root>
 ```
 

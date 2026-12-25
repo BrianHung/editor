@@ -46,7 +46,7 @@ One `filterTransaction` enforces the mode for every change, from keys, pastes, m
 - other peers' edits (`isRemoteTransaction` from `@editor-components/core/binding`), so the document stays in sync in comment and view modes
 - a change marked with `mode.allowDocChange(tr)`, such as the app loading a newer version
 
-In comment and view modes, the text isn't editable but stays focusable, so people can select and copy it. It has `aria-readonly="true"`. Every mode sets `data-mode`, and `Editor.Content` describes the mode in `aria-description` with a [phrase](/docs/translating/) ("Viewing only").
+In comment and view modes, the text keeps its caret, as a read-only document does in Google Docs: people select it with the keyboard or the pointer, copy it, and reach the toolbar with Alt+F10. Every key binding that leaves the document alone still runs (the arrows, Escape, Alt+F10, find). A binding whose edit the mode refuses doesn't apply, so its key does what it does in any read-only text: Tab moves focus on, and typing changes nothing. The text has `aria-readonly="true"` and `inputmode="none"`, so a phone shows no keyboard. Every mode sets `data-mode`, and `Editor.Content` describes the mode in `aria-description` with a [phrase](/docs/translating/) ("Viewing only").
 
 ## Commenting
 
