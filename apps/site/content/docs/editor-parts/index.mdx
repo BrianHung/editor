@@ -34,24 +34,33 @@ const basic = basicSetup();
 
 `Editor.Static` renders a document without a view, for a page that only displays it. The parts also work inside a react-prosemirror `<ProseMirror>` whose state you keep: add `ownedView()` to the state, and give the view `viewComponentsOf(state)` and `dispatchTransaction={useEditorDispatch(setState)}`, which applies each transaction as `Editor.Root` does.
 
-## Hook
+## Hooks
 
-Inside `Editor.Root`, hooks read the editor. `useEditorState` re-renders when the selected value changes, `useEditorView` returns the view, and `useCommand` runs a command. `keepFocus()` keeps the selection in the text while a button is pressed.
+Inside `Editor.Root`, four hooks read the editor and act on it. Learn these first; a feature's own hooks, such as `useFind` and `useComments`, are for state of its own.
+
+<AttrTable
+  head={["Hook", "What it gives"]}
+  rows={[
+    ["`useEditorState(select)`", "A value read from the state. The component re-renders only when the value changes."],
+    ["`useCommandState(item)`", "One item's state, `shown`, `enabled` and `active`, with `run` and the `buttonProps` for its button."],
+    ["`useMenuItems(items)`", "The same for a list of items, for a toolbar or a menu you draw."],
+    ["`useCommand()`", "A function that runs a command on the view and returns whether it ran."],
+  ]}
+/>
+
+A Bold button is one item's state. `bold.item` describes the command, and `buttonProps` gives the button `aria-pressed`, `aria-keyshortcuts` and `data-active`, and keeps the selection in the text while it is pressed:
 
 ```tsx
-import { isActive, toggleMark } from "@editor-components/core";
-import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
+import { bold } from "@editor-components/extensions/bold";
+import { useCommandState } from "@editor-components/react";
 
 function BoldButton() {
-  const run = useCommand();
-  const bold = useEditorState((state) => isActive(state, "strong"));
-  return (
-    <button type="button" aria-pressed={bold} onMouseDown={keepFocus()} onClick={() => run(toggleMark("strong"))}>
-      Bold
-    </button>
-  );
+  const { buttonProps } = useCommandState(bold.item);
+  return <button {...buttonProps}>Bold</button>;
 }
 ```
+
+`useEditorView` returns the view, for what the hooks don't cover.
 
 ## API Reference
 

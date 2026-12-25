@@ -361,6 +361,10 @@ Each mark and block type describes itself as a `MenuItem`, after prosemirror-men
 
 `useBubbleMenu()` says when the toolbar shows: while text is selected and the editor or the toolbar has focus. Under `Editor.Root` it adds `bubbleMenu()` to the editor itself; in a `<ProseMirror>` whose state you keep, put `bubbleMenu()` in that state. `useBubblePlacement(menu)` places the popup after the selection, or `"above"` it or `"beside"` the text column, and docks it above the keyboard on a phone.
 
+The sample draws the popup with Base UI's `Popover`, which `shadcn init --base base` installs. Without shadcn/ui, install it yourself:
+
+<PackageManagers install="@base-ui/react" />
+
 <ComponentPreview code={ownToolbarDemo}>
   <OwnSelectionToolbar />
 </ComponentPreview>

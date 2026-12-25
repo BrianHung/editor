@@ -29,6 +29,8 @@ Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
+An item installs every item and shadcn/ui component it builds on. Where you already have one of those components and yours differs, such as a `dialog.tsx` you changed, the CLI asks whether to overwrite it, and stops there until you answer. `--yes` doesn't answer it. Answer No to keep yours, and the CLI goes on to write the rest. A script can't answer, so it stops with the rest unwritten: give it `--overwrite`, which replaces yours.
+
 The first item also brings `@editor/init`. It installs the core packages and ProseMirror, adds the imports below to your CSS file, and adds `components/editor-text.ts`, the text's classes, and `components/editor.css`, the few rules a class can't write; both are yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
 
 ```css title="app/globals.css"
@@ -40,7 +42,17 @@ The first item also brings `@editor/init`. It installs the core packages and Pro
 @import "../components/editor.css";
 ```
 
-Add the last line yourself, with the path from your CSS file to `components/editor.css`. The editor reads your shadcn/ui theme, so it follows your light and dark colors.
+Add the last line yourself. It is the path from your CSS file to `components/editor.css`, which `components.json` names as `tailwind.css` and `aliases.components`:
+
+<AttrTable
+  head={["Layout", "CSS file", "Import"]}
+  rows={[
+    ["Next.js", "`app/globals.css`", "`@import \"../components/editor.css\";`"],
+    ["Vite, with `src/`", "`src/index.css`", "`@import \"./components/editor.css\";`"],
+  ]}
+/>
+
+The editor reads your shadcn/ui theme, so it follows your light and dark colors.
 
 The editor itself needs none of these files: it sets what editing needs on its elements. Each one adds a look, and each is optional:
 
