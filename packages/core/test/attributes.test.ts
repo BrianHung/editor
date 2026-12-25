@@ -18,7 +18,8 @@ const specs = {
       toDOM: (node) => [`h${node.attrs.level}`, 0],
       parseDOM: [{ tag: "h2", attrs: { level: 2 } }],
     },
-    quote: { content: "block+", group: "block", toDOM: () => ["blockquote", 0], parseDOM: [{ tag: "blockquote" }] },
+    // An underscore in a name, to see it drawn kebab-case.
+    block_quote: { content: "block+", group: "block", toDOM: () => ["blockquote", 0], parseDOM: [{ tag: "blockquote" }] },
     text: {},
   },
   marks: { em: { toDOM: () => ["em", { class: "own" }, 0], parseDOM: [{ tag: "em" }] } },
@@ -99,20 +100,20 @@ describe("where each block sits", () => {
     ]);
 
   test("is drawn on each block, and nowhere in the document's HTML", () => {
-    const view = mount(stateOf(extension, ({ doc, p, quote }) => doc(p("a"), quote(p("b"), quote(p("c"))), p("d"))));
+    const view = mount(stateOf(extension, ({ doc, p, block_quote: quote }) => doc(p("a"), quote(p("b"), quote(p("c"))), p("d"))));
     expect(contextOf(view)).toEqual([
       ["a", { "data-first": "" }],
       ["quote", { "data-after": "paragraph" }],
-      ["b", { "data-in": "quote", "data-first": "" }],
-      ["quote", { "data-in": "quote", "data-depth": "1", "data-last": "", "data-after": "paragraph" }],
-      ["c", { "data-in": "quote quote", "data-first": "", "data-last": "" }],
-      ["d", { "data-last": "", "data-after": "quote" }],
+      ["b", { "data-in": "block-quote", "data-first": "" }],
+      ["quote", { "data-in": "block-quote", "data-depth": "1", "data-last": "", "data-after": "paragraph" }],
+      ["c", { "data-in": "block-quote block-quote", "data-first": "", "data-last": "" }],
+      ["d", { "data-last": "", "data-after": "block-quote" }],
     ]);
     expect(htmlOf(view.state.doc)).not.toContain("data-");
   });
 
   test("follows edits as a view drawn afresh would draw it", () => {
-    const view = mount(stateOf(extension, ({ doc, p, quote }) => doc(p("a"), quote(p("b"), p("c")), p("d"))));
+    const view = mount(stateOf(extension, ({ doc, p, block_quote: quote }) => doc(p("a"), quote(p("b"), p("c")), p("d"))));
     const { schema } = view.state;
     const p = (text: string) => schema.nodes.paragraph!.create(null, schema.text(text));
     const edits = [

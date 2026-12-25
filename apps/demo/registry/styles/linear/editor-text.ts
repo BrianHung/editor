@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
 // `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
 // `data-first` and `data-last` mark a parent's ends.
-// Tailwind reads `_` as a space, so a name with one is matched by its start: `data-[in^=toggle]`.
+// Names are kebab-case (`toggle-list`), so `data-[in^=toggle-list]` is "right inside a toggle list".
 
 /** Each name's classes as its attributes: a string, or a function of the node or mark. */
 function classes<T extends Node | Mark>(byName: Record<string, string | ((value: T) => string)>) {
@@ -199,14 +199,14 @@ export const editorText = union(
         // a toggle's summary, which its button sits beside, and the blocks it folds, right under it
         "data-[in^=toggle]:*:first:relative data-[in^=toggle]:[&>:first-child+*]:mt-0",
         // a bullet drawn as text, centered in the item's indent
-        "data-[in^=toggle]:ps-6 data-[in^=bullet]:ps-6 data-[in^=bullet]:relative data-[in^=bullet]:list-none",
-        "data-[in^=bullet]:before:content-[counter(list-item,var(--list-bullet))] data-[in^=bullet]:before:absolute",
-        "data-[in^=bullet]:before:start-[3.75px] data-[in^=bullet]:before:w-[7.5px] data-[in^=bullet]:before:mt-0",
-        "data-[in^=bullet]:before:text-center data-[in^=bullet]:before:[font:unset]",
+        "data-[in^=toggle]:ps-6 data-[in^=bullet-list]:ps-6 data-[in^=bullet-list]:relative data-[in^=bullet-list]:list-none",
+        "data-[in^=bullet-list]:before:content-[counter(list-item,var(--list-bullet))] data-[in^=bullet-list]:before:absolute",
+        "data-[in^=bullet-list]:before:start-[3.75px] data-[in^=bullet-list]:before:w-[7.5px] data-[in^=bullet-list]:before:mt-0",
+        "data-[in^=bullet-list]:before:text-center data-[in^=bullet-list]:before:[font:unset]",
       ),
       checklist_item: cn(
         "flex items-start gap-2.5 ps-0 not-data-in:py-0",
-        "not-data-in:data-[after=paragraph]:mt-1.5 not-data-in:data-[after^=checklist]:mt-1.5",
+        "not-data-in:data-[after=paragraph]:mt-1.5 not-data-in:data-[after=checklist-item]:mt-1.5",
         checkbox,
         "data-[checked=true]:**:data-[slot=checklist-box]:border-foreground",
         "data-[checked=true]:**:data-[slot=checklist-box]:bg-foreground",
@@ -291,7 +291,7 @@ export const editorText = union(
         "data-line-numbers:*:[code]:min-w-0 data-line-numbers:*:[code]:overflow-x-auto",
         "data-line-numbers:*:[code]:py-3 data-line-numbers:*:[code]:pe-4 data-line-numbers:*:[code]:ps-0",
         "data-line-numbers:data-wrap:*:[code]:ps-4",
-        "data-[in^=code]:m-0",
+        "data-[in^=code-block]:m-0",
       ),
       code_figure: cn(
         "*:[figcaption]:pt-1.5 *:[figcaption]:pb-1.5 *:[figcaption]:ps-0.5 *:[figcaption]:font-sans",

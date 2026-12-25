@@ -77,10 +77,13 @@ const nodeContextFacet = Facet.define<true, boolean>({ name: "nodeContext", comb
 /**
  * Where each block sits, on its element as `data-*` attributes for a style to select by, the
  * view's alone as `nodeAttributes` are:
- * - `data-in`: the names of the nodes it is in, nearest first (`"list_item bullet_list"`); none at the top;
+ * - `data-in`: the nodes it is in, nearest first (`"list-item bullet-list"`); none at the top;
  * - `data-depth`: how many of those are of its own type, for a list in a list; none when it is 0;
  * - `data-first` and `data-last`: on its parent's first and last child;
- * - `data-after`: the name of the block before it.
+ * - `data-after`: the block before it.
+ *
+ * A node is named in kebab-case (`bullet-list` for `bullet_list`), as a CSS selector can then match
+ * the name whole where Tailwind reads `_` as a space.
  */
 export const nodeContext = (): Extension => nodeContextInput;
 const nodeContextInput = nodeContextFacet.of(true);
@@ -204,21 +207,24 @@ function drawnAgain(doc: Node, { from, to }: { from: number; to: number }, conte
   return [start, end];
 }
 
+/** A node type's name as `data-in` and `data-after` write it: kebab-case, which a CSS class can match whole (Tailwind reads `_` as a space). */
+const contextName = (node: Node) => node.type.name.replaceAll("_", "-");
+
 function contextOf(doc: Node, pos: number, node: Node, parent: Node, index: number): Record<string, string> {
   const out: Record<string, string> = {};
   const $pos = doc.resolve(pos);
   const names: string[] = [];
   let same = 0;
   for (let d = $pos.depth; d > 0; d--) {
-    const name = $pos.node(d).type.name;
-    names.push(name);
-    if (name === node.type.name) same++;
+    const around = $pos.node(d);
+    names.push(contextName(around));
+    if (around.type === node.type) same++;
   }
   if (names.length) out["data-in"] = names.join(" ");
   if (same) out["data-depth"] = String(same);
   if (index === 0) out["data-first"] = "";
   if (index === parent.childCount - 1) out["data-last"] = "";
-  if (index > 0) out["data-after"] = parent.child(index - 1).type.name;
+  if (index > 0) out["data-after"] = contextName(parent.child(index - 1));
   return out;
 }
 

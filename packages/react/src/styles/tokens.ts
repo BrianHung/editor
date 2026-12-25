@@ -88,10 +88,12 @@ const groups = [
     { name: "--editor-code-attribute", value: "#18a46c", dark: "#60d199", doc: "Attributes in markup." },
     { name: "--editor-code-tag", value: "#d5512f", dark: "#ff855e", doc: "Tags in markup." },
   ]),
+  group("The table of contents (@editor-components/table-of-contents)", [
+    { name: "--editor-toc-depth", doc: "An entry's heading depth, which the part sets, for a style to indent it by." },
+  ]),
   group("Set by the parts as they run, not themed", [
     { name: "--editor-table-sticky-top", value: "0px", doc: "How far below the top of the scrolling box it stays: room for an app's own bar." },
     { name: "--editor-table-header-offset", doc: "How far it is moved to stay in view, which the part sets." },
-    { name: "--editor-toc-depth", doc: "An entry's heading depth, which the part sets." },
     { name: "--editor-collab-color", doc: "Each person's color, which the part sets." },
     { name: "--editor-code-theme-background", doc: "A highlighter theme's background." },
     { name: "--editor-code-theme-foreground", doc: "A highlighter theme's text color." },

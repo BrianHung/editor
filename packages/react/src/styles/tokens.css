@@ -74,12 +74,15 @@
     /* Tags in markup. */
     --editor-code-tag: #d5512f;
 
+    /* # The table of contents (@editor-components/table-of-contents) */
+    /* --editor-toc-depth (unset): An entry's heading depth, which the part sets, for a style to
+       indent it by. */
+
     /* # Set by the parts as they run, not themed */
     /* How far below the top of the scrolling box it stays: room for an app's own bar. */
     --editor-table-sticky-top: 0px;
     /* --editor-table-header-offset (unset): How far it is moved to stay in view, which the part
        sets. */
-    /* --editor-toc-depth (unset): An entry's heading depth, which the part sets. */
     /* --editor-collab-color (unset): Each person's color, which the part sets. */
     /* --editor-code-theme-background (unset): A highlighter theme's background. */
     /* --editor-code-theme-foreground (unset): A highlighter theme's text color. */

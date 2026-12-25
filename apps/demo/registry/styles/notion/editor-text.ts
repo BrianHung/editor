@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
 // `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
 // `data-first` and `data-last` mark a parent's ends.
-// Tailwind reads `_` as a space, so a name with one is matched by its start: `data-[in^=toggle]`.
+// Names are kebab-case (`toggle-list`), so `data-[in^=toggle-list]` is "right inside a toggle list".
 
 /** Each name's classes as its attributes: a string, or a function of the node or mark. */
 function classes<T extends Node | Mark>(byName: Record<string, string | ((value: T) => string)>) {
@@ -218,10 +218,10 @@ export const editorText = union(
         "not-data-[in^=toggle]:relative list-none ps-[30px] in-data-[slot=comment-popover]:ps-8",
         "not-data-[in^=toggle]:before:absolute not-data-[in^=toggle]:before:start-0 not-data-[in^=toggle]:before:w-6",
         "not-data-[in^=toggle]:before:text-center",
-        "data-[in^=bullet]:before:content-[counter(list-item,var(--list-bullet))] data-[in^=bullet]:before:mt-[2.5px]",
-        "data-[in^=bullet]:before:[font:24px/1_Arial,sans-serif]",
-        "data-[in^=ordered]:before:content-[counter(list-item,var(--list-number))_'.']",
-        "data-[in^=ordered]:before:mt-0.75 data-[in^=ordered]:before:tabular-nums",
+        "data-[in^=bullet-list]:before:content-[counter(list-item,var(--list-bullet))] data-[in^=bullet-list]:before:mt-[2.5px]",
+        "data-[in^=bullet-list]:before:[font:24px/1_Arial,sans-serif]",
+        "data-[in^=ordered-list]:before:content-[counter(list-item,var(--list-number))_'.']",
+        "data-[in^=ordered-list]:before:mt-0.75 data-[in^=ordered-list]:before:tabular-nums",
         // a toggle's summary, which its button sits beside, and the blocks it folds, right under it
         "data-[in^=toggle]:*:first:relative data-[in^=toggle]:[&>:first-child+*]:-mt-px",
         "data-[in^=toggle]:[&>:is(p,h1,h2,h3,h4,h5,h6):not(:first-child)]:py-2",
@@ -324,7 +324,7 @@ export const editorText = union(
         "not-data-wrap:*:[code]:min-w-full",
         "data-line-numbers:grid data-line-numbers:grid-cols-[auto_minmax(0,1fr)]",
         "data-line-numbers:*:[code]:[grid-area:1/2]",
-        "data-[in^=code]:m-0",
+        "data-[in^=code-block]:m-0",
       ),
       code_figure: cn(
         boxed,

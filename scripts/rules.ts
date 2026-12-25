@@ -237,19 +237,15 @@ export function tokenDocProblems(groups: readonly DocumentedGroup[]): string[] {
 /**
  * Each token in a group of two or more that shares no using file with any group-mate (`files`: the
  * files that use each token), so it is filed with tokens it has nothing to do with. A token no file
- * uses is left to the check that it is used, and one in `except` is let be.
+ * uses is left to the check that it is used.
  */
-export function strayTokens(
-  groups: readonly DocumentedGroup[],
-  files: ReadonlyMap<string, ReadonlySet<string>>,
-  except: ReadonlySet<string> = new Set(),
-): string[] {
+export function strayTokens(groups: readonly DocumentedGroup[], files: ReadonlyMap<string, ReadonlySet<string>>): string[] {
   const problems: string[] = [];
   for (const group of groups) {
     if (group.tokens.length < 2) continue;
     for (const { name } of group.tokens) {
       const mine = files.get(name);
-      if (!mine?.size || except.has(name)) continue;
+      if (!mine?.size) continue;
       const shares = group.tokens.some((other) => other.name !== name && [...(files.get(other.name) ?? [])].some((file) => mine.has(file)));
       if (!shares)
         problems.push(

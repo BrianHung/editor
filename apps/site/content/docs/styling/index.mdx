@@ -45,7 +45,7 @@ export const nodeClasses = nodeAttributes.of({
   ]}
 />
 
-A node's name with an underscore, such as `bullet_list`, is matched by its start, `data-[in^=bullet]`, as Tailwind reads `_` in a variant as a space. A node view's parts are named by their `data-slot`, such as `code-header`, and take classes the same way.
+A node's name is written kebab-case, `bullet-list` for `bullet_list`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. A node view's parts are named by their `data-slot`, such as `code-header`, and take classes the same way.
 
 The document's own rules, on the editor's element, wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you give `Editor.Content` wins over them. Your own extension can add classes beside `editorText`; they join a node's own, so to change one, edit it in `editor-text.ts`:
 

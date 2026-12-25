@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
 // `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
 // `data-first` and `data-last` mark a parent's ends.
-// Tailwind reads `_` as a space, so a name with one is matched by its start: `data-[in^=toggle]`.
+// Names are kebab-case (`toggle-list`), so `data-[in^=toggle-list]` is "right inside a toggle list".
 
 /** Each name's classes as its attributes: a string, or a function of the node or mark. */
 function classes<T extends Node | Mark>(byName: Record<string, string | ((value: T) => string)>) {
@@ -254,7 +254,7 @@ export const editorText = union(
         "not-data-wrap:*:[code]:min-w-full",
         "data-line-numbers:grid data-line-numbers:grid-cols-[auto_minmax(0,1fr)]",
         "data-line-numbers:*:[code]:[grid-area:1/2]",
-        "data-[in^=code]:m-0",
+        "data-[in^=code-block]:m-0",
       ),
       code_figure: cn(
         "*:[figcaption]:pt-1.5 *:[figcaption]:pb-1.5 *:[figcaption]:ps-0.5 *:[figcaption]:font-sans",
