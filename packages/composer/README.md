@@ -93,7 +93,7 @@ The box also works inside react-prosemirror's `<ProseMirror>` when your app keep
 
 ```tsx fragment
 <ProseMirror state={state} dispatchTransaction={useEditorDispatch(setState)} {...viewComponentsOf(state)}>
-  <Composer.Root placeholder="Add a description" onSend={save}>
+  <Composer.Root placeholder="Add a description" onSend={({ doc }) => save(doc.toJSON())}>
     <Composer.Content />
     <Composer.Send>Save</Composer.Send>
   </Composer.Root>
@@ -102,7 +102,7 @@ The box also works inside react-prosemirror's `<ProseMirror>` when your app keep
 
 | Part | Renders | Props and state |
 |---|---|---|
-| `Composer.Root` | `div` | Inside an editor with `composer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `composer.editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `onRefused(reason)` (a send one of the `composer.sendRule` held back), and `menuAnchor`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-sending`, `data-refused` (one of the `composer.sendRule` holds the message back), `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
+| `Composer.Root` | `div` | Inside an editor with `composer()`. `onSend({ doc, attachments })`: the message's document, marks, mentions and code kept (show it with `Message.Root`'s `content`, store `doc.toJSON()`; `composer.messageText(doc)` is its text alone), and its files; a promise makes the send pending, `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `composer.editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `onRefused(reason)` (a send one of the `composer.sendRule` held back), and `menuAnchor`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-sending`, `data-refused` (one of the `composer.sendRule` holds the message back), `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
 | `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. `Editor.Content`'s props, `unstyled` too, for text a style of yours draws whole, and `autoFocus`, as on an input: read once as the text mounts, `true` or `"end"` puts the caret after the text, as an edit goes on from what was sent, `"start"` before it; it tries again on each frame for half a second while the text can't take focus yet, as in a popover that is opening. It is the text's and not the box's because the text is what takes focus, and it may mount after the box (a reply field shown on demand) or inside a part of yours that wraps it. |
 | `Composer.Header`, `.Footer`, `.Start`, `.End` | `div` | Boxes to lay out in; optional. |
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Runs `composer.send`, as the send key does, so its handlers apply. Keeps focus in the text. |
