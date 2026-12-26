@@ -2,7 +2,7 @@ import type { NodeSpec } from "prosemirror-model";
 import { type Command, inputRule, nodeSpecs, type Extension, sameFor } from "@editor-components/core";
 import { toggleList, isItemOf, listTypes } from "./shared";
 import { blockType } from "../blocks/types";
-import { turnInto } from "../blocks/turn-into";
+import { turnInto, turnIntoRule } from "../blocks/turn-into";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { folding } from "./fold";
 import { nodeType } from "../utils/schema";
@@ -11,6 +11,9 @@ import { toggles } from "../utils/markdown";
 
 /** Wrap the selection in a toggle list, or lift it out of one. */
 const toggleToggleList: Command = toggleList("toggle_list");
+
+/** The selected blocks as a toggle list, from any block: what "Turn into" and its trigger run. */
+const turnIntoToggleList = turnInto(toggleToggleList, { into: "toggle_list", children: true });
 
 /** Options for `collapsibleList`. */
 export interface CollapsibleListOptions {
@@ -34,13 +37,13 @@ const collapsibleListParts = sameFor(
   (trigger: Exclude<CollapsibleListOptions["trigger"], undefined>): Extension => [
     nodeSpecs.of(toggleListSpecs),
     folding,
-    trigger ? inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : [],
+    trigger ? [inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))), turnIntoRule(/^>\s$/, () => turnIntoToggleList)] : [],
     blockType.of({
       ...listTypes.toggle,
       group: "list",
       markdown: trigger ?? undefined,
       node: "toggle_list",
-      turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
+      turnInto: turnIntoToggleList,
       active: (state) => isItemOf(state, "toggle_list"),
     }),
     collapsibleList.markdown,

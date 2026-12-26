@@ -118,6 +118,10 @@ export const helpers: [string, string][] = [
   ["setContent, htmlOf, textOf, parseContent", "Reading and writing the document."],
   ["isDOMElement(value), isDOMNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
+  [
+    "turnIntoRule(pattern, command)",
+    "A block's Markdown shortcut, from `@editor-components/extensions/block-types`: the marker goes, and `command`, a `turnInto` command, makes the line the block from wherever it is, a list item's line or a to-do included.",
+  ],
 ];
 
 export const parts: [string, string][] = [

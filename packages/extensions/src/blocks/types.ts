@@ -6,7 +6,7 @@ import { setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
 // A block type's `turnInto` is made with these, so they are offered with it.
 export { hasTitle } from "../utils/structure";
-export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
+export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto, turnIntoRule } from "./turn-into";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a

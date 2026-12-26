@@ -55,7 +55,7 @@ export { type BlockKeysOptions, blockKeys };
 // ./block-types
 import { Node, Attrs } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
-import { Command, MenuItem, Facet } from "@editor-components/core";
+import { Command, Extension, MenuItem, Facet } from "@editor-components/core";
 declare function hasTitle(wrapper: Node): boolean;
 declare const setBlockTypeKeepingAttrs: (name: string, attrs?: Attrs) => Command;
 interface TurnIntoOptions {
@@ -63,6 +63,7 @@ interface TurnIntoOptions {
     children?: boolean | undefined;
 }
 declare const turnInto: (command: Command, options?: TurnIntoOptions) => Command;
+declare function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray) => Command): Extension;
 interface BlockType {
     id: string;
     title: string;
@@ -84,7 +85,7 @@ declare function blockTypesOf(state: EditorState): readonly BlockType[];
 declare function activeBlockTypeOf(state: EditorState, types?: readonly BlockType[]): BlockType | undefined;
 declare const blockItemOf: (type: BlockType) => MenuItem;
 declare function blockItemsOf(state: EditorState): readonly MenuItem[];
-export { type BlockType, type TurnIntoOptions, activeBlockTypeOf, blockItemOf, blockItemsOf, blockType, blockTypesOf, hasTitle, setBlockTypeKeepingAttrs, turnInto };
+export { type BlockType, type TurnIntoOptions, activeBlockTypeOf, blockItemOf, blockItemsOf, blockType, blockTypesOf, hasTitle, setBlockTypeKeepingAttrs, turnInto, turnIntoRule };
 
 // ./block-width
 import { Node } from "prosemirror-model";

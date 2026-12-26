@@ -1,11 +1,24 @@
 import type { NodeSpec } from "prosemirror-model";
 import { type Command, insertNode, inputRule, nodeSpecs, type Extension, isInCode } from "@editor-components/core";
-import { blockType } from "../block-types";
+import { blockType, turnInto } from "../block-types";
+import { followedBy } from "../blocks/turn-into";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
 
 const insertHorizontalRule: Command = insertNode("horizontal_rule");
+
+/** A divider above the cursor's block, where one may stand. */
+const dividerAbove: Command = (state, dispatch) => {
+  const { $from } = state.selection;
+  const hr = state.schema.nodes.horizontal_rule;
+  if (!hr || $from.depth < 1 || !$from.node(-1).canReplaceWith($from.index(-1), $from.index(-1), hr)) return false;
+  dispatch?.(state.tr.insert($from.before(), hr.create()));
+  return true;
+};
+
+/** A divider above the line from any block: a list item's line leaves its list first, as "Turn into" takes it out. */
+const dividerAboveLine = turnInto(dividerAbove);
 
 // One object for every call, so adding the feature twice adds one spec.
 const horizontalRuleSpecs = { horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } } satisfies Record<string, NodeSpec>;
@@ -23,9 +36,12 @@ export function horizontalRule(): Extension {
         new InputRule(/^---$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);
           const hr = nodeType(schema, "horizontal_rule");
-          // Only on a line with nothing after, not in code, and where a divider may stand (not first in a list item).
-          if (end < $start.end() || isInCode($start) || !$start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return null;
-          return state.tr.delete(start, end).insert($start.before(), hr.create());
+          // Only on a line with nothing after, and not in code.
+          if (end < $start.end() || isInCode($start)) return null;
+          const tr = state.tr.delete(start, end);
+          // Where a divider may stand, above the line; elsewhere (first in a list item) the line leaves first.
+          if ($start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return tr.insert($start.before(), hr.create());
+          return followedBy(state, tr, dividerAboveLine);
         }),
     ),
     blockType.of({

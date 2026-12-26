@@ -1,12 +1,15 @@
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
 import { attrsReader, Command, type Extension, Facet, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, sameFor } from "@editor-components/core";
-import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
+import { setBlockTypeKeepingAttrs, blockType, turnInto, turnIntoRule } from "../block-types";
 import { textblockRule, nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
 
 const headingAttrs = { level: { default: 1, validate: "number" } } as const satisfies Record<string, AttributeSpec>;
 
 const headingAttrsOf = attrsReader(headingAttrs);
+
+/** The level of heading a run of `#`s typed makes. */
+const levelOf = (match: RegExpMatchArray) => (match[1] ?? "").length;
 
 /** Make the selected textblocks headings of `level`. */
 const setHeading = (attrs: { level: number }): Command => setBlockTypeKeepingAttrs("heading", attrs);
@@ -65,13 +68,13 @@ const maxHeadingLevel = Facet.define<number, number>({ name: "maxHeadingLevel", 
 // Made once for each number of levels, so the feature added twice adds the same parts.
 const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
+  const pattern = new RegExp(`^(#{1,${levels}})\\s$`);
   return [
     nodeSpecs.of(headingSpecs),
     maxHeadingLevel.of(levels),
     ...range.map((level) => toggleHeading({ level }).keyBinding),
-    inputRule.compute([], ({ schema }) =>
-      textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length })),
-    ),
+    inputRule.compute([], ({ schema }) => textblockRule(pattern, nodeType(schema, "heading"), (m) => ({ level: levelOf(m) }))),
+    turnIntoRule(pattern, (m) => turnInto(setHeading({ level: levelOf(m) }))),
     ...range.map((level) =>
       blockType.of({
         id: `heading-${level}`,

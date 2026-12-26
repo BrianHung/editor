@@ -13,7 +13,7 @@ import {
   pasteOneLine,
   sameFor,
 } from "@editor-components/core";
-import { blockType, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
+import { blockType, setBlockTypeKeepingAttrs, turnInto, turnIntoRule } from "@editor-components/extensions/block-types";
 import { blockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
@@ -129,6 +129,8 @@ export function codeBlock({
   const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   // Named, so a union of this one's names and none keeps them.
   const captionNodes: Extension = captions ? captionParts() : [];
+  const turnIntoCode = (named = "") =>
+    turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language(named) })(state, dispatch, view));
   return [
     nodeSpecs.of({ code_block: codeBlockSpec }),
     codeText,
@@ -155,6 +157,9 @@ export function codeBlock({
             ),
         )
       : [],
+    // From a line the fence can't change in place: a list item's.
+    fenceOn === "backticks" ? turnIntoRule(/^```$/, () => turnIntoCode()) : [],
+    fenceOn === "space" ? turnIntoRule(/^```([\w+#.-]*) $/, (match) => turnIntoCode(match[1])) : [],
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     Prec.high(vscodePaste(pasteFromEditor)),
     blockType.of({
@@ -167,7 +172,7 @@ export function codeBlock({
       markdown: "```",
       command: setCodeBlock,
       node: "code_block",
-      turnInto: turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language() })(state, dispatch, view)),
+      turnInto: turnIntoCode(),
       active: (state) => isActive(state, "code_block"),
     }),
     codeBlock.markdown({ captions }),

@@ -7,7 +7,7 @@ import { liftTarget } from "prosemirror-transform";
 import { forListItem, outdentListItem, outdentNestedItem, toggleList, indentListItem, isItemOf, joinAfterList, listTypes } from "./shared";
 import { holdsItems } from "../utils/structure";
 import { blockType } from "../blocks/types";
-import { turnInto } from "../blocks/turn-into";
+import { turnInto, turnIntoRule } from "../blocks/turn-into";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { liftAtLineStart, nodeType, sharedAttrs } from "../utils/schema";
 import { isTaskList } from "./task";
@@ -169,6 +169,12 @@ const bulletListSpecs = {
   },
 } satisfies Record<string, NodeSpec>;
 
+/** The selected blocks as a bulleted list, from any block: what "Turn into" and `- ` run. */
+const turnIntoBulletList = turnInto(toggleBulletList, { into: "bullet_list", children: true });
+
+/** The selected blocks as a numbered list, from any block: what "Turn into" and `1. ` run. */
+const turnIntoOrderedList = turnInto(toggleOrderedList, { into: "ordered_list", children: true });
+
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;
 
@@ -205,12 +211,15 @@ export function list(): Extension {
         (m, node) => node.childCount + orderedListAttrsOf(node).order === Number(m[1]),
       ),
     ]),
+    // From a line the rules above can't wrap: a to-do, a list item's line in a list of its kind's items.
+    turnIntoRule(/^\s*[-+*]\s$/, () => turnIntoBulletList),
+    turnIntoRule(/^(\d+)\.\s$/, () => turnIntoOrderedList),
     blockType.of({
       ...listTypes.bullet,
       command: toggleBulletList,
       group: "list",
       node: "bullet_list",
-      turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
+      turnInto: turnIntoBulletList,
       active: (state) => isItemOf(state, "bullet_list"),
     }),
     blockType.of({
@@ -218,7 +227,7 @@ export function list(): Extension {
       command: toggleOrderedList,
       group: "list",
       node: "ordered_list",
-      turnInto: turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      turnInto: turnIntoOrderedList,
       active: (state) => isItemOf(state, "ordered_list"),
     }),
     list.markdown,

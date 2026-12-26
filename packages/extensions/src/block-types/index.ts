@@ -9,4 +9,5 @@ export {
   setBlockTypeKeepingAttrs,
   type TurnIntoOptions,
   turnInto,
+  turnIntoRule,
 } from "../blocks/types";

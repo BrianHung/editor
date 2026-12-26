@@ -1,6 +1,6 @@
 import type { NodeSpec } from "prosemirror-model";
 import { Command, Prec, toggleWrap, enter, inputRule, isActive, nodeSpecs, type Extension, insertParagraph, isInCode, sameFor } from "@editor-components/core";
-import { blockType, turnInto } from "../block-types";
+import { blockType, turnInto, turnIntoRule } from "../block-types";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -25,6 +25,12 @@ const leaveQuote: Command = (state, dispatch) => {
   const rest = $to.parent.content.cut($to.parentOffset);
   return insertParagraph($from.after(-1), { content: rest })(state, dispatch && ((tr) => dispatch(tr.delete($from.pos, $from.end()))));
 };
+
+/** The selected blocks in a quote, from any block: what "Turn into" and its trigger run. */
+const turnIntoQuote = turnInto(toggleBlockquote, { into: "blockquote", children: true });
+
+/** What typed at a line's start makes a quote. */
+const quotePattern = (trigger: ">" | '"') => (trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/);
 
 /** Options for `blockquote`. */
 export interface BlockquoteOptions {
@@ -55,7 +61,8 @@ const blockquoteParts = sameFor(
     onEnter === "exit" ? enter.handler.of(leaveQuote) : [],
     nodeSpecs.of(blockquoteSpecs),
     toggleBlockquote.keyBinding,
-    inputRule.compute([], ({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+    inputRule.compute([], ({ schema }) => wrappingInputRule(quotePattern(trigger), nodeType(schema, "blockquote"))),
+    turnIntoRule(quotePattern(trigger), () => turnIntoQuote),
     blockType.of({
       id: "quote",
       title: "Quote",
@@ -66,7 +73,7 @@ const blockquoteParts = sameFor(
       markdown: trigger,
       command: toggleBlockquote,
       node: "blockquote",
-      turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
+      turnInto: turnIntoQuote,
       active: (state) => isActive(state, "blockquote"),
     }),
     blockquote.markdown,

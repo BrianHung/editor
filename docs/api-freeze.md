@@ -1317,7 +1317,7 @@ Every entry and the names it exports, from the API snapshots:
 
 <!-- frozen-surface: written by scripts/gen-frozen.mjs from the API snapshots -->
 
-103 entries: 383 values and 360 types.
+103 entries: 384 values and 360 types.
 
 | Entry | Names |
 |---|---|
@@ -1352,7 +1352,7 @@ Every entry and the names it exports, from the API snapshots:
 | `@editor-components/extensions/base-keymap` | `baseKeymap` |
 | `@editor-components/extensions/block-actions` | `blockActions`, `BlockRange` (type), `MovedBlocks` (type) |
 | `@editor-components/extensions/block-keys` | `blockKeys`, `BlockKeysOptions` (type) |
-| `@editor-components/extensions/block-types` | `activeBlockTypeOf`, `blockItemOf`, `blockItemsOf`, `blockType`, `blockTypesOf`, `hasTitle`, `setBlockTypeKeepingAttrs`, `turnInto`, `BlockType` (type), `TurnIntoOptions` (type) |
+| `@editor-components/extensions/block-types` | `activeBlockTypeOf`, `blockItemOf`, `blockItemsOf`, `blockType`, `blockTypesOf`, `hasTitle`, `setBlockTypeKeepingAttrs`, `turnInto`, `turnIntoRule`, `BlockType` (type), `TurnIntoOptions` (type) |
 | `@editor-components/extensions/block-width` | `blockWidth`, `BlockWidth` (type), `BlockWidthOptions` (type) |
 | `@editor-components/extensions/blockquote` | `blockquote`, `BlockquoteOptions` (type) |
 | `@editor-components/extensions/bold` | `bold`, `BoldOptions` (type) |

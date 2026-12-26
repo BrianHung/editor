@@ -1,7 +1,7 @@
 import { type Command, enter, inputRule, isActive, nodeSpecs, plugin, setBlockType, type Extension, isDOMElement, mode } from "@editor-components/core";
 import { Schema, type NodeSpec } from "prosemirror-model";
 import { blockType } from "../blocks/types";
-import { setBlockTypeKeepingAttrs, turnInto } from "../blocks/turn-into";
+import { setBlockTypeKeepingAttrs, turnInto, turnIntoRule } from "../blocks/turn-into";
 import { closingToken, markdownRule, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown/rules";
 import { bulletAt } from "../utils/markdown";
 import { splitBlockAs } from "prosemirror-commands";
@@ -177,6 +177,10 @@ const checklistSpecs = {
   },
 } satisfies Record<string, NodeSpec>;
 
+/** `[] ` or `[x] `, and the to-do it makes. */
+const todoPattern = /^\[( |x|X)?\]\s$/;
+const todoAttrs = (m: RegExpMatchArray) => ({ checked: m[1] === "x" || m[1] === "X" });
+
 // Made once, so the feature added twice adds the same parts, which the configuration takes once.
 let made: Extension | undefined;
 
@@ -190,9 +194,8 @@ export function checklist(): Extension {
     enter.handler.of(continueTodo),
     toggleChecked.keyBinding,
     todoShortcuts,
-    inputRule.compute([], ({ schema }) =>
-      textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" })),
-    ),
+    inputRule.compute([], ({ schema }) => textblockRule(todoPattern, nodeType(schema, "checklist_item"), todoAttrs)),
+    turnIntoRule(todoPattern, (m) => turnInto(setBlockTypeKeepingAttrs("checklist_item", todoAttrs(m)))),
     plugin.of(pressToTick()),
     namedBoxes("checklist_item"),
     blockType.of({

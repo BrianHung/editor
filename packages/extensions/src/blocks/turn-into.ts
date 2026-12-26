@@ -1,7 +1,8 @@
 import type { Node, Attrs } from "prosemirror-model";
+import { InputRule } from "prosemirror-inputrules";
 import { TextSelection, type Transaction, AllSelection, type EditorState } from "prosemirror-state";
 import { liftTarget, Mapping } from "prosemirror-transform";
-import { Command } from "@editor-components/core";
+import { Command, type Extension, inputRule, isInCode, Prec } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { sharedAttrs } from "../utils/schema";
 import {
@@ -209,4 +210,38 @@ function turned(
   // Back to where the selection was, once the command has wrapped the wider one.
   if (tr && children) tr.setSelection(selection.getBookmark().map(tr.mapping).resolve(tr.doc));
   return tr;
+}
+
+/**
+ * A Markdown shortcut for a kind of block: `pattern`, typed at a line's start (`# `, `[] `), goes, and
+ * the line becomes what `command` makes of it, a `turnInto` command, from wherever the line is, as
+ * "Turn into" makes it: a list item's line leaves its list to become a heading, a to-do becomes a
+ * bulleted item. Where the command can't apply, the marker stays as text.
+ *
+ * It is an input rule at low precedence, after every rule that changes a line in place (a
+ * heading in a quote, a list joined to the one above, a heading made a toggle heading by `> `), so a
+ * feature adds it beside its own rule and the shortcut works wherever its block can be made.
+ */
+export function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray) => Command): Extension {
+  return Prec.low(
+    inputRule.of(
+      new InputRule(pattern, (state, match, start, end) =>
+        isInCode(state.doc.resolve(start)) ? null : followedBy(state, state.tr.delete(start, end), command(match)),
+      ),
+    ),
+  );
+}
+
+/**
+ * `tr`, made from `state`, with what `command` then does to the state it leads to, or null when
+ * the command doesn't apply there: one transaction, so an input rule's Backspace (`undoInputRule`)
+ * gives the marker back in one step.
+ */
+export function followedBy(state: EditorState, tr: Transaction, command: Command): Transaction | null {
+  let next: Transaction | null = null;
+  command(state.apply(tr), (made) => void (next = made));
+  if (!next) return null;
+  const { steps, selection } = next as Transaction;
+  for (const step of steps) tr.step(step);
+  return tr.setSelection(selection.getBookmark().resolve(tr.doc));
 }

@@ -454,10 +454,11 @@ describe("links", () => {
 });
 
 describe("hardening", () => {
-  test("`---` as a list item's first line stays text", () => {
+  test("`---` as a list item's first line leaves the list", () => {
+    // a divider can't be an item's first line, so the line leaves the list with the divider above it
     const { type, doc } = page();
     type("- ---");
-    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("---"))))');
+    expect(doc()).toBe("doc(horizontal_rule, paragraph)");
   });
 
   test("toggle arrows announce state; ⌘Enter folds", () => {
