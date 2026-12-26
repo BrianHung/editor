@@ -476,10 +476,11 @@ try {
     for (const { name } of items.filter((item) => item.name !== "editor")) {
       const add = (...args) => run(shadcnBin, ["add", `@editor/${name}`, ...args], dir, "npm", { quiet: true });
       for (const [, file] of (await add("--dry-run")).matchAll(/~ (\S+)\s+overwrite/g)) {
+        // The diff's own lines, which the CLI sets in its box (`│ │ `), past its header.
         const changed = (await add("--diff", file))
           .split("\n")
-          .map((line) => line.replace(/^[│\s]*/, ""))
-          .filter((line) => /^[-+](?![-+]{2} [ab]\/)/.test(line) && line.slice(1).trim());
+          .flatMap((line) => /^│ │ ([-+].*)$/.exec(line)?.slice(1) ?? [])
+          .filter((line) => !/^(?:---|\+\+\+) [ab]\//.test(line) && line.slice(1).trim());
         if (theirs.has(file) && changed.every((line) => line.slice(1).trim() === '"use client"')) upstream.add(file);
         else asked.push(`${name}: ${file}\n    ${changed.join("\n    ")}`);
       }
