@@ -25,6 +25,7 @@ declare class Facet<I, O = readonly I[]> {
     get(state: EditorState): O;
     of(value: I): Extension;
     compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
+    computeN(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => readonly I[]): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
@@ -473,6 +474,7 @@ declare class Facet<I, O = readonly I[]> {
     get(state: EditorState): O;
     of(value: I): Extension;
     compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
+    computeN(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => readonly I[]): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }

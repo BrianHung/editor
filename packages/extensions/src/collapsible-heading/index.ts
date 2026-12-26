@@ -1,11 +1,11 @@
-import { type Command, deleteBackward, inputRule, nodeSpecs, type Extension } from "@editor-components/core";
+import { type Command, deleteBackward, inputRule, nodeSpecs, sameFor, type Extension } from "@editor-components/core";
 import { Fragment, type Node, NodeRange, type NodeSpec } from "prosemirror-model";
 import { type EditorState, type Transaction, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "../utils/schema";
 import { lineOf } from "../utils/structure";
 import { heading } from "../heading";
 
-import { blockType, turnInto } from "../block-types";
+import { type BlockType, blockType, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { liftTarget } from "prosemirror-transform";
 import { folding } from "../list/fold";
@@ -151,23 +151,29 @@ export function collapsibleHeading(): Extension {
           return wrapInToggleHeading(tr, start, headingAttrsOf($start.parent).level) ? tr : null;
         }),
     ),
-    ...[1, 2, 3, 4].map((level) =>
-      blockType.of({
-        id: `toggle-heading-${level}`,
-        title: `Toggle heading ${level}`,
-        description: `Hide content inside ${["a large", "a medium", "a small", "the smallest"][level - 1]} heading.`,
-        group: "text",
-        keywords: [`h${level}`, "collapse", "expand", "fold"],
-        icon: `toggleHeading${level}`,
-        markdown: `${"#".repeat(level)} >`,
-        node: "toggle_heading",
-        turnInto: turnInto(setToggleHeading({ level }), { into: "toggle_heading", children: true }),
-        active: (state) => isToggleHeading(state, level),
-      }),
-    ),
+    // A toggle heading for each level the headings offer, so none is offered that `heading` isn't.
+    blockType.computeN([heading.maxLevel], (ctx) => Array.from({ length: ctx.facet(heading.maxLevel) }, (_, i) => toggleHeadingType(i + 1))),
     collapsibleHeading.markdown,
   ]);
 }
+
+const SIZES = ["a large", "a medium", "a small", "the smallest", "the smallest", "the smallest"];
+
+/** The block type of a toggle heading of `level`, made once for each. */
+const toggleHeadingType = sameFor(
+  (level: number): BlockType => ({
+    id: `toggle-heading-${level}`,
+    title: `Toggle heading ${level}`,
+    description: `Hide content inside ${SIZES[level - 1]} heading.`,
+    group: "text",
+    keywords: [`h${level}`, "collapse", "expand", "fold"],
+    icon: `toggleHeading${level}`,
+    markdown: `${"#".repeat(level)} >`,
+    node: "toggle_heading",
+    turnInto: turnInto(setToggleHeading({ level }), { into: "toggle_heading", children: true }),
+    active: (state) => isToggleHeading(state, level),
+  }),
+);
 
 /** Toggle headings as a container holding the heading and its blocks: `:::toggle`, `## Heading`, the blocks, `:::`. */
 collapsibleHeading.markdown = markdownRule.of({
