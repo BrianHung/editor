@@ -45,3 +45,9 @@ nav[aria-label="Docs"] a {
     padding-top: 3rem;
   }
 }
+
+/* A preview is the box its demo works in: a toolbar or menu over the demo's selection stays inside
+   it (what it scrolls in, `scrollerOf`) rather than cover the sidebar beside it. */
+[data-slot="preview"] {
+  overflow-y: auto;
+}

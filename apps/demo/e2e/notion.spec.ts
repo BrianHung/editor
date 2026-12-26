@@ -268,6 +268,8 @@ test("the selection panel opens after the selection's end", async ({ page }) => 
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("menuitemradio", { name: /^Text/ })).toBeFocused();
   await page.keyboard.press("Escape");
+  await expect(bar.getByRole("button", { name: "Turn into: Text" })).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
   // "More" holds the marks the grid has no room for.
   await bar.getByRole("button", { name: "More formatting" }).click();

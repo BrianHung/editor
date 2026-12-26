@@ -36,8 +36,6 @@ export interface BlockMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
   className?: string | undefined;
   /** Classes for the menu's popup. */
   contentClassName?: string | undefined;
-  /** Where focus goes when Escape closes a menu the keys opened: back to the text (the default), or its button. */
-  escapeTo?: "button" | "text" | undefined;
   /** Which side of the button the menu opens on, and how far from it. */
   side?: "top" | "bottom" | "right" | undefined;
   /** The gap between the button and the menu, in pixels. Default 6. */
@@ -59,9 +57,8 @@ export interface BlockMenuProps extends Omit<ComponentProps<typeof Toolbar.Butto
 /**
  * A toolbar button that opens a Base UI menu of the editor's block types (`useBlockChoices`): every
  * one "Turn into" can make, or those of `ids` (the lists). Picking one runs its `turnInto` and puts
- * focus back in the text, and so does Escape: the next Escape then
- * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
- * menu the keys opened goes back to its button instead (`EditorMenu`'s), as in a toolbar that stays.
+ * focus back in the text. Escape in a menu the keys opened goes back to its button, as every
+ * toolbar menu's does (`EditorMenu`'s), and Escape on the toolbar then goes back to the text.
  */
 export function BlockMenu({
   label,
@@ -70,7 +67,6 @@ export function BlockMenu({
   trigger,
   className = toolbarButton,
   contentClassName,
-  escapeTo = "text",
   side = "bottom",
   sideOffset = 6,
   openOnHover = side === "right",
@@ -98,7 +94,7 @@ export function BlockMenu({
     </Toolbar.Button>
   );
   return (
-    <EditorMenu escapeTo={escapeTo}>
+    <EditorMenu>
       {tooltip ? <EditorTooltip label={label}>{button}</EditorTooltip> : button}
       <EditorMenuContent
         {...partProps}
@@ -159,7 +155,7 @@ export function ToolbarMenu({
   const say = usePhrase();
   const name = label ?? say("More");
   return (
-    <EditorMenu escapeTo="text">
+    <EditorMenu>
       <EditorTooltip label={name}>
         <Toolbar.Button
           data-slot="toolbar-menus-menu"

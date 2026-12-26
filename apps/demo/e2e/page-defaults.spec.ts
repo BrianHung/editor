@@ -33,7 +33,7 @@ async function selectWord(page: Page) {
 }
 
 test("Escape leaves the toolbar menu, then the toolbar", async ({ page }) => {
-  // Escape leaves the toolbar's menu for the text, and the next one closes the toolbar and selects the block
+  // Escape leaves a menu the pointer opened for the text, and one the keys opened for its button, then the text; the next one closes the toolbar and selects the block
   const text = textOf(page);
   const line = await selectWord(page);
   const toolbar = page.locator("[data-slot=bubble-menu]");
@@ -49,7 +49,7 @@ test("Escape leaves the toolbar menu, then the toolbar", async ({ page }) => {
   await expect(toolbar).toHaveCount(0);
   await expect(line).toHaveAttribute("data-block-selected", "");
 
-  // Opened by the keys: the same two presses.
+  // Opened by the keys: back to its button first.
   await selectWord(page);
   await page.keyboard.press("Alt+F10");
   await expect(turnInto).toBeFocused();
@@ -58,6 +58,8 @@ test("Escape leaves the toolbar menu, then the toolbar", async ({ page }) => {
   expect(Number(ring?.[1])).toBeLessThan(0.66);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(turnInto).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
   await page.keyboard.press("Escape");

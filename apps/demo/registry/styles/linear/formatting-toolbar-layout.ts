@@ -26,10 +26,11 @@ export interface FormattingToolbarLayout {
 }
 
 /**
- * Linear's toolbar: centred over the selection at once, with no lines between its buttons: text style, lists, bold, italic, code, highlight, link and the rest under More.
+ * Linear's toolbar: centred over the selection once it has rested, as every look's does, with no lines
+ * between its buttons: text style, lists, bold, italic, code, highlight, link and the rest under More.
  */
 export const formattingToolbarLayout: FormattingToolbarLayout = {
   placement: "above",
-  settle: 0,
+  settle: 220,
   groups: [["text-style", "list", "strong", "em", "code", "highlight", "link", "more", "comment", "actions"]],
 };

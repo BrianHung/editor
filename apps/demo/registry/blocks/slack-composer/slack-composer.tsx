@@ -199,7 +199,6 @@ function Formatting() {
         ids={TEXT_STYLES}
         looks={TEXT_LOOKS}
         side="top"
-        escapeTo="button"
         trigger={() => <EditorIcons.paragraph className="size-4 w-4.5 h-4.5 cn-slack-composer-formatting-icon" />}
       />
       <ToolbarSeparator />
