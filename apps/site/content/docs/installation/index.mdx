@@ -76,7 +76,7 @@ export default function Page() {
 
 The editor's menus and tooltips open next to the selection, a link or a block, not a trigger button. shadcn/ui's content components can't take such an anchor, so `@editor/editor-popover` adds one, leaving your files unchanged. `EditorPopoverContent`, `EditorMenuContent` and `EditorTooltip` wrap Base UI's popup in a positioner that takes an `anchor`, collision props and the editor's portal container.
 
-`EditorTooltipProvider` is your `TooltipProvider` with a `side`. Its `delay`, 330 ms by default, sets how long tooltips wait:
+`EditorTooltipProvider` is your `TooltipProvider` with a `side`. Its `delay`, 500 ms by default, sets how long tooltips wait:
 
 ```tsx title="app/page.tsx"
 import { PageEditor } from "@/components/page-editor";

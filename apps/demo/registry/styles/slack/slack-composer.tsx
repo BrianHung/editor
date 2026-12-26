@@ -198,7 +198,7 @@ function Formatting() {
     <FormattingToolbar collapsible>
       <MarkButtons marks={["strong", "em", "underline", "strike"]} />
       <BlockMenu
-        label="Paragraph"
+        label="Text style"
         ids={TEXT_STYLES}
         looks={TEXT_LOOKS}
         side="top"

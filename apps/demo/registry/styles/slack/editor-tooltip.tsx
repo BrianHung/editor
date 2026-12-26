@@ -17,20 +17,32 @@ type Side = (typeof SIDES)[number];
 /** The side every `EditorTooltip` inside shows on, unless it says: a style whose hints sit under their buttons. */
 const DefaultSide = createContext<Side>("top");
 
+/**
+ * How long the pointer rests on a button before its hint shows, unless the hint says. The editor's
+ * own, not the app's `TooltipProvider`'s, which a shadcn/ui app sets to 0 for its sidebar: moving
+ * across a toolbar shouldn't spray hints.
+ */
+const HINT_DELAY = 500;
+const DefaultDelay = createContext(HINT_DELAY);
+
 export interface EditorTooltipProviderProps extends ComponentProps<typeof TooltipProvider> {
   /** Which side of their buttons the hints inside show on. Default `"top"`. */
   side?: Side | undefined;
+  /** How long the pointer rests on a button before its hint shows, in ms. Default 500. */
+  delay?: number | undefined;
 }
 
 /**
- * Your shadcn/ui `TooltipProvider` for the hints inside, its `delay` and `closeDelay` included, and
- * the side they show on: `<EditorTooltipProvider side="bottom" delay={330}>` for a page whose hints
- * sit under the toolbar, after a third of a second.
+ * Your shadcn/ui `TooltipProvider` for the hints inside, its `closeDelay` included, with the side
+ * they show on and how long they wait: `<EditorTooltipProvider side="bottom" delay={330}>` for a
+ * page whose hints sit under the toolbar, after a third of a second.
  */
-export function EditorTooltipProvider({ side = "top", ...props }: EditorTooltipProviderProps) {
+export function EditorTooltipProvider({ side = "top", delay = HINT_DELAY, ...props }: EditorTooltipProviderProps) {
   return (
     <DefaultSide.Provider value={side}>
-      <TooltipProvider {...props} />
+      <DefaultDelay.Provider value={delay}>
+        <TooltipProvider delay={delay} {...props} />
+      </DefaultDelay.Provider>
     </DefaultSide.Provider>
   );
 }
@@ -101,7 +113,7 @@ export interface EditorTooltipProps extends Omit<TooltipPrimitive.Popup.Props, "
   keys?: readonly string[] | undefined;
   /** Which side of the trigger it shows on. Unset, the nearest `EditorTooltipProvider`'s, or above. */
   side?: Side | undefined;
-  /** How long the pointer rests on the button before it shows, in ms. Unset, your `TooltipProvider`'s `delay`, or 600. */
+  /** How long the pointer rests on the button before it shows, in ms. Unset, the nearest `EditorTooltipProvider`'s, or 500. */
   delay?: number | undefined;
   /** The button it describes. It keeps its own aria-label; the tooltip only shows. */
   children: ReactElement;
@@ -129,6 +141,7 @@ function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { comm
 
 function Hint({ label, keys, aria, side, delay, className, children, ...props }: Omit<EditorTooltipProps, "command"> & { aria: string | undefined }) {
   const defaultSide = useContext(DefaultSide);
+  const defaultDelay = useContext(DefaultDelay);
   const [open, setOpen] = useState(false);
   return (
     <Tooltip
@@ -144,7 +157,7 @@ function Hint({ label, keys, aria, side, delay, className, children, ...props }:
         setOpen(next);
       }}
     >
-      <TooltipTrigger delay={delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
+      <TooltipTrigger delay={delay ?? defaultDelay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
       {/* The gap is the popup's margin, so a style sets it from CSS. */}
       <EditorPositioner parts={TooltipPrimitive} side={side ?? defaultSide} sideOffset={0}>
         <TooltipPrimitive.Popup

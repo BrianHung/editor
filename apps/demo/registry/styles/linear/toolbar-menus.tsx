@@ -88,7 +88,8 @@ export function BlockMenu({
     <Toolbar.Button
       data-slot="toolbar-menus-block-menu"
       render={<EditorMenuTrigger openOnHover={openOnHover} render={<Button variant="ghost" />} />}
-      aria-label={current ? `${label}: ${current.label}` : label}
+      // The menu, then what the line is now, unless that is the menu's own name.
+      aria-label={current && current.label !== label ? `${label}: ${current.label}` : label}
       className={className}
       {...props}
     >

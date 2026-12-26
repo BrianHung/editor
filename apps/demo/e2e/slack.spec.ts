@@ -87,7 +87,7 @@ test("message box: Shift+Enter lists; ## and ¶ headings", async ({ page }) => {
   await page.keyboard.type("## Plan");
   await expect(box.locator("h2")).toHaveText("Plan");
 
-  await slack.getByRole("button", { name: "Paragraph" }).click();
+  await slack.getByRole("button", { name: "Text style: Medium heading", exact: true }).click();
   const styles = page.getByRole("menu");
   await expect(styles.getByRole("menuitemradio", { name: "Medium heading" })).toHaveAttribute("aria-checked", "true");
   await styles.getByRole("menuitemradio", { name: "Big heading" }).click();

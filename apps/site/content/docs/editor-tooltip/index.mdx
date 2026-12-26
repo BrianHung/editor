@@ -79,7 +79,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 </EditorTooltip>;
 ```
 
-`EditorTooltipProvider` is your `TooltipProvider`, plus the side its hints show on. Here, hints wait 330 ms and show below:
+Hints wait 500 ms before they show, whatever your app's `TooltipProvider` sets, so moving the pointer across a toolbar doesn't show each one. `EditorTooltipProvider` is your `TooltipProvider`, with the side its hints show on and how long they wait. Here, hints wait 330 ms and show below:
 
 ```tsx
 import { PageEditor } from "@/components/page-editor";
