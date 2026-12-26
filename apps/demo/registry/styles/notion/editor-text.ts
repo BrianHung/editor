@@ -130,8 +130,8 @@ const boxed = "not-data-in:mx-(--text-inset,2px) not-data-in:mt-[calc(var(--edit
 const bullets = cn(
   "[--list-bullet:var(--list-bullet-1)]",
   "[--list-bullet-1:var(--list-bullet-in-2,disc)] [--list-bullet-2:var(--list-bullet-in-3,circle)]",
-  // a small square, smaller than `square`, as a marker string: a @counter-style would need a stylesheet
-  "[--list-bullet-3:var(--list-bullet-in-1,'▪')]",
+  // a square; Notion's is the smaller ▪, which needs a @counter-style a registry item can't write
+  "[--list-bullet-3:var(--list-bullet-in-1,square)]",
 );
 const numbers = cn(
   "[--list-number:var(--list-number-1)]",
