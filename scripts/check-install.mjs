@@ -30,6 +30,8 @@
 //   does prosemirror-view or react-prosemirror saved at another version than the registry's, a
 //   second prosemirror-view after any install or `shadcn add` (in every check, `--quick` too), or
 //   the built CSS putting Tailwind's utilities under the editor's.
+// - One after another: in a fresh app, the Editor item, then every other item's `add` as a dry run
+//   with no TTY, which must write what the first wrote: no file it would ask to overwrite.
 // - Recipes: each app recreation (`notion-page`, `slack-composer`, …) added alone to a fresh app with
 //   npm, as its docs page says, then a page that renders it type-checked and built. The fresh apps
 //   are one app installed once and cloned (copy-on-write where the disk can), as the install before
@@ -276,8 +278,11 @@ try {
     npm_config_fund: "false",
     npm_config_update_notifier: "false",
   });
-  /** Runs `cmd`, echoing it; fails if it fails, or if the tree didn't resolve (the CLI may carry on). */
-  async function run(cmd, args, cwd, pm = "npm") {
+  /**
+   * Runs `cmd`, echoing it unless `quiet`, and resolves to what it printed; fails if it fails, or if
+   * the tree didn't resolve (the CLI may carry on).
+   */
+  async function run(cmd, args, cwd, pm = "npm", { quiet = false } = {}) {
     const line = [cmd.split("/").at(-1), ...args].join(" ");
     // Apps run side by side: each command's output comes whole, under the app it is for.
     const where = cwd === work ? "" : `[${basename(cwd)}] `;
@@ -288,9 +293,10 @@ try {
       if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
     });
-    process.stdout.write(`\n${where}$ ${line} (${((Date.now() - started) / 1000).toFixed(0)}s)\n${stdout}${stderr}`);
+    if (!quiet) process.stdout.write(`\n${where}$ ${line} (${((Date.now() - started) / 1000).toFixed(0)}s)\n${stdout}${stderr}`);
     if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
+    return stdout + stderr;
   }
   // The quick check trusts the cache's metadata for what isn't ours; the full one asks, as a new app would.
   const install = async (dir, pm = "npm") => {
@@ -434,6 +440,46 @@ try {
           "allowBuilds:\n  esbuild: true\n  sharp: true\n  '@tailwindcss/oxide': true\n  unrs-resolver: true\n",
       );
     return dir;
+  }
+
+  /**
+   * Items added one after another, as a reader follows the docs: after the Editor item, each other
+   * item's `add` would write every file the first wrote byte for byte, so the CLI never asks to
+   * overwrite one, which with no TTY (a script, CI) it skips without a word. Each is a dry run, from
+   * an app with no TTY. A shadcn/ui file of its own whose only change is its leading `"use client"`
+   * is said and let pass: the CLI strips that line from every other such file in a run, by a global
+   * RegExp's `lastIndex` (@shadcn/registry's transform-rsc), so which it keeps depends on the order.
+   */
+  async function oneAfterAnother(base) {
+    const dir = join(work, "one-after-another");
+    await clone(base, dir);
+    await run(shadcnBin, ["add", "@editor/editor", "--yes"], dir);
+    const { items } = json(join(registry, "registry.json"));
+    // shadcn/ui's own files, which the items name bare (`popover`), at the path the CLI puts them.
+    const theirs = new Set(
+      items
+        .flatMap((item) => item.registryDependencies ?? [])
+        .filter((dep) => !dep.includes("/"))
+        .map((dep) => `src/components/ui/${dep}.tsx`),
+    );
+    const asked = [];
+    const upstream = new Set();
+    for (const { name } of items.filter((item) => item.name !== "editor")) {
+      const add = (...args) => run(shadcnBin, ["add", `@editor/${name}`, ...args], dir, "npm", { quiet: true });
+      for (const [, file] of (await add("--dry-run")).matchAll(/~ (\S+)\s+overwrite/g)) {
+        const changed = (await add("--diff", file))
+          .split("\n")
+          .map((line) => line.replace(/^[│\s]*/, ""))
+          .filter((line) => /^[-+](?![-+]{2} [ab]\/)/.test(line) && line.slice(1).trim());
+        if (theirs.has(file) && changed.every((line) => line.slice(1).trim() === '"use client"')) upstream.add(file);
+        else asked.push(`${name}: ${file}\n    ${changed.join("\n    ")}`);
+      }
+    }
+    if (upstream.size)
+      console.log(`\none after another: shadcn/ui's ${[...upstream].join(", ")} differ only in their leading "use client", the CLI's own (transform-rsc)`);
+    if (asked.length) throw new Error(`Added after the Editor item, these would ask to overwrite a file the first add wrote:\n  ${asked.join("\n  ")}`);
+    console.log(`\none after another: after the Editor item, ${items.length - 1} items each write what was there`);
+    tidy(dir);
   }
 
   /** The built app at `dir` served by `vite preview` (or `next start`), and a browser, for `use(browser, url)`; both stopped after. */
@@ -840,8 +886,9 @@ try {
       // Each recipe's fresh app is this one, installed once, before any item is added.
       const base = shadcnApp("recipe-app", "export default function Page() {\n  return null;\n}\n");
       await slot(timed("recipe app", () => install(base)));
-      await settled(
-        Object.entries(RECIPES).map(([block, recipePage]) =>
+      await settled([
+        slot(timed("one item after another", () => oneAfterAnother(base).then(() => planned.done("one item after another")))),
+        ...Object.entries(RECIPES).map(([block, recipePage]) =>
           slot(
             timed(`recipe ${block}`, async () => {
               const dir = join(work, `recipe-${block}`);
@@ -855,7 +902,7 @@ try {
             }),
           ),
         ),
-      );
+      ]);
       tidy(base);
     },
   };
@@ -875,7 +922,7 @@ try {
       name === "registry"
         ? REGISTRY_APPS.map(({ pm, template }) => `registry ${template}-${pm}`)
         : name === "recipes"
-          ? Object.keys(RECIPES).map((block) => `recipe ${block}`)
+          ? ["one item after another", ...Object.keys(RECIPES).map((block) => `recipe ${block}`)]
           : [name],
     ),
   );
