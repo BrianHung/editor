@@ -24,11 +24,13 @@ test("a toolbar menu returns focus to the text", async ({ page }) => {
   await expect(text.locator("h3")).toHaveText(/^Type/);
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("Type");
 
-  // Opened by the keys: Escape goes back to the text too, as in Notion, and so does a pick.
+  // Opened by the keys: Escape goes back to its button, as in Notion, then to the text; a pick goes to the text.
   await page.keyboard.press("Alt+F10");
   await expect(turnInto).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(heading).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(turnInto).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
   await page.keyboard.press("Alt+F10");
@@ -64,6 +66,9 @@ test("a toolbar's menu walks by keys; Tab goes on after the text", async ({ page
   await expect.poll(focused).toBe(names.at(-1)?.trim());
   await page.keyboard.press("Home");
   await expect.poll(focused).toBe(names[0]?.trim());
+  // Escape goes back to the menu's button, then out of the toolbar to the text.
+  await page.keyboard.press("Escape");
+  await expect(toolbar.getByRole("button", { name: /^Turn into/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
 
