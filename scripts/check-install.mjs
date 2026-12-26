@@ -18,7 +18,8 @@
 //   shadcn CLI adds the Installation page's item (the page editor), the Message Composer's and the
 //   Link Popover's, and the Recipes page's block, then a page renders the page editor, the message
 //   composer and the block, and the app's own `build` type-checks and builds it. No file the CLI
-//   wrote is edited. The Vite app with npm then adds every other item, so each one's imports
+//   wrote is edited, the CSS file included: with npm, each app is served and must show the CSS the
+//   items wrote applied (`stylesApplied`). The Vite app with npm then adds every other item, so each one's imports
 //   type-check against what the rest installed, and is served showing the page editor and the Notion
 //   block, screenshotted light and under shadcn's own `.dark` with no `color-scheme`: it fails unless
 //   both are dark there (`parity`), then shows the Editor item alone, typed in, a word made bold and
@@ -407,8 +408,8 @@ try {
     return dir;
   }
 
-  /** The built app at `dir` served by `vite preview`, and a browser, for `use(browser, url)`; both stopped after. */
-  async function inBrowser(dir, name, use) {
+  /** The built app at `dir` served by `vite preview` (or `next start`), and a browser, for `use(browser, url)`; both stopped after. */
+  async function inBrowser(dir, name, use, template = "vite") {
     const { chromium } = await import("playwright");
     // CI's build job installs no browsers (the e2e job's are on another machine); a no-op where they are
     if (process.env.CI || !existsSync(chromium.executablePath())) {
@@ -416,15 +417,16 @@ try {
       await run("npx", ["playwright", "install", ...deps, "chromium"], root);
     }
     const port = 4800 + Math.floor(Math.random() * 400);
-    const preview = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { cwd: dir, env: env("npm"), stdio: "ignore", detached: true });
+    const serve = template === "next" ? ["next", "start", "--port", String(port)] : ["vite", "preview", "--port", String(port), "--strictPort"];
+    const preview = spawn(join(dir, "node_modules/.bin", serve[0]), serve.slice(1), { cwd: dir, env: env("npm"), stdio: "ignore", detached: true });
     let browser;
     try {
       // ready when it answers: what vite prints differs where colors are forced (CI bolds the port)
       let exited;
       preview.on("exit", (code) => (exited = code ?? "signal"));
       for (const start = Date.now(); ; await new Promise((r) => setTimeout(r, 250))) {
-        if (exited !== undefined) throw new Error(`${name}: vite preview exited (${exited})`);
-        if (Date.now() - start > 60_000) throw new Error(`${name}: vite preview didn't start`);
+        if (exited !== undefined) throw new Error(`${name}: ${serve[0]} exited (${exited})`);
+        if (Date.now() - start > 60_000) throw new Error(`${name}: ${serve[0]} didn't start`);
         const answered = await fetch(`http://localhost:${port}/`).then(
           (r) => r.ok,
           () => false,
@@ -439,6 +441,42 @@ try {
         process.kill(-preview.pid, "SIGTERM");
       } catch {}
     }
+  }
+
+  /**
+   * The CSS the CLI wrote, applied in the stock app with no file edited by hand: the page editor's
+   * grid (its item's CSS), the editor's variables (init's imports) and the text's classes (Tailwind
+   * found `components/editor-text.ts`, so a heading is larger than its paragraph).
+   */
+  async function stylesApplied(dir, name, template) {
+    await inBrowser(
+      dir,
+      name,
+      async (browser, url) => {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+        await page.goto(url);
+        const text = page.locator('[data-slot="editor-content"][data-page]').first();
+        await text.waitFor({ timeout: 30_000 });
+        const styles = await text.evaluate((element) => {
+          const size = (selector) => Number.parseFloat(getComputedStyle(element.querySelector(selector) ?? element).fontSize);
+          return {
+            display: getComputedStyle(element).display,
+            selected: getComputedStyle(element).getPropertyValue("--editor-selected").trim(),
+            heading: size("h1"),
+            paragraph: size("p"),
+          };
+        });
+        await page.close();
+        const unstyled = [
+          styles.display !== "grid" && `the page isn't a grid (display: ${styles.display}): the page editor's CSS is missing`,
+          !styles.selected && "--editor-selected is unset: init's imports are missing",
+          !(styles.heading > styles.paragraph) && `a heading is ${styles.heading}px beside ${styles.paragraph}px text: the text's classes aren't built`,
+        ].filter(Boolean);
+        if (unstyled.length) throw new Error(`${name}: as the CLI left it, ${unstyled.join("; ")}`);
+      },
+      template,
+    );
+    console.log(`\n${name}: the CSS the CLI wrote is applied`);
   }
 
   /**
@@ -609,8 +647,24 @@ try {
         "@tailwindcss/vite": "^4.0.0",
         ...Object.fromEntries(["@base-ui/react", "class-variance-authority", "lucide-react"].map((dep) => [dep, installed(dep)])),
       };
+      // The CSS each item's Manual tab lists: its `@import`s after the page's, its rules after those.
+      const imports = [];
+      const rules = [];
+      const cssText = (css, indent = "") =>
+        Object.entries(css)
+          .map(([key, value]) =>
+            typeof value === "string"
+              ? `${indent}${key}: ${value};`
+              : key.startsWith("@") && !Object.keys(value).length
+                ? `${indent}${key};`
+                : `${indent}${key} {\n${cssText(value, `${indent}  `)}\n${indent}}`,
+          )
+          .join("\n");
       for (const name of needed) {
         const item = json(join(registry, `${name}.json`));
+        for (const [key, value] of Object.entries(item.css ?? {}))
+          if (key.startsWith("@import")) imports.push(`${key};`);
+          else if (!key.startsWith("@layer ") || Object.keys(value).length) rules.push(cssText({ [key]: value }));
         for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));
         for (const file of item.files) {
           const folder = { "registry:ui": "src/components/ui", "registry:lib": "src/lib" }[file.type] ?? "src/components";
@@ -621,8 +675,8 @@ try {
         ...components,
         "vite.config.ts": VITE_TAILWIND,
         "src/lib/utils.ts": UTILS,
-        // under app/, as the page names it, so its import of ../components/editor.css finds init's file
-        "src/app/globals.css": sample("installation", "## Components", "app/globals.css"),
+        // under app/, as the page names it
+        "src/app/globals.css": [sample("installation", "## Components", "app/globals.css").trimEnd(), ...new Set(imports), "", ...rules, ""].join("\n"),
         "src/page.tsx": sample("installation", "## Components", "app/page.tsx"),
         "src/main.tsx": main("app/globals.css"),
       });
@@ -668,6 +722,7 @@ try {
               layered(dir);
             };
             await built();
+            if (pm === "npm") await stylesApplied(dir, name, template);
             if (template === "vite" && pm === "npm") {
               await shadcn(all);
               await built();
