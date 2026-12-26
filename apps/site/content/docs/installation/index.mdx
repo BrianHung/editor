@@ -27,7 +27,7 @@ For a new project, add `--template next` or `--template vite` and `--name`, and 
 
 <Step title="Name the registry in components.json.">
 
-Add it once, as the namespace `@editor`:
+Add it once, as the namespace `@editor`, to the `registries` your `components.json` has. A new Vite app's starts empty, `"registries": {}`: put the line inside it.
 
 ```json title="components.json"
 {
@@ -43,6 +43,12 @@ Add it once, as the namespace `@editor`:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
+Then show it on a page:
+
+<TabPanels label="Framework">
+
+<TabPanel label="Next.js">
+
 ```tsx title="app/page.tsx"
 import { PageEditor } from "@/components/page-editor";
 
@@ -51,6 +57,23 @@ export default function Page() {
   return <PageEditor className="mx-auto max-w-3xl py-12 pl-10" defaultContent="<h1>Launch plan</h1><p></p>" />;
 }
 ```
+
+</TabPanel>
+
+<TabPanel label="Vite">
+
+```tsx title="src/App.tsx"
+import { PageEditor } from "@/components/page-editor";
+
+export default function App() {
+  // The block handle sits in the gutter to the left of the text, so leave it room.
+  return <PageEditor className="mx-auto max-w-3xl py-12 pl-10" defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+</TabPanel>
+
+</TabPanels>
 
 </Step>
 

@@ -5,6 +5,7 @@ import { Editor as Parts, usePhrase } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import type { ComponentProps, ReactNode } from "react";
 import { editorText } from "@/components/editor-text";
+import { cn } from "@/lib/utils";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, openLink } from "@/components/ui/link-popover";
@@ -40,8 +41,11 @@ export function Editor({ extensions, defaultContent, onDocChange, children, ...p
   );
 }
 
-/** The text, "Text" to a screen reader unless labelled. */
-function Text({ "aria-label": label, ...props }: ComponentProps<typeof Parts.Content>) {
+/**
+ * The text, "Text" to a screen reader unless labelled. Its start is the handle's gutter (`ps-10`),
+ * so the handle is inside the editor wherever it is put; `ps-0` in `className` gives the room back.
+ */
+function Text({ "aria-label": label, className, ...props }: ComponentProps<typeof Parts.Content>) {
   const say = usePhrase();
-  return <Parts.Content aria-label={label ?? say("Text")} {...props} />;
+  return <Parts.Content aria-label={label ?? say("Text")} className={cn("ps-10", className)} {...props} />;
 }
