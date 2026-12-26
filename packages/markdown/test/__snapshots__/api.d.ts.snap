@@ -29,6 +29,7 @@ declare class Markdown {
     constructor(schema: Schema, rules: readonly MarkdownRule[]);
     serialize(doc: Node): string;
     parse(text: string): Node;
+    parseSlice(text: string): Slice;
 }
 declare function markdownOf(state: EditorState): Markdown;
 declare const markdownSlice: (state: EditorState, text: string) => Slice;
