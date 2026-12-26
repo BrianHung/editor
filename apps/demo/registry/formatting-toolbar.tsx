@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
-export { commandOf, useRunnable } from "@/components/ui/block-types";
+export { choiceItems, commandOf } from "@/components/ui/block-types";
 export {
   BlockTypeButton,
   type BlockTypeButtonProps,

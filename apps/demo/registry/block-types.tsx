@@ -3,7 +3,7 @@
 import { type BlockType, activeBlockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { useEditorState, usePhrase } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
-import type { Command } from "@editor-components/core";
+import type { Command, MenuItem } from "@editor-components/core";
 import { type ReactNode, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
 
@@ -109,15 +109,12 @@ export const currentChoice = <C extends BlockChoice>(state: EditorState, choices
 /** What picking a block type in a menu runs: its `turnInto`, or for one that only goes in, its `insert`. */
 export const commandOf = (choice: BlockChoice | undefined): Command | undefined => choice && (choice.type.turnInto ?? choice.type.insert);
 
-/** The ids of the choices whose commands can run now, by a dry run of each. */
-export const useRunnable = (choices: BlockChoice[], run: (state: EditorState, command: Command) => boolean = (state, command) => command(state)) =>
-  useEditorState(
-    (state) =>
-      choices
-        .filter((c) => {
-          const command = commandOf(c);
-          return !!command && run(state, command);
-        })
-        .map((c) => c.type.id),
-    (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
-  );
+/**
+ * The choices as menu items for `useMenuItems`, each named by its type's id and running its
+ * `commandOf`, or `target` of it: a block's own menu runs each on that block.
+ */
+export const choiceItems = (choices: readonly BlockChoice[], target: (command: Command) => Command = (command) => command): MenuItem[] =>
+  choices.flatMap((choice) => {
+    const command = commandOf(choice);
+    return command ? [{ name: choice.type.id, label: choice.label, run: target(command) }] : [];
+  });

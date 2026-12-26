@@ -1,11 +1,12 @@
 // slack's copy of registry/toolbar-menus.tsx, written by `npm run build:styles` from it and registry/styles/slack.ts: edit those.
 "use client";
 
-import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import type { MenuItem } from "@editor-components/core";
+import { useCommandState, useEditorState, useMenuItems, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { type BlockChoice, type BlockLooks, commandOf, currentChoice, useBlockChoices, useRunnable } from "@/components/ui/block-types";
+import { type BlockChoice, type BlockLooks, choiceItems, currentChoice, useBlockChoices } from "@/components/ui/block-types";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/registry/styles/slack/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { EditorTooltip, KeyNames, keyLabels } from "@/registry/styles/slack/editor-tooltip";
@@ -79,7 +80,6 @@ export function BlockMenu({
   ...props
 }: BlockMenuProps) {
   const partProps = useContext(BubblePart);
-  const view = useEditorView();
   const items = useBlockChoices({ ids, looks });
   // A block that wraps text (a list, a quote) says more than the paragraph inside it.
   const current = useEditorState((state) => currentChoice(state, items));
@@ -108,37 +108,35 @@ export function BlockMenu({
         sideOffset={sideOffset}
         className={cn(toolbarMenu, contentClassName)}
       >
-        <EditorMenuRadioGroup
-          value={current?.type.id ?? null}
-          onValueChange={(value: string) => {
-            const command = commandOf(items.find((c) => c.type.id === value));
-            if (!view || !command) return;
-            command(view.state, view.dispatch, view);
-          }}
-        >
-          <ChoiceItems items={items} current={current?.type.id} shortcuts={shortcuts} />
-        </EditorMenuRadioGroup>
+        <Choices items={items} current={current?.type.id} shortcuts={shortcuts} />
       </EditorMenuContent>
     </EditorMenu>
   );
 }
 
-/** A menu's choices, each enabled while its command can run or it is the `current` one. Mounted only while the menu is open. */
-function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; current?: string | undefined; shortcuts?: boolean | undefined }) {
-  const runnable = useRunnable(items);
+/**
+ * A menu's choices as radio items (`useMenuItems`), each enabled while its command can run or it is
+ * the `current` one; picking one runs it. Mounted only while the menu is open.
+ */
+function Choices({ items, current, shortcuts }: { items: BlockChoice[]; current?: string | undefined; shortcuts?: boolean | undefined }) {
+  const states = useMenuItems(useMemo(() => choiceItems(items), [items]));
   const names = useContext(KeyNames);
-  return items.map((choice) => (
-    <EditorMenuRadioItem
-      key={choice.type.id}
-      value={choice.type.id}
-      disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
-      icon={choice.icon && <choice.icon className="size-4" />}
-      shortcut={choice.shortcut ?? (shortcuts && choice.type.shortcut ? keyLabels(choice.type.shortcut, names) : undefined)}
-      aria-label={choice.content ? choice.label : undefined}
-    >
-      {choice.content ?? choice.label}
-    </EditorMenuRadioItem>
-  ));
+  return (
+    <EditorMenuRadioGroup value={current ?? null} onValueChange={(value: string) => states.find((s) => s.item.name === value)?.run()}>
+      {items.map((choice) => (
+        <EditorMenuRadioItem
+          key={choice.type.id}
+          value={choice.type.id}
+          disabled={choice.type.id !== current && !states.find((s) => s.item.name === choice.type.id)?.enabled}
+          icon={choice.icon && <choice.icon className="size-4" />}
+          shortcut={choice.shortcut ?? (shortcuts && choice.type.shortcut ? keyLabels(choice.type.shortcut, names) : undefined)}
+          aria-label={choice.content ? choice.label : undefined}
+        >
+          {choice.content ?? choice.label}
+        </EditorMenuRadioItem>
+      ))}
+    </EditorMenuRadioGroup>
+  );
 }
 
 /**
@@ -180,36 +178,41 @@ export function ToolbarMenu({
   );
 }
 
+type MenuRowProps = Omit<ComponentProps<typeof EditorMenuItem>, "id">;
+
+/** An item as a `ToolbarMenu` row (`useCommandState`): a click runs it, and focus goes back to the text. */
+function CommandRow({ item, onClick, ...props }: MenuRowProps & { item: MenuItem }) {
+  const state = useCommandState(item);
+  return (
+    <EditorMenuItem
+      closeOnClick
+      disabled={!state.enabled}
+      onClick={(event) => {
+        onClick?.(event);
+        state.run();
+      }}
+      {...props}
+    />
+  );
+}
+
 /** A mark as a `ToolbarMenu` item: its icon and label, toggling it on the selection. Shown when the schema has it. */
 export function MarkItem({
   mark,
-  className,
-  onClick,
+  children,
   ...props
-}: Omit<ComponentProps<typeof EditorMenuItem>, "command"> & {
+}: Omit<MenuRowProps, "command"> & {
   /** The mark it toggles, by name: `"strong"`, `"code"`. */
   mark: string;
 }) {
-  const view = useEditorView();
   const [item] = useMarks([mark]);
   const say = usePhrase();
   if (!item) return null;
   const Icon = iconOf(item);
   return (
-    <EditorMenuItem
-      data-slot="toolbar-menus-mark-item"
-      closeOnClick
-      command={commandOfItem(item)}
-      icon={Icon && <Icon className="size-4" />}
-      className={className}
-      onClick={(event) => {
-        onClick?.(event);
-        if (view) item.run(view.state, view.dispatch, view);
-      }}
-      {...props}
-    >
-      {props.children ?? say(item.label)}
-    </EditorMenuItem>
+    <CommandRow data-slot="toolbar-menus-mark-item" item={item} command={commandOfItem(item)} icon={Icon && <Icon className="size-4" />} {...props}>
+      {children ?? say(item.label)}
+    </CommandRow>
   );
 }
 
@@ -217,33 +220,20 @@ export function MarkItem({
 export function BlockItem({
   id,
   label,
-  className,
-  onClick,
   ...props
-}: Omit<ComponentProps<typeof EditorMenuItem>, "id"> & {
+}: MenuRowProps & {
   /** The block type, by its id in the editor's block types. */
   id: string;
   /** The row's words; the block type's own label by default. */
   label?: string | undefined;
 }) {
-  const view = useEditorView();
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
-  const command = commandOf(choice);
-  if (!choice || !command) return null;
+  const item = useMemo(() => (choice ? choiceItems([choice])[0] : undefined), [choice]);
+  if (!choice || !item) return null;
   return (
-    <EditorMenuItem
-      data-slot="toolbar-menus-block-item"
-      closeOnClick
-      icon={choice.icon && <choice.icon className="size-4" />}
-      className={className}
-      onClick={(event) => {
-        onClick?.(event);
-        if (view) command(view.state, view.dispatch, view);
-      }}
-      {...props}
-    >
+    <CommandRow data-slot="toolbar-menus-block-item" item={item} icon={choice.icon && <choice.icon className="size-4" />} {...props}>
       {label ?? choice.label}
-    </EditorMenuItem>
+    </CommandRow>
   );
 }

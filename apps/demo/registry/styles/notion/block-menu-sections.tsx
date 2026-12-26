@@ -7,10 +7,10 @@ import { Command, StateEffect, modeOf, mode, Prec } from "@editor-components/cor
 import { addTransactionListener } from "@editor-components/core/binding";
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type Palette, color } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, usePhrase, useExtension, useCommand } from "@editor-components/react";
+import { useEditorState, useEditorView, usePhrase, useExtension, useCommand, useMenuItems } from "@editor-components/react";
 import type { Slice, Node } from "prosemirror-model";
 import { type ComponentProps, type ReactNode, useEffect, useState, createContext, useContext, useMemo, useRef, useLayoutEffect } from "react";
-import { type BlockChoice, commandOf, useRunnable, currentChoice, useBlockChoices } from "@/components/ui/block-types";
+import { type BlockChoice, choiceItems, commandOf, currentChoice, useBlockChoices } from "@/components/ui/block-types";
 import { rememberCodeLanguage } from "@/registry/styles/notion/code-language-menu";
 import { ColorItems } from "@/registry/styles/notion/color-menu";
 import {
@@ -763,12 +763,12 @@ export function ReviewItems({
 
 /** "Turn into"'s items, each enabled while its command can run on the block or it is the `current` kind. */
 function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockChoice[]; current: string | null }) {
-  const runnable = useRunnable(kinds, (state, command) => onBlock(block, command, { text: true })(state));
+  const states = useMenuItems(useMemo(() => choiceItems(kinds, (command) => onBlock(block, command, { text: true })), [kinds, block]));
   return kinds.map((choice) => (
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
-      disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
+      disabled={choice.type.id !== current && !states.find((s) => s.item.name === choice.type.id)?.enabled}
       icon={choice.icon && <choice.icon className={rowIcon} />}
     >
       {choice.label}
