@@ -2,6 +2,7 @@ import {
   contentAttributes,
   nodeAttr,
   plugin,
+  Prec,
   scrollerOf,
   ViewPlugin,
   type Command,
@@ -137,11 +138,12 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
 /**
  * Keep the caret `SCROLL_MARGIN` clear of the edges of the page's nearest scroller, scrolling only
  * that: ProseMirror's own scrolls every scrolling element around the editor, so a page embedded in a
- * scrolling document moved the document too. With no scroller of its own, the window is the page's,
- * and ProseMirror's scrolls it.
+ * scrolling document moved the document too. With no scroller of its own that overflows, the window
+ * is the page's, and ProseMirror's scrolls it.
  */
 function scrollWithin(view: EditorView): boolean {
-  const scroller = scrollerOf(view.dom);
+  // Unfocused (a menu has the focus), ProseMirror scrolls nothing, and neither does this.
+  const scroller = view.hasFocus() ? scrollerOf(view.dom, { overflowing: true }) : null;
   if (!scroller) return false;
   const caret = view.coordsAtPos(view.state.selection.head);
   const top = scroller.getBoundingClientRect().top + scroller.clientTop;
@@ -171,7 +173,8 @@ export function pageAttrs(): Extension {
       }),
     ),
     contentAttributes.of(pageDOMAttrs),
-    plugin.of(new Plugin({ props: { handleScrollToSelection: scrollWithin, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    // Lowest, in ProseMirror's own place: every other feature's handleScrollToSelection (a press held, find) is asked first.
+    Prec.lowest(plugin.of(new Plugin({ props: { handleScrollToSelection: scrollWithin, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } }))),
     plugin.of(pressKeepsPageStill),
     pageAttrs.markdown,
   ];
