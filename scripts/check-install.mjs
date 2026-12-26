@@ -456,7 +456,8 @@ try {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
         await page.goto(url);
         const text = page.locator('[data-slot="editor-content"][data-page]').first();
-        await text.waitFor({ timeout: 30_000 });
+        // the heading, not just the page: on a slow machine the server's empty page comes first
+        await text.locator("h1").first().waitFor({ timeout: 30_000 });
         const styles = await text.evaluate((element) => {
           const size = (selector) => Number.parseFloat(getComputedStyle(element.querySelector(selector) ?? element).fontSize);
           return {
