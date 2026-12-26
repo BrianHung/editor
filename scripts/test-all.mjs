@@ -17,10 +17,8 @@ const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const dirs = json(join(root, "package.json")).workspaces.flatMap((pattern) =>
   pattern.endsWith("/*") ? readdirSync(join(root, pattern.slice(0, -2))).map((name) => `${pattern.slice(0, -2)}/${name}`) : [pattern],
 );
-// `--skip <dir>` leaves a workspace out (the landing gate leaves out the docs site's checks).
-const skipped = process.argv.flatMap((value, i) => (process.argv[i - 1] === "--skip" ? [value] : []));
 const tested = dirs
-  .filter((dir) => existsSync(join(root, dir, "package.json")) && !skipped.includes(dir))
+  .filter((dir) => existsSync(join(root, dir, "package.json")))
   .map((dir) => ({ dir, test: json(join(root, dir, "package.json")).scripts?.test }))
   .filter(({ test }) => test)
   // The repo's own tests (the fuzz among them) are the longest: started first, with twice the workers,

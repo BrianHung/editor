@@ -20,14 +20,15 @@ const env = cacheEnv();
 const step = (name, command, extra = {}) => ({ name, command, env: extra });
 
 // The landing gate. The end-to-end tests run on the demo's sources, so they need no build. The docs
-// site's build prerenders every page, so a page whose data no longer fits its tables fails here.
+// site's build prerenders every page, so a page whose data no longer fits its tables fails here, and
+// its test, with the other workspaces', checks its redirects and type-checks its samples.
 const landing = [
   [
     [step("lint", "npm run check"), step("registry", "npm run check:registry")],
     [step("types", "npm run typecheck:fast"), step("site build", "npm run build -w site")],
   ],
   [
-    [step("unit", "node scripts/test-all.mjs --skip apps/site", { FUZZ_RUNS: env.FUZZ_RUNS ?? "50" })],
+    [step("unit", "node scripts/test-all.mjs", { FUZZ_RUNS: env.FUZZ_RUNS ?? "50" })],
     [
       step("e2e", "npm run test:e2e"),
       step("build", "npm run build:packages"),
