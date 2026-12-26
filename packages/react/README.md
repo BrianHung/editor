@@ -57,7 +57,7 @@ export function OwnEditor() {
 
 `useExtension` isn't available there; put the extension in your state. `useExtension(extension, { compartment })` swaps the compartment with a transaction, and swaps it in again when you set a new state.
 
-`extensions`, `schema` and `defaultContent` are read on mount. `extensions` is an extension or an array of them, so it can be written in place: `extensions={[basicSetup(), table()]}`. `schema` replaces the schema made from the extensions, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders HTML content empty until hydration; pass JSON (`doc.toJSON()`) to render it on the server.
+`extensions`, `schema` and `defaultContent` are read on mount. `extensions` is an extension or an array of them, so it can be written in place: `extensions={[basicSetup(), table()]}`. `schema` replaces the schema made from the extensions, such as a CRDT binding's; its document as `defaultContent` is used as is. A server renders the content too, HTML or JSON, so the first paint is the document the editor hydrates to.
 
 ### Hooks
 

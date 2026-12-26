@@ -128,7 +128,7 @@ The editor needs no stylesheet: it sets what editing needs on its elements. [Uns
 
 The ProseMirror packages are peer dependencies, which npm, pnpm and Yarn install for you.
 
-A server can't parse HTML content, so the editor renders empty until hydration. To render content on the server, pass ProseMirror JSON (`doc.toJSON()`).
+A server renders the content too, HTML or ProseMirror JSON, so the first paint matches the editor once it hydrates.
 
 ## Code splitting
 

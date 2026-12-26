@@ -4,11 +4,11 @@ import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-p
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { EditorContext } from "../context";
 import { Dispatcher } from "../dispatcher";
 import { untrackedInput } from "../untracked-input";
-import { type EditorChangeDetails, useAddedExtensions, useDeferredContent, useModeProp, useReadOnce, useRootDispatch } from "./hooks";
+import { type EditorChangeDetails, useAddedExtensions, useModeProp, useReadOnce, useRootDispatch } from "./hooks";
 
 export type { EditorChangeDetails } from "./hooks";
 
@@ -29,9 +29,9 @@ export interface RootProps {
    */
   schema?: Schema | undefined;
   /**
-   * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. HTML needs a DOM to parse,
-   * so a server renders the editor empty and the browser fills it in once it hydrates; pass JSON
-   * to render the content on the server too.
+   * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. A server renders it too
+   * (HTML is read there with linkedom, by the same `parseDOM` rules), so the first paint is the
+   * document the editor hydrates to.
    */
   defaultContent?: Content | undefined;
   /**
@@ -56,10 +56,6 @@ export interface RootProps {
   children?: ReactNode | undefined;
 }
 
-const subscribeNever = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
-
 /** Hands the mounted view up to the Root, which is outside the `<ProseMirror>` it renders. */
 function ViewBridge({ view }: { view: { current: EditorView | null } }) {
   useEditorEffect((mounted) => {
@@ -82,15 +78,11 @@ export function Root({ extensions: initial, schema, defaultContent, onDocChange,
   // The extensions as they were on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extensions set.
   const [extension] = useState(() => [mode({ mode: editorMode }), initial, extras.of([]), drawsComponents]);
-  // HTML can't be parsed on a server, and hydrating must render what the server did: until the
-  // editor is on the page in a browser, HTML content waits, and the document is empty.
-  const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
-  const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
   // The parts read the state react-prosemirror renders, which keeps one render reading one state
   // throughout (a node view drawn for a pasted block reads the document it is in). The newest state
   // applied, the dispatcher's, can be ahead of it, for a dispatch made before React draws the one before.
   const [state, setState] = useState(() => {
-    const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
+    const made = createState(extension, { schema, content: defaultContent });
     // One instance of each, so their state is kept: react-prosemirror keys its React node views with
     // the first; the second reads an edit the browser made itself, with no `beforeinput`.
     return made.reconfigure({ plugins: [...made.plugins, reactKeys(), untrackedInput()] });
@@ -98,7 +90,6 @@ export function Root({ extensions: initial, schema, defaultContent, onDocChange,
   const [dispatcher] = useState(() => new Dispatcher(setState, state));
   const view = useRef<EditorView | null>(null);
   const { dispatchTransaction, dispatch } = useRootDispatch(dispatcher, view, { onDocChange, onStateChange });
-  useDeferredContent(dispatcher, waiting ? defaultContent : undefined, onPage);
   const { addExtension, swaps } = useAddedExtensions(extras, dispatcher, dispatch);
   useModeProp(editorMode, dispatcher, dispatch);
   // Not `extensions`: an array written in place is a new one every render, and is read once as

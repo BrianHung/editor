@@ -45,8 +45,8 @@ export const commentOnBlock = (onComment: (view: EditorView) => void) => (block:
 /** Props for `PageEditor.Root`: `Editor.Root`'s, with the page's extensions in `setup` and yours added in `extensions`. */
 export interface PageEditorRootProps extends Omit<ComponentProps<typeof Editor.Root>, "extensions" | "defaultContent" | "onDocChange" | "mode" | "children"> {
   /**
-   * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
-   * server renders the editor empty; pass JSON to render the content on the server.
+   * The first document, as HTML or ProseMirror JSON, read on mount. A server renders it
+   * too, so the first paint is the document the editor hydrates to.
    */
   defaultContent?: DocContent | undefined;
   /** The page's extensions, `pageSetup()` unless given: pass `pageSetup({ … })` to configure it, or your own set to replace it. Read once. */

@@ -539,7 +539,7 @@ package's sources, on a code that isn't its package's, and on a code raised as t
 | `core/facet-cycle` | Error | <name> is computed from itself. |
 | `core/menu-item-threw` | Error | The menu item <…> threw when asked whether it applies. A command asked without a dispatch returns false where it can't run. |
 | `core/no-doc-node` | Error | No `doc` node: add doc() from @editor-components/extensions, or a `doc` in nodeSpecs.of(). |
-| `core/no-dom` | Error | <what> needs a DOM. On the server, pass the document as JSON instead. |
+| `core/no-dom` | Error | <what> needs a DOM, and this build has none: pass the document as JSON instead. |
 | `core/no-empty-doc` | RangeError | "<name>" can't be made empty: its content needs a node that can't be made by itself. |
 | `core/no-text-node` | Error | No `text` node: add doc() from @editor-components/extensions, or a `text` in nodeSpecs.of(). |
 | `core/no-transaction-log` | Error | addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions. |

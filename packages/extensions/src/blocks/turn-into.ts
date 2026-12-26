@@ -238,10 +238,8 @@ export function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray)
  * gives the marker back in one step.
  */
 export function followedBy(state: EditorState, tr: Transaction, command: Command): Transaction | null {
-  let next: Transaction | null = null;
-  command(state.apply(tr), (made) => void (next = made));
+  const next = made(state.apply(tr), undefined, command);
   if (!next) return null;
-  const { steps, selection } = next as Transaction;
-  for (const step of steps) tr.step(step);
-  return tr.setSelection(selection.getBookmark().resolve(tr.doc));
+  for (const step of next.steps) tr.step(step);
+  return tr.setSelection(next.selection.getBookmark().resolve(tr.doc));
 }

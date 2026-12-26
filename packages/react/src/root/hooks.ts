@@ -1,18 +1,16 @@
 import {
   type ChangeDetails,
   type Compartment,
-  type Content,
   type DiagnosticCode,
   type EditorMode,
   type Extension,
-  setContent,
   StateEffect,
   logWarning,
   mode,
 } from "@editor-components/core";
 import type { AppliedDispatch } from "@editor-components/core/binding";
 import type { Node } from "prosemirror-model";
-import { type EditorState, Selection, type Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useRef, useState } from "react";
 import { Swaps } from "../compartments";
@@ -60,24 +58,6 @@ export function useRootDispatch(dispatcher: Dispatcher, view: { readonly current
   );
   const dispatch = useCallback((tr: Transaction) => dispatcher.dispatch(view.current, tr, onChange), [dispatcher, view, onChange]);
   return { dispatchTransaction, dispatch };
-}
-
-/**
- * HTML content, which waits for a DOM to parse it in: a server renders the editor empty, and
- * hydrating must render what the server did. Once the editor is on the page it replaces the empty
- * document as the app's own write (`mode.markBookkeeping`), from the state the editor has, so its
- * plugins keep their state: the content is where the editor starts, not an edit to undo or suggest.
- */
-export function useDeferredContent(dispatcher: Dispatcher, waiting: Content | undefined, onPage: boolean) {
-  const pending = useRef(waiting);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the editor is first on the page.
-  useIsomorphicLayoutEffect(() => {
-    const content = pending.current;
-    if (content === undefined || !onPage) return;
-    pending.current = undefined;
-    const state = dispatcher.newest();
-    setContent(content)(state, (tr) => dispatcher.keep(state.apply(mode.markBookkeeping(tr.setSelection(Selection.atStart(tr.doc))))));
-  }, [onPage]);
 }
 
 /**

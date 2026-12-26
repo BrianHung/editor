@@ -419,17 +419,17 @@ test("extensions in place are read once; only a new schema warns", async () => {
   warn.mockRestore();
 });
 
-test("hydration matches, then fills content outside history", async () => {
-  // hydrating a server render of HTML content matches it, then fills in the content, outside the undo history
+test("HTML content hydrates as the server drew it", async () => {
+  // a server render of HTML content draws it, and hydrating matches it with nothing to undo
   const app = (
-    <Editor.Root extensions={extension} defaultContent={docOf(extension, ({ doc, p }) => doc(p("hello")))}>
+    <Editor.Root extensions={extension} defaultContent="<p>hello</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>
   );
   const container = document.createElement("div");
   document.body.append(container);
-  // As on a server, with no DOM to parse the HTML with.
+  // As on a server, with no page to parse the HTML with.
   const dom = Object.getOwnPropertyDescriptor(globalThis, "document")!;
   Object.defineProperty(globalThis, "document", { value: undefined, configurable: true });
   try {
@@ -437,6 +437,7 @@ test("hydration matches, then fills content outside history", async () => {
   } finally {
     Object.defineProperty(globalThis, "document", dom);
   }
+  expect(container.querySelector("[data-slot=editor-content] p")?.textContent).toBe("hello");
   const errors: unknown[] = [];
   await act(async () => {
     hydrateRoot(container, app, { onRecoverableError: (error) => errors.push(error) });

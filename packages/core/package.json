@@ -25,6 +25,17 @@
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#server-dom": {
+      "@editor-components/source": {
+        "browser": "./src/server-dom.browser.ts",
+        "default": "./src/server-dom.ts"
+      },
+      "types": "./dist/server-dom.d.ts",
+      "browser": "./dist/server-dom.browser.js",
+      "default": "./dist/server-dom.js"
+    }
+  },
   "exports": {
     ".": {
       "@editor-components/source": "./src/index.ts",
@@ -85,5 +96,8 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "dependencies": {
+    "linkedom": "^0.18.15"
   }
 }

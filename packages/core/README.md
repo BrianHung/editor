@@ -68,7 +68,7 @@ An array of extensions is an extension, nested as deep as you like, as in CodeMi
 | `phrases`, `phrase`, `Phrases` | Translations of every word the packages show or announce, and a phrase in a state's words. See [Phrases](#phrases). |
 | `textDirection`, `textDirection.at`, `Direction` (from `@editor-components/core/binding`) | Which way the editor's text, or a line of it, runs, read from the DOM. See [Direction](#direction). |
 
-`htmlOf` and `textOf` work anywhere. Parsing HTML (`parseContent`, or `content` as a string) needs a DOM, so on a server pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
+`htmlOf`, `textOf` and parsing HTML (`parseContent`, or `content` as a string) work anywhere: on a server, HTML is read with [linkedom](https://github.com/WebReflection/linkedom), by the same `parseDOM` rules as in a browser, so a server renders what the browser will.
 
 ## Effects
 

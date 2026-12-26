@@ -4,6 +4,7 @@ import { resolveExtension } from "./config";
 import type { Content } from "./extension";
 import { editorError } from "./diagnostic";
 import type { Extension } from "./facet";
+import { serverDocument } from "#server-dom";
 
 /*
  * Documents in and out: a node from a node, its JSON or HTML, and a node as HTML or text.
@@ -11,14 +12,16 @@ import type { Extension } from "./facet";
 
 const isNode = (content: Content): content is Node => typeof content === "object" && "nodeSize" in content && typeof content.nodeSize === "number";
 
+/** The page's document, or on a server one of linkedom's, so HTML reads the same on both. */
 function dom(what: string): Document {
-  if (typeof document === "undefined") throw editorError("core/no-dom", `${what} needs a DOM. On the server, pass the document as JSON instead.`);
-  return document;
+  const found = typeof document === "undefined" ? serverDocument() : document;
+  if (!found) throw editorError("core/no-dom", `${what} needs a DOM, and this build has none: pass the document as JSON instead.`);
+  return found;
 }
 
 /**
  * A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules,
- * so it needs a DOM). A node from another schema is carried over through its JSON when `schema` has
+ * on a server too, where a DOM of linkedom's reads it as a browser would). A node from another schema is carried over through its JSON when `schema` has
  * every type it uses; otherwise through its HTML, as a paste would bring it, so a block `schema`
  * lacks (a heading sent from a box that has them, drawn where there are none) comes in as the
  * nearest one it has, rather than throwing.
@@ -33,7 +36,7 @@ export function parseContent(schema: Schema, content: Content): Node {
   if (content.type.schema === schema) return content;
   if (typesIn(content).every((name) => name in schema.nodes || name in schema.marks)) return schema.nodeFromJSON(content.toJSON());
   const el = dom("Carrying a node into a schema without all of its types").createElement("div");
-  el.append(DOMSerializer.fromSchema(content.type.schema).serializeFragment(content.content));
+  el.append(DOMSerializer.fromSchema(content.type.schema).serializeFragment(content.content, { document: el.ownerDocument }));
   return DOMParser.fromSchema(schema).parse(el);
 }
 
