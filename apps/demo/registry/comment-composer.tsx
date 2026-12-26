@@ -125,7 +125,7 @@ export interface CommentPopoverProps
 
 /**
  * The selection's lines from the start of the text column, its top-level block's edge: a box that
- * lines up with its start sits under the text, as Notion's does, not under wherever the selection began.
+ * lines up with its start sits under the text, not under wherever the selection began.
  */
 function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
   const lines = rangeAnchor(view, range);
