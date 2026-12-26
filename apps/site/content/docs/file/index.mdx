@@ -71,16 +71,22 @@ The examples on this page also use:
 ```tsx
 import { Editor } from "@editor-components/react";
 import { basicSetup } from "@editor-components/basic";
-import { file, image, mediaUpload } from "@editor-components/media";
+import { file, image, type MediaUploader, mediaUpload } from "@editor-components/media";
 import { fileBlock, FilePicker } from "@/components/ui/file-block";
 
-const extension = [
-  basicSetup(),
-  image(),
-  file(),
-  fileBlock(),
-  mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
-];
+// Your server answers with the stored file's URL.
+const upload: MediaUploader = (file, { onProgress, signal }) =>
+  new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/uploads");
+    xhr.upload.onprogress = ({ loaded, total }) => onProgress({ loaded, total });
+    xhr.onload = () => (xhr.status < 300 ? resolve({ src: xhr.responseText }) : reject(new Error(xhr.statusText)));
+    xhr.onerror = xhr.onabort = () => reject(new Error("Upload stopped"));
+    signal.addEventListener("abort", () => xhr.abort());
+    xhr.send(file);
+  });
+
+const extension = [basicSetup(), image(), file(), fileBlock(), mediaUpload(upload)];
 ```
 
 ```tsx

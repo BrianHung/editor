@@ -88,8 +88,10 @@ import { composer } from "@editor-components/composer";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
+import { people } from "@/components/sample-data";
 
 const extension = [composer(), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
   <MessageComposer placeholder="Message" onSend={({ doc }) => post(doc.toJSON())}>
@@ -188,6 +190,7 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
@@ -224,12 +227,23 @@ import type { MediaUploader } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
-const upload: MediaUploader = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
+// Your server answers with the stored file's URL.
+const upload: MediaUploader = (file, { onProgress, signal }) =>
+  new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/uploads");
+    xhr.upload.onprogress = ({ loaded, total }) => onProgress({ loaded, total });
+    xhr.onload = () => (xhr.status < 300 ? resolve({ src: xhr.responseText }) : reject(new Error(xhr.statusText)));
+    xhr.onerror = xhr.onabort = () => reject(new Error("Upload stopped"));
+    signal.addEventListener("abort", () => xhr.abort());
+    xhr.send(file);
+  });
 
 const extension = [composer({ attachments: true }), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
-  <MessageComposer upload={upload} onSend={({ doc, attachments }) => save({ content: doc.toJSON(), files: attachments.flatMap((a) => a.src ?? []) })}>
+  <MessageComposer upload={upload} onSend={({ doc, attachments }) => post({ content: doc.toJSON(), files: attachments.flatMap((a) => a.src ?? []) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
     <MessageComposer.Footer>
@@ -260,6 +274,7 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const extension = [composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 })];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
@@ -274,23 +289,49 @@ const extension = [composer({ attachments: true }), message(), composer.pasteAsA
 While a reply streams, set `streaming`. The box keeps its text but doesn't send, and `Send` becomes `Stop`, which calls `onStop`.
 
 ```tsx
-<MessageComposer streaming={replying} onStop={stopReply} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+import type { SentMessage } from "@editor-components/composer";
+import { MessageComposer } from "@/components/message-composer";
+
+interface ReplyBoxProps {
+  replying: boolean;
+  onStop: () => void;
+  onSend: (message: SentMessage) => void;
+}
+
+export function ReplyBox({ replying, onStop, onSend }: ReplyBoxProps) {
+  return (
+    <MessageComposer streaming={replying} onStop={onStop} onSend={onSend}>
+      …
+    </MessageComposer>
+  );
+}
 ```
 
 ### Edit mode
 
 ```tsx
-<Editor.Root extensions={extension} defaultContent={doc}>
-  <MessageComposer editing onSend={save} onCancel={() => save(null)}>
-    <MessageComposer.Content autoFocus />
-    <MessageComposer.Footer>
-      <MessageComposer.End>
-        <MessageComposer.Cancel />
-        <MessageComposer.Send>Save</MessageComposer.Send>
-      </MessageComposer.End>
-    </MessageComposer.Footer>
-  </MessageComposer>
-</Editor.Root>
+import { composer, type SentMessage } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer(), message()];
+
+export function EditMessage({ doc, onSave, onCancel }: { doc: Node; onSave: (edited: SentMessage) => void; onCancel: () => void }) {
+  return (
+    <Editor.Root extensions={extension} defaultContent={doc}>
+      <MessageComposer editing onSend={onSave} onCancel={onCancel}>
+        <MessageComposer.Content autoFocus />
+        <MessageComposer.Footer>
+          <MessageComposer.End>
+            <MessageComposer.Cancel />
+            <MessageComposer.Send>Save</MessageComposer.Send>
+          </MessageComposer.End>
+        </MessageComposer.Footer>
+      </MessageComposer>
+    </Editor.Root>
+  );
+}
 ```
 
 Escape cancels. The send key saves and leaves the text in place. `autoFocus` focuses the text on mount, with the caret at the end; `autoFocus="start"` puts it at the start. In an opening popover, it retries until the text can take focus.
@@ -374,8 +415,9 @@ import { message, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
 const extension = [composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
-<MessageComposer onSend={({ doc }) => post(doc.toJSON())} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
+<MessageComposer onSend={({ doc }) => post(doc.toJSON())} onRefused={(reason) => alert(reason)}>…</MessageComposer>;
 ```
 
 A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
@@ -404,7 +446,7 @@ import { ProseMirror } from "@handlewithcare/react-prosemirror";
 const dispatchTransaction = useEditorDispatch(setState);
 
 <ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
-  <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
+  <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => localStorage.setItem("issue", JSON.stringify(doc.toJSON()))}>
     <Composer.Content />
     <Composer.Send />
   </Composer.Root>
@@ -447,6 +489,8 @@ For comments, see [Comment Composer](/docs/comment-composer/). To show sent mess
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { MessageComposer } from "@/components/message-composer";
 
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
+
 <MessageComposer onSend={(message) => post(message.doc.toJSON())}>
   <MessageComposer.Content />
   <LinkDialog />
@@ -467,7 +511,7 @@ const MODELS: ModelOption[] = [
   { id: "deep", label: "Deep", description: "Takes its time" },
 ];
 
-<ModelList options={MODELS} value="fast" onValueChange={(id) => save(id)} />;
+<ModelList options={MODELS} value="fast" onValueChange={(id) => localStorage.setItem("model", id)} />;
 ```
 
 ## API Reference
@@ -595,6 +639,7 @@ import { Composer } from "@editor-components/composer/react";
 import { Editor } from "@editor-components/react";
 
 const box = [basicSetup(), composer({ attachments: true })];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={box}>
   <Composer.Root placeholder="Write a message" onSend={({ doc }) => post(doc.toJSON())}>

@@ -76,7 +76,12 @@ import { VideoControls } from "@/components/ui/video-controls";
 
 const extension = [
   basicSetup(),
-  video({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
+  video({
+    upload: async (file, { signal }) => {
+      const response = await fetch("/api/uploads", { method: "POST", body: file, signal });
+      return { src: await response.text() };
+    },
+  }),
 ];
 ```
 

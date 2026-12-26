@@ -60,8 +60,10 @@ The examples on this page also use:
 import { Editor } from "@editor-components/react";
 import { CommentComposer, commentComposer } from "@/components/comment-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
+import { people } from "@/components/sample-data";
 
 const comment = commentComposer();
+const save = (comment: unknown) => fetch("/api/comments", { method: "POST", body: JSON.stringify(comment) });
 
 <Editor.Root extensions={comment}>
   <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
@@ -80,6 +82,7 @@ Your menus and actions go inside `CommentComposer`:
 import { Editor } from "@editor-components/react";
 import { CommentComposer, commentComposer } from "@/components/comment-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
+import { people } from "@/components/sample-data";
 
 const comment = commentComposer();
 
@@ -106,8 +109,10 @@ import { Editor } from "@editor-components/react";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
+import { people } from "@/components/sample-data";
 
 const comment = [composer(), message({ blocks: [] })];
+const reply = (comment: unknown) => fetch("/api/replies", { method: "POST", body: JSON.stringify(comment) });
 
 <Editor.Root extensions={comment}>
   <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ doc }) => reply(doc.toJSON())}>
@@ -121,11 +126,20 @@ See [Keymap](/docs/keymap/) for the keys each behavior binds.
 ### Editing a comment
 
 ```tsx
+import type { SentMessage } from "@editor-components/composer";
+import type { Node } from "prosemirror-model";
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+
 const comment = commentComposer();
 
-<Editor.Root extensions={comment} defaultContent={doc.toJSON()}>
-  <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
-</Editor.Root>
+export function EditComment({ doc, onSave, onCancel }: { doc: Node; onSave: (edited: SentMessage) => void; onCancel: () => void }) {
+  return (
+    <Editor.Root extensions={comment} defaultContent={doc.toJSON()}>
+      <CommentComposer editing autoFocus onSend={onSave} onCancel={onCancel} />
+    </Editor.Root>
+  );
+}
 ```
 
 Send becomes Save, and Cancel or Escape cancels.
@@ -137,11 +151,14 @@ Send becomes Save, and Cancel or Escape cancels.
 <PackageManagers dlx="shadcn@latest add @editor/comment-threads" />
 
 ```tsx
+import type { SentMessage } from "@editor-components/composer";
 import { CommentThreads, type Threads } from "@/components/comment-threads";
 
 const threads: Threads = new Map();
+const addReply = (id: string, message: SentMessage) =>
+  fetch(`/api/threads/${id}`, { method: "POST", body: JSON.stringify(message.doc.toJSON()) });
 
-<CommentThreads threads={threads} onReply={(id, message) => addThread(id, message)} container={document.querySelector("main")} />;
+<CommentThreads threads={threads} onReply={addReply} container={document.querySelector("main")} />;
 ```
 
 ## API Reference

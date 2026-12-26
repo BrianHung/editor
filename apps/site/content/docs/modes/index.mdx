@@ -57,7 +57,7 @@ import { comments } from "@editor-components/comments";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 
-<BubbleToolbar actions={<Toolbar.Button keepsDocument command={comments.add(newId())}>Comment</Toolbar.Button>} />
+<BubbleToolbar actions={<Toolbar.Button keepsDocument command={comments.add(crypto.randomUUID())}>Comment</Toolbar.Button>} />
 ```
 
 A `Toolbar.Button` is disabled in modes that can't edit. Comment has `keepsDocument`, so it stays enabled. Your app handles replies, and resolving removes the anchor (`comments.remove`).

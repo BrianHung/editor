@@ -80,8 +80,10 @@ The description (`DESCRIPTION`) and comments (`COMMENTS`) are constants in `line
 ```tsx title="app/channel.tsx"
 import { SlackComposer } from "@/components/slack-composer";
 
-export function Channel() {
-  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.doc.toJSON())} onEditLast={editLast} />;
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
+
+export function Channel({ onEditLast }: { onEditLast: () => void }) {
+  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.doc.toJSON())} onEditLast={onEditLast} />;
 }
 ```
 
@@ -94,8 +96,10 @@ export function Channel() {
 ```tsx title="app/chat.tsx"
 import { ChatGPTComposer } from "@/components/chatgpt-composer";
 
-export function Chat() {
-  return <ChatGPTComposer onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
+
+export function Chat({ replying, onStop }: { replying: boolean; onStop: () => void }) {
+  return <ChatGPTComposer onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={onStop} />;
 }
 ```
 
@@ -108,8 +112,10 @@ It takes the same props as `ChatGPTComposer`, plus `docked`. A docked box is one
 ```tsx title="app/chat.tsx"
 import { ClaudeComposer } from "@/components/claude-composer";
 
-export function Chat() {
-  return <ClaudeComposer docked onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
+
+export function Chat({ replying, onStop }: { replying: boolean; onStop: () => void }) {
+  return <ClaudeComposer docked onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={onStop} />;
 }
 ```
 

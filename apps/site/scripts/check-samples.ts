@@ -200,7 +200,9 @@ for (const mdx of mdxFiles(content)) {
   const table = /^## What's in it\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1];
   if (!steps || !table) continue;
   const code = new Set([...steps.matchAll(/^```tsx?\b[^\n]*\n([\s\S]*?)^```$/gm)].flatMap((m) => m[1]?.match(/[A-Za-z_$][\w$]*/g) ?? []));
-  for (const row of table.split("\n").filter((line) => /^\|(?! *-)/.test(line)).slice(1)) {
+  // The rows under the header and its rule.
+  const rows = table.split("\n").filter((line) => /^\|(?! *-)/.test(line));
+  for (const row of rows.slice(1)) {
     const given = row.split("|")[2] ?? "";
     const missing = [...given.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1]?.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !code.has(name));
     if (missing.length) {

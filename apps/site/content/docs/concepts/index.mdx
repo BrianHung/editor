@@ -138,7 +138,7 @@ const cancelled = StateEffect.define<null>({ name: "cancelled" });
 const listening = [
   effectListener(cancelled, () => console.log("cancelled")),
   transactionListener.of(({ startState, state }) => {
-    if (state.doc !== startState.doc) save(state.doc.toJSON());
+    if (state.doc !== startState.doc) localStorage.setItem("doc", JSON.stringify(state.doc.toJSON()));
   }),
 ];
 

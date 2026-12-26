@@ -97,6 +97,8 @@ for (const mdx of mdxFiles(join(site, "content"))) {
   if (!install.length && !items.length) continue;
   checked++;
   const { names, paths } = given(install, PARTS_ONLY.has(relative(join(site, "content/docs"), mdx).split("/")[0] ?? "") ? items : ["init", ...items]);
+  // A guide's steps build their own files (check-samples.ts), which its last step imports.
+  for (const m of text.matchAll(/^```tsx?\b[^\n]*\btitle="components\/([^"]+)\.tsx?"/gm)) paths.add(`@/components/${m[1]}`);
   const code = [
     ...[...text.matchAll(/^```tsx?\b[^\n]*\n([\s\S]*?)^```$/gm)].map((m) => ({ where: relative(site, mdx), code: m[1] ?? "" })),
     ...[...text.matchAll(/^import \w+ from "(@\/[^"]+\?raw)";$/gm)].flatMap((m) => {

@@ -78,7 +78,12 @@ import { ImageControls } from "@/components/ui/image-controls";
 
 const extension = [
   basicSetup(),
-  image({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
+  image({
+    upload: async (file, { signal }) => {
+      const response = await fetch("/api/uploads", { method: "POST", body: file, signal });
+      return { src: await response.text() };
+    },
+  }),
 ];
 ```
 

@@ -25,6 +25,7 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const extension = [composer(), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
@@ -47,6 +48,7 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
 <Editor.Root extensions={extension}>
   <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
@@ -61,10 +63,15 @@ import { Editor } from "@editor-components/react";
 import { message, MessageComposer } from "@/components/message-composer";
 
 const extension = [composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message()];
+const post = (message: unknown) => fetch("/api/messages", { method: "POST", body: JSON.stringify(message) });
 
-<Editor.Root extensions={extension}>
-  <MessageComposer onEditLast={editLast} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
-</Editor.Root>
+export function Box({ onEditLast }: { onEditLast: () => void }) {
+  return (
+    <Editor.Root extensions={extension}>
+      <MessageComposer onEditLast={onEditLast} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+    </Editor.Root>
+  );
+}
 ```
 
 `onEditLast` opens your last message for editing. [Message Composer](/docs/message-composer/#edit-your-last-message) has the full example.

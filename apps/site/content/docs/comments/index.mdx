@@ -22,15 +22,16 @@ import { Popover } from "@base-ui/react/popover";
 import { comments, commentsOf } from "@editor-components/comments";
 import { basicSetup } from "@editor-components/basic";
 import { Editor, rangeAnchor, useCommand, useEditorState, useEditorView } from "@editor-components/react";
+import type { ReactNode } from "react";
 
-const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
+const extension = [basicSetup(), comments({ onChange: (anchors) => localStorage.setItem("comments", JSON.stringify(anchors)) })];
 
 function CommentButton() {
   const run = useCommand();
   return <button onClick={() => run(comments.add(crypto.randomUUID()))}>Comment</button>;
 }
 
-function ActiveThread() {
+function ActiveThread({ thread }: { thread: (id: string) => ReactNode }) {
   const view = useEditorView();
   const run = useCommand();
   const { comments: list, active } = useEditorState(commentsOf);
@@ -39,19 +40,19 @@ function ActiveThread() {
     <Popover.Root open={!!comment} onOpenChange={(open) => !open && run(comments.setActive(null))}>
       <Popover.Portal>
         <Popover.Positioner anchor={view && comment ? rangeAnchor(view, comment) : undefined} side="bottom" align="start" sideOffset={8}>
-          <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
+          <Popover.Popup initialFocus={false}>{comment && thread(comment.id)}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
   );
 }
 
-export function Page() {
+export function Page({ thread }: { thread: (id: string) => ReactNode }) {
   return (
     <Editor.Root extensions={extension}>
       <CommentButton />
       <Editor.Content aria-label="Page" />
-      <ActiveThread />
+      <ActiveThread thread={thread} />
     </Editor.Root>
   );
 }

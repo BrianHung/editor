@@ -135,6 +135,12 @@ A card for the link or mention under the pointer, or the mention at the selectio
 import { Editor } from "@editor-components/react";
 import { LinkPreview } from "@/components/ui/link-preview";
 
+// Your server answers with the page's title and its content as HTML.
+async function getPage(id: string): Promise<{ title: string; content: string }> {
+  const response = await fetch(`/api/pages/${id}`);
+  return response.json();
+}
+
 <Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <LinkPreview>
@@ -161,6 +167,12 @@ import { LinkPreview } from "@/components/ui/link-preview";
 import { PagePreview } from "@/components/ui/page-preview";
 
 const extension = pageSetup();
+
+// Your server answers with the page's title and its content as HTML.
+async function getPage(id: string): Promise<{ title: string; content: string }> {
+  const response = await fetch(`/api/pages/${id}`);
+  return response.json();
+}
 
 <LinkPreview className="w-auto">
   {async (target) =>

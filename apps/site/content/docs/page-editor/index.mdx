@@ -81,7 +81,7 @@ import { PageEditor } from "@/components/page-editor";
 ```
 
 ```tsx
-<PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
+<PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => localStorage.setItem("page", JSON.stringify(doc.toJSON()))} />
 ```
 
 `defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core/serialize`, or as JSON with `doc.toJSON()`.
@@ -176,11 +176,22 @@ const noMath = (type: BlockType) => type.group !== "math";
 
 ```tsx
 import { PageEditor } from "@/components/page-editor";
+import type { Mentionable } from "@/components/ui/mention-menu";
+
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace" },
+  { id: "grace", kind: "person", label: "Grace Hopper" },
+];
+
+async function searchPages(query: string, signal: AbortSignal): Promise<Mentionable[]> {
+  const response = await fetch(`/api/pages?q=${encodeURIComponent(query)}`, { signal });
+  return response.json();
+}
 
 <PageEditor
   mentions={[
     { name: "People", items: people },
-    { name: "Pages", search: (query, signal) => searchPages(query, signal) },
+    { name: "Pages", search: searchPages },
   ]}
 />
 ```
@@ -234,7 +245,7 @@ import { CommentPopover } from "@/components/comment-composer";
 import { PageEditor } from "@/components/page-editor";
 
 // Added to the page's own extensions, pageSetup().
-const extension = comments({ onChange: save });
+const extension = comments({ onChange: (anchors) => localStorage.setItem("comments", JSON.stringify(anchors)) });
 
 export function Page() {
   const [commenting, setCommenting] = useState(false);
@@ -246,7 +257,7 @@ export function Page() {
         onSend={(view, comment) => {
           const id = crypto.randomUUID();
           comments.add(id)(view.state, view.dispatch);
-          addThread(id, comment.doc);
+          fetch(`/api/threads/${id}`, { method: "POST", body: JSON.stringify(comment.doc.toJSON()) });
         }}
       />
     </PageEditor>
@@ -257,7 +268,12 @@ export function Page() {
 [Comments](/docs/comments/) shows the thread in a popover. [Modes](/docs/modes/#commenting) adds a mode where people can comment but not edit. To open a thread in the margin instead, call your own code from `onComment`:
 
 ```tsx
-<PageEditor onComment={(view) => openThread(view.state.selection)} />
+import type { Selection } from "prosemirror-state";
+import { PageEditor } from "@/components/page-editor";
+
+export function Page({ openThread }: { openThread: (selection: Selection) => void }) {
+  return <PageEditor onComment={(view) => openThread(view.state.selection)} />;
+}
 ```
 
 ## API Reference

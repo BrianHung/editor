@@ -83,27 +83,41 @@ It needs `blockActions` and `color`, which `basicSetup` includes; Copy link need
 ## Composition
 
 ```tsx
+import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 import { BlockActionsButton, BlockMenuItems } from "@/components/ui/block-menu";
-import { useBlockMenu } from "@/components/ui/block-menu-sections";
+import { type MoveToOptions, useBlockMenu } from "@/components/ui/block-menu-sections";
 
-function AskAI() {
+function AskAI({ onAsk }: { onAsk: (block: BlockRange) => void }) {
   const { block } = useBlockMenu();
-  return <EditorMenuItem onClick={() => block && openThread(block)}>Ask AI</EditorMenuItem>;
+  return <EditorMenuItem onClick={() => block && onAsk(block)}>Ask AI</EditorMenuItem>;
 }
 
-<BlockActionsButton>
-  <BlockMenuItems
-    linkTo={(id) => `/doc#${id}`}
-    moveTo={{
-      destinations: pages.map((page) => ({ id: page.id, label: page.title })),
-      onMove: (page, content) => save({ page: page.id, blocks: content.toJSON() }),
-    }}
-    suggestEdits
-  >
-    <AskAI />
-  </BlockMenuItems>
-</BlockActionsButton>;
+export function BlockActions({ moveTo, onAsk }: { moveTo: MoveToOptions; onAsk: (block: BlockRange) => void }) {
+  return (
+    <BlockActionsButton>
+      <BlockMenuItems linkTo={(id) => `/doc#${id}`} moveTo={moveTo} suggestEdits>
+        <AskAI onAsk={onAsk} />
+      </BlockMenuItems>
+    </BlockActionsButton>
+  );
+}
+```
+
+A `moveTo` for your pages:
+
+```tsx
+import type { MoveToOptions } from "@/components/ui/block-menu-sections";
+
+const pages = [
+  { id: "roadmap", title: "Roadmap" },
+  { id: "notes", title: "Meeting notes" },
+];
+
+const moveTo: MoveToOptions = {
+  destinations: pages.map((page) => ({ id: page.id, label: page.title })),
+  onMove: (page, content) => fetch(`/api/pages/${page.id}/blocks`, { method: "POST", body: JSON.stringify(content.toJSON()) }),
+};
 ```
 
 Move to lists your places from `moveTo.destinations`, such as pages or channels, filtered as people type. Picking one deletes the block with `blockActions.moveOut`. Once that applies, `onMove` receives the block as a slice to put there. A refused move never calls `onMove`. Move to is hidden while suggesting, since a rejected deletion would leave the block in both places. ⌘Z doesn't undo a move.

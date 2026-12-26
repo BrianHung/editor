@@ -68,16 +68,21 @@ The menu opens on `@` and stays open across a space, for full names. While mount
 import { basicSetup } from "@editor-components/basic";
 import { mentions } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
-import { MentionMenu } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 
 const extension = [basicSetup(), mentions()];
+
+async function searchIssues(query: string, signal: AbortSignal): Promise<Mentionable[]> {
+  const response = await fetch(`/api/issues?q=${encodeURIComponent(query)}`, { signal });
+  return response.json();
+}
 
 <Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
   <MentionMenu
     sections={[
       { name: "People", items: [{ id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" }] },
-      { name: "Issues", search: (query, signal) => searchIssues(query, signal) },
+      { name: "Issues", search: searchIssues },
     ]}
   />
 </Editor.Root>;
@@ -91,7 +96,12 @@ The menu renders `AutocompleteMenu`'s parts, as [Slash Menu](/docs/slash-menu/#c
 
 ```tsx
 import { Editor } from "@editor-components/react";
-import { MentionMenu } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
+
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace" },
+  { id: "grace", kind: "person", label: "Grace Hopper" },
+];
 
 <Editor.Root extensions={extension}>
   <Editor.Content aria-label="Page text" />
@@ -140,9 +150,13 @@ Dates are a separate entry point, `@editor-components/mentions/dates`, so other 
 ```tsx
 import { basicSetup } from "@editor-components/basic";
 import { dateMentions, mentions } from "@editor-components/mentions/react";
-import { MentionMenu } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 
 const extension = [basicSetup(), mentions(), dateMentions({ locale: "en-US" })];
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace" },
+  { id: "grace", kind: "person", label: "Grace Hopper" },
+];
 
 <MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```
