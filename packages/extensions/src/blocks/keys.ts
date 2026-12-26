@@ -1,6 +1,6 @@
 import { type Command, deleteBackward, indent, keymap, outdent, Prec, type Extension, skipHistory, sameFor } from "@editor-components/core";
 
-import { Fragment, type Node } from "prosemirror-model";
+import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
 import { hasTitle } from "../utils/structure";
@@ -78,15 +78,15 @@ export const nestInBlockAbove: Command = (state, dispatch) => {
   let target = parent.child(index - 1);
   // Under a paragraph, with flat lists, the two become a plain item: the paragraph's line, the block under it.
   // A paragraph is the default block where the moved one stands, which in a page with a title isn't
-  // the document's first one.
+  // the document's first one. An item's own line is no such paragraph: the block is under it already.
   const text = parent.contentMatchAt(index).defaultType;
-  const item = moved === block && target.type === text ? plainItem(state.schema, Fragment.from([target, block])) : null;
+  const heads = index === 1 && hasTitle(parent);
+  const item = moved === block && target.type === text && !heads ? plainItem(state.schema, Fragment.from([target, block])) : null;
   if (item) {
+    // Wrapped where they are, a structure step, so suggest mode and collaboration see the two kept.
     if (dispatch) {
-      const start = from - target.nodeSize;
-      const tr = state.tr.replaceWith(start, to, item);
-      const offset = start + 1 + target.nodeSize - from;
-      dispatch(tr.setSelection(TextSelection.create(tr.doc, $from.pos + offset, $to.pos + offset)).scrollIntoView());
+      const range = new NodeRange(state.doc.resolve(from - target.nodeSize), state.doc.resolve(to), depth - 1);
+      dispatch(state.tr.wrap(range, [{ type: item.type, attrs: item.attrs }]).scrollIntoView());
     }
     return true;
   }

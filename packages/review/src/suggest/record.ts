@@ -389,7 +389,24 @@ function refusal(tr: Transaction, state: EditorState): Transaction | null {
   const into = struckChanged(tr).find(({ pos, node }) => tr.mapping.map(pos, 1) < tr.mapping.map(pos + node.nodeSize, -1));
   if (into) return state.tr.setSelection(NodeSelection.create(state.doc, into.pos)).scrollIntoView();
   if (tr.steps.every(isRetyping) && strandsStruck(tr)) return state.tr;
+  if (wrapsStruck(tr)) return state.tr;
   return null;
+}
+
+/**
+ * Whether `tr` wraps a block suggested for deletion (Tab nesting a line under it): settled either
+ * way, the wrapper would lose that block or keep it in a shape nobody made, so nothing changes.
+ */
+function wrapsStruck(tr: Transaction): boolean {
+  return tr.steps.some((step, i) => {
+    if (!(step instanceof ReplaceAroundStep) || step.from !== step.gapFrom || step.to !== step.gapTo || !step.slice.size) return false;
+    let found = false;
+    tr.docs[i]?.nodesBetween(step.gapFrom, step.gapTo, (node) => {
+      found ||= isStruck(node);
+      return !found && !node.isTextblock;
+    });
+    return found;
+  });
 }
 
 // Recording an edit as suggestions.
