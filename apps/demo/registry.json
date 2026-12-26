@@ -81,7 +81,7 @@
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "The editor's menus on your shadcn dropdown-menu: its root, trigger, groups and submenus, with a popup that portals into the editor and rows in the editor's look, each with an icon, description and a command's keys. The + menu of a message box, a toolbar's Turn into.",
-      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react", "@handlewithcare/react-prosemirror"],
       "registryDependencies": ["@editor/init", "utils", "dropdown-menu", "@editor/editor-icons", "@editor/editor-tooltip", "@editor/editor-popover"],
       "files": [
         {
@@ -123,7 +123,7 @@
       "type": "registry:ui",
       "title": "Autocomplete Menu",
       "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete. useAutocompleteMenu and useAutocompleteMenuState give your own popover or part the menu's state, and MenuPlacement sets where every menu inside it opens.",
-      "dependencies": ["@base-ui/react", "@editor-components/autocomplete", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/autocomplete", "@editor-components/react", "@handlewithcare/react-prosemirror"],
       "registryDependencies": ["@editor/init", "utils", "popover", "@editor/autocomplete-row", "@editor/editor-menu", "@editor/editor-popover"],
       "files": [
         {
@@ -380,6 +380,7 @@
         "@editor-components/extensions",
         "@editor-components/react",
         "@editor-components/toolbar",
+        "@handlewithcare/react-prosemirror",
         "prosemirror-state",
         "prosemirror-view"
       ],
@@ -716,7 +717,14 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
-      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/find",
+        "@editor-components/react",
+        "@editor-components/toolbar"
+      ],
       "registryDependencies": [
         "@editor/init",
         "utils",
@@ -864,7 +872,12 @@
       "description": "A rich-text editor in one file you own: the text, a toolbar over the selection, a / menu, a handle beside each block and the link at the cursor, doing what the extensions you give it do: <Editor extensions={[basicSetup()]} />.",
       "dependencies": ["@editor-components/basic", "@editor-components/core", "@editor-components/react", "prosemirror-model"],
       "registryDependencies": ["@editor/init", "utils", "@editor/block-handle", "@editor/formatting-toolbar", "@editor/link-popover", "@editor/slash-menu"],
-      "files": [{ "path": "registry/editor.tsx", "type": "registry:component" }]
+      "files": [
+        {
+          "path": "registry/editor.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "page-editor",
@@ -964,7 +977,8 @@
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/mentions",
-        "@editor-components/react"
+        "@editor-components/react",
+        "@handlewithcare/react-prosemirror"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1193,7 +1207,7 @@
       "type": "registry:ui",
       "title": "Model Menu",
       "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
-      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/react", "@handlewithcare/react-prosemirror"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons"],
       "files": [
         {
@@ -1248,7 +1262,13 @@
       "type": "registry:component",
       "title": "Chat Thread",
       "description": "A conversation's messages, the person's in bubbles with their files and the replies streaming in, scrolled to the latest; useSimulatedChat() stands in for a model.",
-      "dependencies": ["@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-model"],
+      "dependencies": [
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/react",
+        "@handlewithcare/react-prosemirror",
+        "prosemirror-model"
+      ],
       "registryDependencies": ["@editor/init", "utils", "@editor/message"],
       "files": [
         {
@@ -1494,6 +1514,7 @@
         "@editor-components/mentions",
         "@editor-components/react",
         "@editor-components/table",
+        "@handlewithcare/react-prosemirror",
         "prosemirror-state",
         "prosemirror-view",
         "sf-symbols-lib"

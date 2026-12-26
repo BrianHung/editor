@@ -173,6 +173,7 @@ class DropIndicator implements PluginView {
       this.itself = true;
       return;
     }
+    this.itself = false;
     this.target = { pos, doc: view.state.doc };
     const nest = nestAt(view.state.doc, pos);
     this.mark(view, nest);
