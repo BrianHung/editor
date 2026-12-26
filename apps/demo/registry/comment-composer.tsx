@@ -2,7 +2,7 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, isDOMElement, phrases } from "@editor-components/core";
+import { type Extension, phrases } from "@editor-components/core";
 import { type DocRange, Editor, rangeAnchor, useEditorState, useEditorView, usePhrase, type VirtualAnchor } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -140,9 +140,9 @@ function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
       const $to = doc.resolve(Math.min(range.to, doc.content.size));
       const block = $from.depth > 0 ? view.nodeDOM($from.before(1)) : null;
       const paragraph = $to.depth > 0 ? view.nodeDOM($to.before()) : null;
-      if (!isDOMElement(block)) return rect;
+      if (!(block instanceof Element)) return rect;
       const column = block.getBoundingClientRect();
-      const bottom = isDOMElement(paragraph) ? Math.max(rect.bottom, paragraph.getBoundingClientRect().bottom) : rect.bottom;
+      const bottom = paragraph instanceof Element ? Math.max(rect.bottom, paragraph.getBoundingClientRect().bottom) : rect.bottom;
       return getComputedStyle(block).direction === "rtl"
         ? new DOMRect(rect.left, rect.top, column.right - rect.left, bottom - rect.top)
         : new DOMRect(column.left, rect.top, rect.right - column.left, bottom - rect.top);
