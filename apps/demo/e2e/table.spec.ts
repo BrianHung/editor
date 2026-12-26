@@ -267,7 +267,7 @@ test("a row grip selects and rings the row's cells", { tag: "@landing" }, async 
 // A wide editor stretched the table's columns in proportion to the widths they were given, so a
 // border dragged left 60px widened its column (210 to 270): the table dropped the width
 // prosemirror-tables gives it.
-test("a border dragged in a wide editor moves as far as the pointer", async ({ page }) => {
+test("a border dragged in a wide editor moves as the pointer does", async ({ page }) => {
   // in an editor wider than the table, dragging a column's border left narrows that column by as much
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/examples/page-editor/");
