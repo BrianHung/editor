@@ -51,8 +51,13 @@ const fadeInDropped = transactionListener.of(({ view, transactions, state }) => 
 // only line drawn, not text's drop cursor before it.
 const extension = [blockHandle(), contentAttributes.of((state) => (blockHandleOf(state)?.dragging ? { "data-dragging": "" } : null)), fadeInDropped];
 
-const handleButton =
-  "cn-block-handle flex h-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent";
+// Shown by a finger, above the line, each button takes a tap 44 px square: up from the line and out
+// from the pair, never over the text below.
+const handleButton = cn(
+  "cn-block-handle relative flex h-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-accent focus-visible:editor-focus-ring data-popup-open:bg-accent",
+  "in-data-touch:after:absolute in-data-touch:after:inset-x-0 in-data-touch:after:-top-5 in-data-touch:after:bottom-0 in-data-touch:after:content-['']",
+  "in-data-touch:first:after:-start-6 in-data-touch:last:after:-end-6",
+);
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

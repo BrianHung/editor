@@ -1,6 +1,7 @@
 // linear's copy of registry/find-bar.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.
 "use client";
 
+import { scrollerOf } from "@editor-components/core";
 import { Find, useFind } from "@editor-components/find/react";
 import { useEditorView, usePhrase } from "@editor-components/react";
 import { bubbleMenu } from "@editor-components/toolbar";
@@ -12,16 +13,6 @@ import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/i
 import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-
-/** The nearest element above `el` that scrolls vertically, or null when only the page does. */
-function scrollerOf(el: Element): HTMLElement | null {
-  const win = el.ownerDocument.defaultView;
-  for (let at = el.parentElement; win && at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
-    const { overflowY } = win.getComputedStyle(at);
-    if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") return at;
-  }
-  return null;
-}
 
 /**
  * Marks for the matches in the text: put it on `Editor.Content`. Every match gets a tint of the

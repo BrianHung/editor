@@ -27,7 +27,7 @@ test("phone: the issue truncates its title on one line", async ({ page }) => {
 });
 
 test("phone: a tap shows a block's handle, whose menu edits it", async ({ page }) => {
-  // a finger hovers nothing: a tap on a block shows its handle on the screen above its line, and its menu duplicates and deletes the block
+  // a finger hovers nothing: a tap on a block shows its handle above its line, with a finger's targets, and its menu duplicates and deletes the block
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const line = text.getByText("Ship the gallery");
@@ -40,6 +40,11 @@ test("phone: a tap shows a block's handle, whose menu edits it", async ({ page }
   // Above the line, so it covers none of its words.
   const words = (await line.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(words.y + 1);
+  // A finger's target, 44 px, up from the line and out from the pair, though it draws smaller; the line's words stay the line's.
+  const hit = (x: number, y: number) => options.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x!, y!)), [x, y]);
+  expect(await hit(box.x + box.width + 22, box.y + box.height / 2)).toBe(true);
+  expect(await hit(box.x + box.width / 2, box.y + box.height - 43)).toBe(true);
+  expect(await hit(box.x + box.width / 2, words.y + 2)).toBe(false);
   await options.tap();
   await page.getByRole("menuitem", { name: /^Duplicate/ }).tap();
   await expect(text.getByText("Ship the gallery")).toHaveCount(2);

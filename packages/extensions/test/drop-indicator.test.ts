@@ -20,7 +20,7 @@ test("a dragged item joins a list among items, else keeps its own", () => {
 });
 
 test("a drop nests in an item or a quote, never in a list", () => {
-  // the line indents a step per block the drop nests in, and that block is the one marked for a look
+  // the line starts a step in from the block the drop nests in, the one marked for a look
   const state = createState(pageSetup(), { content: "<p>top</p><ul><li><p>a</p><blockquote><p>q</p></blockquote></li></ul>" });
   let item = 0;
   let quote = 0;
@@ -32,6 +32,6 @@ test("a drop nests in an item or a quote, never in a list", () => {
   // Between the list's items: not nested.
   expect(nestAt(state.doc, item)).toBeNull();
   // After the item's paragraph, inside it.
-  expect(nestAt(state.doc, item + 4)).toEqual({ pos: item, depth: 1 });
-  expect(nestAt(state.doc, quote + 1)).toEqual({ pos: quote, depth: 2 });
+  expect(nestAt(state.doc, item + 4)).toBe(item);
+  expect(nestAt(state.doc, quote + 1)).toBe(quote);
 });

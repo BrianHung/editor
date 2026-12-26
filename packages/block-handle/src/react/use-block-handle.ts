@@ -95,8 +95,11 @@ export interface UseBlockHandle {
   select: () => boolean;
   /** Whether its blocks are being dragged. */
   dragging: boolean;
-  /** Spread on the handle's popup: its `data-slot`, and what keeps the handle while the pointer is on it. */
-  popupProps: { "data-slot": "block-handle"; "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };
+  /**
+   * Spread on the handle's popup: its `data-slot`, `data-touch` while a finger showed it (`touch`),
+   * for a look to give its buttons a finger's target, and what keeps the handle while the pointer is on it.
+   */
+  popupProps: { "data-slot": "block-handle"; "data-touch": "" | undefined; "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };
   /** Spread on every popup the handle opens in its own portal (its menu, a submenu), so moving onto them keeps the handle. */
   partProps: { "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };
   /** Spread on the button that drags. */
@@ -170,17 +173,18 @@ export function useBlockHandle(): UseBlockHandle {
   useEditorEventListener("mouseleave", (_view, event) => void leave(event));
 
   const partProps = useMemo(() => ({ "data-block-handle-part": "" as const, onPointerLeave: leave }), [leave]);
+  const touch = !!hover?.byTouch;
   return {
     open: !!view && editable && block !== null && !dragging && (menuOpen || !selecting),
     block,
     anchor: useMemo(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
-    touch: !!hover?.byTouch,
+    touch,
     menuOpen,
     setMenuOpen,
     openedFromKeyboard: menu === "keyboard",
     select,
     dragging,
-    popupProps: useMemo(() => ({ "data-slot": "block-handle" as const, ...partProps }), [partProps]),
+    popupProps: useMemo(() => ({ "data-slot": "block-handle" as const, "data-touch": touch ? ("" as const) : undefined, ...partProps }), [partProps, touch]),
     partProps,
     dragProps: { draggable: true as const, onDragStart },
   };
