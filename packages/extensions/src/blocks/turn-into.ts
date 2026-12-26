@@ -238,5 +238,5 @@ export function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray)
  */
 export function withoutMarker(state: EditorState, command: Command, start: number, end: number): Transaction | null {
   const tr = made(state, undefined, command);
-  return tr && tr.delete(tr.mapping.map(start), tr.mapping.map(end));
+  return tr?.delete(tr.mapping.map(start), tr.mapping.map(end)) ?? null;
 }

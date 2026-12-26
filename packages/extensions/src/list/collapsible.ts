@@ -37,7 +37,9 @@ const collapsibleListParts = sameFor(
   (trigger: Exclude<CollapsibleListOptions["trigger"], undefined>): Extension => [
     nodeSpecs.of(toggleListSpecs),
     folding,
-    trigger ? [inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))), turnIntoRule(/^>\s$/, () => turnIntoToggleList)] : [],
+    trigger
+      ? [inputRule.compute([], ({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))), turnIntoRule(/^>\s$/, () => turnIntoToggleList)]
+      : [],
     blockType.of({
       ...listTypes.toggle,
       group: "list",
