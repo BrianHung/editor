@@ -124,8 +124,9 @@ export interface CommentPopoverProps
 }
 
 /**
- * The selection's lines from the start of the text column, its top-level block's edge: a box that
- * lines up with its start sits under the text, not under wherever the selection began.
+ * The selection from the start of the text column, its top-level block's edge, down to the foot of
+ * the paragraph it ends in: a box that lines up with its start sits under the text, not under
+ * wherever the selection began, and covers none of the paragraph's lines.
  */
 function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
   const lines = rangeAnchor(view, range);
@@ -134,13 +135,17 @@ function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
     getBoundingClientRect: () => {
       const rect = lines.getBoundingClientRect();
       if (view.isDestroyed) return rect;
-      const $from = view.state.doc.resolve(Math.min(range.from, view.state.doc.content.size));
+      const { doc } = view.state;
+      const $from = doc.resolve(Math.min(range.from, doc.content.size));
+      const $to = doc.resolve(Math.min(range.to, doc.content.size));
       const block = $from.depth > 0 ? view.nodeDOM($from.before(1)) : null;
+      const paragraph = $to.depth > 0 ? view.nodeDOM($to.before()) : null;
       if (!isDOMElement(block)) return rect;
       const column = block.getBoundingClientRect();
+      const bottom = isDOMElement(paragraph) ? Math.max(rect.bottom, paragraph.getBoundingClientRect().bottom) : rect.bottom;
       return getComputedStyle(block).direction === "rtl"
-        ? new DOMRect(rect.left, rect.top, column.right - rect.left, rect.height)
-        : new DOMRect(column.left, rect.top, rect.right - column.left, rect.height);
+        ? new DOMRect(rect.left, rect.top, column.right - rect.left, bottom - rect.top)
+        : new DOMRect(column.left, rect.top, rect.right - column.left, bottom - rect.top);
     },
   };
 }
@@ -151,7 +156,7 @@ function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
  * `children` (its menus) are `CommentComposer`'s; the rest go to `EditorPopoverContent`, which lines
- * up with the text column's start (`align`) 8px under the selection (`sideOffset`), 24rem wide, kept
+ * up with the text column's start (`align`) 8px under the selection's paragraph (`sideOffset`), 24rem wide, kept
  * inside the text (`collisionBoundary`).
  */
 export function CommentPopover({
