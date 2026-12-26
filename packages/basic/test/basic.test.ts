@@ -1,3 +1,4 @@
+import type { Node, ResolvedPos } from "prosemirror-model";
 import { createState } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
@@ -99,4 +100,74 @@ test("every block shortcut works in every list context", () => {
       destroy();
     }
   expect(failed).toEqual([]);
+});
+
+/** The document as lines, each its depth in items, its kind, and its text, the same in either list model. */
+function outline(doc: Node): string[] {
+  const item = (node: Node) => ["list_item", "list", "checklist_item"].includes(node.type.name);
+  const depthOf = ($pos: ResolvedPos) => {
+    let depth = 0;
+    for (let d = $pos.depth; d > 0; d--) if (item($pos.node(d))) depth++;
+    return depth;
+  };
+  const kinds: Record<string, string> = { bullet_list: "bullet", ordered_list: "ordered", toggle_list: "toggle" };
+  const lines: string[] = [];
+  doc.descendants((node, pos) => {
+    const $pos = doc.resolve(pos);
+    if (node.type.name === "horizontal_rule") lines.push(`${depthOf($pos)} divider`);
+    if (!node.isTextblock) return !node.isAtom;
+    let kind = node.type.name === "heading" ? `h${node.attrs.level}` : node.type.name === "checklist_item" ? "to-do" : node.type.name;
+    // An item's first line is the item: a flat list's kind, or the kind of a nested item's list.
+    if ($pos.depth > 0 && item($pos.parent) && $pos.index() === 0) {
+      const list = $pos.parent.type.name === "list" ? String($pos.parent.attrs.kind).replace("task", "to-do") : kinds[$pos.node(-1).type.name];
+      kind = kind === "paragraph" ? `${list}` : `${list} ${kind}`;
+    }
+    for (let d = $pos.depth; d > 0; d--) if ($pos.node(d).type.name === "blockquote") kind = `quote ${kind}`;
+    lines.push(`${depthOf($pos) + (node.type.name === "checklist_item" ? 1 : 0)} ${kind} ${node.textContent}`.trim());
+    return false;
+  });
+  return lines;
+}
+
+test("shortcuts and Tab do the same in nested and flat lists", () => {
+  // each shortcut on a new line, and Tab and Shift+Tab, in each kind of list, give the same outline whichever list model the page has
+  const contexts = {
+    bulleted: "<ul><li><p>a</p></li><li><p>b</p></li></ul>",
+    numbered: "<ol><li><p>a</p></li><li><p>b</p></li></ol>",
+    nested: "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
+    "to-do":
+      '<div data-node="checklist-item"><div data-slot="checklist-text">a</div></div><div data-node="checklist-item"><div data-slot="checklist-text">b</div></div>',
+    toggle: '<ul data-node="toggle-list"><li><p>a</p></li></ul>',
+    "text after a list": "<ul><li><p>a</p></li></ul><p>b</p>",
+  };
+  const keys = ["# ", "## ", "- ", "1. ", "[] ", "> ", '" ', "```", "---", "Tab", "Shift-Tab", "Tab Shift-Tab"];
+  // A marker for the kind of list the line is in already is text, which the models write differently.
+  const already: Record<string, string> = { "to-do": "[] " };
+  // A nested list's to-do is a block of its own, not an item, so nothing nests under it, and a quote
+  // or divider made from it keeps it a to-do. Flat lists' to-dos are items like any other.
+  const nestedTodo = new Set(["to-do: Tab", 'to-do: " ', "to-do: ---"]);
+  const differ: string[] = [];
+  for (const [context, html] of Object.entries(contexts))
+    for (const typed of keys) {
+      if (already[context] === typed) continue;
+      const [nested, flat] = [false, true].map((flatList) => {
+        const { view, type, press, select, destroy } = setup(basicSetup({ flatList }), html);
+        let end = 0;
+        view.state.doc.descendants((block, pos) => {
+          if (block.isTextblock) end = pos + 1 + block.content.size;
+        });
+        select(end);
+        if (typed.includes("Tab")) for (const key of typed.split(" ")) press(key);
+        else {
+          press("Enter");
+          type(typed);
+        }
+        const lines = outline(view.state.doc);
+        destroy();
+        return lines.join(" | ");
+      });
+      const name = `${context}: ${typed}`;
+      if (nested !== flat && !nestedTodo.has(name)) differ.push(`${name}\n  nested: ${nested}\n  flat:   ${flat}`);
+    }
+  expect(differ).toEqual([]);
 });

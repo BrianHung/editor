@@ -1,15 +1,16 @@
 import { attrsReader, Command, Prec, deleteBackward, enter, indent, inputRule, nodeSpecs, outdent, type Extension } from "@editor-components/core";
 import { chainCommands, splitBlock } from "prosemirror-commands";
-import { type AttributeSpec, type Node, NodeRange, type Attrs, type NodeType, type NodeSpec } from "prosemirror-model";
+import { type AttributeSpec, type Node, NodeRange, type NodeSpec, type ResolvedPos } from "prosemirror-model";
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { forListItem, outdentListItem, outdentNestedItem, toggleList, indentListItem, isItemOf, joinAfterList, listTypes } from "./shared";
 import { holdsItems } from "../utils/structure";
+import { nestInBlockAbove } from "../blocks/keys";
 import { blockType } from "../blocks/types";
 import { turnInto, turnIntoRule } from "../blocks/turn-into";
-import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
-import { liftAtLineStart, nodeType, sharedAttrs } from "../utils/schema";
+import { wrappingInputRule } from "prosemirror-inputrules";
+import { liftAtLineStart, liftLine, nodeType } from "../utils/schema";
 import { isTaskList } from "./task";
 import { markdownRule, skipBlankLine, type Token } from "@editor-components/markdown/rules";
 import { bulletAt, listMarkers } from "../utils/markdown";
@@ -112,24 +113,23 @@ const orderedListAttrsOf = attrsReader(orderedListAttrs);
 const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)));
 
 /**
- * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
- * moves out of the item to the list's level, with the blocks after it. A second
- * Backspace joins it to the line above.
+ * Tab in a block right after a list: it goes under the list's last item, as a line of it, as a flat
+ * list takes the block in.
  */
-const liftItemBody = liftAtLineStart(($cursor) => $cursor.index(-1) > 0 && isItem($cursor.node(-1)));
+const nestUnderList: Command = (state, dispatch, view) => {
+  const { $from } = state.selection;
+  const above = $from.depth > 0 && $from.index(-1) > 0 ? $from.node(-1).child($from.index(-1) - 1) : null;
+  return !!above && holdsItems(above) && nestInBlockAbove(state, dispatch, view);
+};
 
 /**
- * Typing a list's marker at the start of an item of another kind of list turns that list into the
- * kind, rather than starting a list inside the item.
+ * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body), or
+ * Shift+Tab anywhere in it: it moves out of the item to the list's level, with the blocks after it.
+ * A second Backspace joins it to the line above.
  */
-const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: RegExpMatchArray) => Attrs) =>
-  new InputRule(regexp, (state, match, start, end) => {
-    const $start = state.doc.resolve(start);
-    if ($start.depth < 2 || $start.index(-1) !== 0 || $start.node(-1).type !== state.schema.nodes.list_item) return null;
-    const list = $start.node(-2);
-    if (list.type === type || !holdsItems(list) || !type.validContent(list.content)) return null;
-    return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
-  });
+const laterInItem = ($from: ResolvedPos) => $from.index(-1) > 0 && isItem($from.node(-1));
+const liftItemBody = liftAtLineStart(laterInItem);
+const outdentItemBody = liftLine(laterInItem);
 
 // One object for every call, so adding the feature twice adds one spec.
 const listItemSpecs = { list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } } satisfies Record<
@@ -197,12 +197,12 @@ export function list(): Extension {
     deleteBackward.handler.of(liftItemBody),
     deleteBackward.handler.of(joinAfterList(holdsItems)),
     indent.handler.of(indentListItem),
+    indent.handler.of(nestUnderList),
     outdent.handler.of(outdentNestedItem),
+    outdent.handler.of(outdentItemBody),
     toggleBulletList.keyBinding,
     toggleOrderedList.keyBinding,
     inputRule.compute([], ({ schema }) => [
-      convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
-      convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       wrappingInputRule(
         /^(\d+)\.\s$/,

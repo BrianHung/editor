@@ -55,7 +55,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
  * heading, or a paragraph without flat lists), and in a later item or line of a list, a table cell
  * or code, whose Tab is their own.
  */
-const nestInBlockAbove: Command = (state, dispatch) => {
+export const nestInBlockAbove: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const block = $from.parent;
   if (!block.isTextblock || block.type.spec.code || !$from.sameParent($to) || $from.depth < 1) return false;
@@ -77,8 +77,10 @@ const nestInBlockAbove: Command = (state, dispatch) => {
   if (index === 0 || parent.type.spec.tableRole) return false;
   let target = parent.child(index - 1);
   // Under a paragraph, with flat lists, the two become a plain item: the paragraph's line, the block under it.
-  const item =
-    moved === block && target.type === state.schema.topNodeType.contentMatch.defaultType ? plainItem(state.schema, Fragment.from([target, block])) : null;
+  // A paragraph is the default block where the moved one stands, which in a page with a title isn't
+  // the document's first one.
+  const text = parent.contentMatchAt(index).defaultType;
+  const item = moved === block && target.type === text ? plainItem(state.schema, Fragment.from([target, block])) : null;
   if (item) {
     if (dispatch) {
       const start = from - target.nodeSize;

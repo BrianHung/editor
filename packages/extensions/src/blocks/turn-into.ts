@@ -8,6 +8,7 @@ import { sharedAttrs } from "../utils/schema";
 import {
   type Bound,
   changeLists,
+  headsItem,
   isWrap,
   joinAdjacent,
   joinChildren,
@@ -218,16 +219,20 @@ function turned(
  * "Turn into" makes it: a list item's line leaves its list to become a heading, a to-do becomes a
  * bulleted item. Where the command can't apply, the marker stays as text.
  *
- * It is an input rule at low precedence, after every rule that changes a line in place (a
- * heading in a quote, a list joined to the one above, a heading made a toggle heading by `> `), so a
- * feature adds it beside its own rule and the shortcut works wherever its block can be made.
+ * Typed at the head of an item (a bullet's line, a to-do, a toggle's title), it comes first: the line
+ * stands for the item, so the item becomes the block, in either list model, rather than an item
+ * headed by it. Anywhere else it comes last, after every rule that changes a line in place (a heading
+ * in a quote, a list joined to the one above, a heading made a toggle heading by `> `), so a feature
+ * adds it beside its own rule and the shortcut works wherever its block can be made.
  */
 export function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray) => Command): Extension {
-  return Prec.low(
-    inputRule.of(
-      new InputRule(pattern, (state, match, start, end) => (isInCode(state.doc.resolve(start)) ? null : withoutMarker(state, command(match), start, end))),
-    ),
-  );
+  const rule = (atItemHead: boolean) =>
+    new InputRule(pattern, (state, match, start, end) => {
+      const $start = state.doc.resolve(start);
+      if (isInCode($start) || headsItem($start) !== atItemHead) return null;
+      return withoutMarker(state, command(match), start, end);
+    });
+  return [Prec.high(inputRule.of(rule(true))), Prec.low(inputRule.of(rule(false)))];
 }
 
 /**

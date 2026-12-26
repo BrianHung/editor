@@ -4,6 +4,7 @@ import { blockType, turnInto } from "../block-types";
 import { withoutMarker } from "../blocks/turn-into";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
+import { headsItem } from "../utils/structure";
 import { markdownRule } from "@editor-components/markdown/rules";
 
 const insertHorizontalRule: Command = insertNode("horizontal_rule");
@@ -38,8 +39,10 @@ export function horizontalRule(): Extension {
           const hr = nodeType(schema, "horizontal_rule");
           // Only on a line with nothing after, and not in code.
           if (end < $start.end() || isInCode($start)) return null;
-          // Where a divider may stand, above the line; elsewhere (first in a list item) the line leaves first.
-          if ($start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return state.tr.delete(start, end).insert($start.before(), hr.create());
+          // Above the line where a divider may stand. A line heading an item stands for the item, which
+          // leaves its list as "Turn into" takes it out, so the divider is never an item's.
+          if (!headsItem($start) && $start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr))
+            return state.tr.delete(start, end).insert($start.before(), hr.create());
           return withoutMarker(state, dividerAboveLine, start, end);
         }),
     ),

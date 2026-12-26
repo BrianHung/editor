@@ -686,12 +686,12 @@ export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink
 import * as prosemirror_state from "prosemirror-state";
 import * as _editor_components_core from "@editor-components/core";
 import { Extension, Command } from "@editor-components/core";
-import { Attrs } from "prosemirror-model";
+import * as prosemirror_model from "prosemirror-model";
 declare function list(): Extension;
 declare namespace list {
     var markdown: Extension;
     var orderedAttrsOf: (of: {
-        readonly attrs: Attrs;
+        readonly attrs: prosemirror_model.Attrs;
     }) => _editor_components_core.AttrsOf<{
         readonly order: {
             readonly default: 1;

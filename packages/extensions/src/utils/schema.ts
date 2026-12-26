@@ -122,19 +122,27 @@ export const delimiterRules = (markers: readonly string[], type: MarkType): Inpu
   [...markers].sort((a, b) => b.length - a.length).map((marker) => delimiterRule(marker, type));
 
 /**
- * With the cursor at the start of a line that `at` accepts, lift that line and the blocks after it
- * in their parent out of the parent, as one range.
+ * With the selection in one line that `at` accepts, lift that line and the blocks after it in their
+ * parent out of the parent, as one range.
  */
-export const liftAtLineStart =
-  (at: ($cursor: ResolvedPos) => boolean): Command =>
+export const liftLine =
+  (at: ($from: ResolvedPos) => boolean): Command =>
   (state, dispatch) => {
-    const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-    if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || !at($cursor)) return false;
-    const range = new NodeRange(state.doc.resolve($cursor.before()), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
+    const { $from, $to } = state.selection;
+    if (!$from.sameParent($to) || !$from.parent.isTextblock || $from.depth < 2 || !at($from)) return false;
+    const range = new NodeRange(state.doc.resolve($from.before()), state.doc.resolve($from.end(-1)), $from.depth - 1);
     const target = liftTarget(range);
     if (target == null) return false;
     dispatch?.(state.tr.lift(range, target).scrollIntoView());
     return true;
+  };
+
+/** `liftLine`, with the cursor at the start of the line: Backspace there. */
+export const liftAtLineStart =
+  (at: ($cursor: ResolvedPos) => boolean): Command =>
+  (state, dispatch, view) => {
+    const atStart = state.selection instanceof TextSelection && state.selection.empty && state.selection.$from.parentOffset === 0;
+    return atStart && liftLine(at)(state, dispatch, view);
   };
 
 /**

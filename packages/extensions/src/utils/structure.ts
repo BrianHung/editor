@@ -68,6 +68,10 @@ export function lineOf(selection: Selection): ResolvedPos {
   return node.isTextblock ? selection.$from.doc.resolve(pos + 1) : selection.$from;
 }
 
+/** Whether `$pos` is in the line that heads an item: a list item's, a flat list item's, a toggle heading's, or a to-do, its own item. */
+export const headsItem = ($pos: ResolvedPos): boolean =>
+  $pos.parent.type.name === "checklist_item" || ($pos.depth > 1 && $pos.index(-1) === 0 && hasTitle($pos.node(-1)));
+
 export const blockOfFirstLine = ($pos: ResolvedPos): Node | null => ($pos.depth >= 2 && $pos.index(-1) === 0 ? $pos.node(-1) : null);
 
 /** A span of text positions, from the start of one textblock to the end of another. */

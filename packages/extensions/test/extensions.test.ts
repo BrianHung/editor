@@ -1,4 +1,4 @@
-import { decorationAttributes, isActive, parseContent } from "@editor-components/core";
+import { decorationAttributes, isActive, nodeSpecs, parseContent, Prec } from "@editor-components/core";
 import { htmlOf } from "@editor-components/core/serialize";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
@@ -203,12 +203,13 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("abc"))))');
   });
 
-  test("“1. ” in a bulleted item makes the list numbered", () => {
+  test("“1. ” in a bulleted item makes that item numbered", () => {
+    // as in Notion, the marker changes the item it is typed in, not the items around it
     const { type, press, doc } = page();
     type("- one");
     press("Enter");
     type("1. ");
-    expect(doc()).toBe('doc(ordered_list(list_item(paragraph("one")), list_item(paragraph)))');
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one"))), ordered_list(list_item(paragraph)))');
   });
 
   test("to-do keys continue, tick and end the list", () => {
@@ -327,17 +328,27 @@ describe("keys", () => {
   });
 
   test("tabNests: Tab nests text under text, with flat lists", () => {
-    // with flat lists, Tab under a paragraph makes the two a plain item, and Shift+Tab undoes it, as a page's text holds its children
-    const flat = [doc(), paragraph(), flatList(), blockKeys({ tabNests: true }), baseKeymap()];
-    const { press, doc: docOf, select, view } = (current = setup(flat, "<p>first</p><p>second</p>"));
-    const before = view.state.doc;
-    select(10);
-    press("Tab");
-    expect(docOf()).toBe('doc(list(paragraph("first"), paragraph("second")))');
-    expect(view.state.doc.firstChild?.attrs.kind).toBe("plain");
-    expect(view.state.selection.$from.parent.textContent).toBe("second");
-    press("Shift-Tab");
-    expect(view.state.doc.eq(before)).toBe(true);
+    // with flat lists, Tab under a paragraph makes the two a plain item, and Shift+Tab undoes it, as a page's text holds its children, in a page with a title too
+    const titled = Prec.high(
+      nodeSpecs.of({ doc: { content: "title block+" }, title: { content: "text*", parseDOM: [{ tag: "h1" }], toDOM: () => ["h1", 0] } }),
+    );
+    for (const [title, extra] of [
+      ["", []],
+      ["<h1>Page</h1>", [titled]],
+    ] as const) {
+      const flat = [extra, doc(), paragraph(), flatList(), blockKeys({ tabNests: true }), baseKeymap()];
+      const { press, doc: docOf, select, view } = (current = setup(flat, `${title}<p>first</p><p>second</p>`));
+      const before = view.state.doc;
+      const at = title ? 6 : 0;
+      select(at + 10);
+      press("Tab");
+      expect(docOf()).toBe(`doc(${title ? 'title("Page"), ' : ""}list(paragraph("first"), paragraph("second")))`);
+      expect(view.state.doc.child(title ? 1 : 0).attrs.kind).toBe("plain");
+      expect(view.state.selection.$from.parent.textContent).toBe("second");
+      press("Shift-Tab");
+      expect(view.state.doc.eq(before)).toBe(true);
+      current.destroy();
+    }
   });
 
   test("tabNests: Tab moves a first item into the toggle above", () => {
