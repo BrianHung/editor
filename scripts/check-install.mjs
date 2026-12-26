@@ -40,15 +40,15 @@
 // `--quick`, the landing gate's, checks the Components app alone: npm, the page editor's items,
 // type-checked, in an app kept between runs. Package managers cache where scripts/caches.mjs says.
 //
-// The apps are independent, so `--jobs <n>` makes that many at once (3, or one for every four cores
-// where there are fewer than twelve), the longest first, and every command is bounded by
-// `--step-minutes` (5): one that hangs (a stalled download, a prompt) fails, naming itself, instead of
+// The apps are independent, so `--jobs <n>` makes that many at once (3: most of an app's time is
+// waiting on installs and builds, which three share a laptop's cores and a CI runner's four with),
+// the longest first, and every command is bounded by `--step-minutes` (5): one that hangs (a stalled download, a prompt) fails, naming itself, instead of
 // running out the CI job. What npm answers is kept for the run (`startRegistry`'s `cache`), so each
 // package's metadata and tarball crosses the network once, whichever app and package manager asks.
 // The time each app took is printed at the end.
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { availableParallelism, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { unresolvable } from "./check-registry-versions.mjs";
@@ -66,7 +66,7 @@ const only = quick ? "components" : option("--only");
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const shadcnBin = join(root, "node_modules/.bin/shadcn");
-const jobs = Number(option("--jobs") ?? Math.max(1, Math.min(3, Math.floor(availableParallelism() / 4))));
+const jobs = Number(option("--jobs") ?? 3);
 const stepMinutes = Number(option("--step-minutes") ?? 5);
 /** Runs at most `n` of the tasks it is given at once, each as a slot frees. */
 const limit = (n) => {
