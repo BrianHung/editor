@@ -304,7 +304,7 @@ test.describe("motion", () => {
   });
 
   test("menu fade timings and keyed row rings", async ({ page }) => {
-    // a menu typed open is there at once, as one opened by a key is; keys ring their row; the selection's panel fades in 30ms late
+    // a menu typed open is there at once; keys ring their row; the selection's panel fades in 30ms late; ⌘/ fades the block menu in
     const text = await atEnd(page);
     await page.keyboard.type("/");
     const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -334,6 +334,12 @@ test.describe("motion", () => {
     await expect(bar).toBeVisible();
     await expect.poll(() => bar.evaluate(transition)).toBe("0.1s ease 0.03s");
     await expect(text).toBeFocused();
+    // ⌘/ fades the block menu in over 200ms without growing, as Notion's does.
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ControlOrMeta+/");
+    const blockMenu = page.locator("[data-slot=block-handle-menu-content]");
+    await expect(blockMenu).toBeVisible();
+    await expect.poll(() => blockMenu.evaluate((el) => getComputedStyle(el).transition)).toBe("opacity 0.2s");
   });
 
   test("the handle hides while text is keyboard-selected", async ({ page }) => {

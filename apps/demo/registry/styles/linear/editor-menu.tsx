@@ -27,12 +27,12 @@ export const menuSurface =
   "font-sans border bg-popover py-1 px-1 text-popover-foreground text-[length:inherit] ring-0 outline-none rounded-[10px] border-popover-foreground/12 font-[450] shadow-[0_6px_18px_--alpha(var(--color-black)/2%),_0_3px_9px_--alpha(var(--color-black)/4%),_0_1px_1px_--alpha(var(--color-black)/4%)] dark:shadow-[0_3px_8px_--alpha(var(--color-black)/12.5%),_0_2px_5px_--alpha(var(--color-black)/12.5%),_0_1px_1px_--alpha(var(--color-black)/12.5%)] [:is([data-menu=blocks],[data-menu=blocks]_*)&]:shadow-none [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:rounded-[8px] [:is([data-menu=toolbar],[data-menu=toolbar]_*)&]:font-medium cn-editor-menu-surface";
 
 /**
- * How a menu opens from a click: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
- * (`data-instant`, Base UI's) or with reduced motion it is there at once. It closes at once, as
- * nothing changes as it ends. `cn-editor-menu-enter` is the hook a style times its fade on.
+ * How a menu opens: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
+ * (`data-instant`, Base UI's) it fades without growing, as Notion's ⌘/ does; with reduced motion it
+ * is there at once. It closes at once, as nothing changes as it ends.
  */
 export const menuEnter =
-  "transition-[opacity,scale] origin-(--transform-origin) ease-out data-starting-style:scale-100 data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none duration-0 cn-editor-menu-enter";
+  "transition-[opacity,scale] origin-(--transform-origin) ease-out data-starting-style:scale-100 data-starting-style:opacity-0 data-instant:transition-[opacity] motion-reduce:transition-none duration-0 cn-editor-menu-enter";
 
 /**
  * A row, shared with the suggestion menus so `/`, `@` and `+` line up: the one row style every
