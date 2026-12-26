@@ -107,7 +107,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
   });
 
   test("sequence gives each command the state before it", () => {
-    // run, each command is given the real state the ones before it left; asked without dispatch, none runs
+    // run or asked, each command is given the state the ones before it left; asked, none dispatches
     const view = make();
     const ran: string[] = [];
     const insertX: Command = (state, dispatch) => {
@@ -123,10 +123,14 @@ describe("helpers: sequence, isActive, content in and out", () => {
       if (dispatch) dispatch(state.tr.insertText("y", state.doc.content.size - 1));
       return true;
     };
-    // A dry run asks each of the state as it is, and runs neither.
+    // A dry run runs the first on a state of its own and asks the second of what it left, dispatching neither.
+    const before = view.state;
     expect(Command.sequence(insertX, appendY)(view.state)).toBe(true);
-    expect(ran).toEqual([]);
-    expect(seen).toEqual(["hello world"]);
+    expect(ran).toEqual(["insertX"]);
+    expect(seen).toEqual(["xhello world"]);
+    expect(view.state).toBe(before);
+    ran.length = 0;
+    seen.length = 0;
     // Run, the second sees the first's text in a state of its own, and both go out as one transaction.
     let dispatched = 0;
     expect(
@@ -135,7 +139,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
         view.dispatch(tr);
       }),
     ).toBe(true);
-    expect(seen).toEqual(["hello world", "xhello world"]);
+    expect(seen).toEqual(["xhello world"]);
     expect(dispatched).toBe(1);
     expect(htmlOf(view.state.doc)).toBe("<p>xhello worldy</p>");
     view.destroy();

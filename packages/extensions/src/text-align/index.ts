@@ -1,4 +1,4 @@
-import { Command, nodeAttr, Prec, type Extension } from "@editor-components/core";
+import { Command, Facet, nodeAttr, Prec, type Extension } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 
@@ -16,6 +16,9 @@ export interface TextAlignOptions {
   types?: readonly string[] | undefined;
 }
 
+/** The node types `textAlign` gives an alignment, by name: another node's `align` (an image's) is its own. */
+const alignedType = Facet.define<readonly string[], ReadonlySet<string>>({ name: "alignedType", combine: (inputs) => new Set(inputs.flat()) });
+
 /**
  * Align the selected textblocks, or put them back to the start with null. Where they are aligned so
  * already it still applies, dispatching nothing, so its keys (⌘⇧R) never reach the browser.
@@ -24,11 +27,12 @@ const alignTo =
   (align: Alignment | null): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
+    const aligned = alignedType.get(state);
     let applies = false;
     const changed: number[] = [];
     state.doc.nodesBetween(from, to, (node, pos) => {
       if (!node.isTextblock) return true;
-      if ("align" in node.attrs) {
+      if (aligned.has(node.type.name)) {
         applies = true;
         if (alignmentOf(node) !== align) changed.push(pos);
       }
@@ -68,6 +72,7 @@ const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.
  */
 export function textAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}): Extension {
   return [
+    alignedType.of(types),
     nodeAttr.of({
       type: (type: NodeType) => types.includes(type.name),
       attr: "align",

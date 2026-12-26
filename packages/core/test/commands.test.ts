@@ -44,6 +44,15 @@ test("insertNode selects a block atom it inserts", () => {
   expect(next.selection).toBeInstanceOf(NodeSelection);
 });
 
+test("insertNode applies only where the node can go", () => {
+  // a node no block around the selection can hold isn't inserted, and the dry run says so first
+  const item = nodeSpecs.of({ item: { content: "text*", toDOM: () => ["li", 0] } });
+  const state = stateOf([nodes, item], ({ doc, p }) => doc(p("abc")));
+  expect(insertNode("horizontal_rule")(state)).toBe(true);
+  expect(insertNode("item")(state)).toBe(false);
+  expect(insertNode("item")(state, () => expect.unreachable())).toBe(false);
+});
+
 test("setContent replaces the document and its attributes", () => {
   let state = stateOf(nodes, ({ doc, p }) => doc(p("a")));
   const json = { type: "doc", attrs: { theme: "dark" }, content: [{ type: "paragraph", content: [{ type: "text", text: "b" }] }] };
