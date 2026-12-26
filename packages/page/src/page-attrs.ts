@@ -1,4 +1,15 @@
-import { contentAttributes, nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension, type Reader } from "@editor-components/core";
+import {
+  contentAttributes,
+  nodeAttr,
+  plugin,
+  scrollerOf,
+  ViewPlugin,
+  type Command,
+  editorError,
+  isDOMNode,
+  type Extension,
+  type Reader,
+} from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -124,6 +135,23 @@ const pageDOMAttrs = (state: EditorState): Record<string, string> => {
 const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
 
 /**
+ * Keep the caret `SCROLL_MARGIN` clear of the edges of the page's nearest scroller, scrolling only
+ * that: ProseMirror's own scrolls every scrolling element around the editor, so a page embedded in a
+ * scrolling document moved the document too. With no scroller of its own, the window is the page's,
+ * and ProseMirror's scrolls it.
+ */
+function scrollWithin(view: EditorView): boolean {
+  const scroller = scrollerOf(view.dom);
+  if (!scroller) return false;
+  const caret = view.coordsAtPos(view.state.selection.head);
+  const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+  const bottom = top + scroller.clientHeight;
+  if (caret.top < top + SCROLL_MARGIN.top) scroller.scrollTop -= top + SCROLL_MARGIN.top - caret.top;
+  else if (caret.bottom > bottom - SCROLL_MARGIN.bottom) scroller.scrollTop += caret.bottom - (bottom - SCROLL_MARGIN.bottom);
+  return true;
+}
+
+/**
  * Makes the editor a page: its element gets `data-page`, which lays its blocks out on the page's
  * grid (a text column with room either side, so a block can sit wider than the text), and the `doc`
  * node gets the page's settings, `PageAttrs`, set with `pageAttrs.set`. The element gets
@@ -143,7 +171,7 @@ export function pageAttrs(): Extension {
       }),
     ),
     contentAttributes.of(pageDOMAttrs),
-    plugin.of(new Plugin({ props: { scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    plugin.of(new Plugin({ props: { handleScrollToSelection: scrollWithin, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
     plugin.of(pressKeepsPageStill),
     pageAttrs.markdown,
   ];

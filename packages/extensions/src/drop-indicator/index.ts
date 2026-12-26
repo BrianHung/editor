@@ -16,9 +16,20 @@ function contentAt(slice: Slice, depth: number): Fragment {
 /** Whether `slice` holds whole blocks, as a drag of the block handle or of a selected node does, rather than text. */
 const wholeBlocks = (slice: Slice) => slice.openStart === slice.openEnd && contentAt(slice, slice.openStart).firstChild?.isBlock === true;
 
-/** Whether what `slice` holds at its open depth goes in right at `pos`. */
+/**
+ * Whether `node` starts with its line, its marker's or checkbox's text: a flat list's item, or a
+ * node whose first child can only be a textblock (a nested list's item, a toggle heading).
+ */
+function startsWithLine(node: Node): boolean {
+  if (node.type.spec.group?.split(" ").includes("flatList")) return true;
+  const { contentMatch } = node.type;
+  return contentMatch.edgeCount > 0 && Array.from({ length: contentMatch.edgeCount }, (_, i) => contentMatch.edge(i).type).every((type) => type.isTextblock);
+}
+
+/** Whether what `slice` holds at its open depth goes in right at `pos`, never before a line. */
 function fitsAt(doc: Node, pos: number, slice: Slice): boolean {
   const $pos = doc.resolve(pos);
+  if ($pos.index() === 0 && $pos.depth > 0 && startsWithLine($pos.parent)) return false;
   return $pos.parent.canReplace($pos.index(), $pos.index(), contentAt(slice, slice.openStart));
 }
 

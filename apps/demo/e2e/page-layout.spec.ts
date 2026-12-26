@@ -147,3 +147,31 @@ test("the home page frames each style flush", async ({ page }) => {
   await page.getByRole("tab", { name: "ChatGPT", exact: true }).click();
   await expect(page.getByRole("region", { name: "ChatGPT" }).getByText("How do I rename a git branch?")).toBeVisible();
 });
+
+// The page kept the caret clear of every scrolling element's edges, so in the Gallery the window
+// jumped on `/`, on a drag-select, and as a drag started.
+test("an embedded page scrolls its own box, never the window", async ({ page }) => {
+  // the page's box runs past the bottom of the window; typing to its foot scrolls the box, not the window
+  const text = (await notion(page)).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  const scrolled = () =>
+    text.evaluate((el) => {
+      let box = el.parentElement;
+      while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      if (!box) return null;
+      return { window: scrollY, box: box.scrollTop, top: box.getBoundingClientRect().top + scrollY, height: box.clientHeight };
+    });
+  const first = await scrolled();
+  expect(first).not.toBeNull();
+  // The box's top at the window's, and its last 60px below the window: the caret, kept 120px
+  // clear of the box's foot, stays in sight with no scrolling of the window's own.
+  await page.setViewportSize({ width: 1280, height: (first?.height ?? 0) - 60 });
+  await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), first?.top ?? 0);
+  const before = await scrolled();
+  for (let i = 0; i < 12; i++) await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
+  const after = await scrolled();
+  expect(after?.window).toBe(before?.window);
+  expect(after?.box).toBeGreaterThan(before?.box ?? 0);
+});
