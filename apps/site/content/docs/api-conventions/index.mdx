@@ -58,7 +58,7 @@ heading.set({ level: 2 })(state, dispatch);
 
 Without `dispatch`, a command only reports whether it applies, and builds no state.
 
-`Command.sequence(a, b)` runs commands as one transaction and one undo step. Each runs on the state the previous one left, and if one fails, none apply. A check without `dispatch` tests each command against the current state, so it can differ from the run. A step that may have nothing left to do returns true either way.
+`Command.sequence(a, b)` runs commands as one transaction and one undo step. Each runs on the state the previous one left, and if one fails, none apply. A check without `dispatch` runs them the same way on throwaway states, so it answers what the run would do. A step that may have nothing left to do returns true either way.
 
 Named commands are `Command` values that other extensions add handlers to with `command.handler.of(fn)`. Core has `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`. `Command.define({ name, keys, fallback })` creates others, such as `linkPopover.edit` and `composer.send`.
 

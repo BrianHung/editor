@@ -1,5 +1,5 @@
 import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
-import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
+import { type Attrs, type Fragment, MarkType, type Node, NodeType, type ResolvedPos, type Schema } from "prosemirror-model";
 import { type Command as PMCommand, type EditorState, NodeSelection, type Selection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { keymap as keymapFacet, type Extension, Facet, locate, Prec } from "./facet";
@@ -7,6 +7,7 @@ import { copyMeta, effectsIn, mapEffects, setEffects, skipHistory, skipsHistory,
 import { allowDocChange, isAllowedDocChange, markDirect } from "./mode";
 import { StepMap } from "prosemirror-transform";
 import type { Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { mac } from "./dom";
 import { type InputRule, undoInputRule } from "prosemirror-inputrules";
 
@@ -67,12 +68,15 @@ export const toggleWrap =
     return true;
   };
 
-/** A command that replaces the selection with a node, selecting it when it is an atom. */
+/**
+ * A command that replaces the selection with a node, selecting it when it is an atom. It applies
+ * where the node can go: in the selection's parent, or in one around it that the parent is split out of.
+ */
 export const insertNode =
   (type: Node | NodeType | string, attrs?: Attrs | null): PMCommand =>
   (state, dispatch) => {
     const node = typeof type === "object" && "nodeSize" in type ? type : nodeType(state.schema, type)?.createAndFill(attrs);
-    if (!node) return false;
+    if (!node || !fitsAround(state.selection.$from, node)) return false;
     if (dispatch) {
       const tr = state.tr.replaceSelectionWith(node);
       if (node.isAtom) {
@@ -87,6 +91,15 @@ export const insertNode =
     }
     return true;
   };
+
+/** Whether `node` can go at `$pos` or in a node around it, as `replaceSelectionWith` places it. */
+function fitsAround($pos: ResolvedPos, node: Node): boolean {
+  for (let d = $pos.depth; d >= 0; d--) {
+    const index = $pos.index(d);
+    if ($pos.node(d).canReplaceWith(index, index, node.type, node.marks)) return true;
+  }
+  return false;
+}
 
 /** @internal Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
@@ -330,17 +343,17 @@ function extendWith(tr: Transaction, next: Transaction, effects: readonly StateE
  * A command that runs `commands` in turn, each on the state the ones before it left, and dispatches
  * one transaction. It applies only when every command does.
  *
- * Asked without `dispatch`, it asks each command of `state` itself, not of the state the ones before
- * it would leave, since that state exists only once they run. So it answers whether every command
- * applies now: where one applies only after another, or no longer does, the answer and the run
- * differ. A step that may have nothing left to do is a command that returns true either way.
+ * Asked without `dispatch`, it runs them the same way on states of its own, thrown away after,
+ * since a command may apply only after another has run (a block selected, then turned into a
+ * heading): it answers what running it would. The last command is only asked. A step that may
+ * have nothing left to do is a command that returns true either way.
  *
  * The transaction stays out of the history only when the commands' own do: those that edit, or
  * every one when none edits. A selection step's `addToHistory: false` isn't the edit's after it.
  */
 export function sequence(...commands: Command[]): Command {
   return (state, dispatch, view) => {
-    if (!dispatch) return commands.every((command) => command(state, undefined, view));
+    if (!dispatch) return answer(state, commands, view);
     const tr = state.tr;
     const own: Transaction[] = [];
     let current = state;
@@ -367,11 +380,27 @@ export function sequence(...commands: Command[]): Command {
   };
 }
 
+/** Whether `commands`, run in turn from `state`, all apply: each but the last run on a throwaway state, the last asked. */
+function answer(state: EditorState, commands: readonly Command[], view: EditorView | undefined): boolean {
+  let current = state;
+  for (const [i, command] of commands.entries()) {
+    if (i === commands.length - 1) return command(current, undefined, view);
+    const made: Transaction[] = [];
+    if (!command(current, (t) => made.push(t), view)) return false;
+    for (const t of made) {
+      const applied = current.applyTransaction(markDirect(isAllowedDocChange(t) ? t : allowDocChange(t)));
+      if (!applied.transactions.length) return false;
+      current = applied.state;
+    }
+  }
+  return true;
+}
+
 /** Commands: `Command.define` makes a named one, `Command.sequence` runs several as one. */
 export const Command = {
   /** Define a named command: `Command.define({ name: "toggleFold", keys: ["Mod-."] })`. */
   define,
-  /** Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is. */
+  /** Several commands as one transaction. Asked without `dispatch`, it answers what running them would. */
   sequence,
   keysOf,
 };

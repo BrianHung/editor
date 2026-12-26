@@ -418,11 +418,14 @@ const creatorsOn = ({
 
 /**
  * Our commands whose answer is whether a change can be made, so they work it out on a transaction,
- * as `splitBlock` does (the conventions allow it, and nothing else): no state, no dispatch. Listed,
+ * as `splitBlock` does, or on throwaway states, as `Command.sequence` does (the conventions allow
+ * those, and nothing else): no dispatch. Listed,
  * so the test fails when one stops needing it and its entry is left here.
  */
 const answersOnTransaction: Record<string, string> = {
   "turnInto #2": "extensions: with `children`, the blocks leave only when the command can take them in where they land, which only running it on them says",
+  "review.acceptAll": "review: a `Command.sequence`, which runs its steps on throwaway states to answer what running it would",
+  "review.rejectAll": "review: a `Command.sequence`, as `acceptAll`",
 };
 
 /** Counts, while on, what a dry run must not do anywhere: read `tr`, or step a transform (`new Transform(state.doc)` too). */
@@ -520,6 +523,45 @@ test("every exported command only answers without dispatch", async () => {
     view.destroy();
   }
   create.mockRestore();
-  expect([...failed]).toEqual(Object.keys(answersOnTransaction));
+  expect([...failed].sort()).toEqual(Object.keys(answersOnTransaction).sort());
   expect(Object.keys(excuses.listed).filter((name) => !excuses.used.has(name))).toEqual([]);
+}, 300_000);
+
+// `Command.sequence` answered for the state it started from, `insertNode` said yes wherever, and
+// `textAlign.set` took an image's `align` for its own and threw: a menu's answer wasn't the run's.
+test("every exported command's dry run says what running it does", async () => {
+  // every command, on a spread of selections, is asked and then run: the answer is the run's
+  const values: [string, Command][] = [];
+  for (const { kind, name, entry } of listed) {
+    if (kind === "creator") continue;
+    const module: Record<string, unknown> = await import(entry);
+    const command = name.split(".").reduce<unknown>((on, key) => (on as Record<string, unknown> | undefined)?.[key], module);
+    if (typeof command === "function") values.push([name, (state, dispatch, view) => command(state, dispatch, view)]);
+  }
+  const wrong = new Set<string>();
+  for (const page of pages) {
+    const made = creatorsOn(page);
+    const commands = [
+      ...values,
+      ...Object.entries(made).flatMap(([name, make]) => make().map((command, i): [string, Command] => [`${name} #${i + 1}`, command])),
+    ];
+    const all = states(page).filter(([name], i) => !name.startsWith("cursor") || i % 5 === 0);
+    for (const [where, state] of all) {
+      for (const [command, run] of commands) {
+        if (wrong.has(command)) continue;
+        const asked = run(state);
+        let ran: boolean;
+        try {
+          ran = run(state, () => {});
+        } catch (error) {
+          ran = false;
+          if (asked) console.error(`${command} with ${page.name}, ${where}: threw ${error}`);
+        }
+        if (asked === ran) continue;
+        wrong.add(command);
+        console.error(`${command} with ${page.name}, ${where}: asked ${asked}, ran ${ran}`);
+      }
+    }
+  }
+  expect([...wrong]).toEqual([]);
 }, 300_000);

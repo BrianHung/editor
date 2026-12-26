@@ -164,11 +164,12 @@ review.accept(id);
   (`table.toggleHeaderAt(tablePos, "row")`, `table.moveLineAt(tablePos, …)`), as the table is what they
   change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
-  how a toolbar disables a button. It answers from the state it is given, building no state of its
-  own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do, and builds no
-  transaction unless its answer is whether that change can be made, as `splitBlock` works its
-  answer out on one (`turnInto(command, { children: true })` does too: its blocks leave only when
-  the command can take them in, which only running it says). The repo's `test/dry-runs.test.ts` asks every command
+  how a toolbar disables a button, so its answer is what running it would do. It answers from the
+  state it is given, building no state of its own (no `state.apply`, no `EditorState.create`), as
+  prosemirror-commands' do, and builds no transaction unless its answer is whether that change can
+  be made, as `splitBlock` works its answer out on one (`turnInto(command, { children: true })`
+  does too: its blocks leave only when the command can take them in, which only running it says).
+  A `Command.sequence` runs its steps on throwaway states, as below. The repo's `test/dry-runs.test.ts` asks every command
   `scripts/check-commands.mjs --list` finds, on many selections, with no `dispatch`, with no view and
   with a view in no document. It fails on one that throws, makes a state, dispatches or focuses the
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
@@ -178,9 +179,9 @@ review.accept(id);
   command switched by a string argument.
 - Commands of several steps compose with `Command.sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
-  Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
-  applies after another (a heading made a paragraph, then wrapped in a list) is one transform
-  instead, so its dry run is right.
+  Asked without `dispatch`, each but the last runs on a throwaway state and the last is asked of
+  what they left, so a step that only applies after another (a block selected, then turned into a
+  heading) answers right; nothing is dispatched.
 - **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
   `indent` and `outdent`, and those made with `Command.define({ name, keys, fallback })`
   (`color.toggleHighlight`, `linkPopover.edit`, `composer.send`), are values, with methods besides. Other extensions
