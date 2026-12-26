@@ -340,60 +340,70 @@ function extendWith(tr: Transaction, next: Transaction, effects: readonly StateE
 }
 
 /**
+ * Run `commands` in turn from `state`, each on the state the ones before it left, giving `took` each
+ * transaction one makes, its own effects, and what the state made of it. Without `took`, the last
+ * is only asked. Null when one doesn't apply, or a filter refuses what one made (a limit, a lock).
+ *
+ * A transaction goes in as it is, past the mode's guard and not recorded alone: what runs them
+ * whole is judged and recorded (the suggest mode's record of it).
+ */
+function inTurn(
+  state: EditorState,
+  commands: readonly Command[],
+  view: EditorView | undefined,
+  took?: (made: Transaction, effects: readonly StateEffect<unknown>[], applied: readonly Transaction[]) => void,
+): EditorState | null {
+  let current = state;
+  for (const [i, command] of commands.entries()) {
+    if (!took && i === commands.length - 1) return command(current, undefined, view) ? current : null;
+    const made: Transaction[] = [];
+    if (!command(current, (t) => made.push(t), view)) return null;
+    for (const t of made) {
+      // Taken before the marks below, which are for applying it here alone.
+      const effects = effectsIn(t);
+      const applied = current.applyTransaction(markDirect(isAllowedDocChange(t) ? t : allowDocChange(t)));
+      if (!applied.transactions.length) return null;
+      took?.(t, effects, applied.transactions);
+      current = applied.state;
+    }
+  }
+  return current;
+}
+
+/**
  * A command that runs `commands` in turn, each on the state the ones before it left, and dispatches
  * one transaction. It applies only when every command does.
  *
  * Asked without `dispatch`, it runs them the same way on states of its own, thrown away after,
  * since a command may apply only after another has run (a block selected, then turned into a
- * heading): it answers what running it would. The last command is only asked. A step that may
- * have nothing left to do is a command that returns true either way.
+ * heading): it answers what running it would, once per state, as a menu asks it on every draw. The
+ * last command is only asked. A step that may have nothing left to do is a command that returns
+ * true either way.
  *
  * The transaction stays out of the history only when the commands' own do: those that edit, or
  * every one when none edits. A selection step's `addToHistory: false` isn't the edit's after it.
  */
 export function sequence(...commands: Command[]): Command {
+  const answers = new WeakMap<EditorState, boolean>();
   return (state, dispatch, view) => {
-    if (!dispatch) return answer(state, commands, view);
+    if (!dispatch) {
+      let answer = answers.get(state);
+      if (answer === undefined) answers.set(state, (answer = inTurn(state, commands, view) !== null));
+      return answer;
+    }
     const tr = state.tr;
     const own: Transaction[] = [];
-    let current = state;
-    for (const command of commands) {
-      const made: Transaction[] = [];
-      if (!command(current, (t) => made.push(t), view)) return false;
-      for (const t of made) {
-        // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
-        // Applied as it is, past the mode's guard and not recorded alone: the transaction dispatched
-        // whole is judged and recorded (the suggest mode's record of it).
-        const effects = effectsIn(t);
-        const applied = current.applyTransaction(markDirect(isAllowedDocChange(t) ? t : allowDocChange(t)));
-        // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
-        if (!applied.transactions.length) return false;
-        for (const each of applied.transactions) extendWith(tr, each, each === t ? effects : effectsIn(each), each === t);
-        own.push(t);
-        current = applied.state;
-      }
-    }
+    // What plugins append to a command's transaction (a normalizer) is in the state the next is given, so in this one too.
+    const ran = inTurn(state, commands, view, (made, effects, applied) => {
+      for (const each of applied) extendWith(tr, each, each === made ? effects : effectsIn(each), each === made);
+      own.push(made);
+    });
+    if (!ran) return false;
     const edits = own.filter((t) => t.docChanged);
     if ((edits.length ? edits : own).every(skipsHistory)) skipHistory(tr);
     dispatch(tr);
     return true;
   };
-}
-
-/** Whether `commands`, run in turn from `state`, all apply: each but the last run on a throwaway state, the last asked. */
-function answer(state: EditorState, commands: readonly Command[], view: EditorView | undefined): boolean {
-  let current = state;
-  for (const [i, command] of commands.entries()) {
-    if (i === commands.length - 1) return command(current, undefined, view);
-    const made: Transaction[] = [];
-    if (!command(current, (t) => made.push(t), view)) return false;
-    for (const t of made) {
-      const applied = current.applyTransaction(markDirect(isAllowedDocChange(t) ? t : allowDocChange(t)));
-      if (!applied.transactions.length) return false;
-      current = applied.state;
-    }
-  }
-  return true;
 }
 
 /** Commands: `Command.define` makes a named one, `Command.sequence` runs several as one. */

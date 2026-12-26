@@ -239,3 +239,38 @@ test("a block dragged to the window's edge scrolls the page", async ({ page }) =
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
   await page.mouse.up();
 });
+
+test("a long drag lands the block where its line was", async ({ page }) => {
+  // Bottom paragraph to above a heading, over ten moves, as a hand drags: the block goes where the line said.
+  await page.setViewportSize({ width: 1280, height: 1600 });
+  await page.goto("/");
+  const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = editor.locator(":scope > :not([data-node=title])");
+  const handle = page.getByRole("button", { name: "Block options" });
+  const line = page.locator("[data-slot=editor-drop-indicator]");
+  const texts = () => blocks.evaluateAll((els) => els.map((el) => `${el.tagName} ${el.textContent ?? ""}`));
+  const before = await texts();
+  const from = before.findLastIndex((text) => text.startsWith("P ") && text.length > 2);
+  const heading = before.findIndex((text, i) => i > 1 && /^H[1-3] /.test(text));
+  expect([from > heading, heading > 0]).toEqual([true, true]);
+
+  const box = await positioned(blocks.nth(from));
+  await page.mouse.move(box.x + 30, box.y + 8);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+  const grip = await positioned(handle);
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  const target = await positioned(blocks.nth(heading));
+  // At the heading's left edge, where a drop is between blocks rather than in the item above.
+  await page.mouse.move(target.x + 4, target.y + 3, { steps: 10 });
+  await page.mouse.move(target.x + 5, target.y + 3);
+  await expect(line).toHaveCount(1);
+  const drawn = (await line.boundingBox())!;
+  // Along the heading's top, as wide as it: between the blocks, not in the item above.
+  expect([Math.abs(drawn.y + drawn.height / 2 - target.y) < 12, Math.abs(drawn.width - target.width) < 2]).toEqual([true, true]);
+  await page.mouse.up();
+
+  const moved = before[from]!;
+  const after = [...before.slice(0, heading), moved, ...before.slice(heading).filter((_, i) => i + heading !== from)];
+  await expect.poll(texts).toEqual(after);
+});
