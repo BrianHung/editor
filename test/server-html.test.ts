@@ -7,7 +7,7 @@ import { pageSetup } from "@/components/page-editor";
 
 const fixtures = join(import.meta.dirname, "../packages/extensions/test/fixtures/paste");
 
-/** `html` read as a server reads it, with no page to parse it in: with linkedom. */
+/** What `read` returns run as on a server, with no page: HTML is read with linkedom. */
 function onServer<T>(read: () => T): T {
   const page = Object.getOwnPropertyDescriptor(globalThis, "document")!;
   Object.defineProperty(globalThis, "document", { value: undefined, configurable: true });
