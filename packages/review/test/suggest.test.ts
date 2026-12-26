@@ -874,4 +874,5 @@ test("accepted suggest-mode chains match edit mode", () => {
   expect(made).toBeGreaterThan(2000);
   expect(refused).toBeLessThan(made / 4);
   expect(laidOut).toBeLessThan(made / 50);
-}, 30_000);
+  // A fixed number of seeded runs, with no time limit to fail it on a loaded machine (vitest.shared.ts).
+}, 0);

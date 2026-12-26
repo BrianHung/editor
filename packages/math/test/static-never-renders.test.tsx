@@ -32,9 +32,9 @@ test("an equation drawn by Editor.Static renders with KaTeX", async () => {
       <Editor.Content />
     </Editor.Static>,
   );
-  // Give KaTeX (a dynamic import) and the faces every chance to load.
-  for (let i = 0; i < 20; i++) await act(() => new Promise((r) => setTimeout(r, 25)));
+  // Until KaTeX (a dynamic import) and the faces have loaded, however long that takes here: a fix that
+  // didn't work never draws it, and the test's time limit says so.
   const equation = container.querySelector("[data-node=math-inline]")!;
+  while (!equation.querySelector(".katex")) await act(() => new Promise((r) => setTimeout(r, 25)));
   expect(equation.hasAttribute("data-loading")).toBe(false);
-  expect(equation.querySelector(".katex")).not.toBeNull();
 });

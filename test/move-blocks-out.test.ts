@@ -39,9 +39,6 @@ const unmount = () => {
 };
 afterEach(unmount);
 
-// Each test mounts a page per block: a test's budget is the mounts', not one edit's.
-const mounts = { timeout: 10_000 };
-
 /** A page whose host keeps what Move to hands it, and can refuse the editor's dispatches. One is on screen at a time. */
 function page() {
   unmount();
@@ -83,7 +80,7 @@ const scenarios: [string, (run: (command: Command) => boolean) => void][] = [
 
 // Move to handed the block over before its dispatch was known: a refused dispatch, or a suggested
 // deletion that was rejected or undone, left it in both places.
-test.each(scenarios)("moving blocks out keeps every line once: %s", mounts, (_, then) => {
+test.each(scenarios)("moving blocks out keeps every line once: %s", (_, then) => {
   for (const at of blocks) {
     const { editor, everywhere } = page();
     editor.run(blockActions.selectAt(at));
@@ -92,7 +89,7 @@ test.each(scenarios)("moving blocks out keeps every line once: %s", mounts, (_, 
   }
 });
 
-test("a dispatch the editor refuses moves nothing", mounts, () => {
+test("a dispatch the editor refuses moves nothing", () => {
   for (const at of blocks) {
     const { editor, moved } = page();
     editor.run(blockActions.selectAt(at));
@@ -104,7 +101,7 @@ test("a dispatch the editor refuses moves nothing", mounts, () => {
   }
 });
 
-test("a move hands the host the blocks it deleted, once", mounts, () => {
+test("a move hands the host the blocks it deleted, once", () => {
   for (const at of blocks) {
     const { editor, moved } = page();
     editor.run(blockActions.selectAt(at));

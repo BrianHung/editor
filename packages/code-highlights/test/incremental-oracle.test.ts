@@ -96,4 +96,5 @@ test("random edit sequences match a fresh highlight", () => {
       expect(decos(state), `run ${run} step ${step}: ${before.doc} -> ${state.doc}`).toEqual(decos(fresh));
     }
   }
-}, 120_000);
+  // A fixed number of seeded runs, with no time limit to fail it on a loaded machine (vitest.shared.ts).
+}, 0);

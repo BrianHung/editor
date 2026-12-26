@@ -227,5 +227,4 @@ fuzz("suggest mode: no edit lands outside a suggestion, settling agrees with the
   runs: 400,
   generate,
   execute,
-  timeout: 180_000,
 });

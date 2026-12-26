@@ -45,11 +45,10 @@ describe("block JSON with shared children", () => {
       block[`b${i}`] = { value: { type: "text", properties: { title: [[`level ${i}`]] }, content } };
     }
     const json = JSON.stringify({ blocks: [{ blockId: "b0", blockSubtree: { block } }] });
-    const started = performance.now();
+    // Counted, not timed: written once each, the seven levels are seven paragraphs, where a million would hang.
     const html = blockJSONToHTML(json, document) ?? "";
     const paragraphs = html.match(/<p>/g)?.length ?? 0;
     expect(paragraphs).toBeLessThanOrEqual(levels + 1);
-    expect(performance.now() - started).toBeLessThan(1000);
   });
 });
 

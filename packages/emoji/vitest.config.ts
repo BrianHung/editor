@@ -1,5 +1,3 @@
-import { defineConfig } from "vitest/config";
+import { sharedConfig } from "../../vitest.shared";
 
-const resolve = { conditions: ["@editor-components/source"] };
-
-export default defineConfig({ resolve, ssr: { resolve }, test: { environment: "jsdom", setupFiles: ["./test/setup.ts"] } });
+export default sharedConfig({ test: { environment: "jsdom", setupFiles: ["./test/setup.ts"] } });

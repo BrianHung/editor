@@ -88,32 +88,30 @@ export interface FuzzOptions {
   generate: (seed: number) => Action[];
   /** Executes the actions, throwing at the first broken invariant. */
   execute: (actions: Action[]) => unknown;
-  /** How long the test may take, in ms. */
-  timeout?: number;
 }
 
-/** A Vitest test that runs the property over every seed, shrinking the first failure. */
-export function fuzz(name: string, { runs, generate, execute, timeout = 60_000 }: FuzzOptions) {
-  test(
-    name,
-    async () => {
-      const failures: string[] = [];
-      for (const seed of seedsOf(runs)) {
-        const actions = generate(seed);
-        const failure = await failureOf(execute, actions);
-        if (!failure) continue;
-        const shrunk = await shrink(execute, actions, failure);
-        const message = shrunk.failure instanceof Error ? shrunk.failure.message : String(shrunk.failure);
-        failures.push(
-          `${name}: SEED=${seed} fails after ${shrunk.actions.length} of its ${actions.length} actions:\n${JSON.stringify(shrunk.actions)}\n${message}`,
-        );
-        // FUZZ_SURVEY=1 goes on to the other seeds, to see every bug at once.
-        if (!env.FUZZ_SURVEY) break;
-      }
-      if (failures.length) throw new Error(failures.join("\n\n"));
-    },
-    env.FUZZ_RUNS || env.SEED ? 24 * 3600_000 : timeout,
-  );
+/**
+ * A Vitest test that runs the property over every seed, shrinking the first failure. It has no time
+ * limit: it runs its seeds however long a loaded machine takes, and a time limit would fail it there
+ * having found nothing.
+ */
+export function fuzz(name: string, { runs, generate, execute }: FuzzOptions) {
+  test(name, async () => {
+    const failures: string[] = [];
+    for (const seed of seedsOf(runs)) {
+      const actions = generate(seed);
+      const failure = await failureOf(execute, actions);
+      if (!failure) continue;
+      const shrunk = await shrink(execute, actions, failure);
+      const message = shrunk.failure instanceof Error ? shrunk.failure.message : String(shrunk.failure);
+      failures.push(
+        `${name}: SEED=${seed} fails after ${shrunk.actions.length} of its ${actions.length} actions:\n${JSON.stringify(shrunk.actions)}\n${message}`,
+      );
+      // FUZZ_SURVEY=1 goes on to the other seeds, to see every bug at once.
+      if (!env.FUZZ_SURVEY) break;
+    }
+    if (failures.length) throw new Error(failures.join("\n\n"));
+  }, 0);
 }
 
 /** One of `items`, by a number in [0, 1). */

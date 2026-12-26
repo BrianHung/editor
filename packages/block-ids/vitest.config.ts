@@ -1,5 +1,3 @@
-import { defineConfig } from "vitest/config";
+import { sharedConfig } from "../../vitest.shared";
 
-const resolve = { conditions: ["@editor-components/source"] };
-
-export default defineConfig({ resolve, ssr: { resolve } });
+export default sharedConfig();

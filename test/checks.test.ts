@@ -231,13 +231,13 @@ test("each of audit 8's violations fails its check", () => {
     .map(([name]) => name);
   expect(missed).toEqual([]);
   expect(pluginOfErrors("plugin.of(new Plugin({}));")).toEqual([]);
-}, 30_000);
+});
 
 test("each of audit 9's typed variants fails its check", () => {
   // aliases, helpers in other files, a transaction let out in an object or array, applied transactions, a view's own dispatch, and combines that keep one input
   const missed = AUDIT9_TYPED.filter((name) => violations.filters(name).length + violations.combines(name).length === 0);
   expect(missed).toEqual([]);
-}, 30_000);
+});
 
 test("a judge that changes its transaction fails, however written", () => {
   // judges that only read pass, through helpers and parameters; each that changes its transaction fails, on its line
@@ -259,7 +259,7 @@ export const marks = remoteTransaction.of((tr) => !!pick(tr));
 export const records = rewrite.of((tr) => tr.insertText("!"));`,
   });
   expect(filters("judges").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([11, 12, 13, 14]);
-}, 30_000);
+});
 
 test("a combine keeping one input fails unless it says which wins", () => {
   // a combine that keeps one input fails, however it picks it; one that says the highest wins, merges or uses combineConfig passes
@@ -279,7 +279,7 @@ const h = Facet.define<Options, Config>({ combine: (inputs) => Facet.combineConf
 export { a, b, c, d, e, f, g, h };`,
   });
   expect(combines("combines").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([3, 4, 5]);
-}, 30_000);
+});
 
 test("a doc comment citing another editor fails, in any case", () => {
   // a doc comment naming another product fails, in any case or possessive; a line comment or ordinary words pass
@@ -363,7 +363,7 @@ class Reads { constructor(readonly view: EditorView) {} update(view: EditorView,
 export const views = [Told, Helped, Later, Reads];`,
   });
   expect(updates("compensating").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([2, 3, 4]);
-}, 30_000);
+});
 
 test("prosemirror-view's private parts leave through core/binding", () => {
   // core's view-internals module is re-exported by core's binding entry alone, as API, and nowhere else

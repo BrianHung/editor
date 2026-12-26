@@ -18,6 +18,15 @@ at the first failure and printing what each step took. Package caches go to
 `EDITOR_CACHE_DIR`, or a `caches` folder beside the checkout when there is one, and Playwright's
 browsers to `EDITOR_BROWSERS_DIR` when it is set (`scripts/caches.mjs`).
 
+## Tests that hold under load
+
+The gates run beside other work (a build in the next lane, another checkout's tests), where a test
+of a second can take ten. So no unit test is held to a time. Every workspace's Vitest starts from
+`vitest.shared.ts`, whose 60-second limit only catches a hang; a fuzz or property test runs a fixed
+number of seeds with no limit at all (`test/fuzz/kit.ts`, `{ timeout: 0 }`); a test of how much work
+something does counts it (redraws, paragraphs written), never the milliseconds; and a test that
+waits for something to load waits for it, not for a number of ticks.
+
 ## What an end-to-end test is for
 
 An end-to-end test protects a journey a person takes that a unit test can't reach: the browser's own

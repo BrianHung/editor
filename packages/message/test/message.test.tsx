@@ -256,7 +256,7 @@ test("streaming 1,500 tokens redraws only the open block", () => {
   expect(kept.filter((block, i) => block !== written[i])).toEqual([]);
   act(() => rerender(shown(reply, false)));
   expect(content(container).childElementCount).toBeGreaterThan(90);
-}, 60_000);
+});
 
 /** The message as its extension's Markdown writes it, for a test to read. */
 function Written({ into }: { into: { text: string } }) {

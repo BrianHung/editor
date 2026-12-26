@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vitest/config";
+import type { Plugin } from "vitest/config";
+import { sharedConfig } from "../vitest.shared";
 
-const resolve = { conditions: ["@editor-components/source"] };
 const registry = fileURLToPath(new URL("../apps/demo/registry/", import.meta.url));
 const demo = fileURLToPath(new URL("../apps/demo/src/", import.meta.url));
 
@@ -17,4 +17,4 @@ const components: Plugin = {
   },
 };
 
-export default defineConfig({ plugins: [components], resolve, ssr: { resolve }, test: { environment: "jsdom" } });
+export default sharedConfig({ plugins: [components], test: { environment: "jsdom" } });

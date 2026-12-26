@@ -35,4 +35,4 @@ test("typing among 500 code blocks costs as much as one", () => {
   at += 40;
   for (let i = 0; i < 50; i++) state = state.apply(state.tr.insertText("x", at + i));
   expect([made, edits, lines]).toEqual([0, 50, 50]);
-}, 60_000);
+});

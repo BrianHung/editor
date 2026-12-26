@@ -134,11 +134,9 @@ describe("turnInto, fuzzed over every block type", () => {
     ["nested lists", [basicSetup(), callout(), table(), ids], nestedDoc],
     ["flat lists", [basicSetup({ flatList: true }), callout(), table(), ids], flatDoc],
   ] as const) {
-    // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
-    // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
-    test(`${name}: random selections turn into it losslessly`, {
-      timeout: 120_000,
-    }, () => {
+    // Each round asks every type twice and undoes it, about 15,000 commands in all: a fixed number
+    // of rounds, with no time limit, as a loaded machine takes far longer than the few seconds alone.
+    test(`${name}: random selections turn into it losslessly`, { timeout: 0 }, () => {
       // ${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, each block keeps its id, an item made another kind of item keeps its level, and one undo gives back the document
       const base = createState(extension);
       const types = blockTypesOf(base).filter((type) => type.turnInto);
