@@ -12,7 +12,6 @@ import { underline } from "@editor-components/extensions/underline";
 import { codeBlock } from "@editor-components/code-block";
 import { linkPopover } from "@editor-components/link-popover";
 import { color } from "@editor-components/extensions/color";
-import { math } from "@editor-components/math";
 import { useEditorState, useEditorView, usePhrase } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { EditorView } from "prosemirror-view";
@@ -320,7 +319,10 @@ export function ClearFormattingButton({
   );
 }
 
-/** The selection as an inline equation, its text the TeX. Shown when the schema has equations. */
+/**
+ * The selection as an inline equation, its text the TeX: the command of math's "Inline equation" block
+ * type, found by its id, so a toolbar without equations loads none of math. Shown when the editor has them.
+ */
 export function EquationButton({
   label,
   className,
@@ -331,16 +333,17 @@ export function EquationButton({
 }) {
   const say = usePhrase();
   const name = label ?? say("Equation");
-  const has = useEditorState((state) => !!state.schema.nodes.math_inline);
-  if (!has) return null;
+  const item = useEditorState((state) => blockItemsOf(state).find((item) => item.name === "math-inline"));
+  if (!item) return null;
+  const named = commandOfItem(item);
   return (
-    <EditorTooltip label={name} command={math.insertInline}>
+    <EditorTooltip label={name} command={named}>
       <Toolbar.Button
         data-slot="toolbar-buttons-equation"
         aria-label={name}
         render={<Button variant="ghost" />}
         className={cn(toolbarButton, className)}
-        command={math.insertInline}
+        command={named ?? item.run}
         {...props}
       >
         <EditorIcons.mathInline className={toolbarIcon} />

@@ -4,6 +4,7 @@ description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
 ---
 
 import * as api from "@/docs/api";
+import sizes from "@/docs/sizes.json";
 
 ## Requirements
 
@@ -155,7 +156,7 @@ A server renders the content too, HTML or ProseMirror JSON, so the first paint m
 
 ## Code splitting
 
-The page editor is about 650 KB gzipped. Load it only where it is used, with `lazy()` or `next/dynamic`:
+Each component adds to what a page loads before it shows, gzipped and past React's own: the Editor about {sizes.editor} KB, the message composer about {sizes["message-composer"]} KB, and the page editor about {sizes["page-editor"]} KB. Where one isn't on the first screen, load it when it is used, with `lazy()` or `next/dynamic`:
 
 ```tsx title="app/notes.tsx"
 import { lazy, Suspense } from "react";
@@ -171,7 +172,7 @@ export function Notes() {
 }
 ```
 
-Mermaid and KaTeX load when a document first shows a diagram or an equation. A message box is small enough to leave unsplit.
+Mermaid and KaTeX load when a document first shows a diagram or an equation, and are not in these sizes.
 
 ## Packages
 

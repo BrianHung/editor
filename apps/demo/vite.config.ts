@@ -44,7 +44,7 @@ const examplePages: Plugin = {
  * the registry's file when there is one, as it will be once installed, and the site's own otherwise.
  * Looked up per import, so a new registry file needs no restart.
  */
-const components: Plugin = {
+export const components: Plugin = {
   name: "registry-components",
   enforce: "pre",
   resolveId(id, importer) {
