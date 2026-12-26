@@ -63,7 +63,7 @@ export function OwnEditor() {
 
 - `useEditorState(read, equal?)` re-renders a component only when the value it reads changes: `useEditorState(mode.isEditable)`, `useEditorState(find.of)`. It is react-prosemirror's `useEditorStateSelector`, which keeps every part of one render on one state, plus `equal`, the reader's own (`Reader<T>`) unless given: a new value equal to the last keeps the last one's identity.
 - `useCommandState(item)` gives one menu item (`bold.item`, `markItem(…)`) or command its state, `{ shown, enabled, active }`, with `run` and `buttonProps` for a button of your own: `aria-pressed`, `aria-disabled`, `aria-keyshortcuts`, `data-active`, `data-disabled`, and a press that keeps focus in the text. The button re-renders only when its own state flips. `useMenuItems(items)` does the same for a list, for a toolbar or menu you draw.
-- `useCommand()` runs a command and returns focus to the text.
+- `useCommand()` runs a command and returns focus to the text; `useCommand({ focus: false })` leaves the focus where it is, for a menu that returns it itself.
 - A command that follows a prop runs in react-prosemirror's `useEditorEffect`, after commit and when `deps` change, without taking focus: `useEditorEffect((view) => void setPeople(people)(view.state, view.dispatch), [people])`.
 - `useExtension(extension, { compartment? })` adds plugins and keys while a component is mounted. An extension added by two components stays until both unmount. With a compartment, it holds that compartment instead, and gives back what it held on unmount.
 - `usePopup(popup)` reads a popup a feature opens at a node (`codeBlock.languageMenu`, `dateMentions.picker`, `math.editor`, `mediaBlock.picker`): `{ open, target, anchor, close, popupProps, partProps }`.
@@ -79,8 +79,8 @@ export function OwnEditor() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `UseExtensionOptions`, `UseKeymapOptions`, `useCommand`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `UsePopup`, `usePopup`, `CommandButtonProps`, `CommandState`, `MenuItemWithState`, `useCommandState`, `useMenuItems`, `ownedView`, `ViewComponents`, `viewComponentsOf`, `NodeProps`, `NodeView`, `useNodeView`, `DocRange`, `elementAnchor`, `lineAnchor`, `rangeAnchor`, `rectOf`, `VirtualAnchor`, `CloseOptions`, `keepFocus`, `PreventableEvent`, `preventEditorHandler`, `ariaKeyShortcuts`, `FieldKeyEvent`, `fieldKeyDown`, `isComposingKey`, `PortalContainerProvider`, `PortalContainerProviderProps`, `Phrase`, `usePhrase`, `joinProps`, `withStyle`, `PartDataAttributes`, `PartProps`, `PartState`, `RenderProp` |
-| `@editor-components/react/utils` | `defaultAction`, `SetRef`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `mergePartProps`, `slotAttribute`, `stateAttributes`, `usePart`, `UsePartParameters`, `preventable`, `skipsEditorHandler`, `ValueStore`, `useStoreSlice`, `useValueStore`, `UseCopy`, `UseCopyOptions`, `useCopy`, `useTextDirection`, `usePortalContainer`, `useEditorDispatch` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Static`, `UseCommandOptions`, `UseExtensionOptions`, `UseKeymapOptions`, `useCommand`, `useEditorState`, `useEditorView`, `useEffectListener`, `useExtension`, `useFocusChange`, `useKeymap`, `UsePopup`, `usePopup`, `CommandButtonProps`, `CommandState`, `MenuItemWithState`, `useCommandState`, `useMenuItems`, `ownedView`, `ViewComponents`, `viewComponentsOf`, `NodeProps`, `NodeView`, `useNodeView`, `DocRange`, `elementAnchor`, `lineAnchor`, `rangeAnchor`, `rectOf`, `VirtualAnchor`, `CloseOptions`, `keepFocus`, `PreventableEvent`, `preventEditorHandler`, `ariaKeyShortcuts`, `FieldKeyEvent`, `fieldKeyDown`, `isComposingKey`, `PortalContainerProvider`, `PortalContainerProviderProps`, `Phrase`, `usePhrase`, `joinProps`, `withStyle`, `PartDataAttributes`, `PartProps`, `PartState`, `RenderProp` |
+| `@editor-components/react/utils` | `defaultAction`, `mergePartProps`, `slotAttribute`, `stateAttributes`, `usePart`, `UsePartParameters`, `preventable`, `skipsEditorHandler`, `UseCopy`, `UseCopyOptions`, `useCopy`, `useTextDirection`, `usePortalContainer`, `useEditorDispatch` |
 | `/tokens.css` | The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint; colors are shadcn's variables |
 | `/tokens` | The token manifest: every public `--editor-*` token in groups (`tokenGroups`, each a `heading` and its tokens), each a `TokenSpec` with its doc, its default or, unset, the token read in its place (`fallback`); `editorTokens`, `isEditorToken` and the `EditorToken` type |
 | `/theme.css` | Tailwind v4: the editor's variables as theme values (`bg-editor-selection`, `text-editor`), its fades and focus ring |
@@ -110,18 +110,15 @@ Other helpers:
 - `keepFocus(onMouseDown?)` is an `onMouseDown` for a button that leaves focus and the selection in the text.
 - `fieldKeyDown(onKeyDown, own)` is the keydown handler for a field beside the text. It runs your handler, then `own`, and skips keys an IME is composing.
 
-From `@editor-components/react/utils`, React helpers that know nothing of editors, for parts of your own:
+From `@editor-components/react/utils`, what the parts are built with, for parts of your own:
 
 - `usePart({ render, ref, state, defaultTagName, props, base })` draws a part: `className` and `style` may be functions of `state`, `render` draws it as another element, and the state is written as `data-*` attributes (`""` while a flag is on). `base` goes under the app's props: the style the part needs, and its `nodeAttributes`.
 - `slotAttribute` starts a part's `…DataAttributes`, the list of what it writes that the docs show: `{ ...slotAttribute, open: "data-open" } as const satisfies PartDataAttributes<RootState>` fails to compile while a key of the state is missing.
 - `mergePartProps(own, given)` joins classes, puts the given style over the part's, and runs the given handler first; the part's handler is skipped when yours calls `event.preventEditorHandler()` or prevents the default.
 - `defaultAction(handler, action)` runs your handler, then the part's `action` unless your handler skipped it the same way.
 - `preventable(event)` gives an event `preventEditorHandler()` before your handler sees it, and `skipsEditorHandler(event)` says whether the handler called it, for a part that runs its own handler after yours.
-- `useMergedRef(own, passed)` keeps a part's element and passes it to a forwarded ref (`SetRef`, either kind).
-- `useLatest(value)` holds the last committed render's value, for a key or listener created once.
-- `useValueStore(value)` gives a Root's value to its parts as a store that stays the same object, and `useStoreSlice(store, select, equal)` reads a part's slice of it: a part whose slice is equal doesn't draw again.
-- `useIsomorphicLayoutEffect` is `useLayoutEffect` in a browser and `useEffect` on a server.
-- `shallowEqual(a, b)` compares two objects' own fields, for `useEditorState`'s `equal`.
+
+React helpers that know nothing of editors aren't exported. Merge a part's refs with react-prosemirror's `useMergedDOMRefs`; `useEditorState` already compares a new object or list shallowly.
 
 The hooks in the other packages share one shape for a popover of your own:
 

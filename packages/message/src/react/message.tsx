@@ -4,13 +4,14 @@ import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "
 import { markdownRule } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
 import { Editor, type PartDataAttributes, type PartProps, type PartState } from "@editor-components/react";
-import { slotAttribute, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import { slotAttribute, usePart } from "@editor-components/react/utils";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
 import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
+import { useIsomorphicLayoutEffect } from "@editor-components/react-internal";
 
 /** A message's state: what its `className`, `style` and `render` are given, and its `data-*` attributes. */
 export interface RootState extends PartState {

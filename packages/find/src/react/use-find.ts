@@ -1,10 +1,10 @@
 import { find as search, type FindListeners, type FindQuery, type FindState, findOf } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useExtension } from "@editor-components/react";
-import { shallowEqual, useLatest } from "@editor-components/react/utils";
 import { type ChangeSource, type Command, markSource, mode } from "@editor-components/core";
 
 import { type RefObject, useCallback, useMemo, useRef } from "react";
+import { useLatest } from "@editor-components/react-internal";
 
 /** Find in the nearest `<Editor.Root>`, and what can be done with it; what `Find`'s parts are built from. */
 export interface UseFind extends FindState {
@@ -52,7 +52,7 @@ export const focusField = (input: HTMLInputElement | null) => {
 export function useFind(listeners: FindListeners = {}): UseFind {
   const view = useEditorView();
   useListeners(listeners);
-  const find = useEditorState(findOf, shallowEqual);
+  const find = useEditorState(findOf);
   const editable = useEditorState(mode.isEditable);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const run = useCallback(

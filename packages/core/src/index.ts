@@ -102,18 +102,12 @@ export { type AttrsOf, attrsReader } from "./schema";
 export type { DiagnosticCode, EditorDiagnostic, EditorError } from "./diagnostic";
 export type { DiagnosticCodes } from "./diagnostic-codes";
 
-// What the other @editor-components packages share. Left out of the published types
-// (`stripInternal`): not API, and it may change in any release. Each is `@internal` where it is
-// declared; the statements say so too, or the types' bundler keeps a re-export of a stripped name.
-/** @internal */
+// The tools the packages' own extensions are written with, for yours: what a change touched and how
+// it maps, a transaction kept out of the history, the DOM and the keyboard, and errors with a code.
 export { changedMapping, changedNodes, changedRanges, mapPos, mapPosOrNull } from "./change";
-/** @internal */
 export { effectsIn, imeCompositionOf, skipHistory, skipsHistory } from "./transaction";
-/** @internal */
 export { isDirectEdit } from "./mode";
-/** @internal */
 export { positionFinderOf } from "./origin";
-/** @internal */
 export {
   type ArrowDirection,
   arrowIsForward,
@@ -128,21 +122,11 @@ export {
   scrollerOf,
   watchCompositions,
 } from "./dom";
-/** @internal */
 export { addAttrs, sameFor } from "./schema";
-/** @internal */
 export { blockMark, rewrite } from "./extension";
-/** @internal */
 export { copyTransaction } from "./correct";
-/** @internal */
 export { changeDetails } from "./details";
-/** @internal */
-export { flushDOM, readMutations } from "./view-internals";
-/** @internal */
 export { formatFileSize, isInCode, leafText, pasteOneLine, randomId, textSlice } from "./text";
-/** @internal */
 export { translate } from "./phrases";
-/** @internal */
 export { type EditorErrorOptions, editorError, logWarning } from "./diagnostic";
-/** @internal */
 export { ariaKeyShortcuts, insertParagraph, type InsertParagraphOptions, selectedNodes } from "./commands";

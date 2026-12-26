@@ -2,8 +2,7 @@ import { composer, type SentMessage } from "@editor-components/composer";
 import { comments as commentsExtension, commentsOf } from "@editor-components/comments";
 import type { Node } from "prosemirror-model";
 import { Editor, rangeAnchor, useEditorState, useEditorView, useEffectListener, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { CommentComposer, useEditorPhrases } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
@@ -145,7 +144,7 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
   const { comments } = useEditorState(commentsOf);
   const [markers, setMarkers] = useState<Marker[]>([]);
 
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!view || !container) return;
     const measure = () => {
       const blocks = new Map<number, string[]>();

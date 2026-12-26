@@ -2,7 +2,7 @@ import { createState } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
-import { basicSetup } from "../src";
+import { type BasicSetupOptions, basicSetup } from "../src";
 
 test("nested lists, with code blocks", () => {
   const nodes = Object.keys(createState(basicSetup()).schema.nodes);
@@ -28,7 +28,7 @@ test("each feature takes its options or false, as one setup", () => {
 // menus made an h4: a feature built on another read its own constants, not the other's options.
 test("an item no menu offers makes what the setup left out", () => {
   // each option that removes something, and every block type the menus then offer, run on a line
-  const options: Parameters<typeof basicSetup>[0][] = [
+  const options: BasicSetupOptions[] = [
     { heading: { levels: 3 } },
     { heading: { levels: 1 }, flatList: true },
     { heading: false },

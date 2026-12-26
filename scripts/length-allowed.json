@@ -1,12 +1,6 @@
 {
   "functions": [
     {
-      "file": "apps/demo/registry/link-popover.tsx",
-      "name": "EditWithSuggestions",
-      "lines": 85,
-      "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
-    },
-    {
       "file": "packages/math/src/react/editor.tsx",
       "name": "Field",
       "lines": 83,

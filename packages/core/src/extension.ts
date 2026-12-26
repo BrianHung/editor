@@ -17,7 +17,7 @@ export const plugin = Facet.define<Plugin | readonly Plugin[]>({ name: "plugin" 
 export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews", static: true });
 
 /**
- * @internal What a transaction of the editor's own is recorded as, highest precedence first: `tr`
+ * What a transaction of the editor's own is recorded as, highest precedence first: `tr`
  * itself, or another transaction from the same state, made without changing `tr` (the suggest mode
  * records an edit as suggestions). Run by `correctTransaction` before the transaction applies, the
  * only place it can be replaced; the mode's guard refuses an edit its mode records otherwise.
@@ -34,7 +34,7 @@ export const rewrite = Facet.define<(tr: Transaction, state: EditorState) => Tra
  */
 export const correction = Facet.define<(tr: Transaction, state: EditorState) => void>({ name: "correction" });
 
-/** @internal Marks, by name, that every node holding blocks allows as node marks. */
+/** Marks, by name, that every node holding blocks allows as node marks. */
 export const blockMark = Facet.define<readonly string[], readonly string[]>({
   combine: (lists) => [...new Set(lists.flat())],
   name: "blockMark",

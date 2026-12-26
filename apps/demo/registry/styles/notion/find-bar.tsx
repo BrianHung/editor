@@ -3,9 +3,8 @@
 
 import { Find, useFind } from "@editor-components/find/react";
 import { useEditorView, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { bubbleMenu } from "@editor-components/toolbar";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuTrigger } from "@/registry/styles/notion/editor-menu";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
@@ -157,7 +156,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
   const [from, to] = [match?.from, match?.to];
   // After React's commit, as a dispatch during it would flush a render inside this one and be lost,
   // and only while that match is still the selection, so it is the one the toolbar is put away for.
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
@@ -171,7 +170,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
  * brought into view below the bar rather than under it.
  */
 function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const scroller = popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
     if (!popup || !scroller) return;
     const before = scroller.style.scrollPaddingTop;

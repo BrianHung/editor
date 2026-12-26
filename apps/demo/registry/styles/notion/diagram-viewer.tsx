@@ -6,8 +6,8 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import { mermaid } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
 import { keepFocus, useEditorView, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react/utils";
-import { type ComponentProps, type MouseEvent, useEffect, useRef, useState } from "react";
+import { usePortalContainer } from "@editor-components/react/utils";
+import { type ComponentProps, type MouseEvent, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EditorIcons } from "@/lib/editor-icons";
@@ -168,7 +168,7 @@ export function DiagramViewer({ diagram, onClose, className, ...props }: Diagram
   }, [diagram]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each zoom, once the diagram has its new size
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const at = anchor.current;
     const box = shown.current?.getBoundingClientRect();
     if (!at || !box || !scroller.current) return;

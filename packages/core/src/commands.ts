@@ -101,7 +101,7 @@ function fitsAround($pos: ResolvedPos, node: Node): boolean {
   return false;
 }
 
-/** @internal Options for `insertParagraph`. */
+/** Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
   /** The textblock to insert. Defaults to the schema's plain block. */
   type?: NodeType | string | undefined;
@@ -109,7 +109,7 @@ export interface InsertParagraphOptions {
   content?: Fragment | undefined;
 }
 
-/** @internal A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
+/** A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
 export const insertParagraph =
   (pos: number, { type, content }: InsertParagraphOptions = {}): PMCommand =>
   (state, dispatch) => {
@@ -194,7 +194,7 @@ function isInside(state: EditorState, type: NodeType | string): boolean {
 }
 
 /**
- * @internal The nodes a selection holds whole, each the outermost wholly inside it, for any
+ * The nodes a selection holds whole, each the outermost wholly inside it, for any
  * selection but one in text: a selected node, every block of the document, or the blocks another
  * package's selection holds (a block selection). Null for a selection in text or an empty one, which
  * the textblocks it touches and the nodes around it stand for.
@@ -229,7 +229,7 @@ export function isActive(state: EditorState, type: NodeType | MarkType | string,
 const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
 
 /**
- * @internal Keys as ProseMirror names them (`Alt-F10`, `Mod-Shift-b`), as `aria-keyshortcuts` writes them
+ * Keys as ProseMirror names them (`Alt-F10`, `Mod-Shift-b`), as `aria-keyshortcuts` writes them
  * (`Alt+F10 Meta+Shift+B`): what tells people the keys `Command.keysOf` reads.
  */
 export function ariaKeyShortcuts(keys: readonly string[]): string {

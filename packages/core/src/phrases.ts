@@ -16,7 +16,7 @@ export const phrases = Facet.define<Phrases>({ name: "phrases" });
 
 const has = Object.prototype.hasOwnProperty;
 
-/** @internal `english` in the first of `records` that translates it, with `insert` in place of `$1`, `$2`…. */
+/** `english` in the first of `records` that translates it, with `insert` in place of `$1`, `$2`…. */
 export function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string {
   let text = english;
   for (const record of records) {

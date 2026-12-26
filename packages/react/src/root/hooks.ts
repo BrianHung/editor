@@ -17,7 +17,7 @@ import type { EditorView } from "prosemirror-view";
 import { useCallback, useRef, useState } from "react";
 import { Swaps } from "../compartments";
 import type { Dispatcher } from "../dispatcher";
-import { useIsomorphicLayoutEffect, useLatest } from "../hooks";
+import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react-internal";
 
 /**
  * What `Editor.Root`'s `onStateChange` and `onDocChange` hear with the new value: why it changed

@@ -9,12 +9,13 @@ import {
   useEffectListener,
   usePhrase,
 } from "@editor-components/react";
-import { defaultAction, slotAttribute, useIsomorphicLayoutEffect, usePart } from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { math } from "@editor-components/math";
 import { type ChangeEvent, forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { sharedEnds } from "#internal";
 import { useOpenEquation } from "./open-equation";
+import { useIsomorphicLayoutEffect } from "@editor-components/react-internal";
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
 const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";

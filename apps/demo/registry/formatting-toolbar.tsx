@@ -4,12 +4,11 @@ import { Popover } from "@base-ui/react/popover";
 import { Command, modeOf, Prec } from "@editor-components/core";
 import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, useEffectListener, useExtension, usePhrase } from "@editor-components/react";
-import { useLatest, useMergedRef } from "@editor-components/react/utils";
 import { type BubblePlacement, Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { bubbleMenu } from "@editor-components/toolbar";
-import { type ComponentProps, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { listTypes } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorPositioner, useFinalFocus } from "@/components/ui/editor-popover";
@@ -34,6 +33,7 @@ import { BlockItem, BlockMenu, BubblePartProvider, MarkItem, ToolbarMenu, useBub
 import { EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 export { commandOf, useRunnable } from "@/components/ui/block-types";
 export {
@@ -183,7 +183,10 @@ export const commentOnSelection = Command.define({ name: "commentOnSelection", k
  * scrolled out of its box, by the positioner's `data-anchor-hidden`, which only the positioner has.
  */
 export function BubbleToolbar({ className, ...props }: BubbleToolbarProps) {
-  const onComment = useLatest(props.onComment);
+  const onComment = useRef(props.onComment);
+  useLayoutEffect(() => {
+    onComment.current = props.onComment;
+  });
   const keys = useMemo(
     () =>
       commentOnSelection.handler.of((state, _, view) => {
@@ -247,7 +250,7 @@ function Bubble({
     node.querySelector<HTMLElement>(FIRST_BUTTON)?.focus();
   }, []);
   const { hidesWithAnchor, ...position } = placed;
-  const popupRef = useMergedRef(popupProps.ref, focusIn);
+  const popupRef = useMergedDOMRefs(popupProps.ref ?? null, focusIn ?? null);
   const say = usePhrase();
   return (
     <Popover.Root open={open}>

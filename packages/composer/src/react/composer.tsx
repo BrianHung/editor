@@ -13,7 +13,7 @@ import {
   type PartProps,
   type PartState,
 } from "@editor-components/react";
-import { defaultAction, slotAttribute, useIsomorphicLayoutEffect, useLatest, usePart } from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { type EditorState, Selection } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { ComposerContext, isEditing, isStreaming, useComposer } from "./use-composer";
@@ -130,6 +130,7 @@ export {
   type AttachmentsProps,
 } from "./attachments";
 import { editorError, mode } from "@editor-components/core";
+import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react-internal";
 
 /**
  * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the

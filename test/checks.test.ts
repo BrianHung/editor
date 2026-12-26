@@ -365,11 +365,10 @@ export const views = [Told, Helped, Later, Reads];`,
   expect(updates("compensating").map(({ line }) => line - HEAD.split("\n").length + 1)).toEqual([2, 3, 4]);
 }, 30_000);
 
-test("prosemirror-view's private parts stay internal", () => {
-  // core's view-internals module: its own declarations say @internal, and only core's index re-exports it, marked so
-  const own = `/**\n * @internal Read it.\n */\nexport function flushDOM() {}\n/** Not marked. */\nexport function leaked() {}`;
-  expect(publicInternals("packages/core/src/view-internals.ts", own).map(({ line }) => line)).toEqual([6]);
-  const index = `/** @internal */\nexport { flushDOM } from "./view-internals";\nexport { leaked } from "./view-internals";`;
-  expect(publicInternals("packages/core/src/index.ts", index).map(({ line }) => line)).toEqual([3]);
+test("prosemirror-view's private parts leave through core/binding", () => {
+  // core's view-internals module is re-exported by core's binding entry alone, as API, and nowhere else
+  const index = `export { flushDOM } from "./view-internals";`;
+  expect(publicInternals("packages/core/src/index.ts", index).map(({ line }) => line)).toEqual([1]);
+  expect(publicInternals("packages/core/src/binding.ts", `export { flushDOM } from "./view-internals";`)).toEqual([]);
   expect(publicInternals("packages/core/src/binding.ts", `/** @internal */\nexport { flushDOM } from "./view-internals";`)).toHaveLength(1);
 });

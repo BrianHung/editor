@@ -1,11 +1,11 @@
 import { nodeComponents } from "@editor-components/core/binding";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import type { TableCellTag, TableResizePreview } from "@editor-components/table";
 import { hasTableHeader, placeHeader, stickyHeaderOffset, tablePreviewParts, tableResizePreviewOf, tableSettings, writeColumns } from "#internal";
 import { useMergedDOMRefs, useNodePos } from "@handlewithcare/react-prosemirror";
 import type { EditorState } from "prosemirror-state";
 import { createContext, forwardRef, useContext, useEffect, useMemo, useRef } from "react";
+import { useIsomorphicLayoutEffect } from "@editor-components/react-internal";
 
 /** The cells a previewed resize adds at the end of each row, by where the row starts: what the table's view gives its rows. */
 const PreviewCells = createContext<ReadonlyMap<number, readonly TableCellTag[]> | null>(null);

@@ -8,12 +8,12 @@ import {
   ariaKeyShortcuts,
   contentAttributes,
   changedMapping,
-  flushDOM,
   markSource,
   modeOf,
   skipHistory,
   sourceOf,
 } from "@editor-components/core";
+import { flushDOM } from "@editor-components/core/binding";
 
 import { type EditorState, Plugin, PluginKey, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

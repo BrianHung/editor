@@ -29,11 +29,12 @@ const rules = [
   },
   { form: /\.deletedAfter\b/, use: "mapPos(pos, mapping) or mapPosOrNull from @editor-components/core" },
   { form: /as unknown as \{ meta\b/, use: "copyMeta(from, to) from @editor-components/core/binding" },
+  // The registry's components are the app's own and draw in a browser; on a server React 19 skips a
+  // layout effect silently and React 18 warns only in development, so they use React's.
   {
     form: /\buseLayoutEffect\b/,
-    use: "useIsomorphicLayoutEffect from @editor-components/react, which a server renders without React 18's warning",
-    unless: (file) => file === "packages/react/src/hooks.ts",
-    registry: true,
+    use: "useIsomorphicLayoutEffect from @editor-components/react-internal, which a server renders without React 18's warning",
+    unless: (file) => file === "packages/react-internal/src/hooks.ts",
   },
   { form: /\/Mac\|iP/, use: "prosemirror-keymap's own `Mod`, or a named command, rather than a test of the platform" },
   {

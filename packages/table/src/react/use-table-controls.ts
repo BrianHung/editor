@@ -1,5 +1,4 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { type TableAxis, type TableLine, table as tables, table } from "@editor-components/table";
 import { hasTableHeader, tableLineLanding } from "#internal";
 import type { EditorState } from "prosemirror-state";
@@ -27,6 +26,7 @@ import {
 } from "#internal";
 import { type Drag, dragged, type Move, type TableDragProps, usePointerDrag } from "./drag";
 import { tableViews } from "./view";
+import { useIsomorphicLayoutEffect } from "@editor-components/react-internal";
 
 /** What `useTableMove` gives `useTableControls`. */
 interface TableLineMove {

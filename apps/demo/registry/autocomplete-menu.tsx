@@ -3,13 +3,25 @@
 import { type CompletionOption, type CompletionSection, autocompletionOf } from "@editor-components/autocomplete";
 import { Autocomplete, type CompletionGroup, useCompletionPreview, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { usePhrase, type VirtualAnchor, useEditorState } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, useMergedRef, useTextDirection } from "@editor-components/react/utils";
-import { type ComponentProps, createContext, type CSSProperties, Fragment, type ReactNode, useContext, useMemo, useRef, useState } from "react";
+import { useTextDirection } from "@editor-components/react/utils";
+import {
+  type ComponentProps,
+  createContext,
+  type CSSProperties,
+  Fragment,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from "react";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
 import { menuItem } from "@/components/ui/editor-menu";
 import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /** Where a menu opens: `AutocompleteMenu.Content`'s props, and what `MenuPlacement` sets for every one inside it. */
 export interface MenuPlacementProps {
@@ -104,7 +116,7 @@ export function useMenuPlacement(props: MenuPlacementProps, { chip, submenu }: {
   const ref = useRef<HTMLDivElement>(null);
   const [kept, setKept] = useState<"top" | "bottom" | null>(null);
   // As the submenu commits, before the popup is placed again: where the list was placed.
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const placed = ref.current?.getAttribute("data-side");
     setKept(submenu && (placed === "top" || placed === "bottom") ? placed : null);
   }, [submenu]);
@@ -281,7 +293,7 @@ function Content({
     offsets,
     ...position
   } = useMenuPlacement({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }, { chip: list.anchor, submenu: !!list.parent });
-  const popupRef = useMergedRef(placed, ref);
+  const popupRef = useMergedDOMRefs(placed ?? null, ref ?? null);
   return (
     <Popover open={open} onOpenChange={(next) => !next && list.close()}>
       <EditorPopoverContent
@@ -315,7 +327,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  */
 function Popup({ menu, className, ref: forwarded, ...props }: AutocompleteMenuPopupProps) {
   const { setCard } = useAutocompleteMenuState("Popup");
-  const ref = useMergedRef(setCard, forwarded);
+  const ref = useMergedDOMRefs(setCard ?? null, forwarded ?? null);
   return (
     <div
       data-slot="autocomplete-menu"
@@ -480,7 +492,7 @@ export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
  */
 function Pending({ section, className, children, ...props }: AutocompleteMenuPendingProps) {
   const { setPending } = useAutocompleteMenuState("Pending");
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!section) return;
     setPending({ section, rows: children });
     return () => setPending(null);

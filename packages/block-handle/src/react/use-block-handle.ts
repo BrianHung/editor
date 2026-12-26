@@ -3,7 +3,6 @@ import { type ChangeSource, Command, editorError, isDOMElement, isDOMNode, markS
 
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useEditorEventListener } from "@handlewithcare/react-prosemirror";
@@ -121,7 +120,7 @@ export function useBlockHandle(): UseBlockHandle {
     const value = blockHandleOf(state);
     if (!value) throw editorError("block-handle/missing-extension", "useBlockHandle needs blockHandle() in the editor's extension.");
     return value;
-  }, shallowEqual);
+  });
   const menuOpen = menu !== null;
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const pos = useEditorState((state) => (menuOpen ? (blockActions.rangeOf(state)?.from ?? null) : hovered));

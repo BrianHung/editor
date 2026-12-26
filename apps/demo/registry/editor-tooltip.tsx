@@ -2,7 +2,6 @@
 
 import { Command } from "@editor-components/core";
 import { ariaKeyShortcuts as bindingsAria, useEditorState } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
 import { EditorPositioner } from "@/components/ui/editor-popover";
@@ -86,7 +85,7 @@ export const keyLabels = (binding: string, names: Readonly<Record<string, string
  */
 export function useShortcut(command: Command.Named | undefined): { keys: string[]; aria: string } | undefined {
   const names = useContext(KeyNames);
-  const bindings = useEditorState((state) => (command ? Command.keysOf(state, command) : []), shallowEqual);
+  const bindings = useEditorState((state) => (command ? Command.keysOf(state, command) : []));
   const first = bindings[0];
   return first === undefined ? undefined : { keys: keyLabels(first, names), aria: bindingsAria(bindings) };
 }

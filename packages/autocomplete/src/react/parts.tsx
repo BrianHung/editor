@@ -1,20 +1,12 @@
 import { createContext, forwardRef, memo, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
 import { keepFocus, type PartDataAttributes, type PartProps, type PartState } from "@editor-components/react";
-import {
-  defaultAction,
-  shallowEqual,
-  slotAttribute,
-  useIsomorphicLayoutEffect,
-  usePart,
-  useStoreSlice,
-  useValueStore,
-  type ValueStore,
-} from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-autocomplete";
 import { editorError } from "@editor-components/core";
+import { type ValueStore, useIsomorphicLayoutEffect, useStoreSlice, useValueStore } from "@editor-components/react-internal";
 
 interface Value {
   /** The list, for each part to select its slice of, so it draws again only when that changes. */
@@ -36,7 +28,7 @@ function useList(part: string): Value {
 /** The part's slice of the list, compared shallowly. */
 function useSlice<S>(part: string, select: (list: UseAutocomplete, id: string) => S): S {
   const { list, id } = useList(part);
-  return useStoreSlice(list, (value) => select(value, id), shallowEqual);
+  return useStoreSlice(list, (value) => select(value, id));
 }
 
 /** Props for `Autocomplete.Root`. */

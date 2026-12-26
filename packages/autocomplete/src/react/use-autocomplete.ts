@@ -1,6 +1,5 @@
 import { type ChangeReason, type ChangeSource, markSource } from "@editor-components/core";
 import { keepFocus, rectOf, useEditorState, useEditorView, type VirtualAnchor, useExtension } from "@editor-components/react";
-import { shallowEqual, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react/utils";
 import { useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,6 +13,7 @@ import {
   type CompletionSection,
   type CompletionOption,
 } from "@editor-components/autocomplete";
+import { useIsomorphicLayoutEffect, useLatest } from "@editor-components/react-internal";
 
 // The plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state.
 const optionsAs = <C extends Completion>(options: readonly CompletionOption[]): readonly CompletionOption<C>[] => options as readonly CompletionOption<C>[];
@@ -86,7 +86,7 @@ export type UseAutocompleteOptions = AutocompletionListeners;
 export function useAutocomplete<C extends Completion = Completion>(listeners: UseAutocompleteOptions = {}): UseAutocomplete<C> {
   const view = useEditorView();
   useListeners(listeners);
-  const list = useEditorState<CompletionState | null>(autocompletionOf, shallowEqual);
+  const list = useEditorState<CompletionState | null>(autocompletionOf);
   const query = useEditorState(autocompletion.queryOf);
   const options = optionsAs<C>(list?.options ?? []);
   const groups = useMemo(() => {

@@ -2,7 +2,6 @@ import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@e
 import { isMedia, mediaPickerOf, mediaSourceOf, mediaSpec, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
 import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
 import { elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -173,7 +172,7 @@ export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
   const types = useKinds(kind);
   const { hovered, popupProps } = useHoveredMedia(view);
   const select = useCallback((state: EditorState) => toolbarBlock(state, view, types, hovered), [types, hovered, view]);
-  const block = useEditorState(select, shallowEqual);
+  const block = useEditorState(select);
   const pos = block?.pos ?? null;
   return {
     open: !!block,

@@ -14,36 +14,14 @@ import {
   translate,
 } from "@editor-components/core";
 import { addTransactionListener, type Direction, textDirection } from "@editor-components/core/binding";
-import {
-  useEditorEffect,
-  useEditorEventCallback,
-  useEditorEventListener,
-  useEditorStateSelector,
-  useIsEditorStatic,
-  useMergedDOMRefs,
-} from "@handlewithcare/react-prosemirror";
+import { shallowEqual, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react-internal";
+import { useEditorEffect, useEditorEventCallback, useEditorEventListener, useEditorStateSelector, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type RefCallback, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { swapsOf } from "./compartments";
 import { EditorContext } from "./context";
 import { useInProseMirror } from "./rpm";
-
-/** `useLayoutEffect` in a browser, `useEffect` on a server, where React 18 warns about a layout effect it can't run. */
-export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
-
-/**
- * `value` as of the last committed render, for a callback that runs later (a key, a listener) to
- * read: a render React throws away never sets it. React's `useEffectEvent`, where it is stable; a
- * callback that takes the view is `useEditorEventCallback`'s.
- */
-export function useLatest<T>(value: T): { readonly current: T } {
-  const latest = useRef(value);
-  useIsomorphicLayoutEffect(() => {
-    latest.current = value;
-  });
-  return latest;
-}
 
 /*
  * Hooks over the nearest react-prosemirror `<ProseMirror>`: the one `Editor.Root` renders, or one the
@@ -53,14 +31,6 @@ export function useLatest<T>(value: T): { readonly current: T } {
 
 const same = (state: EditorState) => state;
 
-/** Two objects with the same keys and `Object.is` values; for selectors that return a few fields. */
-export function shallowEqual<T>(a: T, b: T): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-  const entries = Object.entries(a);
-  return entries.length === Object.keys(b).length && entries.every(([k, v]) => Object.is(v, Reflect.get(b, k)));
-}
-
 const outsideEditor = (hook: string) =>
   editorError("react/outside-editor", `${hook} must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>.`);
 
@@ -68,13 +38,14 @@ const outsideEditor = (hook: string) =>
  * The editor's state, or a value read from it such as whether bold is on: react-prosemirror's
  * `useEditorStateSelector`, so every part of one render reads the same state. The component
  * re-renders only when the value changes by `equal`: the reader's own (`characterCount.of` says
- * when two counts are the same), else `Object.is`. A new value equal to the last is answered with
- * the last, so a reader may return a new object each time. `read` runs on every state change, so
- * keep it cheap.
+ * when two counts are the same), else shallowly: two arrays of the same items, or two plain
+ * objects of the same fields, are equal. A new value equal to the last is answered with the last,
+ * so a reader may return a new object or list each time. `read` runs on every state change, so keep
+ * it cheap.
  */
 export function useEditorState(): EditorState;
 export function useEditorState<T>(read: Reader<T>, equal?: (a: T, b: T) => boolean): T;
-export function useEditorState(read: Reader<unknown> = same, equal: (a: unknown, b: unknown) => boolean = read.equal ?? Object.is): unknown {
+export function useEditorState(read: Reader<unknown> = same, equal: (a: unknown, b: unknown) => boolean = read.equal ?? shallowEqual): unknown {
   return useSelected(read, equal, () => {
     throw outsideEditor("useEditorState");
   });
@@ -119,21 +90,31 @@ export function useEditorView(): EditorView | null {
   return view;
 }
 
+/** Options for `useCommand`. */
+export interface UseCommandOptions {
+  /**
+   * Give the text its focus back after the command runs. Default true, as a button does; false
+   * for a menu that keeps the focus, closing on its own and returning it where it came from.
+   */
+  focus?: boolean | undefined;
+}
+
 /**
  * Run a command on the view, then give the text its focus back, as a button does:
  * `const run = useCommand(); <button onClick={() => run(bold.toggle)}>`. Returns whether it applied,
- * false before the view mounts and under `Editor.Static`.
+ * false before the view mounts and under `Editor.Static`. With `{ focus: false }` the focus stays
+ * where it is.
  */
-export function useCommand(): (command: Command) => boolean {
+export function useCommand({ focus = true }: UseCommandOptions = {}): (command: Command) => boolean {
   const view = useEditorView();
   return useCallback(
     (command: Command) => {
       if (!view || view.isDestroyed) return false;
       const applied = command(view.state, view.dispatch, view);
-      view.focus();
+      if (focus) view.focus();
       return applied;
     },
-    [view],
+    [view, focus],
   );
 }
 
@@ -183,7 +164,8 @@ function useSwapped(compartment: Compartment | null, extension: Extension | null
   const drawnOnly = useIsEditorStatic();
   useIsomorphicLayoutEffect(() => (compartment && extension ? context?.swaps.ask(compartment, extension) : undefined), [context, compartment, extension]);
   const owned = !context && !drawnOnly;
-  const holds = useEditorState((state) => compartment?.get(state));
+  // By identity: a state the app sets afresh holds a new list of the same extensions, to ask again in.
+  const holds = useEditorState((state) => compartment?.get(state), Object.is);
   useEditorEffect((view) => (owned && compartment && extension ? swapsOf(view).ask(compartment, extension) : undefined), [owned, compartment, extension]);
   useEditorEffect(
     (view) => {
@@ -245,17 +227,6 @@ export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | 
   useEditorEffect((view) => hear(view.hasFocus(), null), [hear]);
   useEditorEventListener("focus", (_view, event) => void hear(true, event));
   useEditorEventListener("blur", (_view, event) => void hear(false, event));
-}
-
-/** A ref a part sets: a callback (a state setter too) or an object, as React 18 and 19 both type them. */
-export type SetRef<T> = RefCallback<T> | { current: T | null } | null | undefined;
-
-/**
- * One ref that sets both a part's own and the one passed to it: react-prosemirror's
- * `useMergedDOMRefs`, for refs that may be unset (a component's forwarded `ref`), which its types refuse.
- */
-export function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T> {
-  return useMergedDOMRefs<T>(own ?? null, passed ?? null);
 }
 
 /** Says a phrase in the editor's words: `say("Copy code")`, `say("$1 of $2", 3, 12)`. */

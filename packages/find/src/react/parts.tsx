@@ -11,16 +11,7 @@ import {
   useExtension,
   usePhrase,
 } from "@editor-components/react";
-import {
-  defaultAction,
-  shallowEqual,
-  slotAttribute,
-  useMergedRef,
-  usePart,
-  useStoreSlice,
-  useValueStore,
-  type ValueStore,
-} from "@editor-components/react/utils";
+import { defaultAction, slotAttribute, usePart } from "@editor-components/react/utils";
 import { keydownHandler } from "prosemirror-keymap";
 
 import type { EditorView } from "prosemirror-view";
@@ -38,6 +29,8 @@ import {
   useRef,
 } from "react";
 import { focusField, type UseFind } from "./use-find";
+import { type ValueStore, useStoreSlice, useValueStore } from "@editor-components/react-internal";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /** Find, for each part to select its slice of, so it draws again only when that changes. */
 const FindContext = createContext<ValueStore<UseFind> | null>(null);
@@ -46,7 +39,7 @@ const FindContext = createContext<ValueStore<UseFind> | null>(null);
 function useFind<S>(part: string, select: (find: UseFind) => S): S {
   const store = useContext(FindContext);
   if (!store) throw editorError("find/outside-root", `<Find.${part}> must be inside <Find.Root>.`);
-  return useStoreSlice(store, select, shallowEqual);
+  return useStoreSlice(store, select);
 }
 
 /**
@@ -198,7 +191,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ o
   // The field shows the editor's query: typing sets it in the same event, and a query set from
   // elsewhere (⌘F with text selected) shows at once, so there is no second copy to keep in step.
   // One ref for both: a ref object of React 19's types isn't a `Ref` of React 18's.
-  const merged = useMergedRef(inputRef, ref);
+  const merged = useMergedDOMRefs(inputRef ?? null, ref ?? null);
   return usePart({
     render,
     ref: merged,

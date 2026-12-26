@@ -107,7 +107,7 @@ if (filters.length)
 if (compensating.length) console.error(`Views that dispatch as they update, answering a change every listener already heard:\n  ${compensating.join("\n  ")}`);
 if (internals.length)
   console.error(
-    `prosemirror-view's private parts exported in public; core/src/view-internals.ts is exported only in index.ts's @internal block:\n  ${internals.join("\n  ")}`,
+    `prosemirror-view's private parts exported elsewhere; core/src/view-internals.ts is re-exported only by core's binding entry:\n  ${internals.join("\n  ")}`,
   );
 if (borrowed.length)
   console.error(

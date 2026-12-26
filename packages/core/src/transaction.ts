@@ -81,7 +81,7 @@ export function mapEffects(effects: readonly StateEffect<unknown>[], mapping: Ma
 
 const effectsKey = new PluginKey("effects");
 
-/** @internal The effects `tr` carries, in the order they were added. */
+/** The effects `tr` carries, in the order they were added. */
 export function effectsIn(tr: Transaction): readonly StateEffect<unknown>[] {
   return tr.getMeta(effectsKey) ?? [];
 }
@@ -166,17 +166,17 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
 // What an undo history reads from a transaction: whether to record it, and the view's IME composition.
 
 /**
- * @internal Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
+ * Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
  * y-prosemirror's and the bindings' `addToHistory: false`): a selection, a view's bookkeeping, or a
  * change undo should step over. Returns the transaction.
  */
 export const skipHistory = (tr: Transaction): Transaction => tr.setMeta("addToHistory", false);
 
-/** @internal Whether `tr` is kept out of the undo history (`skipHistory`). */
+/** Whether `tr` is kept out of the undo history (`skipHistory`). */
 export const skipsHistory = (tr: Transaction): boolean => tr.getMeta("addToHistory") === false;
 
 /**
- * @internal The IME composition `tr` types text for, by the number the view gives it, or null when an IME
+ * The IME composition `tr` types text for, by the number the view gives it, or null when an IME
  * didn't make it. A limit or a review lets such text through until the composition ends.
  */
 export function imeCompositionOf(tr: Transaction): number | null {

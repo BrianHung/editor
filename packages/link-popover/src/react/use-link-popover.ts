@@ -25,8 +25,8 @@ import {
   type VirtualAnchor,
   elementAnchor,
 } from "@editor-components/react";
-import { shallowEqual, useLatest } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
+import { useLatest } from "@editor-components/react-internal";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
@@ -102,7 +102,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabind
 export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();
   const editable = useEditorState(mode.isEditable);
-  const s = useEditorState(select, shallowEqual);
+  const s = useEditorState(select);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
 
   // The field's text, filled each time the editor opens.
@@ -344,7 +344,7 @@ function useUncovered(focused: boolean) {
     if (range && (focused || linkPopover.isEditorOpen(state))) return { from: range.from, to: range.to };
     const { selection } = state;
     return selection.empty ? null : { from: selection.from, to: selection.to };
-  }, shallowEqual);
+  });
   return (preview: Preview | null): Preview | null => {
     if (!covering || !preview || preview.source === SELECTION) return preview;
     const { from, to } = covering;

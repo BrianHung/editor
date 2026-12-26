@@ -140,7 +140,7 @@ export const isAttrsObject = (value: unknown): value is Record<string, string> =
 /** A DOMOutputSpec written as an array: `["p", attrs?, ...content]`. */
 export const isArraySpec = (spec: unknown): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
 
-/** @internal `spec` with `attrs` on its outer element, an array spec's or an element's; a style joins the one it has. */
+/** `spec` with `attrs` on its outer element, an array spec's or an element's; a style joins the one it has. */
 export function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec {
   if (isArraySpec(spec)) {
     const [tag, second, ...rest] = spec;
@@ -173,7 +173,7 @@ interface Level<T> {
 const level = <T>(): Level<T> => ({ objects: new WeakMap(), values: new Map() });
 
 /**
- * @internal `make`, made once for each set of arguments (by identity), so a feature added twice with the
+ * `make`, made once for each set of arguments (by identity), so a feature added twice with the
  * same options gives the configuration the same spec, which it takes once, where a spec made anew
  * would be a second value for its name.
  */

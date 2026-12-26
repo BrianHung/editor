@@ -8,8 +8,18 @@ import { contentAttributes, transactionListener } from "@editor-components/core"
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, useTextDirection } from "@editor-components/react/utils";
-import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useSyncExternalStore } from "react";
+import { useTextDirection } from "@editor-components/react/utils";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  useLayoutEffect,
+} from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/registry/styles/linear/block-menu";
 import {
   BlockMenuFilter,
@@ -170,7 +180,7 @@ function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement |
   const from = block?.from ?? null;
   const shownFrom = useRef(from);
   const copies = useRef(new Set<HTMLElement>());
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const el = popup.current;
     const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
     shownFrom.current = from;

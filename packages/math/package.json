@@ -92,6 +92,7 @@
     "@editor-components/extensions": "^1.0.0-alpha.1",
     "@editor-components/markdown": "^1.0.0-alpha.1",
     "@editor-components/react": "^1.0.0-alpha.1",
+    "@editor-components/react-internal": "0.0.0",
     "@editor-components/test-utils": "*",
     "@testing-library/react": "^16.3.0",
     "@types/katex": "^0.16.7",

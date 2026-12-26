@@ -5,7 +5,6 @@ import { phrase } from "@editor-components/core";
 import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
 import { link } from "@editor-components/extensions/link";
 import { useEditorState, useEditorView, useExtension, usePhrase } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu } from "@/registry/styles/slack/autocomplete-menu";
 import type { MenuCompletion } from "@/registry/styles/slack/autocomplete-row";
@@ -54,7 +53,7 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
  */
 export function PasteMenu({ className, ...props }: Omit<ComponentProps<typeof AutocompleteMenu.Popup>, "menu" | "aria-label" | "children">) {
   const view = useEditorView();
-  const pasted = useEditorState(link.pastedOf, shallowEqual);
+  const pasted = useEditorState(link.pastedOf);
   const say = usePhrase();
   useExtension(useMemo(() => completionSource.of(pasteSource), []));
   // A paste opens the list, as a key asking for it would: in a microtask, as an effect of the paste's

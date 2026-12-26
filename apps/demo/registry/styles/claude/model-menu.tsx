@@ -4,11 +4,11 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { usePhrase } from "@editor-components/react";
-import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EditorMenuRadioGroup, EditorMenuRadioItem } from "@/registry/styles/claude/editor-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /** A model, or any one of a few choices like it: a mode, an effort. */
 export interface ModelOption {
@@ -79,7 +79,7 @@ export function ModelList({
   ...props
 }: Omit<ComponentProps<typeof RadioGroup>, "value" | "onValueChange" | "children"> & ModelChoicesProps) {
   const list = useRef<HTMLDivElement>(null);
-  const listRef = useMergedRef(list, ref);
+  const listRef = useMergedDOMRefs(list ?? null, ref ?? null);
   const say = usePhrase();
   useEffect(() => {
     list.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
