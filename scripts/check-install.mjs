@@ -282,13 +282,13 @@ try {
    * Runs `cmd`, echoing it unless `quiet`, and resolves to what it printed; fails if it fails, or if
    * the tree didn't resolve (the CLI may carry on).
    */
-  async function run(cmd, args, cwd, pm = "npm", { quiet = false } = {}) {
+  async function run(cmd, args, cwd, pm = "npm", { quiet = false, tmp = null } = {}) {
     const line = [cmd.split("/").at(-1), ...args].join(" ");
     // Apps run side by side: each command's output comes whole, under the app it is for.
     const where = cwd === work ? "" : `[${basename(cwd)}] `;
     const timeout = stepMinutes * 60_000;
     const started = Date.now();
-    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: env(pm), maxBuffer: 1 << 26, timeout }).catch((error) => {
+    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: tmp ? { ...env(pm), TMPDIR: tmp } : env(pm), maxBuffer: 1 << 26, timeout }).catch((error) => {
       console.error(`\n${where}$ ${line}\n`, error.stdout, error.stderr);
       if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
@@ -428,7 +428,11 @@ try {
    * named in its components.json: the one change the Installation page asks for.
    */
   async function initApp(name, template, pm) {
-    await run(shadcnBin, ["init", "--template", template, "--base", "base", "--preset", "nova", "--name", name, "--no-monorepo", "--yes"], work, pm);
+    // A temporary folder of its own: the CLI clones its template to one named for the millisecond, which two inits at once can share.
+    const tmp = join(work, `${name}-tmp`);
+    mkdirSync(tmp, { recursive: true });
+    await run(shadcnBin, ["init", "--template", template, "--base", "base", "--preset", "nova", "--name", name, "--no-monorepo", "--yes"], work, pm, { tmp });
+    rmSync(tmp, { recursive: true, force: true });
     const dir = join(work, name);
     const config = json(join(dir, "components.json"));
     writeFileSync(join(dir, "components.json"), `${JSON.stringify({ ...config, registries: registries() }, null, 2)}\n`);
