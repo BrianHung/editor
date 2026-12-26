@@ -45,9 +45,6 @@ npx shadcn@latest add @editor/page-editor
 import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
-import "@editor-components/react/base.css";
-import "@editor-components/extensions/styles.css";
-import "@editor-components/code-block/styles.css";
 
 const extension = basicSetup();
 
@@ -60,7 +57,7 @@ export default function Page() {
 }
 ```
 
-Each package that draws something ships its own `styles.css`; import the ones you install, or `@editor-components/react/content.css` for every package's. The state and view are ProseMirror's own, and commands are ProseMirror commands. For menus, toolbars and styling, see [`@editor-components/react`](packages/react/README.md).
+The editor needs no stylesheet: it sets what editing needs on its elements. `tokens.css` adds its few variables (the text's size, the room between blocks), and `@editor-components/react/theme.css` makes them Tailwind theme values. The state and view are ProseMirror's own, and commands are ProseMirror commands. For menus, toolbars and styling, see [`@editor-components/react`](packages/react/README.md).
 
 ### Guides
 
