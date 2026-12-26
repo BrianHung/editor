@@ -1,7 +1,7 @@
 import type { NodeSpec } from "prosemirror-model";
 import { type Command, insertNode, inputRule, nodeSpecs, type Extension, isInCode } from "@editor-components/core";
 import { blockType, turnInto } from "../block-types";
-import { followedBy } from "../blocks/turn-into";
+import { withoutMarker } from "../blocks/turn-into";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -38,10 +38,9 @@ export function horizontalRule(): Extension {
           const hr = nodeType(schema, "horizontal_rule");
           // Only on a line with nothing after, and not in code.
           if (end < $start.end() || isInCode($start)) return null;
-          const tr = state.tr.delete(start, end);
           // Where a divider may stand, above the line; elsewhere (first in a list item) the line leaves first.
-          if ($start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return tr.insert($start.before(), hr.create());
-          return followedBy(state, tr, dividerAboveLine);
+          if ($start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return state.tr.delete(start, end).insert($start.before(), hr.create());
+          return withoutMarker(state, dividerAboveLine, start, end);
         }),
     ),
     blockType.of({

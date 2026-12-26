@@ -225,21 +225,18 @@ function turned(
 export function turnIntoRule(pattern: RegExp, command: (match: RegExpMatchArray) => Command): Extension {
   return Prec.low(
     inputRule.of(
-      new InputRule(pattern, (state, match, start, end) =>
-        isInCode(state.doc.resolve(start)) ? null : followedBy(state, state.tr.delete(start, end), command(match)),
-      ),
+      new InputRule(pattern, (state, match, start, end) => (isInCode(state.doc.resolve(start)) ? null : withoutMarker(state, command(match), start, end))),
     ),
   );
 }
 
 /**
- * `tr`, made from `state`, with what `command` then does to the state it leads to, or null when
- * the command doesn't apply there: one transaction, so an input rule's Backspace (`undoInputRule`)
- * gives the marker back in one step.
+ * What `command` makes of `state`, then the marker typed from `start` to `end` taken out, or null
+ * when the command doesn't apply. The command runs on the state the editor has, its plugins'
+ * included (a state with the marker gone would be one that plugins had already appended to), and
+ * the marker goes in the same transaction, so Backspace (`undoInputRule`) brings it back in one step.
  */
-export function followedBy(state: EditorState, tr: Transaction, command: Command): Transaction | null {
-  const next = made(state.apply(tr), undefined, command);
-  if (!next) return null;
-  for (const step of next.steps) tr.step(step);
-  return tr.setSelection(next.selection.getBookmark().resolve(tr.doc));
+export function withoutMarker(state: EditorState, command: Command, start: number, end: number): Transaction | null {
+  const tr = made(state, undefined, command);
+  return tr && tr.delete(tr.mapping.map(start), tr.mapping.map(end));
 }
