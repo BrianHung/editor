@@ -1,0 +1,150 @@
+---
+title: Build an issue editor
+description: "An issue description with a / menu, mentions of issues and people, and comments."
+---
+
+import { IssueEditorDemo } from "@/pages/examples/guide-issue-editor/demo";
+import demo from "@/pages/examples/guide-issue-editor/demo.tsx?raw";
+
+The description takes Markdown, and the comment box below it sends on `⌘Enter`.
+
+<ComponentPreview code={demo}>
+  <IssueEditorDemo />
+</ComponentPreview>
+
+## Steps
+
+<Steps>
+
+<Step title="Add the parts.">
+
+<TabPanels label="Installation">
+
+<TabPanel label="CLI">
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/slash-menu @editor/block-handle @editor/formatting-toolbar @editor/link-popover @editor/mention-menu @editor/emoji-menu @editor/comment-composer @editor/message-composer @editor/sample-data" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<RegistryInstall items="page-editor,slash-menu,block-handle,formatting-toolbar,link-popover,mention-menu,emoji-menu,comment-composer,message-composer,sample-data" />
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+</TabPanel>
+
+</TabPanels>
+
+</Step>
+
+<Step title="Set up the description.">
+
+`pageSetup`'s options reach the extensions inside it: here a quote goes on line by line, and ```` ``` ```` and a space start a code block. The keymap beside it, ahead of the page's own, binds the tracker's keys:
+
+```tsx title="components/issue-editor.tsx"
+import { codeBlock } from "@editor-components/code-block";
+import { keymap, Prec } from "@editor-components/core";
+import { checklist } from "@editor-components/extensions/checklist";
+import { list } from "@editor-components/extensions/list";
+import { pageSetup } from "@/components/page-editor";
+
+const setup = pageSetup({
+  blockSelection: false,
+  blockquote: { trigger: ">", enter: "continue" },
+  codeBlock: { defaultLanguage: "", fenceOn: "space" },
+});
+
+const description = [
+  codeBlock.exitOnTripleEnter(),
+  Prec.high(keymap.of({ "Mod-Shift-9": list.toggleOrdered, "Mod-Shift-7": checklist.set })),
+];
+```
+
+</Step>
+
+<Step title="Arrange the parts.">
+
+The description is a `PageEditor` with the menus it uses. The toolbar sits above the selection, and Link turns it into an address field:
+
+```tsx title="components/issue-editor.tsx"
+import { PageEditor } from "@/components/page-editor";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar, LinkButton, MarkButtons } from "@/components/ui/formatting-toolbar";
+import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+export function IssueDescription() {
+  return (
+    <PageEditor.Root>
+      <PageEditor.Content aria-label="Issue description" />
+      <SlashMenu />
+      <BlockHandle />
+      <BubbleToolbar placement="above">
+        <ToolbarLinkField placeholder="Enter link URL">
+          <MarkButtons marks={["strong", "em", "code"]} />
+          <LinkButton onLink={openLink} />
+        </ToolbarLinkField>
+      </BubbleToolbar>
+      <MentionMenu />
+      <EmojiMenu limit={12} />
+      <PageEditor.Controls />
+    </PageEditor.Root>
+  );
+}
+```
+
+</Step>
+
+<Step title="Add the comment box.">
+
+The comment box is a second editor with its own extensions: `⌘Enter` sends, and Enter starts a line. Create each extension once, outside the component:
+
+```tsx title="components/issue-editor.tsx"
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { CommentComposer } from "@/components/comment-composer";
+import { message } from "@/components/message-composer";
+
+const commentBox = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
+
+export function IssueComment() {
+  return (
+    <Editor.Root extensions={commentBox}>
+      <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())} />
+    </Editor.Root>
+  );
+}
+```
+
+The demo's code above has all of it in one file, with the `Aa` and `…` menus and sent comments drawn as they were written.
+
+</Step>
+
+</Steps>
+
+Or install the finished issue page, with a breadcrumb, properties and activity. It brings its own look, `linear.css`, scoped to `.style-linear`; the steps above use the neutral look, in your shadcn/ui theme:
+
+<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
+
+## What's in it
+
+| Interaction | Provided by |
+| --- | --- |
+| `> ` makes a quote that goes on line by line | [`pageSetup({ blockquote: { trigger: ">", enter: "continue" } })`](/docs/page-editor/) |
+| ```` ``` ```` and a space make a code block; Enter on two blank lines leaves it | [`codeBlock: { fenceOn: "space" }`, `codeBlock.exitOnTripleEnter()`](/docs/code-block/) |
+| `/` and the handle insert blocks | [`SlashMenu`](/docs/slash-menu/), [`BlockHandle`](/docs/block-handle/) |
+| A toolbar above selected text, with `Aa` and `…` menus | [`BubbleToolbar`, `BlockMenu`, `ToolbarMenu`](/docs/formatting-toolbar/) |
+| Link turns the toolbar into an address field | [`ToolbarLinkField`](/docs/link-popover/) |
+| `⌘⇧9` a numbered list, `⌘⇧7` a checklist, `⌥⇧.` a quote | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
+| `@` issues, then people | [`MentionMenu`](/docs/mention-menu/) |
+| `:` emoji, twelve at a time in a set order | [`EmojiMenu`](/docs/emoji/) |
+| A comment box: `⌘Enter` sends, Enter starts a line | [`CommentComposer`](/docs/comment-composer/), [`composer.sendOnModEnter()`](/docs/message-composer/) |
+
+## Notes
+
+- **Options reach the extensions inside a bundle.** `pageSetup()` is an array of extensions, and `blockquote`, `codeBlock` and `blockKeys` are their options. `codeBlock.exitOnTripleEnter()` adds one behavior on its own. See [Extensions](/docs/extensions/).
+- **`Prec.high` on the keymap.** The page binds `⌘⇧9` to a quote. The higher precedence makes it a numbered list instead. See [Keymap](/docs/keymap/).
+- **Two editors.** The comment box is a second `Editor.Root` with its own extension. Create each extension once, outside the component.

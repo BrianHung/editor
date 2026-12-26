@@ -1,0 +1,153 @@
+"use client";
+
+import { type CompletionSource, completionSource, autocompletion } from "@editor-components/autocomplete";
+import { codeBlock } from "@editor-components/code-block";
+import { composer, type SentMessage } from "@editor-components/composer";
+import { deleteBackward, Prec } from "@editor-components/core";
+import { emojiCompletions } from "@editor-components/emoji";
+import { code } from "@editor-components/extensions/code";
+import { strike } from "@editor-components/extensions/strike";
+import { linkPopover } from "@editor-components/link-popover";
+import { mentions } from "@editor-components/mentions";
+import { Editor } from "@editor-components/react";
+import { useState } from "react";
+import { Message, messageView } from "@/components/message";
+import { message, MessageComposer, type MessageOptions, useComposer } from "@/components/message-composer";
+import { blobUpload, people } from "@/components/sample-data";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import type { MenuCompletion } from "@/components/ui/autocomplete-row";
+import { EditorIcons } from "@/lib/editor-icons";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import {
+  BlockTypeButton,
+  CodeBlockButton,
+  FormattingToolbar,
+  LinkButton,
+  MarkButtons,
+  QuoteButton,
+  ToolbarSeparator,
+  toolbarButton,
+} from "@/components/ui/formatting-toolbar";
+import { LinkDialog } from "@/components/ui/link-dialog";
+import { applyMention, MentionMenu } from "@/components/ui/mention-menu";
+
+// What a message holds, in the box and once sent: `*bold*` and `_italic_` as chat apps write them,
+// headings and dividers beside lists, quotes and code, and `#channel` mentions beside `@person`.
+const TEXT: MessageOptions = {
+  inlineSyntax: "chat",
+  blocks: ["list", "quote", "code", "heading", "divider"],
+  mentions: { kinds: { ...mentions.defaultKinds, channel: { prefix: "#" } } },
+};
+const VIEW = messageView(TEXT);
+
+const CHANNELS = ["announcements", "design", "general", "random"];
+
+// `#` lists the channels; a pick is a channel mention.
+const channels: CompletionSource<MenuCompletion> = (context) => {
+  const at = context.trigger("#");
+  if (!at) return null;
+  const options = CHANNELS.map((name) => ({ label: name, apply: applyMention({ id: name, kind: "channel", label: name }) }));
+  return { from: at.from, queryFrom: at.queryFrom, options, validFor: /^[\w-]*$/ };
+};
+
+const extension = [
+  // Enter sends and Shift+Enter starts a line, as composer() binds them; Enter in a list starts the
+  // next item, and ↑ in the empty box edits your last message.
+  composer({ attachments: true }),
+  composer.continueListOnSend(),
+  composer.editLastOnArrowUp(),
+  // The keys for strike, code and a code block and a link, moved to where chat apps have them.
+  strike.toggle.keys(["Mod-Shift-x"]),
+  code.toggle.keys(["Mod-Shift-c"]),
+  codeBlock.set.keys(["Mod-Alt-Shift-c"]),
+  linkPopover.edit.keys(["Mod-Shift-u"]),
+  completionSource.of(channels),
+  // `:smi` lists the shortest shortcodes first: smile, then smiley.
+  emojiCompletions({ rank: "shortest" }),
+  // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
+  Prec.high(
+    deleteBackward.handler.of((state, dispatch, view) => {
+      if (!mentions.unmentionBackward(state, dispatch)) return false;
+      if (view) autocompletion.open(view.state, view.dispatch, view);
+      return true;
+    }),
+  ),
+  message(TEXT),
+];
+
+/** Formatting, folded behind `Aa` until it is asked for or the text is formatted. */
+function Formatting() {
+  return (
+    <FormattingToolbar collapsible>
+      <MarkButtons marks={["strong", "em", "underline", "strike"]} />
+      <ToolbarSeparator />
+      <LinkButton onLink={(view) => linkPopover.edit(view.state, view.dispatch, view)} />
+      <BlockTypeButton id="numbered-list" label="Ordered list" />
+      <BlockTypeButton id="bulleted-list" />
+      <ToolbarSeparator />
+      <QuoteButton label="Blockquote" />
+      <MarkButtons marks={["code"]} />
+      <CodeBlockButton />
+      <BlockTypeButton id="divider" />
+    </FormattingToolbar>
+  );
+}
+
+/** The box. ↑ in it while it is empty opens your last message to edit: Save puts it back in its place, Escape leaves it. */
+function Box({ sent, onSend }: { sent: readonly SentMessage[]; onSend: (message: SentMessage, replacesLast: boolean) => void }) {
+  const { setContent } = useComposer();
+  const [editing, setEditing] = useState(false);
+  const last = sent.at(-1);
+  return (
+    <MessageComposer
+      placeholder="Message #general"
+      editing={editing}
+      onEditLast={() => {
+        if (!last) return;
+        setContent(last.doc.toJSON());
+        setEditing(true);
+      }}
+      onCancel={() => setEditing(false)}
+      onSend={(message) => {
+        onSend(message, editing);
+        setEditing(false);
+      }}
+      upload={blobUpload}
+    >
+      <MessageComposer.Content />
+      <MessageComposer.Attachments className="mx-2" />
+      <MessageComposer.Footer className="p-1.5">
+        <MessageComposer.Start>
+          <MessageComposer.Attach aria-label="Attach" />
+          <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
+            <EditorIcons.emoji className="size-5" />
+          </EmojiPickerButton>
+          <Formatting />
+        </MessageComposer.Start>
+        <MessageComposer.End>
+          <MessageComposer.Cancel />
+          <MessageComposer.Send aria-label="Send now" />
+        </MessageComposer.End>
+      </MessageComposer.Footer>
+      <MentionMenu sections={[{ items: people }]} />
+      <AutocompleteMenu trigger="#" aria-label="Channels" />
+      <LinkDialog />
+    </MessageComposer>
+  );
+}
+
+/** A team chat's message box: Enter sends, formatting behind `Aa`, `@` people and `#` channels, emoji, a link dialog, files, and ↑ to edit your last message. */
+export function ChatComposerDemo() {
+  const [sent, setSent] = useState<readonly SentMessage[]>([]);
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      {sent.map((m, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
+        <Message key={i} extensions={VIEW} content={m.doc} />
+      ))}
+      <Editor.Root extensions={extension}>
+        <Box sent={sent} onSend={(m, replacesLast) => setSent((all) => [...(replacesLast ? all.slice(0, -1) : all), m])} />
+      </Editor.Root>
+    </div>
+  );
+}

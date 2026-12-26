@@ -1,0 +1,20 @@
+// .
+import { Extension } from "@editor-components/core";
+import { NodeType, Node } from "prosemirror-model";
+import { EditorState } from "prosemirror-state";
+interface BlockIdsOptions {
+    types?: readonly string[] | ((type: NodeType) => boolean) | undefined;
+    generateId?: (() => string) | undefined;
+}
+declare function blockIds({ types, generateId }?: BlockIdsOptions): Extension;
+declare namespace blockIds {
+    var at: typeof blockIdAt;
+    var idOf: (node: Node) => string | null;
+    var blockOf: typeof findBlock;
+}
+declare function findBlock(state: EditorState, id: string): {
+    node: Node;
+    pos: number;
+} | null;
+declare function blockIdAt(state: EditorState, pos?: number): string | null;
+export { type BlockIdsOptions, blockIds };

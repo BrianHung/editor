@@ -1,0 +1,67 @@
+---
+title: Editor Components
+description: Composable rich-text editor for React, on ProseMirror.
+---
+
+import * as api from "@/docs/api";
+
+<Section>
+
+## Introduction
+
+Editor Components is a rich-text editor for React, built on ProseMirror. It comes in three layers: [extensions](/docs/concepts/#extensions) that add content and keys, unstyled React [parts](/docs/concepts/#parts-and-styles), and styled components you copy into your project with the shadcn/ui CLI. Any ProseMirror command or plugin works with it.
+
+</Section>
+
+<Section>
+
+## Get started
+
+Set up shadcn/ui with Base UI, then add the page editor with its CLI. [Installation](/docs/installation/) explains each step, and setting up without the CLI.
+
+<PackageManagers dlx="shadcn@latest init --base base --preset nova" />
+
+Name the registry in `components.json` once, as the namespace `@editor`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+The CLI copies the page editor's source into your project and adds the CSS it needs to your CSS file.
+
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+
+export default function Page() {
+  // The block handle sits in the gutter to the left of the text, so leave it room.
+  return <PageEditor className="mx-auto max-w-3xl py-12 pl-10" defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+[Styling](/docs/styling/) covers plain CSS, Tailwind CSS and StyleX.
+
+</Section>
+
+<Section>
+
+## Components
+
+<ComponentLinks />
+
+</Section>
+
+<Section>
+
+## Packages
+
+Install only the packages you use.
+
+<AttrTable head={["Package", "Contents"]} rows={api.packages} />
+
+</Section>

@@ -1,0 +1,32 @@
+import { basicSetup } from "@editor-components/basic";
+
+import { folding } from "@editor-components/extensions/folding";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, expect, test } from "vitest";
+import { blockSelection, isBlockSelection } from "../src";
+
+const extension = [basicSetup(), blockSelection({ marquee: false })];
+let ed: ReturnType<typeof setup> | undefined;
+afterEach(() => ed?.destroy());
+
+// Growing up past a folded toggle takes it whole, and shrinking back steps over it whole too, never
+// into its hidden lines, which Delete would then erase unseen.
+test("Shift-↓ over a folded toggle skips its hidden lines", () => {
+  ed = setup(extension, "<p>A</p><ul data-node='toggle-list'><li><p>S</p><p>hidden</p></li></ul><p>C</p>");
+  const { view, run, press, select } = ed;
+  run(folding.toggleAt(4));
+  const c = view.state.doc.content.size - 2;
+  select(c);
+  press("Escape");
+  press("Shift-ArrowUp");
+  press("Shift-ArrowUp");
+  const texts = () => (isBlockSelection(view.state.selection) ? view.state.selection.blocks.map((b) => b.node.textContent) : null);
+  expect(texts()).toEqual(["A", "Shidden", "C"]);
+  press("Shift-ArrowDown");
+  expect(texts()).toEqual(["Shidden", "C"]);
+  press("Shift-ArrowDown");
+  // The toggle stays folded, so what is selected is out of sight, and Delete erases it.
+  expect(folding.isFolded(view.state, 4)).toBe(true);
+  // Back to the block it started from; actual: ["hidden", "C"].
+  expect(texts()).toEqual(["C"]);
+});

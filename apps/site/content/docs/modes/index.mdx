@@ -1,0 +1,88 @@
+---
+title: Modes
+description: Edit, suggest, comment and view modes, the access levels of a shared document.
+---
+
+import * as api from "@/docs/api";
+import { ModesDemo } from "@/pages/examples/modes/demo";
+import demo from "@/pages/examples/modes/demo.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <ModesDemo />
+</ComponentPreview>
+
+## Usage
+
+A mode sets what people may do. `Editor.Root` takes it as a prop, which can change while the editor runs:
+
+```tsx
+import { Editor } from "@editor-components/react";
+
+<Editor.Root extensions={extension} mode="comment">
+  <Editor.Content aria-label="Page text" />
+</Editor.Root>
+```
+
+Outside React, `mode` adds it to the extension and the `mode.set` command changes it. The mode is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state when it changes:
+
+```ts
+import { basicSetup } from "@editor-components/basic";
+import { createState, mode } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { EditorView } from "prosemirror-view";
+
+const place = document.querySelector("#editor");
+const view = new EditorView(place, { state: createState([basicSetup(), mode({ mode: "view" })]), dispatchTransaction });
+mode.set("edit")(view.state, view.dispatch);
+```
+
+<AttrTable head={["Mode", "What the person can do"]} rows={api.modes} />
+
+## One guard
+
+One `filterTransaction` enforces the mode for every change, from keys, pastes, menus or code. Parts read the mode only to hide editing controls (`useEditorState(mode.isEditable)`, `useEditorState(modeOf)`). The guard allows:
+
+- changes that leave the document alone: the selection, a comment's anchor, or folding a toggle
+- other peers' edits (`isRemoteTransaction` from `@editor-components/core/binding`), so the document stays in sync in comment and view modes
+- a change marked with `mode.allowDocChange(tr)`, such as the app loading a newer version
+
+In comment and view modes, the text keeps its caret, as a read-only document does in Google Docs: people select it with the keyboard or the pointer, copy it, and reach the toolbar with Alt+F10. Every key binding that leaves the document alone still runs (the arrows, Escape, Alt+F10, find). A binding whose edit the mode refuses doesn't apply, so its key does what it does in any read-only text: Tab moves focus on, and typing changes nothing. The text has `aria-readonly="true"` and `inputmode="none"`, so a phone shows no keyboard. Every mode sets `data-mode`, and `Editor.Content` describes the mode in `aria-description` with a [phrase](/docs/translating/) ("Viewing only").
+
+## Commenting
+
+Comments come from `@editor-components/comments` and never change the document. In comment mode, the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
+
+```tsx
+import { comments } from "@editor-components/comments";
+import { Toolbar } from "@editor-components/toolbar/react";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+
+<BubbleToolbar actions={<Toolbar.Button keepsDocument command={comments.add(newId())}>Comment</Toolbar.Button>} />
+```
+
+A `Toolbar.Button` is disabled in modes that can't edit. Comment has `keepsDocument`, so it stays enabled. Your app handles replies, and resolving removes the anchor (`comments.remove`).
+
+## Suggesting
+
+In suggest mode, `suggestions()` from `@editor-components/review` records each edit as a suggestion, using [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes). Insertions are marked `<ins>`, deletions stay and are marked `<del>`, and format changes are modifications. Every peer sees the marks. Someone in edit mode accepts or rejects them:
+
+```ts
+import { heading } from "@editor-components/extensions/heading";
+import { suggestions, review } from "@editor-components/review";
+import { pageSetup } from "@/components/page-editor";
+
+const extension = [pageSetup(), suggestions()];
+review.changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
+review.accept(id)(view.state, view.dispatch);
+review.rejectAll(view.state, view.dispatch);
+// An agent's edit, as a suggestion, whatever the mode.
+suggestions.propose(heading.set({ level: 2 }))(view.state, view.dispatch);
+```
+
+A review of changes since an earlier version (`review.show(before)`) also appears in `review.changesOf`, with `source: "diff"`, so one review bar handles both (`useEditorState(review.changesOf)`).
+
+Each edit is recorded as suggestions as it applies, in `state.apply` as in a view, so a bare `EditorState` records it too. Without `suggestions`, suggest mode changes nothing.
+
+## API Reference
+
+<AttrTable head={["API", "What it does"]} rows={api.modeApi} />

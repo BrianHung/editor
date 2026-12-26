@@ -1,0 +1,288 @@
+import { type MediaAlign, type MediaWidth, mediaBlock, type FileAttrs } from "@editor-components/media";
+import { isMedia, mediaPickerOf, mediaSourceOf, mediaSpec, selectedMediaOf, spansWidth, fileAttrsOf, imageAttrsOf } from "#internal";
+import { type BlockWidth, blockWidth } from "@editor-components/extensions/block-width";
+import { elementAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { type EditorState, NodeSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { MediaStatus } from "./use-media-block";
+import { isDOMElement, formatFileSize, PointerHover, posAtDOMOrNull } from "@editor-components/core";
+
+/**
+ * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or
+ * just inside the block, depending on how its node view lays out its content, so the block is the
+ * node that draws `el` just before, at or two before it.
+ */
+function posOf(view: EditorView, el: Element): number | null {
+  const at = posAtDOMOrNull(view, el, 0);
+  if (at === null) return null;
+  for (const pos of [at - 1, at, at - 2]) if (pos >= 0 && view.nodeDOM(pos) === el) return pos;
+  return null;
+}
+
+/** Select the block at `pos` whole, unless it is. */
+export function selectBlock(view: EditorView, pos: number) {
+  const { selection } = view.state;
+  if (!(selection instanceof NodeSelection && selection.from === pos)) view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+}
+
+/** What a toolbar is positioned against: the block's frame, or the block. */
+const frameOf = (dom: unknown) => (isDOMElement(dom) ? (dom.querySelector("[data-slot=media-frame]") ?? dom) : null);
+
+/** The frame of the block at `pos` as an anchor, found again each time it is measured. */
+const useFrameAnchor = (view: EditorView | null, pos: number | null) =>
+  useMemo(() => (view && pos !== null ? elementAnchor(() => frameOf(view.isDestroyed ? null : view.nodeDOM(pos)), view.dom) : null), [view, pos]);
+
+/** How long the pointer may be off a block, on its way to the toolbar, before the toolbar goes. */
+const HOVER_GRACE = 150;
+
+/**
+ * The media block under the pointer, and props for a toolbar over it that keep it while the pointer
+ * is on the toolbar instead.
+ */
+function useHoveredMedia(view: EditorView | null) {
+  const [hover, setHover] = useState<PointerHover<Element> | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const made = new PointerHover<Element>(view, {
+      over: "window",
+      grace: HOVER_GRACE,
+      find: (view, point) => {
+        const block = point?.target?.closest("[data-slot=media-block]");
+        return block && view.dom.contains(block) ? block : null;
+      },
+    });
+    setHover(made);
+    return () => {
+      made.destroy();
+      setHover(null);
+    };
+  }, [view]);
+  const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
+  const popupProps = useMemo(() => ({ onPointerEnter: () => hover?.hold(true), onPointerLeave: () => hover?.hold(false) }), [hover]);
+  return { hovered: hovered?.isConnected ? hovered : null, popupProps };
+}
+
+const noStore = () => () => {};
+const nothing = () => null;
+
+/** The media block a toolbar is for, and what can be done to it. */
+export interface UseMediaToolbar {
+  /** A media block with a source is selected whole, or under the pointer, and its picker isn't open. */
+  open: boolean;
+  /** It is selected whole, so the toolbar can be reached from the keyboard. */
+  selected: boolean;
+  /** It is under the pointer: show the toolbar even while the editor hasn't focus. */
+  hovered: boolean;
+  /** Its node type: `"image"`, `"video"`, `"embed"`. */
+  type: string | null;
+  /** Its position. */
+  pos: number | null;
+  /** Its source: an image's or video's `src`, an embed's `url`. */
+  src: string;
+  /** Where it sits in the column, when it is narrower: `start`, `center` or `end`. */
+  align: MediaAlign;
+  /** Its width in CSS pixels or as a share of the column (`"100%"` fills it), or `null` for its default. */
+  width: MediaWidth;
+  /** How far past the text column it reaches on a page (`wide`, `full`), or `null` in the column. */
+  blockWidth: BlockWidth | null;
+  /** It has a caption, or the cursor is in one. */
+  captioned: boolean;
+  /** An image's text alternative: `null` until written (and for other blocks), `""` for a decorative image. */
+  alt: string | null;
+  /** Who serves its source, by name for people (`"Video Site"`), as its spec's `provider` says; else null. */
+  provider: string | null;
+  /** The type it can be shown as instead (an embed as a `"bookmark"`), as its spec's `convertsTo` says; else null. */
+  convertsTo: string | null;
+  /** Align it; one that spans its column (or reaches past it) gets its own width back. */
+  setAlign: (align: MediaAlign) => void;
+  /** Size it to a share of the column (`0.5`) in pixels, or its default width with `null`. It goes back in the column. */
+  setSize: (share: number | null) => void;
+  /** Set its width as stored (`"100%"` fills the column), back in the column. */
+  setWidth: (width: MediaWidth) => void;
+  /**
+   * Let it reach past the text column, on a page (`wide`, `full`), or put it back with `null`
+   * (`blockWidth.set`). Only a block at the top of the document can.
+   */
+  setBlockWidth: (width: BlockWidth | null) => void;
+  /** Go to the caption, or from it back to the block. */
+  toggleCaption: () => void;
+  /** An image's text alternative; `""` marks it decorative. Keeps it selected. Other blocks have none. */
+  setAlt: (alt: string) => void;
+  /** Show it as `convertsTo`. */
+  convert: () => void;
+  /** Open its picker, for another source. */
+  replace: () => void;
+  remove: () => void;
+  /** Its frame, to position a toolbar against (Base UI's `anchor`). */
+  anchor: VirtualAnchor | null;
+  /** Spread on the toolbar's popup: the pointer moving onto it keeps it open. */
+  popupProps: { onPointerEnter: () => void; onPointerLeave: () => void };
+}
+
+/** Which media blocks a toolbar or picker is for, by node type: `"image"`, or `["embed", "bookmark"]`. Every media block when left out. */
+export type MediaKind = string | readonly string[];
+
+/** `kind` as a list, the same list for the same kinds, so a list written inline each render is one dependency. */
+function useKinds(kind: MediaKind | undefined): readonly string[] | undefined {
+  const key = kind === undefined ? "" : typeof kind === "string" ? kind : kind.join(" ");
+  return useMemo(() => (key ? key.split(" ") : undefined), [key]);
+}
+
+/** An image's text alternative; other blocks have none. */
+const altOf = (node: Node): string | null => (node.type.name === "image" ? imageAttrsOf(node).alt : null);
+
+/** The block a toolbar is for in `state`, with what it shows: the one selected whole, else the one `hovered`. */
+function toolbarBlock(state: EditorState, view: EditorView | null, types: readonly string[] | undefined, hovered: Element | null) {
+  const found = selectedMediaOf(state, types);
+  const isSelected = !!found && !found.inCaption;
+  let pos = isSelected ? found.pos : null;
+  if (pos === null && hovered && view) pos = posOf(view, hovered);
+  const node = pos === null ? null : state.doc.nodeAt(pos);
+  if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
+  const src = mediaSourceOf(state, node);
+  if (!src || mediaPickerOf(state) === pos) return null;
+  const inCaption = !!found?.inCaption && found.pos === pos;
+  const spec = mediaSpec(state, node.type.name);
+  return {
+    pos,
+    selected: isSelected,
+    hovered: !!hovered && !!view && view.nodeDOM(pos) === hovered,
+    type: node.type.name,
+    src,
+    align: mediaBlock.attrsOf(node).align,
+    width: mediaBlock.attrsOf(node).width,
+    blockWidth: blockWidth.widthOf(node),
+    captioned: inCaption || node.content.size > 0,
+    inCaption,
+    alt: altOf(node),
+    provider: spec?.provider?.(state, node) ?? null,
+    convertsTo: spec?.convertsTo?.(state, node, pos)?.type ?? null,
+  };
+}
+
+/**
+ * The media block in the nearest `<Editor.Root>` that a toolbar is for: the one selected whole, or
+ * else the one under the pointer. Give a `kind` for a toolbar of only some: `useMediaToolbar("image")`.
+ */
+export function useMediaToolbar(kind?: MediaKind): UseMediaToolbar {
+  const view = useEditorView();
+  const run = useCommand();
+  const types = useKinds(kind);
+  const { hovered, popupProps } = useHoveredMedia(view);
+  const select = useCallback((state: EditorState) => toolbarBlock(state, view, types, hovered), [types, hovered, view]);
+  const block = useEditorState(select);
+  const pos = block?.pos ?? null;
+  return {
+    open: !!block,
+    selected: !!block?.selected,
+    hovered: !!block?.hovered,
+    type: block?.type ?? null,
+    pos,
+    src: block?.src ?? "",
+    align: block?.align ?? "center",
+    width: block?.width ?? null,
+    blockWidth: block?.blockWidth ?? null,
+    captioned: !!block?.captioned,
+    alt: block?.alt ?? null,
+    provider: block?.provider ?? null,
+    convertsTo: block?.convertsTo ?? null,
+    // Aligned, a block that spanned its column or reached past it takes its own width again.
+    setAlign: useCallback(
+      (align: MediaAlign) => {
+        const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
+        if (pos !== null && node) run(mediaBlock.setAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, { pos }));
+      },
+      [run, view, pos],
+    ),
+    setSize: useCallback(
+      (share: number | null) => {
+        if (pos === null || !view) return;
+        const dom = view.nodeDOM(pos);
+        const column = isDOMElement(dom) ? dom.clientWidth : 0;
+        // A size of its own puts a block that reached past the column back in it.
+        run(mediaBlock.setAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, { pos }));
+      },
+      [run, view, pos],
+    ),
+    setWidth: useCallback((width: MediaWidth) => pos !== null && run(mediaBlock.setAttrs({ width, layout: null }, { pos })), [run, pos]),
+    setBlockWidth: useCallback((width: BlockWidth | null) => pos !== null && run(blockWidth.set(width, pos)), [run, pos]),
+    toggleCaption: useCallback(() => {
+      if (pos === null || !view) return;
+      if (block?.inCaption) selectBlock(view, pos);
+      else run(mediaBlock.editCaptionAt(pos));
+    }, [run, view, pos, block?.inCaption]),
+    setAlt: useCallback(
+      (alt: string) => {
+        if (pos === null || !view) return;
+        // The same alt is no edit, so no undo step; a block that isn't an image is none either.
+        mediaBlock.setAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
+        selectBlock(view, pos);
+        view.focus();
+      },
+      [view, pos],
+    ),
+    convert: useCallback(() => {
+      const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
+      const to = node && pos !== null && view ? mediaSpec(view.state, node.type.name)?.convertsTo?.(view.state, node, pos) : null;
+      if (to) run(to.command);
+    }, [run, view, pos]),
+    // The picker takes focus, not the text.
+    replace: useCallback(() => pos !== null && view && mediaBlock.openPickerAt(pos)(view.state, view.dispatch), [view, pos]),
+    remove: useCallback(() => pos !== null && run(mediaBlock.removeAt(pos)), [run, pos]),
+    anchor: useFrameAnchor(view, pos),
+    popupProps,
+  };
+}
+
+/** A file block's file, `useMediaBlock().file`: its name and size, where it is, and what can be done to it. */
+export interface BlockFile extends FileAttrs {
+  /** Its size as people read it (`24.5 KB`), or empty when it isn't known. */
+  sizeLabel: string;
+  /** Its address, when it is one a link may open; else undefined. */
+  href: string | undefined;
+  /** Download it, or open it in a new tab when its address is on another site. */
+  download: () => void;
+  /** Give it another name. */
+  rename: (name: string) => void;
+}
+
+/**
+ * Download a file by its address with `name`, from `document` (the editor's); one on another site
+ * opens in a new tab, as browsers only name downloads from their own site.
+ */
+function downloadFile(src: string, name: string, ownerDocument: Document): void {
+  if (!mediaBlock.isSafeSrc(src)) return;
+  const link = ownerDocument.createElement("a");
+  link.href = src;
+  link.download = name;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.click();
+}
+
+/** @internal A file block's file, for `MediaBlock.Root` to give its parts; null for other blocks. */
+export function useFileOf(view: EditorView | null, node: Node, getPos: () => number, status: MediaStatus): BlockFile | null {
+  const attrs = useMemo(() => (node.type.name === "file" ? fileAttrsOf(node) : null), [node]);
+  const src = attrs?.src ?? "";
+  const name = attrs?.name ?? "";
+  const download = useCallback(() => view && downloadFile(src, name, view.dom.ownerDocument), [view, src, name]);
+  const rename = useCallback(
+    (next: string) => {
+      if (view && !view.isDestroyed) mediaBlock.setAttrs({ name: next }, { pos: getPos(), name: "file" })(view.state, view.dispatch);
+    },
+    [view, getPos],
+  );
+  return useMemo(
+    () =>
+      attrs && {
+        ...attrs,
+        sizeLabel: formatFileSize(attrs.size),
+        href: status === "ready" && mediaBlock.isSafeSrc(attrs.src) ? attrs.src : undefined,
+        download,
+        rename,
+      },
+    [attrs, status, download, rename],
+  );
+}

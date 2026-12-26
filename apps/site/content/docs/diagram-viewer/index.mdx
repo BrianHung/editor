@@ -1,0 +1,116 @@
+---
+title: Diagram Viewer
+description: Expand and Download for a diagram's code block, to see the diagram over the page, zoomed, or save it as an image.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/diagram-viewer.tsx?raw";
+import { DiagramViewerDemo } from "@/pages/examples/diagram-viewer/demo";
+import demo from "@/pages/examples/diagram-viewer/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <DiagramViewerDemo />
+</ComponentPreview>
+
+Buttons that expand or download a Mermaid diagram drawn by `@editor-components/mermaid`.
+
+`DiagramActions` adds Expand and Download to a [code block](/docs/code-block/)'s header. Expand shows the diagram in your shadcn `Dialog`, where a click zooms in and the bottom bar zooms from 50% to 400%. Download saves a JPEG on the page's background. The [Page Editor](/docs/page-editor/) uses it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/diagram-viewer" />
+
+Adds `components/ui/diagram-viewer.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="diagram-viewer" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/diagram-viewer.tsx" label="diagram-viewer.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="diagram-viewer" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+## Usage
+
+Put `DiagramActions` in the header you pass to `codeBlock.views`. It shows only while the block draws a diagram:
+
+```tsx
+import { codeBlock } from "@editor-components/code-block/react";
+import { MermaidPreview } from "@editor-components/mermaid/react";
+import { DiagramActions } from "@/components/ui/diagram-viewer";
+
+function Header() {
+  return <DiagramActions className="size-7" />;
+}
+
+export const codeViews = codeBlock.views({ header: Header, preview: MermaidPreview });
+```
+
+## Composition
+
+`DiagramViewer` is the dialog on its own, for your own diagram:
+
+```tsx
+import { useState } from "react";
+import { DiagramViewer } from "@/components/ui/diagram-viewer";
+
+function Expand({ svg }: { svg: SVGSVGElement }) {
+  const [open, setOpen] = useState<SVGSVGElement | null>(null);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(svg)}>
+        Expand
+      </button>
+      <DiagramViewer diagram={open} onClose={() => setOpen(null)} />
+    </>
+  );
+}
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### DiagramActions
+
+<PropsTable rows={api.diagramActionsProps} />
+
+### DiagramViewer
+
+<PropsTable rows={api.diagramViewerProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="diagram-viewer" />

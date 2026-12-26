@@ -1,0 +1,10 @@
+{
+  "//": "Each look's block folder, where its sheet (<look>.css: its variables and few rules) is; its classes are registry/styles/<look>.ts.",
+  "looks": {
+    "notion": { "block": "notion-page" },
+    "linear": { "block": "linear-issue" },
+    "slack": { "block": "slack-composer" },
+    "claude": { "block": "claude-composer" },
+    "chatgpt": { "block": "chatgpt-composer" }
+  }
+}

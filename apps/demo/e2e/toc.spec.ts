@@ -1,0 +1,74 @@
+import { expect, test } from "./test";
+import { positioned } from "./position";
+
+test("a contents link jumps to its heading", async ({ page }) => {
+  // a table of contents link jumps to its heading; the outline lights it and opens from the keyboard
+  await page.goto("/examples/table-of-contents/");
+  const text = page.getByLabel("Table of contents demo");
+  const box = text.locator("xpath=..");
+  const outline = page.getByRole("navigation", { name: "Outline" });
+
+  await page.getByRole("navigation", { name: "Table of contents" }).getByRole("link", { name: "Timeline" }).click();
+  const heading = text.getByRole("heading", { name: "Timeline" });
+  await expect(heading).toHaveAttribute("data-toc-target", "");
+  // It lands near the top of the box it scrolls in.
+  // Where the scroll comes to rest.
+  const top = (await positioned(heading)).y - (await box.boundingBox())!.y;
+  expect(top).toBeGreaterThan(0);
+  expect(top).toBeLessThan(100);
+  await expect(outline.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "location");
+
+  // The list is hidden until it has focus or the pointer, and still in the tab order.
+  await expect(outline).toHaveCSS("opacity", "0");
+  await outline.getByRole("link", { name: "Goals" }).focus();
+  await expect(outline).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
+  await expect(text.getByRole("heading", { name: "Goals" })).toHaveAttribute("data-toc-target", "");
+
+  // Typing clears the mark and the list follows the edit.
+  await page.keyboard.type("Our ");
+  await expect(text.locator("[data-toc-target]")).toHaveCount(0);
+  await expect(outline.getByRole("link", { name: "Our Goals" })).toBeAttached();
+});
+
+test("the table of contents draws from shadcn's variables alone", async ({ page }) => {
+  // the table of contents is drawn by the registry's text classes from shadcn's variables alone
+  await page.goto("/examples/table-of-contents/");
+  const contents = page.getByLabel("Table of contents demo").getByRole("navigation", { name: "Table of contents" });
+  await expect(contents).toBeVisible();
+  // The variables on the editor, a block's own color on the block, each undone after measuring.
+  const measure = (variables: Record<string, string>, color?: string) =>
+    contents.evaluate(
+      (block, [variables, color]) => {
+        const root = block.closest<HTMLElement>("[contenteditable=true]")!;
+        for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
+        if (color) (block as HTMLElement).style.color = color;
+        const nav = getComputedStyle(block);
+        const link = getComputedStyle(block.querySelector("[data-slot=toc-link]")!);
+        const [top, nested] = [...block.querySelectorAll("[data-slot=toc-link-text]")].map((el) => getComputedStyle(el));
+        const result = {
+          nav: `${nav.fontSize} ${nav.color} ${nav.paddingTop}`,
+          link: `${link.display} ${link.padding} ${link.textDecorationLine} ${link.whiteSpace} ${link.textOverflow}`,
+          indent: `${top!.marginLeft} ${nested!.marginLeft}`,
+          underline: `${nested!.backgroundSize} ${nested!.backgroundRepeat}`,
+          line: nested!.backgroundImage,
+        };
+        for (const name of Object.keys(variables)) root.style.removeProperty(name);
+        (block as HTMLElement).style.color = "";
+        return result;
+      },
+      [variables, color] as const,
+    );
+
+  // Muted is the page's shadcn --muted-foreground.
+  expect(await measure({})).toMatchObject({
+    nav: "14px oklch(0.556 0 0) 4px",
+    link: "block 6px 2px none nowrap ellipsis",
+    indent: "0px 24px",
+    underline: "100% 1px repeat-x",
+  });
+  const set = await measure({ "--muted-foreground": "rgb(1, 2, 3)", "--border": "rgb(4, 5, 6)" });
+  expect(set).toMatchObject({ nav: "14px rgb(1, 2, 3) 4px", line: "linear-gradient(rgb(4, 5, 6), rgb(4, 5, 6))" });
+  // A block's own color wins over the theme's.
+  expect((await measure({ "--muted-foreground": "rgb(1, 2, 3)" }, "rgb(200, 0, 0)")).nav).toBe("14px rgb(200, 0, 0) 4px");
+});

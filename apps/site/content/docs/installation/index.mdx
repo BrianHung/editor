@@ -1,0 +1,157 @@
+---
+title: Installation
+description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
+---
+
+import * as api from "@/docs/api";
+
+## Requirements
+
+The components need React 19, Tailwind CSS v4, and shadcn/ui with Base UI. They use its Button, Dropdown Menu, Popover, Tooltip, color variables and `cn`. The [parts](#parts) need none of this, and run on React 18.
+
+## Components
+
+Each component is a shadcn/ui registry item. The CLI copies its source into `components` or `components/ui`, installs the packages it uses, and adds the CSS it needs to your CSS file. It also adds the shadcn/ui components it builds on, so a Button you restyled is the toolbar's too.
+
+<Steps>
+
+<Step title="Set up shadcn/ui with Base UI.">
+
+In a project without shadcn/ui, run `init`. It needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up. `--preset` picks shadcn/ui's default theme, so the command runs without questions, in a script too:
+
+<PackageManagers dlx="shadcn@latest init --base base --preset nova" />
+
+For a new project, add `--template next` or `--template vite` and `--name`, and `init` creates the app.
+
+</Step>
+
+<Step title="Name the registry in components.json.">
+
+Add it once, as the namespace `@editor`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+</Step>
+
+<Step title="Add a component.">
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+
+export default function Page() {
+  // The block handle sits in the gutter to the left of the text, so leave it room.
+  return <PageEditor className="mx-auto max-w-3xl py-12 pl-10" defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+</Step>
+
+</Steps>
+
+An item installs every item and shadcn/ui component it builds on. Where you already have one of those components and yours differs, such as a `dialog.tsx` you changed, the CLI asks whether to overwrite it, and stops there until you answer. `--yes` doesn't answer it. Answer No to keep yours, and the CLI goes on to write the rest. A script can't answer, so it stops with the rest unwritten: give it `--overwrite`, which replaces yours.
+
+### What goes in your CSS file
+
+The first item brings `@editor/init`, which adds these lines to the CSS file `components.json` names (`tailwind.css`). The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
+
+```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+```
+
+- `tokens.css` sets the defaults of the editor's own variables, such as `--editor-font-size`.
+- `theme.css` makes those variables Tailwind classes and defines the `editor:` variant that the text's classes use.
+
+After them, `init` adds the few rules a class can't write, such as the drop cursor's color, in a `@layer editor-components.base` block. Other items add their own the same way: the page editor its grid, the math editor KaTeX's stylesheet and the equation's size. They are yours to change. `init` also adds `components/editor-text.ts`, the text's classes, and `components/editor-states.ts`, how a selection of table cells is drawn.
+
+The editor reads your shadcn/ui theme, so it follows your light and dark colors. [Styling](/docs/styling/) describes each file, and plain CSS or StyleX setups.
+
+Without the CLI, copy what `init` adds, Tailwind's own import between its layer line and the editor's imports. Each component's Manual tab lists the rest.
+
+<RegistryCss items="init" />
+
+## Your shadcn parts
+
+The editor's menus and tooltips open next to the selection, a link or a block, not a trigger button. shadcn/ui's content components can't take such an anchor, so `@editor/editor-popover` adds one, leaving your files unchanged. `EditorPopoverContent`, `EditorMenuContent` and `EditorTooltip` wrap Base UI's popup in a positioner that takes an `anchor`, collision props and the editor's portal container.
+
+`EditorTooltipProvider` is your `TooltipProvider` with a `side`. Its `delay`, 500 ms by default, sets how long tooltips wait:
+
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
+
+export default function Page() {
+  return (
+    <EditorTooltipProvider delay={500} side="bottom">
+      <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />
+    </EditorTooltipProvider>
+  );
+}
+```
+
+## Parts
+
+Without Tailwind or shadcn/ui, install the packages and compose the [parts](/docs/concepts/#parts-and-styles) yourself. Parts render no styles and show their state in ARIA and `data-*` attributes.
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/basic @editor-components/extensions @editor-components/code-block" />
+
+```tsx title="app/page.tsx"
+"use client";
+
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const extension = basicSetup();
+
+export default function Page() {
+  return (
+    <Editor.Root extensions={extension} defaultContent="<p>Hello</p>">
+      <Editor.Content aria-label="Page text" />
+    </Editor.Root>
+  );
+}
+```
+
+Create the extension outside the component, or with `useMemo` when it depends on props. The editor reads it on mount and ignores later values, with a warning in development.
+
+The editor needs no stylesheet: it sets what editing needs on its elements. [Unstyled](/docs/unstyled/) shows it with none, and [Styling](/docs/styling/) adds classes.
+
+The ProseMirror packages are peer dependencies, which npm, pnpm and Yarn install for you.
+
+A server can't parse HTML content, so the editor renders empty until hydration. To render content on the server, pass ProseMirror JSON (`doc.toJSON()`).
+
+## Code splitting
+
+The page editor is about 650 KB gzipped. Load it only where it is used, with `lazy()` or `next/dynamic`:
+
+```tsx title="app/notes.tsx"
+import { lazy, Suspense } from "react";
+
+const PageEditor = lazy(() => import("@/components/page-editor").then((m) => ({ default: m.PageEditor })));
+
+export function Notes() {
+  return (
+    <Suspense fallback={<div className="min-h-96" />}>
+      <PageEditor defaultContent="<h1>Notes</h1><p></p>" />
+    </Suspense>
+  );
+}
+```
+
+Mermaid and KaTeX load when a document first shows a diagram or an equation. A message box is small enough to leave unsplit.
+
+## Packages
+
+Each package has the same version. Install only the ones you use; each brings its own dependencies, KaTeX included.
+
+<AttrTable head={["Package", "Contents"]} rows={api.packages} />

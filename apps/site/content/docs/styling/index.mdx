@@ -1,0 +1,192 @@
+---
+title: Styling
+description: Style the editor with Tailwind, CSS or StyleX.
+---
+
+import * as api from "@/docs/api";
+
+The editor needs no CSS. What editing needs, such as how text wraps and what a fold hides, the editor sets on its elements itself. You style the rest with classes, in whichever tool you use. `@editor-components/react` publishes two optional stylesheets, `tokens.css` and `theme.css`, for the variables below.
+
+There are three places to put them:
+
+- **The parts.** Every part takes `className` and `style`, as a value or as a function of its state, and a `render` prop. Its state is on the element too, as `data-*` attributes such as `data-active`.
+- **The text.** `nodeAttributes` and `markAttributes` give each node and mark's element its attributes by name, fixed or read from the node. A node's parts are named by their `data-slot`, such as `code-header` or `media-caption`. `decorationAttributes` does the same for what features draw over the text, by name: `comment`, `inactive-selection`, `block-selected`, `placeholder`, `collaborator-caret` and the rest. These attributes are the view's: the document's HTML, and what is copied, leave them out.
+- **The tokens.** `tokens.css` sets the editor's few variables, such as `--editor-font-size` and `--editor-selected`, and reads shadcn/ui's for colors. It is optional.
+
+The registry's components use Tailwind classes, in files that are yours to edit. `components/editor-text.ts`, which `init` adds, gives the text its classes: headings, lists, quotes, code, tables, callouts and the rest, each on its own node. A style installs its own copy.
+
+## Tailwind CSS
+
+Edit a class where it is written. Each node, mark and part has its own entry in `editor-text.ts`, as a component has its own `className`, and its classes describe its usual case:
+
+```ts title="components/editor-text.ts"
+import { contentAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
+import { cn } from "@/lib/utils";
+
+/** Each name's classes as its attributes: a string, or a function of the node. */
+function classes(byName: Record<string, string | ((node: Node) => string)>) {
+  const attributes = (c: string | ((node: Node) => string)) =>
+    typeof c === "string" ? { class: c } : (node: Node) => ({ class: c(node) });
+  return Object.fromEntries(Object.entries(byName).map(([name, c]) => [name, attributes(c)]));
+}
+
+const document = cn("editor:font-sans editor:text-foreground editor:outline-none", "editor:[&>*+*]:mt-editor-block");
+
+const headings: Record<number, string> = {
+  1: "mt-[1.4em] text-[1.875em] font-semibold leading-[1.3]",
+  2: "mt-[1.2em] text-[1.5em] font-semibold leading-[1.3]",
+};
+
+export const editorText = [
+  nodeContext(),
+  contentAttributes.of({ class: document }),
+  nodeAttributes.of(
+    classes({
+      heading: ({ attrs }) => headings[attrs.level] ?? "",
+      blockquote: "border-s-3 border-current ps-[0.9em]",
+      code_block: "relative rounded-md bg-muted p-4 font-mono text-[0.875em]",
+      "code-header": "absolute inset-x-1.5 top-1.5 flex items-center font-sans text-xs",
+      "code-copy": "size-6 rounded-sm text-muted-foreground aria-pressed:text-foreground",
+    }),
+  ),
+];
+```
+
+`contentAttributes` gives the editable element, the document, its classes: only rules for the document as a whole. A part a node view draws, such as a code block's `code-header` or its Copy button, `code-copy`, takes its own classes by its `data-slot`.
+
+`nodeContext()`, which `editorText` includes, says on each block where it sits, so a class can depend on it with a `data-*` variant:
+
+<AttrTable
+  head={["Attribute", "What it says", "Variant"]}
+  rows={[
+    ["`data-in`", "The nodes the block is in, nearest first; none at the top", "`not-data-in:mb-5`"],
+    ["`data-after`", "The block before it, and a heading's level", "`data-[after=heading-2]:mt-2`"],
+    ["`data-depth`", "How many nodes of its own type it is in; none at the top", "`data-[depth=1]:ps-4`"],
+    ["`data-first`, `data-last`", "The first or last of its parent's blocks", "`data-first:mt-0`"],
+  ]}
+/>
+
+A node's name is written kebab-case, `bullet-list` for `bullet_list`, here and in `data-node`, so a variant can name it whole: `data-[in^=bullet-list]` is a block right inside a bulleted list, `data-[after=checklist-item]` one after a to-do. A heading before a block is named with its level, `heading-2`, so `data-[after^=heading]` is after any heading. Use a variant for a real context, such as a title inside a toggle: the class it overrides stays the usual case.
+
+A host that changes the text inside it, such as a message box, sets a variable on its own element, and the text reads it with its usual value as the fallback: the message box sets `[--list-gap:--spacing(0.5)]`, and a list item has `mt-(--list-gap,var(--editor-block-gap))`.
+
+What features draw over the text takes its own through `decorationAttributes`, with its state as a variant: `decorationAttributes.of({ comment: { class: "bg-yellow-100 data-active:bg-yellow-200" } })`.
+
+The document's own rules, on the editor's element, wear the `editor:` variant, which `theme.css` defines: it puts them in a layer under Tailwind's utilities, so a class you give `Editor.Content` wins over them. Your own extension can add classes beside `editorText`; they join a node's own, so to change one, edit it in `editor-text.ts`:
+
+```ts title="components/my-text.ts"
+import { markAttributes, nodeAttributes } from "@editor-components/core";
+
+export const myText = [
+  nodeAttributes.of({ "code-header": { class: "gap-1 px-2" } }),
+  markAttributes.of({ link: { class: "text-primary" } }),
+];
+```
+
+A part's state reaches its classes through a function or a `data-*` variant:
+
+```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
+
+<Toolbar.Mark mark="strong" aria-label="Bold" className={(state) => (state.active ? "bg-accent" : undefined)} />;
+<Toolbar.Mark mark="em" aria-label="Italic" className="data-active:bg-accent" />;
+```
+
+`theme.css` maps the tokens into Tailwind's theme, such as `text-editor` and `bg-editor-selection`.
+
+If you don't use Tailwind, leave `editorText` out and style the text as below.
+
+## CSS and CSS Modules
+
+```ts title="components/my-text.ts" fragment
+import { nodeAttributes } from "@editor-components/core";
+import styles from "./editor.module.css";
+
+export const myText = nodeAttributes.of({
+  paragraph: { class: styles.paragraph },
+  heading: { class: styles.heading },
+});
+```
+
+Plain CSS can also select the elements by their attributes, which every part and node carries:
+
+```css title="app/globals.css"
+[data-node="blockquote"] {
+  border-inline-start: 2px solid var(--border);
+}
+
+[data-slot="toolbar-button"][data-active] {
+  background: var(--accent);
+}
+```
+
+## StyleX
+
+`stylex.attrs` returns `class` and `style` as attributes, the shape `nodeAttributes` takes. Parts take `stylex.props`:
+
+```tsx title="components/editor.tsx"
+import { nodeAttributes } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { tokens } from "@editor-components/react/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  heading: { fontSize: "1.5rem", marginBlock: tokens["--editor-block-gap"] },
+  content: { fontSize: tokens["--editor-font-size"] },
+});
+
+export const myText = nodeAttributes.of({ heading: stylex.attrs(styles.heading) });
+
+export function Content() {
+  return <Editor.Content aria-label="Notes" {...stylex.props(styles.content)} />;
+}
+```
+
+`@editor-components/react/tokens.stylex` defines the tokens with `stylex.defineVars`, in place of `tokens.css`. `@stylexjs/stylex` is an optional peer dependency.
+
+The package ships `tokens.stylex.js` uncompiled, so your StyleX compiler processes it from `node_modules`, as it does your own files. Give the compiler a module resolution, so it can follow the import to the file, and don't exclude `node_modules/@editor-components/react` from the files your bundler's StyleX plugin transforms:
+
+```js title="babel.config.js"
+export default {
+  plugins: [
+    [
+      "@stylexjs/babel-plugin",
+      {
+        dev: process.env.NODE_ENV === "development",
+        runtimeInjection: false,
+        unstable_moduleResolution: { type: "commonJS", rootDir: import.meta.dirname },
+      },
+    ],
+  ],
+};
+```
+
+Each token compiles to its own variable, `var(--editor-font-size)`, so a value you set in CSS on an ancestor reaches it too. A token with no default in `tokens.css` isn't in `tokens`; read it with `var()`.
+
+## Icons
+
+Components draw every icon through `lib/editor-icons.tsx`, which maps names such as `bold` to icon components. The CLI adds it with the first item that needs it. It draws SF Symbols from [sf-symbols-lib](https://www.npmjs.com/package/sf-symbols-lib) at one optical size. The packages draw no icons.
+
+To use another icon set, point that file's entries at the set's components. Each takes a `className` and `aria-hidden`, so a Lucide icon fits as is:
+
+```tsx title="lib/editor-icons.tsx"
+import { Bold, ChevronDown, GripVertical, Italic } from "lucide-react";
+import type { EditorIcon } from "@/lib/editor-icons";
+
+export const EditorIcons = {
+  bold: Bold,
+  italic: Italic,
+  chevronDown: ChevronDown,
+  gripVertical: GripVertical,
+  // …the rest of the names, and the file's other exports as they are
+} satisfies Record<string, EditorIcon>;
+```
+
+Every component follows, and you can remove `sf-symbols-lib`. An entry can also be your own component.
+
+## Variables
+
+<AttrTable head={["Variables", "What they style"]} rows={api.tokens} />
+
+`tokens.css` lists the editor's, with a comment on each group.

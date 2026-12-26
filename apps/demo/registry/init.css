@@ -1,0 +1,48 @@
+/*
+ * What the editor draws that a class can't reach, from shadcn's variables and the editor's own
+ * (--editor-selected). `@editor/init` writes these rules into your CSS file, where they are yours to
+ * change. The packages ship no CSS: without these the editor works, unstyled. The rules are in the
+ * editor's cascade layers (named by tokens.css), under Tailwind's utilities, so a class on a part wins.
+ */
+
+@layer editor-components.base {
+  /* The separator prosemirror-view puts after an inline widget stays inline, over a reset's rule for images. */
+  img.ProseMirror-separator {
+    display: inline;
+    border: none;
+    margin: 0;
+  }
+
+  /*
+   * Where a drag will drop (`dropIndicator`): a line between blocks for dragged blocks, from
+   * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
+   * the editor's offset parent. The drop cursor hides while the line shows, while a block is dragged
+   * by its handle, and beside a block a column drop draws its own edge on. It is the selection's tint
+   * (--editor-selected) at three times its alpha, so it follows the theme.
+   */
+  :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor),
+  :where(:has([data-dragging][contenteditable]) > .editor-drop-cursor) {
+    display: none;
+  }
+  :where(.editor-drop-cursor) {
+    border-radius: 9999px;
+    background: oklch(from var(--editor-selected) l c h / calc(alpha * 3));
+  }
+
+  /* The block a nested drop goes into (`data-drop-target`), faintly tinted so it reads as the drop's parent. */
+  :where([contenteditable] [data-drop-target]) {
+    border-radius: calc(var(--radius) - 6px);
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  /*
+   * A floating part portalled out of the editor carries the text's `dir` on its popup (your
+   * PopoverContent's); its positioner follows, so `align="start"` places it from the line's start.
+   */
+  :where([data-side]:has(> [dir="rtl"])) {
+    direction: rtl;
+  }
+  :where([data-side]:has(> [dir="ltr"])) {
+    direction: ltr;
+  }
+}

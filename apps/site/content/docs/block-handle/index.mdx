@@ -1,0 +1,322 @@
+---
+title: Block Handle
+description: A handle beside the block under the pointer, to drag it or open its menu.
+---
+
+import * as api from "@/docs/api";
+import { BlockHandleDemo } from "@/pages/examples/block-handle/demo";
+import demo from "@/pages/examples/block-handle/demo.tsx?raw";
+import source from "@/registry/block-handle.tsx?raw";
+import blockMenu from "@/registry/block-menu.tsx?raw";
+import { BlockHandleWithOwnMenu } from "@/pages/examples/composition/block-handle-menu";
+import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw";
+import { BlockHandleAppActions } from "@/pages/examples/block-handle/app-actions";
+import appActionsDemo from "@/pages/examples/block-handle/app-actions.tsx?raw";
+import { BlockHandleRestyled } from "@/pages/examples/block-handle/restyled";
+import restyledDemo from "@/pages/examples/block-handle/restyled.tsx?raw";
+import { BlockHandlePartsDemo } from "@/pages/examples/block-handle-parts/demo";
+import partsDemo from "@/pages/examples/block-handle-parts/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <BlockHandleDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/block-handle" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="block-handle" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/block-handle.tsx" label="block-handle.tsx" code={source} />
+  <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={blockMenu} />
+</CodeTabs>
+
+<RegistryNeeds items="block-handle" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/slash-menu" />
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
+
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" className="pl-12" />
+  <BlockHandle />
+</Editor.Root>;
+```
+
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block; a line shows where it will drop.
+
+Click ⋮⋮, or press ⌘/, to open the [Block Menu](/docs/block-menu/). The key is the command `blockHandle.openMenu`; `blockHandle.openMenu.keys(keys)` changes it. Props add Move to (`moveTo`), Comment (`onComment`), Suggest edits (`suggestEdits`), your own actions (`children`) and who last edited the block (`lastEdited`).
+
+\+ adds a block below and types `/` in it. Beside a list item or to-do, the new block joins that list (`blockActions.insertAt` from `@editor-components/extensions/block-actions`).
+
+## Composition
+
+Arrange the parts yourself to leave out + or use your own menu:
+
+```tsx
+import { BlockHandle } from "@/components/ui/block-handle";
+import { BlockMenuItems } from "@/components/ui/block-menu";
+
+<BlockHandle.Root>
+  <BlockHandle.Positioner>
+    <BlockHandle.Add />
+    <BlockHandle.Menu>
+      <BlockHandle.Drag />
+      <BlockHandle.MenuContent>
+        <BlockMenuItems />
+      </BlockHandle.MenuContent>
+    </BlockHandle.Menu>
+  </BlockHandle.Positioner>
+</BlockHandle.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
+
+They style the parts of `@editor-components/block-handle/react`, which render no classes and position nothing, for a handle in another popover:
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleHeadlessParts} />
+
+Both take `render`, as Base UI's parts do. Their labels are [phrases](/docs/translating/).
+
+## Examples
+
+### A menu of your own
+
+This handle has no + and its own menu. Each action reads `useBlockMenu().block`; `onBlock` runs the command on the whole block.
+
+<ComponentPreview code={ownMenuDemo}>
+  <BlockHandleWithOwnMenu />
+</ComponentPreview>
+
+```tsx
+import { Menu } from "@base-ui/react/menu";
+import { blockActions } from "@editor-components/extensions/block-actions";
+import { useEditorView } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { onBlock, useBlockMenu } from "@/components/ui/block-menu-sections";
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+
+function ShortMenu() {
+  const { block } = useBlockMenu();
+  const view = useEditorView();
+  if (!block || !view) return null;
+  return (
+    <Menu.List aria-label="Block">
+      <EditorMenuItem onClick={() => onBlock(block, blockActions.duplicate)(view.state, view.dispatch, view)}>Duplicate</EditorMenuItem>
+    </Menu.List>
+  );
+}
+
+<BlockHandle.Root>
+  <BlockHandle.Positioner>
+    <BlockHandle.Menu>
+      <BlockHandle.Drag />
+      <BlockHandle.MenuContent>
+        <ShortMenu />
+      </BlockHandle.MenuContent>
+    </BlockHandle.Menu>
+  </BlockHandle.Positioner>
+</BlockHandle.Root>
+```
+
+`BlockHandle` binds the menu's keys with `useBlockMenuKeys()`. Call it beside your own handle to keep them.
+
+### Actions that change the app
+
+`children` adds actions to the default menu, in their own group. Here, Pin to the top copies the block's text into the app's list above the editor. `lastEdited` fills the footer.
+
+<ComponentPreview code={appActionsDemo}>
+  <BlockHandleAppActions />
+</ComponentPreview>
+
+### Restyled
+
+The drop line and selected blocks use `--primary`; the dots use `--muted-foreground`. Set them on a wrapping element to restyle what is inside. `slash={false}` makes + add an empty block without opening the slash menu.
+
+<ComponentPreview code={restyledDemo}>
+  <BlockHandleRestyled />
+</ComponentPreview>
+
+### Selecting several blocks
+
+`blockSelection` from `@editor-components/block-selection` selects whole blocks instead of text. Selected blocks get `data-block-selected`, which the registry's `editor-text.ts` shades with `--editor-selected`. A selected block's handle acts on all of them: dragging moves them together, and menu actions apply to each.
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { blockSelection } from "@editor-components/block-selection";
+
+const blocks = [basicSetup(), blockSelection()];
+```
+
+<AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />
+
+`selectedBlocksOf(state)` from `@editor-components/block-selection` returns the selected blocks and their count, or null for a text selection; in React, `useEditorState(selectedBlocksOf)`. Both items of a list are two blocks, not the list.
+
+Input-method typing starts after selected blocks instead of erasing them. On Android, Backspace deletes them.
+
+A box dragged in the margin beside the text selects the blocks next to it. A box only above or below them selects none.
+
+`BlockSelection` is a ProseMirror `Selection`, like `NodeSelection`.
+
+- `BlockSelection.create(doc, anchor, head?)` selects from the block at `anchor` to the sibling at `head`. It throws a `RangeError` if the positions don't start sibling blocks.
+- `BlockSelection.between($anchor, $head)` takes any two positions, such as saved ones. It selects the sibling blocks containing them, keeping the direction, and returns null only when nothing lies between.
+- Its JSON, `{ type: "block", anchor, head }`, reads back through `Selection.fromJSON`.
+
+```ts
+import { BlockSelection, isBlockSelection } from "@editor-components/block-selection";
+
+view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, from, to)));
+if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ node, pos }, …]
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### BlockHandle
+
+<PropsTable rows={api.blockHandleProps} />
+
+### BlockHandle.Root
+
+<PropsTable rows={api.blockHandleRootProps} />
+
+### BlockHandle.Positioner
+
+<PropsTable rows={api.blockHandlePositionerProps} />
+
+### BlockHandle.Add
+
+<PropsTable rows={api.blockHandleAddProps} />
+
+### BlockHandle.Menu
+
+<PropsTable rows={api.blockHandleMenuProps} />
+
+### BlockHandle.Drag
+
+<PropsTable rows={api.blockHandleDragProps} />
+
+### BlockHandle.MenuContent
+
+<PropsTable rows={api.blockHandleMenuContentProps} />
+
+### Data attributes
+
+[`useBlockHandle`](/docs/block-handle/#built-on-useblockhandle) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="blockHandle" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="block-handle" />
+
+### Built on `useBlockHandle`
+
+The handle's unstyled buttons: + adds a block below, and the drag button moves the block and opens its menu.
+
+<ComponentPreview code={partsDemo}>
+  <BlockHandlePartsDemo />
+</ComponentPreview>
+
+To use the parts without the component, install:
+
+<PackageManagers install="@editor-components/block-handle @editor-components/react @editor-components/core @editor-components/extensions" />
+
+#### Anatomy
+
+Import the parts and put them together:
+
+```tsx
+import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
+
+function MyHandle() {
+  const handle = useBlockHandle();
+  if (!handle.open) return null;
+  return (
+    <BlockHandle.Root value={handle}>
+      <div {...handle.popupProps}>
+        <BlockHandle.Add insertText="/">+</BlockHandle.Add>
+        <BlockHandle.Drag>⋮⋮</BlockHandle.Drag>
+      </div>
+    </BlockHandle.Root>
+  );
+}
+```
+
+Position the popup at `handle.anchor`, the block's first line. The editor needs `blockHandle()`.
+
+#### Hook
+
+```tsx
+import { useBlockHandle } from "@editor-components/block-handle/react";
+
+const handle = useBlockHandle();
+```
+
+<PropsTable rows={api.useBlockHandleResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
+
+#### Root
+
+Gives the parts the handle from `useBlockHandle`. Put them in your own popover, open while `open`, at `anchor`, with `popupProps` on its popup.
+
+<PropsTable rows={api.blockHandleRootProps} />
+
+#### Add
+
+The +. A click adds an empty block below, or another item beside a list item, and moves the cursor there. ⌥-click adds above. It keeps the text's focus.
+
+<PropsTable rows={api.blockHandleAddProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.blockHandleAddData} />
+
+<PartCssVars rows={api.blockHandleAddCssVars} />
+
+#### Drag
+
+The ⋮⋮. Dragging it moves the block, with `data-dragging` set. A click selects the block and toggles its menu (`setMenuOpen`).
+
+<PropsTable rows={api.blockHandleDragProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.blockHandleDragData} />
+
+<PartCssVars rows={api.blockHandleDragCssVars} />

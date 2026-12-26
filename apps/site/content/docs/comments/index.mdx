@@ -1,0 +1,125 @@
+---
+title: Comments
+description: Anchors comments to ranges of text that follow every edit, with a hook to show each thread beside its text.
+---
+
+## Installation
+
+<PackageManagers install="@editor-components/comments" />
+
+The registry's `editor-text.ts`, which `@editor/init` installs, highlights commented text.
+
+The examples on this page also use:
+
+<PackageManagers install="@base-ui/react" />
+
+## Usage
+
+`comments.add(id)` anchors a comment to the selection. `useEditorState(commentsOf)` reads the anchors and the active one, and `rangeAnchor(view, comment)` positions a thread against one. Your app stores the threads:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { comments, commentsOf } from "@editor-components/comments";
+import { basicSetup } from "@editor-components/basic";
+import { Editor, rangeAnchor, useCommand, useEditorState, useEditorView } from "@editor-components/react";
+
+const extension = [basicSetup(), comments({ onChange: (anchors) => save(anchors) })];
+
+function CommentButton() {
+  const run = useCommand();
+  return <button onClick={() => run(comments.add(crypto.randomUUID()))}>Comment</button>;
+}
+
+function ActiveThread() {
+  const view = useEditorView();
+  const run = useCommand();
+  const { comments: list, active } = useEditorState(commentsOf);
+  const comment = list.find((c) => c.id === active);
+  return (
+    <Popover.Root open={!!comment} onOpenChange={(open) => !open && run(comments.setActive(null))}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={view && comment ? rangeAnchor(view, comment) : undefined} side="bottom" align="start" sideOffset={8}>
+          <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function Page() {
+  return (
+    <Editor.Root extensions={extension}>
+      <CommentButton />
+      <Editor.Content aria-label="Page" />
+      <ActiveThread />
+    </Editor.Root>
+  );
+}
+```
+
+Load saved anchors with `comments.set(anchors)`, run in react-prosemirror's `useEditorEffect` when the editor is ready and when the anchors change:
+
+```tsx
+import { type CommentAnchor, comments } from "@editor-components/comments";
+import { useEditorEffect } from "@handlewithcare/react-prosemirror";
+
+function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
+  useEditorEffect((view) => void comments.set(anchors)(view.state, view.dispatch), [anchors]);
+  return null;
+}
+```
+
+With the [Page Editor](/docs/page-editor/#comments), pass the extension and add the anchor when its comment box sends.
+
+## Examples
+
+### Anchors
+
+An anchor is `{ id, from, to }`. It lives in plugin state, not the document, and follows every edit. Text typed at either edge stays outside it.
+
+When its text is deleted, the anchor collapses and is reported with `orphaned: true`, so your app decides what happens to the thread. Undo restores it. Anchor changes aren't in the undo history.
+
+### Storing comments
+
+`onChange(comments)` reports only this peer's changes: `comments.add`, `comments.remove`, and its edits that move or orphan an anchor. Each change is saved once, by the peer that made it.
+
+- **A document saved whole**, such as JSON on a server: store what `onChange` reports, and load it with `comments.set`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as CRDT cursors, which follow concurrent edits. When the document or threads change, resolve the cursors to positions and call `comments.set`. Leave out `onChange`.
+
+### Styling
+
+Commented text has `data-comment` and `data-comment-ids`; the active comment's text also has `data-active`. Clicking commented text makes its comment active; clicking elsewhere clears it.
+
+The default styles tint both yellow. Restyle them with a rule on those attributes:
+
+```css
+[data-slot="editor-content"] [data-comment] {
+  background: color-mix(in oklab, #f5c400 25%, transparent);
+  /* An underline. */
+  border-bottom: 2px solid rgb(255 212 0 / 0.56);
+}
+[data-slot="editor-content"] [data-comment][data-active] {
+  background: color-mix(in oklab, #f5c400 55%, transparent);
+}
+```
+
+## API Reference
+
+| Command | Does |
+|---|---|
+| `comments.add(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
+| `comments.remove(id)` | Removes an anchor. |
+| `comments.set(anchors)` | Replaces every anchor with your app's. |
+| `comments.setActive(id \| null)` | Makes a comment active, or none. |
+| `comments.openThread` | Alt-Enter in a comment's text: makes it active and sends `comments.threadOpened` with its id. |
+
+| Helper | Returns |
+|---|---|
+| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. A reader with its own equality. |
+| `comments.at(state, pos)` | The comments whose text covers `pos`. |
+
+`useEditorState(commentsOf)` re-renders only when an anchor moves or the active comment changes. `rangeAnchor(view, comment)` positions a popover or margin note (`getBoundingClientRect().top`).
+
+A thread is reachable by the keyboard alone, at any width: moving the cursor into commented text makes its comment active, as a click does, and Alt-Enter there (`comments.openThread`) sends `comments.threadOpened` with its id, for the thread to move focus into its reply box (`useEffectListener(comments.threadOpened, …)`).
+
+The registry's `CommentThreads` (`@editor/comment-threads`) builds on it. It shows a count beside each commented block in the right margin, and a thread below its text on click. Its `container` is the page's scroll container, which needs `@container`. The counts show at 640px and wider; on a narrower page, clicking commented text still opens the thread. The breakpoint is a class (`@min-[640px]` on `[data-slot=comment-threads-margin]`), since container queries can't read CSS variables.

@@ -1,0 +1,71 @@
+---
+title: Collapsible Heading
+description: A heading that folds away the blocks under it.
+---
+
+import * as api from "@/docs/api";
+import { ToggleHeadingDemo } from "@/pages/examples/toggle-heading/demo";
+import demo from "@/pages/examples/toggle-heading/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ToggleHeadingDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
+
+`basicSetup()` includes toggle headings. To add them to another editor, add `collapsibleHeading()` with `heading()`.
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/slash-menu" />
+
+## Usage
+
+```tsx
+import { collapsibleHeading } from "@editor-components/extensions/collapsible-heading";
+
+collapsibleHeading.set({ level: 2 })(view.state, view.dispatch);
+```
+
+The slash menu offers Toggle heading 1 to 4, and Turn into offers them too.
+
+<AttrTable head={["Keys", "Action"]} rows={api.toggleHeadingKeys} />
+
+A `toggle_heading` node holds a `heading`, then the blocks it folds. The heading is ordinary, so a page outline includes it.
+
+Folding is kept in the editor's state, not the document. Copying a folded toggle copies its contents, and selecting text inside unfolds it.
+
+## Composition
+
+A toggle heading needs only the extension, which draws the arrow beside the heading:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const basic = basicSetup();
+
+<Editor.Root extensions={basic} defaultContent='<div data-node="toggle-heading"><h2>Details</h2><p>Folded under the heading.</p></div>'>
+  <Editor.Content aria-label="Page text" />
+</Editor.Root>;
+```
+
+## Examples
+
+### Styling
+
+The arrow is a `[data-slot=toggle-button]` with `aria-expanded`, and a folded toggle has `data-folded`. The hover fill is `--accent`. Restyle with a rule in a layer after `editor-components`:
+
+```css
+[data-slot="toggle-button"] {
+  border-radius: calc(var(--radius) - 4px);
+}
+```
+
+## API Reference
+
+<DefList rows={api.toggleHeadingCommands} />

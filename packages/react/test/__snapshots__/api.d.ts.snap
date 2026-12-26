@@ -1,0 +1,291 @@
+// .
+import * as react from "react";
+import { ComponentProps, ReactNode, SyntheticEvent, MouseEventHandler, FocusEvent as FocusEvent$1, MouseEvent, ComponentType, CSSProperties, ElementType, ComponentPropsWithRef, ReactElement } from "react";
+import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
+export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
+import { ChangeDetails, Extension, Content as Content$1, EditorMode, Compartment, Command, Reader, StateEffect, TransactionUpdate, KeyBindings, Popup, MenuItemState, ChangeSource, MenuItem } from "@editor-components/core";
+import { Schema, Node } from "prosemirror-model";
+import { Transaction, EditorState } from "prosemirror-state";
+import { DecorationSource, EditorView } from "prosemirror-view";
+type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
+    as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
+};
+declare function Content({ as, style, ...given }: ContentProps): react.JSX.Element;
+declare const ContentDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface EditorChangeDetails extends ChangeDetails {
+    readonly transactions: readonly Transaction[];
+    readonly state: EditorState;
+}
+interface RootProps {
+    extensions: Extension;
+    schema?: Schema | undefined;
+    defaultContent?: Content$1 | undefined;
+    onDocChange?: ((doc: Node, details: EditorChangeDetails) => void) | undefined;
+    onStateChange?: ((state: EditorState, details: EditorChangeDetails) => void) | undefined;
+    mode?: EditorMode | undefined;
+    children?: ReactNode | undefined;
+}
+declare function Root({ extensions: initial, schema, defaultContent, onDocChange, onStateChange, mode: editorMode, children }: RootProps): react.JSX.Element;
+interface StaticProps {
+    extensions: Extension;
+    schema?: Schema | undefined;
+    content: Node | Record<string, unknown>;
+    decorations?: ((state: EditorState) => DecorationSource | null | undefined) | undefined;
+    children?: ReactNode | undefined;
+}
+declare function Static({ extensions: given, schema: givenSchema, content, decorations, children }: StaticProps): react.JSX.Element;
+declare const index_parts_Content: typeof Content;
+declare const index_parts_ContentDataAttributes: typeof ContentDataAttributes;
+type index_parts_ContentProps = ContentProps;
+declare const index_parts_Root: typeof Root;
+type index_parts_RootProps = RootProps;
+declare const index_parts_Static: typeof Static;
+type index_parts_StaticProps = StaticProps;
+declare namespace index_parts {
+    export { index_parts_Content as Content, index_parts_ContentDataAttributes as ContentDataAttributes, type index_parts_ContentProps as ContentProps, index_parts_Root as Root, type index_parts_RootProps as RootProps, index_parts_Static as Static, type index_parts_StaticProps as StaticProps };
+}
+declare function useEditorState(): EditorState;
+declare function useEditorState<T>(read: Reader<T>, equal?: (a: T, b: T) => boolean): T;
+declare function useEditorView(): EditorView | null;
+interface UseCommandOptions {
+    focus?: boolean | undefined;
+}
+declare function useCommand({ focus }?: UseCommandOptions): (command: Command) => boolean;
+interface UseExtensionOptions {
+    compartment?: Compartment | undefined;
+}
+declare function useExtension(extension: Extension | null | undefined, { compartment }?: UseExtensionOptions): void;
+interface UseKeymapOptions {
+    prec?: ((extension: Extension) => Extension) | undefined;
+}
+declare function useKeymap(keys: KeyBindings, { prec }?: UseKeymapOptions): void;
+declare function useEffectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void;
+declare function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void;
+type Phrase = (english: string, ...insert: unknown[]) => string;
+declare function usePhrase(): Phrase;
+interface VirtualAnchor {
+    getBoundingClientRect: () => DOMRect;
+    contextElement: Element | undefined;
+}
+declare function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor;
+interface DocRange {
+    from: number;
+    to: number;
+}
+declare function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null;
+declare function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor;
+declare function lineAnchor(view: EditorView, pos: number): VirtualAnchor;
+declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
+type PreventableEvent<E extends SyntheticEvent> = E & {
+    preventEditorHandler(): void;
+};
+declare const preventEditorHandler: (event: SyntheticEvent) => void;
+interface CloseOptions {
+    focus?: boolean | undefined;
+}
+interface UsePopup<T> {
+    open: boolean;
+    target: T | null;
+    anchor: VirtualAnchor | null;
+    close: (options?: CloseOptions) => void;
+    popupProps: {
+        ref: (element: HTMLElement | null) => void;
+        onBlur: (event: FocusEvent$1<HTMLElement>) => void;
+    };
+    partProps: {
+        "data-popup-part": "";
+        onBlur: (event: FocusEvent$1<HTMLElement>) => void;
+    };
+}
+declare function usePopup<T extends {
+    readonly pos: number;
+}>(popup: Popup<T>): UsePopup<T>;
+interface CommandButtonProps {
+    type: "button";
+    "aria-pressed": boolean | undefined;
+    "aria-disabled": true | undefined;
+    "aria-keyshortcuts": string | undefined;
+    "data-active": string | undefined;
+    "data-disabled": string | undefined;
+    onMouseDown: MouseEventHandler<HTMLElement>;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+interface CommandState extends MenuItemState {
+    run(source?: ChangeSource): boolean;
+    buttonProps: CommandButtonProps;
+}
+declare function useCommandState(target: MenuItem | Command, options?: Partial<MenuItem>): CommandState;
+interface MenuItemWithState extends CommandState {
+    item: MenuItem;
+}
+declare function useMenuItems(items: readonly MenuItem[]): readonly MenuItemWithState[];
+interface ViewComponents {
+    nodeViewComponents: Record<string, ComponentType<NodeViewComponentProps>>;
+    markViewComponents: Record<string, ComponentType<MarkViewComponentProps>>;
+}
+declare function ownedView(): Extension;
+declare function viewComponentsOf(state: EditorState): ViewComponents;
+type AttributeProps = Readonly<{
+    className?: string;
+    style?: CSSProperties;
+} & Record<string, unknown>>;
+declare function joinProps<P extends {
+    className?: string | undefined;
+    style?: CSSProperties | undefined;
+}>(given: P, more: AttributeProps): P;
+declare function withStyle(attrs: AttributeProps, style: CSSProperties): AttributeProps;
+declare module "@editor-components/core/binding" {
+    interface ComponentTypes {
+        node: ComponentType<NodeViewComponentProps>;
+        mark: ComponentType<MarkViewComponentProps>;
+    }
+}
+type NodeProps = NodeViewComponentProps["nodeProps"];
+interface NodeView extends NodeProps {
+    attrs: (name?: string) => AttributeProps;
+    part: (slot: string, style?: CSSProperties) => Record<string, unknown>;
+}
+declare function useNodeView(): NodeView;
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
+declare const ariaKeyShortcuts: (keys: readonly string[]) => string;
+interface FieldKeyEvent {
+    readonly nativeEvent: KeyboardEvent;
+    readonly currentTarget: EventTarget & Element;
+}
+declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
+interface PortalContainerProviderProps {
+    container: HTMLElement | null;
+    children?: ReactNode | undefined;
+}
+declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
+type PartState = Readonly<Record<string, unknown>>;
+type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
+type PartProps<E extends ElementType, State extends PartState = PartState> = Omit<ComponentPropsWithRef<E>, "className" | "style" | "children"> & {
+    className?: string | ((state: State) => string | undefined) | undefined;
+    style?: CSSProperties | ((state: State) => CSSProperties | undefined) | undefined;
+    render?: RenderProp<State> | undefined;
+    children?: ReactNode | undefined;
+};
+type Kebab<Key extends string> = Key extends `${infer C}${infer Rest}` ? `${C extends Lowercase<C> ? C : `-${Lowercase<C>}`}${Kebab<Rest>}` : Key;
+type PartDataAttributes<State extends PartState = PartState> = {
+    readonly [Key in keyof State]: Key extends string ? `data-${Kebab<Key>}` : never;
+};
+export { type CloseOptions, type CommandButtonProps, type CommandState, type DocRange, index_parts as Editor, type FieldKeyEvent, type MenuItemWithState, type NodeProps, type NodeView, type PartDataAttributes, type PartProps, type PartState, type Phrase, PortalContainerProvider, type PortalContainerProviderProps, type PreventableEvent, type RenderProp, type UseCommandOptions, type UseExtensionOptions, type UseKeymapOptions, type UsePopup, type ViewComponents, type VirtualAnchor, ariaKeyShortcuts, elementAnchor, fieldKeyDown, isComposingKey, joinProps, keepFocus, lineAnchor, ownedView, preventEditorHandler, rangeAnchor, rectOf, useCommand, useCommandState, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMenuItems, useNodeView, usePhrase, usePopup, viewComponentsOf, withStyle };
+
+// ./utils
+import { SyntheticEvent, ReactElement, Ref, CSSProperties } from "react";
+import { Direction } from "@editor-components/core/binding";
+import { EditorState, Transaction } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+type PreventableEvent<E extends SyntheticEvent> = E & {
+    preventEditorHandler(): void;
+};
+declare const preventable: <E extends SyntheticEvent>(event: E) => PreventableEvent<E>;
+declare const skipsEditorHandler: (event: SyntheticEvent) => boolean;
+declare const defaultAction: <E extends SyntheticEvent>(handler: ((event: E) => void) | undefined, action: (event: E) => void) => (event: E) => void;
+type PartState = Readonly<Record<string, unknown>>;
+type RenderProp<State> = ReactElement | ((props: Record<string, unknown>, state: State) => ReactElement);
+declare const slotAttribute: {
+    readonly slot: "data-slot";
+};
+declare function stateAttributes(state: PartState): Record<`data-${string}`, string | undefined>;
+declare function mergePartProps(own: object, given: object): Record<string, unknown>;
+interface UsePartParameters<State extends PartState, E extends Element> {
+    render?: RenderProp<State> | undefined;
+    ref?: Ref<E> | readonly (Ref<E> | undefined)[] | undefined;
+    state?: State | undefined;
+    defaultTagName?: keyof React.JSX.IntrinsicElements | undefined;
+    enabled?: boolean | undefined;
+    props?: Readonly<Record<string, unknown>> | undefined;
+    base?: Readonly<{
+        className?: string | undefined;
+        style?: CSSProperties | undefined;
+    } & Record<string, unknown>> | undefined;
+}
+declare function usePart<State extends PartState, E extends Element = HTMLElement>(parameters: UsePartParameters<State, E> & {
+    state: State;
+}): ReactElement | null;
+declare function usePart<E extends Element = HTMLElement>(parameters: UsePartParameters<PartState, E>): ReactElement | null;
+declare function useTextDirection(): Direction;
+interface UseCopy {
+    copied: boolean;
+    copy: (text: string) => void;
+}
+interface UseCopyOptions {
+    duration?: number | undefined;
+}
+declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
+declare function usePortalContainer(): HTMLElement | undefined;
+declare function useEditorDispatch(setState: (state: EditorState) => void): (this: EditorView, tr: Transaction) => void;
+export { type UseCopy, type UseCopyOptions, type UsePartParameters, defaultAction, mergePartProps, preventable, skipsEditorHandler, slotAttribute, stateAttributes, useCopy, useEditorDispatch, usePart, usePortalContainer, useTextDirection };
+
+// ./tokens
+type TokenName = `--editor-${string}`;
+interface TokenSpec<Name extends TokenName = TokenName> {
+    readonly name: Name;
+    readonly value?: string;
+    readonly dark?: string;
+    readonly fallback?: TokenName;
+    readonly reads?: string;
+    readonly doc?: string;
+}
+interface TokenGroup<Name extends TokenName = TokenName> {
+    readonly heading: string;
+    readonly tokens: readonly TokenSpec<Name>[];
+}
+declare const groups: (TokenGroup<"--editor-font-size" | "--editor-line-height"> | TokenGroup<"--editor-block-gap"> | TokenGroup<"--editor-page-content-width" | "--editor-page-wide-width" | "--editor-page-gutter"> | TokenGroup<"--editor-selected"> | TokenGroup<"--editor-comment" | "--editor-inserted"> | TokenGroup<"--editor-code-text" | "--editor-code-comment" | "--editor-code-comment-font-style" | "--editor-code-keyword" | "--editor-code-operator" | "--editor-code-punctuation" | "--editor-code-string" | "--editor-code-regex" | "--editor-code-number" | "--editor-code-constant" | "--editor-code-function" | "--editor-code-type" | "--editor-code-class" | "--editor-code-variable" | "--editor-code-property" | "--editor-code-attribute" | "--editor-code-tag"> | TokenGroup<"--editor-toc-depth"> | TokenGroup<"--editor-table-sticky-top" | "--editor-table-header-offset" | "--editor-collab-color" | "--editor-code-theme-background" | "--editor-code-theme-foreground" | "--editor-media-width" | "--editor-media-height" | "--editor-media-aspect" | "--editor-column-width" | "--editor-column-preview-width" | "--editor-fade" | "--editor-fade-start" | "--editor-fade-end" | "--editor-page-inset">)[];
+declare const tokenGroups: readonly TokenGroup[];
+type Declared = (typeof groups)[number] extends TokenGroup<infer Name> ? Name : never;
+type EditorToken = Declared;
+declare const editorTokens: ReadonlySet<string>;
+declare const isEditorToken: (name: string) => name is EditorToken;
+export { type EditorToken, type TokenGroup, type TokenName, type TokenSpec, editorTokens, isEditorToken, tokenGroups };
+
+// ./tokens.stylex
+import * as stylex from "@stylexjs/stylex";
+declare const tokens: stylex.VarGroup<Readonly<{
+    "--editor-font-size": string;
+    "--editor-line-height": string;
+    "--editor-block-gap": string;
+    "--editor-page-content-width": string;
+    "--editor-page-wide-width": string;
+    "--editor-page-gutter": string;
+    "--editor-selected": string;
+    "--editor-comment": string;
+    "--editor-inserted": string;
+    "--editor-code-text": string;
+    "--editor-code-comment": string;
+    "--editor-code-comment-font-style": string;
+    "--editor-code-keyword": string;
+    "--editor-code-operator": string;
+    "--editor-code-punctuation": string;
+    "--editor-code-string": string;
+    "--editor-code-regex": string;
+    "--editor-code-number": string;
+    "--editor-code-constant": string;
+    "--editor-code-function": string;
+    "--editor-code-type": string;
+    "--editor-code-class": string;
+    "--editor-code-variable": string;
+    "--editor-code-property": string;
+    "--editor-code-attribute": string;
+    "--editor-code-tag": string;
+    "--editor-toc-depth": string;
+    "--editor-table-sticky-top": string;
+    "--editor-table-header-offset": string;
+    "--editor-collab-color": string;
+    "--editor-code-theme-background": string;
+    "--editor-code-theme-foreground": string;
+    "--editor-media-width": string;
+    "--editor-media-height": string;
+    "--editor-media-aspect": string;
+    "--editor-column-width": string;
+    "--editor-column-preview-width": string;
+    "--editor-fade": string;
+    "--editor-fade-start": string;
+    "--editor-fade-end": string;
+    "--editor-page-inset": string;
+}>, symbol>;
+export { tokens };

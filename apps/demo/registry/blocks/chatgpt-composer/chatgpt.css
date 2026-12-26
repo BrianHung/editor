@@ -1,0 +1,54 @@
+/*
+ * ChatGPT's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/chatgpt.ts; after the variables, the few rules no class can write, each with its reason.
+ */
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
+@layer editor-components.styles {
+  .style-chatgpt {
+    color-scheme: light;
+    --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+    --foreground: #0d0d0d;
+    --editor-font-size: 16px;
+    --editor-line-height: 26px;
+    --muted-foreground: #8f8f8f;
+    --muted: #ececec;
+    --editor-code-keyword: #ab4f7a;
+    --editor-code-operator: #ab4f7a;
+    --editor-code-variable: #643cae;
+    --editor-code-type: #643cae;
+    --editor-code-function: #643cae;
+    --editor-code-number: #ac4f23;
+    --editor-code-string: #3a843f;
+    --editor-code-punctuation: currentColor;
+    --editor-code-comment: #4f4f4f;
+    --editor-code-comment-font-style: italic;
+    --primary: #0169cc;
+    --popover: #fff;
+    --popover-foreground: #0d0d0d;
+  }
+  .style-chatgpt:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: #ededed;
+    --muted-foreground: #afafaf;
+    --muted: #424242;
+    --editor-code-keyword: #ff678d;
+    --editor-code-operator: #08c0ef;
+    --editor-code-variable: #ffa359;
+    --editor-code-type: #d568ea;
+    --editor-code-function: #9d6afb;
+    --editor-code-number: #68cdf2;
+    --editor-code-string: #5ecc71;
+    --editor-code-punctuation: #636363;
+    --editor-code-comment: #737373;
+    --primary: #339cff;
+    --popover: #212121;
+    --popover-foreground: #ededed;
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-chatgpt) :where(.editor-drop-cursor) {
+    background: var(--primary);
+  }
+}

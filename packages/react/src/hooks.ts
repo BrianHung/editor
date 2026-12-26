@@ -1,0 +1,314 @@
+import {
+  type Command,
+  type Compartment,
+  editorError,
+  StateEffect,
+  type Extension,
+  type KeyBindings,
+  keymap,
+  type TransactionUpdate,
+  Prec,
+  type Phrases,
+  phrases,
+  type Reader,
+  translate,
+} from "@editor-components/core";
+import { addTransactionListener, type Direction, textDirection } from "@editor-components/core/binding";
+import { shallowEqual, useIsomorphicLayoutEffect, useLatest } from "@editor-components/react-internal";
+import { useEditorEffect, useEditorEventCallback, useEditorEventListener, useEditorStateSelector, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
+import type { EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { swapsOf } from "./compartments";
+import { EditorContext } from "./context";
+import { useInProseMirror } from "./rpm";
+
+/*
+ * Hooks over the nearest react-prosemirror `<ProseMirror>`: the one `Editor.Root` renders, or one the
+ * app renders itself. They hand out ProseMirror's own state and view: read with any helper that takes
+ * a state (`isActive(state, "strong")`), run any command on the view.
+ */
+
+const same = (state: EditorState) => state;
+
+const outsideEditor = (hook: string) =>
+  editorError("react/outside-editor", `${hook} must be called inside <Editor.Root> or a react-prosemirror <ProseMirror>.`);
+
+/**
+ * The editor's state, or a value read from it such as whether bold is on: react-prosemirror's
+ * `useEditorStateSelector`, so every part of one render reads the same state. The component
+ * re-renders only when the value changes by `equal`: the reader's own (`characterCount.of` says
+ * when two counts are the same), else shallowly: two arrays of the same items, or two plain
+ * objects of the same fields, are equal. A new value equal to the last is answered with the last,
+ * so a reader may return a new object or list each time. `read` runs on every state change, so keep
+ * it cheap.
+ */
+export function useEditorState(): EditorState;
+export function useEditorState<T>(read: Reader<T>, equal?: (a: T, b: T) => boolean): T;
+export function useEditorState(read: Reader<unknown> = same, equal: (a: unknown, b: unknown) => boolean = read.equal ?? shallowEqual): unknown {
+  return useSelected(read, equal, () => {
+    throw outsideEditor("useEditorState");
+  });
+}
+
+/** `useEditorState`'s value, or `outside()` outside any `<ProseMirror>`. */
+function useSelected<T>(select: (state: EditorState) => T, equal: (a: T, b: T) => boolean, outside: () => T): T {
+  // The value the last committed render read, which an equal new one is answered with.
+  const committed = useRef<{ value: T } | null>(null);
+  const selector = useMemo(() => {
+    // The answer for one state, as React asks the snapshot more than once a render.
+    let last: { state: EditorState; value: T } | null = null;
+    return (state: EditorState) => {
+      if (last?.state === state) return last.value;
+      const next = select(state);
+      const prev = last ?? committed.current;
+      last = { state, value: prev && equal(prev.value, next) ? prev.value : next };
+      return last.value;
+    };
+  }, [select, equal]);
+  // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
+  const value = useInProseMirror() ? useEditorStateSelector(selector) : outside();
+  useIsomorphicLayoutEffect(() => {
+    committed.current = { value };
+  });
+  return value;
+}
+
+/**
+ * ProseMirror's `EditorView`, or null before it mounts, under `Editor.Static` and outside an editor
+ * (a menu that also serves fields of its own). Use it in effects and event handlers; one that only
+ * runs a command on it is `useEditorEventCallback`'s.
+ */
+export function useEditorView(): EditorView | null {
+  const [view, setView] = useState<EditorView | null>(null);
+  if (useInProseMirror())
+    // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
+    useEditorEffect((mounted) => {
+      setView(mounted);
+      return () => setView(null);
+    }, []);
+  return view;
+}
+
+/** Options for `useCommand`. */
+export interface UseCommandOptions {
+  /**
+   * Give the text its focus back after the command runs. Default true, as a button does; false
+   * for a menu that keeps the focus, closing on its own and returning it where it came from.
+   */
+  focus?: boolean | undefined;
+}
+
+/**
+ * Run a command on the view, then give the text its focus back, as a button does:
+ * `const run = useCommand(); <button onClick={() => run(bold.toggle)}>`. Returns whether it applied,
+ * false before the view mounts and under `Editor.Static`. With `{ focus: false }` the focus stays
+ * where it is.
+ */
+export function useCommand({ focus = true }: UseCommandOptions = {}): (command: Command) => boolean {
+  const view = useEditorView();
+  return useCallback(
+    (command: Command) => {
+      if (!view || view.isDestroyed) return false;
+      const applied = command(view.state, view.dispatch, view);
+      if (focus) view.focus();
+      return applied;
+    },
+    [view, focus],
+  );
+}
+
+/** Options for `useExtension`. */
+export interface UseExtensionOptions {
+  /**
+   * Hold the extension in this compartment of the editor's instead of adding it, giving the
+   * compartment back what it held when the component unmounts: a part that swaps a setting (a
+   * composer's placeholder) rather than adding one.
+   */
+  compartment?: Compartment | undefined;
+}
+
+/**
+ * Add an extension for as long as the component is mounted: a menu brings its own keys and
+ * plugins, and takes them away when it goes. Its nodes and marks are not read (a state's schema
+ * never changes). Pass a stable extension (made outside the component, or memoized); a new one
+ * each render would be added and removed every time. With `{ compartment }`, it is held in that
+ * compartment instead, swapped in a transaction (`compartment.reconfigure`) through the editor's
+ * dispatch: `Editor.Root` dispatches it before paint, and under a `<ProseMirror>` whose state is the
+ * app's it is dispatched in a microtask, and again when the app sets a state of its own. Without a
+ * compartment, only `Editor.Root` keeps a state it can add plugins to: under a `<ProseMirror>` of
+ * the app's own, put the extension in its state.
+ */
+export function useExtension(extension: Extension | null | undefined, { compartment }: UseExtensionOptions = {}): void {
+  useAdded(compartment ? null : extension);
+  useSwapped(compartment ?? null, compartment ? extension : null);
+}
+
+function useAdded(extension: Extension | null | undefined) {
+  const context = useContext(EditorContext);
+  const drawnOnly = useIsEditorStatic();
+  // Before paint, so the editor has it before the first key can reach it.
+  useIsomorphicLayoutEffect(() => {
+    if (!extension || drawnOnly) return;
+    if (!context)
+      throw editorError(
+        "react/extension-outside-root",
+        "useExtension adds plugins to the state Editor.Root keeps. Under a <ProseMirror> whose state is yours, put the extension in that state, or hold it in a compartment of it with { compartment }.",
+      );
+    return context.addExtension(extension);
+  }, [context, drawnOnly, extension]);
+}
+
+function useSwapped(compartment: Compartment | null, extension: Extension | null | undefined) {
+  const context = useContext(EditorContext);
+  const drawnOnly = useIsEditorStatic();
+  useIsomorphicLayoutEffect(() => (compartment && extension ? context?.swaps.ask(compartment, extension) : undefined), [context, compartment, extension]);
+  const owned = !context && !drawnOnly;
+  // By identity: a state the app sets afresh holds a new list of the same extensions, to ask again in.
+  const holds = useEditorState((state) => compartment?.get(state), Object.is);
+  useEditorEffect((view) => (owned && compartment && extension ? swapsOf(view).ask(compartment, extension) : undefined), [owned, compartment, extension]);
+  useEditorEffect(
+    (view) => {
+      if (owned && compartment) swapsOf(view).restore(compartment);
+    },
+    [owned, compartment, holds],
+  );
+}
+
+/** Options for `useKeymap`. */
+export interface UseKeymapOptions {
+  /** Where its keys sit among the editor's: `Prec.default`, so above a named command's (low) and below a menu's (highest). */
+  prec?: ((extension: Extension) => Extension) | undefined;
+}
+
+/**
+ * Keys bound while the component is mounted: `useKeymap({ "Mod-m": () => (setOpen(true), true) })`,
+ * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(prec(keymap.of(keys)))`:
+ * each key runs the command of the latest render, so `keys` can be a new object every time; the
+ * keymap is made again only when a key is added or removed, turns null or stops being null, or the
+ * precedence changes. `null` unbinds a key below.
+ */
+export function useKeymap(keys: KeyBindings, { prec = Prec.default }: UseKeymapOptions = {}): void {
+  const latest = useLatest(keys);
+  // What the keymap is made from: the keys bound and the keys unbound, a line each.
+  const names = Object.keys(keys);
+  const bound = names.filter((key) => keys[key] !== null).join("\n");
+  const unbound = names.filter((key) => keys[key] === null).join("\n");
+  const extension = useMemo(() => {
+    const bindings: Record<string, Command | null> = {};
+    for (const key of unbound.split("\n")) if (key) bindings[key] = null;
+    for (const key of bound.split("\n")) if (key) bindings[key] = (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false;
+    return prec(keymap.of(bindings));
+  }, [bound, unbound, prec]);
+  useExtension(extension);
+}
+
+/**
+ * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
+ * with the latest render's closure.
+ */
+export function useEffectListener<T>(type: StateEffect.Type<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+  const hear = useEditorEventCallback((_view, value: T, update: TransactionUpdate) => listener(value, update));
+  useEditorEffect(
+    (view) =>
+      addTransactionListener(view, (update) => {
+        for (const tr of update.transactions) for (const value of StateEffect.valuesOf(tr, type)) hear(value, update);
+      }),
+    [type, hear],
+  );
+}
+
+/**
+ * Hear whether the editor's text has focus: `onChange(focused, null)` once the view mounts, then
+ * `onChange(focused, event)` on each focus and blur.
+ */
+export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void {
+  const hear = useEditorEventCallback((_view, focused: boolean, event: FocusEvent | null) => onChange(focused, event));
+  useEditorEffect((view) => hear(view.hasFocus(), null), [hear]);
+  useEditorEventListener("focus", (_view, event) => void hear(true, event));
+  useEditorEventListener("blur", (_view, event) => void hear(false, event));
+}
+
+/** Says a phrase in the editor's words: `say("Copy code")`, `say("$1 of $2", 3, 12)`. */
+export type Phrase = (english: string, ...insert: unknown[]) => string;
+
+const none: readonly Phrases[] = [];
+const phrasesOf = (state: EditorState) => phrases.get(state);
+
+/** The nearest editor's translations, and none outside one. */
+function useTranslations(): readonly Phrases[] {
+  // biome-ignore lint/correctness/useHookAtTopLevel: a component is inside a <ProseMirror> or not for its whole life.
+  return useInProseMirror() ? useEditorStateSelector(phrasesOf) : none;
+}
+
+/**
+ * A function that says a phrase as the nearest editor's `phrases` translate it, as `phrase(state, …)`
+ * does: the same translation for node views, plugin views and React parts. Outside an editor, and
+ * for phrases no translation has, it says the English. The component re-renders only when the
+ * translations change.
+ */
+export function usePhrase(): Phrase {
+  const records = useTranslations();
+  return useCallback<Phrase>((english, ...insert) => translate(records, english, insert), [records]);
+}
+
+const leftToRight = (): Direction => "ltr";
+
+/**
+ * Which way the nearest editor's text runs, read from its DOM as core's `textDirection` reads it (a
+ * `dir` attribute or CSS `direction` on the editor or anything around it), as of its last state:
+ * for a part placed beside the text (a block's handle at the line's start), or a popup portalled out
+ * of the editor that should run the same way (`dir={useTextDirection()}`). `"ltr"` until the view
+ * mounts, and outside an editor.
+ */
+export function useTextDirection(): Direction {
+  const view = useEditorView();
+  const read = useCallback(() => (view && !view.isDestroyed ? textDirection(view) : "ltr"), [view]);
+  return useSelected<Direction>(view ? read : leftToRight, Object.is, leftToRight);
+}
+
+/** What `useCopy` gives: `copy(text)` puts text on the clipboard, and `copied` is true for a moment after. */
+export interface UseCopy {
+  copied: boolean;
+  copy: (text: string) => void;
+}
+
+/** Options for `useCopy`. */
+export interface UseCopyOptions {
+  /** How long `copied` stays true after a copy, in ms. Default 1500. */
+  duration?: number | undefined;
+}
+
+/**
+ * Copy text to the clipboard, with `copied` true for `duration` ms after (for a "Copied" label or a
+ * check), from the last copy. A refused copy (no permission, or the page isn't focused) copied
+ * nothing, so nothing shows.
+ */
+export function useCopy({ duration = 1500 }: UseCopyOptions = {}): UseCopy {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
+  const copy = useCallback(
+    (text: string) => {
+      navigator.clipboard?.writeText(text).then(
+        () => {
+          if (!live.current) return;
+          setCopied(true);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setCopied(false), duration);
+        },
+        // A copy the browser refused (no permission, no focus) leaves the button as it was.
+        () => {},
+      );
+    },
+    [duration],
+  );
+  return { copied, copy };
+}

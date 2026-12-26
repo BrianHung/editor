@@ -1,0 +1,191 @@
+---
+title: Recipes
+description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude message boxes, each one registry block to install and edit.
+---
+
+import * as api from "@/docs/api";
+import notionPage from "@/registry/blocks/notion-page/notion-page.tsx?raw";
+import slackComposer from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
+
+Recipes are five apps rebuilt from these components. Each is one registry block, with the same code the [Gallery](/gallery/) runs.
+
+| Block | What it recreates | Build it step by step |
+| --- | --- | --- |
+| `notion-page` | Notion's page: the sidebar, `/` and `@` menus, the toolbar in Notion's colors, comments in the margin, the outline and the page menu | [Build a doc editor](/docs/build-a-doc-editor/) |
+| `linear-issue` | Linear's issue: its description, the `/` and `@` menus over issues and people, Linear's toolbar and keys, properties, and the comment box | [Build an issue editor](/docs/build-an-issue-editor/) |
+| `slack-composer` | Slack's message box: `@`, `#` and `/` lists, formatting behind Aa, the link dialog, and Enter to send | [Build a chat composer](/docs/build-a-chat-composer/) |
+| `chatgpt-composer` | ChatGPT's message box: `@` for tools, `/` commands, the + menu, the model and its effort, and long pastes sent as files | [Build a prompt box](/docs/build-a-prompt-box/) |
+| `claude-composer` | Claude's message box: `/` commands and skills, `@` artifacts, the + menu, and the model and mode under it | [Build a prompt box](/docs/build-a-prompt-box/) |
+
+Each also has a [guide](/docs/guides/) that builds it step by step.
+
+## Installation
+
+Name the registry in `components.json` as [Installation](/docs/installation/#components) shows, then add the block by its name:
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
+
+The files go in `components/`, with the registry items and packages they use. Each block installs its own stylesheet (`slack.css`), which its component imports.
+
+## Usage
+
+Each block is one component, imported from its main file.
+
+### `notion-page` [#notion-page]
+
+<PackageManagers dlx="shadcn@latest add @editor/notion-page" />
+
+`NotionPage` takes a `div`'s props and fills its flex parent, so give the parent a height:
+
+```tsx title="app/page.tsx"
+import { NotionPage } from "@/components/notion-page";
+
+export default function Page() {
+  return (
+    <div className="flex h-dvh">
+      <NotionPage />
+    </div>
+  );
+}
+```
+
+Replace the constants in `notion-page.tsx` with your data: the content (`CONTENT`), the sidebar's pages (`PAGES`) and the block menu's Move to targets (`moveTo.destinations`). `moveTo.onMove(destination, content)` receives the chosen page and the blocks as a ProseMirror `Slice`; by default it does nothing.
+
+### `linear-issue` [#linear-issue]
+
+<PackageManagers dlx="shadcn@latest add @editor/linear-issue" />
+
+`LinearIssue` also takes a `div`'s props and fills its parent:
+
+```tsx title="app/issue.tsx"
+import { LinearIssue } from "@/components/linear-issue";
+
+export function Issue() {
+  return (
+    <div className="flex h-dvh flex-col">
+      <LinearIssue />
+    </div>
+  );
+}
+```
+
+The description (`DESCRIPTION`) and comments (`COMMENTS`) are constants in `linear-issue.tsx`. The `@` menu searches the stand-ins in `sample-data`.
+
+### `slack-composer` [#slack-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
+
+`onSend` receives the message: its document and attachments. Show it with [Message](/docs/message/), which draws the document as it was written. `onEditLast` runs on ↑ in an empty box, to edit the last message.
+
+```tsx title="app/channel.tsx"
+import { SlackComposer } from "@/components/slack-composer";
+
+export function Channel() {
+  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.doc.toJSON())} onEditLast={editLast} />;
+}
+```
+
+### `chatgpt-composer` [#chatgpt-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/chatgpt-composer" />
+
+`onSend` is required. While a reply streams, pass `streaming` and the box shows Stop, which calls `onStop`. `menuSide="bottom"` opens the menus below the box, as in a new chat.
+
+```tsx title="app/chat.tsx"
+import { ChatGPTComposer } from "@/components/chatgpt-composer";
+
+export function Chat() {
+  return <ChatGPTComposer onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
+}
+```
+
+### `claude-composer` [#claude-composer]
+
+<PackageManagers dlx="shadcn@latest add @editor/claude-composer" />
+
+It takes the same props as `ChatGPTComposer`, plus `docked`. A docked box is one line with its buttons beside the text; otherwise the buttons sit below it.
+
+```tsx title="app/chat.tsx"
+import { ClaudeComposer } from "@/components/claude-composer";
+
+export function Chat() {
+  return <ClaudeComposer docked onSend={(message) => post(message.doc.toJSON())} streaming={replying} onStop={stopReply} />;
+}
+```
+
+## Composition
+
+Each block has a main file named after it, plus files for its menus, toolbar and data. Blocks share these registry items:
+
+- `StylePortal`, in `color-palette`: puts a look's class on the portal root, so menus and popovers open in the same look. `look` takes the id any stylesheet of yours scopes to (`.style-<look>`), and each block passes its own: `<StylePortal look="notion">`.
+- `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
+- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads`, `guess-language`, `mention-chip`, `model-menu` and `editor-tooltip`: components several apps use. Each app passes its own data or tokens rather than copying them.
+
+## Examples
+
+### Change what it does
+
+A block's behavior is the extensions in its main file. To send with ⌘Enter in `slack-composer`, add `composer.sendOnModEnter()`:
+
+```tsx title="components/slack-composer.tsx"
+import { composer } from "@editor-components/composer";
+
+export function slackMessage() {
+  return [
+    composer({ attachments: true }),
+    composer.sendOnModEnter(),
+    composer.continueListOnSend(),
+    composer.editLastOnArrowUp(),
+    // …the rest as it was
+  ];
+}
+```
+
+Other changes work the same way:
+
+- **Keys.** A command's `.keys([...])` sets its keys: `strike.toggle.keys(["Mod-Shift-x"])`. `keymap.of` adds your own.
+- **Menus.** `slashActions({ palette })` builds the `/` menu's color actions. Point an `@` menu's search function at your API.
+- **Pastes and files.** `composer.pasteAsAttachment({ minLength })` sets the length at which a paste becomes a file. Pass your own `upload` to the composer for real storage.
+- **Emoji.** `emojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. `notion-page` passes its own ranking data.
+- **Undo.** `message({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
+- **Words.** `phrases.of({ Send: "Senden" })` in the block's extension translates its buttons, menus and announcements. See [Translating the editor](/docs/translating/).
+
+To change the look, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
+
+### Recreate another app
+
+Start from the closest block: a composer for a chat box, `notion-page` for a document. Then:
+
+1. Rename the block's files and its component.
+2. Measure the app: font, sizes, colors, radius and shadows. Write them as `--editor-*` tokens on `.style-<app>` in a stylesheet of your own.
+3. Change the keys and menus with the options above until typing feels like the app.
+4. Swap `sample-data` for your own people, search and uploads.
+
+<CodeTabs collapse={20}>
+  <Code title="components/notion-page.tsx" label="Notion" code={notionPage} />
+  <Code title="components/slack-composer.tsx" label="Slack" code={slackComposer} />
+</CodeTabs>
+
+## API Reference
+
+Each main component takes `className`, merged through `cn`, and passes other props to its root, whose `data-slot` is the block's name.
+
+### NotionPage
+
+Takes a `div`'s props.
+
+### LinearIssue
+
+Takes a `div`'s props.
+
+### SlackComposer
+
+<PropsTable rows={api.slackComposerProps} />
+
+### ChatGPTComposer
+
+<PropsTable rows={api.chatGPTComposerProps} />
+
+### ClaudeComposer
+
+<PropsTable rows={api.claudeComposerProps} />

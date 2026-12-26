@@ -1,0 +1,110 @@
+// .
+import { Extension } from "@editor-components/core";
+interface CodeTheme {
+    readonly name: string;
+    readonly appearance: string;
+    readonly style: object;
+    readonly cssVariables?: true | object | undefined;
+}
+interface CodeLexer {
+    readonly name: string;
+    readonly aliases: Readonly<Record<string, number>>;
+    readonly wasm: string | WebAssembly.Module;
+}
+interface HighlightsOptions {
+    readonly theme?: unknown;
+    readonly themes?: Readonly<Record<string, unknown>> | undefined;
+    readonly defaultColor?: string | false | undefined;
+}
+interface LanguageOptions extends HighlightsOptions {
+    readonly lang: string;
+}
+interface HighlightedToken {
+    readonly content: string;
+    readonly offset: number;
+    readonly color?: string | undefined;
+    readonly fontStyle?: number | undefined;
+    readonly htmlStyle?: Readonly<Record<string, string>> | undefined;
+}
+interface HighlightedCode {
+    readonly tokens: readonly (readonly HighlightedToken[])[];
+    readonly fg?: string | undefined;
+    readonly bg?: string | undefined;
+    readonly rootStyle?: string | undefined;
+}
+interface TextPosition {
+    readonly line: number;
+    readonly character: number;
+}
+interface TextEdit {
+    readonly range: {
+        readonly start: TextPosition;
+        readonly end: TextPosition;
+    };
+    readonly newText: string;
+}
+declare class LiveTokenizer {
+    constructor(options: LanguageOptions & {
+        readonly code?: string | undefined;
+    });
+    applyEdits(edits: readonly TextEdit[]): {
+        readonly lineChanges: readonly {
+            readonly newStartLine: number;
+            readonly newEndLine: number;
+        }[];
+    };
+    getLineTokens(line: number): {
+        readonly tokens: readonly HighlightedToken[];
+    };
+    dispose(): void;
+}
+interface CodeHighlighter {
+    readonly LiveTokenizer: typeof LiveTokenizer;
+    codeToTokens(code: string, options: LanguageOptions): HighlightedCode;
+    isSupportedLanguage(name: string): boolean;
+    isRegisteredLanguage(name: string): boolean;
+}
+interface CodeHighlightsOptions {
+    highlighter: CodeHighlighter | (() => Promise<CodeHighlighter>);
+    loadLanguage?: ((name: string) => Promise<CodeLexer | {
+        default: CodeLexer;
+    }>) | undefined;
+    theme?: CodeTheme | {
+        light: CodeTheme;
+        dark: CodeTheme;
+    } | undefined;
+    guessLanguage?: ((code: string) => string | null) | undefined;
+}
+declare const codeTokens: {
+    readonly text: "currentColor";
+    readonly comment: "#737373";
+    readonly keyword: "light-dark(#d32a61, #ff678d)";
+    readonly operator: "#08c0ef";
+    readonly punctuation: "#636363";
+    readonly string: "light-dark(#199f43, #5ecc71)";
+    readonly regex: "light-dark(#17a5af, #64d1db)";
+    readonly number: "light-dark(#1ca1c7, #68cdf2)";
+    readonly constant: "light-dark(#d5a910, #ffd452)";
+    readonly function: "light-dark(#693acf, #9d6afb)";
+    readonly type: "light-dark(#a631be, #d568ea)";
+    readonly class: "var(--editor-code-type, light-dark(#a631be, #d568ea))";
+    readonly variable: "light-dark(#d47628, #ffa359)";
+    readonly property: "light-dark(#d47628, #ffa359)";
+    readonly attribute: "light-dark(#18a46c, #60d199)";
+    readonly tag: "light-dark(#d5512f, #ff855e)";
+};
+type CodeToken = keyof typeof codeTokens;
+declare const cssVariablesTheme: CodeTheme;
+declare function codeHighlights(options: CodeHighlightsOptions): Extension;
+export { type CodeHighlighter, type CodeHighlightsOptions, type CodeLexer, type CodeTheme, type CodeToken, codeHighlights, cssVariablesTheme };
+
+// ./languages
+interface CodeLexer {
+    readonly name: string;
+    readonly aliases: Readonly<Record<string, number>>;
+    readonly wasm: string | WebAssembly.Module;
+}
+declare function loadLanguage(name: string): Promise<{
+    default: CodeLexer;
+}>;
+export { loadLanguage };

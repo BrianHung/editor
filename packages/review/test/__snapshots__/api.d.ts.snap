@@ -1,0 +1,69 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Extension, Content, Command, StateEffect } from "@editor-components/core";
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
+interface Change {
+    id: string;
+    kind: "insert" | "delete" | "replace" | "format";
+    from: number;
+    to: number;
+    source: "suggestion" | "diff";
+}
+declare function review(): Extension;
+declare namespace review {
+    var show: typeof showReview;
+    var hide: prosemirror_state.Command;
+    var undoAccept: prosemirror_state.Command;
+    var redoAccept: prosemirror_state.Command;
+    var acceptAll: prosemirror_state.Command;
+    var accept: (id: string) => Command;
+    var reject: (id: string) => Command;
+    var rejectAll: prosemirror_state.Command;
+    var changesOf: _editor_components_core.Reader<readonly Change[]>;
+    var isShown: (state: EditorState) => boolean;
+    var currentChangeOf: _editor_components_core.Reader<Change | null>;
+    var next: prosemirror_state.Command;
+    var previous: prosemirror_state.Command;
+    var select: (id: string) => Command;
+}
+declare function showReview(before: Content): Command;
+declare const blocksReplacedReasons: {
+    readonly "not-invertible": "a step history can't undo";
+    readonly "cursor-in-struck": "the cursor in a struck block";
+    readonly "cursor-moved": "the cursor in another block than the edit's";
+    readonly "struck-taken": "a struck block taken into its own suggestion";
+    readonly "settles-differently": "settling unlike the edit";
+    readonly threw: "the library threw";
+};
+type BlocksReplacedReason = keyof typeof blocksReplacedReasons;
+interface ReplacedBlocks {
+    reason: BlocksReplacedReason;
+    message: string;
+    error?: Error | undefined;
+}
+interface SuggestionsOptions {
+    generateId?: (() => string) | undefined;
+    onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
+}
+declare function suggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension;
+declare namespace suggestions {
+    var propose: (command: Command) => Command;
+    var blocksReplaced: StateEffect.Type<ReplacedBlocks>;
+    var blocksReplacedReasons: {
+        readonly "not-invertible": "a step history can't undo";
+        readonly "cursor-in-struck": "the cursor in a struck block";
+        readonly "cursor-moved": "the cursor in another block than the edit's";
+        readonly "struck-taken": "a struck block taken into its own suggestion";
+        readonly "settles-differently": "settling unlike the edit";
+        readonly threw: "the library threw";
+    };
+}
+export { type BlocksReplacedReason, type Change, type ReplacedBlocks, type SuggestionsOptions, review, suggestions };
+
+// ./react
+import { VirtualAnchor } from "@editor-components/react";
+import { EditorView } from "prosemirror-view";
+import { Change } from "@editor-components/review";
+declare function changeAnchor(view: EditorView, change: Change): VirtualAnchor;
+export { changeAnchor };

@@ -1,0 +1,5 @@
+/*
+ * KaTeX's stylesheet and fonts, from the katex this package installs:
+ * `import "@editor-components/math/katex.css"`, or `@import` it in your CSS.
+ */
+@import "katex/dist/katex.min.css";

@@ -1,0 +1,180 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
+import { ChangeListener, Extension, Command, ChangeSource } from "@editor-components/core";
+interface FindQuery {
+    caseSensitive: boolean;
+    wholeWord: boolean;
+    regexp: boolean;
+}
+interface FindMatch {
+    from: number;
+    to: number;
+}
+interface FindState {
+    open: boolean;
+    query: string;
+    options: FindQuery;
+    matches: readonly FindMatch[];
+    current: number;
+    error: string | null;
+    replacement: string;
+}
+interface FindListeners {
+    onOpenChange?: ChangeListener<boolean> | undefined;
+    onQueryChange?: ChangeListener<string> | undefined;
+}
+declare function findOf(state: EditorState): FindState;
+declare function find(listeners?: FindListeners): Extension;
+declare namespace find {
+    var open: Command.Named;
+    var next: Command.Named;
+    var previous: Command.Named;
+    var openWith: (query: string, source?: ChangeSource) => Command;
+    var listener: ({ onOpenChange, onQueryChange }: FindListeners) => Extension;
+    var close: Command.Named;
+    var replace: prosemirror_state.Command;
+    var replaceAll: prosemirror_state.Command;
+    var setQuery: (query: string, options?: Partial<FindQuery>) => Command;
+    var setReplacement: (replacement: string) => Command;
+}
+export { type FindListeners, type FindMatch, type FindQuery, type FindState, find, findOf };
+
+// ./react
+import * as react from "react";
+import { RefObject, ReactNode } from "react";
+import { FindState, FindQuery, FindListeners } from "@editor-components/find";
+import { VirtualAnchor, CloseOptions, PartProps, PartState } from "@editor-components/react";
+import { ChangeSource } from "@editor-components/core";
+interface UseFind extends FindState {
+    anchor: VirtualAnchor | null;
+    total: number;
+    replaceable: boolean;
+    setQuery: (query: string, source?: ChangeSource) => void;
+    setOption: (option: keyof FindQuery, on: boolean, source?: ChangeSource) => void;
+    show: () => void;
+    next: () => void;
+    previous: () => void;
+    setReplacement: (replacement: string) => void;
+    replace: () => void;
+    replaceAll: () => void;
+    close: (options?: CloseOptions & {
+        source?: ChangeSource | undefined;
+    }) => void;
+    inputRef: RefObject<HTMLInputElement | null>;
+}
+declare function useFind(listeners?: FindListeners): UseFind;
+interface RootState extends PartState {
+    open: boolean;
+    empty: boolean;
+    invalid: boolean;
+}
+interface RootProps extends PartProps<"div", RootState> {
+    value: UseFind;
+    children?: ReactNode | undefined;
+}
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const RootDataAttributes: {
+    readonly open: "data-open";
+    readonly empty: "data-empty";
+    readonly invalid: "data-invalid";
+    readonly slot: "data-slot";
+};
+interface InputState extends PartState {
+    invalid: boolean;
+}
+type InputProps = Omit<PartProps<"input", InputState>, "value" | "defaultValue" | "onChange">;
+declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const InputDataAttributes: {
+    readonly invalid: "data-invalid";
+    readonly slot: "data-slot";
+};
+type ReplaceInputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
+declare const ReplaceInput: react.ForwardRefExoticComponent<Omit<ReplaceInputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const ReplaceInputDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface CountState extends PartState {
+    empty: boolean;
+}
+declare const Count: react.NamedExoticComponent<Omit<PartProps<"span", CountState>, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const CountDataAttributes: {
+    readonly empty: "data-empty";
+    readonly slot: "data-slot";
+};
+interface ButtonState extends PartState {
+    disabled: boolean;
+}
+type ButtonProps = Omit<PartProps<"button", ButtonState>, "disabled" | "type">;
+declare const Next: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const NextDataAttributes: {
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
+declare const Previous: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const PreviousDataAttributes: {
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
+declare const Replace: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ReplaceDataAttributes: {
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
+declare const ReplaceAll: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ReplaceAllDataAttributes: {
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
+declare const Close: react.NamedExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CloseDataAttributes: {
+    readonly disabled: "data-disabled";
+    readonly slot: "data-slot";
+};
+interface ToggleState extends PartState {
+    pressed: boolean;
+}
+interface ToggleProps extends Omit<PartProps<"button", ToggleState>, "type"> {
+    option: keyof FindQuery;
+}
+declare const Toggle: react.NamedExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ToggleDataAttributes: {
+    readonly option: "data-option";
+    readonly selected: "data-selected";
+    readonly pressed: "data-pressed";
+    readonly slot: "data-slot";
+};
+type parts_ButtonProps = ButtonProps;
+type parts_ButtonState = ButtonState;
+declare const parts_Close: typeof Close;
+declare const parts_CloseDataAttributes: typeof CloseDataAttributes;
+declare const parts_Count: typeof Count;
+declare const parts_CountDataAttributes: typeof CountDataAttributes;
+type parts_CountState = CountState;
+declare const parts_Input: typeof Input;
+declare const parts_InputDataAttributes: typeof InputDataAttributes;
+type parts_InputProps = InputProps;
+type parts_InputState = InputState;
+declare const parts_Next: typeof Next;
+declare const parts_NextDataAttributes: typeof NextDataAttributes;
+declare const parts_Previous: typeof Previous;
+declare const parts_PreviousDataAttributes: typeof PreviousDataAttributes;
+declare const parts_Replace: typeof Replace;
+declare const parts_ReplaceAll: typeof ReplaceAll;
+declare const parts_ReplaceAllDataAttributes: typeof ReplaceAllDataAttributes;
+declare const parts_ReplaceDataAttributes: typeof ReplaceDataAttributes;
+declare const parts_ReplaceInput: typeof ReplaceInput;
+declare const parts_ReplaceInputDataAttributes: typeof ReplaceInputDataAttributes;
+type parts_ReplaceInputProps = ReplaceInputProps;
+declare const parts_Root: typeof Root;
+declare const parts_RootDataAttributes: typeof RootDataAttributes;
+type parts_RootProps = RootProps;
+type parts_RootState = RootState;
+declare const parts_Toggle: typeof Toggle;
+declare const parts_ToggleDataAttributes: typeof ToggleDataAttributes;
+type parts_ToggleProps = ToggleProps;
+type parts_ToggleState = ToggleState;
+declare namespace parts {
+    export { type parts_ButtonProps as ButtonProps, type parts_ButtonState as ButtonState, parts_Close as Close, parts_CloseDataAttributes as CloseDataAttributes, parts_Count as Count, parts_CountDataAttributes as CountDataAttributes, type parts_CountState as CountState, parts_Input as Input, parts_InputDataAttributes as InputDataAttributes, type parts_InputProps as InputProps, type parts_InputState as InputState, parts_Next as Next, parts_NextDataAttributes as NextDataAttributes, parts_Previous as Previous, parts_PreviousDataAttributes as PreviousDataAttributes, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceAllDataAttributes as ReplaceAllDataAttributes, parts_ReplaceDataAttributes as ReplaceDataAttributes, parts_ReplaceInput as ReplaceInput, parts_ReplaceInputDataAttributes as ReplaceInputDataAttributes, type parts_ReplaceInputProps as ReplaceInputProps, parts_Root as Root, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, type parts_RootState as RootState, parts_Toggle as Toggle, parts_ToggleDataAttributes as ToggleDataAttributes, type parts_ToggleProps as ToggleProps, type parts_ToggleState as ToggleState };
+}
+export { parts as Find, type UseFind, useFind };

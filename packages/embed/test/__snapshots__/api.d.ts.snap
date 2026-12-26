@@ -1,0 +1,87 @@
+// .
+import * as prosemirror_model from "prosemirror-model";
+import { DOMSerializer } from "prosemirror-model";
+import { Facet, Extension, Command } from "@editor-components/core";
+import { MediaAttrs, MediaWidth } from "@editor-components/media";
+interface EmbedMatch {
+    src: string;
+    aspectRatio?: number | undefined;
+    height?: number | undefined;
+}
+interface EmbedProvider {
+    name: string;
+    title: string;
+    match(url: URL): EmbedMatch | null;
+    sandbox: readonly string[];
+    allow?: readonly string[] | undefined;
+}
+declare const embedProvider: Facet<EmbedProvider, readonly EmbedProvider[]>;
+interface EmbedAttrs extends MediaAttrs {
+    url: string;
+    width: MediaWidth;
+    height: number | null;
+    aspectRatio: number | null;
+}
+interface BookmarkAttrs {
+    url: string;
+    title: string | null;
+    description: string | null;
+    image: string | null;
+    icon: string | null;
+}
+type EmbedBlockAttrs = EmbedAttrs | BookmarkAttrs;
+declare module "@editor-components/media" {
+    interface MediaBlockAttrs {
+        embed: EmbedAttrs;
+        bookmark: BookmarkAttrs;
+    }
+}
+declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
+interface BookmarkMetadata {
+    title?: string | null | undefined;
+    description?: string | null | undefined;
+    image?: string | null | undefined;
+    icon?: string | null | undefined;
+}
+type BookmarkFetcher = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
+type EmbedPaste = "menu" | "embed" | "link";
+interface EmbedOptions {
+    providers?: readonly EmbedProvider[] | undefined;
+    generic?: boolean | undefined;
+    paste?: EmbedPaste | undefined;
+    fetchBookmark?: BookmarkFetcher | undefined;
+}
+declare function embed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): Extension;
+declare namespace embed {
+    var markdown: Extension;
+    var spec: prosemirror_model.NodeSpec;
+    var bookmarkSpec: prosemirror_model.NodeSpec;
+    var serializer: typeof embedSerializer;
+    var genericProvider: EmbedProvider;
+    var convert: (to: "embed" | "bookmark", pos?: number) => Command;
+    var insertBookmark: (url: string) => Command;
+    var insert: (url: string) => Command;
+    var setAttrs: (attrs: Partial<EmbedBlockAttrs>, pos?: number) => Command;
+}
+export { type BookmarkAttrs, type BookmarkFetcher, type BookmarkMetadata, type EmbedAttrs, type EmbedBlockAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, embed, embedProvider };
+
+// ./react
+import * as react from "react";
+import { ComponentType } from "react";
+import { NodeViewComponentProps } from "@editor-components/react";
+import { Extension } from "@editor-components/core";
+import { EmbedOptions } from "@editor-components/embed";
+type Props = NodeViewComponentProps & {
+    "data-placeholder"?: string | undefined;
+};
+declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
+interface EmbedViewsOptions {
+    component?: ComponentType<NodeViewComponentProps> | undefined;
+    bookmark?: ComponentType<NodeViewComponentProps> | undefined;
+}
+declare function embed(options?: EmbedOptions & EmbedViewsOptions): Extension;
+declare namespace embed {
+    var views: ({ component, bookmark }?: EmbedViewsOptions) => Extension;
+}
+export { BookmarkView, EmbedView, type EmbedViewsOptions, embed };

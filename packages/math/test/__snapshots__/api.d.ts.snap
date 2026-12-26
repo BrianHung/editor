@@ -1,0 +1,73 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import { NodeSpec } from "prosemirror-model";
+type MathEditMode = "popover" | "in-place";
+type MathSelect = "start" | "end" | "all";
+type MathExit = "before" | "after" | "select";
+interface MathEditing {
+    pos: number;
+    block: boolean;
+    latex: string;
+    edit: MathEditMode;
+    select: MathSelect;
+}
+interface OpenMathOptions {
+    select?: MathSelect | undefined;
+}
+interface MathOptions {
+    edit?: MathEditMode | undefined;
+    inline?: boolean | undefined;
+}
+declare function math({ edit, inline }?: MathOptions): Extension;
+declare namespace math {
+    var markdown: Extension;
+    var blockSpec: NodeSpec;
+    var inlineSpec: NodeSpec;
+    var openAt: (pos: number, { select }?: OpenMathOptions) => _editor_components_core.Command;
+    var setLatex: (latex: string) => _editor_components_core.Command;
+    var editingOf: (state: prosemirror_state.EditorState) => MathEditing | null;
+    var opened: _editor_components_core.StateEffect.Type<number>;
+    var insertBlock: prosemirror_state.Command;
+    var close: prosemirror_state.Command;
+    var closeTo: (exit: MathExit) => _editor_components_core.Command;
+    var editor: _editor_components_core.Popup<MathEditing>;
+    var insertInline: _editor_components_core.Command.Named;
+}
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, math };
+
+// ./react
+import * as react from "react";
+import { PartProps } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import * as _editor_components_math from "@editor-components/math";
+import { MathOptions } from "@editor-components/math";
+declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
+declare const InputDataAttributes: {
+    readonly slot: "data-slot";
+};
+declare const Done: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const DoneDataAttributes: {
+    readonly slot: "data-slot";
+};
+declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<PartProps<"p">, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
+declare const ErrorMessageDataAttributes: {
+    readonly slot: "data-slot";
+};
+declare const editor_Done: typeof Done;
+declare const editor_DoneDataAttributes: typeof DoneDataAttributes;
+declare const editor_ErrorMessage: typeof ErrorMessage;
+declare const editor_ErrorMessageDataAttributes: typeof ErrorMessageDataAttributes;
+declare const editor_Input: typeof Input;
+declare const editor_InputDataAttributes: typeof InputDataAttributes;
+declare namespace editor {
+    export { editor_Done as Done, editor_DoneDataAttributes as DoneDataAttributes, editor_ErrorMessage as ErrorMessage, editor_ErrorMessageDataAttributes as ErrorMessageDataAttributes, editor_Input as Input, editor_InputDataAttributes as InputDataAttributes };
+}
+declare function math(options?: MathOptions): Extension;
+declare namespace math {
+    var views: Extension;
+    var editor: _editor_components_core.Popup<_editor_components_math.MathEditing>;
+}
+export { editor as MathEditor, math };

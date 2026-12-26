@@ -1,0 +1,293 @@
+---
+title: Page Editor
+description: A document editor with a slash menu, an @ menu, a selection toolbar, block handles, tables, equations and code.
+---
+
+import * as api from "@/docs/api";
+import { PageEditorDemo } from "@/pages/examples/page-editor/demo";
+import demo from "@/pages/examples/page-editor/demo.tsx?raw";
+import pageEditor from "@/registry/page-editor.tsx?raw";
+import pageExtensions from "@/registry/page-extensions.ts?raw";
+import pageCodeHeader from "@/registry/page-code-header.tsx?raw";
+import pageLinkAddress from "@/registry/page-link-address.tsx?raw";
+import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
+import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
+import { PageEditorViewMode } from "@/pages/examples/page-editor/view-mode";
+import viewModeDemo from "@/pages/examples/page-editor/view-mode.tsx?raw";
+import { PageEditorSavedMarkdown } from "@/pages/examples/page-editor/saved-markdown";
+import savedMarkdownDemo from "@/pages/examples/page-editor/saved-markdown.tsx?raw";
+import { PageEditorRestyled } from "@/pages/examples/page-editor/restyled";
+import restyledDemo from "@/pages/examples/page-editor/restyled.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <PageEditorDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+Adds `components/page-editor.tsx`, `page-extensions.ts`, `page-code-header.tsx` and `page-link-address.tsx`, with the menus and controls they use and their packages.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="page-editor" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+  <Code title="components/page-extensions.ts" label="page-extensions.ts" code={pageExtensions} />
+  <Code title="components/page-code-header.tsx" label="page-code-header.tsx" code={pageCodeHeader} />
+  <Code title="components/page-link-address.tsx" label="page-link-address.tsx" code={pageLinkAddress} />
+</CodeTabs>
+
+<RegistryNeeds items="page-editor" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The CLI adds the CSS the page needs to your CSS file, with KaTeX's stylesheet for equations. By hand, set up the stylesheets as in [Installation](/docs/installation/), then add the CSS the Manual tab lists.
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/embed-providers @editor/page-header" />
+
+<PackageManagers install="@editor-components/comments" />
+
+## Usage
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+```
+
+```tsx
+<PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
+```
+
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `htmlOf(doc)` from `@editor-components/core/serialize`, or as JSON with `doc.toJSON()`.
+
+`className` sizes and places the page. With `min-h-[70vh]`, a click below the last block starts a new line. Classes override the editor's CSS through the layer order `@editor/init` sets ([Installation](/docs/installation/#components)); add it in a manual setup too.
+
+## Composition
+
+`PageEditor` is made of its parts and menus, each its own registry item. Assemble them yourself to add a header or title, or to replace a menu:
+
+```tsx
+import { pageSetup, PageEditor } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
+import { PageHeader } from "@/components/ui/page-header";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const setup = pageSetup({ title: "Untitled" });
+
+<PageEditor.Root setup={setup} defaultContent={content}>
+  <PageHeader />
+  <PageEditor.Content />
+  <SlashMenu />
+  <MentionMenu dates />
+  <BlockHandle />
+  <EmojiMenu />
+  <BubbleToolbar onLink={openLink} />
+  <PageEditor.Controls />
+</PageEditor.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
+
+The menus' order sets which handles a key first and how their popovers stack.
+
+`setup` is the page's extensions, `pageSetup()` by default. Pass `pageSetup({ … })` to configure it, or your own extensions to replace it. `extensions` is added to `setup`, so `extensions={[comments()]}` keeps every block.
+
+## Examples
+
+### Layout
+
+The page lays out blocks on a grid with named lines: `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Blocks sit in the text column, except those with `data-layout="wide"` or `"full"`. `blockWidth.set("wide")` widens the selected code block, columns, image, video or embed. Tables follow their own tokens ([Table](/docs/table/)). The tracks are tokens:
+
+<AttrTable head={["Token", "Default", "What it is"]} rows={api.pageTokens} />
+
+```css
+.my-page {
+  --editor-page-content-width: 708px;
+  --editor-page-wide-width: 960px;
+  --editor-page-gutter: 96px;
+}
+```
+
+The page's settings are attributes of the `doc` node, so they save with the document and undo like any edit. `pageAttrs.set` changes any of them in one step. The editor's element has `data-full-width` while full width is on:
+
+```ts
+import { pageAttrsOf, pageAttrs } from "@editor-components/page";
+
+pageAttrs.set({ fullWidth: true })(view.state, view.dispatch);
+pageAttrsOf(view.state).fullWidth; // true
+```
+
+### Keys
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+### Your own blocks
+
+`pageSetup()` is in the `page-editor.tsx` you copied, so you can change it. Its options set the placeholder, title, uploads, embeds, mentions, blocks and lists ([pageSetup](#pagesetup)). Your own block is one more extension; the menus offer it. To offer fewer blocks, replace the `/` menu:
+
+```tsx
+import type { BlockType } from "@editor-components/extensions/block-types";
+import { pageSetup, PageEditor } from "@/components/page-editor";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const setup = pageSetup({ placeholder: "Start writing…" });
+const noMath = (type: BlockType) => type.group !== "math";
+
+<PageEditor.Root setup={setup}>
+  <PageEditor.Content />
+  <SlashMenu filter={noMath} />
+  {/* … the other menus, and <PageEditor.Controls /> */}
+</PageEditor.Root>;
+```
+
+### Mentions
+
+`@` opens a mention menu. Dates come first (@today, @next friday), then the people and pages you pass as `mentions`. With the parts, use your own `MentionMenu`, or none.
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+
+<PageEditor
+  mentions={[
+    { name: "People", items: people },
+    { name: "Pages", search: (query, signal) => searchPages(query, signal) },
+  ]}
+/>
+```
+
+### A title of your own
+
+Here the title is the app's own field above `PageEditor.Content`, kept in app state. Enter in it moves into the text. With `pageSetup({ title })`, the title is the page's first node instead, as in [Page Header](/docs/page-header/).
+
+<ComponentPreview code={titleDemo} align="start">
+  <PageWithAppTitle />
+</ComponentPreview>
+
+### Viewing and editing
+
+The app owns `mode`. In `"view"`, the page is read-only and shows no menus, handles or toolbar. Switching back to `"edit"` keeps the document:
+
+<ComponentPreview code={viewModeDemo} align="start">
+  <PageEditorViewMode />
+</ComponentPreview>
+
+### Saving as Markdown
+
+A part inside `PageEditor` reads the editor with `useEditorState`. This one passes the page to the app as Markdown on each change. `markdownOf` builds the serializer from the page's extensions:
+
+<ComponentPreview code={savedMarkdownDemo} align="start">
+  <PageEditorSavedMarkdown />
+</ComponentPreview>
+
+### Restyled
+
+Tokens set on an element restyle every editor inside it. Here a serif font, a warmer accent and rounder menus apply to one page. [Theming](/docs/theming/) lists every token:
+
+<ComponentPreview code={restyledDemo} align="start">
+  <PageEditorRestyled />
+</ComponentPreview>
+
+### Comments
+
+`onComment` adds Comment to the toolbar and each block's menu. It is called with the view, the text selected. Open a comment box there: `CommentPopover` from the [Comment Composer](/docs/comment-composer/) opens under the selection.
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-composer" />
+
+Sending calls `onSend` with the view, the text still selected, and the comment. Anchor the comment with `comments.add` from [`@editor-components/comments`](/docs/comments/), and store the thread under the same id:
+
+```tsx
+"use client";
+
+import { comments } from "@editor-components/comments";
+import { useState } from "react";
+import { CommentPopover } from "@/components/comment-composer";
+import { PageEditor } from "@/components/page-editor";
+
+// Added to the page's own extensions, pageSetup().
+const extension = comments({ onChange: save });
+
+export function Page() {
+  const [commenting, setCommenting] = useState(false);
+  return (
+    <PageEditor extensions={extension} onComment={() => setCommenting(true)}>
+      <CommentPopover
+        open={commenting}
+        onOpenChange={setCommenting}
+        onSend={(view, comment) => {
+          const id = crypto.randomUUID();
+          comments.add(id)(view.state, view.dispatch);
+          addThread(id, comment.doc);
+        }}
+      />
+    </PageEditor>
+  );
+}
+```
+
+[Comments](/docs/comments/) shows the thread in a popover. [Modes](/docs/modes/#commenting) adds a mode where people can comment but not edit. To open a thread in the margin instead, call your own code from `onComment`:
+
+```tsx
+<PageEditor onComment={(view) => openThread(view.state.selection)} />
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### PageEditor
+
+<PropsTable rows={api.pageEditorProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
+
+### pageSetup
+
+<PropsTable rows={api.definePageOptions} />
+
+### PageEditor.Content
+
+<PropsTable rows={api.pageEditorContentProps} />
+
+### Data attributes
+
+[`Editor`](/docs/editor-parts/) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="editor" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="page-editor" />

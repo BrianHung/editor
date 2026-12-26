@@ -1,0 +1,661 @@
+// Notion's text: its copy of registry/editor-text.ts.
+import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
+import type { Mark, Node } from "prosemirror-model";
+import { editorStates } from "@/components/editor-states";
+import { cn } from "@/lib/utils";
+
+// The text's look: the document's classes, then each node's and mark's, and the parts node views
+// draw, by their data-slot. `nodeContext()` says where each block sits, for `data-*` variants:
+// `data-in` names the nodes around it, nearest first, `data-after` the block before it, and
+// `data-first` and `data-last` mark a parent's ends.
+// Names are kebab-case (`toggle-list`), so `data-[in^=toggle-list]` is "right inside a toggle list".
+// A host sets what differs inside it on its own element, as variables the text reads (a comment's
+// box sets them in styles/notion.ts): `--text-inset`, how far blocks sit in from the text's sides;
+// `--block-room`, the padding above and below a block; `--list-indent`, a list item's;
+// `--checkbox-gap`, the room after a to-do's box; and `--list-gap`, the room above a list's item.
+
+/** Each name's classes as its attributes: a string, or a function of the node or mark. */
+function classes<T extends Node | Mark>(byName: Record<string, string | ((value: T) => string)>) {
+  const attributes = (c: string | ((value: T) => string)) =>
+    typeof c === "string" ? { class: c } : (value: T) => ({ class: c(value) });
+  return Object.fromEntries(Object.entries(byName).map(([name, c]) => [name, attributes(c)]));
+}
+
+// The document's own rules wear `editor:` (theme.css), a layer under Tailwind's utilities, so a
+// class given to Editor.Content wins over them, and so does each block's own margin.
+const document = cn(
+  "editor:min-h-lh editor:font-sans editor:text-(length:--editor-font-size) editor:leading-editor editor:font-normal",
+  "editor:tracking-normal editor:text-foreground editor:outline-none",
+  "editor:[&>*+*]:mt-editor-block [&>:first-child]:mt-0",
+  "editor:[&.ProseMirror-hideselection]:caret-transparent editor:[&.ProseMirror-hideselection]:selection:bg-transparent",
+  "editor:[&[data-column-resizing]]:cursor-col-resize",
+  // a page's typeface and text size (`pageAttrs`); page-editor.css lays out its grid
+  "editor:data-[font=serif]:[--font-sans:Lyon-Text,Georgia,ui-serif,serif]",
+  "editor:data-[font=mono]:[--font-sans:iawriter-mono,Nitti,Menlo,Courier,monospace]",
+  // a page's blocks are apart by their own padding, as Notion's are
+  "editor:data-page:[--editor-block-gap:0px]",
+  // and the text's blocks inset by 2px, but those that draw a box, which keep it as a margin
+  "editor:[&>:not(pre,blockquote,hr,aside,figure,:has(>table),:has(>:only-child>table),[data-node$=block])]:px-(--text-inset,2px)",
+  "editor:selection:bg-primary/28",
+  "editor:data-small-text:[--editor-font-size:0.875rem]",
+);
+
+// What plugins draw over the text, by the name each gives what it draws (`decorationAttributes`): the
+// comments, the selection, another person's caret and selection, in their color.
+const decorations: Record<string, string> = {
+  // the blocks focus mode fades: all but the one being written in
+  faded: "editor:opacity-30 editor:transition-opacity",
+  "placeholder": cn(
+    "editor:before:pointer-events-none editor:before:float-start editor:before:h-0",
+    "editor:before:text-yellow-950/31.5 editor:dark:before:text-amber-50/30.5",
+    "editor:before:content-[attr(data-placeholder)]",
+  ),
+  "inactive-selection": cn(
+    "editor:bg-editor-selection editor:in-data-commenting:bg-yellow-400/13",
+    "editor:in-data-commenting:border-b-2 editor:in-data-commenting:pb-px",
+    "editor:in-data-commenting:border-yellow-300/65 editor:dark:in-data-commenting:border-yellow-400/35.5",
+    "in-[[data-slot=media-block][data-selected]]:bg-transparent",
+  ),
+  // a comment, and the text being commented on, underlined in yellow
+  "comment": cn(
+    "editor:bg-yellow-400/13 editor:border-b-2 editor:pb-px editor:border-yellow-300/65",
+    "editor:dark:border-yellow-400/35.5 editor:data-active:bg-yellow-400/26.5",
+  ),
+  // a selected block's tint reaches 4px past its sides, and stops 2px short of its neighbours
+  "block-selected": cn(
+    "editor:rounded-[4px] editor:[clip-path:inset(2px_-4px_round_4px)]",
+    "editor:shadow-[inset_0_0_0_100vmax_var(--editor-selected),0_0_0_4px_var(--editor-selected)]",
+  ),
+  "toc-target": "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-editor-selection",
+  // a search's text and the completion after it, as one chip
+  "autocomplete-query": cn(
+    "editor:-mx-[5.5px] editor:p-[5.5px] editor:rounded-[6px] editor:bg-border/22.5",
+    "editor:box-decoration-clone",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:me-0",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:pe-0",
+    "editor:[&:has(+.autocomplete-placeholder,+*>.autocomplete-placeholder)]:rounded-e-none",
+  ),
+  // where a block dragged beside a column lands
+  "column-drop": cn(
+    "editor:relative editor:after:pointer-events-none editor:after:absolute editor:after:inset-y-0",
+    "editor:after:w-0.5 editor:after:bg-primary editor:after:content-['']",
+    "editor:data-[column-drop=left]:after:-start-1 editor:data-[column-drop=right]:after:-end-1",
+  ),
+  "collaborator-selection": "editor:bg-(--editor-collab-color)/25",
+  "collaborator-caret": cn(
+    "editor:relative editor:-mx-px editor:border-s-2 editor:border-(--editor-collab-color)",
+    "editor:before:absolute editor:before:inset-y-0 editor:before:-inset-x-1 editor:before:content-['']",
+    "editor:before:pointer-events-auto",
+  ),
+  "collaborator-label": cn(
+    "editor:absolute editor:bottom-full editor:-start-0.5 editor:px-1 editor:rounded-[3px]",
+    "editor:rounded-es-none editor:bg-(--editor-collab-color) editor:text-primary-foreground",
+    "editor:font-sans editor:text-[11px] editor:not-italic editor:font-medium editor:leading-4",
+    "editor:transition-opacity editor:motion-reduce:transition-none",
+    "editor:in-[[data-idle]:not(:hover)]:opacity-0",
+  ),
+};
+
+/** Each heading level's classes. */
+// A block's room is its padding, as Notion's is: 8px above and below one at the top, 3px in a list;
+// a heading has more above it.
+const headings: Record<number, string> = {
+  1: cn(
+    "mt-0 text-[1.875em] font-semibold leading-[1.3] data-[in^=list]:py-0.75 data-[in^=toggle]:mt-8",
+    "not-data-in:pt-(--block-room,--spacing(8)) not-data-in:pb-(--block-room,--spacing(2))",
+  ),
+  2: cn(
+    "mt-0 text-[1.5em] font-semibold leading-[1.3] data-[in^=list]:py-0.75",
+    "not-data-in:pt-(--block-room,--spacing(7)) not-data-in:pb-(--block-room,--spacing(2))",
+  ),
+  3: cn(
+    "mt-0 text-[1.25em] font-semibold leading-[1.3] data-[in^=list]:py-0.75 data-[in^=toggle]:mt-6",
+    "not-data-in:pt-(--block-room,--spacing(6)) not-data-in:pb-(--block-room,--spacing(2))",
+  ),
+  4: cn(
+    "mt-[1em] text-[1.125em] font-semibold leading-[1.3] data-[in^=list]:py-0.75",
+    "not-data-in:pt-(--block-room,--spacing(2)) not-data-in:pb-(--block-room,--spacing(2))",
+  ),
+  5: "mt-[1em] text-[1em] font-semibold leading-[1.3] not-data-in:pb-(--block-room,--spacing(2)) data-[in^=list]:py-0.75",
+  6: "mt-[1em] text-[0.875em] font-semibold leading-[1.3] not-data-in:pb-(--block-room,--spacing(2)) data-[in^=list]:py-0.75",
+};
+/** A block with a background of its own (`color({ types })`). */
+const background = "editor:data-background:rounded-[6px]";
+/** A block that draws a box: in from the text's sides by 2px, and 8px from its neighbours. */
+const boxed = "not-data-in:mx-(--text-inset,2px) not-data-in:mt-[calc(var(--editor-block-gap)+8px)] not-data-in:mb-2";
+
+/** A list's markers, as lists in lists turn theirs. */
+// Markers cycle by level at any depth: a list takes the next of its parent's three styles, which its
+// items pass on (`--list-bullet-in-*`), and a list of the other kind in between leaves them be.
+const bullets = cn(
+  "[--list-bullet:var(--list-bullet-1)]",
+  "[--list-bullet-1:var(--list-bullet-in-2,disc)] [--list-bullet-2:var(--list-bullet-in-3,circle)]",
+  // a square; Notion's is the smaller ▪, which needs a @counter-style a registry item can't write
+  "[--list-bullet-3:var(--list-bullet-in-1,square)]",
+);
+const numbers = cn(
+  "[--list-number:var(--list-number-1)]",
+  "[--list-number-1:var(--list-number-in-2,decimal)] [--list-number-2:var(--list-number-in-3,lower-alpha)]",
+  "[--list-number-3:var(--list-number-in-1,lower-roman)]",
+);
+/** What an item passes on to a list in it: the next of its list's styles. */
+const passed = cn(
+  "[--list-bullet-in-1:var(--list-bullet-1)] [--list-bullet-in-2:var(--list-bullet-2)] [--list-bullet-in-3:var(--list-bullet-3)]",
+  "[--list-number-in-1:var(--list-number-1)] [--list-number-in-2:var(--list-number-2)] [--list-number-in-3:var(--list-number-3)]",
+);
+/** A media block: an image, a video, a file or an embed, in a frame. */
+const media = cn(
+  "not-data-in:mx-(--text-inset,2px)",
+  "my-1 grid grid-cols-[minmax(0,var(--editor-media-width,max-content))] justify-center",
+  "data-fill:grid-cols-[minmax(0,var(--editor-media-width,100%))] data-layout:grid-cols-[100%]",
+  "data-empty:grid-cols-[100%]",
+  "data-[align=start]:justify-start data-[align=end]:justify-end",
+  "has-data-[slot=media-error]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
+  "data-selected:selection:bg-transparent",
+);
+/** The buttons to retry an upload or remove it, which read as links. */
+const linkButton = cn(
+  "px-1 py-0 border-0 bg-transparent rounded-[4px] text-inherit underline cursor-pointer",
+  "focus-visible:outline-2 focus-visible:outline-primary",
+);
+/** A code block's header's buttons: shown while the block is pointed at, focused or has its menu open, and always on touch. */
+const codeButton = cn(
+  "inline-flex h-6 items-center justify-center rounded-[4px] border-0 bg-transparent text-foreground/54 cursor-pointer",
+  "opacity-0 transition-opacity duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+  "pointer-fine:hover:bg-muted",
+  "in-[pre:hover]:opacity-100 in-[pre:focus-within]:opacity-100 in-[pre[data-menu-open]]:opacity-100",
+  "focus-visible:opacity-100 data-copied:opacity-100 [@media(hover:none)]:opacity-100",
+);
+/** One of the actions at a code block's header's end: Copy, Wrap, and a page's own. */
+const codeAction = cn(codeButton, "w-6 p-0");
+/** An image, a video or an embed uploading, or failed, with nothing to show yet: as wide as it can be. */
+const uploading = cn(
+  "group/media",
+  "data-[status=uploading]:not-has-[>*>:is(img,video)]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
+  "data-[status=failed]:not-has-[>*>:is(img,video)]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
+  "data-[status=stale]:not-has-[>*>:is(img,video)]:grid-cols-[minmax(0,var(--editor-media-width,100%))]",
+);
+
+/** A to-do's box, in a checklist item or a flat list's task, ticked by its own `aria-checked`. */
+const checkbox = cn(
+  "relative box-border size-4 flex-none mt-[calc((1lh-16px)/2)] rounded-[1.5px] border-[1.5px]",
+  "border-foreground/94.5 dark:border-foreground/95.5 cursor-pointer aria-checked:border-primary",
+  "aria-checked:bg-primary aria-checked:after:absolute aria-checked:after:inset-0 aria-checked:after:block",
+  "aria-checked:after:content-[''] aria-checked:after:bg-primary-foreground",
+  "aria-checked:after:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M11.62%203.18a.876.876%200%200%201%201.5.9l-5.244%208.74a.876.876%200%200%201-1.414.12L2.966%208.86a.875.875%200%201%201%201.328-1.138L7%2010.879z%27/%3E%3C/svg%3E')_center/14px_no-repeat]",
+);
+
+export const editorText = [
+  nodeContext(),
+  editorStates,
+  contentAttributes.of({ class: document }),
+  decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
+  nodeAttributes.of(
+    classes<Node>({
+      heading: ({ attrs }) => cn(headings[attrs.level], background),
+      // a page's title, at its top; anywhere else, a first heading
+      title: cn(
+        "mt-0 text-[2.5rem] font-bold leading-[1.2] not-data-in:pb-(--block-room,--spacing(2))",
+        "data-in:text-[1.875em] data-in:font-semibold data-in:leading-[1.3]",
+        "data-[in^=list]:py-0.75 data-[in^=toggle]:mt-8",
+      ),
+      blockquote: cn(boxed, "border-s-3 border-current py-0 pe-0 ps-5.5"),
+      callout: cn(
+        boxed, "flex gap-0 rounded-[10px] border border-transparent bg-border/85 p-3",
+      ),
+      "callout-icon": "flex flex-none self-start items-center justify-center size-6 mt-2 text-[21.6px]",
+      "callout-body": "flex-1 min-w-0 p-2",
+      bullet_list: cn("list-(--list-bullet) ps-(--text-inset,2px) not-data-in:pe-0", bullets),
+      ordered_list: cn("list-(--list-number) ps-0 not-data-in:pe-0", numbers),
+      toggle_list: "ps-(--text-inset,2px) list-none not-data-in:pe-0",
+      list_item: cn(
+        "mt-(--list-gap,var(--editor-block-gap)) marker:tabular-nums",
+        passed,
+        // a page's list starts where its first item does
+        "[[data-page]>*>&]:first:mt-0",
+        // a top-level list's room above and below: 5px, where it meets no other list
+        "[:not([data-in],[data-after^=bullet],[data-after^=ordered],[data-after^=checklist])>&]:first:pt-1.25",
+        "[:not([data-in]):not(:has(+:is(ul,ol,[data-node^=checklist])))>&]:last:pb-1.25",
+        // a bullet or a number, drawn before the item
+        "not-data-[in^=toggle]:relative list-none ps-(--list-indent,30px)",
+        "not-data-[in^=toggle]:before:absolute not-data-[in^=toggle]:before:start-0 not-data-[in^=toggle]:before:w-6",
+        "not-data-[in^=toggle]:before:text-center",
+        "data-[in^=bullet-list]:before:content-[counter(list-item,var(--list-bullet))] data-[in^=bullet-list]:before:mt-[2.5px]",
+        "data-[in^=bullet-list]:before:[font:24px/1_Arial,sans-serif]",
+        "data-[in^=ordered-list]:before:content-[counter(list-item,var(--list-number))_'.']",
+        "data-[in^=ordered-list]:before:mt-0.75 data-[in^=ordered-list]:before:tabular-nums",
+        // a toggle's summary, which its button sits beside, and the blocks it folds, right under it
+        "data-[in^=toggle]:*:first:relative data-[in^=toggle]:[&>:first-child+*]:-mt-px",
+        "data-[in^=toggle]:[&>:is(p,h1,h2,h3,h4,h5,h6):not(:first-child)]:py-2",
+        "data-[in^=toggle]:[&>:is(p,h1,h2,h3,h4,h5,h6):not(:first-child)]:ps-0.5",
+      ),
+      checklist_item: cn(
+        "flex items-start gap-0 ps-0 not-data-in:pe-0 not-data-in:py-0.75",
+        // 8px above and below, where it meets no other list
+        "not-data-in:[&:not([data-after^=bullet],[data-after^=ordered],[data-after^=checklist])]:pt-2",
+        "not-data-in:[&:not(:has(+:is(ul,ol,[data-node^=checklist])))]:pb-2",
+      ),
+      "checklist-box": cn(checkbox,
+        "[[data-node=checklist-item]>&]:ms-1",
+        "[[data-node=checklist-item]>&]:me-(--checkbox-gap,--spacing(2.5))",
+      ),
+      "checklist-text": cn(
+        "flex-1 min-w-0 [[data-checked=true]>&]:text-current [[data-checked=true]>&]:opacity-70",
+        "[[data-checked=true]>&]:line-through [[data-checked=true]>&]:decoration-current/50",
+      ),
+      // A flat list's marker, its `list-marker` part, drawn as its item's kind: hidden where it has none (a toggle's, a plain item's).
+      "list-marker": ({ attrs }) =>
+        cn(
+          "absolute start-0 flex justify-center w-6 py-0.75",
+          attrs.kind === "bullet" &&
+            cn(
+              "block list-none start-0.5 before:block before:text-center",
+              "before:content-[counter(list-item,var(--list-bullet))] before:-mt-[0.5px]",
+              "before:[font:24px/1_Arial,sans-serif]",
+            ),
+          attrs.kind === "ordered" &&
+            cn(
+              "block list-none start-0.5 before:block before:text-center",
+              "before:content-[counter(editor-list,var(--list-number))_'.'] before:tabular-nums",
+            ),
+          attrs.kind === "task" && "start-0.5 justify-center",
+        ),
+      // A flat list's item (`flatList`): its marker, then its blocks.
+      list: ({ attrs }) =>
+        cn(
+          "relative ps-8 [--list-number:decimal] not-data-in:pe-0",
+          // a list in a list, or after one, a block gap under what is before it
+          "[[data-slot=list-content]>&]:mt-(--list-gap,var(--editor-block-gap))",
+          "[[data-node=list]+&]:mt-(--list-gap,var(--editor-block-gap))",
+          // 5px above and below a run of them at the top, where it meets no other list
+          "not-data-in:[&:not([data-after=list])]:pt-1.25 not-data-in:[&:not(:has(+[data-node=list]))]:pb-1.25",
+          "data-[list-kind=plain]:ps-0",
+          "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-8",
+          // numbers count from the first of a run, or from the number it starts at
+          "data-[list-kind=ordered]:[counter-increment:editor-list]",
+          "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
+          "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
+          "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
+          "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
+          "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
+          // a task's box, and its text faded and struck through once done
+          "data-[list-kind=task]:ps-8",
+          "data-list-checked:[&>[data-slot=list-content]>:first-child]:text-current",
+          "data-list-checked:[&>[data-slot=list-content]>:first-child]:opacity-70",
+          "data-list-checked:[&>[data-slot=list-content]>:first-child]:line-through",
+          "data-list-checked:[&>[data-slot=list-content]>:first-child]:decoration-current/50",
+          // a toggle's summary, and the blocks it folds right under it
+          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",
+          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child+*]:-mt-px",
+          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:is(p,h1,h2,h3,h4,h5,h6):not(:first-child)]:py-2",
+          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:is(p,h1,h2,h3,h4,h5,h6):not(:first-child)]:ps-0.5",
+          // a flat list's item passes its markers on from its content, which holds a list in it
+          attrs.kind === "bullet" &&
+            cn(bullets, "*:[--list-bullet-in-1:var(--list-bullet-1)] *:[--list-bullet-in-2:var(--list-bullet-2)]",
+              "*:[--list-bullet-in-3:var(--list-bullet-3)]"),
+          attrs.kind === "ordered" &&
+            cn(numbers, "*:[--list-number-in-1:var(--list-number-1)] *:[--list-number-in-2:var(--list-number-2)]",
+              "*:[--list-number-in-3:var(--list-number-3)]"),
+        ),
+      toggle_heading:
+        "ps-7 *:first:relative [&>:not(:first-child)]:ms-1.5 not-data-in:data-first:*:first:mt-0 *:first:pb-2",
+      code_block: cn(
+        boxed,
+        "rounded-[10px] border-0 bg-muted-foreground/9.5 px-5.5 py-9 font-mono text-[0.85em] [tab-size:2]",
+        "[contain:inline-size]",
+        "has-[>[data-slot=code-header]]:relative",
+        "not-data-wrap:overflow-x-auto",
+        "data-line-numbers:grid data-line-numbers:grid-cols-[auto_minmax(0,1fr)]",
+        "data-[in^=code-block]:m-0",
+      ),
+      "code-text": cn(
+        "rounded-[4px] font-mono leading-[inherit] text-inherit [direction:ltr] [unicode-bidi:isolate]",
+        "[:not([data-wrap])>&]:block [:not([data-wrap])>&]:w-fit [:not([data-wrap])>&]:min-w-full",
+        "[[data-line-numbers]>&]:[grid-area:1/2]",
+      ),
+      code_figure: boxed,
+      code_caption: cn(
+        "pt-1.5 pb-1.5 ps-0.5 font-sans text-[0.875em] leading-[1.4]",
+        "text-muted-foreground/95.5 dark:text-foreground/67.5",
+      ),
+      "media-caption": "w-0 min-w-full pt-1.5 pb-1.5 ps-0.5 text-[0.875em] leading-[1.4] text-foreground/66",
+      horizontal_rule: cn(
+        "not-data-in:mx-(--text-inset,2px)",
+        "my-1.5 border-0 border-t border-destructive/13 dark:border-yellow-50/10",
+      ),
+      column_list: "flex gap-11.5 max-sm:flex-col max-sm:gap-0",
+      column: cn(
+        "flex-[var(--editor-column-preview-width,var(--editor-column-width,1))_1_0] min-w-0 py-3",
+        "[&>*+*]:mt-editor-block",
+        "max-sm:flex-none max-sm:py-0 max-sm:data-[after=column]:mt-editor-block",
+        "data-[column-drop=left]:after:-start-6 data-[column-drop=right]:after:-end-6",
+      ),
+      // A table's view: its wrapper, which scrolls it, then the table.
+      table: cn(
+        "not-data-in:mb-5 not-data-in:py-2",
+        // on a page, a table spans the page, its text where the page's text is
+        "[[data-page]>&]:col-[full-start/full-end]",
+        "[[data-page]>&]:*:data-[node=table]:ps-[calc(var(--editor-page-inset)+8px)]",
+        "[[data-page]>&]:*:data-[node=table]:pe-(--editor-page-inset)",
+        "*:data-[node=table]:overflow-x-auto *:data-[node=table]:overflow-y-hidden",
+        "*:data-[node=table]:[scrollbar-color:auto]",
+        "**:[table]:w-0 **:[table]:border-collapse **:[table]:table-fixed **:[col]:w-30",
+        "**:[[data-slot=column-resize-handle]]:absolute **:[[data-slot=column-resize-handle]]:-inset-y-px",
+        "**:[[data-slot=column-resize-handle]]:-right-0.5",
+        "**:[[data-slot=column-resize-handle]]:z-1 **:[[data-slot=column-resize-handle]]:w-0.75",
+        "**:[[data-slot=column-resize-handle]]:bg-primary",
+        "**:[[data-slot=column-resize-handle]]:pointer-events-none",
+        "[&_tbody>:not(tr,td,th):has(>[data-table-preview])]:contents",
+      ),
+      table_row: "[&>:not(tr,td,th):has(>[data-table-preview])]:contents",
+      table_cell: "relative border border-border px-2.25 py-1.75 align-top text-start text-[14px] leading-5",
+      table_header: cn(
+        "relative border border-border bg-muted-foreground/9.5 px-2.25 py-1.75 align-top text-start text-[14px]",
+        "leading-5",
+        "font-medium",
+        // the header row stays in view as the table scrolls under it
+        "[tr:first-child>&]:z-2 [tr:first-child>&]:[transform:translateY(var(--editor-table-header-offset,0px))]",
+        "[[data-stuck]>tbody>tr:first-child>&]:[box-shadow:0_1px_0_var(--border)]",
+      ),
+      math_block: cn(
+        // a long equation scrolls, fading at each end it can still scroll toward
+        "my-2 cursor-pointer overflow-x-auto px-2 py-1 text-center editor-scroll-fade",
+        "data-editing:bg-editor-selection [&.ProseMirror-selectednode]:bg-editor-selection pointer-fine:hover:bg-muted",
+        "rounded-[10px] data-invalid:bg-destructive/8.5 data-invalid:text-destructive/76.5 data-invalid:text-start",
+        "dark:data-invalid:bg-destructive/23.5 dark:data-invalid:text-destructive/90",
+        // with nothing in it, a button to write an equation
+        "data-empty:not-data-[editing=in-place]:flex data-empty:not-data-[editing=in-place]:items-center",
+        "data-empty:not-data-[editing=in-place]:py-3 data-empty:not-data-[editing=in-place]:ps-3",
+        "data-empty:not-data-[editing=in-place]:pe-9",
+        "data-empty:not-data-[editing=in-place]:bg-destructive/9",
+        "dark:data-empty:not-data-[editing=in-place]:bg-border",
+        "data-empty:not-data-[editing=in-place]:text-foreground/66",
+        "data-empty:not-data-[editing=in-place]:text-[0.875rem]",
+        "data-empty:not-data-[editing=in-place]:text-start",
+        "data-empty:not-data-[editing=in-place]:before:size-6.25",
+        "data-empty:not-data-[editing=in-place]:before:me-3",
+        "data-empty:not-data-[editing=in-place]:before:flex-none",
+        "data-empty:not-data-[editing=in-place]:before:bg-current",
+        "data-empty:not-data-[editing=in-place]:before:content-['']",
+        "data-empty:not-data-[editing=in-place]:before:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M18%207V5a1%201%200%200%200-1-1H6.5a.5.5%200%200%200-.4.8l4.5%206a2%202%200%200%201%200%202.4l-4.5%206a.5.5%200%200%200%20.4.8H17a1%201%200%200%200%201-1v-2%27/%3E%3C/svg%3E')_center/contain_no-repeat]",
+      ),
+      math_inline: cn(
+        "cursor-pointer rounded-[max(0px,calc(var(--radius)-6px))] px-[0.25em]",
+        "data-editing:bg-editor-selection [&.ProseMirror-selectednode]:bg-editor-selection pointer-fine:hover:bg-muted",
+        "data-invalid:bg-destructive/8.5 data-invalid:text-destructive/76.5",
+        "dark:data-invalid:bg-destructive/23.5 dark:data-invalid:text-destructive/90",
+        // with nothing in it, or nothing it can draw, an icon before it
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:inline-flex",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:items-center",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:bg-destructive/9",
+        "dark:[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:bg-border",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:text-foreground/66",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:before:size-[1.1em]",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:before:me-[0.2em]",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:before:bg-current",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:before:content-['']",
+        "[&:not([data-editing=in-place]):is([data-empty],[data-invalid])]:before:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%2012h3.28a1%201%200%200%201%20.948.684l2.298%207.934a.5.5%200%200%200%20.96-.044L13.82%204.771A1%201%200%200%201%2014.792%204H21%27/%3E%3C/svg%3E')_center/contain_no-repeat]",
+      ),
+      mention: cn(
+        "mx-0 inline-block max-w-full overflow-hidden text-ellipsis align-bottom",
+        "rounded-none bg-transparent p-0 font-medium text-foreground/62 box-decoration-clone",
+        "dark:text-primary-foreground/46",
+        "data-selected:bg-editor-selection [&.ProseMirror-selectednode]:bg-editor-selection",
+        "data-loading:text-muted-foreground",
+        "data-[kind=link]:cursor-pointer data-[kind=page]:text-foreground dark:data-[kind=page]:text-foreground",
+        "data-[kind=date]:font-normal",
+      ),
+      image: cn(
+        media,
+        uploading,
+        "*:[img]:mx-auto *:[img]:block *:[img]:max-w-full *:[img]:rounded-[max(0px,calc(var(--radius)-8px))]",
+      ),
+      video: cn(
+        media,
+        uploading,
+        "*:[video]:mx-auto *:[video]:block *:[video]:max-w-full",
+        "*:[video]:rounded-[max(0px,calc(var(--radius)-8px))]",
+      ),
+      image_inline: cn(
+        "inline h-[1.2em] w-auto align-[-0.2em] rounded-[2px]",
+        "[&.ProseMirror-selectednode]:outline-2 [&.ProseMirror-selectednode]:outline-primary",
+      ),
+      embed: cn(
+        media,
+        uploading,
+        "**:[iframe]:block **:[iframe]:size-full **:[iframe]:border-0 **:[iframe]:rounded-[inherit]",
+        // a provider's page paints its own light card; any other page takes the editor's scheme once loaded
+        "not-data-[provider=iframe]:**:[iframe]:scheme-light data-loading:**:[iframe]:scheme-light",
+      ),
+      file: cn(media, "my-px not-data-in:mx-0 not-data-empty:p-1.5"),
+      "file-link": cn(
+        "flex flex-1 items-center gap-0.75 min-w-0 min-h-7 p-0.5 text-inherit no-underline cursor-pointer",
+        "in-data-[status=uploading]:cursor-default before:size-5 before:flex-none before:bg-current before:content-['']",
+        "before:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%27/%3E%3Cpath%20d=%27M14%202v4a2%202%200%200%200%202%202h4%27/%3E%3Cpath%20d=%27M12%2012v6%27/%3E%3Cpath%20d=%27m15%2015-3-3-3%203%27/%3E%3C/svg%3E')_center/80%_no-repeat]",
+      ),
+      "file-progress": cn(
+        "h-1 w-16 flex-none ms-1.5 overflow-hidden border-0 rounded-[2px] appearance-none bg-border/67.5 text-primary",
+        "[&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary",
+      ),
+      "file-error": "ms-1.5 flex-none text-[12px] text-destructive/83.5 dark:text-destructive/88.5",
+      "file-retry": cn(linkButton, "ms-1 flex-none text-[12px]"),
+      "file-remove": cn(linkButton, "ms-1 flex-none text-[12px]"),
+      "media-error-source": "text-foreground/54.5 text-[0.75rem]",
+      "media-retry": linkButton,
+      "media-remove": linkButton,
+      "bookmark-card": cn(
+        "flex min-h-27 overflow-hidden rounded-[10px] border border-muted-foreground/32 dark:border-yellow-50/10",
+        "select-none text-inherit no-underline pointer-fine:hover:bg-border/22.5",
+      ),
+      "bookmark-description": "line-clamp-2 text-xs leading-4 text-muted-foreground",
+      "bookmark-icon": "size-4 flex-none",
+      "bookmark-image": "max-w-62.5 min-h-full flex-[1_1_180px] object-cover",
+      "bookmark-text": "flex min-w-0 flex-[4_1_180px] flex-col gap-1 px-3.5 pt-3 pb-3.5",
+      "bookmark-title":
+        "overflow-hidden text-ellipsis whitespace-nowrap text-sm leading-5 in-data-loading:text-muted-foreground",
+      "bookmark-url": cn(
+        "mt-auto flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs leading-4",
+        "*:[span]:overflow-hidden *:[span]:text-ellipsis",
+      ),
+      "code-header": cn(
+        "pointer-events-none absolute start-auto end-1.5 top-1.5 flex items-center justify-between gap-2.25",
+        "whitespace-normal select-none rounded-none border-0 bg-transparent",
+        "font-sans text-xs leading-6 transition-opacity duration-120 ease-[cubic-bezier(0.23,1,0.32,1)]",
+      ),
+      "code-language": cn(codeButton, "px-1.5 py-0"),
+      "code-actions": "ms-auto flex",
+      "code-copy": codeAction,
+      "code-wrap": codeAction,
+      // a page's own actions in the header (page-code-header.tsx), and its Delete, shown where a style shows it
+      "page-code-header-action": codeAction,
+      "page-code-header-delete": "hidden items-center before:mx-0.5 before:h-4 before:w-px before:bg-border before:content-['']",
+      "code-gutter": "hidden [grid-area:1/1] box-content min-w-[2ch] pe-4 text-end text-muted-foreground",
+      "code-preview": "sticky start-0 font-sans empty:hidden in-data-line-numbers:col-span-full",
+      "editor-drop-indicator": cn(
+        // 4px of Notion's translucent blue from 8px before the block, fading in over 200ms
+        "absolute z-50 -mt-0.5 -ms-2 h-1 rounded-full bg-primary/43",
+        "transition-opacity duration-200 ease-[ease] starting:opacity-0 motion-reduce:transition-none",
+        "[:has([data-column-drop])>&]:hidden",
+      ),
+      "editor-invisible-character": cn(
+        "text-yellow-950/31.5 data-[kind=space]:relative dark:text-amber-50/30.5",
+        "data-[kind=space]:before:absolute data-[kind=space]:before:inset-0 data-[kind=space]:before:text-center",
+        "data-[kind=space]:before:content-['·'] data-[kind=break]:before:content-['¬']",
+        "data-[kind=paragraph]:before:content-['¶']",
+      ),
+      "editor-markdown-mark": "select-none text-muted-foreground",
+      "embed-unsupported": cn(
+        "flex min-h-12 flex-col items-start gap-0.5 rounded-[10px] bg-accent/55 px-3.5 py-3",
+        "text-[0.875rem] text-foreground/65 *:[a]:text-foreground *:[a]:underline",
+      ),
+      "file-name": "min-w-0 overflow-hidden text-ellipsis whitespace-pre in-data-[status=uploading]:opacity-60",
+      "file-row": "flex min-w-0 flex-1 items-center",
+      "file-size": "ms-0.75 flex-none whitespace-pre text-[12px] leading-4 text-foreground/66",
+      "math-render": cn(
+        "[direction:ltr] [unicode-bidi:isolate]",
+        "in-[[data-node=math-block][data-editing=in-place]]:mt-1",
+        "in-[[data-node=math-block][data-editing=in-place]]:pt-1",
+        "in-[[data-node=math-block][data-editing=in-place]]:border-t",
+        "in-[[data-node=math-block][data-editing=in-place]]:border-destructive/9",
+        "dark:in-[[data-node=math-block][data-editing=in-place]]:border-border",
+        "in-data-loading:font-mono in-data-loading:text-[0.875em]",
+      ),
+      "math-source": cn(
+        "cursor-text font-mono text-[0.875em]",
+        "in-data-[node=math-inline]:empty:not-[[hidden]]:inline-block",
+        "in-data-[node=math-inline]:empty:not-[[hidden]]:min-w-[1ch]",
+        "in-data-[node=math-block]:not-[[hidden]]:block in-data-[node=math-block]:not-[[hidden]]:py-1",
+        "in-data-[node=math-block]:not-[[hidden]]:text-start",
+      ),
+      "media-error": cn(
+        "flex min-h-60 flex-col items-center justify-center gap-1 aspect-(--editor-media-aspect,auto) p-4",
+        "rounded-[max(0px,calc(var(--radius)-8px))] bg-foreground/3.5 text-center text-sm leading-normal",
+        "text-foreground/76.5 before:mb-1 before:size-8 before:bg-foreground/54.5 before:content-['']",
+        "before:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M21%2012V5a2%202%200%200%200-2-2H5a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h7%27/%3E%3Ccircle%20cx=%279%27%20cy=%279%27%20r=%272%27/%3E%3Cpath%20d=%27m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%27/%3E%3Cpath%20d=%27M19%2016v3%27/%3E%3Cpath%20d=%27M19%2022h.01%27/%3E%3C/svg%3E')_center/contain_no-repeat]",
+      ),
+      "media-frame": cn(
+        "relative min-w-0 cursor-default after:pointer-events-none",
+        "*:[img,video]:block *:[img,video]:h-auto *:[img,video]:w-full",
+        "*:[img,video]:aspect-(--editor-media-aspect,auto)",
+        "*:[img,video]:rounded-[max(0px,calc(var(--radius)-8px))] *:[video]:bg-foreground/3.5 *:[video]:object-contain",
+        "in-data-[status=uploading]:*:[img,video]:opacity-50",
+        // a selected block's tint, over the frame
+        "in-[[data-selected]:not([data-empty])]:after:absolute in-[[data-selected]:not([data-empty])]:after:-inset-1.5",
+        "in-[[data-selected]:not([data-empty])]:after:z-2 in-[[data-selected]:not([data-empty])]:after:rounded-[4px]",
+        "in-[[data-selected]:not([data-empty])]:after:bg-editor-selection",
+        "in-[[data-selected]:not([data-empty])]:after:content-['']",
+        // an image or a video uploading, or failed, with nothing to show yet: a box of its shape
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:grid",
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:place-items-center",
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:min-h-16",
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:bg-accent/55",
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:aspect-(--editor-media-aspect,16/9)",
+        "group-not-[[data-status=empty],[data-status=ready]]/media:not-has-[>img,>video]:rounded-[2px]",
+        // a file's row
+        "in-data-[node=file]:flex in-data-[node=file]:items-center",
+        "in-data-[node=file]:rounded-[max(0px,calc(var(--radius)-6px))]",
+        "in-data-[node=file]:transition-colors in-data-[node=file]:duration-20 in-data-[node=file]:ease-in",
+        "pointer-fine:in-[[data-node=file]:not([data-empty])]:hover:bg-foreground/6",
+        // an embed's frame, or none while it has nothing to show
+        "in-data-[node=embed]:h-(--editor-media-height,auto) in-data-[node=embed]:aspect-(--editor-media-aspect,auto)",
+        "in-data-[node=embed]:rounded-[max(0px,calc(var(--radius)-8px))] in-data-[node=embed]:bg-foreground/3.5",
+        "in-[[data-node=embed]:is([data-empty],[data-unsupported])]:h-auto",
+        "in-[[data-node=embed]:is([data-empty],[data-unsupported])]:aspect-auto",
+        "in-[[data-node=embed]:is([data-empty],[data-unsupported])]:bg-transparent",
+        // and a spinner in its middle while it loads
+        "in-[[data-node=embed][data-loading]]:before:absolute in-[[data-node=embed][data-loading]]:before:top-1/2",
+        "in-[[data-node=embed][data-loading]]:before:start-1/2 in-[[data-node=embed][data-loading]]:before:-m-2",
+        "in-[[data-node=embed][data-loading]]:before:size-4 in-[[data-node=embed][data-loading]]:before:rounded-full",
+        "in-[[data-node=embed][data-loading]]:before:border-2",
+        "in-[[data-node=embed][data-loading]]:before:border-foreground/63",
+        "dark:in-[[data-node=embed][data-loading]]:before:border-foreground/67.5",
+        "in-[[data-node=embed][data-loading]]:before:border-e-transparent",
+        "in-[[data-node=embed][data-loading]]:before:content-['']",
+        "in-[[data-node=embed][data-loading]]:before:animate-[editor-embed-spin_0.8s_linear_infinite]",
+        "motion-reduce:in-[[data-node=embed][data-loading]]:before:[animation-duration:2.4s]",
+      ),
+      "media-placeholder": cn(
+        "flex w-full cursor-pointer items-center rounded-[10px] border-0 bg-accent/55 py-3 ps-3 pe-9",
+        "text-start text-sm leading-normal text-foreground/65 hover:bg-accent/55 aria-expanded:bg-accent/55",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "before:me-3 before:size-5 before:flex-none before:bg-foreground/55 before:content-['']",
+        "dark:before:bg-foreground/67.5",
+        "before:[mask:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27%20ry=%272%27/%3E%3Ccircle%20cx=%279%27%20cy=%279%27%20r=%272%27/%3E%3Cpath%20d=%27m21%2015-3.086-3.086a2%202%200%200%200-2.828%200L6%2021%27/%3E%3C/svg%3E')_center/contain_no-repeat]",
+        "in-data-[node=video]:before:mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20width=%2718%27%20height=%2718%27%20x=%273%27%20y=%273%27%20rx=%272%27/%3E%3Cpath%20d=%27m10%208.5%205%203.5-5%203.5z%27/%3E%3C/svg%3E')]",
+        "in-data-[node=file]:before:mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%27/%3E%3Cpath%20d=%27M14%202v4a2%202%200%200%200%202%202h4%27/%3E%3Cpath%20d=%27M12%2012v6%27/%3E%3Cpath%20d=%27m15%2015-3-3-3%203%27/%3E%3C/svg%3E')]",
+        "in-data-[node=embed]:before:mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018%27/%3E%3C/svg%3E')]",
+      ),
+      "media-resize": cn(
+        "absolute z-3 flex items-center justify-center focus-visible:outline-none",
+        "data-[side=left]:inset-y-0 data-[side=left]:left-0.75 data-[side=left]:w-3.75",
+        "data-[side=left]:cursor-col-resize",
+        "data-[side=right]:inset-y-0 data-[side=right]:right-0.75 data-[side=right]:w-3.75",
+        "data-[side=right]:cursor-col-resize",
+        "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-3.75",
+        "data-[side=bottom]:cursor-row-resize",
+        "after:h-12 after:max-h-1/2 after:w-1.5 after:rounded-full after:border after:border-primary-foreground/90",
+        "after:bg-neutral-950/57.5 after:[box-shadow:0_0_0_1px_--alpha(var(--color-neutral-950)/10%)]",
+        "dark:after:[box-shadow:0_0_0_1px_--alpha(var(--background)/10%)]",
+        "after:opacity-0 after:transition-opacity after:duration-150 after:ease-out after:content-['']",
+        "data-[side=bottom]:after:h-1.5 data-[side=bottom]:after:w-12 data-[side=bottom]:after:max-w-1/2",
+        "in-data-selected:after:opacity-100 in-data-resizing:after:opacity-100",
+        "pointer-fine:in-[[data-slot=media-frame]:hover]:after:opacity-100",
+        "focus-visible:after:opacity-100 focus-visible:after:outline-2 focus-visible:after:outline-offset-2",
+        "focus-visible:after:outline-primary",
+      ),
+      "media-shield": "absolute inset-0 z-1 cursor-default",
+      "media-status": cn(
+        "flex items-center gap-1.5 text-[0.875rem] text-foreground/65",
+        "data-[state=failed]:text-destructive/83.5 data-[state=stale]:text-destructive/83.5",
+        "dark:data-[state=failed]:text-destructive/88.5 dark:data-[state=stale]:text-destructive/88.5",
+        // over an image or a video, along its foot
+        "[[data-slot=media-frame]:has(>img,>video)>&]:absolute [[data-slot=media-frame]:has(>img,>video)>&]:inset-x-0",
+        "[[data-slot=media-frame]:has(>img,>video)>&]:bottom-2",
+        "[[data-slot=media-frame]:has(>img,>video)>&]:justify-center",
+        "**:[progress]:h-1 **:[progress]:w-24 **:[progress]:overflow-hidden **:[progress]:rounded-[2px]",
+        "**:[progress]:border-0 **:[progress]:appearance-none **:[progress]:bg-border/67.5 **:[progress]:text-primary",
+        "[&_progress::-webkit-progress-bar]:bg-transparent [&_progress::-webkit-progress-value]:bg-primary",
+        "[&_progress::-moz-progress-bar]:bg-primary",
+      ),
+      "media-upload-name": "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground",
+      "mention-icon": cn(
+        "me-[0.2em] inline-block w-[1.1em] text-center leading-none align-[-0.125em]",
+        "*:[img]:size-[1.1em] *:[img]:rounded-[4px] *:[img]:object-cover",
+        "in-data-[kind=page]:w-[1.2em] in-data-[kind=page]:me-[0.15em] in-data-[kind=page]:*:[img]:size-[1.2em]",
+      ),
+      "mention-identifier": "text-muted-foreground",
+      "mention-label": cn(
+        "in-data-[kind=page]:underline in-data-[kind=page]:decoration-muted-foreground/48.5",
+        "in-data-[kind=page]:decoration-[0.8px] in-data-[kind=page]:underline-offset-[0.1em]",
+      ),
+      "mention-prefix": "opacity-60",
+      mermaid: "flex min-h-8 justify-center overflow-x-auto pt-4 data-[mode=preview]:pt-0",
+      "mermaid-diagram": "*:[svg]:block *:[svg]:h-auto *:[svg]:max-w-full",
+      "mermaid-error": "text-[0.875em] text-destructive",
+      "toggle-button": cn(
+        "absolute end-full top-[calc((1lh-24px)/2)] flex size-6 items-center justify-center",
+        "cursor-pointer rounded-[max(0px,calc(var(--radius)-6px))] transition-[background] duration-20 ease-in",
+        "hover:bg-muted *:[svg]:size-[12.8px]",
+        "data-empty:text-yellow-950/31.5 dark:data-empty:text-amber-50/30.5",
+        // beside a toggle item's summary, which has its padding above it
+        "in-[li>:first-child,[data-slot=list-content]>:first-child]:top-[calc((1lh-24px)/2+3px)]",
+        "in-[li>:first-child,[data-slot=list-content]>:first-child]:end-[calc(100%+4px)]",
+      ),
+      "toggle-placeholder": cn(
+        // the element react-prosemirror draws a widget in, a span, lays it out as the block it is
+        "[span:has(>&)]:contents",
+        "cursor-pointer select-none py-2 ps-2 pe-0.5 text-yellow-950/31.5 dark:text-amber-50/30.5",
+        "before:content-['Empty_toggle._Click_or_drop_blocks_inside.']",
+      ),
+      "autocomplete-placeholder": cn(
+        "-mx-[5.5px] rounded-[6px] border-0 bg-border/22.5 p-[5.5px] text-foreground/46.5 box-decoration-clone",
+        "[[data-autocomplete-query]+&]:ms-0 [[data-autocomplete-query]+&]:ps-0",
+        "[[data-autocomplete-query]+&]:rounded-s-none",
+        "[[data-autocomplete-query]+*>&]:ms-0 [[data-autocomplete-query]+*>&]:ps-0",
+        "[[data-autocomplete-query]+*>&]:rounded-s-none",
+      ),
+      paragraph: cn("not-data-in:py-(--block-room,--spacing(2)) data-[in^=list]:py-0.75", background),
+    }),
+  ),
+  markAttributes.of(
+    classes<Mark>({
+      // a background is a <mark>
+      color: ({ attrs }) =>
+        attrs.background ? "editor:text-inherit editor:rounded-[max(0px,calc(var(--radius)-7px))] editor:box-decoration-clone" : "",
+      link: cn(
+        "underline decoration-muted-foreground/80 decoration-[0.05em] underline-offset-[10%] opacity-70",
+        "dark:decoration-muted-foreground",
+      ),
+      code: cn(
+        "rounded-[4px] border-0 bg-muted px-[0.4em] py-[0.2em] font-mono text-[0.85em] leading-[normal]",
+        "text-destructive/83",
+        "box-decoration-slice",
+      ),
+      strong: "[font-weight:bolder]",
+      subscript: "text-[0.75em] leading-0",
+      superscript: "text-[0.75em] leading-0",
+      insertion: "data-id:bg-editor-inserted/12 data-id:text-editor-inserted data-id:underline",
+      deletion: "data-id:text-destructive data-id:line-through",
+    }),
+  ),
+];

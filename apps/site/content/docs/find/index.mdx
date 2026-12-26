@@ -1,0 +1,273 @@
+---
+title: Find and Replace
+description: Finds and replaces text with ⌘F, with options for case, whole words and regular expressions.
+---
+
+import * as api from "@/docs/api";
+import { FindDemo } from "@/pages/examples/find/demo";
+import demo from "@/pages/examples/find/demo.tsx?raw";
+import source from "@/registry/find-bar.tsx?raw";
+import { FindPartsDemo } from "@/pages/examples/find-parts/demo";
+import partsDemo from "@/pages/examples/find-parts/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FindDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/find-bar" />
+
+Adds `components/ui/find-bar.tsx`, with your shadcn `button`, `input-group` and `popover` if you don't have them, and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="find-bar" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/find-bar.tsx" label="find-bar.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="find-bar" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Packages">
+
+<PackageManagers install="@editor-components/find" />
+
+`/react` has `useFind()` and the `Find` parts, on Base UI, for your own bar: `<Find.Root value={useFind()}>`. Their text is [phrases](/docs/translating/).
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as [Installation](/docs/installation/) describes.
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { basicSetup } from "@editor-components/basic";
+import { find } from "@editor-components/find";
+import { FindBar, findHighlights } from "@/components/ui/find-bar";
+
+const extension = [basicSetup(), find()];
+```
+
+```tsx
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" className={findHighlights} />
+  <FindBar />
+</Editor.Root>
+```
+
+`findHighlights` colors matches, which have the class `ProseMirror-search-match`; the selected one has `ProseMirror-active-search-match`.
+
+<AttrTable head={["Keys", "Action"]} rows={api.findKeys} />
+
+Next and previous wrap and scroll the match into view. Matches stay within a block. With regular expressions, a replacement can use `$&`, `$1` and `$<name>`.
+
+## Composition
+
+`FindBar` puts the `Find` parts in a popover at the editor's top corner. Arrange them for your own bar:
+
+```tsx
+import { Find, useFind } from "@editor-components/find/react";
+
+export function MyFindBar() {
+  const find = useFind();
+  if (!find.open) return null;
+  return (
+    <Find.Root value={find}>
+      <Find.Input />
+      <Find.Toggle option="caseSensitive" />
+      <Find.Toggle option="wholeWord" />
+      <Find.Toggle option="regexp" />
+      <Find.Count />
+      <Find.Previous />
+      <Find.Next />
+      <Find.Close />
+      <Find.ReplaceInput />
+      <Find.Replace />
+      <Find.ReplaceAll />
+    </Find.Root>
+  );
+}
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### FindBar [#find-bar]
+
+<PropsTable rows={api.findBarProps} />
+
+### Commands
+
+<DefList rows={api.findCommands} />
+
+### Data attributes
+
+[`useFind`](/docs/find/#built-on-usefind) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="find" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="find" />
+
+### Built on `useFind`
+
+The parts of a find bar: the fields, toggles, count and buttons. They render no styles and show state in ARIA and `data-*` attributes.
+
+<ComponentPreview code={partsDemo}>
+  <FindPartsDemo />
+</ComponentPreview>
+
+Install the parts alone:
+
+<PackageManagers install="@editor-components/find @editor-components/react @editor-components/core @base-ui/react" />
+
+#### Anatomy
+
+Arrange the parts:
+
+```tsx
+import { Find, useFind } from "@editor-components/find/react";
+
+function MyFindBar() {
+  const find = useFind();
+  if (!find.open) return null;
+  return (
+    <Find.Root value={find}>
+      <Find.Input />
+      <Find.Toggle option="caseSensitive" />
+      <Find.Toggle option="wholeWord" />
+      <Find.Toggle option="regexp" />
+      <Find.Count />
+      <Find.Previous />
+      <Find.Next />
+      <Find.Close />
+      <Find.ReplaceInput />
+      <Find.Replace />
+      <Find.ReplaceAll />
+    </Find.Root>
+  );
+}
+```
+
+#### Hook
+
+```tsx
+import { useFind } from "@editor-components/find/react";
+
+const find = useFind();
+```
+
+<PropsTable rows={api.useFindResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.findParts} />
+
+#### Root
+
+A search landmark that holds the replacement text and announces the count, with `data-open`, `data-empty` and `data-invalid`.
+
+<PropsTable rows={api.findRootProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findRootData} />
+
+<PartCssVars rows={api.findRootCssVars} />
+
+#### Input
+
+The find field. Enter goes to the next match, Shift-Enter the previous. It takes focus, text selected, on each ⌘F.
+
+<PropsTable rows={api.findInputProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findInputData} />
+
+<PartCssVars rows={api.findInputCssVars} />
+
+#### ReplaceInput
+
+The replace field. Enter replaces the current match, and ⌘Enter replaces all matches.
+
+<PropsTable rows={api.findReplaceInputProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findReplaceInputData} />
+
+<PartCssVars rows={api.findReplaceInputCssVars} />
+
+#### Count
+
+"3 of 12", "No results", or nothing without a query. `data-empty` while nothing matches. The Root announces the same text.
+
+<PropsTable rows={api.findCountProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findCountData} />
+
+<PartCssVars rows={api.findCountCssVars} />
+
+#### Next
+
+Goes to the next match, wrapping. Disabled with no matches.
+
+<PropsTable rows={api.findNextProps} />
+
+#### Previous
+
+Goes to the previous match, wrapping. Disabled with no matches.
+
+<PropsTable rows={api.findPreviousProps} />
+
+#### Replace
+
+Replaces the current match. Disabled with no matches.
+
+<PropsTable rows={api.findReplaceProps} />
+
+#### ReplaceAll
+
+Replaces every match as one undo step. Disabled with no matches.
+
+<PropsTable rows={api.findReplaceAllProps} />
+
+#### Close
+
+Closes find and returns focus to the text, with the current match selected.
+
+<PropsTable rows={api.findCloseProps} />
+
+#### Toggle
+
+Turns an option on or off: Base UI's `Toggle`, with `aria-pressed`, `data-pressed` and `data-selected` while on.
+
+<PropsTable rows={api.findToggleProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.findToggleData} />
+
+<PartCssVars rows={api.findToggleCssVars} />

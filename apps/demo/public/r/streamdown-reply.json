@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "streamdown-reply",
+  "title": "Streamdown Reply",
+  "description": "An assistant's reply parsed and streamed by Streamdown and drawn by the editor's content styles: the code block header with its language and Copy, links and tables, so a reply looks like a Message. For AiChat's renderReply.",
+  "dependencies": [
+    "@editor-components/code-block@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "streamdown@^2.8.3"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "utils",
+    "@editor/ai-chat",
+    "@editor/editor-icons"
+  ],
+  "files": [
+    {
+      "path": "registry/streamdown-reply.tsx",
+      "content": "\"use client\";\n\nimport { codeBlock } from \"@editor-components/code-block\";\nimport { usePhrase } from \"@editor-components/react\";\nimport { useCopy } from \"@editor-components/react/utils\";\nimport type { ComponentProps } from \"react\";\nimport { Streamdown, type StreamdownProps } from \"streamdown\";\nimport { EditorIcons } from \"@/lib/editor-icons\";\nimport { cn } from \"@/lib/utils\";\n\n/** A fenced block drawn as a message's is: our code block header, with its language and Copy, over the code. */\nfunction CodeBlock({ language, code }: { language: string; code: string }) {\n  const { copied, copy } = useCopy();\n  const say = usePhrase();\n  const label = codeBlock.languageLabel(language) || say(\"Plain text\");\n  return (\n    <pre data-language={language || undefined}>\n      <div data-slot=\"code-header\">\n        <button type=\"button\" data-slot=\"code-language\" aria-label={say(\"Language: $1\", label)} aria-disabled>\n          {label}\n        </button>\n        <span data-slot=\"code-actions\">\n          <button type=\"button\" data-slot=\"code-copy\" data-copied={copied ? \"\" : undefined} aria-label={say(\"Copy code\")} onClick={() => copy(code)}>\n            {copied ? <EditorIcons.check className=\"size-4\" /> : <EditorIcons.copy className=\"size-4\" />}\n          </button>\n        </span>\n      </div>\n      <code spellCheck={false}>{code}</code>\n    </pre>\n  );\n}\n\n/**\n * Streamdown parses and streams; the editor's content styles draw. A tag named as a string renders\n * bare, without Streamdown's classes, so a reply looks as a `Message` does.\n */\nexport const streamdownComponents: StreamdownProps[\"components\"] = {\n  p: \"p\",\n  h1: \"h1\",\n  h2: \"h2\",\n  h3: \"h3\",\n  h4: \"h4\",\n  h5: \"h5\",\n  h6: \"h6\",\n  img: \"img\",\n  ul: \"ul\",\n  ol: \"ol\",\n  li: \"li\",\n  blockquote: \"blockquote\",\n  hr: \"hr\",\n  strong: \"strong\",\n  sup: \"sup\",\n  sub: \"sub\",\n  section: \"section\",\n  a: ({ node: _, ...props }) => <a {...props} target=\"_blank\" rel=\"noopener noreferrer\" />,\n  inlineCode: ({ node: _, ...props }) => <code {...props} />,\n  table: ({ node: _, ...props }) => (\n    <div data-node=\"table\">\n      <table {...props} />\n    </div>\n  ),\n  thead: \"thead\",\n  tbody: \"tbody\",\n  tr: \"tr\",\n  th: \"th\",\n  td: \"td\",\n  pre: ({ node }) => {\n    const code = node?.children[0];\n    if (code?.type !== \"element\") return null;\n    const [, language = \"\"] = /language-([^\\s,]+)/.exec(String(code.properties.className ?? \"\")) ?? [];\n    const text = code.children.map((child) => (child.type === \"text\" ? child.value : \"\")).join(\"\");\n    return <CodeBlock language={codeBlock.normalizeLanguage(language)} code={text.replace(/\\n$/, \"\")} />;\n  },\n};\n\n/**\n * An assistant's reply through Streamdown, inside the slots a `Message` has, so the message tokens\n * and content styles apply. Streamdown closes an open `**`, link or fence as it is drawn. For\n * `AiChat`'s `renderReply`: `(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />`.\n */\nexport function StreamdownReply({\n  markdown,\n  streaming,\n  className,\n  ...props\n}: Omit<ComponentProps<\"div\">, \"children\"> & {\n  /** The reply's Markdown so far. */\n  markdown: string;\n  /** More is still coming: the last block may be cut off, and a caret follows it. */\n  streaming: boolean;\n}) {\n  return (\n    <div data-slot=\"message\" data-streaming={streaming ? \"\" : undefined} className={cn(\"min-w-0\", className)} {...props}>\n      <Streamdown\n        data-slot=\"editor-content\"\n        // In place of Streamdown's space-y-4: the gap between blocks a message has.\n        className=\"cn-streamdown-reply-streamdown space-y-(--editor-block-gap) break-words\"\n        components={streamdownComponents}\n        isAnimating={streaming}\n      >\n        {markdown}\n      </Streamdown>\n    </div>\n  );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

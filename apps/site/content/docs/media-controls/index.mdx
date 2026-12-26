@@ -1,0 +1,185 @@
+---
+title: Media Controls
+description: A toolbar in a media block's corner and a picker under an empty block, used by the image, video and embed controls.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/media-controls.tsx?raw";
+import { MediaControlsDemo } from "@/pages/examples/media-controls/demo";
+import demo from "@/pages/examples/media-controls/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MediaControlsDemo />
+</ComponentPreview>
+
+The [Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/) cover picker use these parts. The toolbar sits in a media block's top corner on hover or selection. Alt+F10 focuses it, and Escape returns. The picker opens under an empty block, with Upload and Link tabs. Both are popovers built from your shadcn `Button` and `Input`.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/media-controls" />
+
+Adds `components/ui/media-controls.tsx`, plus your shadcn `button`, `input` and `popover` if you don't have them. It installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="media-controls" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="media-controls" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+A toolbar for one kind of media block, using the block's state from `@editor-components/media/react`:
+
+```tsx
+import { useMediaToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function AudioToolbar() {
+  const toolbar = useMediaToolbar("audio");
+  return (
+    <MediaToolbar toolbar={toolbar} label="Audio">
+      <MediaAlignMenu toolbar={toolbar} />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+## Composition
+
+```tsx
+import { mediaBlock } from "@editor-components/media";
+import { useMediaToolbar } from "@editor-components/media/react";
+import { useEditorView, usePopup } from "@editor-components/react";
+import {
+  MediaAlignMenu,
+  MediaCaptionButton,
+  MediaDeleteButton,
+  MediaLinkForm,
+  MediaPicker,
+  MediaReplaceButton,
+  MediaToolbar,
+  MediaUploadButton,
+  MediaViewOriginal,
+  mediaPickerActions,
+} from "@/components/ui/media-controls";
+
+function Controls() {
+  const toolbar = useMediaToolbar();
+  const picker = usePopup(mediaBlock.picker());
+  const { submit, upload } = mediaPickerActions(useEditorView(), picker);
+  return (
+    <>
+      <MediaToolbar toolbar={toolbar} label="Media">
+        <MediaAlignMenu toolbar={toolbar} sizes breakout />
+        <MediaCaptionButton toolbar={toolbar} />
+        <MediaViewOriginal href={toolbar.src} />
+        <MediaReplaceButton toolbar={toolbar} />
+        <MediaDeleteButton toolbar={toolbar} />
+      </MediaToolbar>
+      <MediaPicker
+        picker={picker}
+        label="Add a file"
+        tabs={[
+          { value: "upload", label: "Upload", content: <MediaUploadButton accept="*/*" label="Choose a file" onFile={upload} /> },
+          {
+            value: "link",
+            label: "Link",
+            content: <MediaLinkForm placeholder="Paste the link…" submitLabel="Add" error="That isn't a link." onSubmit={submit} />,
+          },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.mediaControlsParts} />
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### MediaToolbar
+
+<PropsTable rows={api.mediaToolbarProps} />
+
+### MediaPicker
+
+<PropsTable rows={api.mediaPickerProps} />
+
+### MediaPickerTab
+
+<PropsTable rows={api.mediaPickerTab} />
+
+### MediaLinkForm
+
+<PropsTable rows={api.mediaLinkFormProps} />
+
+### MediaUploadButton
+
+<PropsTable rows={api.mediaUploadButtonProps} />
+
+### MediaToolbarButton
+
+<PropsTable rows={api.mediaToolbarButtonProps} />
+
+### MediaAlignMenu
+
+<PropsTable rows={api.mediaAlignMenuProps} />
+
+### MediaCaptionButton
+
+<PropsTable rows={api.mediaCaptionButtonProps} />
+
+### MediaViewOriginal
+
+<PropsTable rows={api.mediaViewOriginalProps} />
+
+### MediaReplaceButton
+
+<PropsTable rows={api.mediaReplaceButtonProps} />
+
+### MediaDeleteButton
+
+<PropsTable rows={api.mediaDeleteButtonProps} />
+
+### MediaPickerTabs
+
+<PropsTable rows={api.mediaPickerTabsProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="media-controls" />

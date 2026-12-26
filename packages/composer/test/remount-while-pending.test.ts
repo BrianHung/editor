@@ -1,0 +1,44 @@
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { EditorView } from "prosemirror-view";
+import { afterEach, expect, test } from "vitest";
+import { composer } from "../src";
+
+const views: EditorView[] = [];
+afterEach(() => {
+  for (const v of views.splice(0)) v.destroy();
+});
+const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
+const mount = (state: EditorView["state"]) => {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const view = new EditorView(place, { state, dispatchTransaction });
+  views.push(view);
+  return view;
+};
+
+// A box in a popover that closes as it sends (an "Ask AI" box), its state kept by the app:
+// the first view is destroyed before onSend settles, so its settle is dropped (`view.isDestroyed`),
+// and the view mounted next on the same state never hears that the send settled. `pending` stays
+// set for good: nothing can be sent from the box again.
+test("a box remounted while pending can send once settled", async () => {
+  let resolve!: () => void;
+  const first = mount(createState([composer(), basicSetup()]));
+  composer.connect(first, { onSend: () => new Promise<void>((r) => (resolve = r)) });
+  first.dispatch(first.state.tr.insertText("hello"));
+  composer.send(first.state, first.dispatch, first);
+  await flush();
+  expect(composer.isSending(first.state)).toBe(true);
+  const state = first.state;
+  first.destroy();
+  resolve();
+  await flush();
+
+  const second = mount(state);
+  composer.connect(second, { onSend: () => {} });
+  await flush();
+  second.dispatch(second.state.tr.insertText("again"));
+  expect(composer.isSending(second.state)).toBe(false);
+  expect(composer.isSendable(second.state)).toBe(true);
+});

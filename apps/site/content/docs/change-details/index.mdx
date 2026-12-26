@@ -1,0 +1,101 @@
+---
+title: Change details
+description: Why a value changed, and how to refuse the change before it applies.
+---
+
+Every listener in the editor hears a new value together with its details: why it changed, the DOM event behind it, and `cancel()`. The editor asks its listeners before it applies a change, so a listener that cancels keeps the old value, and no listener after it hears the new one.
+
+## Reasons
+
+`details.reason` says what started the change.
+
+| Reason | What started it |
+|---|---|
+| `"keyboard"` | A key and its command, such as Enter or ⌘B. |
+| `"input"` | Typing, including composition with an input method. |
+| `"paste"` | A paste. |
+| `"drop"` | A drop. |
+| `"cut"` | A cut. |
+| `"pointer"` | A click, a tap or a drag, including a selection made with the pointer. |
+| `"remote"` | Another peer's edit, through a collaboration binding. |
+| `"imperative"` | Code, with no person behind it. |
+
+The editor tags each transaction made while it handles a DOM event with that event's reason, so a reason is known where the change starts, not guessed afterwards. `details.event` is the DOM event, when there is one. A feature can give its own reason, such as `"focus-out"`, with `markSource(tr, { reason })`, and a command that takes a source passes it on.
+
+The reasons are one flat set of names, so a listener compares them directly: `details.reason === "paste"`.
+
+## Refusing a change
+
+Call `details.cancel()` to refuse a change. The value stays as it was.
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const extension = basicSetup();
+
+export function ShortNote() {
+  return (
+    <Editor.Root
+      extensions={extension}
+      onDocChange={(doc, details) => {
+        if (details.reason === "paste" && doc.textContent.length > 280) details.cancel();
+      }}
+    >
+      <Editor.Content aria-label="Note" />
+    </Editor.Root>
+  );
+}
+```
+
+A feature's listener refuses only its own change. Canceling `onOpenChange` keeps a list closed; when the same keystroke also edits the document, the edit is kept, and only the list stays as it was.
+
+```ts
+import { autocompletion } from "@editor-components/autocomplete";
+
+const menu = autocompletion({
+  onOpenChange: (open, details) => {
+    if (open && details.reason === "remote") details.cancel();
+  },
+});
+```
+
+`onStateChange` and `onDocChange` on `Editor.Root` refuse the whole dispatch, as a transaction filter would.
+
+## Order
+
+Listeners are asked in precedence order: each feature's listeners first, then `Editor.Root`'s `onStateChange` and `onDocChange`. A change one listener cancels reaches none after it. A listener hears a change before it applies, so it must not dispatch; use `useEffectListener` or a transaction listener to act after a change.
+
+## Your own values
+
+`changeListener(key, select, listener)` from `@editor-components/core` hears a value your plugin keeps in its state, with the same details. `select` reads the value from the plugin's state, and returns `undefined` where there is none. The plugin's `apply` asks `isChangeCanceled(tr, key, { value, next, before, after })`, which tells the listeners what it is about to make; where one cancels, it keeps the old value. The transaction applies once, and the rest of it (its edit, its selection) is kept.
+
+```ts
+import { changeListener, isChangeCanceled, plugin, StateEffect } from "@editor-components/core";
+import { Plugin, PluginKey } from "prosemirror-state";
+
+/** Which side panel is open, or null. */
+export const openPanel = StateEffect.define<string | null>({ name: "openPanel" });
+const key = new PluginKey<string | null>("panel");
+
+const panel = plugin.of(
+  new Plugin<string | null>({
+    key,
+    state: {
+      init: () => null,
+      apply: (tr, value, before, after) => {
+        const next = StateEffect.valuesOf(tr, openPanel).at(-1) ?? value;
+        return isChangeCanceled(tr, key, { value, next, before, after }) ? value : next;
+      },
+    },
+  }),
+);
+
+/** The panel, which only the person opens: a panel another peer's change opens stays closed. */
+export const panels = [
+  panel,
+  changeListener(key, (name) => name, (name, details) => {
+    if (name && details.reason === "remote") details.cancel();
+  }),
+];
+```

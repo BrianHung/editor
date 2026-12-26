@@ -1,0 +1,191 @@
+---
+title: Streaming replies
+description: Renders a streaming reply with Streamdown, styled like a Message. Copy to composer pastes it back into the box.
+---
+
+import * as api from "@/docs/api";
+import { StreamdownDemo } from "@/pages/examples/streamdown/demo";
+import demo from "@/pages/examples/streamdown/demo.tsx?raw";
+import reply from "@/registry/streamdown-reply.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <StreamdownDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/streamdown-reply" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Add the AI chat.">
+
+Install [AI Chat](/docs/ai-chat/) first. A reply renders in `AiChat`'s `renderReply`.
+
+</Step>
+
+<Step title="Install the following dependencies:">
+
+<RegistryInstall items="streamdown-reply" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={12}>
+  <Code title="components/streamdown-reply.tsx" label="streamdown-reply.tsx" code={reply} />
+</CodeTabs>
+
+<RegistryNeeds items="streamdown-reply" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/mock-chat-transport" />
+
+## Usage
+
+```tsx
+import { DefaultChatTransport } from "ai";
+import { AiChat } from "@/components/ai-chat";
+import { StreamdownReply } from "@/components/streamdown-reply";
+
+<AiChat
+  transport={new DefaultChatTransport({ api: "/api/chat" })}
+  renderReply={(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />}
+/>;
+```
+
+`StreamdownReply` renders `Streamdown` inside the same slots as a [Message](/docs/message/) (`[data-slot=message]`, then `[data-slot=editor-content]`), so it looks the same as a `Message` turn.
+
+## Examples
+
+### Components
+
+Streamdown takes a `components` map. A tag given as a string renders a bare element, so the editor's content styles apply:
+
+```tsx
+import type { StreamdownProps } from "streamdown";
+
+const components: StreamdownProps["components"] = {
+  p: "p",
+  li: "li",
+  strong: "strong",
+  a: ({ node: _, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+  inlineCode: ({ node: _, ...props }) => <code {...props} />,
+  table: ({ node: _, ...props }) => (
+    <div data-node="table">
+      <table {...props} />
+    </div>
+  ),
+};
+```
+
+- **Headings, images and footnotes** (`h1`–`h6`, `img`, `sup`, `sub`, `section`) are bare elements too, so Streamdown's classes and buttons don't show.
+- **Links** are bare `a` elements, styled as editor links.
+- **Tables** sit in `[data-node=table]`, the editor's table scroll area, with its borders, header row and column widths.
+- **Code blocks** replace `pre`, reading the language and code from the fence's HAST `node`. They render the same markup as a `Message` code block: a `[data-slot=code-header]` with the language and Copy. `codeBlock.languageLabel` from `@editor-components/code-block` turns `ts` into TypeScript, and `useCopy` from `@editor-components/react/utils` holds the Copy state.
+
+```tsx
+import { codeBlock } from "@editor-components/code-block";
+import { useCopy } from "@editor-components/react/utils";
+import type { StreamdownProps } from "streamdown";
+
+function CodeBlock({ language, code }: { language: string; code: string }) {
+  const { copied, copy } = useCopy();
+  return (
+    <pre data-language={language || undefined}>
+      <div data-slot="code-header">
+        <button type="button" data-slot="code-language" aria-disabled>
+          {codeBlock.languageLabel(language) || "Plain text"}
+        </button>
+        <span data-slot="code-actions">
+          <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label="Copy code" onClick={() => copy(code)}>
+            Copy
+          </button>
+        </span>
+      </div>
+      <code>{code}</code>
+    </pre>
+  );
+}
+
+const components: StreamdownProps["components"] = {
+  pre: ({ node }) => {
+    const code = node?.children[0];
+    if (code?.type !== "element") return null;
+    const [, language = ""] = /language-([^\s,]+)/.exec(String(code.properties.className ?? "")) ?? [];
+    const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+    return <CodeBlock language={codeBlock.normalizeLanguage(language)} code={text.replace(/\n$/, "")} />;
+  },
+};
+```
+
+### Streaming
+
+Streamdown closes incomplete Markdown before parsing (`parseIncompleteMarkdown`, on by default), so an open `**`, link or fence renders closed. Pass `isAnimating` while the reply streams:
+
+```tsx
+import { Streamdown } from "streamdown";
+
+function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }) {
+  return <Streamdown isAnimating={streaming}>{markdown}</Streamdown>;
+}
+```
+
+Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the message's block gap, `space-y-(--editor-block-gap)`.
+
+### Copy to composer
+
+`CopyToComposer`, from `ai-chat.tsx`, pastes a reply into the box. `markdownSlice` parses it as an open slice, so it joins a draft at the cursor:
+
+```tsx
+import { markdownSlice } from "@editor-components/markdown";
+import { useCommand } from "@editor-components/react";
+import { useComposer } from "@/components/message-composer";
+import { Button } from "@/components/ui/button";
+
+function CopyToComposer({ markdown: reply }: { markdown: string }) {
+  const run = useCommand();
+  const { focus } = useComposer();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => {
+        run((state, dispatch) => (dispatch?.(state.tr.replaceSelection(markdownSlice(state, reply)).scrollIntoView()), true));
+        focus();
+      }}
+    >
+      Copy to composer
+    </Button>
+  );
+}
+```
+
+Code blocks, quotes, lists, bold and links arrive as nodes; a table stays Markdown, one paragraph per row. The button works anywhere inside the box's `Editor.Root`, which in `AiChat` is the whole conversation.
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### StreamdownReply [#streamdown-reply]
+
+<PropsTable rows={api.streamdownReplyProps} />

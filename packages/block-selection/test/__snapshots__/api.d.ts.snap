@@ -1,0 +1,58 @@
+// .
+import { Reader, Command, Extension } from "@editor-components/core";
+import { ResolvedPos, Node } from "prosemirror-model";
+import { Selection, SelectionBookmark } from "prosemirror-state";
+import { Mappable } from "prosemirror-transform";
+import { BlockRange } from "@editor-components/extensions/block-actions";
+declare class BlockSelection extends Selection {
+    readonly origin: number;
+    constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number);
+    static create(doc: Node, anchor: number, head?: number): BlockSelection;
+    static between($anchor: ResolvedPos, $head: ResolvedPos): BlockSelection | null;
+    static fromRange(doc: Node, range: {
+        from: number;
+        to: number;
+    }): BlockSelection;
+    get anchorBlock(): number;
+    get headBlock(): number;
+    get blocks(): {
+        node: Node;
+        pos: number;
+    }[];
+    map(doc: Node, mapping: Mappable): Selection;
+    eq(other: Selection): boolean;
+    toJSON(): {
+        type: string;
+        anchor: number;
+        head: number;
+        origin?: number | undefined;
+    };
+    static fromJSON(doc: Node, json: {
+        anchor?: unknown;
+        head?: unknown;
+        origin?: unknown;
+    }): BlockSelection;
+    getBookmark(): SelectionBookmark;
+}
+declare const isBlockSelection: (selection: Selection) => selection is BlockSelection;
+interface SelectedBlocks extends BlockRange {
+    count: number;
+}
+declare const selectedBlocksOf: Reader<SelectedBlocks | null>;
+declare const keepBlockSelection: (command: Command) => Command;
+interface BlockSelectionOptions {
+    marquee?: boolean | undefined;
+    margin?: number | undefined;
+    typingReplaces?: boolean | undefined;
+    announce?: boolean | undefined;
+}
+declare function blockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): Extension;
+declare namespace blockSelection {
+    var moveUp: Command.Named;
+    var moveDown: Command.Named;
+    var extendUp: Command.Named;
+    var extendDown: Command.Named;
+    var selectAll: Command.Named;
+    var toggle: Command.Named;
+}
+export { BlockSelection, type BlockSelectionOptions, type SelectedBlocks, blockSelection, isBlockSelection, keepBlockSelection, selectedBlocksOf };

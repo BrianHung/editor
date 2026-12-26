@@ -1,0 +1,33 @@
+/*
+ * A look as an app outside the packages writes one: shadcn's variables and the editor's own tokens,
+ * set on the app's own root, with no selector into a part, and its dark values under the app's
+ * `.dark`. The token-look e2e test holds it to that, and checks each part draws it.
+ */
+.token-look {
+  color-scheme: light;
+  --foreground: #3b2f2a;
+  --muted-foreground: #8a7a6d;
+  --primary: #b4532a;
+  --border: #e6d9c8;
+  --radius: 2px;
+  --muted: #f3ebe0;
+  --popover: #fffaf2;
+  --popover-foreground: #3b2f2a;
+  --accent: #f1e4d3;
+  --accent-foreground: #3b2f2a;
+  --font-sans: Georgia, serif;
+  --editor-font-size: 17px;
+}
+
+.dark .token-look {
+  color-scheme: dark;
+  --foreground: #ede3d6;
+  --muted-foreground: #a8988a;
+  --primary: #e07b4f;
+  --border: #4a3d33;
+  --muted: #2e2520;
+  --popover: #241d19;
+  --popover-foreground: #ede3d6;
+  --accent: #3a2e26;
+  --accent-foreground: #ede3d6;
+}

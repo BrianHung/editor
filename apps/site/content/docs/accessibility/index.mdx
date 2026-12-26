@@ -1,0 +1,38 @@
+---
+title: Accessibility
+description: How the editor works with a keyboard and a screen reader, and the keys for its own interactions.
+---
+
+import * as api from "@/docs/api";
+
+Menus, popovers, dialogs, comboboxes and toolbars use [Base UI](https://base-ui.com) and [React Aria](https://react-spectrum.adobe.com/react-aria/), with their focus management, roles and keyboard behavior. Arrow keys move through a menu, and Escape closes it and returns focus. This page covers the editor's own interactions.
+
+The text is a `role="textbox"` with `aria-multiline` and an `aria-label`, which you can override. In a read-only mode it has `aria-readonly="true"` and stays focusable. Option lists announce their count as it changes ("Blocks, 12 results"). Buttons with keys list them in `aria-keyshortcuts`.
+
+A control drawn in the text, such as a code block's Language button or a toggle's arrow, keeps the keys pressed on it: Enter and Space press it, and the editor's keys don't run.
+
+## Keyboard
+
+⌘ is Ctrl on Windows and Linux. Every key below runs a named command. [Keymap](/docs/keymap/) shows how to move or remove one.
+
+### Slash menu and other menus at the caret
+
+<AttrTable head={["Key", "What it does"]} rows={api.completionKeys} />
+
+### Turn into
+
+<AttrTable head={["Key", "What it does"]} rows={api.turnIntoKeys} />
+
+### Block handle
+
+<AttrTable head={["Key", "What it does"]} rows={api.blockHandleKeys} />
+
+### Block selection
+
+<AttrTable head={["Key", "What it does"]} rows={api.blockSelectionKeys} />
+
+### Message composer
+
+<AttrTable head={["Key", "What it does"]} rows={api.composerKeys} />
+
+Component pages list the keys for their own blocks: [Table](/docs/table/), [Math](/docs/math/), [Code Block](/docs/code-block/), [Columns](/docs/columns/) and [Find](/docs/find/).

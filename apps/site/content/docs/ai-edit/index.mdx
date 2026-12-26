@@ -1,0 +1,145 @@
+---
+title: AI Edit
+description: Ask AI to edit a selection. Pick or type an edit, watch the reply stream in, then replace the selection, insert below, try again or discard.
+---
+
+import * as api from "@/docs/api";
+import { AiEditDemo } from "@/pages/examples/ai-edit/demo";
+import demo from "@/pages/examples/ai-edit/demo.tsx?raw";
+import edit from "@/registry/ai-edit.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <AiEditDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/ai-edit" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="ai-edit" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ai-edit.tsx" label="ai-edit.tsx" code={edit} />
+</CodeTabs>
+
+<RegistryNeeds items="ai-edit" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/mock-chat-transport @editor/page-editor" />
+
+## Usage
+
+```tsx
+import { DefaultChatTransport } from "ai";
+import { AiEdit } from "@/components/ai-edit";
+import { PageEditor } from "@/components/page-editor";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+
+const transport = new DefaultChatTransport({ api: "/api/edit" });
+
+<PageEditor.Root>
+  <PageEditor.Content />
+  <AiEdit transport={transport}>
+    <BubbleToolbar actions={<AiEdit.Trigger />} />
+  </AiEdit>
+</PageEditor.Root>;
+```
+
+`AiEdit.Trigger` is the Ask AI button in the formatting toolbar, enabled when there is an editable selection. It opens an [editor menu](/docs/editor-menu/) with a field and a list of edits. Typing filters the list and adds an Ask AI item for the typed text. The editor needs Markdown rules, which `pageSetup()` includes.
+
+## Examples
+
+### How it works
+
+- **Asking.** `useChat` sends the instruction, a blank line, then the selection as Markdown (`aiEditPrompt`, `selectionMarkdown`).
+- **The reply** streams in below the selection as a [Message](/docs/message/). Stop ends it.
+- **Replace selection** and **Insert below** parse the reply as nodes (`insertMarkdown`). Replace keeps the paragraph around the selection. Insert below adds the reply's blocks after the selection's block. Both appear once a complete reply has text.
+- **A failed request** shows its error, with Try again and Discard.
+- **Try again** calls `regenerate()`, and the field asks a follow-up. **Discard** and Escape close the menu and return focus.
+
+The route reads the instruction and the selection from the last message:
+
+```ts title="app/api/edit/route.ts"
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+
+export async function POST(request: Request) {
+  const { messages }: { messages: UIMessage[] } = await request.json();
+  const result = streamText({
+    model: "openai/gpt-5-mini",
+    system: "The user's message is an instruction, a blank line, then Markdown. Reply with only the edited Markdown.",
+    messages: await convertToModelMessages(messages),
+  });
+  return result.toUIMessageStreamResponse();
+}
+```
+
+A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
+
+### Edits
+
+`edits` sets the list shown before typing. The default is `aiEdits`:
+
+```tsx
+import { DefaultChatTransport } from "ai";
+import { aiEdits, AiEdit } from "@/components/ai-edit";
+
+const transport = new DefaultChatTransport({ api: "/api/edit" });
+
+<AiEdit transport={transport} edits={[...aiEdits, "Translate to French"]}>
+  …
+</AiEdit>;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### AiEdit
+
+<PropsTable rows={api.aiEditProps} />
+
+### Functions
+
+From `ai-edit.tsx`, for a menu of your own:
+
+<AttrTable
+  head={["Function", "What it does"]}
+  rows={[
+    ["`selectionMarkdown(state)`", "The selection as Markdown, by the editor's rules."],
+    ["`aiEditPrompt(instruction, selection)`", "The message sent: the instruction, a blank line, the selection."],
+    ["`insertMarkdown(view, text, where)`", "Reads `text` with the editor's rules and puts it in place of the selection (`\"replace\"`) or after its block (`\"below\"`). Empty text changes nothing."],
+    ["`replyActions(status, reply)`", "What a reply offers: Replace and Insert below once it is in and has text; Try again and Discard always."],
+    ["`textOf(message)`", "A `UIMessage`'s text parts, joined."],
+  ]}
+/>
+
+### AiEdit.Trigger
+
+<PropsTable rows={api.aiEditTriggerProps} />

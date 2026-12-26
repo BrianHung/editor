@@ -1,0 +1,49 @@
+---
+title: Copy and Paste
+description: Paste from and copy to Google Docs, Word, Notion and web pages.
+---
+
+`clipboard()` reads what other apps put on the clipboard and writes what they can read. `basicSetup()` includes it. To add it on its own:
+
+```ts title="editor.ts"
+import { clipboard } from "@editor-components/extensions/clipboard";
+```
+
+## Pasting in
+
+| From | What comes in |
+| --- | --- |
+| Google Docs | Headings, marks and links without the bold and underline Docs writes on them, nested lists, to-dos, tables with merged cells, code from monospace lines |
+| Word (desktop and web) | Numbered and bulleted lists nested by level, without the markers Word draws; headings; tables; code from monospace lines |
+| Notion | To-dos, toggles, callouts, colors, code with its language and tables with a header row, read from Notion's own clipboard data; to-dos and callouts from its HTML alone |
+| GitHub and web pages | Task lists as to-dos, code with its language, `<details>` as a toggle list |
+
+⌘⇧V pastes plain text. A table cell with several paragraphs keeps them as lines. HTML copied from the editor pastes back unchanged.
+
+## Colors
+
+Pasted colors are dropped, because a document stores colors by palette name. `color.matchPalette` keeps them, mapped to the nearest palette color. It still drops black and white text, white backgrounds and distant hues:
+
+```ts title="editor.ts"
+import { color } from "@editor-components/extensions/color";
+import { palette } from "@/components/ui/color-palette";
+
+// In your copy of basicSetup's features, in place of color():
+color({ paste: color.matchPalette(palette) });
+```
+
+## Copying out
+
+Copied HTML has lists as `<ul>` and `<ol>`, to-dos as checkbox lists, code as `<pre><code class="language-…">`, and tables with `<th>` header cells. Copied plain text separates blocks with a blank line. With `markdownCopy()` from `@editor-components/markdown`, plain text is Markdown, as `markdownOf(state).serialize` writes it.
+
+Colors are copied as CSS variables. For apps without your CSS, pass your palette to copy the color values:
+
+```ts title="editor.ts"
+import { clipboard } from "@editor-components/extensions/clipboard";
+import { palette } from "@/components/ui/color-palette";
+
+// In your copy of basicSetup's features, in place of clipboard():
+clipboard({ colors: { palette, scheme: "light" } });
+```
+
+Some apps read less: Google Docs pastes checkbox lists as bullets.

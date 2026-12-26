@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-menu",
+  "title": "Model Menu",
+  "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "@editor-components/react@1.0.0-alpha.1",
+    "@handlewithcare/react-prosemirror@4.0.2"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "utils",
+    "@editor/editor-menu",
+    "@editor/editor-icons"
+  ],
+  "files": [
+    {
+      "path": "registry/model-menu.tsx",
+      "content": "// claude's copy of registry/model-menu.tsx, written by `npm run build:styles` from it and registry/styles/claude.ts: edit those.\n\"use client\";\n\nimport { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup } from \"@base-ui/react/radio-group\";\nimport { usePhrase } from \"@editor-components/react\";\nimport { type ComponentProps, type ReactNode, useEffect, useRef } from \"react\";\nimport { EditorMenuRadioGroup, EditorMenuRadioItem } from \"@/components/ui/editor-menu\";\nimport { EditorIcons } from \"@/lib/editor-icons\";\nimport { cn } from \"@/lib/utils\";\nimport { useMergedDOMRefs } from \"@handlewithcare/react-prosemirror\";\n\n/** A model, or any one of a few choices like it: a mode, an effort. */\nexport interface ModelOption {\n  id: string;\n  label: ReactNode;\n  /** Under the label, and wrapping: what it is for, or a note (\"Leaving on December 23\"). */\n  description?: ReactNode | undefined;\n  /** Beside the label: a pill (\"Recommended\"). */\n  aside?: ReactNode | undefined;\n}\n\n/** What a list of choices takes: the choices, the one in use, and what to do with another. */\nexport interface ModelChoicesProps {\n  options: readonly ModelOption[];\n  value: string;\n  onValueChange: (id: string) => void;\n  /** Classes for each choice's row. */\n  itemClassName?: string | undefined;\n}\n\n/** A choice's label, with its aside, over its description. */\nexport function ModelOptionLabel({ option, className, ...props }: Omit<ComponentProps<\"span\">, \"children\"> & { option: ModelOption }) {\n  return (\n    <span data-slot=\"model-menu-option\" className={cn(\"flex min-w-0 flex-1 flex-col whitespace-normal\", className)} {...props}>\n      <span className=\"flex items-center gap-2\">\n        {option.label}\n        {option.aside}\n      </span>\n      {option.description && (\n        <span data-slot=\"model-menu-option-description\" className=\"text-muted-foreground group-data-highlighted/item:focus-visible:text-inherit text-[length:13px] leading-4.25\">\n          {option.description}\n        </span>\n      )}\n    </span>\n  );\n}\n\n/** The choices as a menu's radio rows, the one in use checked: in an `EditorMenuContent`. */\nexport function ModelMenuItems({\n  options,\n  value,\n  onValueChange,\n  itemClassName,\n  ...props\n}: Omit<ComponentProps<typeof EditorMenuRadioGroup>, \"value\" | \"onValueChange\" | \"children\"> & ModelChoicesProps) {\n  return (\n    <EditorMenuRadioGroup data-slot=\"model-menu\" value={value} onValueChange={(id: string) => onValueChange(id)} {...props}>\n      {options.map((option) => (\n        <EditorMenuRadioItem key={option.id} value={option.id} className={itemClassName}>\n          <ModelOptionLabel option={option} />\n        </EditorMenuRadioItem>\n      ))}\n    </EditorMenuRadioGroup>\n  );\n}\n\n/**\n * The choices as a radio group of their own, for a panel that isn't a menu, a check on the one in\n * use. It takes focus on that one as it mounts, for the arrows to move from.\n */\nexport function ModelList({\n  options,\n  value,\n  onValueChange,\n  itemClassName,\n  className,\n  ref,\n  ...props\n}: Omit<ComponentProps<typeof RadioGroup>, \"value\" | \"onValueChange\" | \"children\"> & ModelChoicesProps) {\n  const list = useRef<HTMLDivElement>(null);\n  const listRef = useMergedDOMRefs(list ?? null, ref ?? null);\n  const say = usePhrase();\n  useEffect(() => {\n    list.current?.querySelector<HTMLElement>(\"[aria-checked=true]\")?.focus();\n  }, []);\n  return (\n    <RadioGroup\n      ref={listRef}\n      data-slot=\"model-menu-list\"\n      aria-label={say(\"Model\")}\n      value={value}\n      onValueChange={(id) => onValueChange(String(id))}\n      className={cn(\"flex flex-col\", className)}\n      {...props}\n    >\n      {options.map((option) => (\n        <Radio.Root key={option.id} value={option.id} className={cn(\"flex items-center gap-2 text-left\", itemClassName)}>\n          <ModelOptionLabel option={option} />\n          <Radio.Indicator className=\"flex size-4 items-center justify-center\">\n            <EditorIcons.check className=\"size-3.5\" />\n          </Radio.Indicator>\n        </Radio.Root>\n      ))}\n    </RadioGroup>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

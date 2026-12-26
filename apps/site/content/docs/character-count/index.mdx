@@ -1,0 +1,68 @@
+---
+title: Character Count
+description: Counts characters and words in the document or selection, with optional limits.
+---
+
+import * as api from "@/docs/api";
+import { CharacterCountDemo } from "@/pages/examples/character-count/demo";
+import demo from "@/pages/examples/character-count/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <CharacterCountDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/character-count" />
+
+## Usage
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { characterCount, characterCountOf } from "@editor-components/character-count";
+import { useEditorState } from "@editor-components/react";
+
+const extension = [basicSetup(), characterCount({ maxCharacters: 280 })];
+
+function Count() {
+  const { characters, words, selection, maxCharacters } = useEditorState(characterCountOf);
+  return <span>{selection ? `${selection.words} of ${words} words` : `${characters} of ${maxCharacters}`}</span>;
+}
+```
+
+`characterCountOf` is a reader with its own equality: `useEditorState(characterCountOf)` re-renders only when a count or limit changes, and outside React `characterCountOf(state)` gives the same. `characterCount.countText(doc, range?)` and `characterCount.selectionOf(state)` work without the extension.
+
+- Characters count as people see them: an emoji or an accented letter is one.
+- Words follow the language's word breaks, so languages without spaces count correctly.
+- A mention counts as its label (`@Ada`) and an equation as its source. A line break is one character. Images and dividers count as nothing.
+
+`maxCharacters` and `maxWords` set limits. Typing stops at a limit, and a paste that would pass it is refused whole. Changes that don't add to a count already over its limit are allowed, so people can shorten a long document. Other peers' changes and input method composition are never refused.
+
+## Composition
+
+There are no parts. Read `characterCountOf` anywhere inside `Editor.Root`:
+
+```tsx
+import { characterCountOf } from "@editor-components/character-count";
+import { Editor, useEditorState } from "@editor-components/react";
+
+function Count() {
+  const { characters, maxCharacters } = useEditorState(characterCountOf);
+  return <span aria-live="polite">{maxCharacters === null ? characters : `${characters} / ${maxCharacters}`}</span>;
+}
+
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" />
+  <Count />
+</Editor.Root>;
+```
+
+## API Reference
+
+### characterCount
+
+<PropsTable rows={api.characterCountOptions} />
+
+### characterCountOf
+
+<PropsTable rows={api.useCharacterCountResult} />

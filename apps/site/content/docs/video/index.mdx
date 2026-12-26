@@ -1,0 +1,169 @@
+---
+title: Video
+description: Uploaded or linked video files in the browser's player, with a caption, alignment and width.
+---
+
+import * as api from "@/docs/api";
+import { VideoDemo } from "@/pages/examples/video/demo";
+import demo from "@/pages/examples/video/demo.tsx?raw";
+import source from "@/registry/video-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <VideoDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/video-controls" />
+
+Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs their packages.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="video-controls" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/video-controls.tsx" label="video-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+<RegistryNeeds items="video-controls" />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Packages">
+
+<PackageManagers install="@editor-components/media" />
+
+The package has the image, video and file nodes, their uploads and commands, without React. `@editor-components/media/react` adds their views and `useMediaToolbar`, which `useMediaToolbar("video")` limits to videos; the picker is `usePopup(mediaBlock.picker("video"))`.
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/embed-controls @editor/embed-provider-loom @editor/embed-provider-vimeo @editor/embed-provider-youtube @editor/slash-menu" />
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { basicSetup } from "@editor-components/basic";
+import { video } from "@editor-components/media/react";
+import { VideoControls } from "@/components/ui/video-controls";
+
+const extension = [
+  basicSetup(),
+  video({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
+];
+```
+
+```tsx
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" />
+  <VideoControls />
+</Editor.Root>
+```
+
+Without `upload`, files become `data:` URLs stored in the document. Videos are large, so pass your own `upload`.
+
+<AttrTable head={["Input", "Result"]} rows={api.videoInput} />
+
+The node is `video`, and its caption is its inline content. Its attributes are `src`, `poster`, `title`, `width`, `align`, `aspectRatio`, `layout` and `upload` (see [Media blocks](#media-blocks)). In HTML it is `<figure data-node="video" data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`. A bare `<video>` also parses as one. Only `http(s)`, `blob:` and `data:video` sources play.
+
+A link to a video site is not a playable file. In the video picker, it becomes an embed when the editor has [Embed](/docs/embed/).
+
+## Composition
+
+A video has the same two layers as an [image](/docs/image/#composition). `VideoView` is a node view on the `MediaBlock` parts; `video({ component })` from `/react` takes your own. `VideoControls` is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useMediaToolbar("video")`:
+
+```tsx
+import { useMediaToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function MyVideoToolbar() {
+  const toolbar = useMediaToolbar("video");
+  return (
+    <MediaToolbar toolbar={toolbar} label="Video">
+      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+`VideoPicker` is `MediaPicker` with Upload and Link tabs, on `usePopup(mediaBlock.picker("video"))`.
+
+## Examples
+
+### Media blocks
+
+Images, videos, files and embeds are media blocks from `@editor-components/media`. Each is selected as a whole and has a source picker and the same keys. All but files have a caption, a width and an alignment.
+
+Three attributes place a media block:
+
+- `align` positions a block narrower than its column: `start`, `center` (the default) or `end`. The sides mirror on a right-to-left page.
+- `width` is CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for the natural width.
+- `layout` is `wide` or `full` on a page, set with `blockWidth.set` as for code blocks and columns.
+
+`aspectRatio` is width over height, so the block keeps its size before the file loads. The peer that inserts it reads it from the file or the link.
+
+A file uploads into a block already in the document. Its `upload` attribute holds the upload's id until it finishes, so every peer sees it uploading. The uploading peer also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block unchanged, with Retry on that peer. `useMediaToolbar` and `usePopup(mediaBlock.picker(kind))` work for every media block, and the `MediaBlock` parts draw your own.
+
+<DefList rows={api.mediaCommands} />
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### video
+
+<PropsTable rows={api.videoOptions} />
+
+### VideoPicker
+
+<PropsTable rows={api.videoPickerProps} />
+
+### VideoToolbar
+
+<PropsTable rows={api.videoToolbarProps} />
+
+### VideoControls [#video-controls]
+
+<PropsTable rows={api.videoControlsProps} />
+
+### Data attributes
+
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="video" />

@@ -1,0 +1,172 @@
+---
+title: Collaboration
+description: Several people editing one document with Yjs, Automerge or Loro, with each person's cursor and name.
+---
+
+import { CollaborationDemo } from "./demo";
+import yjs from "@/pages/examples/collaboration/yjs.tsx?raw";
+import automerge from "@/pages/examples/collaboration/automerge.tsx?raw";
+import loro from "@/pages/examples/collaboration/loro.tsx?raw";
+import peers from "@/pages/examples/collaboration/shared/peers.tsx?raw";
+
+Collaboration lets several people edit one document. Each CRDT library has a ProseMirror binding: plugins that `plugin.of` adds to an editor. `@editor-components/collaboration` adds other people's cursors, with names, colors and selections, and a list of who is present.
+
+Each example runs two editors joined by an in-memory network; in an app, that is your provider. Type in one to see your caret in the other. Turn one offline, edit both, then reconnect to merge.
+
+## Installation
+
+<PackageManagers install="@editor-components/collaboration" />
+
+Each adapter is its own entry point (`/yjs`, `/loro`, `/automerge`), with its libraries as optional peer dependencies.
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/file-block" />
+
+<PackageManagers install="@automerge/automerge-repo" />
+
+## Yjs
+
+[y-prosemirror](https://github.com/yjs/y-prosemirror) keeps the document in a `Y.XmlFragment`, and cursors in an `Awareness`. `yjsSync.cursors` is y-prosemirror's `yCursorPlugin` with this package's caret. Undo affects only this person's changes.
+
+<ComponentPreview code={yjs}>
+  <CollaborationDemo binding="yjs" />
+</ComponentPreview>
+
+```ts
+import { basicSetup } from "@editor-components/basic";
+import { yjsSync } from "@editor-components/collaboration/yjs";
+import { Awareness } from "y-protocols/awareness";
+import * as Y from "yjs";
+
+// The document and its people; your provider (a WebSocket, WebRTC) syncs both.
+const ydoc = new Y.Doc();
+const fragment = ydoc.getXmlFragment("prosemirror");
+const awareness = new Awareness(ydoc);
+
+const extension = [
+  basicSetup(),
+  yjsSync(fragment),
+  yjsSync.undo(),
+  yjsSync.cursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
+];
+```
+
+`yjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, and marks other peers' transactions as remote (see [Plugins that write](#plugins-that-write)). `yjsSync.undo(options?)` is y-prosemirror's `yUndoPlugin` as the editor's undo and redo (⌘Z, ⇧⌘Z, the Undo button), ahead of the editor's own history. It keeps its undo manager when the editor is reconfigured, such as a compartment that adds the connection. y-prosemirror applies a remote change as one step that replaces the document. `changedMapping(tr)` narrows it to the ranges that changed, so comments, folds and open menus stay in place.
+
+## Automerge
+
+[@automerge/prosemirror](https://github.com/automerge/automerge-prosemirror) keeps the document as text with block markers, through a handle such as automerge-repo's `DocHandle`. Cursors travel in automerge-repo's `Presence`. `automergeSync.cursors` sends this editor's selection as Automerge cursors and draws everyone else's.
+
+<ComponentPreview code={automerge}>
+  <CollaborationDemo binding="automerge" />
+</ComponentPreview>
+
+```ts
+import { Presence, Repo } from "@automerge/automerge-repo";
+import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
+import { automergeSync } from "@editor-components/collaboration/automerge";
+import { markSpecs, nodeSpecs } from "@editor-components/core";
+
+// Your repo syncs through its network adapter; the text lives at `path` in the document.
+const handle = new Repo().create({ text: "" });
+const path = ["text"];
+const presence = new Presence({ handle });
+presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
+
+const extension = [
+  nodeSpecs.of(adapter.schema.spec.nodes.toObject()),
+  markSpecs.of(adapter.schema.spec.marks.toObject()),
+  automergeSync({ handle, path, adapter }),
+  automergeSync.cursors({ handle, path, adapter, presence }),
+];
+```
+
+The binding defines its own schema, so the editor uses its nodes and marks. `automergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, and marks other peers' changes as remote.
+
+## Loro
+
+[loro-prosemirror](https://github.com/loro-dev/loro-prosemirror) keeps the document in a `LoroDoc`, and cursors in a `CursorEphemeralStore`. `loroSync.cursors` is its cursor plugin with this package's caret. `LoroUndoPlugin` undoes only this person's changes. Edits are recorded as text diffs, so words two people type offline at the same place can interleave.
+
+<ComponentPreview code={loro}>
+  <CollaborationDemo binding="loro" />
+</ComponentPreview>
+
+```ts
+import { basicSetup } from "@editor-components/basic";
+import { loroSync } from "@editor-components/collaboration/loro";
+import { plugin } from "@editor-components/core";
+import { LoroDoc } from "loro-crdt";
+import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin } from "loro-prosemirror";
+
+const doc = new LoroDoc() as LoroDocType;
+const store = new CursorEphemeralStore(doc.peerIdStr);
+
+const extension = [
+  basicSetup(),
+  loroSync({ doc }),
+  plugin.of(LoroUndoPlugin({ doc })),
+  loroSync.cursors({ store, user: { name: "Ada", color: "#2383e2" } }),
+];
+```
+
+## Cursors of your own
+
+With another binding, pass `collaborationCursors` each person's position in the current document. Between updates, their cursors move with each edit:
+
+```ts
+import { basicSetup } from "@editor-components/basic";
+import { collaborationCursors } from "@editor-components/collaboration";
+
+const extension = [basicSetup(), collaborationCursors()];
+
+collaborationCursors.set([{ id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 }])(view.state, view.dispatch);
+```
+
+## Presence
+
+`useEditorState(collaborationCursors.collaboratorsOf)` lists who else is present as `{ id, name, color }`, or null without cursors. The reader has its own equality, so it re-renders only when someone arrives, leaves, or changes name or color.
+
+## Styling and accessibility
+
+A name fades when its person is idle (`idleAfter`, 3000 ms by default) and returns on hover. The registry's `editor-text.ts` draws carets and selections in `--editor-collab-color`. Carets are `aria-hidden` and movement isn't announced, so list who is present as text from `collaborationCursors.collaboratorsOf`.
+
+## Plugins that write
+
+A plugin that writes in `appendTransaction`, such as one that adds ids, runs on every peer. It should skip other peers' edits, which `isRemoteTransaction(tr, state)` from `@editor-components/core/binding` identifies. The sync extensions mark them. Your own binding adds `remoteEffect` (`StateEffect.add(tr, remoteEffect.of(true))`), or registers its plugin key with the `remoteTransaction` facet.
+
+## Turning it on and off
+
+The binding is always present. The switch changes a [compartment](/docs/concepts/#compartments) holding the connection, a plugin whose view joins the network and leaves when destroyed:
+
+```tsx
+import { Compartment, type Extension } from "@editor-components/core";
+import { useExtension } from "@editor-components/react";
+
+// `binding` is one of the above; `connection` is a plugin whose view joins the network.
+declare const binding: Extension;
+declare const connection: Extension;
+
+const network = Compartment.define("network");
+const extension = [binding, network.of([])];
+
+// In the editor while the switch is on.
+function Online() {
+  useExtension(connection, { compartment: network });
+  return null;
+}
+```
+
+Keeping the binding offline lets the CRDT record every edit, so the copies merge on reconnect. Removing it would lose offline edits. The plugins are created once (`plugins ??= [...]`), so they keep their state when reconfigured.
+
+<CodeTabs collapse={10}>
+  <Code title="peers.tsx" label="peers.tsx" code={peers} />
+</CodeTabs>
+
+## API Reference
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="collaboration" />

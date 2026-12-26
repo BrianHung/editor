@@ -1,0 +1,354 @@
+---
+title: Image
+description: Adds images as blocks, with a caption, alignment and width, or inside a line of text. Paste, drop or upload them.
+---
+
+import * as api from "@/docs/api";
+import { ImageDemo } from "@/pages/examples/image/demo";
+import demo from "@/pages/examples/image/demo.tsx?raw";
+import source from "@/registry/image-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+import { MediaBlockPartsDemo } from "@/pages/examples/media-block-parts/demo";
+import partsDemo from "@/pages/examples/media-block-parts/demo.tsx?raw";
+
+<ComponentPreview code={demo} className="pb-44 sm:pb-44">
+  <ImageDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/image-controls" />
+
+Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="image-controls" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/image-controls.tsx" label="image-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+<RegistryNeeds items="image-controls" />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Packages">
+
+<PackageManagers install="@editor-components/media" />
+
+The package has the media nodes, paste, drop, uploads and commands, without React. `@editor-components/media/react` adds the views, and `useMediaToolbar`, with `usePopup(mediaBlock.picker(kind))` for the picker, which `"image"` limits to images.
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/block-handle" />
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { basicSetup } from "@editor-components/basic";
+import { image } from "@editor-components/media/react";
+import { ImageControls } from "@/components/ui/image-controls";
+
+const extension = [
+  basicSetup(),
+  image({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
+];
+```
+
+```tsx
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" />
+  <ImageControls />
+</Editor.Root>
+```
+
+Without `upload`, files become `data:` URLs, so the document holds the image itself.
+
+<AttrTable head={["Input", "Result"]} rows={api.imageInput} />
+
+<AttrTable head={["Key", "Result"]} rows={api.imageKeys} />
+
+Side handles resize an image and keep its shape; a centered image grows on both sides. The toolbar appears in its corner on hover or selection. Its alignment and size menu does the same from the keyboard: Start, Center, End, Column width, Wide and Full width on a page, then Small, Medium, Large and Original size.
+
+The nodes are `image` and `image_inline`. An image's content is its caption. Its attributes are `src`, `alt`, `title`, `aspectRatio`, `upload` and:
+
+- `width`: CSS pixels, a column percentage such as `"100%"`, or `null` for natural width.
+- `align`: `start`, `center` or `end`.
+- `layout`: `null`, or on a page `wide` or `full`.
+
+See [Media blocks](/docs/video/#media-blocks). In HTML, an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`. An image in a line is `<img data-node="image-inline">`.
+
+`alt` is `null` until written, and `""` for a decorative image. The toolbar's alt text button flags an image with neither.
+
+## Composition
+
+An image is a block and its controls. The block, `ImageView`, is a node view on the `MediaBlock` parts. `image({ component })` from `/react` takes your own:
+
+```tsx
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Picture() {
+  const block = useMediaBlock();
+  if (block.status === "empty") return <MediaBlock.Placeholder>Add an image</MediaBlock.Placeholder>;
+  return (
+    <>
+      <img src={block.src} alt="" draggable={false} />
+      <MediaBlock.Status />
+      <MediaBlock.Resize side="left" />
+      <MediaBlock.Resize side="right" />
+    </>
+  );
+}
+
+export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref}>
+    <MediaBlock.Frame>
+      <Picture />
+    </MediaBlock.Frame>
+    <MediaBlock.Caption>{children}</MediaBlock.Caption>
+  </MediaBlock.Root>
+));
+```
+
+`ImageControls` is `ImageToolbar`, Media Controls' parts on `useMediaToolbar("image")`, and `ImagePicker`, a `MediaPicker` on `usePopup(mediaBlock.picker("image"))`:
+
+```tsx
+import { useMediaToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function MyImageToolbar() {
+  const toolbar = useMediaToolbar("image");
+  return (
+    <MediaToolbar toolbar={toolbar} label="Image">
+      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+## Examples
+
+### Your own controls
+
+`useMediaToolbar("image")` returns the hovered or selected image, its actions, its `alt` and an `anchor`. `usePopup(mediaBlock.picker("image"))` does the same for an empty block.
+
+```tsx
+import { useMediaToolbar } from "@editor-components/media/react";
+
+function ImageToolbar() {
+  const image = useMediaToolbar("image");
+  // Show a toolbar at `image.anchor` while `image.open`, with buttons that call:
+  // image.setAlign("start"), image.setSize(0.5), image.setAlt("…"), image.toggleCaption(), image.remove()
+  // Spread image.popupProps on its popup, so moving the pointer onto it keeps it open.
+}
+```
+
+The view is `[data-slot=media-block][data-node=image]`, with `data-align`, `data-layout`, `data-selected`, `data-caption="hidden"`, `data-resizing` and `data-status` (`empty`, `uploading`, `failed`, `ready`). `--editor-media-width` and `--editor-media-aspect` set its size. The registry's `editor-text.ts` styles it, and videos and embeds, with shadcn's variables.
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### image
+
+<PropsTable rows={api.imageOptions} />
+
+### ImagePicker
+
+<PropsTable rows={api.imagePickerProps} />
+
+### ImageToolbar
+
+<PropsTable rows={api.imageToolbarProps} />
+
+### ImageControls [#image-controls]
+
+<PropsTable rows={api.imageControlsProps} />
+
+### Commands
+
+<DefList rows={api.imageCommands} />
+
+What every media block shares, from `@editor-components/media`:
+
+<DefList rows={api.mediaCommands} />
+
+### Data attributes
+
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="image" />
+
+### Built on `useMediaBlock`
+
+The parts of a media block's node view: frame, resize handles, caption, placeholder and upload status. They render no styles and show state in `data-*` attributes. Image and [Video](/docs/video/) use them.
+
+<ComponentPreview code={partsDemo}>
+  <MediaBlockPartsDemo />
+</ComponentPreview>
+
+Install the parts alone:
+
+<PackageManagers install="@editor-components/media @editor-components/react @editor-components/core" />
+
+#### Anatomy
+
+Arrange the parts:
+
+```tsx
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Picture() {
+  const block = useMediaBlock();
+  if (block.status === "empty") return <MediaBlock.Placeholder>Add an image</MediaBlock.Placeholder>;
+  return (
+    <>
+      <img src={block.src} alt="" draggable={false} />
+      <MediaBlock.Status />
+      <MediaBlock.Resize side="left" />
+      <MediaBlock.Resize side="right" />
+    </>
+  );
+}
+
+export const MyImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref}>
+    <MediaBlock.Frame>
+      <Picture />
+    </MediaBlock.Frame>
+    <MediaBlock.Caption>{children}</MediaBlock.Caption>
+  </MediaBlock.Root>
+));
+```
+
+Pass it to `image({ component: MyImageView })` from `/react`, or `image.views({ component: MyImageView })` beside the root `image()`.
+
+#### Hook
+
+Inside `MediaBlock.Root`, `useMediaBlock` reads the block:
+
+```tsx
+import { useMediaBlock } from "@editor-components/media/react";
+
+const block = useMediaBlock();
+```
+
+<PropsTable rows={api.useMediaBlockResult} />
+
+<AttrTable head={["Part", "What it is"]} rows={api.mediaBlockParts} />
+
+#### Root
+
+The block's `<figure>`. It takes the node view's props except `nodeProps`, and sets `data-*` state and `--editor-media-*` size.
+
+<PropsTable rows={api.mediaBlockRootProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockRootData} />
+
+<PartCssVars rows={api.mediaBlockRootCssVars} />
+
+#### Frame
+
+The picture, player or page, and the handles. A press, or the arrow keys, select the whole block.
+
+<PropsTable rows={api.mediaBlockFrameProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockFrameData} />
+
+<PartCssVars rows={api.mediaBlockFrameCssVars} />
+
+#### Placeholder
+
+The button an empty block shows. It opens the picker.
+
+<PropsTable rows={api.mediaBlockPlaceholderProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockPlaceholderData} />
+
+<PartCssVars rows={api.mediaBlockPlaceholderCssVars} />
+
+#### Status
+
+The upload status, `[data-state]`, shown only while uploading, after a failure, or for an unfinished upload.
+
+- **Uploading:** "Uploading…", the file name (`[data-slot=media-upload-name]`) and a `<progress>`.
+- **Failed:** an alert, with Retry (`[data-slot=media-retry]`) for the uploader and Remove (`[data-slot=media-remove]`) for others.
+- **Stale**, when the uploader left: an alert and Remove.
+
+`children` replace its text.
+
+<PropsTable rows={api.mediaBlockStatusProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockStatusData} />
+
+<PartCssVars rows={api.mediaBlockStatusCssVars} />
+
+#### Resize
+
+A handle on one side, `[data-side]`. Hidden while the block can't be edited, isn't showing its source, or spans the column.
+
+<PropsTable rows={api.mediaBlockResizeProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockResizeData} />
+
+<PartCssVars rows={api.mediaBlockResizeCssVars} />
+
+#### Shield
+
+A layer over a player or page. It takes the pointer while the block is unselected, dragged over or resizing, so a click selects the block and a drop lands in the editor. It selects on click, not press, so the release lands on the page after the shield goes.
+
+<PropsTable rows={api.mediaBlockShieldProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockShieldData} />
+
+<PartCssVars rows={api.mediaBlockShieldCssVars} />
+
+#### Caption
+
+A `figcaption` for the node's content. While empty with the cursor in it, it has `data-placeholder`: `placeholder`, or the phrase "Write a caption…".
+
+<PropsTable rows={api.mediaBlockCaptionProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.mediaBlockCaptionData} />
+
+<PartCssVars rows={api.mediaBlockCaptionCssVars} />

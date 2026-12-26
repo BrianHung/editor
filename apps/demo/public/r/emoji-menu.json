@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-menu",
+  "title": "Emoji Menu",
+  "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs emoji.",
+  "dependencies": [
+    "@editor-components/autocomplete@1.0.0-alpha.1",
+    "@editor-components/emoji@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "emoji-components@1.0.0-alpha.4"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "utils",
+    "@editor/autocomplete-menu",
+    "@editor/autocomplete-row"
+  ],
+  "files": [
+    {
+      "path": "registry/emoji-menu.tsx",
+      "content": "\"use client\";\n\nimport { usePhrase } from \"@editor-components/react\";\nimport type { CompletionOption } from \"@editor-components/autocomplete\";\nimport type { EmojiCompletion } from \"@editor-components/emoji\";\nimport { type UseEmojiCompletionsOptions, useEmojiCompletions } from \"@editor-components/emoji/react\";\nimport { useAutocomplete } from \"@editor-components/autocomplete/react\";\nimport type { ComponentProps } from \"react\";\nimport { AutocompleteMenu } from \"@/components/ui/autocomplete-menu\";\nimport { EnterHint, Match } from \"@/components/ui/autocomplete-row\";\nimport { cn } from \"@/lib/utils\";\n\n/** Props for `EmojiMenu`: how the `:` list finds emoji (`useEmojiCompletions`' options), and how it lays them out. */\nexport interface EmojiMenuProps extends UseEmojiCompletionsOptions, Omit<ComponentProps<typeof AutocompleteMenu.Popup>, \"children\" | \"menu\"> {\n  /**\n   * How many emoji a row holds: 1, a list of rows that name each one, by default; more, a grid of\n   * emoji alone (`EmojiMenuCell`), which the arrow keys move through in both directions.\n   */\n  columns?: number | undefined;\n}\n\n/**\n * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds the `:`\n * completions to the editor while it is mounted. Needs `emoji()`. It waits for two characters\n * after the colon, and stays closed while nothing matches. A list (`EmojiMenuRow`) by default, or a\n * grid (`EmojiMenuCell`) with `columns`. It is 18rem wide and at most 18rem\n * tall; a grid's cells are 2.25rem square.\n */\nexport function EmojiMenu({ columns = 1, className, limit, minQuery, matchBy, rank, keywords, ...props }: EmojiMenuProps) {\n  useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords });\n  const say = usePhrase();\n  return (\n    <AutocompleteMenu.Root trigger=\":\">\n      <AutocompleteMenu.Content>\n        <AutocompleteMenu.Popup\n          menu=\"emoji\"\n          className={cn(\n            \"cn-emoji-menu-popup max-h-[min(var(--available-height),18rem)] max-w-(--available-width)\",\n            columns > 1 ? \"w-max\" : \"cn-emoji-menu-popup-emoji-width w-72\",\n            className,\n          )}\n          {...props}\n        >\n          <AutocompleteMenu.List<EmojiCompletion> aria-label={say(\"Emoji\")} columns={columns}>\n            {(option) => (columns > 1 ? <EmojiMenuCell option={option} /> : <EmojiMenuRow option={option} />)}\n          </AutocompleteMenu.List>\n        </AutocompleteMenu.Popup>\n      </AutocompleteMenu.Content>\n    </AutocompleteMenu.Root>\n  );\n}\n\n/** Props for `EmojiMenuRow` and `EmojiMenuCell`: the option, and props for its `AutocompleteMenu.Item`. */\nexport interface EmojiMenuItemProps extends ComponentProps<typeof AutocompleteMenu.Item> {\n  /** The emoji the item shows. */\n  option: CompletionOption<EmojiCompletion>;\n}\n\n/** One emoji as a row: the emoji, its `:shortcode:` with the query marked, and the Enter hint while highlighted. */\nexport function EmojiMenuRow({ option, ...props }: EmojiMenuItemProps) {\n  const { query } = useAutocomplete();\n  return (\n    <AutocompleteMenu.Item {...props}>\n      <span aria-hidden className=\"cn-emoji-menu-row w-[1.15rem] flex-none text-center text-[length:1.15rem] leading-none\">\n        {option.completion.emoji?.emoji}\n      </span>\n      <span className=\"truncate\">\n        :<Match text={option.completion.label} query={query} />:\n      </span>\n      <EnterHint />\n    </AutocompleteMenu.Item>\n  );\n}\n\n/** One emoji as a grid's cell: the emoji alone, named by its shortcode for screen readers and on hover. */\nexport function EmojiMenuCell({ option, className, ...props }: EmojiMenuItemProps) {\n  const name = `:${option.completion.label}:`;\n  return (\n    <AutocompleteMenu.Item\n      aria-label={name}\n      title={name}\n      className={cn(\"cn-emoji-menu-item size-9 min-h-0 justify-center p-0 text-[length:1.5rem] leading-none\", className)}\n      {...props}\n    >\n      {option.completion.emoji?.emoji}\n    </AutocompleteMenu.Item>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

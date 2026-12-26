@@ -1,0 +1,93 @@
+---
+title: Color Palette
+description: Nine named colors for text and backgrounds, light and dark, and the CSS variables they resolve to.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/color-palette.tsx?raw";
+import { ColorPaletteDemo } from "@/pages/examples/color-palette/demo";
+import demo from "@/pages/examples/color-palette/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColorPaletteDemo />
+</ComponentPreview>
+
+The nine colors the [Color Menu](/docs/color-menu/) offers and the [Page Editor](/docs/page-editor/) matches when pasting. Each has text and background values for light and dark, and each text color has 4.5:1 contrast on the default background. Documents store a color by name (`red`), so changing the palette updates every document.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/color-palette" />
+
+Adds `components/ui/color-palette.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="color-palette" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/color-palette.tsx" label="color-palette.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="color-palette" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+Render `PaletteStyle` once wherever colored text appears, editable or not. It sets each color as `--editor-color-<name>` and `--editor-background-<name>`, which the `color` marks use:
+
+```tsx
+import { PaletteStyle } from "@/components/ui/color-palette";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <PaletteStyle />
+      {children}
+    </>
+  );
+}
+```
+
+## Composition
+
+```ts
+import type { Palette } from "@editor-components/extensions/color";
+
+export const palette: Palette = {
+  red: { color: { light: "#b91c1c", dark: "#f87171" }, background: { light: "#fdebec", dark: "rgb(220 38 38 / 0.3)" } },
+  // …one entry per color, by the name documents store; `label` is what a menu says, the name capitalized by default
+};
+```
+
+Pass the same palette to `ColorMenu`, `BlockHandle` and `pageSetup({ palette })`. The page setup matches pasted colors to the nearest one, and writes copied colors as values for other apps.
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### PaletteStyle
+
+<PropsTable rows={api.paletteStyleProps} />

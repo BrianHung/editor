@@ -1,0 +1,855 @@
+---
+title: Message Composer
+description: A message box built from parts, inside any editor.
+---
+
+import * as api from "@/docs/api";
+import { AttachmentsDemo } from "@/pages/examples/message-composer/attachments";
+import attachments from "@/pages/examples/message-composer/attachments.tsx?raw";
+import { CustomControlsDemo } from "@/pages/examples/message-composer/custom-controls";
+import customControls from "@/pages/examples/message-composer/custom-controls.tsx?raw";
+import { MessageComposerDemo } from "@/pages/examples/message-composer/demo";
+import demo from "@/pages/examples/message-composer/demo.tsx?raw";
+import { MenuAnchorDemo } from "@/pages/examples/message-composer/menu-anchor";
+import menuAnchor from "@/pages/examples/message-composer/menu-anchor.tsx?raw";
+import { OwnSchemaDemo } from "@/pages/examples/message-composer/own-schema";
+import ownSchema from "@/pages/examples/message-composer/own-schema.tsx?raw";
+import { OwnedViewDemo } from "@/pages/examples/message-composer/owned-view";
+import ownedView from "@/pages/examples/message-composer/owned-view.tsx?raw";
+import composer from "@/registry/message-composer.tsx?raw";
+import composerButtons from "@/registry/message-composer-buttons.tsx?raw";
+import composerAttachments from "@/registry/message-composer-attachments.tsx?raw";
+import composerExtension from "@/registry/message-composer-extension.ts?raw";
+import slack from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
+import chatgpt from "@/registry/blocks/chatgpt-composer/chatgpt-composer.tsx?raw";
+import claude from "@/registry/blocks/claude-composer/claude-composer.tsx?raw";
+import { ComposerPartsDemo } from "@/pages/examples/composer-parts/demo";
+import partsDemo from "@/pages/examples/composer-parts/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MessageComposerDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/mention-menu @editor/slash-menu @editor/editor-menu" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="message-composer,mention-menu,slash-menu,editor-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
+  <Code title="components/message-composer-buttons.tsx" label="message-composer-buttons.tsx" code={composerButtons} />
+  <Code title="components/message-composer-attachments.tsx" label="message-composer-attachments.tsx" code={composerAttachments} />
+  <Code title="components/message-composer-extension.ts" label="message-composer-extension.ts" code={composerExtension} />
+</CodeTabs>
+
+<RegistryNeeds items="message-composer,mention-menu,slash-menu,editor-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/emoji-picker @editor/formatting-toolbar @editor/guess-language @editor/message @editor/sample-data select" />
+
+<PackageManagers install="@editor-components/code-highlights @editor-components/table" />
+
+## Usage
+
+`MessageComposer` is the box, inside an editor. `composer()` adds the send key, pending sends, edit mode and the file tray; `message()` adds a message's schema. `MessageComposer.Content` is the text. Buttons, controls and menus go anywhere inside the box.
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const extension = [composer(), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer placeholder="Message" onSend={({ doc }) => post(doc.toJSON())}>
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.End>
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+    <MentionMenu sections={[{ items: people }]} />
+  </MessageComposer>
+</Editor.Root>;
+```
+
+`message` and `MessageComposer` come from the `message-composer` files you copied, not from a package.
+
+`onSend` receives the message's document and its files, and the box empties. Keep the document (`doc.toJSON()`) and show it with [Message](/docs/message/)'s `content`, so the message keeps its marks, mentions and code. `composer.messageText(doc)` gives its text alone, for a notification or a search. If `onSend` returns a promise, the send stays pending until it settles, and a rejection puts the message back. While a menu is open, Enter picks from the menu. A new `onSend`, `placeholder` or `editing` applies on the next render.
+
+A control of your own, anywhere under the editor, reads the box with `useComposer()`: its state, `send()`, `addAttachments()` and `setContent()`. It reads the editor with `useEditorState`, `useCommand` and `useEditorView`.
+
+```tsx
+import { useComposer } from "@/components/message-composer";
+
+function ModelSelect({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+  const { sending } = useComposer();
+  return (
+    <select aria-label="Model" disabled={sending} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option>Fast</option>
+      <option>Thorough</option>
+    </select>
+  );
+}
+```
+
+## Composition
+
+The box goes inside an editor. Every other part, and any control of yours, goes inside the box:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { MessageComposer } from "@/components/message-composer";
+
+<Editor.Root extensions={extension}>
+  <MessageComposer>
+    <MessageComposer.Header />
+    <MessageComposer.Attachments />
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start />
+      <MessageComposer.End>
+        <MessageComposer.Cancel />
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+Send, Stop, Cancel, Attach and Expand render your shadcn `Button` (`components/ui/button`). Send is a `--primary` circle. Restyle them as you would any `Button`; a `className` merges over theirs.
+
+## Examples
+
+### A control of your own
+
+A select reads the text with `useEditorState`. A button opens the `/` menu with `autocompletion.openWith("/")`. Menus come from the editor's completion sources, not the box.
+
+<ComponentPreview code={customControls}>
+  <CustomControlsDemo />
+</ComponentPreview>
+
+```tsx
+import { autocompletion } from "@editor-components/autocomplete";
+import { keepFocus, useCommand } from "@editor-components/react";
+
+function SlashButton() {
+  const run = useCommand();
+  return (
+    <button type="button" aria-label="Commands" onMouseDown={keepFocus()} onClick={() => run(autocompletion.openWith("/"))}>
+      /
+    </button>
+  );
+}
+```
+
+`keepFocus()` keeps the caret in the text, so the menu opens where it is.
+
+### Keys
+
+Enter sends, Shift+Enter starts a new line, and Escape cancels an edit. To send with ⌘Enter, add these to the editor's extension:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+</Editor.Root>;
+```
+
+Enter then starts a new line. Each key runs a named command. [Keymap](/docs/keymap/) shows how to move or unbind one, and how to build other send keys.
+
+### Menus
+
+The `/`, `@` and `:` menus open at the caret. `menuAnchor="box"` opens them at the edge of the box. An element of yours also works:
+
+<ComponentPreview code={menuAnchor}>
+  <MenuAnchorDemo />
+</ComponentPreview>
+
+```tsx
+<MessageComposer menuAnchor="box">…</MessageComposer>
+```
+
+A menu of your own passes `anchor={menuAnchor ?? anchor}` to its positioner, from `useComposer()` and `useAutocomplete()`. Or wrap it in `<MenuPlacement anchor={menuAnchor}>`.
+
+### Attachments
+
+With `composer({ attachments: true })` and `upload`, pasted, dropped and picked files go to a tray above the text. Each uploads right away, with a progress bar. The message sends once all uploads finish. A tray of your own hears ← with `useEffectListener(composer.attachmentsFocusRequested, …)`.
+
+<ComponentPreview code={attachments}>
+  <AttachmentsDemo />
+</ComponentPreview>
+
+```tsx
+import { composer } from "@editor-components/composer";
+import type { MediaUploader } from "@editor-components/media";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const upload: MediaUploader = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
+
+const extension = [composer({ attachments: true }), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer upload={upload} onSend={({ doc, attachments }) => save({ content: doc.toJSON(), files: attachments.flatMap((a) => a.src ?? []) })}>
+    <MessageComposer.Attachments />
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <MessageComposer.Attach />
+      </MessageComposer.Start>
+      <MessageComposer.End>
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+`upload` is the same `MediaUploader` an image block takes. It reports `onProgress`, stops when `signal` aborts, and resolves with `{ src }`. Without `upload`, each attachment's `src` is null and the app sends the `file` itself.
+
+`<MessageComposer.Attach />` opens the file picker. It renders only when `useComposer().canAttach`. For your own button, `useFilePicker()` returns `[open, input]`: render `input` inside the box and call `open`. Any picker can add files with `useComposer().addAttachments(files)`.
+
+The tray's files are not part of the text, so undo doesn't affect them. Upload progress is outside the editor's state, so it never redraws the text. Outside React, subscribe to `composer.uploadProgressOf(view)`.
+
+### Long pastes
+
+With `composer.pasteAsAttachment({ minLength })`, a long paste goes to the tray as `Pasted text.txt`. `PastedAttachment` draws it, and its Edit button puts it back as text:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer({ attachments: true }), message(), composer.pasteAsAttachment({ minLength: 10000 })];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
+    <MessageComposer.Attachments>{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}</MessageComposer.Attachments>
+    <MessageComposer.Content />
+  </MessageComposer>
+</Editor.Root>
+```
+
+### Streaming replies
+
+While a reply streams, set `streaming`. The box keeps its text but doesn't send, and `Send` becomes `Stop`, which calls `onStop`.
+
+```tsx
+<MessageComposer streaming={replying} onStop={stopReply} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+```
+
+### Edit mode
+
+```tsx
+<Editor.Root extensions={extension} defaultContent={doc}>
+  <MessageComposer editing onSend={save} onCancel={() => save(null)}>
+    <MessageComposer.Content autoFocus />
+    <MessageComposer.Footer>
+      <MessageComposer.End>
+        <MessageComposer.Cancel />
+        <MessageComposer.Send>Save</MessageComposer.Send>
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+Escape cancels. The send key saves and leaves the text in place. `autoFocus` focuses the text on mount, with the caret at the end; `autoFocus="start"` puts it at the start. In an opening popover, it retries until the text can take focus.
+
+### Edit your last message
+
+↑ in an empty box edits your last message. `composer.editLastOnArrowUp()` calls `onEditLast`, and the app opens that message in its own edit box. Save and Cancel close it, and focus returns to the main box:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { useRef, useState } from "react";
+import { messageView, Message } from "@/components/message";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const box = [composer(), composer.editLastOnArrowUp(), message()];
+const edit = [composer(), message()];
+const shown = messageView();
+
+interface Post {
+  id: string;
+  doc: Node;
+  mine: boolean;
+}
+
+export function Channel({ messages, post, update }: { messages: Post[]; post: (doc: Node) => void; update: (id: string, doc: Node) => void }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const close = () => {
+    setEditing(null);
+    text.current?.focus();
+  };
+  const mine = messages.filter((m) => m.mine);
+  return (
+    <>
+      {messages.map((m) =>
+        m.id === editing ? (
+          <Editor.Root key={m.id} extensions={edit} defaultContent={m.doc}>
+            <MessageComposer editing onSend={({ doc }) => {
+              update(m.id, doc);
+              close();
+            }} onCancel={close}>
+              <MessageComposer.Content autoFocus />
+              <MessageComposer.Footer>
+                <MessageComposer.End>
+                  <MessageComposer.Cancel />
+                  <MessageComposer.Send>Save</MessageComposer.Send>
+                </MessageComposer.End>
+              </MessageComposer.Footer>
+            </MessageComposer>
+          </Editor.Root>
+        ) : (
+          <Message key={m.id} extensions={shown} content={m.doc} />
+        ),
+      )}
+      <Editor.Root extensions={box}>
+        <MessageComposer onSend={({ doc }) => post(doc)} onEditLast={() => setEditing(mine.at(-1)?.id ?? null)}>
+          <MessageComposer.Content ref={text} />
+          <MessageComposer.Footer>
+            <MessageComposer.End>
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+        </MessageComposer>
+      </Editor.Root>
+    </>
+  );
+}
+```
+
+`onEditLast` runs only while the box is empty. The edit box's `defaultContent` is the message's document, so formatting and mentions come back as sent.
+
+### Rules about sending
+
+Every send runs the named command `composer.send`, from the key, `MessageComposer.Send` or `useComposer().send()`. To hold a message back, add `composer.sendRule.of(rule)`. The rule returns the reason the message can't send, or null. `onRefused` receives the reason when someone tries:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { message, MessageComposer } from "@/components/message-composer";
+
+// Over 4,000 characters, nothing sends, and trying says why.
+const extension = [composer(), composer.sendRule.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), message()];
+
+<MessageComposer onSend={({ doc }) => post(doc.toJSON())} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
+```
+
+A rule is checked often, but `onRefused` runs only when a send is refused. While a rule refuses, `composer.isSendable` is false, `useComposer().refusal` holds the reason, and the box and Send have `data-refused`. Send stays enabled, so pressing it shows why.
+
+`composer.send.keyHandler.of(fn)` gives the send key another meaning, which the button ignores. With `composer.continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+
+### In an editor of yours
+
+The box works in any editor with `composer()`: one with your own schema that has a message's nodes, or a react-prosemirror `<ProseMirror>` whose state you keep. The parts from `@editor-components/composer/react` take the same props:
+
+<ComponentPreview code={ownedView}>
+  <OwnedViewDemo />
+</ComponentPreview>
+
+<ComponentPreview code={ownSchema}>
+  <OwnSchemaDemo />
+</ComponentPreview>
+
+```tsx
+import { Composer } from "@editor-components/composer/react";
+import { viewComponentsOf } from "@editor-components/react";
+import { useEditorDispatch } from "@editor-components/react/utils";
+import { ProseMirror } from "@handlewithcare/react-prosemirror";
+
+// `state` is the app's own, made with `createState([composer(), ownedView(), …])`.
+const dispatchTransaction = useEditorDispatch(setState);
+
+<ProseMirror state={state} dispatchTransaction={dispatchTransaction} {...viewComponentsOf(state)}>
+  <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
+    <Composer.Content />
+    <Composer.Send />
+  </Composer.Root>
+</ProseMirror>
+```
+
+Without React, `composer.connect(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `composer({ editing, placeholder, streaming })` sets the initial values. To change them while the editor runs, put `composer.settings.of({ … })` in a [compartment](/docs/concepts/#compartments) and reconfigure it: `view.dispatch(StateEffect.add(view.state.tr, settings.reconfigure(composer.settings.of({ streaming: true }))))`. This is not an edit.
+
+### Layouts from state
+
+The box is a Tailwind group named `composer` with its state in `data-*` attributes, so a layout is CSS. This box is one row until the text wraps:
+
+```tsx
+<MessageComposer className="flex-row flex-wrap items-center">
+  <MessageComposer.Start className="contents">…</MessageComposer.Start>
+  <MessageComposer.Content className="min-w-0 flex-1 group-data-multiline/composer:order-first group-data-multiline/composer:basis-full" />
+  <MessageComposer.End className="contents">…</MessageComposer.End>
+</MessageComposer>
+```
+
+### Hosts
+
+The [recipes](/docs/recipes/) `slack-composer`, `chatgpt-composer` and `claude-composer` compose the same parts with each product's controls. Their model menus are plain Base UI controls in the footer. Their keys come from the same [key behaviors](/docs/keymap/).
+
+<CodeTabs collapse={20}>
+  <Code title="components/slack-composer.tsx" label="Slack" code={slack} />
+  <Code title="components/chatgpt-composer.tsx" label="ChatGPT" code={chatgpt} />
+  <Code title="components/claude-composer.tsx" label="Claude" code={claude} />
+</CodeTabs>
+
+For comments, see [Comment Composer](/docs/comment-composer/). To show sent messages and streaming replies, see [Message](/docs/message/).
+
+## Link Dialog [#link-dialog]
+
+`LinkDialog` edits a link's text and address in a modal, built on your shadcn `Dialog`, `Input` and `Button`. ⌘K and the toolbar's link button open it. Save applies the change as one edit. Render it inside the editor:
+
+<PackageManagers dlx="shadcn@latest add @editor/link-dialog" />
+
+```tsx
+import { LinkDialog } from "@/components/ui/link-dialog";
+import { MessageComposer } from "@/components/message-composer";
+
+<MessageComposer onSend={(message) => post(message.doc.toJSON())}>
+  <MessageComposer.Content />
+  <LinkDialog />
+</MessageComposer>;
+```
+
+## Model Menu [#model-menu]
+
+A short list of choices, such as models, each with a label and a description. `ModelMenuItems` renders radio rows in an `EditorMenuContent`; `ModelList` renders a radio group. The choices are data:
+
+<PackageManagers dlx="shadcn@latest add @editor/model-menu" />
+
+```tsx
+import { ModelList, type ModelOption } from "@/components/ui/model-menu";
+
+const MODELS: ModelOption[] = [
+  { id: "fast", label: "Fast", description: "Quick answers" },
+  { id: "deep", label: "Deep", description: "Takes its time" },
+];
+
+<ModelList options={MODELS} value="fast" onValueChange={(id) => save(id)} />;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### MessageComposer
+
+<PropsTable rows={api.messageComposerProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+Each renders a `div`, except `Send` and `Cancel`, which render a `button`. The unstyled parts are `Composer.*` from `@editor-components/composer/react`.
+
+### State
+
+<AttrTable head={["Attribute", "Set when"]} rows={api.composerAttrs} />
+
+### useComposer
+
+<AttrTable head={["Field", "What it is"]} rows={api.useComposerFields} />
+
+### Attachment hooks
+
+From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
+
+<AttrTable head={["Hook", "What it gives"]} rows={api.attachmentHooks} />
+
+### MessageComposer.Content
+
+<PropsTable rows={api.messageComposerContentProps} />
+
+### MessageComposer.Header
+
+<PropsTable rows={api.messageComposerHeaderProps} />
+
+### MessageComposer.Footer
+
+<PropsTable rows={api.messageComposerFooterProps} />
+
+### MessageComposer.Start
+
+<PropsTable rows={api.messageComposerStartProps} />
+
+### MessageComposer.End
+
+<PropsTable rows={api.messageComposerEndProps} />
+
+### MessageComposer.Attach
+
+<PropsTable rows={api.messageComposerAttachProps} />
+
+### MessageComposer.Send
+
+<PropsTable rows={api.messageComposerSendProps} />
+
+### MessageComposer.Stop
+
+<PropsTable rows={api.messageComposerStopProps} />
+
+### MessageComposer.Cancel
+
+<PropsTable rows={api.messageComposerCancelProps} />
+
+### MessageComposer.Expand
+
+<PropsTable rows={api.messageComposerExpandProps} />
+
+### MessageComposer.Attachments
+
+<PropsTable rows={api.messageComposerAttachmentsProps} />
+
+### MessageComposer.Attachment
+
+<PropsTable rows={api.messageComposerAttachmentProps} />
+
+### MessageComposer.PastedAttachment
+
+<PropsTable rows={api.messageComposerPastedAttachmentProps} />
+
+### Commands
+
+From `@editor-components/composer`, for `useCommand()`. The key commands are in [Keymap](/docs/keymap/).
+
+<AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
+
+### Tokens
+
+The box uses shadcn's `--background`, `--border`, `--ring`, `--radius` and `--primary`. The text grows to 12rem (`max-h-48` on `MessageComposer.Content`) before it scrolls. See [Theming](/docs/theming/).
+
+### Data attributes
+
+[`useComposer`](/docs/message-composer/#built-on-usecomposer) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="composer" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="message-composer" />
+
+### Built on `useComposer`
+
+The unstyled parts of a message box. `Composer.Root` sends on its keys and empties after a send. Its state (empty, focused, pending, editing) is in `data-*` attributes. Message Composer is built on them.
+
+<ComponentPreview code={partsDemo}>
+  <ComposerPartsDemo />
+</ComponentPreview>
+
+To use the parts without the registry's component:
+
+<PackageManagers install="@editor-components/composer @editor-components/basic @editor-components/react @editor-components/core @editor-components/extensions @editor-components/media" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { composer } from "@editor-components/composer";
+import { Composer } from "@editor-components/composer/react";
+import { Editor } from "@editor-components/react";
+
+const box = [basicSetup(), composer({ attachments: true })];
+
+<Editor.Root extensions={box}>
+  <Composer.Root placeholder="Write a message" onSend={({ doc }) => post(doc.toJSON())}>
+    <Composer.Header>
+      <Composer.Attachments>
+        {() => (
+          <Composer.Attachment>
+            <Composer.AttachmentPreview />
+            <Composer.AttachmentName />
+            <Composer.AttachmentSize />
+            <Composer.AttachmentError />
+            <Composer.AttachmentProgress />
+            <Composer.AttachmentRetry>Retry</Composer.AttachmentRetry>
+            <Composer.AttachmentRemove>Remove</Composer.AttachmentRemove>
+          </Composer.Attachment>
+        )}
+      </Composer.Attachments>
+    </Composer.Header>
+    <Composer.Content />
+    <Composer.Footer>
+      <Composer.Start />
+      <Composer.End>
+        <Composer.Cancel>Cancel</Composer.Cancel>
+        <Composer.Send>Send</Composer.Send>
+      </Composer.End>
+    </Composer.Footer>
+  </Composer.Root>
+</Editor.Root>;
+```
+
+#### Hook
+
+A control of your own inside `Composer.Root` reads the box with `useComposer`:
+
+```tsx
+import { useComposer } from "@editor-components/composer/react";
+
+const composer = useComposer();
+```
+
+<PropsTable rows={api.useComposerResult} />
+
+#### Examples
+
+##### Styling a state
+
+```css
+[data-slot="composer"][data-focused] { border-color: var(--ring); }
+[data-slot="composer"][data-sending] { opacity: 0.6; }
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+#### Root
+
+The box, inside an editor with `composer()`. It connects the box's handlers and sets its state as `data-*` attributes.
+
+<PropsTable rows={api.composerRootProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerRootData} />
+
+<PartCssVars rows={api.composerRootCssVars} />
+
+#### Header
+
+Above the text: a formatting toolbar, attached files, or the message being replied to.
+
+<PropsTable rows={api.composerHeaderProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerHeaderData} />
+
+<PartCssVars rows={api.composerHeaderCssVars} />
+
+#### Content
+
+The text, as `Editor.Content`, named by the placeholder unless it has an `aria-label`. For a view you draw yourself, leave it out.
+
+<PropsTable rows={api.composerContentProps} />
+
+#### Footer
+
+Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`.
+
+<PropsTable rows={api.composerFooterProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerFooterData} />
+
+<PartCssVars rows={api.composerFooterCssVars} />
+
+#### Start
+
+The buttons at the start: attach, formatting, emoji.
+
+<PropsTable rows={api.composerStartProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerStartData} />
+
+<PartCssVars rows={api.composerStartCssVars} />
+
+#### End
+
+The buttons at the end: a model picker, then `Send`.
+
+<PropsTable rows={api.composerEndProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerEndData} />
+
+<PartCssVars rows={api.composerEndCssVars} />
+
+#### Send
+
+Sends the message, or saves the edit. Its name is Send, or Save while editing ([phrases](/docs/translating/)). It runs `composer.send`. It is disabled when there is nothing to send or a send is pending (`data-sending`). When a send rule refuses, it stays enabled with `data-refused`.
+
+<PropsTable rows={api.composerSendProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerSendData} />
+
+<PartCssVars rows={api.composerSendCssVars} />
+
+#### Cancel
+
+Leaves the edit without saving, calling `onCancel` as Escape does. Renders only while editing.
+
+<PropsTable rows={api.composerCancelProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerCancelData} />
+
+<PartCssVars rows={api.composerCancelCssVars} />
+
+#### Stop
+
+Stops a streaming reply with `onStop`, as `composer.stopReply` does. Renders only while `streaming` is set; put it where Send goes.
+
+<PropsTable rows={api.composerStopProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerStopData} />
+
+<PartCssVars rows={api.composerStopCssVars} />
+
+#### Expand
+
+A toggle (`aria-pressed`) that sets `data-expanded` on `Composer.Root`, so a style can make the box taller. The box returns to its size when it empties, as after a send.
+
+<PropsTable rows={api.composerExpandProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerExpandData} />
+
+<PartCssVars rows={api.composerExpandCssVars} />
+
+#### Attachments
+
+The tray of the message's files, rendered only while there are any. From the start of the text, ← or ↑ moves to the last file (`composer.focusAttachments`). The arrows, Home and End move between files; Backspace or Delete removes one. Escape, or → past the last file, returns to the text.
+
+<PropsTable rows={api.composerAttachmentsProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentsData} />
+
+<PartCssVars rows={api.composerAttachmentsCssVars} />
+
+#### Attachment
+
+One file in the tray. `data-status` is `uploading`, `failed` or `done`; `data-image` is set when it has a preview. Without children, it renders every attachment part.
+
+<PropsTable rows={api.composerAttachmentProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentData} />
+
+<PartCssVars rows={api.composerAttachmentCssVars} />
+
+#### AttachmentPreview
+
+An image's thumbnail. For other files it renders its children, such as an icon, or nothing.
+
+<PropsTable rows={api.composerAttachmentPreviewProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentPreviewData} />
+
+<PartCssVars rows={api.composerAttachmentPreviewCssVars} />
+
+#### AttachmentName
+
+The file's name.
+
+<PropsTable rows={api.composerAttachmentNameProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentNameData} />
+
+<PartCssVars rows={api.composerAttachmentNameCssVars} />
+
+#### AttachmentSize
+
+The file's size: `24.5 KB`.
+
+<PropsTable rows={api.composerAttachmentSizeProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentSizeData} />
+
+<PartCssVars rows={api.composerAttachmentSizeCssVars} />
+
+#### AttachmentProgress
+
+A `<progress>` while the file uploads. It is indeterminate until the upload reports progress.
+
+<PropsTable rows={api.composerAttachmentProgressProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentProgressData} />
+
+<PartCssVars rows={api.composerAttachmentProgressCssVars} />
+
+#### AttachmentError
+
+An alert that the upload failed. Renders only then.
+
+<PropsTable rows={api.composerAttachmentErrorProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentErrorData} />
+
+<PartCssVars rows={api.composerAttachmentErrorCssVars} />
+
+#### AttachmentRetry
+
+Uploads the file again. Renders only after a failed upload. Its name is "Retry" and the file's name.
+
+<PropsTable rows={api.composerAttachmentRetryProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentRetryData} />
+
+<PartCssVars rows={api.composerAttachmentRetryCssVars} />
+
+#### AttachmentRemove
+
+Removes the file from the tray and stops its upload. Focus returns to the text. Its name is "Remove" and the file's name.
+
+<PropsTable rows={api.composerAttachmentRemoveProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentRemoveData} />
+
+<PartCssVars rows={api.composerAttachmentRemoveCssVars} />
+
+#### AttachmentLines
+
+The line count of a pasted text: "400 lines".
+
+<PropsTable rows={api.composerAttachmentLinesProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentLinesData} />
+
+<PartCssVars rows={api.composerAttachmentLinesCssVars} />
+
+#### AttachmentEdit
+
+Moves a pasted text from the tray back into the box (`composer.convertAttachmentToText`). Renders only for a file whose text is readable. Its name is "Edit" and the file's name.
+
+<PropsTable rows={api.composerAttachmentEditProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.composerAttachmentEditData} />
+
+<PartCssVars rows={api.composerAttachmentEditCssVars} />

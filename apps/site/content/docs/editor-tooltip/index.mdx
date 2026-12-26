@@ -1,0 +1,109 @@
+---
+title: Editor Tooltip
+description: A hint over an editor button, with its keys in boxes.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/editor-tooltip.tsx?raw";
+import { EditorTooltipDemo } from "@/pages/examples/editor-tooltip/demo";
+import demo from "@/pages/examples/editor-tooltip/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EditorTooltipDemo />
+</ComponentPreview>
+
+A hint shown when the pointer rests on a button or focus reaches it. It uses your shadcn [Tooltip](https://ui.shadcn.com/docs/components/tooltip), with keys in [Kbd](https://ui.shadcn.com/docs/components/kbd). The toolbars, [Block Handle](/docs/block-handle/), [Editor Menu](/docs/editor-menu/) and media controls use it. Set the delay and side on one hint, or on `EditorTooltipProvider` for all hints inside. `keys` become the button's `aria-keyshortcuts`.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-tooltip" />
+
+Adds `components/ui/editor-tooltip.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor-tooltip" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/editor-tooltip.tsx" label="editor-tooltip.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="editor-tooltip" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+## Usage
+
+```tsx
+import { EditorIcons } from "@/lib/editor-icons";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+
+<EditorTooltip label="Bold" keys={["⌘", "B"]}>
+  <button type="button" aria-label="Bold">
+    <EditorIcons.bold className="size-4" />
+  </button>
+</EditorTooltip>;
+```
+
+## Composition
+
+Wrap one button in one part. In `label`, `<b>` marks words to emphasize:
+
+```tsx
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+
+<EditorTooltip label={<><b>Drag</b> to move</>}>
+  <button type="button" aria-label="Drag" />
+</EditorTooltip>;
+```
+
+Hints wait 500 ms before they show, whatever your app's `TooltipProvider` sets, so moving the pointer across a toolbar doesn't show each one. `EditorTooltipProvider` is your `TooltipProvider`, with the side its hints show on and how long they wait. Here, hints wait 330 ms and show below:
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+import { EditorTooltipProvider } from "@/components/ui/editor-tooltip";
+
+<EditorTooltipProvider delay={330} side="bottom">
+  <PageEditor />
+</EditorTooltipProvider>;
+```
+
+To style an app's own hints differently from the editor's, give them a `className`, such as one that draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+<PropsTable rows={api.editorTooltipProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="editor-tooltip" />

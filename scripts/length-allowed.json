@@ -1,0 +1,11 @@
+{
+  "functions": [
+    {
+      "file": "packages/math/src/react/editor.tsx",
+      "name": "Field",
+      "lines": 83,
+      "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
+    }
+  ],
+  "files": []
+}

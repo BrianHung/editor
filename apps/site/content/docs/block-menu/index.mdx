@@ -1,0 +1,189 @@
+---
+title: Block Menu
+description: A block's actions, such as Turn into, Color, Copy link, Duplicate, Move and Delete, and your own.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/block-menu.tsx?raw";
+import blockMenuSectionsSource from "@/registry/block-menu-sections.tsx?raw";
+import { BlockMenuDemo } from "@/pages/examples/block-menu/demo";
+import demo from "@/pages/examples/block-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <BlockMenuDemo />
+</ComponentPreview>
+
+The menu of actions for one block. The [Block Handle](/docs/block-handle/) opens it, as does a code block's ⋯ button in the [Page Editor](/docs/page-editor/).
+
+It has a search field, then rows for the block's type: Turn into and Color, or for code, Caption, Copy code, Wrap code and Language. Then come Copy link, Duplicate, Move, Delete, comment and suggestion actions, your own actions, and a footer with who last edited the block. While searching, Turn into's block types appear as rows.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/block-menu" />
+
+Adds `components/ui/block-menu.tsx` with its state and rows, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="block-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={source} />
+  <Code title="components/ui/block-menu-sections.tsx" label="block-menu-sections.tsx" code={blockMenuSectionsSource} />
+</CodeTabs>
+
+<RegistryNeeds items="block-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/block-handle" />
+
+## Usage
+
+`BlockHandle` shows `BlockMenuItems` in its menu. For a ⋯ button on your own block, such as in a node view's header, use `BlockActionsButton`. It opens the menu of the block whose node view it is in:
+
+```tsx
+import { BlockActionsButton } from "@/components/ui/block-menu";
+
+export function CardHeader() {
+  return (
+    <div className="flex justify-end">
+      <BlockActionsButton />
+    </div>
+  );
+}
+```
+
+It needs `blockActions` and `color`, which `basicSetup` includes; Copy link needs `blockIds`.
+
+## Composition
+
+```tsx
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+import { BlockActionsButton, BlockMenuItems } from "@/components/ui/block-menu";
+import { useBlockMenu } from "@/components/ui/block-menu-sections";
+
+function AskAI() {
+  const { block } = useBlockMenu();
+  return <EditorMenuItem onClick={() => block && openThread(block)}>Ask AI</EditorMenuItem>;
+}
+
+<BlockActionsButton>
+  <BlockMenuItems
+    linkTo={(id) => `/doc#${id}`}
+    moveTo={{
+      destinations: pages.map((page) => ({ id: page.id, label: page.title })),
+      onMove: (page, content) => save({ page: page.id, blocks: content.toJSON() }),
+    }}
+    suggestEdits
+  >
+    <AskAI />
+  </BlockMenuItems>
+</BlockActionsButton>;
+```
+
+Move to lists your places from `moveTo.destinations`, such as pages or channels, filtered as people type. Picking one deletes the block with `blockActions.moveOut`. Once that applies, `onMove` receives the block as a slice to put there. A refused move never calls `onMove`. Move to is hidden while suggesting, since a rejected deletion would leave the block in both places. ⌘Z doesn't undo a move.
+
+`MoveToSubmenu` is the same row for your own menu. To hear moves, call `useMoveTo(moveTo)` or add `effectListener(blockActions.movedOut, …)`.
+
+Suggest edits switches between editing and suggesting, in an editor with `mode` and `suggestions`. Read the mode with `useEditorState(modeOf)`.
+
+Your own items go in `children`, in their own group, and read the block from `useBlockMenu()`. `useBlockMenuKeys` binds the menu's keys without the menu:
+
+- ⌘⌃L copies a link to the block at the cursor.
+- ⌘⇧M adds a comment, when you pass `onComment`.
+- ⌘⇧⌥X switches suggesting on and off, with `suggestEdits`.
+
+## Block Menu Sections [#block-menu-sections]
+
+The menu's rows, each acting on the block from `useBlockMenu`: Turn into, Color, code rows (`CodeBlockItems`), Copy link, Duplicate, Move to (`MoveToSubmenu`), Delete, the footer (`BlockMenuFooter`) and search (`MenuSearch`). Add them alone to build your own block menu:
+
+<PackageManagers dlx="shadcn@latest add @editor/block-menu-sections" />
+
+```tsx
+import { BlockMenuFooter } from "@/components/ui/block-menu-sections";
+
+<BlockMenuFooter edited={{ name: "Ada", when: "Today at 5:03 PM" }} words={12} characters={64} />;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### BlockMenuItems
+
+<PropsTable rows={api.blockMenuItemsProps} />
+
+### BlockActionsButton
+
+<PropsTable rows={api.blockActionsButtonProps} />
+
+### LastEdited
+
+<PropsTable rows={api.lastEdited} />
+
+### MenuSearch
+
+<PropsTable rows={api.menuSearchProps} />
+
+### BlockMenuFooter
+
+<PropsTable rows={api.blockMenuFooterProps} />
+
+### CodeBlockItems
+
+<PropsTable rows={api.codeBlockItemsProps} />
+
+### MoveToSubmenu
+
+<PropsTable rows={api.moveToSubmenuProps} />
+
+### TurnIntoSubmenu
+
+<PropsTable rows={api.turnIntoSubmenuProps} />
+
+### ColorSubmenu
+
+<PropsTable rows={api.colorSubmenuProps} />
+
+### BlockActionItems
+
+<PropsTable rows={api.blockActionItemsProps} />
+
+### ReviewItems
+
+<PropsTable rows={api.reviewItemsProps} />
+
+### BlockMenuContent
+
+<PropsTable rows={api.blockMenuContentProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="block-menu" />

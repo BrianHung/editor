@@ -1,0 +1,169 @@
+---
+title: Comment Composer
+description: A comment box for an issue or a page, from the message composer's parts. ⌘Enter or Enter sends, and a comment opens for editing with Cancel and Save.
+---
+
+import * as api from "@/docs/api";
+import { LinearComment, NotionComment } from "@/styles/comment-composer";
+import demo from "@/pages/examples/comment-composer/demo.tsx?raw";
+import comment from "@/registry/comment-composer.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinearComment />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-composer" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="comment-composer" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/comment-composer.tsx" label="comment-composer.tsx" code={comment} />
+</CodeTabs>
+
+<RegistryNeeds items="comment-composer" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/sample-data @editor/slash-menu" />
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = commentComposer();
+
+<Editor.Root extensions={comment}>
+  <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
+```
+
+It arranges `MessageComposer`'s parts for a comment: the text, your actions, Cancel while editing, and Send. It goes inside your editor, whose extension is `commentComposer()`. ⌘Enter sends and Enter starts a new line (`composer.sendOnModEnter()`, `composer.newLineOnEnter()`). Menus open below the line.
+
+## Composition
+
+Your menus and actions go inside `CommentComposer`:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = commentComposer();
+
+<Editor.Root extensions={comment}>
+  <CommentComposer actions={<button type="button">Attach</button>}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>
+```
+
+## Examples
+
+### Send on Enter, text only
+
+A comment that sends with Enter and holds only text, marks and mentions. Your own extension starts with `composer()`:
+
+<ComponentPreview code={demo}>
+  <NotionComment />
+</ComponentPreview>
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { CommentComposer } from "@/components/comment-composer";
+import { message } from "@/components/message-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const comment = [composer(), message({ blocks: [] })];
+
+<Editor.Root extensions={comment}>
+  <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ doc }) => reply(doc.toJSON())}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
+```
+
+See [Keymap](/docs/keymap/) for the keys each behavior binds.
+
+### Editing a comment
+
+```tsx
+const comment = commentComposer();
+
+<Editor.Root extensions={comment} defaultContent={doc.toJSON()}>
+  <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
+</Editor.Root>
+```
+
+Send becomes Save, and Cancel or Escape cancels.
+
+## Comment Threads [#comment-threads]
+
+`CommentThreads` shows a page's [comments](/docs/comments/) with threads your app stores. A count appears in the margin beside each commented block. Clicking a comment shows its thread under the text, with a reply box. Render it inside the editor, with the page's scrolling element as `container`:
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-threads" />
+
+```tsx
+import { CommentThreads, type Threads } from "@/components/comment-threads";
+
+const threads: Threads = new Map();
+
+<CommentThreads threads={threads} onReply={(id, message) => addThread(id, message)} container={document.querySelector("main")} />;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### CommentComposer
+
+<PropsTable rows={api.commentComposerProps} />
+
+### CommentPopover
+
+<PropsTable rows={api.commentPopoverProps} />
+
+### Data attributes
+
+[`useComposer`](/docs/message-composer/#built-on-usecomposer) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="composer" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="comment-composer" />

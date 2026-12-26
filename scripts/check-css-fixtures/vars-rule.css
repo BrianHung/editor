@@ -1,0 +1,6 @@
+/* A rule on a part in a look's variables, where its classes belong. */
+@layer editor-components.styles {
+  .style-notion [data-slot="editor-menu-item"] {
+    --radius: 4px;
+  }
+}

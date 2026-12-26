@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "guess-language",
+  "title": "Guess Language",
+  "description": "guessLanguage(): a pasted snippet's language from its shape, for a code block's label, or nothing when it can't tell.",
+  "registryDependencies": [
+    "@editor/init"
+  ],
+  "files": [
+    {
+      "path": "registry/guess-language.ts",
+      "content": "/**\n * What code looks like, for highlighting a fence that names no language (`codeHighlights`'s\n * `guessLanguage`): the first pattern that matches, or null for plain text. A fence's own word\n * (```js) left in the code is a hint too.\n */\nconst patterns: [string, RegExp][] = [\n  [\"json\", /^\\s*[[{]\\s*\"[^\"]*\"\\s*:/],\n  [\"html\", /^\\s*<(!doctype|html|div|span|p|a|ul|li|head|body|script|style|section|button)\\b/i],\n  [\"python\", /^\\s*(py|python)\\s*$|^\\s*(def \\w+\\(|class \\w+[(:]|from [\\w.]+ import |import \\w+\\s*$|print\\()|:\\s*\\n\\s{4}\\S/m],\n  [\"bash\", /^\\s*(bash|sh|shell|zsh)\\s*$|^\\s*(\\$ |npm |npx |pnpm |yarn |git |cd |ls |echo |sudo |curl |brew )/m],\n  [\"sql\", /^\\s*(sql\\s*$|select\\s.+\\sfrom\\s|insert into |create table |update \\w+ set )/im],\n  [\"rust\", /^\\s*(rs|rust)\\s*$|\\bfn \\w+\\(|\\blet mut \\b|\\bimpl\\b.*\\{/m],\n  [\"go\", /^\\s*go\\s*$|^\\s*package \\w+\\s*$|\\bfunc (\\(\\w+ \\*?\\w+\\) )?\\w+\\(/m],\n  [\"cpp\", /^\\s*(c\\+\\+|cpp)\\s*$|#include\\s*<|\\bstd::/m],\n  [\"java\", /^\\s*java\\s*$|\\bpublic (static )?(class|void|final)\\b|System\\.out\\.println/m],\n  [\"css\", /^\\s*css\\s*$|^\\s*[.#]?[\\w-]+(\\s*[,>]\\s*[.#]?[\\w-]+)*\\s*\\{\\s*[\\w-]+\\s*:/m],\n  [\"typescript\", /^\\s*(ts|tsx|typescript)\\s*$|\\b(interface|type) \\w+\\s*[={<]|:\\s*(string|number|boolean)\\b/m],\n  [\"javascript\", /^\\s*(js|jsx|javascript)\\s*$|\\b(const|let|var|function|return|import|export)\\b|=>|console\\.\\w+\\(/m],\n];\n\n/** The language `code` looks like, or null for plain text. */\nexport function guessLanguage(code: string): string | null {\n  for (const [language, pattern] of patterns) if (pattern.test(code)) return language;\n  return null;\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

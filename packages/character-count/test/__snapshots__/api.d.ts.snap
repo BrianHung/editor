@@ -1,0 +1,28 @@
+// .
+import { Extension, Reader } from "@editor-components/core";
+import { Node } from "prosemirror-model";
+import { EditorState } from "prosemirror-state";
+interface CharacterCount {
+    characters: number;
+    words: number;
+}
+declare function selectionCountOf(state: EditorState): CharacterCount;
+interface CharacterCountOptions {
+    maxCharacters?: number | undefined;
+    maxWords?: number | undefined;
+}
+interface CharacterCountState extends CharacterCount {
+    selection: CharacterCount | null;
+    maxCharacters: number | null;
+    maxWords: number | null;
+}
+declare const characterCountOf: Reader<CharacterCountState>;
+declare function characterCount(options?: CharacterCountOptions): Extension;
+declare namespace characterCount {
+    var countText: (doc: Node, range?: {
+        from: number;
+        to: number;
+    }) => CharacterCount;
+    var selectionOf: typeof selectionCountOf;
+}
+export { type CharacterCount, type CharacterCountOptions, type CharacterCountState, characterCount, characterCountOf };

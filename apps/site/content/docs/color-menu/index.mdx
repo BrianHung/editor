@@ -1,0 +1,127 @@
+---
+title: Color Menu
+description: A palette's text colors and backgrounds, as a toolbar button or as items for a menu of your own.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/color-menu.tsx?raw";
+import { ColorMenuDemo } from "@/pages/examples/color-menu/demo";
+import demo from "@/pages/examples/color-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColorMenuDemo />
+</ComponentPreview>
+
+A menu of text and background colors. It is the Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/).
+
+The button shows the colors as swatches, five to a row (`ColorGrid`), under "Recently used", "Text color" and "Background color". A tooltip names each swatch. The submenu lists them as named rows (`ColorItems`), with the last pick under "Last used". Each is a radio item, checked when it is the current color. Picking one colors the selection, remembers the pick and returns focus to the text. It needs the `color` extension, which `basicSetup` includes. The colors come from the [Color Palette](/docs/color-palette/).
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/color-menu" />
+
+Adds `components/ui/color-menu.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="color-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/color-menu.tsx" label="color-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="color-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
+import { ColorMenu } from "@/components/ui/color-menu";
+
+<Toolbar.Root aria-label="Formatting">
+  <ColorMenu />
+</Toolbar.Root>;
+```
+
+`lastColorKey()` makes ⌘⇧H apply the last color picked, or the yellow background before any pick.
+
+## Composition
+
+`ColorItems` (rows) and `ColorGrid` (swatches) are the menu's items without the menu, for your own menu or submenu. They take the same props:
+
+```tsx
+import { color } from "@editor-components/extensions/color";
+import { useEditorState } from "@editor-components/react";
+import { ColorItems, useSelectionColors } from "@/components/ui/color-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+function MyColorMenu() {
+  const { text, background } = useSelectionColors();
+  const recent = useEditorState(color.recentOf);
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger>Color</EditorMenuTrigger>
+      <EditorMenuContent>
+        <ColorItems
+          text={text}
+          background={background}
+          recent={recent}
+          onText={(value) => {
+            color.remember({ kind: "color", color: value })(view.state, view.dispatch);
+            color.set(value)(view.state, view.dispatch);
+          }}
+          onBackground={(value) => color.setBackground(value)(view.state, view.dispatch)}
+        />
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+```
+
+Recent colors are in the editor's state: `color.remember` records a pick, and `color.recentOf(state)` reads them. `ColorSwatch` draws a color as a letter over its background.
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### ColorMenu
+
+<PropsTable rows={api.colorMenuProps} />
+
+### ColorItems
+
+<PropsTable rows={api.colorItemsProps} />
+
+### ColorSwatch
+
+<PropsTable rows={api.colorSwatchProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="color-menu" />

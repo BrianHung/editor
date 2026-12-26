@@ -1,0 +1,92 @@
+// .
+import { Extension, Command, Reader } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface PageTitleOptions {
+    placeholder?: string | undefined;
+}
+declare function pageTitle({ placeholder }?: PageTitleOptions): Extension;
+declare namespace pageTitle {
+    var markdown: Extension;
+}
+type PageFont = "default" | "serif" | "mono";
+interface PageAttrs {
+    fullWidth: boolean;
+    cover: string | null;
+    coverPosition: number;
+    icon: string | null;
+    font: PageFont;
+    smallText: boolean;
+}
+declare const pageAttrsOf: Reader<PageAttrs>;
+declare const pageTitleOf: (state: EditorState) => string | null;
+declare function pageAttrs(): Extension;
+declare namespace pageAttrs {
+    var markdown: Extension;
+    var fonts: readonly PageFont[];
+    var set: (attrs: Partial<PageAttrs>) => Command;
+}
+export { type PageAttrs, type PageFont, type PageTitleOptions, pageAttrs, pageAttrsOf, pageTitle, pageTitleOf };
+
+// ./react
+import * as react from "react";
+import { ReactNode } from "react";
+import { PartProps, PartState } from "@editor-components/react";
+import { PageAttrs } from "@editor-components/page";
+declare const isImageIcon: (icon: string) => boolean;
+interface RootState extends PartState {
+    cover: boolean;
+    icon: boolean;
+    repositioning: boolean;
+}
+interface RootProps extends PartProps<"div", RootState> {
+    value: UsePageHeader;
+    children?: ReactNode | undefined;
+}
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const RootDataAttributes: {
+    readonly cover: "data-cover";
+    readonly icon: "data-icon";
+    readonly repositioning: "data-repositioning";
+    readonly fullWidth: "data-full-width";
+    readonly slot: "data-slot";
+};
+type CoverProps = Omit<PartProps<"img">, "src">;
+declare const Cover: react.ForwardRefExoticComponent<Omit<CoverProps, "ref"> & react.RefAttributes<HTMLImageElement>>;
+declare const CoverDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface IconState extends PartState {
+    image: boolean;
+}
+type IconProps = PartProps<"span", IconState>;
+declare const Icon: react.ForwardRefExoticComponent<Omit<IconProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const IconDataAttributes: {
+    readonly image: "data-image";
+    readonly slot: "data-slot";
+};
+interface UsePageHeader extends PageAttrs {
+    set: (attrs: Partial<PageAttrs>) => boolean;
+    editable: boolean;
+    repositioning: boolean;
+    position: number;
+    reposition: () => void;
+    savePosition: () => void;
+    cancelReposition: () => void;
+    moveBy: (delta: number) => void;
+}
+declare function usePageHeader(): UsePageHeader;
+declare const parts_Cover: typeof Cover;
+declare const parts_CoverDataAttributes: typeof CoverDataAttributes;
+type parts_CoverProps = CoverProps;
+declare const parts_Icon: typeof Icon;
+declare const parts_IconDataAttributes: typeof IconDataAttributes;
+type parts_IconProps = IconProps;
+type parts_IconState = IconState;
+declare const parts_Root: typeof Root;
+declare const parts_RootDataAttributes: typeof RootDataAttributes;
+type parts_RootProps = RootProps;
+type parts_RootState = RootState;
+declare namespace parts {
+    export { parts_Cover as Cover, parts_CoverDataAttributes as CoverDataAttributes, type parts_CoverProps as CoverProps, parts_Icon as Icon, parts_IconDataAttributes as IconDataAttributes, type parts_IconProps as IconProps, type parts_IconState as IconState, parts_Root as Root, parts_RootDataAttributes as RootDataAttributes, type parts_RootProps as RootProps, type parts_RootState as RootState };
+}
+export { parts as PageHeader, type UsePageHeader, isImageIcon, usePageHeader };

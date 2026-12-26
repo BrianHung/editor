@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sample-data",
+  "title": "Sample Data",
+  "description": "Stand-ins to replace with your own: people to mention, simulateSearch() over a list with a delay and cancelling, and an upload that keeps each file as a blob: URL.",
+  "dependencies": [
+    "@editor-components/media@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "@editor/mention-menu"
+  ],
+  "files": [
+    {
+      "path": "registry/sample-data.ts",
+      "content": "// notion's copy of registry/sample-data.ts, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.\nimport type { MediaUploader } from \"@editor-components/media\";\nimport type { Mentionable } from \"@/components/ui/mention-menu\";\n\n// Stand-ins for your app's data and server, so a block runs as soon as it is added. Replace each\n// with your own: your members, your search endpoint, your storage.\n\n/** The workspace's members. */\nexport const people: Mentionable[] = [\n  { id: \"ada\", kind: \"person\", label: \"Ada Lovelace\", detail: \"Engineering\" },\n  { id: \"grace\", kind: \"person\", label: \"Grace Hopper\", detail: \"Compilers\" },\n  { id: \"alan\", kind: \"person\", label: \"Alan Turing\", detail: \"Research\" },\n  { id: \"katherine\", kind: \"person\", label: \"Katherine Johnson\", detail: \"Trajectories\" },\n  { id: \"margaret\", kind: \"person\", label: \"Margaret Hamilton\", detail: \"Flight software\" },\n];\n\n/** How long the stand-in server takes: 150 to 300ms, so answers arrive out of order now and then. */\nconst latency = () => 150 + Math.random() * 150;\n\n/**\n * A search over `items` as a server answers one: later, and with nothing once the query moves on\n * (`signal` aborts), which autocomplete drops as stale. `matches` says which items a query finds;\n * `rank`, which come first.\n */\nexport function simulateSearch<T>(items: readonly T[], matches: (item: T, query: string) => boolean, rank?: (a: T, b: T, query: string) => number) {\n  return (query: string, signal: AbortSignal, delay = latency()): Promise<T[]> =>\n    new Promise((resolve) => {\n      const timer = setTimeout(() => {\n        const q = query.toLowerCase();\n        const found = items.filter((item) => matches(item, q));\n        resolve(rank ? found.sort((a, b) => rank(a, b, q)) : found);\n      }, delay);\n      signal.addEventListener(\"abort\", () => {\n        clearTimeout(timer);\n        resolve([]);\n      });\n    });\n}\n\n/** An upload that keeps each file in the page as a blob: URL; yours sends it to your storage. */\nexport const blobUpload: MediaUploader = async (file) => ({ src: URL.createObjectURL(file) });\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

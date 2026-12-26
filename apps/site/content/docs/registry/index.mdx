@@ -1,0 +1,18 @@
+---
+title: Registry
+description: The styled components, as shadcn/ui registry items you copy into your project.
+---
+
+import * as api from "@/docs/api";
+
+The registry holds the styled components as shadcn/ui items, under the `@editor` namespace that [Installation](/docs/installation/#components) adds to `components.json`. Each item is one file, written with Tailwind CSS and the [token utilities](/docs/styling/#tailwind-css) on Base UI's popovers and menus. Once added, the file is yours to edit.
+
+<PackageManagers dlx="shadcn@latest add @editor/message-composer" />
+
+An item installs the packages and other items it uses. The page editor, for example, brings the slash menu, the formatting toolbar and the block handle. The first `add` also brings `@editor/init`: the core packages, ProseMirror, and the editor's stylesheets imported in your CSS.
+
+## Items
+
+<DefList rows={api.registry} />
+
+The index is at [`/r/registry.json`](/r/registry.json). Only this site serves the registry; the npm packages don't include it. Each item pins the package versions it was built for, so successive `add` commands install matching versions.

@@ -1,0 +1,174 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import { Extension, Command } from "@editor-components/core";
+type TableAxis = "row" | "column";
+interface TableResize {
+    row?: number | undefined;
+    column?: number | undefined;
+}
+interface TableResizePreview {
+    pos: number;
+    row: number;
+    column: number;
+}
+type TableCellTag = "td" | "th";
+interface TableLine {
+    axis: TableAxis;
+    index: number;
+}
+interface InsertTableOptions {
+    rows: number;
+    columns: number;
+    headerRow?: boolean | undefined;
+}
+interface TableOptions {
+    resizable?: boolean | undefined;
+    minColumnWidth?: number | undefined;
+    stickyHeader?: boolean | undefined;
+}
+declare function table({ resizable, minColumnWidth, stickyHeader }?: TableOptions): Extension;
+declare namespace table {
+    var markdown: Extension;
+    var resizeAt: (tablePos: number, resize: TableResize) => Command;
+    var toggleHeaderAt: (tablePos: number, axis: TableAxis) => Command;
+    var previewResizeAt: (tablePos: number, resize: TableResize | null) => Command;
+    var insert: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
+    var exit: prosemirror_state.Command;
+    var appendLineAt: (tablePos: number, axis: TableAxis) => Command;
+    var clearLineAt: (tablePos: number, line: TableLine) => Command;
+    var removeLineAt: (tablePos: number, line: TableLine) => Command;
+    var duplicateLineAt: (tablePos: number, line: TableLine) => Command;
+    var insertLineAt: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
+    var moveLineAt: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
+    var selectLineAt: (tablePos: number, line: TableLine) => Command;
+}
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TableResize, type TableResizePreview, table };
+
+// ./react
+import * as react from "react";
+import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
+import { TableLine, TableAxis, TableOptions } from "@editor-components/table";
+import { VirtualAnchor, PartProps, PartState, NodeViewComponentProps } from "@editor-components/react";
+import { Command, MenuItem, Extension } from "@editor-components/core";
+import { HoveredTable, TableMove } from "#internal";
+export { HoveredTable, TableAnchor, TableMove, tableAnchor } from "#internal";
+interface TableDragProps extends DOMAttributes<Element> {
+    onPointerDown: (e: PointerEvent<Element>) => void;
+    onPointerMove: (e: PointerEvent<Element>) => void;
+    onPointerUp: (e: PointerEvent<Element>) => void;
+    onPointerCancel: (e: PointerEvent<Element>) => void;
+    onLostPointerCapture: (e: PointerEvent<Element>) => void;
+    onClickCapture: (e: MouseEvent<Element>) => void;
+}
+interface TableMenu {
+    line: TableLine;
+    anchor: VirtualAnchor;
+}
+interface TableMenuChange {
+    reason?: string | undefined;
+    axis?: TableAxis | undefined;
+    trigger?: Element | null | undefined;
+}
+type TableLineCommand = (tablePos: number, line: TableLine) => Command;
+interface TableLineItem {
+    name: string;
+    label: string;
+    command: TableLineCommand;
+    title?: string | undefined;
+    icon?: string | undefined;
+}
+interface UseTableControls {
+    hovered: HoveredTable | null;
+    header: {
+        row: boolean;
+        column: boolean;
+    } | null;
+    menu: TableMenu | null;
+    menuOpen: boolean;
+    setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
+    lineItems: (items: readonly TableLineItem[]) => readonly MenuItem[];
+    toggleHeader: (axis: TableAxis) => void;
+    append: (axis: TableAxis) => void;
+    dragging: readonly TableAxis[] | null;
+    moving: TableMove | null;
+    getMoveProps: (axis: TableAxis) => TableDragProps;
+    getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
+}
+declare function useTableControls(): UseTableControls;
+interface RootProps {
+    value: UseTableControls;
+    children?: ReactNode | undefined;
+}
+declare function Root({ value, children }: RootProps): react.JSX.Element;
+interface GripState extends PartState {
+    axis: TableAxis;
+    active: boolean;
+    dragging: boolean;
+}
+interface GripProps extends PartProps<"button", GripState> {
+    axis: TableAxis;
+}
+declare const Grip: react.ForwardRefExoticComponent<Omit<GripProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const GripDataAttributes: {
+    readonly axis: "data-axis";
+    readonly active: "data-active";
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
+interface AddState extends PartState {
+    axis: TableAxis;
+    near: boolean;
+    dragging: boolean;
+}
+interface AddProps extends PartProps<"button", AddState> {
+    axis: TableAxis;
+}
+declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const AddDataAttributes: {
+    readonly axis: "data-axis";
+    readonly near: "data-near";
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
+interface DropState extends PartState {
+    axis: TableAxis | undefined;
+}
+declare const Drop: react.ForwardRefExoticComponent<Omit<PartProps<"div", DropState>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const DropDataAttributes: {
+    readonly axis: "data-axis";
+    readonly slot: "data-slot";
+};
+interface CornerState extends PartState {
+    dragging: boolean;
+}
+declare const Corner: react.ForwardRefExoticComponent<Omit<PartProps<"div", CornerState>, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const CornerDataAttributes: {
+    readonly dragging: "data-dragging";
+    readonly slot: "data-slot";
+};
+declare const controls_Add: typeof Add;
+declare const controls_AddDataAttributes: typeof AddDataAttributes;
+type controls_AddProps = AddProps;
+type controls_AddState = AddState;
+declare const controls_Corner: typeof Corner;
+declare const controls_CornerDataAttributes: typeof CornerDataAttributes;
+type controls_CornerState = CornerState;
+declare const controls_Drop: typeof Drop;
+declare const controls_DropDataAttributes: typeof DropDataAttributes;
+type controls_DropState = DropState;
+declare const controls_Grip: typeof Grip;
+declare const controls_GripDataAttributes: typeof GripDataAttributes;
+type controls_GripProps = GripProps;
+type controls_GripState = GripState;
+declare const controls_Root: typeof Root;
+type controls_RootProps = RootProps;
+declare namespace controls {
+    export { controls_Add as Add, controls_AddDataAttributes as AddDataAttributes, type controls_AddProps as AddProps, type controls_AddState as AddState, controls_Corner as Corner, controls_CornerDataAttributes as CornerDataAttributes, type controls_CornerState as CornerState, controls_Drop as Drop, controls_DropDataAttributes as DropDataAttributes, type controls_DropState as DropState, controls_Grip as Grip, controls_GripDataAttributes as GripDataAttributes, type controls_GripProps as GripProps, type controls_GripState as GripState, controls_Root as Root, type controls_RootProps as RootProps };
+}
+declare function table(options?: TableOptions): Extension;
+declare namespace table {
+    var views: Extension;
+}
+declare const TableView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const TableRowView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLTableRowElement>>;
+export { controls as TableControls, type TableDragProps, type TableLineCommand, type TableLineItem, type TableMenu, type TableMenuChange, TableRowView, TableView, type UseTableControls, table, useTableControls };

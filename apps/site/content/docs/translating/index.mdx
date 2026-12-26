@@ -1,0 +1,101 @@
+---
+title: Translating the editor
+description: Translate the editor's text with one record of phrases, and use it in right-to-left text.
+---
+
+import { LanguageSwitchDemo } from "@/pages/examples/phrases/language-switch";
+import languageSwitch from "@/pages/examples/phrases/language-switch.tsx?raw";
+
+Every piece of text the editor shows or announces is a phrase, such as a button name, a placeholder or "2 blocks selected". A translation maps each English phrase to your language, passed to `phrases`:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { phrases } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+
+const german = phrases.of({
+  "Add a block below": "Block darunter hinzufügen",
+  "Block options": "Blockoptionen",
+  "Turn into": "Umwandeln in",
+  "Heading 1": "Überschrift 1",
+  "To-do list": "To-do-Liste",
+  "Write a caption…": "Bildunterschrift schreiben …",
+  "Copy code": "Code kopieren",
+  Find: "Suchen",
+  "$1 of $2": "$1 von $2",
+  "No results": "Keine Ergebnisse",
+  "$1, $2 results": "$1, $2 Ergebnisse",
+  "1 block selected": "1 Block ausgewählt",
+  "$1 blocks selected": "$1 Blöcke ausgewählt",
+  Send: "Senden",
+  Done: "Erledigt",
+});
+const extension = [basicSetup(), german];
+
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Seitentext" />
+</Editor.Root>;
+```
+
+`$1` and `$2` stand for inserted numbers and names. Phrases you leave out stay in English. A record with higher precedence (`Prec.high(phrases.of(…))`) wins, so a page can override a few words.
+
+## Switching languages
+
+To change the language while the editor runs, put the record in a [compartment](/docs/concepts/#compartments) and swap it. `useExtension(extension, { compartment })` swaps it in a transaction while the component is mounted, so the document and its history stay. Type `/` in the demo, then switch:
+
+<ComponentPreview code={languageSwitch}>
+  <LanguageSwitchDemo />
+</ComponentPreview>
+
+Keep each language's extension in a constant, outside the component, so the compartment changes only when the language does. Outside React, add the compartment's effect to any transaction:
+
+```ts
+import { Compartment, phrases, StateEffect } from "@editor-components/core";
+import type { EditorView } from "prosemirror-view";
+
+const language = Compartment.define("language");
+
+function setLanguage(view: EditorView, record: Record<string, string>) {
+  view.dispatch(StateEffect.add(view.state.tr, language.reconfigure(phrases.of(record))));
+}
+```
+
+Text the app passes in isn't a phrase: a placeholder, an `aria-label`, a menu's `empty` text or a button you render. Pass each in the language the page shows, as the demo does with the editor's `aria-label` and its placeholder, which sits in the compartment beside the phrases.
+
+Phrases apply in the document, in screen reader announcements, and in React parts, which read them with `usePhrase()`:
+
+```tsx
+import { usePhrase } from "@editor-components/react";
+
+function Publish() {
+  const say = usePhrase();
+  return <button type="button">{say("Publish")}</button>;
+}
+```
+
+A prop such as `SlashMenu`'s `empty` overrides the phrase.
+
+## Right to left
+
+The editor reads its direction from the page: set `dir="rtl"` on the editor or an element around it. Arrow keys in blocks, tables and menus then follow the text's direction. The block handle sits on the right, and caret menus open from the right edge. Code blocks stay left to right.
+
+`textDirection(view)` from `@editor-components/core/binding` reads the direction. `useTextDirection()`, from `@editor-components/react/utils`, gives it to your own parts, such as a popup rendered outside the editor:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { useTextDirection } from "@editor-components/react/utils";
+
+function Placed({ children }: { children: React.ReactNode }) {
+  return (
+    <Popover.Positioner dir={useTextDirection()} align="start">
+      {children}
+    </Popover.Positioner>
+  );
+}
+```
+
+## Phrases
+
+Every phrase the packages and the registry's components show, read from their sources, and where each comes from. `…` stands for a value filled in, one phrase per value: `Heading …` is `Heading 1` to `Heading 4`. Recipes' own text is in their files.
+
+<PhraseTable />

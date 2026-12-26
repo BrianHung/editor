@@ -1,0 +1,411 @@
+---
+title: Autocomplete Menu
+description: The list a trigger character opens under its query, ready-made or from its parts.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/autocomplete-menu.tsx?raw";
+import autocompleteRowSource from "@/registry/autocomplete-row.tsx?raw";
+import { AutocompleteMenuDemo } from "@/pages/examples/autocomplete-menu/demo";
+import demo from "@/pages/examples/autocomplete-menu/demo.tsx?raw";
+import { AutocompletePartsDemo } from "@/pages/examples/autocomplete-parts/demo";
+import partsDemo from "@/pages/examples/autocomplete-parts/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <AutocompleteMenuDemo />
+</ComponentPreview>
+
+A menu of suggestions that opens under a trigger character. The [Slash Menu](/docs/slash-menu/), [Mention Menu](/docs/mention-menu/), [Emoji](/docs/emoji/) menu, [Paste Menu](/docs/paste-menu/) and [Message Composer](/docs/message-composer/) are built on it.
+
+Rows appear in sections, with a preview of the highlighted row, placeholders while a slow source searches, and a footer. Focus stays in the text. Arrow keys move the highlight, and Enter picks.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/autocomplete-menu" />
+
+Adds `components/ui/autocomplete-menu.tsx` with its state, row and placement files.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="autocomplete-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/autocomplete-menu.tsx" label="autocomplete-menu.tsx" code={source} />
+  <Code title="components/ui/autocomplete-row.tsx" label="autocomplete-row.tsx" code={autocompleteRowSource} />
+</CodeTabs>
+
+<RegistryNeeds items="autocomplete-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { autocompletion } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+
+const editor = [basicSetup(), autocompletion({ sources: [/* completion sources, as in "Commands of your own" below */] })];
+
+export function Notes() {
+  return (
+    <Editor.Root extensions={editor}>
+      <Editor.Content aria-label="Page text" />
+      <AutocompleteMenu trigger="/" aria-label="Commands" />
+    </Editor.Root>
+  );
+}
+```
+
+`AutocompleteMenu` closes when nothing matches. `trigger` chooses which sources it shows, such as the Slash Menu's `useSlashCompletions()`, so an editor can have one menu per character.
+
+## Composition
+
+Arrange the parts for an empty state, placeholders, a footer or another popover:
+
+```tsx
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { MenuRow } from "@/components/ui/autocomplete-row";
+
+<AutocompleteMenu.Root trigger="/" openWhenEmpty openWhilePending>
+  <AutocompleteMenu.Content>
+    <AutocompleteMenu.Popup menu="blocks">
+      <AutocompleteMenu.List aria-label="Blocks">
+        {(option) => (
+          <AutocompleteMenu.Item>
+            <MenuRow option={option} />
+          </AutocompleteMenu.Item>
+        )}
+      </AutocompleteMenu.List>
+      <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
+      <AutocompleteMenu.Pending />
+      <AutocompleteMenu.Footer>
+        <AutocompleteMenu.CloseItem />
+      </AutocompleteMenu.Footer>
+    </AutocompleteMenu.Popup>
+    <AutocompleteMenu.Preview />
+  </AutocompleteMenu.Content>
+</AutocompleteMenu.Root>;
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
+
+`useAutocompleteMenu()` gives your own popover `open`, the options, the query's `anchor` and `popupProps`. `MenuPlacement` sets where every `Content` inside it opens, such as above a message box.
+
+## Examples
+
+### Commands of your own
+
+A completion source returns what to offer at the cursor. `ctx.trigger("/")` finds a `/` at the start of a block or after a space, and the query typed since. The source returns options and the range they replace. While the query matches `validFor`, the menu filters those options without calling the source again.
+
+```tsx
+import { type CompletionSource, autocompletion } from "@editor-components/autocomplete";
+import { basicSetup } from "@editor-components/basic";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+
+const commands: CompletionSource = (ctx) => {
+  const slash = ctx.trigger("/");
+  if (!slash) return null;
+  return {
+    from: slash.from,
+    queryFrom: slash.queryFrom,
+    validFor: /^\w*$/,
+    options: [
+      { label: "explain", detail: "Explain the code", apply: "Explain " },
+      { label: "summarize", detail: "Summarize the thread", apply: "Summarize " },
+      { label: "clear", apply: (view, _completion, from, to) => view.dispatch(view.state.tr.delete(from, to)) },
+    ],
+  };
+};
+
+const editor = [basicSetup(), autocompletion({ sources: [commands] })];
+
+<AutocompleteMenu trigger="/" aria-label="Commands" />;
+```
+
+A string `apply` replaces the trigger and query; a function receives the range and makes the change. Without `apply`, the label is inserted.
+
+- `ctx.trigger("@", { spaced: true })` allows single spaces in the query, for full names.
+- `ctx.matchBefore(/:\w+/)` matches any other text that ends at the cursor.
+- A source may return a promise. Return `filter: false` with options already matched.
+- Extend `Completion` to add fields to options.
+
+#### Completion
+
+<PropsTable rows={api.completion} />
+
+#### CompletionResult
+
+<PropsTable rows={api.completionResult} />
+
+## Autocomplete Row [#autocomplete-row]
+
+`MenuRow` draws one row: icon, label with the query marked (`MenuLabel`, `Match`), detail, badge (`MenuBadge`) and keys. `MenuSkeleton` stands in for rows while a source searches. Every menu here installs it; add it alone for your own menu:
+
+<PackageManagers dlx="shadcn@latest add @editor/autocomplete-row" />
+
+```tsx
+import { MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
+import type { CompletionOption } from "@editor-components/autocomplete";
+import type { MenuCompletion } from "@/components/ui/autocomplete-row";
+
+export function Row({ option, loading }: { option: CompletionOption<MenuCompletion>; loading: boolean }) {
+  return loading ? <MenuSkeleton rows={[0.6, 0.8]} /> : <MenuRow option={option} />;
+}
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### AutocompleteMenu
+
+<PropsTable rows={api.autocompleteMenuProps} />
+
+### AutocompleteMenu.Root
+
+<PropsTable rows={api.autocompleteMenuRootProps} />
+
+### AutocompleteMenu.Content
+
+<PropsTable rows={api.autocompleteMenuContentProps} />
+
+### AutocompleteMenu.Popup
+
+<PropsTable rows={api.autocompleteMenuPopupProps} />
+
+### AutocompleteMenu.List
+
+<PropsTable rows={api.autocompleteMenuListProps} />
+
+### AutocompleteMenu.Pending
+
+<PropsTable rows={api.autocompleteMenuPendingProps} />
+
+### AutocompleteMenu.CloseItem
+
+<PropsTable rows={api.autocompleteMenuCloseItemProps} />
+
+### MenuCompletion
+
+Fields a completion may carry for its row, besides `label` and `detail`:
+
+<PropsTable rows={api.menuCompletion} />
+
+### MenuLabel
+
+<PropsTable rows={api.menuLabelProps} />
+
+### Match
+
+<PropsTable rows={api.matchProps} />
+
+### EnterHint
+
+Takes no props.
+
+### MenuBadge
+
+<PropsTable rows={api.menuBadgeProps} />
+
+### MenuRow
+
+<PropsTable rows={api.menuRowProps} />
+
+### MenuSkeleton
+
+<PropsTable rows={api.menuSkeletonProps} />
+
+### MenuPlacement
+
+<PropsTable rows={api.menuPlacementProps} />
+
+### AutocompleteMenu.Collection
+
+<PropsTable rows={api.autocompleteMenuCollectionProps} />
+
+### AutocompleteMenu.Item
+
+<PropsTable rows={api.autocompleteMenuItemProps} />
+
+### AutocompleteMenu.Empty
+
+<PropsTable rows={api.autocompleteMenuEmptyProps} />
+
+### AutocompleteMenu.Footer
+
+<PropsTable rows={api.autocompleteMenuFooterProps} />
+
+### AutocompleteMenu.Preview
+
+<PropsTable rows={api.autocompleteMenuPreviewProps} />
+
+### Data attributes
+
+[`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="autocomplete" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="autocomplete-menu" />
+
+### Built on `useAutocomplete`
+
+The parts render a completion list as an unstyled listbox. The text's `aria-activedescendant` points at the highlighted option, so focus stays in the text.
+
+<ComponentPreview code={partsDemo}>
+  <AutocompletePartsDemo />
+</ComponentPreview>
+
+To use the parts without the component, install:
+
+<PackageManagers install="@editor-components/autocomplete @editor-components/react @editor-components/core" />
+
+#### Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+
+function MyMenu() {
+  const list = useAutocomplete();
+  if (!list.open) return null;
+  return (
+    <Autocomplete.Root value={list}>
+      <Autocomplete.List aria-label="Suggestions">
+        {list.groups.map((group) => (
+          <Autocomplete.Group key={group.section?.name ?? ""}>
+            {group.section && <Autocomplete.GroupLabel>{group.section.name}</Autocomplete.GroupLabel>}
+            {group.options.map(({ option, index }) => (
+              <Autocomplete.Item key={index} index={index}>
+                <Autocomplete.Label option={option} />
+              </Autocomplete.Item>
+            ))}
+          </Autocomplete.Group>
+        ))}
+      </Autocomplete.List>
+      <Autocomplete.CloseItem>Close menu</Autocomplete.CloseItem>
+      <Autocomplete.Status empty="No results" pending="Loading…" />
+    </Autocomplete.Root>
+  );
+}
+```
+
+Place the list in your own popover at `list.anchor`, with `list.popupProps` on its popup. The editor needs `autocompletion()` and a completion source.
+
+#### Hook
+
+```tsx
+import { useAutocomplete } from "@editor-components/autocomplete/react";
+
+const list = useAutocomplete();
+```
+
+<PropsTable rows={api.useAutocompleteResult} />
+
+#### Examples
+
+##### Styling a state
+
+The highlighted option is `[data-highlighted]`:
+
+```css
+[data-slot="autocomplete-item"][data-highlighted] {
+  background: var(--accent);
+}
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteParts} />
+
+#### Root
+
+Gives the parts the list from `useAutocomplete`.
+
+<PropsTable rows={api.autocompleteRootProps} />
+
+#### List
+
+The listbox, named by the text's `aria-controls`. Announcements use its name ("Blocks, 12 results"). It has `aria-busy` and `data-pending` while a source answers. Pressing in it keeps the text's focus and selection.
+
+<PropsTable rows={api.autocompleteListProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteListData} />
+
+<PartCssVars rows={api.autocompleteListCssVars} />
+
+#### Group
+
+A section's options under its heading, with `role="group"`.
+
+<PropsTable rows={api.autocompleteGroupProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteGroupData} />
+
+<PartCssVars rows={api.autocompleteGroupCssVars} />
+
+#### Item
+
+One option. Highlighted, it has `data-highlighted` and `aria-selected` and scrolls into view. Hovering highlights it; a click picks it. An item with a `submenu` has `aria-haspopup` and shows the submenu in place of the list. Mark hints inside it `aria-hidden`, so its name is its label.
+
+<PropsTable rows={api.autocompleteItemProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteItemData} />
+
+<PartCssVars rows={api.autocompleteItemCssVars} />
+
+#### CloseItem
+
+The option that closes the list, from a source's `closeOption`. It behaves like an `Item`, and Enter on it acts like Escape. Place it after the `List`, outside its scroll; the `List` owns it with `aria-owns`.
+
+<PropsTable rows={api.autocompleteCloseItemProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteCloseItemData} />
+
+<PartCssVars rows={api.autocompleteCloseItemCssVars} />
+
+#### Label
+
+An option's label, with the part the query matched in `<mark>`s.
+
+<PropsTable rows={api.autocompleteLabelProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteLabelData} />
+
+<PartCssVars rows={api.autocompleteLabelCssVars} />
+
+#### Status
+
+Shows `pending` while a source answers, and `empty` when nothing matches. It is visual only; the editor's live region announces the count. Render it beside the `List`, since a listbox holds only options and groups.
+
+<PropsTable rows={api.autocompleteStatusProps} />
+
+<AttrTable head={["Attribute", "Type", "Description"]} type rows={api.autocompleteStatusData} />
+
+<PartCssVars rows={api.autocompleteStatusCssVars} />

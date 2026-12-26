@@ -1,0 +1,233 @@
+---
+title: Editor Menu
+description: The editor's menus on your shadcn Dropdown Menu, with icons, descriptions, a command's keys, radio items and submenus.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/editor-menu.tsx?raw";
+import { EditorMenuDemo } from "@/pages/examples/editor-menu/demo";
+import demo from "@/pages/examples/editor-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EditorMenuDemo />
+</ComponentPreview>
+
+The menu the toolbar, [Block Menu](/docs/block-menu/), [Color Menu](/docs/color-menu/), a message box's + and the media controls open.
+
+It builds on your shadcn [Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu), so Base UI handles keys, focus and dismissal. The editor supplies the popup and rows. The popup renders in the editor's portal container and can open at an anchor other than its trigger, such as the caret. It uses `--popover` and `--accent`, with rows 28px tall (`h-7`), matching the [Autocomplete Menu](/docs/autocomplete-menu/).
+
+Size one menu by its `className`, or select it by its `data-menu` from a parent: `[[data-menu=color]_&]:w-55`.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-menu" />
+
+Adds `components/ui/editor-menu.tsx` and shadcn's `dropdown-menu`, and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/editor-menu.tsx" label="editor-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="editor-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { EditorIcons } from "@/lib/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+export function MoreMenu() {
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger aria-label="More">
+        <EditorIcons.more className="size-4" />
+      </EditorMenuTrigger>
+      <EditorMenuContent>
+        <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D">
+          Duplicate
+        </EditorMenuItem>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+```
+
+## Composition
+
+```tsx
+import {
+  EditorMenu,
+  EditorMenuCheckboxItem,
+  EditorMenuContent,
+  EditorMenuGroup,
+  EditorMenuItem,
+  EditorMenuLabel,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+  EditorSubmenu,
+  EditorSubmenuTrigger,
+} from "@/components/ui/editor-menu";
+
+<EditorMenu>
+  <EditorMenuTrigger />
+  <EditorMenuContent>
+    <EditorMenuGroup>
+      <EditorMenuLabel />
+      <EditorMenuItem />
+    </EditorMenuGroup>
+    <EditorMenuSeparator />
+    <EditorMenuRadioGroup>
+      <EditorMenuRadioItem value="a" />
+    </EditorMenuRadioGroup>
+    <EditorMenuCheckboxItem />
+    <EditorSubmenu>
+      <EditorSubmenuTrigger />
+      <EditorMenuContent />
+    </EditorSubmenu>
+  </EditorMenuContent>
+</EditorMenu>;
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.editorMenuParts} />
+
+Inside `Editor.Root`, an `EditorMenu` gives focus back to the text when it closes: after a pick, a click outside, or Escape. Escape in a menu opened from the keyboard goes back to its button instead; `escapeTo="text"` sends it to the text too. Outside an editor, focus goes back to the button. A popover of your own does the same with `useMenuFocus()`: call its `onOpenChange` from the root's, and pass its `finalFocus` to `EditorPopoverContent`.
+
+Picking a radio item closes the menu, as in a model picker. `closeOnClick={false}` keeps it open:
+
+```tsx
+import { useState } from "react";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+const MODELS = ["Fast", "Balanced", "Thorough"];
+
+function ModelMenu() {
+  const [model, setModel] = useState(MODELS[0]);
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger>{model}</EditorMenuTrigger>
+      <EditorMenuContent>
+        <EditorMenuRadioGroup value={model} onValueChange={(next) => setModel(next as string)}>
+          {MODELS.map((m) => (
+            <EditorMenuRadioItem key={m} value={m}>
+              {m}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+```
+
+`useMenuFilter()` filters a menu from a search field at its top, as in the Block Menu.
+
+## Editor Popover [#editor-popover]
+
+`EditorPopoverContent` is the popup every editor popover opens in, inside your shadcn `Popover`. It opens at an `anchor` from the editor, such as the selection or a block, instead of a trigger, and renders in the editor's portal container. It draws no surface of its own. The menus, link popover and comment box use it. Add it alone for your own popover:
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-popover" />
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { EditorPopoverContent } from "@/components/ui/editor-popover";
+
+<Popover.Root open>
+  <EditorPopoverContent anchor={view.dom} side="bottom" align="start" className="rounded-lg border bg-popover p-2 text-popover-foreground shadow-md">
+    Anything of yours, under the editor
+  </EditorPopoverContent>
+</Popover.Root>;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### EditorMenuContent
+
+<PropsTable rows={api.editorMenuContentProps} />
+
+### EditorMenuItem
+
+<PropsTable rows={api.editorMenuItemProps} />
+
+The other parts take their Base UI part's props.
+
+### EditorMenu
+
+<PropsTable rows={api.editorMenuProps} />
+
+### EditorMenuCheckboxItem
+
+<PropsTable rows={api.editorMenuCheckboxItemProps} />
+
+### EditorMenuGroup
+
+<PropsTable rows={api.editorMenuGroupProps} />
+
+### EditorMenuLabel
+
+<PropsTable rows={api.editorMenuLabelProps} />
+
+### EditorMenuRadioGroup
+
+<PropsTable rows={api.editorMenuRadioGroupProps} />
+
+### EditorMenuRadioItem
+
+<PropsTable rows={api.editorMenuRadioItemProps} />
+
+### EditorMenuSeparator
+
+<PropsTable rows={api.editorMenuSeparatorProps} />
+
+### EditorMenuShortcut
+
+<PropsTable rows={api.editorMenuShortcutProps} />
+
+### EditorMenuTrigger
+
+<PropsTable rows={api.editorMenuTriggerProps} />
+
+### EditorSubmenu
+
+<PropsTable rows={api.editorSubmenuProps} />
+
+### EditorSubmenuTrigger
+
+<PropsTable rows={api.editorSubmenuTriggerProps} />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="editor-menu" />

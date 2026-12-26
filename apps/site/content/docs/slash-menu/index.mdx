@@ -1,0 +1,198 @@
+---
+title: Slash Menu
+description: A menu of blocks, opened by typing / and filtered as you type.
+---
+
+import * as api from "@/docs/api";
+import { SlashMenuDemo } from "@/pages/examples/slash-menu/demo";
+import demo from "@/pages/examples/slash-menu/demo.tsx?raw";
+import slashMenu from "@/registry/slash-menu.tsx?raw";
+import { SlashMenuInPopover } from "@/pages/examples/composition/slash-menu-popover";
+import popoverDemo from "@/pages/examples/composition/slash-menu-popover.tsx?raw";
+import { SlashMenuOwnBlock } from "@/pages/examples/slash-menu/own-block";
+import ownBlockDemo from "@/pages/examples/slash-menu/own-block.tsx?raw";
+import { SlashMenuControlled } from "@/pages/examples/slash-menu/controlled";
+import controlledDemo from "@/pages/examples/slash-menu/controlled.tsx?raw";
+import { CompactSlashMenu } from "@/pages/examples/slash-menu/compact";
+import compactDemo from "@/pages/examples/slash-menu/compact.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <SlashMenuDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/slash-menu" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="slash-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
+</CodeTabs>
+
+<RegistryNeeds items="slash-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+The menu opens on `/`. While mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`. The editor needs nothing else.
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const basic = basicSetup();
+
+<Editor.Root extensions={basic}>
+  <Editor.Content aria-label="Page text" />
+  <SlashMenu />
+</Editor.Root>;
+```
+
+The arrow keys move through the items while focus stays in the text. Enter picks one. Escape closes the menu and keeps the typed text. The menu closes two characters past the last match.
+
+The menu offers the editor's block types. Each extension adds its own to the `blockType` [facet](/docs/concepts/#facets) from `@editor-components/extensions/block-types`. With the basic extension, that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider. Each row shows its Markdown shortcut (`##`, `[]`).
+
+Turn into and the toolbar's block menu read the same block types. Each names its node and attributes (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema. Text is first whenever the schema has a `paragraph`, including a CRDT binding's.
+
+## Composition
+
+`SlashMenu` is `useSlashCompletions()` plus `AutocompleteMenu`'s parts, like the `@` and `:` menus. Arrange the parts yourself for another look or placement:
+
+```tsx
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { type BlockCompletion, BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
+
+function MySlashMenu() {
+  useSlashCompletions();
+  return (
+    <AutocompleteMenu.Root trigger="/" openWhenEmpty>
+      <AutocompleteMenu.Content>
+        <AutocompleteMenu.Popup menu="blocks">
+          <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks">
+            {(option) => (
+              <AutocompleteMenu.Item>
+                <BlockRow option={option} />
+              </AutocompleteMenu.Item>
+            )}
+          </AutocompleteMenu.List>
+          <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
+          <AutocompleteMenu.Pending />
+          <AutocompleteMenu.Footer>
+            <AutocompleteMenu.CloseItem hint="esc">Close menu</AutocompleteMenu.CloseItem>
+          </AutocompleteMenu.Footer>
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Content>
+    </AutocompleteMenu.Root>
+  );
+}
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
+
+`AutocompleteMenu` alone is a card of rows that closes when nothing matches: `<AutocompleteMenu aria-label="Commands" trigger="!" />`, with your own row as `children`. `MenuPlacement` sets where every menu inside it opens, such as above a message box.
+
+## Examples
+
+### In a popover of your own
+
+`useAutocompleteMenu()` gives your popover what `Content` reads: `open`, the query's `anchor`, `popupProps` and `close`. Here the rows open to the right of the query in a Base UI `Popover`:
+
+<ComponentPreview code={popoverDemo}>
+  <SlashMenuInPopover />
+</ComponentPreview>
+
+### Your own blocks
+
+Your own block is a node and a block type that your extension adds. The `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names an icon in `lib/editor-icons.tsx`:
+
+<ComponentPreview code={ownBlockDemo}>
+  <SlashMenuOwnBlock />
+</ComponentPreview>
+
+### Blocks the app chooses
+
+The app can change `filter`. Here a checkbox for each group of block types decides what the menu offers. Keep `filter` stable with `useCallback`.
+
+<ComponentPreview code={controlledDemo}>
+  <SlashMenuControlled />
+</ComponentPreview>
+
+### Compact
+
+`--editor-menu-item-height` and `--editor-icon-size` make it smaller, and a class hides the Markdown hints. The menu renders outside the editor, so `PortalContainerProvider` puts it in an element with the same variables.
+
+<ComponentPreview code={compactDemo}>
+  <CompactSlashMenu />
+</ComponentPreview>
+
+### Fewer blocks
+
+`filter` limits the blocks. The editor's [phrases](/docs/translating/) rename them:
+
+```tsx
+import type { BlockType } from "@editor-components/extensions/block-types";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const noMath = (type: BlockType) => type.group !== "math";
+// In the editor's extension: phrases.of({ "Heading 1": "Titre 1" })
+
+<SlashMenu filter={noMath} />;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### SlashMenu
+
+<PropsTable rows={api.slashMenuProps} />
+
+### BlockType
+
+<PropsTable rows={api.blockType} />
+
+### BlockRow
+
+<PropsTable rows={api.blockRowProps} />
+
+### Data attributes
+
+[`useAutocomplete`](/docs/autocomplete-menu/#built-on-useautocomplete) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="autocomplete" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="slash-menu" />

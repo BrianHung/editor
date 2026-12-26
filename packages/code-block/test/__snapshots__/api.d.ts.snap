@@ -1,0 +1,149 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import { EditorState } from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
+import { Node } from "prosemirror-model";
+interface CodeLanguage {
+    id: string;
+    label: string;
+}
+interface CodeLanguageMenu {
+    pos: number;
+    language: string;
+}
+declare function targetCodeBlock(state: EditorState, pos?: number): {
+    pos: number;
+    node: Node;
+} | null;
+interface CodeBlockOptions {
+    defaultLanguage?: string | (() => string) | undefined;
+    pasteFromEditor?: "code" | "lines" | undefined;
+    fenceOn?: "backticks" | "enter" | "space" | undefined;
+    lineAfterFence?: boolean | undefined;
+    indentUnit?: string | null | undefined;
+    captions?: boolean | undefined;
+}
+declare function codeBlock({ defaultLanguage, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): Extension;
+declare namespace codeBlock {
+    var markdown: ({ captions }?: CodeBlockOptions) => Extension;
+    var attrsOf: (of: {
+        readonly attrs: prosemirror_model.Attrs;
+    }) => _editor_components_core.AttrsOf<{
+        readonly language: {
+            readonly default: "";
+            readonly validate: "string";
+        };
+        readonly wrap: {
+            readonly default: false;
+            readonly validate: "boolean";
+        };
+    }>;
+    var spec: prosemirror_model.NodeSpec;
+    var captionSpec: prosemirror_model.NodeSpec;
+    var figureSpec: prosemirror_model.NodeSpec;
+    var exitOnTripleEnter: () => Extension;
+    var exitOnClosingFence: () => Extension;
+    var exitOnArrowDown: () => Extension;
+    var languages: readonly CodeLanguage[];
+    var languageLabel: (id: string) => string;
+    var normalizeLanguage: (language: string | null | undefined) => string;
+    var targetOf: typeof targetCodeBlock;
+    var exit: _editor_components_core.Command.Named;
+    var toParagraph: prosemirror_state.Command;
+    var remove: prosemirror_state.Command;
+    var removeAt: (pos: number) => _editor_components_core.Command;
+    var indent: prosemirror_state.Command;
+    var outdent: prosemirror_state.Command;
+    var newlineKeepingIndent: prosemirror_state.Command;
+    var exitAfterBlankLines: prosemirror_state.Command;
+    var exitAfterFence: prosemirror_state.Command;
+    var exitBelow: prosemirror_state.Command;
+    var toggleWrap: prosemirror_state.Command;
+    var toggleWrapAt: (pos: number) => _editor_components_core.Command;
+    var toggleCaption: _editor_components_core.Command.Named;
+    var toggleCaptionAt: (pos: number) => _editor_components_core.Command;
+    var exitCaption: _editor_components_core.Command.Named;
+    var openLanguageMenu: prosemirror_state.Command;
+    var openLanguageMenuAt: (pos: number) => _editor_components_core.Command;
+    var closeLanguageMenu: prosemirror_state.Command;
+    var languageMenu: _editor_components_core.Popup<CodeLanguageMenu>;
+    var pickLanguageAt: (pos: number, language: string, source?: _editor_components_core.ChangeSource) => _editor_components_core.Command;
+    var offeredLanguages: (languages: readonly CodeLanguage[], language: string) => readonly CodeLanguage[];
+    var indentLines: (unit: string) => _editor_components_core.Command;
+    var set: _editor_components_core.Command.Named;
+    var setCaption: (caption: string | null, pos?: number) => _editor_components_core.Command;
+    var setLanguage: (language: string, pos?: number) => _editor_components_core.Command;
+    var setWrap: (wrap: boolean, pos?: number) => _editor_components_core.Command;
+}
+export { type CodeBlockOptions, type CodeLanguage, type CodeLanguageMenu, codeBlock };
+
+// ./react
+import { Node } from "prosemirror-model";
+import * as react from "react";
+import { ComponentType } from "react";
+import { PartProps, PartState } from "@editor-components/react";
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import * as _editor_components_code_block from "@editor-components/code-block";
+import { CodeBlockOptions } from "@editor-components/code-block";
+interface UseCodeBlock {
+    node: Node;
+    language: string;
+    label: string;
+    editable: boolean;
+    menuOpen: boolean;
+    setMenuOpen: (open: boolean) => void;
+    copied: boolean;
+    copy: () => void;
+    wrap: boolean;
+    toggleWrap: () => void;
+    captioned: boolean;
+    toggleCaption: () => void;
+    remove: () => void;
+    getPos: () => number;
+}
+declare function useCodeBlock(): UseCodeBlock;
+type ButtonProps = Omit<PartProps<"button">, "type">;
+declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const LanguageButtonDataAttributes: {
+    readonly slot: "data-slot";
+};
+interface CopyButtonState extends PartState {
+    copied: boolean;
+}
+type CopyButtonProps = Omit<PartProps<"button", CopyButtonState>, "type">;
+declare const CopyButton: react.ForwardRefExoticComponent<Omit<CopyButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CopyButtonDataAttributes: {
+    readonly copied: "data-copied";
+    readonly slot: "data-slot";
+};
+declare const WrapButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const WrapButtonDataAttributes: {
+    readonly slot: "data-slot";
+};
+type parts_ButtonProps = ButtonProps;
+declare const parts_CopyButton: typeof CopyButton;
+declare const parts_CopyButtonDataAttributes: typeof CopyButtonDataAttributes;
+type parts_CopyButtonProps = CopyButtonProps;
+type parts_CopyButtonState = CopyButtonState;
+declare const parts_LanguageButton: typeof LanguageButton;
+declare const parts_LanguageButtonDataAttributes: typeof LanguageButtonDataAttributes;
+declare const parts_WrapButton: typeof WrapButton;
+declare const parts_WrapButtonDataAttributes: typeof WrapButtonDataAttributes;
+declare namespace parts {
+    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_CopyButtonDataAttributes as CopyButtonDataAttributes, type parts_CopyButtonProps as CopyButtonProps, type parts_CopyButtonState as CopyButtonState, parts_LanguageButton as LanguageButton, parts_LanguageButtonDataAttributes as LanguageButtonDataAttributes, parts_WrapButton as WrapButton, parts_WrapButtonDataAttributes as WrapButtonDataAttributes };
+}
+declare function CodeBlockHeader(): react.JSX.Element;
+interface CodeBlockViewsOptions {
+    header?: ComponentType | undefined;
+    preview?: ComponentType | undefined;
+    lineNumbers?: boolean | undefined;
+}
+declare function codeBlock(options?: CodeBlockOptions & CodeBlockViewsOptions): Extension;
+declare namespace codeBlock {
+    var views: ({ header, preview, lineNumbers }?: CodeBlockViewsOptions) => Extension;
+    var languageMenu: _editor_components_core.Popup<_editor_components_code_block.CodeLanguageMenu>;
+}
+export { parts as CodeBlock, CodeBlockHeader, type CodeBlockViewsOptions, type UseCodeBlock, codeBlock, useCodeBlock };

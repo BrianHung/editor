@@ -1,0 +1,129 @@
+---
+title: Extensions
+description: Nodes, marks, plugins and keys as values, combined with [].
+---
+
+import * as api from "@/docs/api";
+
+An [extension](/docs/concepts/#extensions) is a value that holds nodes, marks, plugins and keys. An array of extensions is an extension too, so several are one. `@editor-components/core` builds extensions, has no UI, and works with any ProseMirror view.
+
+<PackageManagers install="@editor-components/core" />
+
+```ts title="editor.ts"
+import { createState, isActive, markSpecs, nodeSpecs, plugin } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { history } from "prosemirror-history";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorView } from "prosemirror-view";
+
+const extension = [nodeSpecs.of(nodes), markSpecs.of(marks), plugin.of(history())];
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
+
+isActive(view.state, "strong");
+```
+
+`dispatchTransaction` from `@editor-components/core/binding` runs the corrections and records transactions for `transactionListener` and `effectListener`. `Editor.Root` does this for you.
+
+The examples on this page also use:
+
+<PackageManagers install="prosemirror-schema-basic" />
+
+## What an extension holds
+
+Each of these adds one kind of thing to the editor.
+
+<DefList rows={api.extensionParts} />
+
+## Facets and commands
+
+Facets that any package can define, and commands that extensions add handlers to.
+
+<DefList rows={api.extensionPoints} />
+
+## Helpers
+
+Helpers take a state or a view. Commands are ProseMirror `Command`s.
+
+<DefList rows={api.helpers} />
+
+## Nodes and marks
+
+`@editor-components/extensions` holds the common nodes and marks, one extension each. `basicSetup()` from `@editor-components/basic` includes them all, plus code blocks from `@editor-components/code-block`. Other packages depend on `extensions`, never the reverse.
+
+<PackageManagers install="@editor-components/extensions @editor-components/core" />
+
+```ts title="editor.ts"
+import { bold } from "@editor-components/extensions/bold";
+import { doc } from "@editor-components/extensions/doc";
+import { history } from "@editor-components/extensions/history";
+import { link } from "@editor-components/extensions/link";
+import { list } from "@editor-components/extensions/list";
+import { paragraph } from "@editor-components/extensions/paragraph";
+
+const extension = [doc(), paragraph(), list(), bold(), link(), history()];
+
+// Your editor's view: the one you made, as above, or useEditorView() under Editor.Root.
+bold.toggle(view.state, view.dispatch);
+```
+
+Each extension has its own entry point, such as `@editor-components/extensions/bold`, so a bundle holds only what you import. `bold.toggle` is a command; `heading.set({ level: 2 })` returns one.
+
+Node and mark names match ProseMirror's, such as `bullet_list` and `strong`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `paragraph()` and `list()`.
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+`basicSetup()` leaves out two. `typography()` turns `->` and similar into arrows and signs. `focusMode()` fades every block but the current one: the others are decoration `"faded"`, which a look styles with `decorationAttributes`; `focusMode.set(on)` and `focusMode.toggle` switch it. Markdown is in [`@editor-components/markdown`](/docs/markdown/).
+
+### Colors
+
+`color()`, in `basicSetup()`, sets text and background colors. Each is stored as written: a palette name or any CSS color.
+
+```tsx
+import { color } from "@editor-components/extensions/color";
+import { useEditorView } from "@editor-components/react";
+
+function ColorButtons() {
+  const view = useEditorView();
+  if (!view) return null;
+  return (
+    <>
+      <button type="button" onClick={() => color.set("#e03e3e")(view.state, view.dispatch)}>Red</button>
+      <button type="button" onClick={() => color.setBackground("yellow")(view.state, view.dispatch)}>Highlight</button>
+    </>
+  );
+}
+```
+
+`"#e03e3e"` draws as is; `"yellow"` draws as `var(--editor-background-yellow)`.
+
+A name reads the CSS variables `--editor-color-<name>` and `--editor-background-<name>`, which your app sets. `color.paletteCSS` writes them from a palette, a dark value under `.dark`, so the document never stores light or dark values.
+
+```ts
+import { type Palette, color } from "@editor-components/extensions/color";
+
+const palette: Palette = {
+  red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
+};
+const css = color.paletteCSS(palette); // :where(:root) { --editor-background-red: #fdebec; … } :where(.dark) { --editor-background-red: #522e2a }
+```
+
+Options for `color`:
+
+- `resolve` converts values to CSS your own way.
+- `blocks`, such as `["paragraph", "heading"]`, lists blocks that take a color of their own. `color.setBlock({ background: "gray" })` sets it on the innermost such block, the one `color.blockOf` returns.
+
+The color commands fail when nothing would change. The `color-menu` component lists a palette's colors, and `color-palette` is a starting palette.
+
+`htmlOf(doc)` writes a document as HTML, with or without a DOM, so a server can render a read-only page: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: htmlOf(doc) }} />`, styled by the editor's stylesheets. React node views use their `toDOM` there. For HTML read elsewhere, such as an email, write colors for one scheme: `htmlOf(doc, { serializer: color.serializer(doc.type.schema, { palette, scheme: "light" }) })`.
+
+## React
+
+`@editor-components/react` provides the parts and hooks over the editor's state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
+
+<DefList rows={api.parts} />
+
+`useEditorState` re-renders only when its selected value changes. A new object or list with the same fields or items counts as the same value; pass `equal` to compare otherwise.
+
+<DefList rows={api.hooks} />
+
+<AttrTable head={["Import", "Contents"]} rows={api.entryPoints} />

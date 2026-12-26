@@ -1,0 +1,84 @@
+/*
+ * Notion's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/notion.ts; after the variables, the few rules no class can write, each with its reason.
+ */
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
+@layer editor-components.styles {
+  .style-notion {
+    color-scheme: light;
+    --editor-line-height: 1.5;
+    --destructive: #b91c1c;
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    --foreground: #2c2c2b;
+    --editor-font-size: 16px;
+    --muted-foreground: rgb(55 53 47 / 0.5);
+    --font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
+    --muted: rgb(33 27 23 / 0.05);
+    --primary: #2383e2;
+    --border: #e6e5e3;
+    --editor-page-content-width: 708px;
+    --editor-page-wide-width: 708px;
+    --popover: #fff;
+    --popover-foreground: #2c2c2b;
+    --editor-code-comment: #708090;
+    --editor-code-keyword: #0077aa;
+    --editor-code-operator: #9a6e3a;
+    --editor-code-punctuation: #999999;
+    --editor-code-string: #669900;
+    --editor-code-regex: #ee9900;
+    --editor-code-number: #990055;
+    --editor-code-constant: #990055;
+    --editor-code-function: #dd4a68;
+    --editor-code-type: currentColor;
+    --editor-code-class: #dd4a68;
+    --editor-code-variable: currentColor;
+    --editor-code-property: #990055;
+    --editor-code-attribute: #669900;
+    --editor-code-tag: #990055;
+    --editor-block-gap: 0px;
+    --editor-selected: rgb(35 131 226 / 0.14);
+    --primary-foreground: #fff;
+    --accent: rgb(33 27 23 / 0.051);
+    --background: #fff;
+  }
+  .style-notion:where(.dark, .dark *) {
+    color-scheme: dark;
+    --destructive: #f87171;
+    --foreground: #f0efed;
+    --muted-foreground: rgb(255 255 255 / 0.28);
+    --muted: rgb(255 255 255 / 0.055);
+    --border: #383836;
+    --popover: #252525;
+    --popover-foreground: #f0efed;
+    --editor-code-comment: #998066;
+    --editor-code-keyword: #66a2cc;
+    --editor-code-operator: #f5b83d;
+    --editor-code-punctuation: currentColor;
+    --editor-code-string: #bde052;
+    --editor-code-regex: #7ec699;
+    --editor-code-number: #d1949e;
+    --editor-code-constant: currentColor;
+    --editor-code-function: #ecec93;
+    --editor-code-class: #f8c555;
+    --editor-code-property: #f8c555;
+    --editor-code-attribute: #e2777a;
+    --editor-code-tag: #e2777a;
+    --accent: rgb(255 255 255 / 0.055);
+    --background: #191919;
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-notion) :where(.editor-drop-cursor) {
+    background: var(--primary);
+  }
+  /* The page header is the package's element above the text, which shares the page's gap between blocks. */
+  :where(.style-notion) :where([data-slot="page-header"]) {
+    --editor-block-gap: 0px;
+  }
+  /* The band dragged to select blocks, which block-selection draws over the page, outside the text. */
+  :where(.style-notion) :where([data-slot="block-selection-band"]) {
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
+  }
+}

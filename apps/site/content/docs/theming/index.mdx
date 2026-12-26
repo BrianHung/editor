@@ -1,0 +1,125 @@
+---
+title: Theming
+description: CSS variables, Tailwind classes and styles, as in shadcn/ui.
+---
+
+import * as api from "@/docs/api";
+
+The editor's components and its text are styled with Tailwind classes that read your shadcn/ui variables. Change `--primary`, and links, carets and the selection follow. Change `--popover`, and every menu follows. [Styling](/docs/styling/) covers where the classes are.
+
+## CSS variables
+
+The components use shadcn/ui's variables and its convention: `--background` for a surface, `--foreground` for the text on it.
+
+<AttrTable head={["Variable", "What reads it"]} rows={api.tokens} />
+
+```css title="app/globals.css"
+:root {
+  --primary: oklch(0.55 0.2 290);
+  --radius: 0.75rem;
+}
+```
+
+The editor adds a few variables of its own, for what shadcn has none for: the text's size, the room between blocks, a page's widths and the selection's tint. Their defaults are in `@editor-components/react/tokens.css`, in the lowest layer, so your values win. Set one on `:root`, or on an element to change it there only:
+
+```css
+.compact-editor {
+  --editor-font-size: 14px;
+  --editor-block-gap: 0;
+}
+```
+
+## Tailwind classes
+
+`@editor-components/react/theme.css` maps the editor's variables into Tailwind's theme, as shadcn's `@theme inline` does for its own:
+
+<AttrTable
+  head={["Class", "Variable"]}
+  rows={[
+    ["`bg-editor-selection`", "`--editor-selected`"],
+    ["`text-editor`, `leading-editor`", "`--editor-font-size`, `--editor-line-height`"],
+    ["`gap-editor-block`, `my-editor-block`", "`--editor-block-gap`"],
+    ["`max-w-editor-page`, `max-w-editor-page-wide`", "`--editor-page-content-width`, `--editor-page-wide-width`"],
+    ["`px-editor-gutter`", "`--editor-page-gutter`"],
+    ["`text-editor-code-keyword`, …", "`--editor-code-*`, the syntax colors"],
+  ]}
+/>
+
+## Dark mode
+
+The components follow shadcn/ui's `.dark` class. Your theme sets its dark variables under `.dark`, and each [style](#styles) sets its own under `.style-<name>:where(.dark, .dark *)`, along with `color-scheme: dark`, so the class alone switches the components, the text and every style.
+
+The defaults in `tokens.css`, such as the code colors, switch under `.dark` too, so they need no `color-scheme`.
+
+## Restyling a component
+
+A component is yours once installed: its classes are in `components/ui`. To give a menu's rows more room and a bolder highlight, edit the row's `className`:
+
+```tsx title="components/ui/editor-menu.tsx"
+export const menuItem =
+  "cn-editor-menu-item group/item flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1 text-sm outline-none data-highlighted:bg-primary data-highlighted:text-primary-foreground";
+```
+
+Every menu row in every menu follows, as each composes `menuItem`. Each part also takes a `className`, merged with its own by `cn()`, and names itself in `data-slot`, with its state in `data-*` attributes:
+
+```tsx
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+<SlashMenu className="w-80" />;
+```
+
+```css
+[data-slot="autocomplete-item"][data-highlighted] {
+  font-weight: 500;
+}
+```
+
+## Styles
+
+A style is a set of the components with other classes, as shadcn's New York is. The [recipes](/docs/recipes/) for Notion, Linear, Slack, Claude and ChatGPT are styles: each installs its own copy of the components it changes and of `editor-text.ts`, and a stylesheet with its variables on a class and the few rules no class can write. A style's text is that copy's classes, node by node, so a heading that is tighter in one style is that style's `heading` entry.
+
+<AttrTable head={["Block", "Class"]} rows={api.shippedStyles} />
+
+```bash
+npx shadcn@latest add @editor/notion-page
+```
+
+```tsx
+<div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
+```
+
+The [gallery](/gallery/) shows each style on every component, with its code.
+
+## Floating parts
+
+Menus and popovers render in a portal at the end of `document.body`, outside any element whose variables you set. Give them a container inside it:
+
+```tsx
+import { useState } from "react";
+import { Editor, PortalContainerProvider } from "@editor-components/react";
+import { basicSetup } from "@editor-components/basic";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const extension = basicSetup();
+
+export function ThemedEditor() {
+  const [portal, setPortal] = useState<HTMLDivElement | null>(null);
+  return (
+    <div className="compact-editor">
+      <PortalContainerProvider container={portal}>
+        <Editor.Root extensions={extension}>
+          <Editor.Content aria-label="Notes" />
+          <SlashMenu />
+        </Editor.Root>
+      </PortalContainerProvider>
+      <div ref={setPortal} />
+    </div>
+  );
+}
+```
+
+## Reference
+
+Every variable of the editor's, with its default, from `tokens.css`.
+
+<TokenTables />

@@ -1,0 +1,180 @@
+---
+title: Keymap
+description: How keys map to named commands, and how to move, unbind and order them.
+---
+
+import * as api from "@/docs/api";
+
+Every key in an editor runs a named command. A key, a send button and a phone's return key all run the same command. To change a key, bind the command to another key.
+
+## Keys run named commands
+
+The [message composer](/docs/message-composer/)'s keys run named commands from `@editor-components/composer`:
+
+<AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
+
+Each is a ProseMirror `Command`, so `useCommand()(composer.send)` or `MessageComposer.Send` runs it as the key does. A handler from `composer.send.handler.of(fn)` runs for both key and button. A key handler from `composer.send.keyHandler.of(fn)`, as `composer.continueListOnSend()` adds, runs only for the key.
+
+## Defaults
+
+By default, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit. `message` and `MessageComposer` come from the [message composer](/docs/message-composer/) component in your project:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer(), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>
+    <MessageComposer.Content />
+  </MessageComposer>
+</Editor.Root>
+```
+
+## Key behaviors
+
+A key behavior is a small extension that binds one command to a key. Add one per command to the editor's extensions array.
+
+<AttrTable head={["Behavior", "Keys"]} rows={api.keyBehaviours} />
+
+This box sends on ⌘Enter, and Enter starts a line:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+</Editor.Root>;
+```
+
+In this box, Enter in a list starts the next item, and ↑ in an empty box edits your last message:
+
+```tsx
+import { composer } from "@editor-components/composer";
+import { Editor } from "@editor-components/react";
+import { message, MessageComposer } from "@/components/message-composer";
+
+const extension = [composer(), composer.continueListOnSend(), composer.editLastOnArrowUp(), message()];
+
+<Editor.Root extensions={extension}>
+  <MessageComposer onEditLast={editLast} onSend={({ doc }) => post(doc.toJSON())}>…</MessageComposer>
+</Editor.Root>
+```
+
+`onEditLast` opens your last message for editing. [Message Composer](/docs/message-composer/#edit-your-last-message) has the full example.
+
+### Common boxes
+
+The same parts build each kind of box:
+
+<AttrTable head={["A box", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
+
+The schema decides which blocks a box accepts. `message({ blocks: ["list", "code"] })` leaves out quotes, along with their Markdown shortcut and `/` item.
+
+## Moving a command: `command.keys(keys)`
+
+`command.keys(keys)` binds a named command to other keys in place of its defaults. The highest-precedence `keys` wins:
+
+```ts
+import { composer } from "@editor-components/composer";
+import { Prec } from "@editor-components/core";
+import { message } from "@/components/message-composer";
+
+// ⌘Enter and Alt+Enter both send.
+[composer.sendOnModEnter(), Prec.high(composer.send.keys(["Mod-Enter", "Alt-Enter"])), message()];
+```
+
+`keys([])` removes the command from its keys, so they reach the next binding. Here Shift+Enter falls through to a hard break:
+
+```ts
+import { composer } from "@editor-components/composer";
+import { Prec } from "@editor-components/core";
+import { message } from "@/components/message-composer";
+
+[Prec.high(composer.newLine.keys([])), message()];
+```
+
+### Every package's own shortcut
+
+`keys` moves any extension's keys the same way.
+
+<AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
+
+```ts
+import { linkPopover } from "@editor-components/link-popover";
+import { bubbleMenu } from "@editor-components/toolbar";
+
+// ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
+[linkPopover(), linkPopover.edit.keys(["Mod-Shift-k"]), bubbleMenu(), bubbleMenu.focus.keys([])];
+```
+
+`Command.keysOf(state, command)` returns a command's current keys, for tooltips and `aria-keyshortcuts`.
+
+## Unbinding a key: `null`
+
+A key bound to `null` skips every keymap below it, in any modifier order, and goes to the browser. Here Tab always moves focus out of the box:
+
+```ts
+import { keymap, Prec } from "@editor-components/core";
+import { message } from "@/components/message-composer";
+
+[Prec.highest(keymap.of({ Tab: null })), message()];
+```
+
+## Precedence
+
+Every keymap has a [precedence](/docs/concepts/#precedence). A key that a higher keymap handles never reaches a lower one.
+
+<AttrTable head={["Precedence", "Who binds there"]} rows={api.keyPriorities} />
+
+So when a `/` or `@` menu is open, Enter picks an item instead of sending: the menu's keys are `highest`, above the box's `high`. Escape likewise closes an open menu before it cancels an edit.
+
+The menu's keys are named commands, members of `autocompletion` from `@editor-components/autocomplete`:
+
+- `open` (⌃Space)
+- `next` and `previous` (↓ ↑), `nextPage` and `previousPage`
+- `accept` (Enter, Tab) and `close` (Escape)
+- `left` and `right` (← →), which move through a grid, or into and out of a submenu with `submenuKeys`. They swap in right-to-left text.
+- `keepCaret` (Home, End in a menu)
+
+Rebind one like any other command:
+
+```ts
+import { autocompletion } from "@editor-components/autocomplete";
+import { composer } from "@editor-components/composer";
+
+// Tab picks; Enter goes on to the box, even with a menu open.
+[composer(), autocompletion.accept.keys(["Tab"])];
+```
+
+## Keys for a component you own
+
+`useKeymap(keys, { prec })` from `@editor-components/react` binds keys while a component is mounted. `keys` can be a new object on every render.
+
+```tsx
+import { useKeymap } from "@editor-components/react";
+import { useState } from "react";
+
+function ModelSelect() {
+  const [open, setOpen] = useState(false);
+  // ⌘M opens the model menu while this is mounted.
+  useKeymap({ "Mod-m": () => (setOpen(true), true) });
+  // …
+}
+```
+
+It binds at `Prec.default`, below the box's commands. To take Enter from the box while your popover is open, pass `{ prec: Prec.highest }`.
+
+## IME
+
+Enter never sends while an input method (IME) is composing text, as in Japanese, Chinese or Korean. That Enter confirms the text, and the next Enter sends.
+
+## Underneath
+
+These are plain ProseMirror keymaps. `keymap.of(keys)` takes prosemirror-keymap's bindings, such as `"Mod-Enter"`, and a named command's keys are one more keymap. `useKeymap` is `useExtension(prec(keymap.of(keys)))`. See [API conventions](/docs/api-conventions/).

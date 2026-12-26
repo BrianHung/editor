@@ -1,0 +1,72 @@
+---
+title: Issue Editor
+description: An example issue view with a title, a description, a column of properties and a comment thread.
+---
+
+import { IssueEditorDemo } from "@/pages/examples/issue-editor/demo";
+import demo from "@/pages/examples/issue-editor/demo.tsx?raw";
+import properties from "@/pages/examples/issue-editor/parts/properties.tsx?raw";
+import comments from "@/pages/examples/issue-editor/parts/comments.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <IssueEditorDemo />
+</ComponentPreview>
+
+An issue view composed only from registry components. The title and description are one [Page Editor](/docs/page-editor/), with the [Slash Menu](/docs/slash-menu/), `@` [mentions](/docs/mention-menu/) of people and other issues, and the [Formatting Toolbar](/docs/formatting-toolbar/). Beside it, [Editor Menu](/docs/editor-menu/) and [Editor Calendar](/docs/editor-calendar/) make a column of properties. Below it, [Messages](/docs/message/) form a thread, with a [Comment Composer](/docs/comment-composer/) for the next one.
+
+## Installation
+
+<PackageManagers dlx="shadcn@latest add @editor/page-editor @editor/comment-composer @editor/message" />
+
+Adds the components it uses; the page editor brings the editor menu, calendar and mention menu. By hand, install their packages and copy each from its page:
+
+<RegistryInstall items="page-editor,comment-composer,message" />
+
+<RegistryNeeds items="page-editor,comment-composer,message" />
+
+Then copy the three files below into your app and change them as needed. They're an example, not a registry item.
+
+<CodeTabs collapse={12}>
+  <Code title="issue-editor.tsx" label="issue-editor.tsx" code={demo} />
+  <Code title="parts/properties.tsx" label="properties.tsx" code={properties} />
+  <Code title="parts/comments.tsx" label="comments.tsx" code={comments} />
+</CodeTabs>
+
+## Composition
+
+```tsx
+import { pageSetup, PageEditor } from "@/components/page-editor";
+import { Editor } from "@editor-components/react";
+import { CommentComposer, commentComposer } from "@/components/comment-composer";
+import { messageView, Message } from "@/components/message";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+const setup = pageSetup({ title: "Issue title" });
+const view = messageView();
+const comment = commentComposer();
+
+<div>
+  <PageEditor setup={setup} />
+  <aside>
+    <EditorMenu>
+      <EditorMenuTrigger />
+      <EditorMenuContent />
+    </EditorMenu>
+  </aside>
+  <section>
+    <Message extensions={view} markdownSource="A comment" />
+    <Editor.Root extensions={comment}>
+      <CommentComposer>
+        <MentionMenu />
+      </CommentComposer>
+    </Editor.Root>
+  </section>
+</div>
+```
+
+## How it fits together
+
+- **The app owns the state.** The title and description are the page's document. The title is its first node (`pageSetup({ title })`), so it undoes and syncs with the rest. Read the document with `onDocChange`. The properties are app state, outside the document. Each control is a menu that calls back with the new value.
+- **An issue mention is a node.** `@` lists people and issues from the `mentions` sections the app passes. Picking an issue stores its `id`, `kind: "issue"` and `identifier`, such as `ENG-41`, in a mention node. The app looks up the issue's current title and status when it shows or links it. See [Mentions](/docs/mention-menu/).
+- **Comments are separate documents.** The composer's `onSend` returns each comment as its own document. The app stores it and draws it with `Message`. Editing the issue never touches comments. To anchor a comment to text in the description, see [Comment Composer](/docs/comment-composer/).

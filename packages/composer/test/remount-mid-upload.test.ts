@@ -1,0 +1,48 @@
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { EditorView } from "prosemirror-view";
+import { afterEach, beforeAll, expect, test } from "vitest";
+import { composer } from "../src";
+
+beforeAll(() => {
+  URL.createObjectURL = () => "blob:x";
+  URL.revokeObjectURL = () => {};
+});
+const views: EditorView[] = [];
+afterEach(() => {
+  for (const v of views.splice(0)) v.destroy();
+});
+const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
+const mount = (state: EditorView["state"]) => {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const view = new EditorView(place, { state, dispatchTransaction });
+  views.push(view);
+  return view;
+};
+
+// A box remounted (popover closed and reopened over one state the app keeps) while a file uploads:
+// the old view aborts the upload on destroy, and the new one adopts the file but never starts it
+// again, so the attachment stays "uploading" and the message can never be sent.
+test("a box remounted mid-upload finishes (or restarts) the upload", async () => {
+  const first = mount(createState([composer({ attachments: true }), basicSetup()]));
+  composer.connect(first, { upload: () => new Promise(() => {}) }); // never settles in the first view
+  composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
+  await flush();
+  expect(composer.attachmentsOf(first.state)[0]?.status).toBe("uploading");
+  const state = first.state;
+  first.destroy();
+
+  const second = mount(state);
+  let uploads = 0;
+  composer.connect(second, {
+    upload: async () => {
+      uploads++;
+      return { src: "https://x/a.txt" };
+    },
+  });
+  await flush();
+  expect(uploads).toBe(1);
+  expect(composer.attachmentsOf(second.state)[0]?.status).toBe("done");
+});

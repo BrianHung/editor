@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mock-chat-transport",
+  "title": "Mock Chat Transport",
+  "description": "A ChatTransport for the AI SDK's useChat that streams the reply you give it a few characters at a time, in the browser: for a demo or a test, with no server and no API key.",
+  "dependencies": [
+    "ai@7.1.5"
+  ],
+  "files": [
+    {
+      "path": "registry/mock-chat-transport.ts",
+      "content": "import { type ChatTransport, simulateReadableStream, type UIMessage, type UIMessageChunk } from \"ai\";\n\nexport interface MockChatTransportOptions {\n  /** The reply to the conversation so far, as Markdown. */\n  reply: (messages: UIMessage[]) => string;\n  /** Characters a chunk. Default 4. */\n  chunkSize?: number | undefined;\n  /** Milliseconds between chunks. Default 24. */\n  delay?: number | undefined;\n}\n\n/**\n * A `ChatTransport` that answers in the browser, streaming `reply` a few characters at a time as a\n * model does, with no server and no API key. For a real model, give `useChat` a\n * `DefaultChatTransport` instead.\n */\nexport function mockChatTransport({ reply, chunkSize = 4, delay = 24 }: MockChatTransportOptions): ChatTransport<UIMessage> {\n  return {\n    async sendMessages({ messages }) {\n      const text = reply(messages);\n      const deltas: UIMessageChunk[] = [];\n      for (let at = 0; at < text.length; at += chunkSize) deltas.push({ type: \"text-delta\", id: \"reply\", delta: text.slice(at, at + chunkSize) });\n      const chunks: UIMessageChunk[] = [\n        { type: \"start\" },\n        { type: \"text-start\", id: \"reply\" },\n        ...deltas,\n        { type: \"text-end\", id: \"reply\" },\n        { type: \"finish\" },\n      ];\n      return simulateReadableStream({ chunks, chunkDelayInMs: delay });\n    },\n    async reconnectToStream() {\n      return null;\n    },\n  };\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

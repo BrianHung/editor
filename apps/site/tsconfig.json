@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["@editor-components/source"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "incremental": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "mdx", "@brianhung/docs-ui/env"],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "collections/*": ["./.source/*"],
+      "@/registry/*": ["../demo/registry/*"],
+      "@/styles": ["../demo/src/styles"],
+      "@/styles/*": ["../demo/src/styles/*"],
+      "@/components/ui/*": ["../demo/registry/*", "../../node_modules/@brianhung/docs-ui/src/ui/*", "../demo/src/components/ui/*"],
+      "@/pages/*": ["../demo/src/pages/*"],
+      "@/lib/*": ["./src/lib/*", "../demo/registry/*", "../demo/src/lib/*"],
+      "@/components/notion-page": ["../demo/registry/blocks/notion-page/notion-page.tsx"],
+      "@/components/linear-issue": ["../demo/registry/blocks/linear-issue/linear-issue.tsx"],
+      "@/components/slack-composer": ["../demo/registry/blocks/slack-composer/slack-composer.tsx"],
+      "@/components/chatgpt-composer": ["../demo/registry/blocks/chatgpt-composer/chatgpt-composer.tsx"],
+      "@/components/claude-composer": ["../demo/registry/blocks/claude-composer/claude-composer.tsx"],
+      "@/components/*": ["../demo/registry/*", "./src/components/*"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "src", "content", "*.ts", ".next/types/**/*.ts", ".source/**/*.ts", "src/raw.d.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,52 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import { Extension, Command } from "@editor-components/core";
+type ColumnSide = "left" | "right";
+interface PlaceBesideOptions {
+    from: number;
+    to: number;
+    target: number;
+    side: ColumnSide;
+}
+interface ColumnDrop {
+    pos: number;
+    side: ColumnSide;
+}
+interface ColumnWidthsPreview {
+    pos: number;
+    widths: readonly number[];
+}
+declare function columns(): Extension;
+declare namespace columns {
+    var markdown: Extension;
+    var insert: (count: number) => Command;
+    var placeBeside: ({ from, to, target, side }: PlaceBesideOptions) => Command;
+    var setWidths: (widths: readonly number[], pos?: number) => Command;
+    var wrap: (count: number) => Command;
+    var widthsPreviewOf: (state: prosemirror_state.EditorState) => ColumnWidthsPreview | null;
+    var previewWidths: (widths: readonly number[] | null, pos?: number) => Command;
+}
+export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columns };
+
+// ./react
+import { VirtualAnchor } from "@editor-components/react";
+import { PointerEvent, MouseEvent } from "react";
+interface ColumnGap {
+    pos: number;
+    index: number;
+}
+declare function useColumnResize(): UseColumnResize;
+interface UseColumnResize {
+    open: boolean;
+    gap: ColumnGap | null;
+    anchor: VirtualAnchor | null;
+    resizing: boolean;
+    handleProps: {
+        "data-slot": "column-resize";
+        "data-resizing": "" | undefined;
+        "aria-hidden": true;
+        onPointerDown: (e: PointerEvent<HTMLElement>) => void;
+        onMouseLeave: (e: MouseEvent<HTMLElement>) => void;
+    };
+}
+export { type ColumnGap, type UseColumnResize, useColumnResize };

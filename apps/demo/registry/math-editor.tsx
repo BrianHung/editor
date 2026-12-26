@@ -1,0 +1,67 @@
+"use client";
+
+import { usePhrase, usePopup } from "@editor-components/react";
+import { math, MathEditor as Parts } from "@editor-components/math/react";
+import { Button } from "@/components/ui/button";
+import { EditorIcons } from "@/lib/editor-icons";
+import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
+import { Popover } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+/**
+ * The popover for an equation's TeX, under the equation while it is open. The equation previews in
+ * place as you type, and says so while the TeX doesn't parse. Your `EditorPopoverContent`, anchored to the
+ * equation, in shadcn's popover colors. With `math({ edit: "in-place" })` the source
+ * is edited in the line instead, and this never opens.
+ */
+export function MathEditor({ className, ...props }: EditorPopoverContentProps) {
+  const finalFocus = useFinalFocus();
+  const { open, target, anchor, close } = usePopup(math.editor);
+  const block = !!target?.block;
+  const say = usePhrase();
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next, { reason }) => {
+        // A click elsewhere leaves focus where it went; Escape gives it back to the text.
+        if (!next) close({ focus: reason === "escape-key" });
+      }}
+    >
+      <EditorPopoverContent
+        data-slot="math-editor"
+        anchor={anchor}
+        side="bottom"
+        align="start"
+        sideOffset={block ? 0 : 8}
+        collisionPadding={8}
+        collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+        aria-label={say(block ? "Block equation" : "Inline equation")}
+        initialFocus={false}
+        finalFocus={finalFocus}
+        className={cn(
+          "flex w-[min(var(--available-width),25rem)] origin-(--transform-origin) flex-col gap-0 overflow-hidden p-0 text-[length:inherit] outline-none",
+          "rounded-lg border border-border bg-popover text-popover-foreground shadow-md ring-0",
+          "data-open:animate-none data-closed:animate-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          className,
+        )}
+        {...props}
+      >
+        <div data-slot="math-editor-source" className="flex items-start bg-accent/40 px-2.5 py-2">
+          <Parts.Input
+            render={<Textarea />}
+            className="cn-math-editor-input me-2 max-h-[50vh] min-h-0 w-auto min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 font-mono text-base leading-[1.5] placeholder:text-muted-foreground focus-visible:ring-0 sm:text-sm md:text-sm dark:bg-transparent"
+          />
+          <Parts.Done
+            render={<Button />}
+            className="h-6 flex-none touch-manipulation gap-1 rounded-md border-0 px-1.5 transition-transform duration-100 ease-out hover:bg-primary active:not-aria-[haspopup]:translate-y-0 active:scale-[0.97]"
+          >
+            {say("Done")}
+            <EditorIcons.enter aria-hidden className="size-3.5" />
+          </Parts.Done>
+        </div>
+        <Parts.ErrorMessage className="px-2.5 py-2 text-destructive/80 text-xs leading-[1.5] before:content-['Invalid_equation:_']" />
+      </EditorPopoverContent>
+    </Popover>
+  );
+}

@@ -1,0 +1,1051 @@
+// The docs' tables, shared by the page and its Markdown (scripts/assets.ts).
+
+import type { PropRow } from "@brianhung/docs-ui";
+
+// The props and options tables, from the types (scripts/props.ts).
+export * from "./props.ts";
+// The Packages table, from packages/*/package.json (scripts/packages.ts)
+export { packages } from "./packages.ts";
+
+export const shortcuts: string[][] = [
+  ["Heading", "`#`–`######` then space"],
+  ["Lists", "`-`, `1.` then space; Tab and Shift+Tab nest"],
+  ["To-do", "`[]` then space; ⌘Enter toggles"],
+  ["Toggle list", "`>` then space; ⌘Enter folds"],
+  ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
+  ["Quote", '`"` then space; `>` with `blockquote({ trigger: ">" })` and `collapsibleList({ trigger: null })`, which leaves toggle lists to the `/` menu'],
+  ["Code block", "` ``` `; Tab indents selected lines"],
+  ["Divider", "`---`"],
+  ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
+  [
+    "Link",
+    "⌘K edits; a URL pasted over a selection links it; a web address typed and followed by a space becomes a link; only http, https, mailto, tel and relative links are kept",
+  ],
+  ["Arrows and signs", "`->`, `<-`, `>=`, `<=`, `!=` and `--` become →, ←, ≥, ≤, ≠ and — (`typography`)"],
+  ["Pasted Markdown", "Read by each package's Markdown rules (`markdownPaste` from `@editor-components/markdown`)"],
+];
+
+export const math: string[][] = [
+  ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
+  ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
+  ["Backspace right after either", "The text back, as typed"],
+  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.keys(keys)` moves). Not with `{ inline: false }`"],
+  ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
+];
+
+export const entryPoints: string[][] = [
+  [
+    "`@editor-components/react`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `usePopup`, `useEffectListener`, `useKeymap`, `useNodeView`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`",
+  ],
+  [
+    "`@editor-components/react/utils`",
+    "`usePart`, `mergePartProps`, `slotAttribute`, `defaultAction`, `useTextDirection`, `usePortalContainer`, `useEditorDispatch`",
+  ],
+  ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
+  ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
+  [
+    "`@editor-components/link-popover`",
+    "`linkPopover`, `openLinkEditor`, `linkPopover.closeEditor`, `linkPopover.isEditorOpen`, `linkPopover.previewTargetAt`",
+  ],
+  ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
+  [
+    "`@editor-components/block-handle`",
+    "`blockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle(view)`, `dragBlock`",
+  ],
+  ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
+  ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
+  ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
+  [
+    "`@editor-components/react/tokens.css`",
+    "The editor's own variables (`--editor-*`): the text's size, the room between blocks, a page's widths, the selection's tint",
+  ],
+  ["`@editor-components/react/theme.css`", "Tailwind v4: the editor's variables as theme values, and its fades and focus ring"],
+];
+
+export const extensionParts: [string, string][] = [
+  [
+    "nodeSpecs.of({ name: spec }), markSpecs.of({ name: spec })",
+    "Node and mark specs by name, merged into one schema. A name at a higher precedence replaces the one below.",
+  ],
+  ["nodeAttr.of({ type, attr, ...spec })", "An attribute added to nodes another extension defines."],
+  ["plugin.of(source)", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
+  ["keymap.of(bindings)", "Key bindings; higher precedences run first."],
+  ["inputRule.of(rule)", "Input rules, such as Markdown shortcuts."],
+  ["nodeViews.of({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
+];
+
+export const extensionPoints: [string, string][] = [
+  [
+    "Facet.define<Input, Output>({ combine, compare, enables })",
+    "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration; `facet.compute(deps, (ctx) => …)` adds an input computed from other facets' values, and from a plugin's state when `deps` names its key (`ctx.plugin(key)`). `compare` says when a value combined again is the same.",
+  ],
+  ["facet.get(state)", "A facet's inputs, combined, in a state."],
+  [
+    "Command.define({ name, keys, prec, fallback })",
+    "A ProseMirror `Command` whose handlers extensions add with `command.handler.of(fn)`; they run by precedence. `command.keyHandler.of(fn)` runs only from its keys, never from a button that runs the command.",
+  ],
+  ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
+  [
+    "transactionListener",
+    "A listener told of each dispatch a view applies, once, after it is drawn: `transactionListener.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `untracked: true`.",
+  ],
+  [
+    "ViewPlugin.define(create, { name }), plugin.get(view)",
+    "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: the plugin is an extension, added as it is (`[counter, …]`). One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed.",
+  ],
+  ["effectListener(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
+  [
+    "dispatchTransaction",
+    "From `@editor-components/core/binding`, a plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the corrections and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
+  ],
+  [
+    "StateEffect.define<T>({ name, map })",
+    "A kind of effect; `name` is for debugging, and `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`.",
+  ],
+];
+
+export const helpers: [string, string][] = [
+  ["[...extensions]", "One extension from several."],
+  ["Prec.high(extension)", "Orders an extension's keys, plugins and specs before or after others, from `Prec.highest` to `Prec.lowest`."],
+  [
+    "resolveExtension(extension, { schema?, state? })",
+    "ProseMirror's `{ schema, plugins }`; given a `schema`, checked against it; given a `state`, the plugins its configuration made, for `state.reconfigure`.",
+  ],
+  ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
+  ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
+  ["Command.sequence(...commands)", "Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is."],
+  ["setContent, htmlOf, textOf, parseContent", "Reading and writing the document."],
+  ["isDOMElement(value), isDOMNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
+  ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
+];
+
+export const parts: [string, string][] = [
+  [
+    "Editor.Root",
+    "Holds the state. `extensions` (an array, written in place) and `defaultContent` are read on mount; `onDocChange` reports each new document.",
+  ],
+  ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
+  [
+    "useLinkPopover()",
+    "The link at the cursor: `open`, `mode` (view or edit, from ⌘K), the href, and submit, remove and close, for a popover of your own. Needs `linkPopover()`.",
+  ],
+  [
+    "useLinkPreview()",
+    "When to show a card for the link or mention the pointer rests on, or the selected mention: `open`, `target`, `pending` (to start loading), `anchor` and `popupProps`.",
+  ],
+  [
+    "Toolbar.Root, .Group, .Button, .Mark, .Block, .Separator",
+    "React Aria's toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`; one whose command doesn't apply is `aria-disabled`, and still reachable.",
+  ],
+  [
+    "useBubbleMenu()",
+    "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Needs `bubbleMenu()`. Alt+F10 in the text moves focus into it; Escape there returns it.",
+  ],
+];
+
+export const hooks: [string, string][] = [
+  [
+    "useEditorState(read, equal?)",
+    "A value read from the state, such as `useEditorState(mode.isEditable)`; re-renders only when it changes, by the reader's own `equal` when it has one.",
+  ],
+  ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
+  ["useCommand()", "Runs a command on the view and returns focus to the text."],
+  ["useExtension(extension, { compartment? })", "Adds plugins and keys while the component is mounted, or holds them in a compartment."],
+  [
+    "usePopup(feature.popup)",
+    "A popup a feature opens at a node (a code block's language menu, a date picker): whether it is open, at what, its anchor, and `close`.",
+  ],
+  ["nodeComponents.of({ name: Component })", "Draws node types with React components."],
+  ["markComponents.of({ name: Component })", "Draws mark types with React components."],
+  [
+    "useNodeView()",
+    "Inside a component that `nodeComponents` draws: its node, `getPos` and decorations, and `attrs(name?)` and `part(slot)`, the props a look gives it and its parts.",
+  ],
+];
+
+export const registry: [string, string][] = [
+  ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
+  ["page-header", "A page's cover, icon, and Add icon and Add cover above its title, and the typeface, Small text and Full width for a page menu."],
+  [
+    "message-composer",
+    "A message box from parts: the text, send and controls of your own anywhere inside. Enter sends, or any key you bind, with `@`, `/` and `:` menus, a tray of files, an edit mode and a pending send.",
+  ],
+  ["comment-composer", "A comment box from the message composer's parts, for an issue or a page: ⌘Enter or Enter sends, Cancel and Save while editing."],
+  ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
+  [
+    "mention-menu",
+    "The `@` menu of people, pages, issues, channels or any kind of your own, under their headings. Picking one inserts a mention of it, or writes `@Label` in an editor without `mentions()`.",
+  ],
+  ["emoji-menu", "The `:` menu of emoji, matched by shortcode and keyword."],
+  ["emoji-picker", "An emoji picker in a popover, opened from a button; it inserts at the selection."],
+  [
+    "formatting-toolbar",
+    "Mark buttons as a row, or a toolbar over the selection (`BubbleToolbar`): turn into, marks, color, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
+  ],
+  ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
+  ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
+  ["link-preview", "A card under the link or mention the pointer rests on, or the selected mention, holding what you choose."],
+  ["page-preview", "A linked page drawn small and read-only, for a hover card."],
+  ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
+  ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
+  ["image-controls", "An image's toolbar (alignment, size, caption, alt text, the original, replace, delete) and the picker of an empty image block."],
+  ["video-controls", "A video's toolbar and the picker of an empty video block: Upload, or a link to a file or a video site."],
+  ["file-block", "A file's row (icon, name, size) with a menu (Download, View original, Rename, Replace, Delete), and the picker of an empty file block."],
+  ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
+  ["embed-providers", "Every embed provider recipe in one list, for `embed({ providers })`; or `embed-provider-<site>` for one site."],
+  ["column-controls", "The handle between two columns, to share the row between them."],
+  ["code-language-menu", "A code block's header, with Copy and Wrap as icon buttons, and a combobox for its language under its language button."],
+  ["diagram-viewer", "Expand and Download for a diagram's code block: the diagram over the page, zoomed by a click or the bar near the bottom."],
+  ["find-bar", "Find and replace in a popover at the editor's top right."],
+  ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],
+  ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
+  ["color-menu", "A palette's text colors and backgrounds, for a toolbar or a menu of your own."],
+  [
+    "color-palette",
+    "Nine named colors for text and backgrounds, light and dark; `PaletteStyle`, which writes them as CSS variables; and `StylePortal`, which opens a look's menus and popovers in its class and palette.",
+  ],
+  [
+    "editor-popover",
+    "Your Popover's popup placed against what the editor gives it (a selection, a link, a block), as shadcn/ui's Combobox places its own; the floating items open in it.",
+  ],
+  ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
+  ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
+  ["editor-tooltip", "A hint over an editor button, with its keys."],
+  ["user-avatar", "A person's initials on a colored tile or circle."],
+  ["link-dialog", "A modal for a link's text and address, over the selection or the link at the cursor."],
+  ["sample-data", "Stand-ins to replace: people to mention, `simulateSearch()` in place of an API, and an upload that keeps files as `blob:` URLs."],
+  ["guess-language", "A pasted snippet's language from its shape, for a code block's label."],
+  [
+    "chat-thread",
+    "A conversation's messages, the person's in bubbles with their files and the replies streaming in; `useSimulatedChat()` stands in for a model.",
+  ],
+  ["comment-threads", "Comment threads in a page's margin, each beside the text it is on."],
+  ["notion-page, linear-issue", "[Recipes](/docs/recipes/): Notion's page and Linear's issue, each a whole page you edit."],
+  ["slack-composer, chatgpt-composer, claude-composer", "[Recipes](/docs/recipes/): the Slack, ChatGPT and Claude message boxes."],
+];
+
+export const tokens: string[][] = [
+  [
+    "`--background`, `--foreground`, `--muted-foreground`, `--primary`",
+    "shadcn's: the text, its muted parts, the accent (links, carets, the selection's tint)",
+  ],
+  [
+    "`--popover`, `--popover-foreground`, `--accent`, `--border`, `--ring`, `--radius`",
+    "shadcn's: menus and toolbars, their highlighted row, lines, focus rings and corners",
+  ],
+  ["`--muted`", "shadcn's: code's background, and quiet fills"],
+  ["`--font-sans`, `--font-mono`", "Tailwind's: the text's typeface, and code's"],
+  ["`--editor-font-size`, `--editor-line-height`", "The editor's: the text's size and line height"],
+  ["`--editor-block-gap`", "The editor's: the room between blocks"],
+  [
+    "`--editor-page-content-width`, `--editor-page-wide-width`, `--editor-page-gutter`",
+    "The editor's: a page's column, its wide blocks, and the room at its sides",
+  ],
+  ["`--editor-selected`", "The editor's: the tint over what is selected whole"],
+];
+
+// Component pages: each registry component's props
+
+export const pageEditorParts: string[][] = [
+  [
+    "`PageEditor.Root`",
+    "The page's editor: `setup` (`pageSetup()` unless given) with your `extensions` added, `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus.",
+  ],
+  ["`PageEditor.Content`", 'The text, named "Page text" unless given `aria-label`, with find\'s matches highlighted.'],
+  [
+    "`PageEditor.Controls`",
+    "What the page's own blocks open: the link popover (`linkSuggestions`), the equation editor, the date picker, the image, video and embed toolbars (`mediaBreakout`), a pasted link's choices, the file picker, and the column, code language, table and find controls.",
+  ],
+  [
+    "The menus",
+    "Registry items of their own, placed as children: `SlashMenu`, `MentionMenu`, `BlockHandle`, `EmojiMenu` and `BubbleToolbar`, or menus of yours in their place.",
+  ],
+];
+
+export const composerParts: string[][] = [
+  [
+    "`MessageComposer`",
+    "The box, a part inside an editor whose extension has `composer()`: `Editor.Root`, or a `<ProseMirror>` whose state you keep. Every part and control of yours goes inside it.",
+  ],
+  [
+    "`MessageComposer.Content`",
+    'The text. Takes `aria-label`, named by the placeholder otherwise; `unstyled`, which leaves the library\'s stylesheets off it; and `autoFocus`, read once as it mounts: `true` or `"end"` puts the caret after the text, as an edit goes on, `"start"` before it, and while the text can\'t take focus yet (a popover opening) it tries again each frame for half a second.',
+  ],
+  ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar."],
+  ["`MessageComposer.Footer`", "The row under the text."],
+  ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
+  [
+    "`MessageComposer.Attach`",
+    'A plus that opens the system\'s file picker and puts the files in the tray. Named "Attach files", a phrase `phrases.of` translates; children replace the icon.',
+  ],
+  [
+    "`MessageComposer.Send`",
+    "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while one of the `composer.sendRule` holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
+  ],
+  [
+    "`MessageComposer.Stop`",
+    "In Send's place while a reply streams (`streaming`): a square in Send's circle that calls `onStop`. `Send` draws it itself; place it alone in a layout of your own.",
+  ],
+  ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
+  ["`MessageComposer.Attachments`", "The tray, drawn while it has files. Its children are a function of each file; a `MessageComposer.Attachment` by default."],
+  ["`MessageComposer.Attachment`", "One file: an image's thumbnail or a file's card, its upload bar, Retry when it failed, and Remove."],
+  [
+    "`MessageComposer.PastedAttachment`",
+    'Text pasted into the tray (`pasteAsAttachment`): its first line, "Pasted · N lines", and Edit, which puts it back as text. `icon`, `meta` and `action` replace each, for a chip of your own look. Place it for pasted files: `{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}`.',
+  ],
+  [
+    "`MessageComposer.Expand`",
+    "Gives the box more room and takes it back: a toggle that sets `data-expanded`, shown once the text runs past a line. The box goes back when emptied, as a send leaves it.",
+  ],
+];
+
+export const composerAttrs: string[][] = [
+  ["`data-empty`", "No text and no files."],
+  [
+    "`data-multiline`",
+    "A line break, a second block, or text that has wrapped. It stays until the box is empty, so a layout doesn't flip back and forth as a line is edited.",
+  ],
+  ["`data-focused`", "The text has focus."],
+  ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
+  ["`data-editing`", "`editing` is set."],
+  ["`data-sending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
+  ["`data-refused`", "One of the `composer.sendRule` holds the message back. Also on `Send`."],
+  ["`data-attachments`", "How many files are in the tray."],
+  ["`data-expanded`", "`Expand` is pressed."],
+  ["`data-streaming`", "`streaming` is set: a reply is coming in, and the box doesn't send."],
+  ["`data-menu-anchor`", "`caret`, `box` or `element`: what the menus open against."],
+];
+
+export const useComposerFields: string[][] = [
+  ["`empty`, `multiline`, `focused`, `disabled`, `editing`, `sending`, `streaming`", "The state the root's `data-*` attributes show."],
+  ["`stop()`", "While a reply streams, calls `onStop`, as Stop does."],
+  ["`sendable`", "Something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRule` holding it back."],
+  ["`refusal`", "The reason one of the `sendRule` gives the message can't go, or null: for a hint by the box."],
+  [
+    "`menuAnchor`",
+    "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner, with both hooks called every render: `const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`.",
+  ],
+  ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
+  ["`canAttach`", "Whether the box takes files: made with `composer({ attachments: true })`. `MessageComposer.Attach` shows only then."],
+  [
+    "`addAttachments(files)`",
+    "Puts files in the tray, from a picker of yours; they start uploading. In a box that takes no files it adds none, and warns in development.",
+  ],
+  ["`removeAttachment(id)`, `retryAttachment(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
+  ["`send()`", "Runs `sendMessage`, as the key and Send do (a refused message calls `onRefused`); returns whether the message went."],
+  ["`cancel()`", "Cancels an edit."],
+  ["`clear()`", "Empties the box."],
+  ["`focus()`", "Puts the caret in the text."],
+  ["`setContent(content)`", "Replaces the text, such as with a draft."],
+];
+
+export const attachmentHooks: string[][] = [
+  [
+    "`useAttachment()`",
+    "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `composer.attachmentFilesOf(view)` gives each file and preview by id (null without a composer).",
+  ],
+];
+
+export const composerCommands: string[][] = [
+  [
+    "`openCompletionWith(trigger)`",
+    "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would. `openCompletion` opens the editor's first trigger.",
+  ],
+  [
+    "`sendMessage`",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `composer.sendRule.of(rule)`; what a key means besides sending, `sendMessage.keyHandler.of(fn)`.",
+  ],
+  [
+    "`composer.sendRule.of(rule)`",
+    "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `composer.refusalOf(state)` reads the reason.",
+  ],
+  [
+    "`composer.isSendable(state)`",
+    "Whether the box would send now: something to send, nothing pending, and none of the `composer.sendRule` holding it back. `sendMessage` is the one command that sends.",
+  ],
+  [
+    "`composer.connect(view, handlers)`",
+    "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
+  ],
+  [
+    "`composer.settings`",
+    "The edit mode, the placeholder and whether a reply streams, without React: give them to `composer`, or swap `composer.settings.of({ … })` in a compartment of your own while it runs.",
+  ],
+  [
+    "`pasteAsAttachment({ minLength })`",
+    "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
+  ],
+  ["`composer.addAttachments(files)`, `composer.removeAttachment(id)`, `composer.retryAttachment(id)`", "The tray, without React."],
+];
+
+export const composerNamedCommands: string[][] = [
+  ["`sendMessage`", "Sends the message. With nothing to send, the key still does nothing else. Never while an IME composes."],
+  ["`newLine`", "What Enter is in a page: the next list item, a line in code, else a new paragraph."],
+  ["`cancelEdit`", "Leaves an edit without saving (`onCancel`). Only while editing; otherwise the key goes on."],
+  ["`editLastMessage`", "Opens your last message to edit (`onEditLast`). Only in an empty box; otherwise ↑ moves the caret."],
+  ["`focusAttachments`", "From the start of the text, ← or ↑ goes into the tray of files. Only with files in it."],
+  ["`stopReply`", "Stops a streaming reply (`onStop`), on Escape too: a named command. Only while `streaming` is set."],
+];
+
+export const keyBehaviours: string[][] = [
+  ["`sendOnEnter()`", "Enter sends, and ⌘Enter too. The default."],
+  ["`sendOnModEnter()`", "⌘Enter sends; Enter is the text's."],
+  ["`newLineOnShiftEnter()`", "Shift+Enter starts a line. The default."],
+  ["`newLineOnEnter()`", "Enter starts a line, and Shift+Enter too. Pair it with `sendOnModEnter()`."],
+  ["`cancelOnEscape()`", "Escape leaves an edit. The default."],
+  ["`editLastOnArrowUp()`", "↑ in an empty box edits your last message; with text, it moves the caret."],
+  ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
+  ["`recallOnArrows()`", "↑ in an empty box brings back the messages sent from it, newest first; ↓ goes forward, back to an empty box."],
+];
+
+export const featureCommands: string[][] = [
+  ["`editLink`", "`@editor-components/link-popover`", "⌘K: the link field for the link at the cursor or the selected text"],
+  ["`openBlockMenu`", "`@editor-components/block-handle`", "⌘/: the menu of the block with the cursor"],
+  ["`insertMathInline`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
+  ["`toggleHighlight`", "`@editor-components/extensions/color`", "⌘⇧H: a background, `color`'s `highlight`"],
+  ["`focusToolbar`", "`@editor-components/toolbar`", "Alt+F10: into the toolbar over the selection"],
+  ["`heading.toggle({ level })`", "`@editor-components/extensions/heading`", "⌘⌥1 to ⌘⌥4: a heading of that level, one named command per level"],
+  ["`paragraph.set`", "`@editor-components/extensions/paragraph`", "⌘⌥0: back to text"],
+  ["`flatList.toggle({ kind })`", "`@editor-components/extensions/flat-list`", "⌘⇧8, ⌘⇧7: a bulleted or numbered item; a to-do and a toggle have no key"],
+  ["`find.open`, `find.next`, `find.previous`, `find.close`", "`@editor-components/find`", "⌘F, ⌘G, ⇧⌘G, Escape"],
+  ["`blockSelection.toggle`, `.selectAll`, `.moveUp`, `.extendUp`", "`@editor-components/block-selection`", "Escape, ⌘A, ↑ and ↓, ⇧↑ and ⇧↓"],
+];
+
+export const keymapRecipes: string[][] = [
+  ["A prompt box: Enter sends, lists and code", "The defaults", '`message({ blocks: ["list", "code"] })`'],
+  ["A chat box: lists go on after a send, ↑ edits the last", "`continueListOnSend()`, `editLastOnArrowUp()`", "`message()`"],
+  ["A comment: ⌘Enter sends", "`sendOnModEnter()`, `newLineOnEnter()`", "`message()`"],
+  ["A comment, text only", "The defaults", "`message({ blocks: [] })`"],
+];
+
+export const keyPriorities: string[][] = [
+  ["`Prec.highest`", "An open menu's keys: `@`, `/` and `:`'s Enter, arrows and Escape."],
+  ["`Prec.high`", "The box's commands: `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`."],
+  ["`Prec.default`", "An extension's own keys, and `useKeymap` unless given a `prec`."],
+  ["`Prec.low`", "A named command's keys by default, such as the page's `enter`, under anything bound to the same key."],
+];
+
+export const blockHandleParts: string[][] = [
+  ["`BlockHandle.Root`", "The handle's state (`useBlockHandle`). Adds `blockHandle` while mounted, and renders nothing of its own."],
+  [
+    "`BlockHandle.Positioner`",
+    'A Base UI popover at the left of the block under the pointer, centered on its first line, shown at once as it moves between blocks. `data-slot="block-handle"`.',
+  ],
+  ["`BlockHandle.Add`", "+ with its tooltip: adds a block below (⌥-click, above), another item beside a list item; it types `/` in it unless `slash={false}`."],
+  [
+    "`BlockHandle.Menu`",
+    "The block's menu, open while the handle's is. The click that ends a press on ⋮⋮ (not the press, which may start a drag) or ⌘/ opens it, and selects the block.",
+  ],
+  ["`BlockHandle.Drag`", "⋮⋮ with its tooltip: drags the block, and is the menu's trigger."],
+  ["`BlockHandle.MenuContent`", "The menu's popup, to the handle's left, filtered by a search field: `BlockMenuItems`, or items of yours in a `Menu.List`."],
+  [
+    "`BlockMenuItems`",
+    "From `block-menu`: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, Comment, your actions, and who last edited the block. `BlockActionsButton` opens the same menu from a ⋯ button.",
+  ],
+  ["`useBlockMenu()`", "Inside the menu: the `block` it acts on, whether it is `open`, and the search `query`."],
+  [
+    "`useBlockMenuKeys(options)`",
+    "⌘⌃L, ⌘⇧M and ⌘⇧⌥X without the menu, and a page opened at `#id` scrolling to the block. `BlockHandle` binds them; call it beside a handle of your own.",
+  ],
+];
+
+export const blockHandleHeadlessParts: string[][] = [
+  ["`BlockHandle.Root`", "Gives the parts the handle: `value` is `useBlockHandle()`. Renders and positions nothing."],
+  [
+    "`BlockHandle.Add`",
+    'A `<button>`, `data-slot="block-handle-add"`: adds a block below the handle\'s (⌥-click, above) and puts the cursor in it; `insertText` types into it.',
+  ],
+  [
+    "`BlockHandle.Drag`",
+    'A `<button>`, `data-slot="block-handle-drag"` and `data-dragging`: drags the block, and a click selects it and opens the menu. `render={<Menu.Trigger />}` makes it the menu\'s trigger.',
+  ],
+];
+
+export const autocompleteMenuParts: string[][] = [
+  [
+    "`AutocompleteMenu.Root`",
+    "The menu's state: `trigger` (the characters its list starts with), `openWhenEmpty` and `openWhilePending`. Renders nothing; `useAutocompleteMenu()` reads it for a popover of your own.",
+  ],
+  [
+    "`AutocompleteMenu.Content`",
+    "A Base UI popover under the query's chip: `side`, `anchor`, `sideOffset`, `alignOffset`, `followChip`, `clearance` and `collisionBoundary`, or a `MenuPlacement` around it. Focus stays in the text.",
+  ],
+  ["`AutocompleteMenu.Popup`", "The card, in shadcn's popover colors, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
+  ["`AutocompleteMenu.List`", "The listbox. Its children are each option's `Item`, `(option) => …`, or a `Collection` and what follows it in the scroll."],
+  ["`AutocompleteMenu.Collection`", "The options under their sections' headings, a line between sections, and a slow source's `Pending` rows in its section."],
+  [
+    "`AutocompleteMenu.Item`",
+    "One option's row, highlighted by the keys (`data-focus-visible`) or the pointer. Its content is yours, such as `MenuRow` or the slash menu's `BlockRow`.",
+  ],
+  ["`AutocompleteMenu.Empty`", "Shown when nothing matches, with `openWhenEmpty`."],
+  ["`AutocompleteMenu.Pending`", "Shown while a source answers, with `openWhilePending`; with `section`, at the end of that section."],
+  ["`AutocompleteMenu.Footer`", "Below the list, outside its scroll, with a line over it."],
+  ["`AutocompleteMenu.CloseItem`", "The row that closes the list, where its source sets `closeOption`, with a `hint` such as `esc`."],
+  ["`AutocompleteMenu.Preview`", "The highlighted option's `preview`, beside the card, where a style shows previews."],
+];
+
+export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
+
+export const tableCommands: [string, string][] = [
+  ["table.insert({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
+  ["table.toggleHeaderAt(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
+  [
+    "selectTableLine(tablePos, line), insertTableLine(tablePos, line, side), duplicateTableLine(tablePos, line), clearTableLine(tablePos, line), deleteTableLine(tablePos, line)",
+    "Selects a whole row or column, or inserts one before or after it, duplicates, clears or deletes it, as one undo step.",
+  ],
+  ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
+  [
+    "moveTableLine(tablePos, line, to)",
+    "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first. What dropping a dragged grip does.",
+  ],
+  ["table.exit", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
+  [
+    "table.resizeAt(tablePos, { row, column })",
+    "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
+  ],
+  [
+    "table.previewResizeAt(tablePos, { row, column } | null)",
+    "Shows what `table.resizeAt` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
+  ],
+];
+
+export const tableTokens: string[][] = [
+  ["`--editor-table-width`", "`100%`", "The table's width; never narrower than its columns. `0px` makes it as wide as its columns."],
+  ["`--editor-table-column-width`", "`100px`", "A column's width until it is dragged."],
+  ["`--editor-table-sticky-top`", "`0px`", "How far below the top of the scrolling box a header row stays: room for a bar of your own."],
+];
+
+export const pageTokens: string[][] = [
+  ["`--editor-page-content-width`", "`100%`", "The text column's width, at most."],
+  ["`--editor-page-wide-width`", "the content width", "How wide a `wide` block is, at most."],
+  ["`--editor-page-gutter`", "`0px`", "The room at each edge of the page."],
+  ["`--editor-page-inset`", "(read only)", "The text column's distance from the page's edge."],
+];
+
+export const pageAttrs: string[][] = [
+  ["`fullWidth`", "`false`", "The text column widens to the page, less its gutters."],
+  ["`cover`", "`null`", "An image's URL, drawn across the top of the page."],
+  ["`coverPosition`", "`50`", "Which part of a tall cover shows, from `0` (its top) to `100`."],
+  ["`icon`", "`null`", "An emoji, or an image's URL."],
+  ["`font`", '`"default"`', 'The typeface: `"default"`, `"serif"` or `"mono"`.'],
+  ["`smallText`", "`false`", "The text is set a size smaller."],
+];
+
+export const pageHeaderTokens: string[][] = [
+  ["`--editor-page-cover-height`", "`30vh`", "The cover's height."],
+  ["`--editor-page-header-padding`", "`80px`", "Without a cover, the room above Add icon and Add cover."],
+  ["`--editor-page-icon-padding`", "the header padding", "Without a cover, the room above the icon."],
+];
+
+export const pageHeaderParts: [string, string][] = [
+  [
+    "PageHeader.Root",
+    "The header, taking `usePageHeader()` as `value`, on the page's grid: `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply. Put it just before `Editor.Content`.",
+  ],
+  [
+    "PageHeader.Cover",
+    "The cover image at its position. While repositioning, a vertical slider: drag, or ↑ and ↓, then Enter keeps it and Escape puts it back.",
+  ],
+  ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
+  ["usePageHeader()", "The header's state, for `PageHeader.Root`: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
+  ["useEditorState(pageAttrsOf)", "Anywhere in the editor: the settings, for a settings menu; `pageAttrs.set` changes them."],
+  ["pageTitleOf(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
+];
+
+export const tableKeys: string[][] = [
+  ["Tab, Shift+Tab", "Moves to the next or previous cell"],
+  ["Tab in the last cell", "Adds a row"],
+  ["↓ in the last row, → at the end of the last cell", "Leaves the table, starting a paragraph after it when it ends the page"],
+];
+
+export const mathCommands: [string, string][] = [
+  ["insertMathInline, math.insertBlock", "Inserts an equation and opens it."],
+  ["math.openAt(pos, { select })", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
+  ["math.setLatex(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
+  [
+    "closeMath, closeMathTo(exit)",
+    'Closes it as Escape does (after an inline equation, a block selected), or with the cursor `"before"` or `"after"` it, or the equation `"select"`ed.',
+  ],
+  ["math.editingOf(state)", "The open equation: its position, TeX and edit mode."],
+];
+
+export const embed: string[][] = [
+  ["A link pasted on an empty line", "A Paste as menu: Embed, Bookmark or URL"],
+  ["`/embed`", "An empty embed, with a field for its link"],
+  ["Click, or an arrow key from the line beside it", "Selects it; its frame then takes the pointer"],
+  ["Dragging a side, or the bottom of a frame without a fixed shape", "Resizes it"],
+  ["⌘⌥M", "Goes to and from the caption"],
+  ["Enter in a caption, or on a selected block", "A new line below it"],
+];
+
+export const embedProvider: string[][] = [
+  ["`embed-provider-youtube`", "`youtube`", "`watch?v=`, `youtu.be/`, `shorts/`, `live/`; played from youtube-nocookie.com"],
+  ["`embed-provider-vimeo`", "`vimeo`", "`vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`; asked not to track"],
+  ["`embed-provider-loom`", "`loom`", "`loom.com/share/<id>`"],
+  ["`embed-provider-figma`", "`figma`", "Design, prototype, FigJam and slides links"],
+  ["`embed-provider-codepen`", "`codepen`", "`codepen.io/<user>/pen/<id>`, showing its result"],
+  ["`embed-provider-google-maps`", "`googleMaps`", "Places, searches and `@lat,lng` links, with no API key"],
+  ["`embed-provider-spotify`", "`spotify`", "Tracks, albums, playlists, episodes, shows and artists"],
+  ["`embed-provider-x`", "`x`", "Posts (`x.com/<user>/status/<id>`), through X's embed page"],
+];
+
+export const embedCommands: [string, string][] = [
+  ["embed.insert(url)", 'Inserts an embed of a link. `mediaBlock.insert("embed")` inserts an empty one with its picker open, as `/embed` does.'],
+  ["embed.insertBookmark(url)", "Inserts a bookmark card."],
+  ["embed.setAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
+  [
+    'pasteLinkAs("embed"), pasteLinkAs("bookmark")',
+    "From `@editor-components/extensions/link`: turns a link pasted alone on its line into an embed or a bookmark, as the paste menu's Embed and Bookmark do.",
+  ],
+  ["embed.convert(to, pos?)", "Shows an embed as a bookmark, or a bookmark as an embed: the selected one by default."],
+];
+
+/** The commands every media block shares, from `@editor-components/media`. */
+export const mediaCommands: [string, string][] = [
+  [
+    "mediaBlock.setLink(url, { attrs, pos }?)",
+    "Gives a block a link from its picker, with other attributes; a link another kind claims (a YouTube link to a video) turns it into that kind.",
+  ],
+  [
+    "mediaBlock.setAttrs(attrs, { pos, name }?), mediaBlock.setAlign(align, pos?)",
+    'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos?)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',
+  ],
+  [
+    "mediaBlock.openPicker, mediaBlock.openPickerAt(pos), mediaBlock.closePicker",
+    "Opens the selected block's picker, or the one at `pos`, selecting it; closes it.",
+  ],
+  [
+    "mediaBlock.editCaption, mediaBlock.editCaptionAt(pos), mediaBlock.toggleCaption",
+    "Goes to the selected block's caption, or that of the block at `pos`; ⌘⌥M, to it and back.",
+  ],
+  ["mediaBlock.remove, mediaBlock.removeAt(pos)", "Removes the selected block, or the one at `pos`."],
+  [
+    "mediaBlock.upload(view, files, options?), mediaBlock.replace(view, file, pos?)",
+    "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step.",
+  ],
+  ["mediaBlock.retryUpload(view, pos?)", "Uploads a failed block's file again."],
+];
+
+export const videoInput: string[][] = [
+  ["/ menu, Video", "An empty video block, its picker open: Upload or Link"],
+  ["A link to a video file in the picker", "The file, in the browser's player"],
+  ["A video site's link in the picker", "An embed, when a provider given to `embed({ providers })` takes it"],
+  ["Pasting or dropping video files", "Each goes in at once, showing the file and its progress, and takes its address when the upload is done"],
+  ["Pasting a video file's address on an empty line", "The video, as a block"],
+  ["Click, or an arrow key from the line beside it", "Selects it; the player then takes the pointer"],
+  ["⌘⌥M", "Goes to and from the caption"],
+  ["Enter in a caption, or on a selected block", "A new line below it"],
+];
+
+export const mathKeys: string[][] = [
+  ["Typing", "Edits the TeX, previewed", "Edits the TeX, previewed"],
+  ["Enter or Escape", "Closes it, cursor after it", "Closes it, block selected"],
+  ["Shift+Enter", "Closes it", "New line"],
+  ["← at the start, → at the end", "Leaves on that side", "↑ on the first line, ↓ on the last"],
+  ["Backspace in an empty equation", "Removes it", "An empty line"],
+];
+
+export const imageInput: string[][] = [
+  ["/ menu, Image", "An empty image block, its picker open: Upload or Link, then alt text"],
+  ["Pasting or dropping image files", "Each goes in at once, showing the file and its progress, and takes its address when the upload is done"],
+  ["Pasting an image's address on an empty line", "The image, as a block"],
+  ["Pasting HTML with images", "`<figure>` and lone `<img>` as blocks, `<img>` among words inline"],
+];
+
+export const imageKeys: string[][] = [
+  ["Click, or an arrow key from the line beside it", "Selects the image whole"],
+  ["Alt+F10 with an image selected", "Moves focus to its toolbar; Escape goes back"],
+  ["⌘⌥M", "To the caption, and back to the image"],
+  ["Enter in the caption, or with the image selected", "A new line below the image"],
+  ["Backspace at the caption's start", "Selects the image"],
+  ["Backspace or Delete with the image selected", "Removes it"],
+];
+
+export const columnsInput: string[][] = [
+  ["/ menu, 2 columns to 5 columns", "A row of empty columns in place of an empty line, the cursor in the first"],
+  ["Dragging a block by its handle past another block's right edge, or well past its left", "A line down that side; dropped, the two blocks side by side"],
+  ["Dragging a block into the gap beside a column, or past the row's edge", "A new column there, the others giving it an equal share"],
+  ["Dragging the line in the gap between two columns", "Shares the row between the two; stored when the drag ends"],
+  ["Moving a column's last block out", "The column goes; a row left with one column gives way to its blocks"],
+];
+
+export const columnsKeys: string[][] = [
+  ["Arrows at a column's first or last line", "To the column before or after, in reading order"],
+  ["Backspace at the start of a column", "Joins its first line to the end of the column before"],
+];
+
+export const columnsCommands: [string, string][] = [
+  ["columns.insert(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
+  ["columns.wrap(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
+  [
+    "columns.placeBeside({ from, to, target, side })",
+    "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure.",
+  ],
+  [
+    "columns.setWidths(widths, pos?)",
+    "Sets the shares of the columns of the row at `pos`, the selection's by default, scaled to sum to 1; fails when they are those already.",
+  ],
+  [
+    "columns.previewWidths(widths | null, pos?)",
+    "Shows the row at `pos` (the selection's by default) at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columns.widthsPreviewOf(state)` reads it.",
+  ],
+];
+
+export const imageCommands: [string, string][] = [
+  ['mediaBlock.insert("image", attrs?)', "Inserts an image block, selected; with no `src`, its picker opens. The same command inserts a `video` or a `file`."],
+  ["insertImageInline({ src, alt })", "Inserts an image in the line."],
+  [
+    "mediaBlock.setAttrs(attrs, { pos, name }?)",
+    "Changes some of a media block's attributes (`src`, `alt`, `width`, `align`), the selected one by default; `name` (`\"image\"`) limits it to one kind and types `attrs` as that kind's.",
+  ],
+];
+
+export const codeKeys: string[][] = [
+  ["` ``` `", "A code block"],
+  ["Tab, Shift+Tab", "Indents or outdents the lines the selection touches"],
+  ["Enter", "A new line at the current line's indent"],
+  ["Backspace at the start", "Turns the block into a paragraph, keeping its lines"],
+  ["⌘Enter", "Leaves the block"],
+  ["⌘⌥C", "Makes the block code"],
+  ["⌘⌥M", "Goes to the caption, starting one; from the caption, back to the code, taking an empty one away"],
+  ["Enter, Escape in a caption", "A new line after the block; back to the code"],
+  ["Backspace at the start of a caption", "Takes an empty caption away, or goes back to the code"],
+];
+
+export const codeCommands: [string, string][] = [
+  [
+    "setCodeBlock, setCodeLanguage(language, pos?)",
+    "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's. Fails on the language the block has.",
+  ],
+  ["codeBlock.indent, codeBlock.outdent, codeBlock.newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
+  ["codeBlock.toParagraph", "Turns the block back into paragraphs."],
+  ["codeBlock.remove, codeBlock.removeAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
+  [
+    "codeBlock.openLanguageMenu, codeBlock.openLanguageMenuAt(pos), codeBlock.closeLanguageMenu",
+    "Opens the cursor's block's language menu, or that of the block at `pos`, or closes it.",
+  ],
+  [
+    "setCodeCaption(caption, pos?), codeBlock.toggleCaption, codeBlock.toggleCaptionAt(pos)",
+    'Sets a block\'s caption (`""` for an empty one, `null` to take it away), or does what ⌘⌥M does. `codeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. It fails when the caption is already that, or there is none to take away.',
+  ],
+  ["codeLanguages", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
+  [
+    "normalizeCodeLanguage(text), codeLanguageLabel(id)",
+    'For a header of your own, without React: what to store for a typed or pasted language (`" TS "` is `"typescript"`), and its name (`"TypeScript"`).',
+  ],
+  [
+    "setCodePreview(mode, pos?), codePreviewOf(node)",
+    'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
+  ],
+  [
+    "downloadDiagram(svg, options), zoomDiagram(zoom, dir)",
+    "From `@editor-components/mermaid`: a drawn diagram saved as an SVG, PNG or JPEG; and its zoom, by halves from 50% to 400%.",
+  ],
+];
+
+export const emojiInput: string[][] = [
+  ["`:smile:`", "😄, when the closing colon is typed"],
+  ["`:smi`", "The `:` menu, with emoji whose shortcodes or keywords match"],
+  ["`:)`", "Text; the menu closes, so Enter reaches the editor"],
+  ["Backspace right after a conversion", "The shortcode again"],
+];
+
+export const blockSelectionKeys: string[][] = [
+  ["Escape", "Selects the block with the cursor, or the blocks the selection is in"],
+  ["Shift+↑, Shift+↓", "Grows or shrinks the selected blocks; past a list's edge, takes in the list"],
+  ["↑, ↓", "Selects the block above or below"],
+  ["Shift-click", "Selects up to the clicked block"],
+  ["⌘A, twice", "Selects every block, once the block's text is all selected"],
+  ["Drag from the margin, or the editor's padding", "Selects the blocks the box crosses"],
+  ["Return", "Puts the cursor at the end of the last block"],
+  ["Delete, Backspace", "Deletes the blocks"],
+  ["Typing", "Does nothing; with `blockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
+  ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
+];
+
+export const findKeys: string[][] = [
+  ["⌘F", "Opens find and selects the find field. Selected text becomes the query."],
+  ["Return, Shift+Return", "The next or previous match, in the find field"],
+  ["⌘G, Shift+⌘G", "The next or previous match"],
+  ["Return, ⌘Return", "Replaces the current match, or every match, in the replace field"],
+  ["F6", "Moves focus from the text to the open find bar, or back, as between a page's landmarks"],
+  ["Escape", "Closes find, selects the current match and returns focus to the text"],
+];
+
+export const findCommands: [string, string][] = [
+  ["find.open, find.openWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
+  ["find.setQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regexp }`."],
+  ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
+  ["find.setReplacement(text)", "Sets what a match is replaced with, kept in find's state."],
+  ["find.replace, find.replaceAll", "Replace the selected match with it and select the next, or replace every match in one undo step."],
+  ["find.close", "Closes find, leaving the current match selected. The query is kept for next time."],
+  ["findOf(state)", "`{ open, query, replacement, options, matches, current, error }`."],
+];
+
+export const toggleHeadingKeys: string[][] = [
+  ["`#` to `####`, space, then `>` and space", "Makes the line a toggle heading"],
+  ["Return at the end of the heading", "Starts the first block inside an open toggle heading, or a paragraph after a folded one"],
+  ["⌘Return", "Folds or unfolds the toggle heading at the cursor"],
+  ["Backspace at the start", "Makes it a plain heading, followed by the blocks that were inside"],
+];
+
+export const toggleHeadingCommands: [string, string][] = [
+  [
+    "collapsibleHeading.set({ level })",
+    "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
+  ],
+  ["collapsibleHeading.isActive(state, level?)", "Whether the cursor is in a toggle heading's heading."],
+  [
+    "folding.toggle, folding.toggleAt(pos), folding.isFolded(state, pos)",
+    "From `@editor-components/extensions/folding`: folds or unfolds the cursor's toggle or another, or reports whether one is folded. Every kind of toggle uses them.",
+  ],
+];
+
+export const tocFunctions: [string, string][] = [
+  ["tableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
+  [
+    "headingsOf(state), headingPosOf(state, heading)",
+    "The headings, `[{ id, level, text }]`, kept as the document changes: an edit that adds, removes or changes none, typing above one included, gives the same array. `headingPosOf` is where one is now.",
+  ],
+  [
+    "scrollToHeading(headingOrId, { behavior? })",
+    "Puts the cursor at a heading's start, and the view scrolls it to the top, marked with `data-toc-target` until the next edit or selection. Focus the view first.",
+  ],
+  ["insertTableOfContents", "Puts a table of contents in place of the empty line, or after the block."],
+  [
+    "setTableOfContentsColor(color, pos?)",
+    "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default. Fails on the color it has.",
+  ],
+  ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
+];
+
+export const tocReact: [string, string][] = [
+  [
+    "tableOfContents({ component?, filter? })",
+    "The block, drawn with React: `TableOfContentsView`, which the registry's `editor-text.ts` draws, listing the headings `filter` keeps, or your own.",
+  ],
+  [
+    "useTableOfContents({ filter?, behavior? })",
+    "Inside the block's view: its headings (those `filter` keeps), color and labels, and `getLinkProps(heading)` for each link.",
+  ],
+  ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
+];
+
+export const mediaUploadOptions: PropRow[] = [
+  {
+    name: "upload",
+    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
+    description:
+      "Where every pasted, dropped or chosen file goes, for image, video and file blocks alike. Returns the URL the block keeps; `onProgress({ loaded, total })` moves the block's progress, and `signal` aborts when the block is deleted or undone. A block's own `upload` option comes first.",
+  },
+];
+
+export const fileInput: string[][] = [
+  ["/ menu, File", "An empty file block, its picker open: Upload or Link"],
+  ["Pasting or dropping a file", "A file block at once, with its name and size, showing the upload's progress"],
+  ["Pasting or dropping an image", "An image block, when the editor has `image()`"],
+  ["An upload that fails", "The block stays and says so, with Retry"],
+  ["A link in the picker", "The file at that address, named by its last path segment"],
+  ["Click on the name", "Downloads the file, or opens it in a new tab when it is on another site"],
+];
+
+export const fileCommands: [string, string][] = [
+  ['mediaBlock.insert("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
+  ['mediaBlock.setAttrs(attrs, { pos, name: "file" })', "Changes a file block's attributes: `{ name }` renames it."],
+];
+
+export const markdownEntries: string[][] = [
+  ["`heading.markdown`, `list.markdown`…", "Each node and mark in `@editor-components/extensions`, which its feature includes"],
+  ["`codeBlock.markdown({ captions? })`", "Code blocks and Mermaid"],
+  ["`math.markdown`", "Equations"],
+  ["`table.markdown`", "Tables"],
+  ["`image.markdown`, `video.markdown`, `file.markdown`", "Images, videos and files"],
+  ["`embed.markdown`", "Embeds and bookmarks"],
+  ["`mentions.markdown({ kinds? })`", "Mentions"],
+  ["`columns.markdown`", "Columns"],
+  ["`tableOfContents.markdown`", "A table of contents"],
+  ["`pageTitle.markdown`, `pageAttrs.markdown`", "The title and settings, as front matter"],
+];
+
+export const markdownNodes: string[][] = [
+  ["Paragraph, heading, quote, divider", "`#`, `>`, `---`", "An empty paragraph"],
+  ["Bullet and numbered lists", "`- `, `1. `", "A tight list with a to-do under one of its items reads back loose"],
+  [
+    "To-do",
+    "`- [ ] `, `- [x] `",
+    "Nothing; blocks nested under a to-do follow it, and a to-do in a numbered list splits it, the items after it keeping their numbers",
+  ],
+  ["Toggle list, toggle heading", "`:::toggle`", "Nothing"],
+  ["Callout", "`:::callout{icon color}`; `> [!TIP]` reads as one", "Nothing"],
+  ["Code block, Mermaid", "A fence with its language, then `{wrap caption}`; a caption reads as a `code_figure`", "Nothing"],
+  [
+    "Math",
+    "`$x$`, `$$` blocks, in a quote or list too",
+    "Spaces at either end; an empty equation in a line; one in a line right next to a letter or digit (`a$x$`) reads back as text",
+  ],
+  ["Table", "GitHub's table, `<br>` for a line break", "Merged cells, widths, a header column, alignment"],
+  ["Image", "`![alt](src)`; `:::figure{width align}` with a caption", "Aspect ratio"],
+  ["Video, file", "`:::video{src}`, `:::file{src name}`", "Aspect ratio"],
+  ["Embed, bookmark", "`:::embed{url}`, `:::bookmark{url title}`", "An embed's aspect ratio"],
+  ["Columns", "`::::columns` holding `:::column{width}`", "Nothing"],
+  ["Table of contents", "`:::toc{color}`", "Nothing"],
+  ["Mention", '`<span data-node="mention" data-id data-kind>`', "Nothing"],
+  ["Page title and settings", "Front matter", "Nothing"],
+  ["Bold, italic, strike, code, link, hard break", "`**`, `*`, `~~`, `` ` ``, `[text](href)`, `\\`", "Nothing"],
+  ["Underline, subscript, superscript, color", "`<u>`, `<sub>`, `<sup>`, `<span data-color>`, `<mark data-background>`", "Nothing"],
+  ["A block's id, alignment, color and width", "Not written", "All of them"],
+];
+
+export const markdownFunctions: [string, string][] = [
+  [
+    "markdownOf(state)",
+    "The editor's `Markdown`, built from its rules as prosemirror-markdown builds a serializer and parser: `serialize(doc)` writes it, with front matter when a rule writes it, and `parse(text)` reads it. Throws when the editor has no Markdown rules.",
+  ],
+  ["new Markdown(schema, rules)", "The same, built without an editor. Its `serializer` and `parser` are prosemirror-markdown's own."],
+  [
+    "markdownSlice(state, text)",
+    "`text` read by the editor's Markdown as a paste of it is: a slice open at both ends, without a title the schema adds, for `tr.replaceSelection`.",
+  ],
+  [
+    "streamMarkdown(markdown)",
+    "Reads Markdown as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, and `done()` the document as `markdown.parse` reads it.",
+  ],
+  ["markdownPaste({ test? })", "Pasted plain text that `test` takes for Markdown (`looksLikeMarkdown` by default) becomes blocks."],
+  ["markdownCopy()", "The clipboard's plain text is what was copied, as Markdown."],
+  ["markdownRule.of(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],
+  ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
+  ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
+  ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
+  [
+    "writeContainer(state, node, name, attrs, body?)",
+    "Writes a container on the state, its fence longer than any inside it: a container named by a rule's `containers`, or a run of colons in its text.",
+  ],
+];
+
+export const markdownRule: [string, string][] = [
+  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }`."],
+  ["tokens", "How each markdown-it token is read: prosemirror-markdown's `ParseSpec`."],
+  ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
+  ["escape", "Characters to escape in text so they aren't read back as syntax."],
+  ["containers", "The nodes the rule writes as containers, by name: `true`, or a test of the node. `writeContainer` makes an outer fence longer than these."],
+  ["frontMatter", "`write(doc)` returns keys for the front matter; `read(doc, data)` applies them."],
+];
+
+// Modes
+
+export const modes: string[][] = [
+  ["`edit`", "Change the document. The default."],
+  ["`suggest`", "Change it as suggestions, with `suggestions` from `@editor-components/review`; someone editing accepts or rejects them."],
+  ["`comment`", "Select text and comment on it. The document doesn't change."],
+  ["`view`", "Read, select and copy, open links and fold toggles. The document doesn't change."],
+];
+
+export const modeApi: string[][] = [
+  ["`mode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
+  ["`mode.set(mode)`", "The command that switches to another mode."],
+  ["`modeOf(state)`, `mode.isEditable(state)`", "The mode, and whether the person can change the document in it."],
+  ["`mode.allowDocChange(tr)`", "Lets a change through the mode's guard in any mode; the suggest mode still records it."],
+  ["`mode.markDirect(tr)`", "An edit that can't be a suggestion: the suggest mode and `suggestions.propose` let it in as it is."],
+  ["`mode.markBookkeeping(tr)`", "The app's own write: both of the above, and kept out of the undo history."],
+  [
+    "`correctTransaction(state, tr)`",
+    "What a dispatch applies in place of `tr`: recorded as suggestions in the suggest mode. The mode's guard refuses the edit as it is, so a bare state applies this too. From `@editor-components/core/binding`.",
+  ],
+  ["`useEditorState(modeOf)`, `useEditorState(mode.isEditable)`", "The same, in React."],
+  ["`suggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
+  ["`suggestions.propose(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
+  ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],
+  ["`acceptChange(id)`, `rejectChange(id)`, `selectChange(id)`", "Commands on one change, from either source."],
+  ["`goToChange(direction)`", "Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around."],
+  ["`acceptAllChanges`, `rejectAllChanges`", "Every change at once, suggestions and a review's alike."],
+];
+
+export const stateReaders: string[][] = [
+  ["`<thing>Of(state)`", "A plugin's state, or a value worked out from the state", "`findOf`, `headingsOf`, `pageAttrsOf`, `characterCountOf`"],
+  ["`is<Thing>(state)`", "Yes or no", "`mode.isEditable`, `isActive`, `isBlockSelection`"],
+  ["`<thing>At(state, pos)`", "The same, at a position", "`blockIdAt`, `commentsAt`"],
+];
+
+export const popoverFields: string[][] = [
+  ["`open`", "Whether it shows."],
+  ["`anchor`", "What to position against, or `null`. Pass it to the positioner as it is."],
+  ["`popupProps`", "Spread on the popover's popup."],
+  ["`partProps`", "Spread on any other popup it opens, such as a submenu."],
+  ["`close()`", "Closes a popover that the editor opened."],
+];
+
+// The registry items' own pages
+
+export const datePickerKeys: string[][] = [
+  ["Click, or Enter on a selected date mention", "Opens the picker under it"],
+  ["Alt+↓ beside a date mention", "Opens the picker, for mentions that aren't selectable"],
+  ["Arrows", "Move between days"],
+  ["Enter", "Picks the focused day"],
+  ["Tab", "Goes through the switches and selects"],
+  ["Escape", "Closes the picker and gives focus back to the text"],
+];
+
+export const editorMenuParts: string[][] = [
+  ["`EditorMenu`", "Base UI's `Menu.Root`, not modal, so the editor keeps its selection painted while it is open."],
+  ["`EditorMenuTrigger`", "The button that opens it."],
+  ["`EditorMenuContent`", "The popup, positioned by its trigger (or `anchor`) and kept on screen."],
+  ["`EditorMenuItem`", "One action, with an `icon`, a `description` and a `shortcut`."],
+  ["`EditorMenuGroup`, `EditorMenuLabel`", "Items that belong together, and their heading."],
+  ["`EditorMenuSeparator`", "A line between groups."],
+  ["`EditorMenuRadioGroup`, `EditorMenuRadioItem`", "One of a set, checked while it is the current one."],
+  ["`EditorMenuCheckboxItem`", 'Turns something on and off: a check, or with `indicator="switch"` a switch.'],
+  ["`EditorSubmenu`, `EditorSubmenuTrigger`", "An item that opens another `EditorMenuContent` to its side."],
+];
+
+export const mediaControlsParts: string[][] = [
+  ["`MediaToolbar`", "The toolbar inside a media block's top corner, while the pointer is on it or it is selected."],
+  ["`MediaAlignMenu`", "Start, Center, End or the column's width; with `sizes`, a share of it; with `breakout`, Wide and Full width."],
+  ["`MediaCaptionButton`", "Caption (⌘⌥M): to the caption, or back to the block."],
+  ["`MediaViewOriginal`", "The source, opened in a new tab (`http(s)` sources only)."],
+  ["`MediaReplaceButton`, `MediaDeleteButton`", "Replace, which opens the picker, and Delete."],
+  ["`MediaPicker`", "A popover flush under an empty block, with its `tabs` over their panels."],
+  ["`MediaUploadButton`", "Chooses a file from the device."],
+  ["`MediaLinkForm`", "A link field and the button that submits it, with a hint and an error."],
+];
+
+export const shippedStyles: string[][] = [
+  ["`notion-page`", "`.style-notion`: a document page"],
+  ["`linear-issue`", "`.style-linear`: an issue's description"],
+  ["`slack-composer`", "`.style-slack`: a message composer"],
+  ["`claude-composer`", "`.style-claude`: a prompt box"],
+  ["`chatgpt-composer`", "`.style-chatgpt`: a prompt box"],
+];
+
+export const completionKeys: string[][] = [
+  ["`/`, `@`, `:`", "Opens the menu at the caret, filtered by what follows"],
+  ["↑, ↓, Page Up, Page Down", "Moves the highlight"],
+  ["Enter, Tab", "Picks the highlighted option"],
+  ["→, ←", "Opens or closes a submenu, where the menu has them (← opens, → closes in right-to-left text)"],
+  ["Escape", "Closes the menu and keeps the text"],
+  ["Ctrl+Space", "Opens the menu where the cursor is"],
+];
+
+export const turnIntoKeys: string[][] = [
+  ["⌘⌥0", "Text"],
+  ["⌘⌥1 to ⌘⌥4", "Heading 1 to 4, or to the level `heading({ levels })` offers, at most 6"],
+  ["⌘⇧8, ⌘⇧7", "Bulleted and numbered list"],
+  ["⌘⇧9", "Quote"],
+  ["Alt+F10", "Moves focus into the formatting toolbar, whose first control is Turn into; Escape goes back to the text"],
+];
+
+export const blockHandleKeys: string[][] = [
+  ["⌘/", "Opens the block's menu: Turn into, Color, Duplicate, Move, Delete and your actions"],
+  ["⌘⇧↑, ⌘⇧↓", "Moves the block up or down, as dragging its handle does"],
+  ["⌘D", "Duplicates the block"],
+  ["⌘⌃L", "Copies a link to the block"],
+];
+
+export const composerKeys: string[][] = [
+  ["Enter", "Sends; with `sendOnModEnter()`, starts a line"],
+  ["Shift+Enter", "Starts a line"],
+  ["⌘Enter", "Sends, with `sendOnModEnter()`"],
+  ["Escape", "Cancels an edit"],
+  ["↑ in an empty box", "Edits your last message, with `editLastOnArrowUp()`"],
+];

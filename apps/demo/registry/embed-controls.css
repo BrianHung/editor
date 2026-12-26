@@ -1,0 +1,10 @@
+/* An embed while its frame loads. `@editor/embed-controls` writes this into your CSS file. */
+
+@layer editor-components.base {
+  /* The spinner in the middle of a loading frame (`animate-[editor-embed-spin…]` in editor-text.ts). */
+  @keyframes editor-embed-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

@@ -1,0 +1,59 @@
+import { type Command, createState, nodeSpecs } from "@editor-components/core";
+import { basicSetup } from "@editor-components/basic";
+import { type EditorState, TextSelection } from "prosemirror-state";
+import { describe, expect, test } from "vitest";
+import { captionedBlockAt, captionedBlockKeys } from "../src/commands";
+
+describe("captioned blocks", () => {
+  const isFigure = (node: { type: { name: string } }) => node.type.name === "figure";
+  const figure = () =>
+    nodeSpecs.of({
+      figure: {
+        content: "inline*",
+        group: "block",
+        isolating: true,
+        selectable: true,
+        parseDOM: [{ tag: "figure" }],
+        toDOM: () => ["figure", 0],
+      },
+    });
+  const keys = captionedBlockKeys(isFigure);
+  const at = (content: string, pos: number) => {
+    const state = createState([basicSetup(), figure()], { content });
+    return state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
+  };
+  const applied = (state: EditorState, command: Command) => {
+    let next = state;
+    command(state, (tr) => {
+      next = state.apply(tr);
+    });
+    return next;
+  };
+
+  test("arrows select the block, then enter its caption", () => {
+    const selected = applied(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
+    expect(captionedBlockAt(selected, isFigure)).toMatchObject({ pos: 4, inCaption: false });
+    expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
+  });
+
+  test("arrows past the first or last block pass on", () => {
+    // past the page's first or last block the arrows are left to the next handler, such as the gap cursor's
+    const last = applied(at("<p>ab</p><figure></figure>", 3), keys.ArrowDown);
+    expect(captionedBlockAt(last, isFigure)).toMatchObject({ pos: 4, inCaption: false });
+    expect(keys.ArrowDown(last)).toBe(false);
+    const first = applied(at("<figure>cap</figure><p>ab</p>", 6), keys.ArrowUp);
+    expect(captionedBlockAt(first, isFigure)).toMatchObject({ pos: 0, inCaption: false });
+    expect(keys.ArrowUp(first)).toBe(false);
+  });
+
+  test("Enter in a caption splits to a line below", () => {
+    const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
+    expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');
+  });
+
+  test("Backspace on an empty line after a block selects it", () => {
+    const state = applied(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
+    expect(state.doc.toString()).toBe('doc(figure("cap"))');
+    expect(captionedBlockAt(state, isFigure)).toMatchObject({ pos: 0, inCaption: false });
+  });
+});

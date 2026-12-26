@@ -1,0 +1,33 @@
+import { basicSetup } from "@editor-components/basic";
+import { image, useMediaToolbar } from "@editor-components/media/react";
+import { Editor } from "@editor-components/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar } from "@/components/ui/media-controls";
+import { editorText } from "@/components/editor-text";
+
+const extension = [basicSetup(), editorText, image()];
+
+/** A toolbar of three of the parts, for an image block: align, caption and delete. */
+function ImageToolbar() {
+  const toolbar = useMediaToolbar("image");
+  return (
+    <MediaToolbar toolbar={toolbar} label="Image">
+      <MediaAlignMenu toolbar={toolbar} />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+
+const content = `
+  <p>Point at the image for its toolbar in the corner: align it, give it a caption, or delete it.</p>
+  <figure data-align="center"><img src="/images/hills.svg" alt="Green hills under an orange sun" width="360"><figcaption>Hills at dusk</figcaption></figure>
+`;
+
+export function MediaControlsDemo() {
+  return (
+    <Editor.Root extensions={extension} defaultContent={content}>
+      <Editor.Content aria-label="Media controls demo" className="w-full max-w-xl" />
+      <ImageToolbar />
+    </Editor.Root>
+  );
+}

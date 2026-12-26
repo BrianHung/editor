@@ -1,0 +1,7 @@
+/* The look reaching another look's block. */
+@layer editor-components.styles {
+  /* r */
+  :where(.style-notion) .cn-slack-composer-row {
+    border-radius: 4px;
+  }
+}

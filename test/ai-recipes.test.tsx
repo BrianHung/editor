@@ -1,0 +1,159 @@
+import { basicSetup } from "@editor-components/basic";
+import { composer } from "@editor-components/composer";
+import type { EditorMode, Extension } from "@editor-components/core";
+import { pageTitle } from "@editor-components/page";
+import { Editor, useEditorView } from "@editor-components/react";
+import { setup, docOf } from "@editor-components/test-utils";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test, vi } from "vitest";
+import { CopyToComposer } from "../apps/demo/registry/ai-chat";
+import { AiEdit, insertMarkdown, replyActions } from "../apps/demo/registry/ai-edit";
+import { messageView } from "../apps/demo/registry/message";
+import { MessageComposer, useFilePicker } from "../apps/demo/registry/message-composer";
+import { mockChatTransport } from "../apps/demo/registry/mock-chat-transport";
+
+afterEach(cleanup);
+
+// jsdom has no ResizeObserver, which a menu's scroll fade uses.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+const page = (): Extension => [pageTitle(), basicSetup()];
+
+/** An editor on `html` with "two" selected in its last paragraph. */
+function selectingTwo(extension: Extension, html: Parameters<typeof setup>[1]) {
+  const editor = setup(extension, html);
+  const { doc } = editor.view.state;
+  let from = 0;
+  doc.descendants((node, pos) => {
+    const at = node.isText ? (node.text ?? "").indexOf("two") : -1;
+    if (at >= 0) from = pos + at;
+  });
+  editor.view.dispatch(editor.view.state.tr.setSelection(TextSelection.create(doc, from, from + 3)));
+  return editor;
+}
+
+test("Ask AI's Replace keeps the surrounding paragraph", () => {
+  const { view, doc, destroy } = selectingTwo(page(), "<h1 data-node='title'>Notes</h1><p>one two three</p>");
+  insertMarkdown(view, "**2**", "replace");
+  expect(doc()).toBe('doc(title("Notes"), paragraph("one ", strong("2"), " three"))');
+  destroy();
+});
+
+test("Ask AI leaves the selection when the reply is empty", () => {
+  const { view, doc, destroy } = selectingTwo(basicSetup(), ({ doc, p }) => doc(p("one two three")));
+  insertMarkdown(view, "", "replace");
+  insertMarkdown(view, "  \n", "below");
+  expect(doc()).toBe('doc(paragraph("one two three"))');
+  destroy();
+});
+
+test("a failed or empty reply offers only Try again and Discard", () => {
+  expect(replyActions("error", "")).toEqual(["again", "discard"]);
+  expect(replyActions("error", "half a re")).toEqual(["again", "discard"]);
+  expect(replyActions("ready", "")).toEqual(["again", "discard"]);
+  expect(replyActions("ready", "An answer")).toEqual(["replace", "below", "again", "discard"]);
+  expect(replyActions("streaming", "An ans")).toEqual([]);
+});
+
+/** Hands the editor's view out, once it has one. */
+function Grab({ onView }: { onView: (view: EditorView) => void }) {
+  const view = useEditorView();
+  if (view) onView(view);
+  return null;
+}
+
+function AskAi({ mode, onView }: { mode: EditorMode; onView: (view: EditorView) => void }) {
+  return (
+    <Editor.Root extensions={basicSetup()} defaultContent={docOf(basicSetup(), ({ doc, p }) => doc(p("one two three")))} mode={mode}>
+      <Editor.Content />
+      <Grab onView={onView} />
+      <AiEdit transport={mockChatTransport({ reply: () => "2", delay: 0 })}>
+        <AiEdit.Trigger />
+      </AiEdit>
+    </Editor.Root>
+  );
+}
+
+test.each([
+  ["edit", true],
+  ["view", false],
+  ["comment", false],
+] as const)("Ask AI in %s mode opens: %s", async (mode, opens) => {
+  let view: EditorView | undefined;
+  render(<AskAi mode={mode} onView={(v) => (view = v)} />);
+  await act(async () => {
+    const state = view!.state;
+    view!.dispatch(state.tr.setSelection(TextSelection.create(state.doc, 5, 8)));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
+  });
+  expect(!!screen.queryByRole("dialog", { name: "Ask AI" })).toBe(opens);
+});
+
+test("MessageComposer.Attach shows only where files go", async () => {
+  // MessageComposer.Attach shows only in a box that takes files, and a picker into one that doesn't warns
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<AttachBox attachments />);
+  expect(screen.getByRole("button", { name: "Attach files" })).toBeTruthy();
+  cleanup();
+  render(<AttachBox attachments={false} />);
+  expect(screen.queryByRole("button", { name: "Attach files" })).toBeNull();
+  const input = screen.getByTestId("picker").querySelector("input")!;
+  fireEvent.change(input, { target: { files: [new File(["hi"], "a.txt")] } });
+  expect(warn).toHaveBeenCalledWith(expect.stringMatching(/attachments: true/));
+  warn.mockRestore();
+});
+
+/** A message box with Attach and a picker of the app's own, taking files or not. */
+function AttachBox({ attachments }: { attachments: boolean }) {
+  return (
+    <Editor.Root extensions={[composer({ attachments }), messageView()]}>
+      <MessageComposer>
+        <MessageComposer.Content />
+        <MessageComposer.Attach />
+        <Picker />
+      </MessageComposer>
+    </Editor.Root>
+  );
+}
+
+/** A picker of the app's own, from `useFilePicker`. */
+function Picker() {
+  const [, input] = useFilePicker();
+  return <span data-testid="picker">{input}</span>;
+}
+
+test("Copy to composer pastes a reply like a paste", async () => {
+  // Copy to composer puts a reply in the box as a paste would: code with its language, a list, marks, a table as its Markdown
+  const reply = ["Use **this**:", "", "```ts", "const a = 1;", "```", "", "- one", "- two", "", "| A | B |", "| - | - |", "| 1 | 2 |"].join("\n");
+  let view: EditorView | undefined;
+  render(
+    <Editor.Root extensions={[composer(), messageView()]}>
+      <MessageComposer>
+        <MessageComposer.Content />
+      </MessageComposer>
+      <Grab onView={(v) => (view = v)} />
+      <CopyToComposer markdown={reply} />
+    </Editor.Root>,
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Copy to composer" }));
+  });
+  const doc = view!.state.doc;
+  expect(doc.toString()).toContain('paragraph("Use ", strong("this"), ":")');
+  expect(doc.toString()).toContain('code_block("const a = 1;")');
+  let language = "";
+  doc.descendants((node) => {
+    if (node.type.name === "code_block") language = node.attrs.language;
+  });
+  expect(language).toBe("typescript");
+  expect(doc.textContent).toContain("onetwo");
+  expect(doc.toString()).toContain('paragraph("| A | B |"), paragraph("| - | - |"), paragraph("| 1 | 2 |")');
+});

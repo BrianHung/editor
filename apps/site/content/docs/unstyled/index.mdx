@@ -1,0 +1,28 @@
+---
+title: Unstyled
+description: The parts with no classes, no look and no CSS.
+---
+
+import notes from "@/pages/unstyled/notes.tsx?raw";
+
+The editor needs no CSS. With no stylesheet at all, the parts type, open menus, fold, format and undo; what you see is the browser's own drawing of the elements, and the roles, labels and keys are the parts'. Start here to draw it entirely your own way, or to see what the registry's classes add.
+
+What editing needs, the editor sets on its elements itself: `white-space: pre-wrap` so spaces and line breaks show as typed, the gap cursor, and `hidden` on what a fold hides.
+
+## A slash menu and a toolbar
+
+The packages are all it needs, with no shadcn/ui, Tailwind CSS or Base UI:
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/basic @editor-components/autocomplete @editor-components/toolbar" />
+
+`useAutocomplete` says whether the menu is open and where the `/` is; the menu is a `div` placed under it, its rows `Autocomplete.Item`. The toolbar's buttons are `Toolbar.Mark` and `Toolbar.Block`, each a `button` with `aria-pressed`.
+
+<CodeTabs>
+  <Code title="components/notes.tsx" label="notes.tsx" code={notes} />
+</CodeTabs>
+
+Type `/` and the list opens, named "Blocks"; the arrow keys move through it and Enter turns the line into the block. Bold and Italic toggle with their keys or the buttons, and their `aria-pressed` follows the selection. Undo takes back each step, and focus stays in the text through all of it.
+
+## Adding a look
+
+Give the parts classes to draw them: each takes `className` and a `data-slot` to select on. The registry's components are these parts with shadcn/ui's classes; [Theming](/docs/theming/) shows how to restyle them, and [Styling](/docs/styling/) how the sheets layer.

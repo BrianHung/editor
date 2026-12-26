@@ -1,0 +1,100 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import { EmojiRecord, EmojiStore } from "@emoji-components/core";
+import { Completion } from "@editor-components/autocomplete";
+interface EmojiMatch {
+    emoji: string;
+    unified: string;
+    name: string;
+    shortcode: string;
+    match: [
+        number,
+        number
+    ] | null;
+    record: EmojiRecord;
+}
+type EmojiRank = "common" | "shortest" | readonly string[];
+type EmojiKeywords = Readonly<Record<string, readonly string[]>>;
+interface EmojiCompletion extends Completion {
+    emoji?: EmojiMatch | undefined;
+}
+interface EmojiCompletionsOptions {
+    limit?: number | undefined;
+    minQuery?: number | undefined;
+    matchBy?: "shortcode" | "search" | undefined;
+    rank?: EmojiRank | undefined;
+    keywords?: EmojiKeywords | undefined;
+}
+declare function emojiCompletions(options?: EmojiCompletionsOptions): Extension;
+interface EmojiOptions {
+    store?: EmojiStore | undefined;
+    lazy?: boolean | undefined;
+}
+declare function emoji({ store, lazy }?: EmojiOptions): Extension;
+declare namespace emoji {
+    var insert: (emoji: string, range?: {
+        from: number;
+        to: number;
+    }) => _editor_components_core.Command;
+}
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, emoji, emojiCompletions };
+
+// ./react
+import * as react from "react";
+import { MouseEvent, PointerEvent } from "react";
+import { EmojiCompletionsOptions } from "@editor-components/emoji";
+import { VirtualAnchor } from "@editor-components/react";
+import { EmojiPicker as EmojiPicker$1, EmojiPickerRootProps } from "emoji-components";
+import { EditorView } from "prosemirror-view";
+import { EmojiSelection, ShortcodeCompletion, KeyLike } from "@emoji-components/core";
+interface UseEmojiMenuOptions {
+    ownKeys?: boolean | undefined;
+}
+interface EmojiSuggestionsValue {
+    open: boolean;
+    query: string;
+    suggestions: readonly ShortcodeCompletion[];
+    highlightedIndex: number;
+    anchor: VirtualAnchor;
+    highlight(index: number): void;
+    pick(index?: number): void;
+    insert(selection: EmojiSelection): void;
+    dismiss(): void;
+    onKeyDown(event: KeyLike): boolean;
+    getInputProps<P extends object = object>(props?: P): P & {
+        role: "combobox";
+        "aria-autocomplete": "list";
+        "aria-expanded": boolean;
+        "aria-controls": string | undefined;
+        "aria-activedescendant": string | undefined;
+        ref: (node: HTMLElement | null) => void;
+    };
+    getListProps<P extends object = object>(props?: P): P & {
+        id: string;
+        role: "listbox";
+        onMouseDown: (event: MouseEvent) => void;
+    };
+    getOptionProps<P extends object = object>(index: number, props?: P): P & {
+        id: string;
+        role: "option";
+        "aria-selected": boolean;
+        "data-highlighted": "" | undefined;
+        onMouseDown: (event: MouseEvent) => void;
+        onPointerMove: (event: PointerEvent) => void;
+    };
+}
+declare function useEmojiMenu({ ownKeys }?: UseEmojiMenuOptions): EmojiSuggestionsValue;
+type UseEmojiCompletionsOptions = EmojiCompletionsOptions;
+declare function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }?: UseEmojiCompletionsOptions): void;
+declare const Root: react.ForwardRefExoticComponent<EmojiPicker.RootProps & react.RefAttributes<HTMLElement>>;
+declare const EmojiPicker: Omit<typeof EmojiPicker$1, "Root"> & {
+    Root: typeof Root;
+};
+declare namespace EmojiPicker {
+    interface RootProps extends Omit<EmojiPickerRootProps, "onSelect" | "frequent"> {
+        frequent?: EmojiPickerRootProps["frequent"] | undefined;
+        onSelect?: ((selection: EmojiSelection, view: EditorView) => void) | undefined;
+    }
+}
+export { EmojiPicker, type EmojiSuggestionsValue, type UseEmojiCompletionsOptions, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };

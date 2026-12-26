@@ -1,0 +1,59 @@
+---
+title: Basic setup
+description: A ready-made editor in one extension, with the common blocks, marks, keys, clipboard handling and code blocks.
+---
+
+`basicSetup()` combines the blocks, marks, keys and clipboard handling of [`@editor-components/extensions`](/docs/extensions/) with code blocks from [`@editor-components/code-block`](/docs/code-block/) in one extension. Neither package depends on it.
+
+<PackageManagers install="@editor-components/basic @editor-components/extensions @editor-components/code-block @editor-components/core" />
+
+```ts title="editor.ts"
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+
+const state = createState(basicSetup());
+```
+
+It includes:
+
+- every block and mark in `extensions` except callouts, plus code blocks
+- keys that move and duplicate blocks
+- the gap cursor and a drop indicator for drags
+- a click below the last block to keep writing
+- copy and paste with Word, Google Docs and Notion
+
+Callouts, alignment, a trailing paragraph, focus mode, typography, and Markdown paste and copy are features to add beside it. For a smaller editor, pick from `extensions`.
+
+## Configure it
+
+Each feature takes its options, or `false` to leave it out, under its extension's name:
+
+```ts title="editor.ts"
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+
+const state = createState(
+  basicSetup({
+    codeBlock: false,
+    heading: { levels: 3 },
+    // `> ` makes a quote, as Markdown has it; toggle lists then have no trigger.
+    blockquote: { trigger: ">" },
+    // Flat lists in place of list(), collapsibleList() and checklist().
+    flatList: true,
+    placeholder: "Write something…",
+  }),
+);
+```
+
+## Add features
+
+`basicSetup()` is an extension, and an array of extensions is one too, so a feature is one more entry:
+
+```ts title="editor.ts"
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+import { callout } from "@editor-components/extensions/callout";
+import { typography } from "@editor-components/extensions/typography";
+
+const state = createState([basicSetup(), callout(), typography()]);
+```

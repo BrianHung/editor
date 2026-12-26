@@ -1,0 +1,101 @@
+---
+title: Use with ProseMirror
+description: Use the packages without React, with any ProseMirror editor, including Tiptap.
+---
+
+The packages work without React. An extension resolves to a ProseMirror schema and plugins, and commands are ProseMirror `Command`s. Only the `/react` entry points need React.
+
+## EditorState and EditorView
+
+`resolveExtension(extension)`, from `@editor-components/core/binding`, returns `{ schema, plugins }`, ready for `EditorState.create`:
+
+```ts title="editor.ts"
+import { dispatchTransaction, resolveExtension } from "@editor-components/core/binding";
+import { bold } from "@editor-components/extensions/bold";
+import { basicSetup } from "@editor-components/basic";
+import { table } from "@editor-components/table";
+import { EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+
+const { schema, plugins } = resolveExtension([basicSetup(), table()]);
+const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }), dispatchTransaction });
+
+table.insert({ rows: 2, columns: 2 })(view.state, view.dispatch);
+bold.toggle(view.state, view.dispatch);
+```
+
+`createState(extension, { content })` does the same and also parses HTML or JSON content.
+
+## A schema you already have
+
+Pass your schema to `resolveExtension(extension, { schema })`. It returns the extension's plugins for that schema and creates no schema of its own. Add the exported node specs to your schema: `math.inlineSpec` and `math.blockSpec` from `@editor-components/math`, `mentions.spec` from `@editor-components/mentions`, `codeBlock.spec` from `@editor-components/code-block`.
+
+```ts title="editor.ts"
+import { resolveExtension } from "@editor-components/core/binding";
+import { math } from "@editor-components/math";
+import { Schema } from "prosemirror-model";
+import { schema as basic } from "prosemirror-schema-basic";
+import { EditorState } from "prosemirror-state";
+
+const schema = new Schema({
+  nodes: basic.spec.nodes.append({ math_inline: math.inlineSpec, math_block: math.blockSpec }),
+  marks: basic.spec.marks,
+});
+const { plugins } = resolveExtension(math(), { schema });
+const state = EditorState.create({ schema, plugins });
+```
+
+`resolveExtension` throws if the schema lacks a node or mark the extension defines, and names the missing one. Without the React views, an equation renders as TeX in a `[data-node=math-inline]` or `[data-node=math-block]` element.
+
+## Plugins
+
+Resolve an extension against your schema and add its plugins to yours. Code highlighting, for example, colors every node whose spec has `code: true`:
+
+```ts title="editor.ts"
+import { codeHighlights } from "@editor-components/code-highlights";
+import { resolveExtension } from "@editor-components/core/binding";
+import { history } from "prosemirror-history";
+import { schema } from "prosemirror-schema-basic";
+import { EditorState } from "prosemirror-state";
+
+const { plugins } = resolveExtension(codeHighlights({ highlighter: () => import("@pierre/highlights") }), { schema });
+const state = EditorState.create({ schema, plugins: [...plugins, history()] });
+```
+
+## Tiptap
+
+Tiptap is built on ProseMirror. Resolve the plugins against Tiptap's schema in a Tiptap `Extension`, and add the node specs as Tiptap nodes:
+
+```ts title="math.ts"
+import { resolveExtension } from "@editor-components/core/binding";
+import { math } from "@editor-components/math";
+import { Editor, Extension, Node } from "@tiptap/core";
+import type { NodeSpec } from "@tiptap/pm/model";
+
+// A ProseMirror node spec as a Tiptap node: its shape and attributes as Tiptap fields, and its own
+// parsing and rendering through extendNodeSchema, which Tiptap asks about every node.
+const fromSpec = (name: string, spec: NodeSpec) =>
+  Node.create({
+    name,
+    group: spec.group,
+    inline: spec.inline,
+    atom: spec.atom,
+    selectable: spec.selectable,
+    addAttributes: () => Object.fromEntries(Object.entries(spec.attrs ?? {}).map(([key, attr]) => [key, { default: attr.default, rendered: false }])),
+    extendNodeSchema: (extension) => (extension.name === name ? { parseDOM: spec.parseDOM, toDOM: spec.toDOM, leafText: spec.leafText } : {}),
+  });
+
+const extension = math();
+
+export const MathExtension = Extension.create({
+  name: "math",
+  addExtensions: () => [fromSpec("math_inline", math.inlineSpec), fromSpec("math_block", math.blockSpec)],
+  addProseMirrorPlugins() {
+    return resolveExtension(extension, { schema: this.editor.schema }).plugins;
+  },
+});
+
+// Commands run through Tiptap's `command`.
+export const insertEquation = (editor: Editor) => editor.commands.command(({ state, dispatch }) => math.insertInline(state, dispatch));
+```
+

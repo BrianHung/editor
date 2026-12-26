@@ -1,0 +1,5 @@
+---
+"@editor-components/extensions": minor
+---
+
+Breaking (API freeze, see `docs/api-freeze.md`): each name has one entry. `toggleChecked` is only in `/checklist`, and `isFolded` and `toggleFold` only in `/toggle-list`, no longer re-exported from `/flat-list`. Lists indent and outdent through core's `indent` and `outdent` named commands, so `indentList`, `outdentList` (`/flat-list`), `indentListItem` and `outdentListItem` (`/list`) are no longer exported. `defineBlockActions()` takes no key options: its keys are the named commands `moveBlockUp`, `moveBlockDown` and `duplicateBlock`, moved with `.bind(keys)`, and `moveBlock(dir)` is gone. `setTextblockType` is `setBlockTypeKeepingAttrs`, apart from core's `setBlockType`. `scrollerOf(el, scrolling)` is `scrollerOf(el, { overflowing })`. `defineImeSpan` is `defineCompositionSpan`, from `/composition-span`. `unsetToggleHeading`, `listKindOf`, `syncSelection` and `nestInBlockAbove` are no longer exported: Backspace at a toggle heading's start, `defineSelectionSync` and `defineBlockKeys({ tabNests })` do what they did.

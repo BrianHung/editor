@@ -1,0 +1,47 @@
+/* The editor's layers between Tailwind's base and its utilities, as the registry's init item sets them, so a class wins over the editor. */
+@layer theme, base, components, editor-components, utilities;
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+/* The looks and the demo scenes' chrome are the layout's imports (layout.tsx). */
+@import "@brianhung/docs-ui/styles.css";
+
+/*
+ * The tokens' defaults read this site's shadcn variables (--popover, --accent, --border, …); a
+ * style sets its own, light and dark, under its class.
+ */
+
+/* editor-components' registry, the gallery's looks and pages, and the demo's shadcn components they
+   import, read from apps/demo, and the docs' pages (scripts/check-sources.ts holds the list to what the docs render) */
+@source "../../../demo/registry";
+@source "../../../demo/src/styles";
+@source "../../../demo/src/pages";
+@source "../../../demo/src/components";
+@source "../../content";
+
+/* The docs sidebar's links size to their label, as shadcn/ui's do once a label wraps: docs-ui gives
+   each a fixed 30px, so a two-line label ran out of its highlight. Unlayered, so it wins over the utility. */
+nav[aria-label="Docs"] a {
+  height: auto;
+  min-height: 30px;
+  padding-block: 5px;
+  line-height: 1.25;
+}
+
+/* The page's highlight in the editor's selection tint, so selected text on the docs reads as it does
+   in the editor: --primary's hue, or blue where --primary is gray. */
+@layer base {
+  ::selection {
+    background: var(--editor-selected);
+  }
+}
+
+/* On a phone a preview's Copy button grows to a 40px target, over the code's first line: the code
+   starts below it. */
+@media (width < 40rem) {
+  [data-slot="preview"] + div pre {
+    padding-top: 3rem;
+  }
+}

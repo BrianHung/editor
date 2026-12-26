@@ -1,0 +1,163 @@
+---
+title: File
+description: Shows a file on its own line with its icon, name and size. A click downloads it. Paste, drop, upload or link a file, and see its upload progress.
+---
+
+import * as api from "@/docs/api";
+import { FileDemo } from "@/pages/examples/file/demo";
+import demo from "@/pages/examples/file/demo.tsx?raw";
+import source from "@/registry/file-block.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FileDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/file-block" />
+
+Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="file-block" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/file-block.tsx" label="file-block.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+<RegistryNeeds items="file-block" />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Packages">
+
+<PackageManagers install="@editor-components/media" />
+
+The package has the media nodes, uploads and commands. `/react` adds the views, `usePopup(mediaBlock.picker("file"))`, and `MediaBlock.FileRow` and `useMediaBlock().file` for your own view.
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/image-controls @editor/slash-menu" />
+
+## Usage
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { basicSetup } from "@editor-components/basic";
+import { file, image, mediaUpload } from "@editor-components/media";
+import { fileBlock, FilePicker } from "@/components/ui/file-block";
+
+const extension = [
+  basicSetup(),
+  image(),
+  file(),
+  fileBlock(),
+  mediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
+];
+```
+
+```tsx
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" />
+  <FilePicker />
+</Editor.Root>
+```
+
+`mediaUpload` receives every pasted, dropped or chosen file, images and videos included. It returns the URL the block keeps and may report `onProgress({ loaded, total })`. It stops when `signal` aborts, after the block is deleted or undone. Without it, files become `data:` URLs inside the document.
+
+<AttrTable head={["Input", "Result"]} rows={api.fileInput} />
+
+The node is `file`, an atom with `src`, `name`, `size` in bytes, `mimeType` and `upload`. In HTML it's `<div data-node="file" data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, which is what counts and copies.
+
+An uploading file is already in the document, with its name, size and an `upload` attribute, so collaborators see it uploading. Progress and failures stay on the uploading peer.
+
+## Composition
+
+`fileBlock()` draws a file with `FileBlock`, a node view on the `MediaBlock` parts. The frame holds the file's icon, name and size, and its upload status. `FilePicker` is a Base UI popover on `usePopup(mediaBlock.picker("file"))` for a file block that has no file yet:
+
+```tsx
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Row() {
+  const { name, sizeLabel } = useMediaBlock().file ?? { name: "", sizeLabel: "" };
+  return (
+    <span>
+      {name} · {sizeLabel}
+    </span>
+  );
+}
+
+export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children: __, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref} fill>
+    <MediaBlock.Frame>
+      <Row />
+      <MediaBlock.Status />
+    </MediaBlock.Frame>
+  </MediaBlock.Root>
+));
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+### file
+
+<PropsTable rows={api.fileOptions} />
+
+### mediaUpload
+
+<PropsTable rows={api.mediaUploadOptions} />
+
+### FileBlock [#file-block]
+
+<PropsTable rows={api.fileBlockProps} />
+
+### FilePicker
+
+<PropsTable rows={api.filePickerProps} />
+
+### Commands
+
+<DefList rows={api.fileCommands} />
+
+### Data attributes
+
+[`useMediaBlock`](/docs/image/#built-on-usemediablock) sets these attributes. Style them with `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+Set these on `:root`, or on an element to change only its contents. [Theming](/docs/theming/#reference) lists every token.
+
+<CssVariables page="file" />

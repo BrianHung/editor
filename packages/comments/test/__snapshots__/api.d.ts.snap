@@ -1,0 +1,35 @@
+// .
+import * as prosemirror_state from "prosemirror-state";
+import * as _editor_components_core from "@editor-components/core";
+import { ChangeListener, Reader, Extension, Command } from "@editor-components/core";
+interface CommentAnchor {
+    id: string;
+    from: number;
+    to: number;
+}
+interface CommentRange extends CommentAnchor {
+    orphaned: boolean;
+}
+interface CommentsState {
+    comments: readonly CommentRange[];
+    active: string | null;
+}
+declare const commentsOf: Reader<CommentsState>;
+interface CommentsOptions {
+    onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
+    onActiveChange?: ChangeListener<string | null> | undefined;
+}
+declare function comments(options?: CommentsOptions): Extension;
+declare namespace comments {
+    var add: (id: string, range?: {
+        from: number;
+        to: number;
+    }) => Command;
+    var remove: (id: string) => Command;
+    var setActive: (id: string | null, source?: _editor_components_core.ChangeSource) => Command;
+    var openThread: Command.Named;
+    var threadOpened: _editor_components_core.StateEffect.Type<string>;
+    var set: (anchors: readonly CommentAnchor[]) => Command;
+    var at: (state: prosemirror_state.EditorState, pos: number) => readonly CommentRange[];
+}
+export { type CommentAnchor, type CommentRange, type CommentsOptions, type CommentsState, comments, commentsOf };

@@ -1,0 +1,28 @@
+import { basicSetup } from "@editor-components/basic";
+import { apply, type Builder, tagged } from "@editor-components/test-utils";
+import { test } from "vitest";
+import { table } from "../src";
+
+const extension = [basicSetup(), table()];
+const {
+  doc,
+  p,
+  table: tableNode,
+  table_row: tr,
+  table_cell: td,
+  table_header: th,
+} = tagged<"table" | "table_row" | "table_cell" | "table_header">(extension) as unknown as Record<
+  "doc" | "p" | "table" | "table_row" | "table_cell" | "table_header",
+  Builder
+>;
+
+test("clearing a row keeps next-row cells a rowspan reaches", () =>
+  apply(
+    extension,
+    doc(tableNode(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+    table.clearLineAt(0, { axis: "row", index: 0 }),
+    doc(tableNode(tr(td({ rowspan: 2 }), td()), tr(td("c"))), p()),
+  ));
+
+test("nothing goes before a header row", () =>
+  apply(extension, doc(tableNode(tr(th({ rowspan: 2 }, "a"), th("b")), tr(td("c"))), p()), table.insertLineAt(0, { axis: "row", index: 1 }, "before"), null));

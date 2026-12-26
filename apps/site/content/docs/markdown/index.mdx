@@ -1,0 +1,96 @@
+---
+title: Markdown
+description: Read and write Markdown with each package's rules, paste Markdown as blocks, and copy as Markdown.
+---
+
+import * as api from "@/docs/api";
+import { MarkdownDemo } from "@/pages/examples/markdown/demo";
+import demo from "@/pages/examples/markdown/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MarkdownDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/markdown prosemirror-markdown" />
+
+The examples on this page also use:
+
+<PackageManagers install="@editor-components/math @editor-components/table" />
+
+## Usage
+
+Each extension brings its own Markdown rules (`heading.markdown`, `table.markdown`), which `markdownOf` and `markdown()` (`markdownPaste()` with `markdownCopy()`) use:
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { markdown, markdownOf } from "@editor-components/markdown";
+import { table } from "@editor-components/table";
+
+const extension = [basicSetup(), table(), markdown()];
+
+const rules = markdownOf(view.state);
+const text = rules.serialize(view.state.doc);
+const doc = rules.parse("# Plan\n\n- [ ] Ship");
+```
+
+`markdownOf(state)` returns the editor's `Markdown`, with a prosemirror-markdown `serializer` and `parser` built from the extension's rules. `new Markdown(schema, rules)` builds one without an editor. Rules for nodes the schema lacks are skipped.
+
+<AttrTable head={["Entry", "Rules for"]} rows={api.markdownEntries} />
+
+`markdownPaste()` parses pasted plain text that looks like Markdown. HTML, ⌘⇧V and pastes into code are unchanged. `markdownCopy()` copies plain text as Markdown.
+
+## Syntax
+
+`serialize` writes GitHub Flavored Markdown. A block without Markdown syntax becomes a container: `:::name{attrs}`, its blocks, then `:::`. The fence outlasts any colons inside it. Inline content without syntax is written as HTML, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
+
+`parse` reads GitHub Flavored Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. Anything no rule reads stays text, so without a table node a table is one paragraph per row.
+
+<AttrTable head={["Node or mark", "Markdown", "Lost"]} rows={api.markdownNodes} />
+
+## Streaming
+
+`streamMarkdown(markdown)` parses Markdown as it streams in. `push(chunk)` returns the document so far, reparsing only unfinished blocks. An open `**` or link renders closed, and a lone `-` or `#` waits for text. `done()` returns the same document as `markdown.parse`. Each partial document is a valid page.
+
+```ts
+import { markdownOf, streamMarkdown } from "@editor-components/markdown";
+import type { Node } from "prosemirror-model";
+
+// `reply` is the model's text as it arrives; `show` draws each document so far.
+async function stream(reply: AsyncIterable<string>, show: (doc: Node) => void) {
+  const markdown = streamMarkdown(markdownOf(view.state));
+  for await (const chunk of reply) show(markdown.push(chunk));
+  show(markdown.done());
+}
+```
+
+[Message](/docs/message/) renders it.
+
+## A rule of your own
+
+`markdownRule.of(rule)` adds a rule for your own node. The first rule for a name wins, so `Prec.high` replaces a package's rule. The facet and writer helpers are in `@editor-components/markdown/rules`, which doesn't load markdown-it.
+
+```ts
+import { container, markdownRule, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+
+markdownRule.of({
+  nodes: {
+    spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+  },
+  tokens: {
+    container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) },
+  },
+  plugins: [container("spoiler")],
+});
+```
+
+## API Reference
+
+### Functions
+
+<DefList rows={api.markdownFunctions} />
+
+### MarkdownRule
+
+<DefList rows={api.markdownRule} />

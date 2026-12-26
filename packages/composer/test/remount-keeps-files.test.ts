@@ -1,0 +1,45 @@
+import { basicSetup } from "@editor-components/basic";
+import { createState } from "@editor-components/core";
+import { dispatchTransaction } from "@editor-components/core/binding";
+import { EditorView } from "prosemirror-view";
+import { afterEach, beforeAll, expect, test } from "vitest";
+import { composer, type SentMessage } from "../src";
+
+beforeAll(() => {
+  URL.createObjectURL = () => "blob:x";
+  URL.revokeObjectURL = () => {};
+});
+
+const views: EditorView[] = [];
+afterEach(() => {
+  for (const v of views.splice(0)) v.destroy();
+});
+const flush = () => new Promise((resolve) => setTimeout(resolve));
+const mount = (state: EditorView["state"]) => {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const view = new EditorView(place, { state, dispatchTransaction });
+  views.push(view);
+  return view;
+};
+
+// A box remounted on its state (Editor.Content in a popover that closes and opens over one state
+// the app keeps) takes the files its tray shows, though an upload's news has replaced each
+// attachment since it was attached.
+test("a remounted box keeps and sends its tray's files", async () => {
+  const first = mount(createState([composer({ attachments: true }), basicSetup()]));
+  composer.addAttachments([new File(["hi"], "a.txt", { type: "text/plain" })])(first.state, first.dispatch);
+  await flush();
+  const [attachment] = composer.attachmentsOf(first.state);
+  expect(attachment?.status).toBe("done");
+  const state = first.state;
+  first.destroy();
+
+  const second = mount(state);
+  const sent: SentMessage[] = [];
+  composer.connect(second, { onSend: (message) => void sent.push(message) });
+  expect.soft(composer.attachmentFilesOf(second)?.get(attachment!.id)?.file.name).toBe("a.txt");
+  composer.send(second.state, second.dispatch, second);
+  await flush();
+  expect(sent[0]?.attachments.map((a) => a.name)).toEqual(["a.txt"]);
+});

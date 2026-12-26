@@ -1,0 +1,112 @@
+---
+title: Paste Menu
+description: Offers to turn a pasted link into a mention, a plain link, a bookmark or an embed.
+---
+
+import * as api from "@/docs/api";
+import { LinkPasteDemo } from "@/pages/examples/link-paste/demo";
+import demo from "@/pages/examples/link-paste/demo.tsx?raw";
+import source from "@/registry/paste-menu.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinkPasteDemo />
+</ComponentPreview>
+
+The menu opens under a web address pasted with nothing selected. It offers:
+
+- **Mention**, with `mentions({ resolveLink })`.
+- **URL**, which keeps the link.
+- **Bookmark** and **Embed**, for a link alone on its line. Embed needs `embed()` and a provider that accepts the link.
+
+The arrow keys move, and Enter picks. Escape, or more typing, keeps the link. It's an [Autocomplete Menu](/docs/autocomplete-menu/), so focus stays in the text. It lists `link.pasteChoice` from `@editor-components/extensions/link`. The [Page Editor](/docs/page-editor/) includes it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/paste-menu" />
+
+Adds `components/ui/paste-menu.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="paste-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/paste-menu.tsx" label="paste-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="paste-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/embed-controls @editor/embed-providers" />
+
+<PackageManagers install="@editor-components/mentions" />
+
+## Usage
+
+```tsx
+import { basicSetup } from "@editor-components/basic";
+import { mentions } from "@editor-components/mentions";
+import { Editor } from "@editor-components/react";
+import { PasteMenu } from "@/components/ui/paste-menu";
+
+const editor = [
+  basicSetup(),
+  mentions({ resolveLink: async (url, signal) => (await fetch(`/api/page?url=${encodeURIComponent(url)}`, { signal })).json() }),
+];
+
+export function Notes() {
+  return (
+    <Editor.Root extensions={editor}>
+      <Editor.Content aria-label="Page text" />
+      <PasteMenu />
+    </Editor.Root>
+  );
+}
+```
+
+You provide `resolveLink`, because the editor never fetches a page itself. It returns the page's title and icon for the mention.
+
+## Composition
+
+`PasteMenu` is a single part. Put it inside `Editor.Root`, after the content:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { PasteMenu } from "@/components/ui/paste-menu";
+
+<Editor.Root extensions={extension}>
+  <Editor.Content aria-label="Page text" />
+  <PasteMenu />
+</Editor.Root>;
+```
+
+## API Reference
+
+Each component takes `className`, merged with its own classes through `cn`, and passes other props to the element it renders. Its `data-slot`, such as `find-bar-row`, is for stylesheets.
+
+<PropsTable rows={api.pasteMenuProps} />

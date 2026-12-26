@@ -1,0 +1,73 @@
+/*
+ * Linear's variables: shadcn's, and the editor's own. The parts' and the text's classes are in
+ * registry/styles/linear.ts; after the variables, the few rules no class can write, each with its reason.
+ */
+@layer editor-components.tokens, editor-components.base, editor-components.styles, editor-components.state;
+@layer editor-components.styles {
+  .style-linear {
+    color-scheme: light;
+    --font-sans: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --foreground: lch(19.588 1.25 282);
+    --font-mono: "Berkeley Mono", "SFMono Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    --editor-font-size: 15px;
+    --editor-line-height: 24px;
+    --editor-block-gap: 16px;
+    --muted-foreground: lch(64.64 1.25 282);
+    --background: lch(97.94 0.5 282);
+    --card: lch(100 0 282);
+    --muted: lch(94.854 0.5 282);
+    --primary: lch(52.418 61.103 288.421);
+    --border: lch(89.84 0 282);
+    --popover: lch(100 0 282);
+    --popover-foreground: lch(10 0 282);
+    --editor-code-comment: #8a8f98;
+    --editor-code-keyword: #8e4ec6;
+    --editor-code-operator: #6f7480;
+    --editor-code-punctuation: #6f7480;
+    --editor-code-string: #2f8a4e;
+    --editor-code-regex: #c2581a;
+    --editor-code-number: #c2581a;
+    --editor-code-constant: #c2581a;
+    --editor-code-function: #3164d4;
+    --editor-code-type: #b0730a;
+    --editor-code-variable: currentColor;
+    --editor-code-property: #0e7c86;
+    --editor-code-attribute: #0e7c86;
+    --editor-code-tag: #c93c5b;
+  }
+  .style-linear:where(.dark, .dark *) {
+    color-scheme: dark;
+    --foreground: lch(90.451 1.2 272);
+    --muted-foreground: lch(39.452 1.425 272);
+    --background: lch(5.52 0.4 272);
+    --card: lch(9.232 0.85 272);
+    --muted: lch(14.006 0.593 272);
+    --border: lch(18.48 1.48 272);
+    --popover: lch(16.433 1.3 272);
+    --popover-foreground: lch(100 0 272);
+    --editor-code-comment: #6b6f76;
+    --editor-code-keyword: #c49bff;
+    --editor-code-operator: #9ea3ad;
+    --editor-code-punctuation: #9ea3ad;
+    --editor-code-string: #7fd19b;
+    --editor-code-regex: #f2a55c;
+    --editor-code-number: #f2a55c;
+    --editor-code-constant: #f2a55c;
+    --editor-code-function: #8ab4ff;
+    --editor-code-type: #f0c46c;
+    --editor-code-property: #6fd3d9;
+    --editor-code-attribute: #6fd3d9;
+    --editor-code-tag: #ff8fa3;
+  }
+}
+
+@layer editor-components.styles {
+  /* The drop line, which prosemirror-dropcursor draws beside the text with a class and no other attributes. */
+  :where(.style-linear) :where(.editor-drop-cursor) {
+    background: var(--primary);
+  }
+  /* The page header is the package's element above the text, which shares the page's gap between blocks. */
+  :where(.style-linear) :where([data-slot="page-header"]) {
+    --editor-block-gap: 16px;
+  }
+}
