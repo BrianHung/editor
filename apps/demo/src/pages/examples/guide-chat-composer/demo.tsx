@@ -51,10 +51,9 @@ const channels: CompletionSource<MenuCompletion> = (context) => {
 };
 
 const extension = [
-  // Enter sends, Shift+Enter starts a line, Enter in a list starts the next item, ↑ in the empty box edits your last message.
+  // Enter sends and Shift+Enter starts a line, as composer() binds them; Enter in a list starts the
+  // next item, and ↑ in the empty box edits your last message.
   composer({ attachments: true }),
-  composer.sendOnEnter(),
-  composer.newLineOnShiftEnter(),
   composer.continueListOnSend(),
   composer.editLastOnArrowUp(),
   // The keys for strike, code and a code block and a link, moved to where chat apps have them.

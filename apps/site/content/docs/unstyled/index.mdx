@@ -11,7 +11,11 @@ What editing needs, the editor sets on its elements itself: `white-space: pre-wr
 
 ## A slash menu and a toolbar
 
-The menu is Base UI's `Popover`, placed at the cursor by `useAutocomplete`, its rows `Autocomplete.Item`. The toolbar's buttons are `Toolbar.Mark` and `Toolbar.Block`, each a `button` with `aria-pressed`.
+The packages are all it needs, with no shadcn/ui, Tailwind CSS or Base UI:
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/basic @editor-components/autocomplete @editor-components/toolbar" />
+
+`useAutocomplete` says whether the menu is open and where the `/` is; the menu is a `div` placed under it, its rows `Autocomplete.Item`. The toolbar's buttons are `Toolbar.Mark` and `Toolbar.Block`, each a `button` with `aria-pressed`.
 
 <CodeTabs>
   <Code title="components/notes.tsx" label="notes.tsx" code={notes} />

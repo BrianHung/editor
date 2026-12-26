@@ -66,7 +66,13 @@ Adds `components/page-editor.tsx`, `page-extensions.ts`, `page-code-header.tsx` 
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/). For equations, add `@import "@editor-components/math/katex.css";`. KaTeX comes with `@editor-components/math`.
+The CLI adds the CSS the page needs to your CSS file, with KaTeX's stylesheet for equations. By hand, set up the stylesheets as in [Installation](/docs/installation/), then add the CSS the Manual tab lists.
+
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/embed-providers @editor/page-header" />
+
+<PackageManagers install="@editor-components/comments" />
 
 ## Usage
 
@@ -213,32 +219,42 @@ Tokens set on an element restyle every editor inside it. Here a serif font, a wa
 
 ### Comments
 
-`onCommentSend` adds Comment to the toolbar and each block's menu. Sending calls it with the view, the text still selected, and the comment. Anchor the comment with `comments.add` from [`@editor-components/comments`](/docs/comments/), and store the thread under the same id:
+`onComment` adds Comment to the toolbar and each block's menu. It is called with the view, the text selected. Open a comment box there: `CommentPopover` from the [Comment Composer](/docs/comment-composer/) opens under the selection.
+
+<PackageManagers dlx="shadcn@latest add @editor/comment-composer" />
+
+Sending calls `onSend` with the view, the text still selected, and the comment. Anchor the comment with `comments.add` from [`@editor-components/comments`](/docs/comments/), and store the thread under the same id:
 
 ```tsx
+"use client";
+
 import { comments } from "@editor-components/comments";
+import { useState } from "react";
+import { CommentPopover } from "@/components/comment-composer";
 import { PageEditor } from "@/components/page-editor";
 
 // Added to the page's own extensions, pageSetup().
 const extension = comments({ onChange: save });
 
 export function Page() {
+  const [commenting, setCommenting] = useState(false);
   return (
-    <PageEditor
-      extensions={extension}
-      onCommentSend={(view, comment) => {
-        const id = crypto.randomUUID();
-        comments.add(id)(view.state, view.dispatch);
-        addThread(id, comment.doc);
-      }}
-    />
+    <PageEditor extensions={extension} onComment={() => setCommenting(true)}>
+      <CommentPopover
+        open={commenting}
+        onOpenChange={setCommenting}
+        onSend={(view, comment) => {
+          const id = crypto.randomUUID();
+          comments.add(id)(view.state, view.dispatch);
+          addThread(id, comment.doc);
+        }}
+      />
+    </PageEditor>
   );
 }
 ```
 
-[Comments](/docs/comments/) shows the thread in a popover. [Modes](/docs/modes/#commenting) adds a mode where people can comment but not edit.
-
-`onComment` opens your own composer instead, such as a thread in the margin. It receives the view, with the text selected:
+[Comments](/docs/comments/) shows the thread in a popover. [Modes](/docs/modes/#commenting) adds a mode where people can comment but not edit. To open a thread in the margin instead, call your own code from `onComment`:
 
 ```tsx
 <PageEditor onComment={(view) => openThread(view.state.selection)} />

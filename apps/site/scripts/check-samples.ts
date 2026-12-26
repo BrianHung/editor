@@ -2,6 +2,7 @@
 // packages' and the registry's real exports, as its own module beside its page, so a renamed export, a
 // changed signature or a name the sample forgot to import fails here rather than in a reader's app.
 // `samples.d.ts` declares the few names a sample takes as the reader's own (their `view`, `save`…).
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -119,6 +120,38 @@ for (const mdx of mdxFiles(content)) {
       console.error(`${relative(site, mdx)}:${i + 1}  a hook called conditionally: call it on every render, then use its value.`);
     }
   });
+}
+
+// The Introduction's setup is Installation's, word for word: each of its code blocks and commands is one there.
+{
+  const blocks = (text: string) => [...text.matchAll(/^```[^\n]*\n[\s\S]*?^```$|<PackageManagers [^>]*\/>/gm)].map((m) => m[0]);
+  const installation = readFileSync(join(content, "docs/installation/index.mdx"), "utf8");
+  for (const block of blocks(readFileSync(join(content, "index.mdx"), "utf8")))
+    if (!installation.includes(block)) {
+      failed++;
+      console.error(`content/index.mdx  a setup step Installation doesn't have: ${block.split("\n")[0]}…`);
+    }
+}
+
+// An extension a sample adds beside the one that already gives it is a line a reader copies for nothing.
+{
+  const DEFAULTS: Record<string, string> = {
+    "composer.sendOnEnter()": "composer()'s own Enter",
+    "composer.newLineOnShiftEnter()": "composer()'s own Shift+Enter",
+  };
+  const shownCode = execFileSync("git", ["ls-files", "content", "../demo/src", "../demo/registry"], { cwd: site, encoding: "utf8" })
+    .split("\n")
+    .filter((file) => /\.(mdx|tsx?)$/.test(file) && !file.includes("/registry/styles/"));
+  for (const file of shownCode) {
+    const text = readFileSync(join(site, file), "utf8");
+    // On a page, its code blocks; in a source file it shows, all of it.
+    const code = file.endsWith(".mdx") ? [...text.matchAll(/^```[^\n]*\n([\s\S]*?)^```$/gm)].map((m) => m[1] ?? "").join("\n") : text;
+    for (const [call, given] of Object.entries(DEFAULTS))
+      if (code.split("\n").some((line) => line.includes(call) && !line.trimStart().startsWith("//"))) {
+        failed++;
+        console.error(`${file}  ${call} repeats ${given}: leave it out.`);
+      }
+  }
 }
 
 if (failed) {

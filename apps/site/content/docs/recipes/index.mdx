@@ -125,7 +125,7 @@ Each block has a main file named after it, plus files for its menus, toolbar and
 
 ### Change what it does
 
-A block's behavior is the extensions in its main file. To send with ⌘Enter in `slack-composer`, replace `composer.sendOnEnter()` with `composer.sendOnModEnter()`:
+A block's behavior is the extensions in its main file. To send with ⌘Enter in `slack-composer`, add `composer.sendOnModEnter()`:
 
 ```tsx title="components/slack-composer.tsx"
 import { composer } from "@editor-components/composer";
@@ -134,7 +134,6 @@ export function slackMessage() {
   return [
     composer({ attachments: true }),
     composer.sendOnModEnter(),
-    composer.newLineOnShiftEnter(),
     composer.continueListOnSend(),
     composer.editLastOnArrowUp(),
     // …the rest as it was

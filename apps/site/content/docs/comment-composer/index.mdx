@@ -50,6 +50,10 @@ import comment from "@/registry/comment-composer.tsx?raw";
 
 </TabPanels>
 
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/sample-data @editor/slash-menu" />
+
 ## Usage
 
 ```tsx
@@ -103,7 +107,7 @@ import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const comment = [composer(), composer.sendOnEnter(), message({ blocks: [] })];
+const comment = [composer(), message({ blocks: [] })];
 
 <Editor.Root extensions={comment}>
   <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ doc }) => reply(doc.toJSON())}>

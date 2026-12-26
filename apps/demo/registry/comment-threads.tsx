@@ -69,7 +69,7 @@ function ActiveThread({
   const { comments, active } = useEditorState(commentsOf);
   const say = usePhrase();
   const words = useEditorPhrases();
-  const reply = useMemo(() => [composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words], [words]);
+  const reply = useMemo(() => [composer(), message(), words], [words]);
   const comment = comments.find((c) => c.id === active && !c.orphaned);
   const thread = comment && threads.get(comment.id);
   const anchor = useMemo(() => (view && comment ? rangeAnchor(view, comment) : undefined), [view, comment]);

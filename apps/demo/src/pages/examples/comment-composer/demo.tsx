@@ -48,13 +48,7 @@ const commentCommand = (type: BlockType) => notionCommentCommands.includes(type)
 const linearComment = (text: Text) => [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), text()];
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
-const notionComment = (text: Text) => [
-  composer(),
-  composer.sendOnEnter(),
-  composer.newLineOnShiftEnter(),
-  text({ blocks: [] }),
-  ...notionCommentCommands.map((type) => blockType.of(type)),
-];
+const notionComment = (text: Text) => [composer(), text({ blocks: [] }), ...notionCommentCommands.map((type) => blockType.of(type))];
 
 interface Comment {
   id: number;

@@ -7,8 +7,9 @@
       "name": "init",
       "type": "registry:style",
       "title": "Init",
-      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for; in your CSS file the editor's layers, between Tailwind's base and its utilities so a class wins, its tokens and Tailwind theme, and the rules a class can't write; components/editor-text.ts, the text's classes (headings, lists, quotes, code, tables), and components/editor-states.ts, how the editor's states (a cell selection) are drawn in every look.",
+      "description": "What every other item needs, added once: the editor core and React bindings, basicSetup, ProseMirror and react-prosemirror at the versions they are built for; in your CSS file the editor's layers, between Tailwind's base and its utilities so a class wins, its tokens and Tailwind theme, and the rules a class can't write; components/editor-text.ts, the text's classes (headings, lists, quotes, code, tables), and components/editor-states.ts, how the editor's states (a cell selection) are drawn in every look.",
       "dependencies": [
+        "@editor-components/basic",
         "@editor-components/core",
         "@editor-components/react",
         "@handlewithcare/react-prosemirror",

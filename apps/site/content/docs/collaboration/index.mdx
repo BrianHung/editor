@@ -19,6 +19,12 @@ Each example runs two editors joined by an in-memory network; in an app, that is
 
 Each adapter is its own entry point (`/yjs`, `/loro`, `/automerge`), with its libraries as optional peer dependencies.
 
+The examples on this page also use:
+
+<PackageManagers dlx="shadcn@latest add @editor/file-block" />
+
+<PackageManagers install="@automerge/automerge-repo" />
+
 ## Yjs
 
 [y-prosemirror](https://github.com/yjs/y-prosemirror) keeps the document in a `Y.XmlFragment`, and cursors in an `Awareness`. `yjsSync.cursors` is y-prosemirror's `yCursorPlugin` with this package's caret. Undo affects only this person's changes.

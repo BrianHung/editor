@@ -9,6 +9,10 @@ description: Anchors comments to ranges of text that follow every edit, with a h
 
 The registry's `editor-text.ts`, which `@editor/init` installs, highlights commented text.
 
+The examples on this page also use:
+
+<PackageManagers install="@base-ui/react" />
+
 ## Usage
 
 `comments.add(id)` anchors a comment to the selection. `useEditorState(commentsOf)` reads the anchors and the active one, and `rangeAnchor(view, comment)` positions a thread against one. Your app stores the threads:
@@ -65,7 +69,7 @@ function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
 }
 ```
 
-With the [Page Editor](/docs/page-editor/#comments), pass the extension and add the anchor in `onCommentSend`.
+With the [Page Editor](/docs/page-editor/#comments), pass the extension and add the anchor when its comment box sends.
 
 ## Examples
 

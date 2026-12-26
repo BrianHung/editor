@@ -59,8 +59,6 @@ const claudeMessage = () => [
   // and `code` and ~~struck~~ drop their markers.
   composer({ attachments: true }),
   composer.pasteAsAttachment(),
-  composer.sendOnEnter(),
-  composer.newLineOnShiftEnter(),
   Prec.high(keymap.of({ "Mod-b": () => true, "Mod-i": () => true })),
   linkPopover.edit.keys([]),
   message({

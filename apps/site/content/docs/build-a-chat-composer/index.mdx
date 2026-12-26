@@ -44,7 +44,8 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 
 | Interaction | Provided by |
 | --- | --- |
-| Enter sends, Shift+Enter breaks a line, Enter in a list starts the next item | [`composer.sendOnEnter()`, `composer.newLineOnShiftEnter()`, `composer.continueListOnSend()`](/docs/message-composer/) |
+| Enter sends, Shift+Enter breaks a line | [`composer()`](/docs/message-composer/), its own keys |
+| Enter in a list starts the next item | [`composer.continueListOnSend()`](/docs/message-composer/) |
 | `*bold*` and `_italic_` as chat apps write them | [`message({ inlineSyntax: "chat" })`](/docs/message-composer/) |
 | Formatting folded behind `Aa` | [`FormattingToolbar collapsible`](/docs/formatting-toolbar/) |
 | `⌘⇧X` strike, `⌘⇧C` code, `⌘⌥⇧C` a code block | [`strike.toggle.keys(…)`, `code.toggle.keys(…)`, `codeBlock.set.keys(…)`](/docs/keymap/) |

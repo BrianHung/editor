@@ -1,18 +1,18 @@
-import { Popover } from "@base-ui/react/popover";
 import { autocompletion, type Completion, type CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { basicSetup } from "@editor-components/basic";
-import { setBlockType } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
-import { usePortalContainer } from "@editor-components/react/utils";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { useFinalFocus } from "@/components/ui/editor-popover";
 
+// A block for the line: the typed `/query` deleted and the line's type set, in one step.
 const block = (label: string, type: string, attrs?: Record<string, unknown>): Completion => ({
   label,
   apply: (view, _completion, from, to) => {
-    view.dispatch(view.state.tr.delete(from, to));
-    setBlockType(type, attrs)(view.state, view.dispatch);
+    const node = view.state.schema.nodes[type];
+    if (!node) return;
+    const tr = view.state.tr.delete(from, to);
+    const at = tr.mapping.map(from);
+    view.dispatch(tr.setBlockType(at, at, node, attrs));
   },
 });
 const blocks = [block("Heading 1", "heading", { level: 1 }), block("Heading 2", "heading", { level: 2 }), block("Text", "paragraph")];
@@ -24,31 +24,26 @@ const slash: CompletionSource = (context) => {
 
 const extension = [basicSetup(), autocompletion({ sources: [slash] })];
 
+/** The list, under the `/` where it was typed. Focus stays in the text: the keys move through the list from there. */
 function SlashMenu() {
-  const finalFocus = useFinalFocus();
   const list = useAutocomplete();
-  const container = usePortalContainer();
+  const box = list.open ? list.anchor?.getBoundingClientRect() : undefined;
+  if (!box) return null;
   return (
-    <Popover.Root open={list.open}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
-          <Popover.Popup {...list.popupProps} initialFocus={false} finalFocus={finalFocus}>
-            <Autocomplete.Root value={list}>
-              <Autocomplete.List aria-label="Blocks">
-                {list.groups.map((group) =>
-                  group.options.map(({ option, index }) => (
-                    <Autocomplete.Item key={index} index={index}>
-                      <Autocomplete.Label option={option} />
-                    </Autocomplete.Item>
-                  )),
-                )}
-              </Autocomplete.List>
-              <Autocomplete.Status empty="No blocks" />
-            </Autocomplete.Root>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <div {...list.popupProps} style={{ position: "absolute", top: box.bottom + window.scrollY + 4, left: box.left + window.scrollX }}>
+      <Autocomplete.Root value={list}>
+        <Autocomplete.List aria-label="Blocks">
+          {list.groups.map((group) =>
+            group.options.map(({ option, index }) => (
+              <Autocomplete.Item key={index} index={index}>
+                <Autocomplete.Label option={option} />
+              </Autocomplete.Item>
+            )),
+          )}
+        </Autocomplete.List>
+        <Autocomplete.Status empty="No blocks" />
+      </Autocomplete.Root>
+    </div>
   );
 }
 

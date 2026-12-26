@@ -54,8 +54,6 @@ import "@/registry/blocks/slack-composer/slack.css";
 export function slackMessage(directory = new Directory()) {
   return [
     composer({ attachments: true }),
-    composer.sendOnEnter(),
-    composer.newLineOnShiftEnter(),
     composer.continueListOnSend(),
     composer.editLastOnArrowUp(),
     linkPopover.edit.keys(["Mod-Shift-u"]),

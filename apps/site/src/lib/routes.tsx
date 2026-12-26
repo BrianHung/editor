@@ -2,7 +2,7 @@ import { components } from "@brianhung/docs-ui/mdx";
 import { articleLd, JsonLd, type Mdx, MdxPage, pageMetadata } from "@brianhung/docs-ui/server";
 import { ComponentGrid } from "@/components/component-grid";
 import { ComponentPreview } from "@/components/component-preview";
-import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
+import { RegistryCss, RegistryInstall, RegistryNeeds } from "@/components/registry-install";
 import { CssVariables } from "@/components/css-variables";
 import { markdownTable } from "@/components/markdown-table";
 import { PartCssVars } from "@/components/part-css-vars";
@@ -33,6 +33,7 @@ export function docRoute(id: string, mdx: Mdx) {
           ComponentPreview,
           RegistryInstall,
           RegistryNeeds,
+          RegistryCss,
           TokenTables,
           CssVariables,
           PartCssVars,

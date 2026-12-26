@@ -151,7 +151,7 @@ export function CommentPopover({
   const say = usePhrase();
   const words = useEditorPhrases();
   // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
-  const extension = useMemo(() => [composer(), composer.sendOnEnter(), composer.newLineOnShiftEnter(), message(), words], [words]);
+  const extension = useMemo(() => [composer(), message(), words], [words]);
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open.
   useEffect(() => {

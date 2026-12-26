@@ -44,7 +44,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The code
 
 | Interaction | Provided by |
 | --- | --- |
-| Enter sends, Shift+Enter breaks a line | [`composer.sendOnEnter()`, `composer.newLineOnShiftEnter()`](/docs/message-composer/) |
+| Enter sends, Shift+Enter breaks a line | [`composer()`](/docs/message-composer/), its own keys |
 | `**bold**` keeps its asterisks while the caret is in it | [`markdownMarks({ show: "at-caret" })`](/docs/markdown/) |
 | ```` ``` ```` and a space start a code block; a closing fence or ↓ leaves it | [`message({ code: { fenceOn: "space" } })`, `codeBlock.exitOnClosingFence()`](/docs/code-block/) |
 | Code colored as what it looks like | [`codeHighlights({ guessLanguage })`](/docs/code-block/) |

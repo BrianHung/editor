@@ -118,8 +118,6 @@ function useChatGPTMessage() {
       composer({ attachments: true }),
       composer.pasteAsAttachment({ minLength: 10000 }),
       Prec.high(indent.handler.of(codeBlock.indentLines("\t"))),
-      composer.sendOnEnter(),
-      composer.newLineOnShiftEnter(),
       composer.recallOnArrows(),
       Prec.high(keymap.of({ "Mod-e": () => true })),
       linkPopover.edit.keys([]),

@@ -7,15 +7,27 @@ import * as api from "@/docs/api";
 
 ## Requirements
 
-The components need React 19, Tailwind CSS v4, and shadcn/ui with Base UI (`npx shadcn@latest init --base base`). They use its Button, Dropdown Menu, Popover, Tooltip, color variables and `cn`. The [parts](#parts) need none of this, and run on React 18.
+The components need React 19, Tailwind CSS v4, and shadcn/ui with Base UI. They use its Button, Dropdown Menu, Popover, Tooltip, color variables and `cn`. The [parts](#parts) need none of this, and run on React 18.
 
 ## Components
 
-Each component is a shadcn/ui registry item. The CLI copies its source into `components` or `components/ui` and installs the packages it uses. It also adds the shadcn/ui components it builds on, so a Button you restyled is the toolbar's too.
+Each component is a shadcn/ui registry item. The CLI copies its source into `components` or `components/ui`, installs the packages it uses, and adds the CSS it needs to your CSS file. It also adds the shadcn/ui components it builds on, so a Button you restyled is the toolbar's too.
 
-In a project without shadcn/ui, run `npx shadcn@latest init --base base` first. It needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up.
+<Steps>
 
-Name the registry in `components.json` once, as the namespace `@editor`:
+<Step title="Set up shadcn/ui with Base UI.">
+
+In a project without shadcn/ui, run `init`. It needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up. `--preset` picks shadcn/ui's default theme, so the command runs without questions, in a script too:
+
+<PackageManagers dlx="shadcn@latest init --base base --preset nova" />
+
+For a new project, add `--template next` or `--template vite` and `--name`, and `init` creates the app.
+
+</Step>
+
+<Step title="Name the registry in components.json.">
+
+Add it once, as the namespace `@editor`:
 
 ```json title="components.json"
 {
@@ -25,43 +37,11 @@ Name the registry in `components.json` once, as the namespace `@editor`:
 }
 ```
 
-Then add components by name:
+</Step>
+
+<Step title="Add a component.">
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
-
-An item installs every item and shadcn/ui component it builds on. Where you already have one of those components and yours differs, such as a `dialog.tsx` you changed, the CLI asks whether to overwrite it, and stops there until you answer. `--yes` doesn't answer it. Answer No to keep yours, and the CLI goes on to write the rest. A script can't answer, so it stops with the rest unwritten: give it `--overwrite`, which replaces yours.
-
-The first item also brings `@editor/init`. It installs the core packages and ProseMirror, adds the imports below to your CSS file, and adds `components/editor-text.ts`, the text's classes, and `components/editor.css`, the few rules a class can't write; both are yours to edit. The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
-
-```css title="app/globals.css"
-@layer theme, base, components, editor-components, utilities;
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/math/katex.css";
-@import "../components/editor.css";
-```
-
-Add the last line yourself. It is the path from your CSS file to `components/editor.css`, which `components.json` names as `tailwind.css` and `aliases.components`:
-
-<AttrTable
-  head={["Layout", "CSS file", "Import"]}
-  rows={[
-    ["Next.js", "`app/globals.css`", "`@import \"../components/editor.css\";`"],
-    ["Vite, with `src/`", "`src/index.css`", "`@import \"./components/editor.css\";`"],
-  ]}
-/>
-
-The editor reads your shadcn/ui theme, so it follows your light and dark colors.
-
-The editor itself needs none of these files: it sets what editing needs on its elements. Each one adds a look, and each is optional:
-
-- `tokens.css` sets the defaults of the editor's own variables, such as `--editor-font-size`.
-- `theme.css` makes those variables Tailwind classes and defines the `editor:` variant that `editor-text.ts` uses.
-- `katex.css` is KaTeX's stylesheet, for equations.
-- `editor.css` is the registry's, copied into your project.
-
-Without the CLI, copy these lines yourself, with the `@layer` line first. [Styling](/docs/styling/) describes each file, and plain CSS or StyleX setups.
 
 ```tsx title="app/page.tsx"
 import { PageEditor } from "@/components/page-editor";
@@ -71,6 +51,34 @@ export default function Page() {
   return <PageEditor className="mx-auto max-w-3xl py-12 pl-10" defaultContent="<h1>Launch plan</h1><p></p>" />;
 }
 ```
+
+</Step>
+
+</Steps>
+
+An item installs every item and shadcn/ui component it builds on. Where you already have one of those components and yours differs, such as a `dialog.tsx` you changed, the CLI asks whether to overwrite it, and stops there until you answer. `--yes` doesn't answer it. Answer No to keep yours, and the CLI goes on to write the rest. A script can't answer, so it stops with the rest unwritten: give it `--overwrite`, which replaces yours.
+
+### What goes in your CSS file
+
+The first item brings `@editor/init`, which adds these lines to the CSS file `components.json` names (`tailwind.css`). The first line places the editor's [layers](/docs/styling/) between Tailwind's base and its utilities, so a class such as `min-h-96` wins over the editor's CSS:
+
+```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+```
+
+- `tokens.css` sets the defaults of the editor's own variables, such as `--editor-font-size`.
+- `theme.css` makes those variables Tailwind classes and defines the `editor:` variant that the text's classes use.
+
+After them, `init` adds the few rules a class can't write, such as the drop cursor's color, in a `@layer editor-components.base` block. Other items add their own the same way: the page editor its grid, the math editor KaTeX's stylesheet and the equation's size. They are yours to change. `init` also adds `components/editor-text.ts`, the text's classes, and `components/editor-states.ts`, how a selection of table cells is drawn.
+
+The editor reads your shadcn/ui theme, so it follows your light and dark colors. [Styling](/docs/styling/) describes each file, and plain CSS or StyleX setups.
+
+Without the CLI, copy what `init` adds, Tailwind's own import between its layer line and the editor's imports. Each component's Manual tab lists the rest.
+
+<RegistryCss items="init" />
 
 ## Your shadcn parts
 

@@ -7,7 +7,7 @@ import { expect, test } from "./test";
  * narrower however wide the page is.
  */
 for (const look of LOOKS)
-  test(`${look.id}: selected cells show, and a table is as wide as its columns`, { tag: "@landing" }, async ({ page }) => {
+  test(`${look.id}: selected cells show; a table fits its columns`, { tag: "@landing" }, async ({ page }) => {
     await page.goto(look.url);
     const text = page.getByRole("textbox", { name: look.label, exact: true });
     await expect(text).toBeVisible();

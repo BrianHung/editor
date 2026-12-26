@@ -3,7 +3,8 @@
 import registry from "../../../demo/public/r/registry.json" with { type: "json" };
 import { DOC_FOR_ITEM, PLUMBING } from "./items.ts";
 
-type Item = { name: string; type?: string; dependencies?: string[]; registryDependencies?: string[] };
+type Css = { [key: string]: string | Css };
+type Item = { name: string; type?: string; dependencies?: string[]; registryDependencies?: string[]; css?: Css };
 
 const items = new Map<string, Item>((registry.items as Item[]).map((item) => [item.name, item]));
 // Ours are `@editor/<name>`; a bare name (`button`, `utils`) is shadcn/ui's own.
@@ -57,3 +58,23 @@ export function registryDoc(name: string): string | undefined {
   const [page, section] = (doc ?? name).split("#");
   return `/docs/${page}/${section ? `#${section}` : ""}`;
 }
+
+/** An item's `css` as the CSS `shadcn add` writes into the app's CSS file: statements first, then blocks. */
+function cssText(css: Css, indent = ""): string {
+  return Object.entries(css)
+    .map(([key, value]) => {
+      if (typeof value === "string") return `${indent}${key}: ${value};`;
+      if (key.startsWith("@") && !Object.keys(value).length) return `${indent}${key};`;
+      return `${indent}${key} {\n${cssText(value, `${indent}  `)}\n${indent}}`;
+    })
+    .join("\n");
+}
+
+/** What `list` (a comma-separated list of items) adds to the app's CSS file, themselves only; empty when nothing. */
+export const registryCss = (list: string): string =>
+  list
+    .split(",")
+    .map((name) => items.get(name.trim())?.css)
+    .filter((css): css is Css => !!css)
+    .map((css) => cssText(css))
+    .join("\n\n");

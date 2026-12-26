@@ -182,8 +182,6 @@ const extension = [
   composer({ attachments: true }),
   // A long paste goes to the tray as a file.
   composer.pasteAsAttachment(),
-  composer.sendOnEnter(),
-  composer.newLineOnShiftEnter(),
   // ↑ in the empty box brings back the last message.
   composer.recallOnArrows(),
   // ⌘B, ⌘I and ⌘E format nothing, and ⌘K is the app's search: the box binds none of them.
