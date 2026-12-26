@@ -42,10 +42,11 @@
 //
 // The apps are independent, so `--jobs <n>` makes that many at once (3: most of an app's time is
 // waiting on installs and builds, which three share a laptop's cores and a CI runner's four with),
-// the longest first, and every command is bounded by `--step-minutes` (5): one that hangs (a stalled download, a prompt) fails, naming itself, instead of
-// running out the CI job. What npm answers is kept for the run (`startRegistry`'s `cache`), so each
-// package's metadata and tarball crosses the network once, whichever app and package manager asks.
-// The time each app took is printed at the end.
+// the longest first, and every command is bounded by `--step-minutes` (5): one that hangs (a
+// stalled download, a prompt) fails, naming itself, instead of running out the CI job. What npm
+// answers is kept for the run (`startRegistry`'s `cache`), so each package's metadata and tarball
+// crosses the network once, whichever app and package manager asks. The time each app took is
+// printed at the end.
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
