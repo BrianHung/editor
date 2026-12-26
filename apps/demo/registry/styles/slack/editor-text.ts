@@ -277,7 +277,7 @@ export const editorText = [
         "*:data-[node=table]:overflow-x-auto *:data-[node=table]:overflow-y-hidden",
         "*:data-[node=table]:[scrollbar-color:auto]",
         "*:data-[node=table]:py-0 [[data-page]>&]:*:data-[node=table]:px-0",
-        "**:[table]:w-full **:[table]:border-collapse **:[table]:table-fixed **:[col]:w-25",
+        "**:[table]:w-full **:[table]:border-collapse **:[table]:table-fixed",
         "**:[[data-slot=column-resize-handle]]:absolute **:[[data-slot=column-resize-handle]]:-inset-y-px",
         "**:[[data-slot=column-resize-handle]]:-right-[1.5px]",
         "**:[[data-slot=column-resize-handle]]:z-1 **:[[data-slot=column-resize-handle]]:w-0.5",

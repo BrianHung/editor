@@ -43,6 +43,7 @@ import {
   insertTableLine,
   selectTableLine,
 } from "./lines";
+import { COLUMN_WIDTH } from "./dom";
 import { moveTableLine } from "./move";
 
 /**
@@ -105,7 +106,7 @@ const activeHandle = (state: EditorState) => {
  * `[data-slot=column-resize-handle]`. The table is drawn by its view (`table()` from `/react`), not the plugin's.
  */
 function columnResizingIn(cellMinWidth: number): Extension {
-  const { spec } = columnResizing({ View: null, cellMinWidth });
+  const { spec } = columnResizing({ View: null, cellMinWidth, defaultCellMinWidth: COLUMN_WIDTH });
   // Its own `resize-cursor` class is left out: the editor's attributes say it, by name.
   const { attributes: _, ...props } = spec.props ?? {};
   return [

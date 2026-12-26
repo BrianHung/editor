@@ -279,20 +279,30 @@ export function dragLineCount(distance: number, step: number): number {
 /* Drawing a table: its columns' widths, and its header row kept in view as it scrolls. */
 
 /**
- * Write the table's columns onto its `<colgroup>` with prosemirror-tables' `updateColumnsOnResize`,
- * as a resize does while it is dragged: a resized column's width in pixels, any other the
- * stylesheet's (`col { width }`). `added` columns a previewed resize adds come at the stylesheet's
- * width, and those it removes (negative) go. Once in the document the stylesheet sizes the table
- * again: with `table-layout: fixed` a table is at least as wide as its columns, so one wider than its
- * area overflows into its scroll area rather than squeezing them.
+ * The width a column with none of its own counts for in the table's least width, as
+ * prosemirror-tables' resizing counts it while a border is dragged.
  */
-export function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement, minWidth: number, added = 0) {
-  updateColumnsOnResize(node, colgroup, table, minWidth);
+export const COLUMN_WIDTH = 100;
+
+/**
+ * Write the table's columns onto its `<colgroup>` with prosemirror-tables' `updateColumnsOnResize`,
+ * as a resize does while it is dragged: a resized column's width in pixels, any other none, and the
+ * table that wide when every column has one, else at least the columns' widths with `COLUMN_WIDTH`
+ * for each without, so the columns without share the room left and a drag moves a border by what
+ * the pointer moved. `added` columns a previewed resize adds come without a width, and those it
+ * removes (negative) go.
+ */
+export function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement, added = 0) {
+  updateColumnsOnResize(node, colgroup, table, COLUMN_WIDTH);
   const doc = colgroup.ownerDocument;
   for (let i = 0; i < added; i++) colgroup.appendChild(doc.createElement("col"));
   for (let i = 0; i > added && colgroup.lastChild; i--) colgroup.lastChild.remove();
-  table.style.width = "";
-  table.style.minWidth = "";
+  if (added > 0) {
+    // The added columns have no width: the table is at least as wide as them too, and no wider.
+    const least = Number.parseFloat(table.style.width || table.style.minWidth) || 0;
+    table.style.width = "";
+    table.style.minWidth = `${least + added * COLUMN_WIDTH}px`;
+  }
 }
 
 /**

@@ -263,3 +263,40 @@ test("a row grip selects and rings the row's cells", { tag: "@landing" }, async 
   expect(await ring(cells.nth(1))).toEqual(["rgba(0, 0, 0, 0)", "2px", "2px", "0px", "0px", "rgb(35, 131, 226)"]);
   expect(await scrolled()).toBe(before);
 });
+
+// A wide editor stretched the table's columns in proportion to the widths they were given, so a
+// border dragged left 60px widened its column (210 to 270): the table dropped the width
+// prosemirror-tables gives it.
+test("a border dragged in a wide editor moves as far as the pointer", async ({ page }) => {
+  // in an editor wider than the table, dragging a column's border left narrows that column by as much
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto("/examples/page-editor/");
+  const text = page.getByLabel("Page text").first();
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  await expect(table.locator("tr")).toHaveCount(3);
+  const cell = table.locator("td").first();
+  const widths = () =>
+    table
+      .locator("tr")
+      .first()
+      .locator("td, th")
+      .evaluateAll((cells) => cells.map((c) => c.getBoundingClientRect().width));
+  const [before = 0, ...rest] = await widths();
+  const box = (await cell.boundingBox())!;
+  const x = box.x + box.width - 1;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x - 10, y);
+  await page.mouse.move(x, y);
+  await expect(text).toHaveAttribute("data-column-resizing", "");
+  await page.mouse.down();
+  await page.mouse.move(x - 30, y, { steps: 4 });
+  await page.mouse.move(x - 60, y, { steps: 4 });
+  await page.mouse.up();
+  const [after = 0, ...others] = await widths();
+  expect(after).toBeCloseTo(before - 60, -1);
+  // The others keep the table's room between them: none narrows.
+  for (const [i, width] of others.entries()) expect(width).toBeGreaterThanOrEqual((rest[i] ?? 0) - 1);
+});
