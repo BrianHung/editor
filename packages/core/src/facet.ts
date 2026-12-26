@@ -45,6 +45,8 @@ export interface Field {
 export interface Computed {
   readonly deps: readonly Facet.Dependency[];
   readonly get: (ctx: Facet.ComputeContext) => unknown;
+  /** Whether `get` makes a list of inputs (`facet.computeN`) rather than one. */
+  readonly many?: boolean | undefined;
 }
 
 /** An extension's contents, kept in a WeakMap so its type stays opaque. */
@@ -164,6 +166,17 @@ export class Facet<I, O = readonly I[]> {
   compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension {
     if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't be computed.`);
     return this.input({ facet: this, value: get, computed: { deps, get } });
+  }
+
+  /**
+   * An extension that adds any number of inputs computed from the values of the facets in `deps`,
+   * as `compute` adds one: a feature that offers one block type for each heading level another
+   * feature was given, `blockType.computeN([heading.maxLevel], (ctx) => …)`. Not for the facets the
+   * configuration makes itself (plugins, keymaps, rules), whose computed input may already be a list.
+   */
+  computeN(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => readonly I[]): Extension {
+    if (this.config.static) throw editorError("core/static-facet", `${this.name} is static: its inputs can't be computed.`);
+    return this.input({ facet: this, value: get, computed: { deps, get, many: true } });
   }
 
   /**
@@ -398,6 +411,9 @@ class Following {
   }
 }
 
+/** What a computed part adds: the list `computeN` made, or the one input `compute` did. */
+const inputsOf = (part: Part, made: unknown): readonly unknown[] => (part.computed?.many && Array.isArray(made) ? made : [made]);
+
 /** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
 export type KeyBindings = Readonly<Record<string, Command | null>>;
 
@@ -428,27 +444,34 @@ export function facetValues(
       if (made.has(facet)) throw editorError("core/static-facet", `${facet.name} makes the editor: its inputs can't follow a plugin's state.`);
       const following = new Following(
         facet,
-        list.map((part) => {
-          if (!part.computed) return part.field ?? { value: part.value };
-          const { deps, get } = part.computed;
-          if (!follows(part)) return { value: computeInput(part.computed, schema, valueIn) };
+        list.flatMap((part): (Field | { value: unknown })[] => {
+          if (!part.computed) return [part.field ?? { value: part.value }];
+          const { deps, get, many } = part.computed;
+          if (!follows(part)) return inputsOf(part, computeInput(part.computed, schema, valueIn)).map((value) => ({ value }));
+          if (many) throw editorError("core/static-facet", `${facet.name}'s inputs from \`computeN\` can't follow a plugin's state.`);
           // What it follows, in a state: each plugin's state, and each following facet's value there.
           const read = (state: EditorState) => (dep: Facet.Dependency) => {
             if (dep instanceof PluginKey) return dep.getState(state);
             const value = valueIn(dep);
             return value instanceof Following ? value.valueIn(state) : value;
           };
-          return {
-            sources: (state: EditorState) => deps.map(read(state)),
-            input: (state: EditorState) => get(computeContext(deps, schema, valueIn, state)),
-          };
+          return [
+            {
+              sources: (state: EditorState) => deps.map(read(state)),
+              input: (state: EditorState) => get(computeContext(deps, schema, valueIn, state)),
+            },
+          ];
         }),
       );
       computing.delete(facet);
       values.set(facet, following);
       return following;
     }
-    const inputs = list.map((part) => (part.computed && !made.has(facet) ? computeInput(part.computed, schema, valueIn) : part.value));
+    const inputs = list.flatMap((part) => {
+      if (made.has(facet) && part.computed?.many)
+        throw editorError("core/static-facet", `${facet.name} makes the editor: its inputs can't come from \`computeN\`.`);
+      return part.computed && !made.has(facet) ? inputsOf(part, computeInput(part.computed, schema, valueIn)) : [part.value];
+    });
     const combined = facet.combine(inputs);
     const old = previous?.get(facet);
     const value = previous?.has(facet) && !(old instanceof Following) && facet.compare(old, combined) ? old : combined;

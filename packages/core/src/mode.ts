@@ -1,5 +1,6 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { contentAttributes } from "./view-attributes";
 import { Compartment, plugin } from "./extension";
 import { Facet, type Extension } from "./facet";
 import { isHistoryTransaction, isRemoteTransaction } from "./origin";
@@ -142,11 +143,6 @@ const guard = new Plugin({
   filterTransaction: (tr, state) => allows(state, tr),
   view: readOnlyText.view,
   props: {
-    attributes: (state): Record<string, string> => {
-      const mode = modeOf(state);
-      // No on-screen keyboard and no spelling marks for text the person can't change.
-      return canEditIn(mode) ? { "data-mode": mode } : { "data-mode": mode, "aria-readonly": "true", inputmode: "none", spellcheck: "false" };
-    },
     handleDOMEvents: {
       beforeinput: (view, event) => {
         if (canEditIn(modeOf(view.state))) return false;
@@ -161,10 +157,17 @@ const guard = new Plugin({
   },
 });
 
+/** The view's ARIA attributes for the mode. */
+const modeAttributes = contentAttributes.of((state) => {
+  const mode = modeOf(state);
+  // No on-screen keyboard and no spelling marks for text the person can't change.
+  return canEditIn(mode) ? { "data-mode": mode } : { "data-mode": mode, "aria-readonly": "true", inputmode: "none", spellcheck: "false" };
+});
+
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = Facet.define<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: plugin.of(guard),
+  enables: [plugin.of(guard), modeAttributes],
   name: "mode",
 });
 

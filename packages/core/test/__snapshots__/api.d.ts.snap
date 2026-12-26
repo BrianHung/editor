@@ -25,6 +25,7 @@ declare class Facet<I, O = readonly I[]> {
     get(state: EditorState): O;
     of(value: I): Extension;
     compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
+    computeN(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => readonly I[]): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }
@@ -118,15 +119,15 @@ declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly
 declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
 type ViewAttributes = Readonly<Record<string, string | undefined>>;
 type AttributesFor<T> = ViewAttributes | ((value: T) => ViewAttributes | null | undefined);
+declare const contentAttributes: Facet<AttributesFor<EditorState>>;
+declare function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefined, value: T): Record<string, string>;
 type ByName<T> = Readonly<Record<string, readonly AttributesFor<T>[]>>;
 declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>>;
 declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>>;
 declare const decorationAttributes: Facet<Readonly<Record<string, ViewAttributes>>, Readonly<Record<string, Readonly<Record<string, string>>>>>;
-declare const contentAttributes: Facet<AttributesFor<EditorState>>;
 declare const decorationAttributesOf: (state: EditorState, name: string, own?: Readonly<Record<string, string>>) => Record<string, string>;
 declare const nodeContext: () => Extension;
 declare const markAttributesOf: (state: EditorState, mark: Mark) => Record<string, string>;
-declare function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefined, value: T): Record<string, string>;
 declare const attributesOf: (state: EditorState, name: string, node: Node) => Record<string, string>;
 declare const nodeParts: (name: string, parts: readonly string[]) => Extension;
 declare function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void;
@@ -473,6 +474,7 @@ declare class Facet<I, O = readonly I[]> {
     get(state: EditorState): O;
     of(value: I): Extension;
     compute(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => I): Extension;
+    computeN(deps: readonly Facet.Dependency[], get: (ctx: Facet.ComputeContext) => readonly I[]): Extension;
     from<T>(key: PluginKey<T>, get: (value: T | undefined) => I): Extension;
     toString(): string;
 }

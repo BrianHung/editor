@@ -13,7 +13,7 @@ let made: Extension | undefined;
  */
 function line(view: EditorView) {
   const gap = view.dom.ownerDocument.createElement("div");
-  gap.className = "ProseMirror-gapcursor";
+  gap.setAttribute("data-slot", "gap-cursor");
   gap.style.cssText = "position: absolute; width: 20px; height: 0; margin-top: -2px; border-top: 1px solid currentColor; pointer-events: none";
   gap.animate?.([{ visibility: "visible" }, { visibility: "hidden" }], { duration: 1100, iterations: Infinity, easing: "steps(2, start)" });
   setAttributes(gap, attributesOf(view.state, "gap-cursor", view.state.doc));
@@ -27,7 +27,7 @@ const drawn = (state: EditorState) =>
  * ProseMirror's gap cursor: a cursor between two blocks where no text can go, such as before a
  * code block, table or image at the start of the document, after one at the end, or between two of
  * them. The arrows and a click reach it, and typing there starts a paragraph. It is drawn as a line
- * in the text's color (`.ProseMirror-gapcursor`, attributes named `"gap-cursor"`).
+ * in the text's color (`[data-slot=gap-cursor]`, attributes named `"gap-cursor"`).
  */
 export const gapCursor = (): Extension => {
   if (made) return made;

@@ -444,12 +444,12 @@ test("↓ past a final image shows a gap cursor", async ({ page }) => {
   await page.keyboard.press("Backspace");
   await expect(text.locator(":scope > *").last()).toHaveClass(/ProseMirror-selectednode/);
   await page.keyboard.press("ArrowDown");
-  const gap = text.locator(".ProseMirror-gapcursor");
+  const gap = text.locator("[data-slot=gap-cursor]");
   // Drawn while the text has focus: a line with no box of its own, so its display says it shows.
   await expect(gap).toHaveCSS("display", "block");
   // Read from the text, as the view redraws its widget on any update and a held node can be a detached one.
   const [line, color] = await text.evaluate((root) => {
-    const el = root.querySelector(".ProseMirror-gapcursor")!;
+    const el = root.querySelector("[data-slot=gap-cursor]")!;
     return [getComputedStyle(el).borderTopColor, getComputedStyle(root).color];
   });
   expect(line).toBe(color);

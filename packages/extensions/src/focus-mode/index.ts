@@ -1,4 +1,13 @@
-import { type Command, StateEffect, decorationAttributes, decorationAttributesOf, plugin, skipHistory } from "@editor-components/core";
+import {
+  type Command,
+  type Extension,
+  StateEffect,
+  contentAttributes,
+  decorationAttributes,
+  decorationAttributesOf,
+  plugin,
+  skipHistory,
+} from "@editor-components/core";
 
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -8,6 +17,8 @@ const setOn = StateEffect.define<boolean>({ name: "setOn" });
 
 /** Whether focus mode is on. */
 const isFocusMode = (state: EditorState): boolean => !!key.getState(state);
+
+const focusModeAttributes = contentAttributes.of((state) => (isFocusMode(state) ? { "data-focus-mode": "" } : {}));
 
 /** Turn focus mode on or off. */
 const setFocusMode =
@@ -53,29 +64,31 @@ function fadedBlocks(state: EditorState, focused: number): DecorationSet {
  * `decorationAttributes.of({ faded: { class: "opacity-30 transition-opacity" } })`.
  * Turn it on and off with `focusMode.set(on)` or `focusMode.toggle`.
  */
-export function focusMode({ enabled = false }: FocusModeOptions = {}) {
+export function focusMode({ enabled = false }: FocusModeOptions = {}): Extension {
   // The blocks drawn last, kept while the document, the focused block and the look are.
   let drawn: { doc: EditorState["doc"]; focused: number; look: unknown; set: DecorationSet } | null = null;
-  return plugin.of(
-    new Plugin<boolean>({
-      key,
-      state: {
-        init: () => enabled,
-        apply: (tr, on) => StateEffect.valuesOf(tr, setOn).at(-1) ?? on,
-      },
-      props: {
-        attributes: (state): Record<string, string> => (isFocusMode(state) ? { "data-focus-mode": "" } : {}),
-        decorations(state) {
-          if (!isFocusMode(state)) return null;
-          const focused = focusedAt(state);
-          const look = decorationAttributes.get(state);
-          if (drawn?.doc !== state.doc || drawn.focused !== focused || drawn.look !== look)
-            drawn = { doc: state.doc, focused, look, set: fadedBlocks(state, focused) };
-          return drawn.set;
+  return [
+    plugin.of(
+      new Plugin<boolean>({
+        key,
+        state: {
+          init: () => enabled,
+          apply: (tr, on) => StateEffect.valuesOf(tr, setOn).at(-1) ?? on,
         },
-      },
-    }),
-  );
+        props: {
+          decorations(state) {
+            if (!isFocusMode(state)) return null;
+            const focused = focusedAt(state);
+            const look = decorationAttributes.get(state);
+            if (drawn?.doc !== state.doc || drawn.focused !== focused || drawn.look !== look)
+              drawn = { doc: state.doc, focused, look, set: fadedBlocks(state, focused) };
+            return drawn.set;
+          },
+        },
+      }),
+    ),
+    focusModeAttributes,
+  ];
 }
 
 /** Whether focus mode is on. */

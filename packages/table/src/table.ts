@@ -8,6 +8,7 @@ import {
   Prec,
   Facet,
   arrowIsForward,
+  contentAttributes,
   isDOMElement,
   insertParagraph,
   mode,
@@ -42,6 +43,7 @@ import {
   insertTableLine,
   selectTableLine,
 } from "./lines";
+import { COLUMN_WIDTH } from "./dom";
 import { moveTableLine } from "./move";
 
 /**
@@ -93,29 +95,35 @@ const selectionEdges = new Plugin({
   },
 });
 
+const activeHandle = (state: EditorState) => {
+  const at = columnResizingPluginKey.getState(state)?.activeHandle ?? -1;
+  return at > -1 ? at : null;
+};
+
 /**
  * prosemirror-tables' column resizing, its parts by name: the editor says `data-column-resizing`
  * while the pointer is on a column's border, and the border's handle is
- * `[data-slot=column-resize-handle]` (its own `.resize-cursor` and `.column-resize-handle` classes
- * stay). The table is drawn by its view (`table()` from `/react`), not the plugin's.
+ * `[data-slot=column-resize-handle]`. The table is drawn by its view (`table()` from `/react`), not the plugin's.
  */
-function columnResizingIn(cellMinWidth: number): Plugin {
-  const { spec } = columnResizing({ View: null, cellMinWidth });
-  const active = (state: EditorState) => {
-    const at = columnResizingPluginKey.getState(state)?.activeHandle ?? -1;
-    return at > -1 ? at : null;
-  };
-  return new Plugin({
-    ...spec,
-    props: {
-      ...spec.props,
-      attributes: (state): Record<string, string> => (active(state) === null ? {} : { class: "resize-cursor", "data-column-resizing": "" }),
-      decorations: (state) => {
-        const at = active(state);
-        return at === null ? null : resizeHandles(state, at);
-      },
-    },
-  });
+function columnResizingIn(cellMinWidth: number): Extension {
+  const { spec } = columnResizing({ View: null, cellMinWidth, defaultCellMinWidth: COLUMN_WIDTH });
+  // Its own `resize-cursor` class is left out: the editor's attributes say it, by name.
+  const { attributes: _, ...props } = spec.props ?? {};
+  return [
+    plugin.of(
+      new Plugin({
+        ...spec,
+        props: {
+          ...props,
+          decorations: (state) => {
+            const at = activeHandle(state);
+            return at === null ? null : resizeHandles(state, at);
+          },
+        },
+      }),
+    ),
+    contentAttributes.of((state) => (activeHandle(state) === null ? {} : { "data-column-resizing": "" })),
+  ];
 }
 
 /** The handle on each cell along the border at the right of the cell at `cellPos`, as prosemirror-tables draws them. */
@@ -136,11 +144,10 @@ function resizeHandles(state: EditorState, cellPos: number): DecorationSet {
     if (at === undefined || !node) continue;
     // Once per cell: not again for a cell spanning past the border, or down from the row above.
     if (!((col === map.width - 1 || at !== map.map[index + 1]) && (row === 0 || at !== map.map[index - map.width]))) continue;
-    if (dragging) decorations.push(Decoration.node(start + at, start + at + node.nodeSize, { class: "column-resize-dragging", "data-resizing": "" }));
+    if (dragging) decorations.push(Decoration.node(start + at, start + at + node.nodeSize, { "data-resizing": "" }));
     decorations.push(
       Decoration.widget(start + at + node.nodeSize - 1, (view) => {
         const handle = view.dom.ownerDocument.createElement("div");
-        handle.className = "column-resize-handle";
         handle.setAttribute("data-slot", "column-resize-handle");
         return handle;
       }),
@@ -435,7 +442,7 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
     tableSettings.of({ stickyHeader, minColumnWidth }),
     Prec.high([
       // Before cell selection, so a press on a border resizes.
-      resizable ? plugin.of(columnResizingIn(minColumnWidth)) : [],
+      resizable ? columnResizingIn(minColumnWidth) : [],
       // A table selected whole is a block (the block handle selects it so), not all its cells.
       plugin.of(tableEditingIn()),
       plugin.of(selectionEdges),

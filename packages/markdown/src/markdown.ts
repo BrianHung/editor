@@ -456,11 +456,24 @@ export class Markdown {
    */
   parse(text: string): Node {
     const head = frontMatterOf(text);
-    // A core rule can read the schema from `state.env.schema`.
-    let doc = this.parser.parse(head ? text.slice(head.end) : text, { schema: this.schema });
+    let doc = this.read(head ? text.slice(head.end) : text);
     const data = readFrontMatter(head?.yaml ?? "");
     for (const rule of this.frontMatter) if (rule.read) doc = rule.read(doc, data);
     return this.expel(doc);
+  }
+
+  /**
+   * Markdown as part of a document, as a paste of it is: a slice open at both ends, holding none of
+   * the blocks the schema puts before every document's content (a page's title). The rules that
+   * read a whole document, front matter's, don't run, so a pasted `# Heading` is a heading.
+   */
+  parseSlice(text: string): Slice {
+    return Slice.maxOpen(contentRead(this.expel(this.read(text))), true);
+  }
+
+  private read(text: string): Node {
+    // A core rule can read the schema from `state.env.schema`.
+    return this.parser.parse(text, { schema: this.schema });
   }
 }
 
@@ -479,8 +492,8 @@ export function markdownOf(state: EditorState): Markdown {
   return markdown;
 }
 
-/** `text` read by the editor's Markdown as a paste of it is: a slice open at both ends, without a title the schema adds. */
-export const markdownSlice = (state: EditorState, text: string): Slice => Slice.maxOpen(contentRead(markdownOf(state).parse(text)), true);
+/** `text` read by the editor's Markdown as a paste of it is (`Markdown.parseSlice`). */
+export const markdownSlice = (state: EditorState, text: string): Slice => markdownOf(state).parseSlice(text);
 
 /** Options for `markdownPaste`. */
 export interface MarkdownPasteOptions {

@@ -1,4 +1,4 @@
-import { nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension, type Reader } from "@editor-components/core";
+import { contentAttributes, nodeAttr, plugin, ViewPlugin, type Command, editorError, isDOMNode, type Extension, type Reader } from "@editor-components/core";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -142,7 +142,8 @@ export function pageAttrs(): Extension {
         },
       }),
     ),
-    plugin.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    contentAttributes.of(pageDOMAttrs),
+    plugin.of(new Plugin({ props: { scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
     plugin.of(pressKeepsPageStill),
     pageAttrs.markdown,
   ];

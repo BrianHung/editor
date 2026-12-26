@@ -1,4 +1,4 @@
-import { plugin, isInCode, decorationAttributesOf } from "@editor-components/core";
+import { contentAttributes, type Extension, plugin, isInCode, decorationAttributesOf } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -28,35 +28,37 @@ function emptyDocLabel(state: EditorState, text: PlaceholderOptions["text"]): st
  * (`::before { content: attr(data-placeholder) }`). While the whole document is empty, the editor
  * has it as `aria-placeholder` too, for screen readers; with `markEmptyBlock: false`, that is all it has.
  */
-export function placeholder({ text, show = "block", markEmptyBlock = true }: PlaceholderOptions) {
-  return plugin.of(
-    new Plugin({
-      props: {
-        attributes(state): Record<string, string> {
-          const label = emptyDocLabel(state, text);
-          return label ? { "aria-placeholder": label } : {};
-        },
-        decorations(state) {
-          if (!markEmptyBlock) return null;
-          const { doc, selection } = state;
-          let pos: number;
-          if (show === "doc") {
-            if (doc.childCount !== 1 || !doc.firstChild?.isTextblock || doc.firstChild.content.size) return null;
-            pos = 0;
-          } else {
-            const { $from, empty } = selection;
-            if (!empty || !$from.parent.isTextblock || $from.parent.content.size || isInCode($from)) return null;
-            pos = $from.before();
-          }
-          const node = doc.nodeAt(pos);
-          if (!node) return null;
-          const label = typeof text === "string" ? text : text({ type: node.type.name, attrs: node.attrs }, state);
-          if (!label) return null;
-          return DecorationSet.create(doc, [
-            Decoration.node(pos, pos + node.nodeSize, decorationAttributesOf(state, "placeholder", { "data-placeholder": label })),
-          ]);
-        },
-      },
+export function placeholder({ text, show = "block", markEmptyBlock = true }: PlaceholderOptions): Extension {
+  return [
+    contentAttributes.of((state) => {
+      const label = emptyDocLabel(state, text);
+      return label ? { "aria-placeholder": label } : {};
     }),
-  );
+    plugin.of(
+      new Plugin({
+        props: {
+          decorations(state) {
+            if (!markEmptyBlock) return null;
+            const { doc, selection } = state;
+            let pos: number;
+            if (show === "doc") {
+              if (doc.childCount !== 1 || !doc.firstChild?.isTextblock || doc.firstChild.content.size) return null;
+              pos = 0;
+            } else {
+              const { $from, empty } = selection;
+              if (!empty || !$from.parent.isTextblock || $from.parent.content.size || isInCode($from)) return null;
+              pos = $from.before();
+            }
+            const node = doc.nodeAt(pos);
+            if (!node) return null;
+            const label = typeof text === "string" ? text : text({ type: node.type.name, attrs: node.attrs }, state);
+            if (!label) return null;
+            return DecorationSet.create(doc, [
+              Decoration.node(pos, pos + node.nodeSize, decorationAttributesOf(state, "placeholder", { "data-placeholder": label })),
+            ]);
+          },
+        },
+      }),
+    ),
+  ];
 }

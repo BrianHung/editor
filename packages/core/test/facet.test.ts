@@ -74,6 +74,14 @@ describe("computed inputs", () => {
     expect(count.get(state)).toBe(12);
   });
 
+  test("computeN adds any number of inputs from another facet", () => {
+    const levels = Facet.define<number, number>({ name: "levels", combine: (inputs) => Math.max(0, ...inputs) });
+    const names = Facet.define<string>({ name: "names" });
+    const each = names.computeN([levels], (ctx) => Array.from({ length: ctx.facet(levels) }, (_, i) => `level ${i + 1}`));
+    expect(names.get(createState([base, names.of("first"), each, levels.of(2), names.of("last")]))).toEqual(["first", "level 1", "level 2", "last"]);
+    expect(names.get(createState([base, each]))).toEqual([]);
+  });
+
   test("reading a facet it doesn't depend on throws", () => {
     const names = Facet.define<string>({ name: "names" });
     const other = Facet.define<string>({ name: "other" });

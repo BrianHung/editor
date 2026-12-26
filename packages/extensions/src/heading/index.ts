@@ -1,5 +1,5 @@
 import type { AttributeSpec, NodeSpec } from "prosemirror-model";
-import { attrsReader, Command, type Extension, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, sameFor } from "@editor-components/core";
+import { attrsReader, Command, type Extension, Facet, Prec, toggleBlockType, inputRule, isActive, nodeSpecs, sameFor } from "@editor-components/core";
 import { setBlockTypeKeepingAttrs, blockType, turnInto } from "../block-types";
 import { textblockRule, nodeType } from "../utils/schema";
 import { markdownRule } from "@editor-components/markdown/rules";
@@ -55,11 +55,19 @@ export function heading(options: HeadingOptions = {}): Extension {
   return headingParts(Math.max(1, Math.min(6, options.levels ?? 4)));
 }
 
+/**
+ * The highest heading level the editor offers, as `heading({ levels })` was given: the most of any
+ * input, and none without `heading`. A feature with a block for each level (toggle headings)
+ * offers the same ones.
+ */
+const maxHeadingLevel = Facet.define<number, number>({ name: "maxHeadingLevel", combine: (inputs) => Math.max(0, ...inputs) });
+
 // Made once for each number of levels, so the feature added twice adds the same parts.
 const headingParts = sameFor((levels: number): Extension => {
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return [
     nodeSpecs.of(headingSpecs),
+    maxHeadingLevel.of(levels),
     ...range.map((level) => toggleHeading({ level }).keyBinding),
     inputRule.compute([], ({ schema }) =>
       textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length })),
@@ -98,6 +106,9 @@ heading.markdown = markdownRule.of({
 
 /** A heading's `level`, 1 to 6. */
 heading.attrsOf = headingAttrsOf;
+
+/** How many levels the editor offers, as `heading({ levels })` gave them: `ctx.facet(heading.maxLevel)` in a computed input. */
+heading.maxLevel = maxHeadingLevel;
 
 /** Make the selected textblocks headings of `level`: `heading.set({ level })`. */
 heading.set = setHeading;

@@ -47,7 +47,7 @@ export interface BasicSetupOptions {
   heading?: HeadingOptions | false | undefined;
   /** Nested bulleted and numbered lists (`list`). */
   list?: false | undefined;
-  /** Toggle lists (`collapsibleList`). Its `trigger` is `> `, or none when `> ` makes a quote. */
+  /** Toggle lists (`collapsibleList`), left out with `list`. Its `trigger` is `> `, or none when `> ` makes a quote. */
   collapsibleList?: CollapsibleListOptions | false | undefined;
   /** To-do lists (`checklist`). */
   checklist?: false | undefined;
@@ -56,7 +56,7 @@ export interface BasicSetupOptions {
    * any blocks. Off by default; `true` or its options replace `list`, `collapsibleList` and `checklist`.
    */
   flatList?: FlatListOptions | boolean | undefined;
-  /** Toggle headings (`collapsibleHeading`). */
+  /** Toggle headings (`collapsibleHeading`), at the levels `heading` offers, left out with it. */
   collapsibleHeading?: false | undefined;
   /** Quotes (`blockquote`): `" ` makes one here, so `> ` can make a toggle list. */
   blockquote?: BlockquoteOptions | false | undefined;
@@ -110,6 +110,13 @@ export interface BasicSetupOptions {
   placeholder?: string | PlaceholderOptions | undefined;
 }
 
+/** The features each is built on, which it holds the nodes of: left out with them. */
+const BUILT_ON = { collapsibleHeading: "heading", collapsibleList: "list" } as const;
+
+/** `options[name]`, or `false` when a feature it is built on is left out. */
+const without = <N extends keyof typeof BUILT_ON>(options: BasicSetupOptions, name: N): BasicSetupOptions[N] | false =>
+  options[BUILT_ON[name]] === false ? false : options[name];
+
 /** A feature's extension, or none when it is left out. */
 const use = <O>(given: O | false | undefined, make: (options: O | undefined) => Extension): Extension => (given === false ? [] : make(given));
 
@@ -128,14 +135,18 @@ export function basicSetup(options: BasicSetupOptions = {}): Extension {
   const toggleTrigger = options.blockquote !== false && quote.trigger === ">" ? null : ">";
   const lists = options.flatList
     ? flatList({ toggleTrigger, ...(options.flatList === true ? {} : options.flatList) })
-    : [use(options.list, list), use(options.collapsibleList, (o) => collapsibleList({ trigger: toggleTrigger, ...o })), use(options.checklist, checklist)];
+    : [
+        use(options.list, list),
+        use(without(options, "collapsibleList"), (o) => collapsibleList({ trigger: toggleTrigger, ...o })),
+        use(options.checklist, checklist),
+      ];
   const { placeholder: shown } = options;
   return [
     use(options.doc, doc),
     use(options.paragraph, paragraph),
     use(options.heading, heading),
     lists,
-    use(options.collapsibleHeading, collapsibleHeading),
+    use(without(options, "collapsibleHeading"), collapsibleHeading),
     use(options.blockquote, () => blockquote(quote)),
     use(options.codeBlock, codeBlock),
     use(options.horizontalRule, horizontalRule),

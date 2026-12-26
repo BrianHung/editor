@@ -63,7 +63,7 @@ function useStickyHeader(on: boolean, area: { current: HTMLElement | null }, tab
 export const TableView = forwardRef<HTMLDivElement, NodeViewComponentProps>(function TableView({ nodeProps, children, ...props }, ref) {
   const { node, contentDOMRef } = nodeProps;
   const pos = useNodePos();
-  const { stickyHeader, minColumnWidth } = useEditorState(settingsOf);
+  const { stickyHeader } = useEditorState(settingsOf);
   const preview = useEditorState((state: EditorState) => {
     const at = tableResizePreviewOf(state);
     return at?.pos === pos ? at : null;
@@ -74,8 +74,8 @@ export const TableView = forwardRef<HTMLDivElement, NodeViewComponentProps>(func
   const colgroup = useRef<HTMLTableColElement | null>(null);
   const added = preview?.column ?? 0;
   useIsomorphicLayoutEffect(() => {
-    if (colgroup.current && table.current) writeColumns(node, colgroup.current, table.current, minColumnWidth, added);
-  }, [node, minColumnWidth, added]);
+    if (colgroup.current && table.current) writeColumns(node, colgroup.current, table.current, added);
+  }, [node, added]);
   useStickyHeader(stickyHeader && hasTableHeader(node, "row"), area, table);
   const cells = useMemo(() => {
     if (!parts.cells.length) return null;
