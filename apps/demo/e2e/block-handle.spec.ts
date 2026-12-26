@@ -250,7 +250,7 @@ test("a long drag lands the block where its line was", async ({ page }) => {
   const line = page.locator("[data-slot=editor-drop-indicator]");
   const texts = () => blocks.evaluateAll((els) => els.map((el) => `${el.tagName} ${el.textContent ?? ""}`));
   const before = await texts();
-  const from = before.findLastIndex((text) => text.startsWith("P ") && text.length > 2);
+  const from = before.length - 1 - [...before].reverse().findIndex((text) => text.startsWith("P ") && text.length > 2);
   const heading = before.findIndex((text, i) => i > 1 && /^H[1-3] /.test(text));
   expect([from > heading, heading > 0]).toEqual([true, true]);
 
