@@ -140,12 +140,36 @@ A plugin that writes in `appendTransaction`, such as one that adds ids, runs on 
 The binding is always present. The switch changes a [compartment](/docs/concepts/#compartments) holding the connection, a plugin whose view joins the network and leaves when destroyed:
 
 ```tsx
-import { Compartment, type Extension } from "@editor-components/core";
+import { yjsSync } from "@editor-components/collaboration/yjs";
+import { Compartment, plugin } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
+import { Plugin } from "prosemirror-state";
+import * as Y from "yjs";
 
-// `binding` is one of the above; `connection` is a plugin whose view joins the network.
-declare const binding: Extension;
-declare const connection: Extension;
+const ydoc = new Y.Doc();
+const binding = [yjsSync(ydoc.getXmlFragment("prosemirror")), yjsSync.undo()];
+
+// The network, here the page's other tabs: on joining, each copy sends what it has, and then each edit.
+const connection = plugin.of(
+  new Plugin({
+    view() {
+      const channel = new BroadcastChannel("page");
+      const send = (update: Uint8Array, origin: unknown) => origin !== channel && channel.postMessage({ update });
+      channel.onmessage = ({ data }) => {
+        Y.applyUpdate(ydoc, data.update, channel);
+        if (data.joined) channel.postMessage({ update: Y.encodeStateAsUpdate(ydoc) });
+      };
+      channel.postMessage({ update: Y.encodeStateAsUpdate(ydoc), joined: true });
+      ydoc.on("update", send);
+      return {
+        destroy() {
+          ydoc.off("update", send);
+          channel.close();
+        },
+      };
+    },
+  }),
+);
 
 const network = Compartment.define("network");
 const extension = [binding, network.of([])];

@@ -42,9 +42,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 <Step title="Choose what a message can hold.">
 
-`composer()` makes Enter send and Shift+Enter start a line. `message()` gives the text its marks, blocks and mentions, and the same options draw a sent message:
+`composer()` makes Enter send and Shift+Enter start a line. `message()` gives the text its marks, blocks and mentions, and the same options draw a sent message. Start the file with them:
 
 ```tsx title="components/chat-composer.tsx"
+"use client";
+
 import { composer } from "@editor-components/composer";
 import { emojiCompletions } from "@editor-components/emoji";
 import { messageView } from "@/components/message";
@@ -52,7 +54,7 @@ import { message, type MessageOptions } from "@/components/message-composer";
 
 const TEXT: MessageOptions = { inlineSyntax: "chat", blocks: ["list", "quote", "code"] };
 
-export const extension = [
+const extension = [
   composer({ attachments: true }),
   composer.continueListOnSend(),
   composer.editLastOnArrowUp(),
@@ -60,14 +62,14 @@ export const extension = [
   message(TEXT),
 ];
 
-export const view = messageView(TEXT);
+const sentView = messageView(TEXT);
 ```
 
 </Step>
 
 <Step title="Arrange the box.">
 
-`MessageComposer` lays out the text, the attachments and a footer. The formatting toolbar folds behind `Aa` until it is asked for:
+`MessageComposer` lays out the text, the attachments and a footer. The formatting toolbar folds behind `Aa` until it is asked for. Add the box under the extensions:
 
 ```tsx title="components/chat-composer.tsx"
 import type { SentMessage } from "@editor-components/composer";
@@ -77,7 +79,7 @@ import { FormattingToolbar, MarkButtons } from "@/components/ui/formatting-toolb
 import { LinkDialog } from "@/components/ui/link-dialog";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-export function ChatBox({ onSend }: { onSend: (message: SentMessage) => void }) {
+function ChatBox({ onSend }: { onSend: (message: SentMessage) => void }) {
   return (
     <MessageComposer placeholder="Message #general" onSend={onSend} upload={blobUpload}>
       <MessageComposer.Content />
@@ -104,24 +106,19 @@ export function ChatBox({ onSend }: { onSend: (message: SentMessage) => void }) 
 
 <Step title="Show what was sent.">
 
-Put the box in an `Editor.Root` with the extensions, and draw each sent message with `Message`:
+Last in the file, put the box in an `Editor.Root` with the extensions, and draw each sent message with `Message`:
 
 ```tsx title="components/chat-composer.tsx"
-import type { SentMessage } from "@editor-components/composer";
-import type { Extension } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
 import { Message } from "@/components/message";
-
-declare const extension: Extension, view: Extension; // the second step
-declare function ChatBox(props: { onSend: (message: SentMessage) => void }): React.ReactNode; // the third
 
 export function ChatComposer() {
   const [sent, setSent] = useState<readonly SentMessage[]>([]);
   return (
     <>
       {sent.map((m, i) => (
-        <Message key={i} extensions={view} content={m.doc} />
+        <Message key={i} extensions={sentView} content={m.doc} />
       ))}
       <Editor.Root extensions={extension}>
         <ChatBox onSend={(m) => setSent((all) => [...all, m])} />
@@ -131,7 +128,19 @@ export function ChatComposer() {
 }
 ```
 
-The demo's code above has all of it in one file, with `#` channels, the emoji picker, the full toolbar and ↑ to edit your last message.
+</Step>
+
+<Step title="Put it on a page.">
+
+```tsx title="app/page.tsx"
+import { ChatComposer } from "@/components/chat-composer";
+
+export default function Page() {
+  return <ChatComposer />;
+}
+```
+
+In a Vite app, render it from `src/App.tsx` instead.
 
 </Step>
 
@@ -149,16 +158,15 @@ Or install the finished composer, with drafts, scheduling and its own `/` list. 
 | Enter in a list starts the next item | [`composer.continueListOnSend()`](/docs/message-composer/) |
 | `*bold*` and `_italic_` as chat apps write them | [`message({ inlineSyntax: "chat" })`](/docs/message-composer/) |
 | Formatting folded behind `Aa` | [`FormattingToolbar collapsible`](/docs/formatting-toolbar/) |
-| `⌘⇧X` strike, `⌘⇧C` code, `⌘⌥⇧C` a code block | [`strike.toggle.keys(…)`, `code.toggle.keys(…)`, `codeBlock.set.keys(…)`](/docs/keymap/) |
-| `@` people and `#` channels | [`MentionMenu`](/docs/mention-menu/), [`completionSource.of(channels)`](/docs/autocomplete-menu/) |
-| `:smi` offers the shortest shortcode first, and a picker beside the text | [`emojiCompletions({ rank: "shortest" })`, `EmojiPickerButton`](/docs/emoji/) |
-| `⌘⇧U` opens an "Add link" dialog | [`linkPopover.edit.keys(…)`](/docs/keymap/), [`LinkDialog`](/docs/link-popover/) |
+| `@` people | [`MentionMenu`](/docs/mention-menu/) |
+| `:smi` offers the shortest shortcode first | [`emojiCompletions({ rank: "shortest" })`](/docs/emoji/) |
+| `⌘K` opens an "Add link" dialog | [`LinkDialog`](/docs/link-popover/) |
 | Files wait under the text | [`composer({ attachments: true })`, `MessageComposer.Attach`](/docs/message-composer/) |
-| Backspace after a mention turns it back into text | [`mentions.unmentionBackward`](/docs/mention-menu/) |
 | ↑ in the empty box edits your last message | [`composer.editLastOnArrowUp()`](/docs/message-composer/) |
+
+The demo's code above adds `#` channels, an emoji picker, the full toolbar with strike and code keys, and Backspace that turns a mention back into text.
 
 ## Notes
 
-- **One command, your interface.** `linkPopover.edit` runs on `⌘K`, the toolbar's Link button and the link popover. `LinkDialog` shows it as a dialog, and `.keys()` moves it to `⌘⇧U`. See [Keymap](/docs/keymap/).
-- **`Prec.high` on Backspace.** The mention's Backspace must run before the default one, so it gets higher precedence.
-- **Channels are a completion source.** `#` is a mention kind with its own prefix. Its list comes from a source added to the `completionSource` facet. See [Autocomplete Menu](/docs/autocomplete-menu/).
+- **One command, your interface.** `linkPopover.edit` runs on `⌘K`, the toolbar's Link button and the link popover. `LinkDialog` shows it as a dialog, and `.keys()` moves it to other keys. See [Keymap](/docs/keymap/).
+- **One look for the box and the messages.** `messageView` takes the options `message` does, so a sent message shows the marks and blocks it was written with.

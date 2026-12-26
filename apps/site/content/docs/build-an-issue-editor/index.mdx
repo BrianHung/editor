@@ -40,9 +40,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 <Step title="Set up the description.">
 
-`pageSetup`'s options reach the extensions inside it: here a quote goes on line by line, and ```` ``` ```` and a space start a code block. The keymap beside it, ahead of the page's own, binds the tracker's keys:
+`pageSetup`'s options reach the extensions inside it: here a quote goes on line by line, and ```` ``` ```` and a space start a code block. The keymap beside it, ahead of the page's own, binds the tracker's keys. Start the file with them:
 
 ```tsx title="components/issue-editor.tsx"
+"use client";
+
 import { codeBlock } from "@editor-components/code-block";
 import { keymap, Prec } from "@editor-components/core";
 import { checklist } from "@editor-components/extensions/checklist";
@@ -65,7 +67,7 @@ const description = [
 
 <Step title="Arrange the parts.">
 
-The description is a `PageEditor` with the menus it uses. The toolbar sits above the selection, and Link turns it into an address field:
+The description is a `PageEditor` with the menus it uses. The toolbar sits above the selection, and Link turns it into an address field. Add it under the setup:
 
 ```tsx title="components/issue-editor.tsx"
 import { PageEditor } from "@/components/page-editor";
@@ -78,7 +80,7 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 
 export function IssueDescription() {
   return (
-    <PageEditor.Root>
+    <PageEditor.Root setup={setup} extensions={description}>
       <PageEditor.Content aria-label="Issue description" />
       <SlashMenu />
       <BlockHandle />
@@ -100,26 +102,51 @@ export function IssueDescription() {
 
 <Step title="Add the comment box.">
 
-The comment box is a second editor with its own extensions: `⌘Enter` sends, and Enter starts a line. Create each extension once, outside the component:
+The comment box is a second editor with its own extensions: `⌘Enter` sends, and Enter starts a line. Create each extension once, outside the component, and add the box last in the file:
 
 ```tsx title="components/issue-editor.tsx"
-import { composer } from "@editor-components/composer";
+import { composer, type SentMessage } from "@editor-components/composer";
 import { Editor } from "@editor-components/react";
 import { CommentComposer } from "@/components/comment-composer";
 import { message } from "@/components/message-composer";
 
 const commentBox = [composer(), composer.sendOnModEnter(), composer.newLineOnEnter(), message()];
 
-export function IssueComment() {
+export function IssueComment({ onSend }: { onSend: (comment: SentMessage) => void }) {
   return (
     <Editor.Root extensions={commentBox}>
-      <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())} />
+      <CommentComposer placeholder="Leave a comment…" onSend={onSend} />
     </Editor.Root>
   );
 }
 ```
 
-The demo's code above has all of it in one file, with the `Aa` and `…` menus and sent comments drawn as they were written.
+</Step>
+
+<Step title="Put it on a page.">
+
+The page keeps the comments sent, which your app would store:
+
+```tsx title="app/page.tsx"
+"use client";
+
+import type { SentMessage } from "@editor-components/composer";
+import { useState } from "react";
+import { IssueComment, IssueDescription } from "@/components/issue-editor";
+
+export default function Page() {
+  const [comments, setComments] = useState<readonly SentMessage[]>([]);
+  return (
+    <main>
+      <IssueDescription />
+      <p>{comments.length} comments</p>
+      <IssueComment onSend={(comment) => setComments((all) => [...all, comment])} />
+    </main>
+  );
+}
+```
+
+In a Vite app, render it from `src/App.tsx` instead. The demo's code above adds the `Aa` and `…` menus, and draws sent comments as they were written.
 
 </Step>
 
@@ -136,9 +163,9 @@ Or install the finished issue page, with a breadcrumb, properties and activity. 
 | `> ` makes a quote that goes on line by line | [`pageSetup({ blockquote: { trigger: ">", enter: "continue" } })`](/docs/page-editor/) |
 | ```` ``` ```` and a space make a code block; Enter on two blank lines leaves it | [`codeBlock: { fenceOn: "space" }`, `codeBlock.exitOnTripleEnter()`](/docs/code-block/) |
 | `/` and the handle insert blocks | [`SlashMenu`](/docs/slash-menu/), [`BlockHandle`](/docs/block-handle/) |
-| A toolbar above selected text, with `Aa` and `…` menus | [`BubbleToolbar`, `BlockMenu`, `ToolbarMenu`](/docs/formatting-toolbar/) |
+| A toolbar above selected text: bold, italic, code and Link | [`BubbleToolbar placement="above"`, `MarkButtons`](/docs/formatting-toolbar/) |
 | Link turns the toolbar into an address field | [`ToolbarLinkField`](/docs/link-popover/) |
-| `⌘⇧9` a numbered list, `⌘⇧7` a checklist, `⌥⇧.` a quote | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
+| `⌘⇧9` a numbered list, `⌘⇧7` a checklist | [`Prec.high(keymap.of(…))`](/docs/keymap/) |
 | `@` issues, then people | [`MentionMenu`](/docs/mention-menu/) |
 | `:` emoji, twelve at a time in a set order | [`EmojiMenu`](/docs/emoji/) |
 | A comment box: `⌘Enter` sends, Enter starts a line | [`CommentComposer`](/docs/comment-composer/), [`composer.sendOnModEnter()`](/docs/message-composer/) |

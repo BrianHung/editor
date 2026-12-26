@@ -1,10 +1,13 @@
 // Type-checks every TypeScript sample in the docs (each ```ts and ```tsx block in content/) against the
 // packages' and the registry's real exports, as its own module beside its page, so a renamed export, a
 // changed signature or a name the sample forgot to import fails here rather than in a reader's app.
-// `samples.d.ts` declares the few names a sample takes as the reader's own (their `view`, `save`…).
+// A guide's steps (`<Steps>`) build real files: its blocks with one title are that file, in order,
+// and compile as one, so a reader who copies each step in turn has a file that works. A sample
+// declares nothing (`declare`): what it uses, it imports or defines. `samples.d.ts` declares the
+// few names a page's prose says the reader has: their editor's `view`, `state`, `doc`.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -36,24 +39,53 @@ function importsOf(code: string): [string, string][] {
   });
 }
 
-type Sample = { file: string; mdx: string; line: number; code: string };
+/** A block of a sample: where its lines start in the sample's code, and on its page. */
+type Block = { at: number; line: number };
+type Sample = { file: string; mdx: string; code: string; blocks: Block[] };
+
+/** The page line of `line`, a line of `sample`'s code: in the block it falls in. */
+function pageLine(sample: Sample, line: number): number {
+  const block = sample.blocks.findLast((b) => b.at <= line) ?? sample.blocks[0];
+  return block ? block.line + line - block.at : line;
+}
 
 const samples: Sample[] = mdxFiles(content).flatMap((mdx) => {
   const found: Sample[] = [];
-  const fence = /^```(tsx?)\b[^\n]*\n([\s\S]*?)^```$/gm;
+  const fence = /^```(tsx?)\b([^\n]*)\n([\s\S]*?)^```$/gm;
   const text = readFileSync(mdx, "utf8");
+  const steps = [...text.matchAll(/^<Steps>$[\s\S]*?^<\/Steps>$/gm)].map((m) => [m.index, m.index + m[0].length]);
+  const guideFiles = new Map<string, Sample>();
   // A fragment (a sample without imports) may use what the page's samples above it imported, as its reader would.
   const imported = new Map<string, string>();
   for (const m of text.matchAll(fence)) {
-    const line = text.slice(0, m.index).split("\n").length;
-    const sample = m[2] ?? "";
+    const line = text.slice(0, m.index).split("\n").length + 1;
+    const sample = m[3] ?? "";
+    const title = /\btitle="([^"]+)"/.exec(m[2] ?? "")?.[1];
+    const inSteps = steps.some(([from = 0, to = 0]) => m.index >= from && m.index < to);
+    const file = title && inSteps ? guideFiles.get(title) : undefined;
+    if (file) {
+      // The next step's part of the file: the reader adds it under the last.
+      file.blocks.push({ at: file.code.split("\n").length - 1, line });
+      file.code += `${sample}\n`;
+      continue;
+    }
     const own = importsOf(sample);
-    const preamble = own.length ? "" : [...imported.values()].join("\n");
+    const preamble = own.length || (title && inSteps) ? "" : [...imported.values()].join("\n");
     for (const [name, decl] of own) if (!imported.has(name)) imported.set(name, decl);
-    // A sample is a module: one that exports nothing would share its names with the page's other samples.
-    const code = `${preamble}\n${sample}\nexport {};\n`;
-    found.push({ file: join(dirname(mdx), `__sample_${line}.${m[1]}`), mdx, line: line - preamble.split("\n").length, code });
+    const code = preamble ? `${preamble}\n${sample}\n` : `${sample}\n`;
+    const made = { file: join(dirname(mdx), `__sample_${line}.${m[1]}`), mdx, code, blocks: [{ at: preamble ? preamble.split("\n").length : 0, line }] };
+    if (title && inSteps) guideFiles.set(title, made);
+    found.push(made);
   }
+  // A guide's later file imports the one its steps built (`@/components/chat-composer`) as the reader's app would.
+  for (const [title, built] of guideFiles) {
+    const path = /^components\/(.+)\.tsx?$/.exec(title)?.[1];
+    if (!path) continue;
+    const local = `"./${basename(built.file).replace(/\.tsx?$/, "")}"`;
+    for (const sample of found) if (sample !== built) sample.code = sample.code.replaceAll(`"@/components/${path}"`, local);
+  }
+  // A sample is a module: one that exports nothing would share its names with the page's other samples.
+  for (const sample of found) sample.code += "export {};\n";
   return found;
 });
 
@@ -82,8 +114,15 @@ for (const sample of samples) {
   for (const d of diagnostics) {
     failed++;
     const { line } = d.start === undefined ? { line: 0 } : source.getLineAndCharacterOfPosition(d.start);
-    console.error(`${relative(site, sample.mdx)}:${sample.line + 1 + line}  ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
+    console.error(`${relative(site, sample.mdx)}:${pageLine(sample, line)}  ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
   }
+  // A `declare` is for the type-checker, not the reader, who would copy it into their app.
+  for (const statement of source.statements)
+    if (ts.canHaveModifiers(statement) && ts.getModifiers(statement)?.some((m) => m.kind === ts.SyntaxKind.DeclareKeyword)) {
+      failed++;
+      const { line } = source.getLineAndCharacterOfPosition(statement.getStart(source));
+      console.error(`${relative(site, sample.mdx)}:${pageLine(sample, line)}  a sample declares a name: import it, define it, or build it in an earlier step.`);
+    }
 }
 /** What a reader copies besides its types: an `Editor.Content` with no name (an unlabeled `role="textbox"`). */
 function unlabeled(source: ts.SourceFile): ts.Node[] {
@@ -107,7 +146,7 @@ for (const sample of samples) {
   for (const node of unlabeled(source)) {
     failed++;
     const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-    console.error(`${relative(site, sample.mdx)}:${sample.line + 1 + line}  <Editor.Content> needs an aria-label or aria-labelledby: the textbox's name.`);
+    console.error(`${relative(site, sample.mdx)}:${pageLine(sample, line)}  <Editor.Content> needs an aria-label or aria-labelledby: the textbox's name.`);
   }
 }
 
@@ -151,6 +190,23 @@ for (const mdx of mdxFiles(content)) {
         failed++;
         console.error(`${file}  ${call} repeats ${given}: leave it out.`);
       }
+  }
+}
+
+// A guide's "What's in it" is what its steps build: each name its table gives is in the steps' code.
+for (const mdx of mdxFiles(content)) {
+  const text = readFileSync(mdx, "utf8");
+  const steps = [...text.matchAll(/^<Steps>$[\s\S]*?^<\/Steps>$/gm)].map((m) => m[0]).join("\n");
+  const table = /^## What's in it\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1];
+  if (!steps || !table) continue;
+  const code = new Set([...steps.matchAll(/^```tsx?\b[^\n]*\n([\s\S]*?)^```$/gm)].flatMap((m) => m[1]?.match(/[A-Za-z_$][\w$]*/g) ?? []));
+  for (const row of table.split("\n").filter((line) => /^\|(?! *-)/.test(line)).slice(1)) {
+    const given = row.split("|")[2] ?? "";
+    const missing = [...given.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1]?.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !code.has(name));
+    if (missing.length) {
+      failed++;
+      console.error(`${relative(site, mdx)}  "What's in it" gives ${missing.join(", ")}, which no step uses: add it to a step, or leave it to the demo.`);
+    }
   }
 }
 

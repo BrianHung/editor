@@ -40,9 +40,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 <Step title="Choose what a prompt can hold.">
 
-A prompt is written in Markdown, so its marks show their `**` and `*` at the caret. A long paste becomes a card, ↑ and ↓ recall earlier prompts, and `.keys([])` leaves the formatting keys to your app:
+A prompt is written in Markdown, so its marks show their `**` and `*` at the caret. A long paste becomes a card, ↑ and ↓ recall earlier prompts, and `.keys([])` leaves the formatting keys to your app. Start the file with them:
 
 ```tsx title="components/prompt-box.tsx"
+"use client";
+
 import { composer } from "@editor-components/composer";
 import { bold } from "@editor-components/extensions/bold";
 import { italic } from "@editor-components/extensions/italic";
@@ -52,7 +54,7 @@ import { message, type MessageOptions } from "@/components/message-composer";
 
 const TEXT: MessageOptions = { blocks: ["list", "quote", "code", "heading"] };
 
-export const extension = [
+const extension = [
   composer({ attachments: true }),
   composer.pasteAsAttachment(),
   composer.recallOnArrows(),
@@ -62,14 +64,14 @@ export const extension = [
   markdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
 ];
 
-export const view = messageView(TEXT);
+const sentView = messageView(TEXT);
 ```
 
 </Step>
 
 <Step title="Arrange the box.">
 
-While a reply streams, `streaming` turns Send into Stop, and `onStop` ends the reply. `docked` moves the box to the bottom once the conversation starts:
+While a reply streams, `streaming` turns Send into Stop, and `onStop` ends the reply. `docked` moves the box to the bottom once the conversation starts. Add the box under the extensions:
 
 ```tsx title="components/prompt-box.tsx"
 import type { SentMessage } from "@editor-components/composer";
@@ -78,7 +80,7 @@ import { blobUpload } from "@/components/sample-data";
 
 type Props = { docked: boolean; streaming: boolean; onSend: (message: SentMessage) => void; onStop: () => void };
 
-export function PromptBox({ docked, streaming, onSend, onStop }: Props) {
+function PromptBox({ docked, streaming, onSend, onStop }: Props) {
   return (
     <MessageComposer
       placeholder="How can I help you today?"
@@ -104,16 +106,11 @@ export function PromptBox({ docked, streaming, onSend, onStop }: Props) {
 
 <Step title="Show the conversation.">
 
-Each prompt is a `Message` bubble. The reply is a `Message` too, drawn from its Markdown as it streams in:
+Each prompt is a `Message` bubble. The reply is a `Message` too, drawn from its Markdown as it streams in. Add the conversation last in the file:
 
 ```tsx title="components/prompt-box.tsx"
-import type { SentMessage } from "@editor-components/composer";
-import type { Extension } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { Message } from "@/components/message";
-
-declare const extension: Extension, view: Extension; // the second step
-declare function PromptBox(props: { docked: boolean; streaming: boolean; onSend: (message: SentMessage) => void; onStop: () => void }): React.ReactNode; // the third
 
 type Conversation = { sent: readonly SentMessage[]; reply: string; streaming: boolean; send: (message: SentMessage) => void; stop: () => void };
 
@@ -121,9 +118,9 @@ export function Chat({ sent, reply, streaming, send, stop }: Conversation) {
   return (
     <>
       {sent.map((m, i) => (
-        <Message key={i} variant="bubble" extensions={view} content={m.doc} />
+        <Message key={i} variant="bubble" extensions={sentView} content={m.doc} />
       ))}
-      {(reply || streaming) && <Message extensions={view} markdownSource={reply} streaming={streaming} />}
+      {(reply || streaming) && <Message extensions={sentView} markdownSource={reply} streaming={streaming} />}
       <Editor.Root extensions={extension}>
         <PromptBox docked={sent.length > 0} streaming={streaming} onSend={send} onStop={stop} />
       </Editor.Root>
@@ -132,7 +129,27 @@ export function Chat({ sent, reply, streaming, send, stop }: Conversation) {
 }
 ```
 
-The demo's code above has all of it in one file, with highlighted code, `/` commands, the `+` menu and the model menu.
+</Step>
+
+<Step title="Put it on a page.">
+
+`Chat` shows a conversation your app keeps. Here it keeps what was sent, with no reply yet; [AI chat](/docs/ai-chat/) streams the replies from a model:
+
+```tsx title="app/page.tsx"
+"use client";
+
+import type { SentMessage } from "@editor-components/composer";
+import { useState } from "react";
+import { Chat } from "@/components/prompt-box";
+
+export default function Page() {
+  const [sent, setSent] = useState<readonly SentMessage[]>([]);
+  const send = (message: SentMessage) => setSent((all) => [...all, message]);
+  return <Chat sent={sent} reply="" streaming={false} send={send} stop={() => {}} />;
+}
+```
+
+In a Vite app, render it from `src/App.tsx` instead. The demo's code above adds highlighted code, `/` commands, the `+` menu and the model menu.
 
 </Step>
 
@@ -150,18 +167,16 @@ Or install a finished prompt box, with voice buttons and `@` menus, in either la
 | --- | --- |
 | Enter sends, Shift+Enter breaks a line | [`composer()`](/docs/message-composer/), its own keys |
 | `**bold**` keeps its asterisks while the caret is in it | [`markdownMarks({ show: "at-caret" })`](/docs/markdown/) |
-| ```` ``` ```` and a space start a code block; a closing fence or ↓ leaves it | [`message({ code: { fenceOn: "space" } })`, `codeBlock.exitOnClosingFence()`](/docs/code-block/) |
-| Code colored as what it looks like | [`codeHighlights({ guessLanguage })`](/docs/code-block/) |
+| Lists, quotes, code blocks and headings | [`message({ blocks })`](/docs/message-composer/) |
 | Stop while the reply streams, and the box docks under the conversation | [`MessageComposer streaming onStop docked`](/docs/message-composer/), [`Message`](/docs/message/) |
-| A long paste becomes a file card | [`composer.pasteAsAttachment()`, `MessageComposer.PastedAttachment`](/docs/message-composer/) |
-| `/` commands and skills; a skill goes in as one unit | [`completionSource`, `AutocompleteMenu`](/docs/autocomplete-menu/), [`mentions.insert`](/docs/mention-menu/) |
-| `+` adds files and turns commands on | [`EditorMenu`, `useFilePicker`](/docs/editor-menu/) |
-| The model and its mode under the box | [`EditorMenuRadioGroup`, `EditorMenuCheckboxItem`](/docs/editor-menu/) |
-| `⌘B`, `⌘I`, `⌘E` and `⌘K` go to the app; ↑ recalls the last message | [`Prec.high(keymap.of(…))`, `linkPopover.edit.keys([])`, `composer.recallOnArrows()`](/docs/keymap/) |
+| A long paste becomes a file card | [`composer.pasteAsAttachment()`, `MessageComposer.Attachments`](/docs/message-composer/) |
+| ↑ and ↓ recall earlier prompts | [`composer.recallOnArrows()`](/docs/message-composer/) |
+| `⌘B` and `⌘I` go to the app | [`bold.toggle.keys([])`, `italic.toggle.keys([])`](/docs/keymap/) |
+
+The demo's code above adds code colored as what it looks like, `/` commands and skills, a `+` menu for files and tools, and the model menu under the box.
 
 ## Notes
 
-- **A component adds a source that uses React state.** `CommandMenu` adds the `/` source with `useExtension` while mounted, so a command can call `setTool`. The rest of the extension is created once, outside the component. See [Autocomplete Menu](/docs/autocomplete-menu/).
-- **Menus inside the editor's root keep the text's focus.** The model menu sits under the box but inside `Editor.Root`, so a pick or Escape puts focus back in the text where the caret was. An `EditorMenu` outside any editor gives focus back to its button.
-- **Keys the app keeps.** Every key runs a named command, and `.keys([])` unbinds it: `bold.toggle.keys([])` leaves ⌘B alone, and `linkPopover.edit.keys([])` leaves `⌘K` to the app. See [Keymap](/docs/keymap/).
-- **Connect a model.** `useConversation` stands in for your stream. [AI chat](/docs/ai-chat/) connects the box to the AI SDK.
+- **Keys the app keeps.** Every key runs a named command, and `.keys([])` unbinds it: `bold.toggle.keys([])` leaves ⌘B alone. See [Keymap](/docs/keymap/).
+- **One look for the box and the conversation.** `messageView` takes the options `message` does, so a sent prompt shows the blocks it was written with.
+- **Connect a model.** `Chat` shows the conversation your app keeps. [AI chat](/docs/ai-chat/) connects the box to the AI SDK.

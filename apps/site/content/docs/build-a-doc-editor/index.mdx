@@ -40,9 +40,11 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 <Step title="Set up the page.">
 
-`pageSetup` gives the page its blocks and Markdown. Flat lists let any block fold into a toggle. The extensions beside it move the list keys to `⌘⌥4`–`⌘⌥7` and add comments:
+`pageSetup` gives the page its blocks and Markdown. Flat lists let any block fold into a toggle. The extensions beside it move the list keys to `⌘⌥4`–`⌘⌥7` and add comments. Start the file with them:
 
 ```tsx title="components/doc-editor.tsx"
+"use client";
+
 import { comments } from "@editor-components/comments";
 import { flatList } from "@editor-components/extensions/flat-list";
 import { heading } from "@editor-components/extensions/heading";
@@ -60,13 +62,31 @@ const extension = [
 
 </Step>
 
+<Step title="Keep the threads.">
+
+Sending a comment anchors it to the selected text with `comments.add`, which keeps it on its text through every edit. Your app stores the thread under the same id; here, `threads` keeps them while the page is open:
+
+```tsx title="components/doc-editor.tsx"
+import type { SentMessage } from "@editor-components/composer";
+import type { CommentHandler } from "@/components/comment-composer";
+
+const threads = new Map<string, SentMessage>();
+
+const sendComment: CommentHandler = (view, message) => {
+  const id = `comment-${crypto.randomUUID()}`;
+  if (comments.add(id)(view.state, view.dispatch)) threads.set(id, message);
+};
+```
+
+</Step>
+
 <Step title="Arrange the parts.">
 
-`PageEditor.Root` holds the text and the parts around it: the header, the `/`, `@` and `:` menus, the block handle and the toolbar. Comment, in the toolbar and in each block's menu, opens `CommentPopover` under the selection.
+`PageEditor.Root` holds the text and the parts around it: the header, the `/`, `@` and `:` menus, the block handle and the toolbar. Comment, in the toolbar and in each block's menu, opens `CommentPopover` under the selection. Add the editor last in the file:
 
 ```tsx title="components/doc-editor.tsx"
 import { useState } from "react";
-import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
+import { CommentPopover } from "@/components/comment-composer";
 import { commentOnBlock, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -76,13 +96,11 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-declare const sendComment: CommentHandler; // the next step
-
 export function DocEditor() {
   const [commenting, setCommenting] = useState(false);
   const comment = () => setCommenting(true);
   return (
-    <PageEditor.Root>
+    <PageEditor.Root setup={setup} extensions={extension}>
       <PageHeader />
       <PageEditor.Content />
       <SlashMenu actions />
@@ -99,21 +117,17 @@ export function DocEditor() {
 
 </Step>
 
-<Step title="Keep the threads.">
+<Step title="Put it on a page.">
 
-Sending a comment anchors it to the selected text with `comments.add`, which keeps it on its text through every edit. Your app stores the thread under the same id:
+```tsx title="app/page.tsx"
+import { DocEditor } from "@/components/doc-editor";
 
-```tsx title="components/doc-editor.tsx"
-import { comments } from "@editor-components/comments";
-import type { CommentHandler } from "@/components/comment-composer";
-
-const sendComment: CommentHandler = (view, message) => {
-  const id = `comment-${crypto.randomUUID()}`;
-  if (comments.add(id)(view.state, view.dispatch)) post({ id, message });
-};
+export default function Page() {
+  return <DocEditor />;
+}
 ```
 
-`CommentThreads` shows each thread in the margin, beside its text. The demo's code above has all of it in one file.
+In a Vite app, render it from `src/App.tsx` instead. The demo's code above also shows each thread in the margin, beside its text, with `CommentThreads`.
 
 </Step>
 
@@ -136,10 +150,10 @@ Or install the finished page, with a sidebar, top bar and outline. It brings its
 | `:` emoji | [`EmojiMenu`](/docs/emoji/) |
 | Toggles that fold any block, and Tab to nest in one | [`pageSetup({ lists: "flat" })`](/docs/page-editor/#pagesetup) |
 | `⌘⌥4` makes a to-do, `⌘⌥7` a toggle | [`flatList.toggle({ kind }).keys(…)`](/docs/keymap/) |
-| Comments on text, with threads in the margin | [`comments()`](/docs/comments/), [`CommentPopover`](/docs/comment-composer/), [`CommentThreads`](/docs/comments/) |
+| Comments on the selected text, kept on it through edits | [`comments()`, `comments.add`](/docs/comments/), [`CommentPopover`](/docs/comment-composer/) |
 
 ## Notes
 
 - **`.keys()` moves a command's keys.** Each block's shortcut is a named command, so `.keys(keys)` binds it to other keys in place of its own, and `.keys([])` unbinds it: Heading 4 gives up `⌘⌥4` for the to-do. See [Keymap](/docs/keymap/).
-- **Your app keeps the threads.** `comments()` anchors the commented text through edits, and `post` stores each thread by comment id. See [Comments](/docs/comments/).
+- **Your app keeps the threads.** `comments()` anchors the commented text through edits, and your app stores each thread by comment id, where `threads` stands in for it. See [Comments](/docs/comments/).
 - **Other languages.** `phrases.of` maps the English text to yours. See [Translating the editor](/docs/translating/).
