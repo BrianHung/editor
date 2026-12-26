@@ -3,7 +3,8 @@
 // pointed at it (`npm_config_registry`) installs `@editor-components/*@<this version>` by the same
 // resolution it will use once the version is on npm: no `file:` overrides, no rewritten registry.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import semver from "semver";
 
@@ -18,9 +19,25 @@ const packageOf = (path) => {
 /**
  * Serves `packages` (each `{ manifest, tarball }`: the manifest as published, and the path of its
  * tarball) on 127.0.0.1, and proxies the rest to npm. `files` serves JSON under a prefix too, each
- * `prefix: (rest) => body or null`: the shadcn registry, at `/r/`. Resolves to its `url` and `close`.
+ * `prefix: (rest) => body or null`: the shadcn registry, at `/r/`. With `cache`, a folder, what npm
+ * answers is kept there and served again: every app of a run asks for the same few hundred
+ * packages, with each package manager, and npm's answer doesn't change within a run (a folder
+ * kept between runs would serve yesterday's versions). Resolves to its `url` and `close`.
  */
-export async function startRegistry(packages, { files = {} } = {}) {
+export async function startRegistry(packages, { files = {}, cache = null } = {}) {
+  if (cache) mkdirSync(cache, { recursive: true });
+  /** npm's answer to `path` asked for as `accept`, from the cache or fetched (and kept when it is a 200). */
+  async function upstream(path, accept) {
+    const file = cache && join(cache, createHash("sha1").update(`${accept}\n${path}`).digest("hex"));
+    if (file && existsSync(file)) return { ...JSON.parse(readFileSync(`${file}.json`, "utf8")), body: readFileSync(file) };
+    const response = await fetch(UPSTREAM + path, { headers: { accept } });
+    const answer = { status: response.status, type: response.headers.get("content-type"), body: Buffer.from(await response.arrayBuffer()) };
+    if (file && answer.status === 200) {
+      writeFileSync(`${file}.json`, JSON.stringify({ status: answer.status, type: answer.type }));
+      writeFileSync(file, answer.body);
+    }
+    return answer;
+  }
   const ours = new Map();
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, "http://localhost");
@@ -47,11 +64,10 @@ export async function startRegistry(packages, { files = {} } = {}) {
         res.setHeader("content-type", "application/json");
         return res.end(JSON.stringify(packument(pkg)));
       }
-      const upstream = await fetch(UPSTREAM + req.url, { headers: { accept: req.headers.accept ?? "*/*" } });
-      res.statusCode = upstream.status;
-      const type = upstream.headers.get("content-type");
+      const { status, type, body } = await upstream(req.url, req.headers.accept ?? "*/*");
+      res.statusCode = status;
       if (type) res.setHeader("content-type", type);
-      res.end(Buffer.from(await upstream.arrayBuffer()));
+      res.end(body);
     } catch (error) {
       res.statusCode = 502;
       res.end(String(error));

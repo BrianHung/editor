@@ -19,7 +19,9 @@ import { publicPackages, root, SOURCE_CONDITION } from "./manifest.mjs";
 
 const SCOPE = "@editor-components/";
 const files = (...patterns) =>
-  execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", ...patterns], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", ...patterns], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean);
 
 /** Each published package by name: its dir, and its entries' sources by subpath (`.`, `./bold`). */
 const packages = new Map(
@@ -114,7 +116,13 @@ function* samplesOf(text) {
     const [, indent = "", fence = ""] = open;
     let end = i + 1;
     while (end < lines.length && !(lines[end] ?? "").startsWith(`${indent}${fence}`)) end++;
-    yield { code: lines.slice(i + 1, end).map((line) => line.slice(indent.length)).join("\n"), line: i + 1 };
+    yield {
+      code: lines
+        .slice(i + 1, end)
+        .map((line) => line.slice(indent.length))
+        .join("\n"),
+      line: i + 1,
+    };
     i = end;
   }
 }
@@ -147,7 +155,10 @@ for (const file of files("apps/demo/*.ts", "apps/demo/*.tsx", "apps/demo/**/*.ts
   check(file, importsOf(file, readFileSync(join(root, file), "utf8")));
 for (const file of files("apps/site/content/**/*.mdx", "docs/**/*.md", "packages/*/README.md", "README.md"))
   for (const { code, line } of samplesOf(readFileSync(join(root, file), "utf8")))
-    check(file, importsOf(`${file}.tsx`, code).map((found) => ({ ...found, line: line + found.line })));
+    check(
+      file,
+      importsOf(`${file}.tsx`, code).map((found) => ({ ...found, line: line + found.line })),
+    );
 
 if (process.argv.includes("--list"))
   for (const [name, { entries }] of packages)

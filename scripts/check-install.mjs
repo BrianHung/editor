@@ -16,10 +16,12 @@
 // - Registry: with npm, pnpm and Bun, each that is installed, a Vite app and a Next.js app made by
 //   `shadcn init --base base`, untouched but for the `@editor` namespace in components.json. The
 //   shadcn CLI adds the Installation page's item (the page editor), the Message Composer's and the
-//   Link Popover's, and the Recipes page's block, then a page renders the page editor, the message
+//   Link Popover's, and the Recipes page's block, in one `add`, then a page renders the page editor, the message
 //   composer and the block, and the app's own `build` type-checks and builds it. No file the CLI
 //   wrote is edited, the CSS file included: with npm, each app is served and must show the CSS the
-//   items wrote applied (`stylesApplied`). The Vite app with npm then adds every other item, so each one's imports
+//   items wrote applied (`stylesApplied`). The Next.js app with npm adds the Editor item too, and
+//   its server's HTML must hold the page editor's and the Editor's first documents, which the
+//   browser then hydrates with no error (`serverRendered`). The Vite app with npm then adds every other item, so each one's imports
 //   type-check against what the rest installed, and is served showing the page editor and the Notion
 //   block, screenshotted light and under shadcn's own `.dark` with no `color-scheme`: it fails unless
 //   both are dark there (`parity`), then shows the Editor item alone, typed in, a word made bold and
@@ -29,19 +31,24 @@
 //   second prosemirror-view after any install or `shadcn add` (in every check, `--quick` too), or
 //   the built CSS putting Tailwind's utilities under the editor's.
 // - Recipes: each app recreation (`notion-page`, `slack-composer`, …) added alone to a fresh app with
-//   npm, as its docs page says, then a page that renders it type-checked and built.
+//   npm, as its docs page says, then a page that renders it type-checked and built. The fresh apps
+//   are one app installed once and cloned (copy-on-write where the disk can), as the install before
+//   any item is the same for each.
 // `--keep` leaves the apps in place and prints where; `--only <check>` runs one of them, and `--pm` and
 // `--template` (`npm,pnpm`, `vite`) narrow the registry's apps. The apps go
 // under the system's temporary folder (`TMPDIR`), and each goes once it has built.
 // `--quick`, the landing gate's, checks the Components app alone: npm, the page editor's items,
 // type-checked, in an app kept between runs. Package managers cache where scripts/caches.mjs says.
 //
-// The apps are independent, so `--jobs <n>` makes that many at once (3 on CI, 1 elsewhere, where a
-// laptop's disk and cores are shared), and every command is bounded by `--step-minutes` (5): one that
-// hangs (a stalled download, a prompt) fails, naming itself, instead of running out the CI job.
+// The apps are independent, so `--jobs <n>` makes that many at once (3, or one for every four cores
+// where there are fewer than twelve), the longest first, and every command is bounded by
+// `--step-minutes` (5): one that hangs (a stalled download, a prompt) fails, naming itself, instead of
+// running out the CI job. What npm answers is kept for the run (`startRegistry`'s `cache`), so each
+// package's metadata and tarball crosses the network once, whichever app and package manager asks.
+// The time each app took is printed at the end.
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { unresolvable } from "./check-registry-versions.mjs";
@@ -59,7 +66,7 @@ const only = quick ? "components" : option("--only");
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const shadcnBin = join(root, "node_modules/.bin/shadcn");
-const jobs = Number(option("--jobs") ?? (process.env.CI ? 3 : 1));
+const jobs = Number(option("--jobs") ?? Math.max(1, Math.min(3, Math.floor(availableParallelism() / 4))));
 const stepMinutes = Number(option("--step-minutes") ?? 5);
 /** Runs at most `n` of the tasks it is given at once, each as a slot frees. */
 const limit = (n) => {
@@ -84,6 +91,17 @@ const limit = (n) => {
 };
 /** Runs a task when a slot is free. */
 const slot = limit(jobs);
+/** How long each app took, for the summary at the end. */
+const took = [];
+/** `task`, timed under `name`. */
+const timed = (name, task) => async () => {
+  const started = Date.now();
+  try {
+    return await task();
+  } finally {
+    took.push({ name, minutes: (Date.now() - started) / 60_000 });
+  }
+};
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const write = (file, text) => {
   mkdirSync(dirname(file), { recursive: true });
@@ -233,7 +251,9 @@ try {
     const file = join(registry, rest);
     return /^[\w-]+\.json$/.test(rest) && existsSync(file) ? readFileSync(file) : null;
   };
-  server = await startRegistry(packages, { files: { "/r/": served } });
+  // The quick check's folder is kept between runs, and npm's answers mustn't be.
+  rmSync(join(work, "upstream"), { recursive: true, force: true });
+  server = await startRegistry(packages, { files: { "/r/": served }, cache: join(work, "upstream") });
   const npmRegistry = `${server.url}/`;
 
   const missing = quick ? [] : await unresolvable(server.url);
@@ -261,12 +281,13 @@ try {
     // Apps run side by side: each command's output comes whole, under the app it is for.
     const where = cwd === work ? "" : `[${basename(cwd)}] `;
     const timeout = stepMinutes * 60_000;
+    const started = Date.now();
     const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: env(pm), maxBuffer: 1 << 26, timeout }).catch((error) => {
       console.error(`\n${where}$ ${line}\n`, error.stdout, error.stderr);
       if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
     });
-    process.stdout.write(`\n${where}$ ${line}\n${stdout}${stderr}`);
+    process.stdout.write(`\n${where}$ ${line} (${((Date.now() - started) / 1000).toFixed(0)}s)\n${stdout}${stderr}`);
     if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
   }
@@ -343,6 +364,12 @@ try {
     for (const [file, text] of Object.entries(files)) write(join(dir, file), text);
     return dir;
   }
+  /** A copy of the app at `from` in `to`, its node_modules included: cloned where the disk can (APFS, Btrfs, XFS), copied elsewhere. */
+  async function clone(from, to) {
+    const args = process.platform === "darwin" ? ["-c", "-R"] : ["-R", "--reflink=auto"];
+    await promisify(execFile)("cp", [...args, from, to]).catch(() => promisify(execFile)("cp", ["-R", from, to]));
+  }
+
   // The quick check type-checks; the full one builds too.
   const build = async (dir) => {
     await run("npx", ["tsc", "-p", "."], dir);
@@ -456,7 +483,7 @@ try {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
         await page.goto(url);
         const text = page.locator('[data-slot="editor-content"][data-page]').first();
-        // the heading, not just the page: on a slow machine the server's empty page comes first
+        // the heading, not just the page: a Vite app draws it only once its script runs
         await text.locator("h1").first().waitFor({ timeout: 30_000 });
         const styles = await text.evaluate((element) => {
           const size = (selector) => Number.parseFloat(getComputedStyle(element.querySelector(selector) ?? element).fontSize);
@@ -511,6 +538,38 @@ try {
       await page.close();
     });
     console.log(`\n${name}: the Editor item types, formats, undoes and opens its / menu`);
+  }
+
+  /**
+   * The first paint is the document the editor hydrates to: the Next.js server's HTML holds the page
+   * editor's first heading and the Editor item's first paragraph, each in its text, and the browser
+   * hydrates both pages with no error (a mismatch is one, in a production build too).
+   */
+  async function serverRendered(dir, name) {
+    await inBrowser(
+      dir,
+      name,
+      async (browser, url) => {
+        for (const [path, text] of [
+          ["", "Launch plan"],
+          ["editor", "Hello"],
+        ]) {
+          const html = await fetch(url + path).then((response) => response.text());
+          if (!new RegExp(`data-slot="editor-content"[^]*?>${text}<`).test(html))
+            throw new Error(`${name}: the server's HTML for /${path} doesn't hold "${text}" in the editor's text`);
+          const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+          const errors = [];
+          page.on("pageerror", (error) => errors.push(error.message));
+          page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+          await page.goto(url + path, { waitUntil: "networkidle" });
+          await page.locator('[data-slot="editor-content"][contenteditable="true"]').first().waitFor({ timeout: 30_000 });
+          if (errors.length) throw new Error(`${name}: /${path} logged as it hydrated: ${errors.join("; ")}`);
+          await page.close();
+        }
+      },
+      "next",
+    );
+    console.log(`\n${name}: the server renders the page editor's and the Editor's documents, and both hydrate with no error`);
   }
 
   /**
@@ -706,56 +765,66 @@ try {
       const paritySource = `import { NotionPage } from "@/components/notion-page";\n${pageEditor}\nexport default function App() {\n  return (\n    <main>\n      <PageEditorPage />\n      <div className="flex h-dvh">\n        <NotionPage />\n      </div>\n    </main>\n  );\n}\n\nexport { App };\n`;
       await settled(
         REGISTRY_APPS.map(({ pm, template }) =>
-          slot(async () => {
-            const name = `${template}-${pm}`;
-            const dir = await initApp(name, template, pm);
-            const shadcn = async (items) => {
-              await run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
-              await oneView(dir, pm);
-            };
-            for (const docs of ["installation", "message-composer", "link-popover"]) await shadcn(addArgs(docs));
-            await shadcn(addArgs("recipes"));
-            write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), appSource(template === "next"));
-            const built = async () => {
-              await runScript(dir, pm, "build");
-              // Next.js's build type-checks only what its routes import.
-              if (template === "next") await run("npx", ["tsc", "--noEmit"], dir);
-              layered(dir);
-            };
-            await built();
-            if (pm === "npm") await stylesApplied(dir, name, template);
-            if (template === "vite" && pm === "npm") {
-              await shadcn(all);
+          slot(
+            timed(`registry ${template}-${pm}`, async () => {
+              const name = `${template}-${pm}`;
+              const dir = await initApp(name, template, pm);
+              const shadcn = async (items) => {
+                await run(shadcnBin, ["add", ...items, "--yes", "--overwrite"], dir, pm);
+                await oneView(dir, pm);
+              };
+              // The pages' items in one `add`, which installs their packages once.
+              await shadcn(["installation", "message-composer", "link-popover", "recipes"].flatMap(addArgs));
+              write(join(dir, template === "next" ? "app/page.tsx" : "src/App.tsx"), appSource(template === "next"));
+              // The Editor item on a route of its own, for the server's HTML.
+              const serverRender = template === "next" && pm === "npm";
+              if (serverRender) {
+                await shadcn(addArgs("editor"));
+                write(join(dir, "app/editor/page.tsx"), `"use client";\n\n${editorSource}`);
+              }
+              const built = async () => {
+                await runScript(dir, pm, "build");
+                // Next.js's build type-checks only what its routes import.
+                if (template === "next") await run("npx", ["tsc", "--noEmit"], dir);
+                layered(dir);
+              };
               await built();
-              // the looks in the stock app: the page editor and the Notion block, which every item brought
-              const app = join(dir, "src/App.tsx");
-              write(app, paritySource);
-              await runScript(dir, pm, "build");
-              await parity(dir, name);
-              write(app, editorSource);
-              await runScript(dir, pm, "build");
-              await editorInUse(dir, name);
-              write(app, appSource(false));
-            }
-            const saved = json(join(dir, "package.json")).dependencies;
-            // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
-            for (const [dep, expected] of [
-              ["prosemirror-view", view],
-              [reactPm.name, reactPm.version],
-            ])
-              if (saved[dep] !== (pm === "npm" ? `^${expected}` : expected)) throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${expected}`);
-            if (template === "vite") {
-              // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
-              console.log(`\n${name}: installing afresh, without the lockfile`);
-              for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
-              await install(dir, pm);
-              await runScript(dir, pm, "build");
-              layered(dir);
-            }
-            // Six apps' node_modules at once would fill the disk; each goes once it has built.
-            tidy(dir);
-            planned.done(`registry ${name}`);
-          }),
+              if (pm === "npm") await stylesApplied(dir, name, template);
+              if (serverRender) await serverRendered(dir, name);
+              if (template === "vite" && pm === "npm") {
+                await shadcn(all);
+                await built();
+                // the looks in the stock app: the page editor and the Notion block, which every item brought
+                const app = join(dir, "src/App.tsx");
+                write(app, paritySource);
+                await runScript(dir, pm, "build");
+                await parity(dir, name);
+                write(app, editorSource);
+                await runScript(dir, pm, "build");
+                await editorInUse(dir, name);
+                write(app, appSource(false));
+              }
+              const saved = json(join(dir, "package.json")).dependencies;
+              // npm saves the registry's exact version as a caret range; pnpm and Bun keep it.
+              for (const [dep, expected] of [
+                ["prosemirror-view", view],
+                [reactPm.name, reactPm.version],
+              ])
+                if (saved[dep] !== (pm === "npm" ? `^${expected}` : expected))
+                  throw new Error(`${name}: package.json has ${dep} ${saved[dep]}, not ${expected}`);
+              if (template === "vite") {
+                // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
+                console.log(`\n${name}: installing afresh, without the lockfile`);
+                for (const file of ["node_modules", "dist", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });
+                await install(dir, pm);
+                await runScript(dir, pm, "build");
+                layered(dir);
+              }
+              // Six apps' node_modules at once would fill the disk; each goes once it has built.
+              tidy(dir);
+              planned.done(`registry ${name}`);
+            }),
+          ),
         ),
       );
     },
@@ -767,25 +836,37 @@ try {
         .map((item) => item.name);
       const unlisted = blocks.filter((block) => !(block in RECIPES)).concat(Object.keys(RECIPES).filter((block) => !blocks.includes(block)));
       if (unlisted.length) throw new Error(`recipes: RECIPES and the registry's blocks differ on ${unlisted.join(", ")}`);
+      // Each recipe's fresh app is this one, installed once, before any item is added.
+      const base = shadcnApp("recipe-app", "export default function Page() {\n  return null;\n}\n");
+      await slot(timed("recipe app", () => install(base)));
       await settled(
         Object.entries(RECIPES).map(([block, recipePage]) =>
-          slot(async () => {
-            const dir = shadcnApp(`recipe-${block}`, recipePage);
-            await install(dir);
-            await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
-            await build(dir);
-            layered(dir);
-            tidy(dir);
-            planned.done(`recipe ${block}`);
-          }),
+          slot(
+            timed(`recipe ${block}`, async () => {
+              const dir = join(work, `recipe-${block}`);
+              await clone(base, dir);
+              write(join(dir, "src/page.tsx"), recipePage);
+              await run(shadcnBin, ["add", `@editor/${block}`, "--yes"], dir);
+              await build(dir);
+              layered(dir);
+              tidy(dir);
+              planned.done(`recipe ${block}`);
+            }),
+          ),
         ),
       );
+      tidy(base);
     },
   };
   if (only && !(only in checks)) throw new Error(`--only: no check ${only}; one of ${Object.keys(checks).join(", ")}`);
   // The registry's and the recipes' apps each take a slot of their own; the other checks are an app each.
   const ownSlots = new Set(["registry", "recipes"]);
-  const selected = Object.entries(checks).filter(([name]) => !only || only === name);
+  // The registry's apps first, as the Vite app with npm takes longest, then the recipes'.
+  const first = ["registry", "recipes"];
+  const rank = (name) => (first.includes(name) ? first.indexOf(name) : first.length);
+  const selected = Object.entries(checks)
+    .filter(([name]) => !only || only === name)
+    .sort(([a], [b]) => rank(a) - rank(b));
   // Every app this run builds, each marked as it builds: a run that builds fewer fails, naming them.
   const planned = plan(
     "check-install",
@@ -801,13 +882,17 @@ try {
     selected.map(([name, check]) =>
       ownSlots.has(name)
         ? check()
-        : slot(async () => {
-            await check();
-            planned.done(name);
-          }),
+        : slot(
+            timed(name, async () => {
+              await check();
+              planned.done(name);
+            }),
+          ),
     ),
   );
   planned.finish();
+  took.sort((a, b) => b.minutes - a.minutes);
+  console.log(`\nEach app, ${jobs} at a time:\n${took.map(({ name, minutes }) => `  ${name.padEnd(28)} ${minutes.toFixed(1)} min`).join("\n")}`);
   if (quick) console.log(`\nThe Components app installs ${version} with npm and type-checks.`);
   else console.log(`\nThe documented quickstarts install from a registry of ${version}, type-check and build, with ${PACKAGE_MANAGERS.join(", ")}.`);
 } finally {
