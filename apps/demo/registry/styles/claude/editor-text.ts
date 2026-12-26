@@ -186,6 +186,14 @@ export const editorText = [
       ),
       "checklist-box": checkbox,
       "checklist-text": "flex-1 min-w-0 [[data-checked=true]>&]:text-muted-foreground [[data-checked=true]>&]:line-through",
+      // A flat list's marker, its `list-marker` part, drawn as its item's kind: hidden where it has none (a toggle's, a plain item's).
+      "list-marker": ({ attrs }) =>
+        cn(
+          "absolute start-0 flex justify-center w-(--list-indent,2.5em) marker:tabular-nums",
+          attrs.kind === "bullet" && "list-item start-(--list-indent,2.5em) w-0 list-outside list-(--list-bullet)",
+          attrs.kind === "ordered" && "list-item start-(--list-indent,2.5em) w-0 list-outside marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
+          attrs.kind === "task" && "start-[0.625em] justify-start w-auto",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
@@ -197,20 +205,8 @@ export const editorText = [
           "not-data-in:data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:mt-(--list-gap,0.25em)",
           "not-data-in:data-[list-kind=task]:[:not([data-list-kind=task])+&]:mt-(--list-gap,0.25em)",
           "not-data-in:data-[list-kind=toggle]:[:not([data-list-kind=toggle])+&]:mt-(--list-gap,0.25em)",
-          "*:[[data-slot=list-marker]]:absolute *:[[data-slot=list-marker]]:start-0 *:[[data-slot=list-marker]]:flex",
-          "*:[[data-slot=list-marker]]:justify-center",
-          "*:[[data-slot=list-marker]]:w-(--list-indent,2.5em)",
           "data-[list-kind=plain]:ps-0",
           "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-(--list-indent,2.5em)",
-          // a bullet or a number is the marker's own, outside it
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:list-item",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:start-(--list-indent,2.5em)",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:w-0 data-[list-kind=bullet]:*:[[data-slot=list-marker]]:list-outside",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:list-item",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:start-(--list-indent,2.5em)",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:w-0 data-[list-kind=ordered]:*:[[data-slot=list-marker]]:list-outside",
-          "*:[[data-slot=list-marker]]:marker:tabular-nums",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:list-(--list-bullet)",
           // numbers count from the first of a run, or from the number it starts at
           "data-[list-kind=ordered]:[counter-increment:editor-list]",
           "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
@@ -218,10 +214,8 @@ export const editorText = [
           "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
           "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
           // a task's box, and its text struck through once done
-          "data-[list-kind=task]:ps-[calc(0.625em+13px+0.5em)] data-[list-kind=task]:*:[[data-slot=list-marker]]:start-[0.625em]",
-          "data-[list-kind=task]:*:[[data-slot=list-marker]]:justify-start data-[list-kind=task]:*:[[data-slot=list-marker]]:w-auto",
+          "data-[list-kind=task]:ps-[calc(0.625em+13px+0.5em)]",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:text-muted-foreground",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:line-through",
           "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",

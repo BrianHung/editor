@@ -243,6 +243,14 @@ export const editorText = [
         "flex-1 min-w-0 [[data-checked=true]>&]:text-current [[data-checked=true]>&]:opacity-70",
         "[[data-checked=true]>&]:line-through [[data-checked=true]>&]:decoration-current/50",
       ),
+      // A flat list's marker, its `list-marker` part, drawn as its item's kind: hidden where it has none (a toggle's, a plain item's).
+      "list-marker": ({ attrs }) =>
+        cn(
+          "absolute start-0 flex justify-center w-6 py-0.75",
+          attrs.kind === "bullet" && "block list-none start-0.5 before:block before:text-center before:content-[counter(list-item,var(--list-bullet))] before:-mt-[0.5px] before:[font:24px/1_Arial,sans-serif]",
+          attrs.kind === "ordered" && "block list-none start-0.5 before:block before:text-center before:content-[counter(editor-list,var(--list-number))_'.'] before:tabular-nums",
+          attrs.kind === "task" && "start-0.5 justify-center",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
@@ -252,26 +260,8 @@ export const editorText = [
           "[[data-node=list]+&]:mt-(--list-gap,var(--editor-block-gap))",
           // 5px above and below a run of them at the top, where it meets no other list
           "not-data-in:[&:not([data-after=list])]:pt-1.25 not-data-in:[&:not(:has(+[data-node=list]))]:pb-1.25",
-          // its marker, which the list draws hidden where it has none (a toggle's, a plain item's)
-          "*:[[data-slot=list-marker]]:absolute *:[[data-slot=list-marker]]:start-0 *:[[data-slot=list-marker]]:flex",
-          "*:[[data-slot=list-marker]]:justify-center",
-          "*:[[data-slot=list-marker]]:w-6 *:[[data-slot=list-marker]]:py-0.75",
           "data-[list-kind=plain]:ps-0",
           "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-8",
-          // a bullet or a number, drawn in the marker
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:block data-[list-kind=bullet]:*:[[data-slot=list-marker]]:list-none",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:start-0.5",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:block data-[list-kind=ordered]:*:[[data-slot=list-marker]]:list-none",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:start-0.5",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:block",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:text-center",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:content-[counter(list-item,var(--list-bullet))]",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:-mt-[0.5px]",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:[font:24px/1_Arial,sans-serif]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:before:block",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:before:text-center",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:before:content-[counter(editor-list,var(--list-number))_'.']",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:before:tabular-nums",
           // numbers count from the first of a run, or from the number it starts at
           "data-[list-kind=ordered]:[counter-increment:editor-list]",
           "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
@@ -280,8 +270,7 @@ export const editorText = [
           "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           // a task's box, and its text faded and struck through once done
-          "data-[list-kind=task]:ps-8 data-[list-kind=task]:*:[[data-slot=list-marker]]:start-0.5",
-          "data-[list-kind=task]:*:[[data-slot=list-marker]]:justify-center",
+          "data-[list-kind=task]:ps-8",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:text-current",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:opacity-70",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:line-through",

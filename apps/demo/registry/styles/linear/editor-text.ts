@@ -208,6 +208,14 @@ export const editorText = [
       ),
       "checklist-box": checkbox,
       "checklist-text": "flex-1 min-w-0 [[data-checked=true]>&]:opacity-65",
+      // A flat list's marker, its `list-marker` part, drawn as its item's kind: hidden where it has none (a toggle's, a plain item's).
+      "list-marker": ({ attrs }) =>
+        cn(
+          "absolute start-0 flex justify-center w-[7.5px] py-0 marker:tabular-nums",
+          attrs.kind === "bullet" && "block list-none start-[3.75px] before:block before:text-center before:content-[counter(list-item,var(--list-bullet))] before:[font:unset]",
+          attrs.kind === "ordered" && "list-item start-6 w-0 list-outside marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
+          attrs.kind === "task" && "justify-start w-auto",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
@@ -220,23 +228,9 @@ export const editorText = [
           "data-[list-kind=ordered]:[[data-node=list]:not([data-in],[data-list-kind=ordered])+&]:mt-4",
           "data-[list-kind=task]:[[data-node=list]:not([data-in],[data-list-kind=task])+&]:mt-4",
           "data-[list-kind=toggle]:[[data-node=list]:not([data-in],[data-list-kind=toggle])+&]:mt-4",
-          // its marker, which the list draws hidden where it has none (a toggle's, a plain item's)
-          "*:[[data-slot=list-marker]]:absolute *:[[data-slot=list-marker]]:start-0 *:[[data-slot=list-marker]]:flex",
-          "*:[[data-slot=list-marker]]:justify-center",
-          "*:[[data-slot=list-marker]]:w-[7.5px] *:[[data-slot=list-marker]]:py-0",
           "data-[list-kind=plain]:ps-0",
           "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-6",
           // a bullet drawn as text, centered in the indent; a number is the marker's own, outside it
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:block data-[list-kind=bullet]:*:[[data-slot=list-marker]]:list-none",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:start-[3.75px]",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:block",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:text-center",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:content-[counter(list-item,var(--list-bullet))]",
-          "data-[list-kind=bullet]:*:[[data-slot=list-marker]]:before:[font:unset]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:list-item",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:start-6",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:w-0 data-[list-kind=ordered]:*:[[data-slot=list-marker]]:list-outside",
-          "*:[[data-slot=list-marker]]:marker:tabular-nums",
           // numbers count from the first of a run, or from the number it starts at
           "data-[list-kind=ordered]:[counter-increment:editor-list]",
           "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
@@ -244,10 +238,8 @@ export const editorText = [
           "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
           "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-marker]]:marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
           // a task's box, and its text dimmed once done
-          "data-[list-kind=task]:ps-6 data-[list-kind=task]:*:[[data-slot=list-marker]]:justify-start",
-          "data-[list-kind=task]:*:[[data-slot=list-marker]]:w-auto",
+          "data-[list-kind=task]:ps-6",
           "data-list-checked:[&>[data-slot=list-content]>:first-child]:opacity-65",
           "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",
           "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child+*]:mt-0",
