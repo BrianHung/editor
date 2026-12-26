@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import postcss from "postcss";
 import semver from "semver";
 import { installs, registryItems } from "./installs.mjs";
 
@@ -88,13 +89,40 @@ const undeclared = registryItems.flatMap((item) => {
 });
 if (undeclared.length) throw new Error(`registry.json: these items' imports won't resolve once installed:\n  ${[...new Set(undeclared)].join("\n  ")}`);
 
+/**
+ * A stylesheet as a registry item's `css`, which `shadcn add` writes into the app's CSS file itself:
+ * each rule by its selector, each at-rule by its name and prelude, a declaration by its property.
+ * shadcn writes an at-rule's contents only as rules, so one holding declarations of its own
+ * (`@counter-style`, `@font-face`) can't be written, and fails here.
+ */
+function cssOf(file) {
+  const into = (container, at) => {
+    const out = {};
+    const merge = (key, value) => (out[key] = typeof value === "object" ? { ...out[key], ...value } : value);
+    for (const node of container.nodes ?? []) {
+      if (node.type === "decl") {
+        if (container.type === "atrule" && container.name !== "keyframes") throw new Error(`${at}: shadcn can't write @${container.name}'s declarations`);
+        merge(node.prop, `${node.value}${node.important ? " !important" : ""}`);
+      } else if (node.type === "rule") merge(node.selector.replace(/\s+/g, " "), into(node, at));
+      else if (node.type === "atrule") merge(`@${node.name} ${node.params}`, into(node, at));
+    }
+    return out;
+  };
+  return into(postcss.parse(readFileSync(file, "utf8")), relative(demo, file));
+}
+// An item's rules are in registry/<item>.css, beside its source, after the imports registry.json gives it.
+const itemCss = (item) => {
+  const file = join(demo, "registry", `${item.name}.css`);
+  return existsSync(file) ? { css: { ...item.css, ...cssOf(file) } } : {};
+};
+
 const out = join(demo, "public/r");
 const tmp = mkdtempSync(join(tmpdir(), "editor-registry-"));
 try {
   execFileSync(join(root, "node_modules/.bin/shadcn"), ["build", "registry.json", "--output", tmp], { cwd: demo, stdio: "inherit" });
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const item = (i) => ({ ...i, ...(i.dependencies && { dependencies: i.dependencies.map(pin) }) });
+  const item = (i) => ({ ...i, ...(i.dependencies && { dependencies: i.dependencies.map(pin) }), ...itemCss(i) });
   for (const file of readdirSync(tmp)) {
     const data = json(join(tmp, file));
     writeFileSync(join(out, file), `${JSON.stringify(file === "registry.json" ? { ...data, items: data.items.map(item) } : item(data), null, 2)}\n`);

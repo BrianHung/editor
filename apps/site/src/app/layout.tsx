@@ -5,10 +5,14 @@ import { site } from "@/lib/site";
 import "./globals.css";
 // The stylesheets the pages' examples import, loaded once with the site's own: the same modules, so
 // no page brings one of its own. A page that did would have it preloaded on every page that links to
-// it, as Next prefetches the link, and the browser warns of a preload it never used. The text's sheet
-// first, then each look's sheet, then the scenes' chrome.
+// it, as Next prefetches the link, and the browser warns of a preload it never used. First the rules
+// the registry's items write into an app's CSS file, then each look's sheet, then the scenes' chrome.
 import "@editor-components/math/katex.css";
-import "@/registry/editor.css";
+import "@/registry/init.css";
+import "@/registry/page-editor.css";
+import "@/registry/math-editor.css";
+import "@/registry/embed-controls.css";
+import "@/registry/message.css";
 import "@/registry/blocks/notion-page/notion.css";
 import "@/registry/blocks/linear-issue/linear.css";
 import "@/registry/blocks/slack-composer/slack.css";

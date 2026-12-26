@@ -1,6 +1,7 @@
 // Notion's text: its copy of registry/editor-text.ts.
 import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
 import type { Mark, Node } from "prosemirror-model";
+import { editorStates } from "@/components/editor-states";
 import { cn } from "@/lib/utils";
 
 // The text's look: the document's classes, then each node's and mark's, and the parts node views
@@ -28,7 +29,7 @@ const document = cn(
   "editor:[&>*+*]:mt-editor-block [&>:first-child]:mt-0",
   "editor:[&.ProseMirror-hideselection]:caret-transparent editor:[&.ProseMirror-hideselection]:selection:bg-transparent",
   "editor:[&[data-column-resizing]]:cursor-col-resize",
-  // a page's typeface and text size (`pageAttrs`); editor.css lays out its grid
+  // a page's typeface and text size (`pageAttrs`); page-editor.css lays out its grid
   "editor:data-[font=serif]:[--font-sans:Lyon-Text,Georgia,ui-serif,serif]",
   "editor:data-[font=mono]:[--font-sans:iawriter-mono,Nitti,Menlo,Courier,monospace]",
   // a page's blocks are apart by their own padding, as Notion's are
@@ -129,7 +130,8 @@ const boxed = "not-data-in:mx-(--text-inset,2px) not-data-in:mt-[calc(var(--edit
 const bullets = cn(
   "[--list-bullet:var(--list-bullet-1)]",
   "[--list-bullet-1:var(--list-bullet-in-2,disc)] [--list-bullet-2:var(--list-bullet-in-3,circle)]",
-  "[--list-bullet-3:var(--list-bullet-in-1,editor-small-square)]",
+  // a small square, smaller than `square`, as a marker string: a @counter-style would need a stylesheet
+  "[--list-bullet-3:var(--list-bullet-in-1,'▪')]",
 );
 const numbers = cn(
   "[--list-number:var(--list-number-1)]",
@@ -185,6 +187,7 @@ const checkbox = cn(
 
 export const editorText = [
   nodeContext(),
+  editorStates,
   contentAttributes.of({ class: document }),
   decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
   nodeAttributes.of(
@@ -345,16 +348,6 @@ export const editorText = [
         "**:[[data-slot=column-resize-handle]]:bg-primary",
         "**:[[data-slot=column-resize-handle]]:pointer-events-none",
         "[&_tbody>:not(tr,td,th):has(>[data-table-preview])]:contents",
-        // the cells selected, outlined in the selection's color at the selection's edges
-        "**:[[data-cell-selected]]:after:pointer-events-none **:[[data-cell-selected]]:after:absolute",
-        "**:[[data-cell-selected]]:after:inset-0",
-        "**:[[data-cell-selected]]:after:border-0 **:[[data-cell-selected]]:after:border-solid",
-        "**:[[data-cell-selected]]:after:border-primary",
-        "**:[[data-cell-selected]]:after:bg-transparent **:[[data-cell-selected]]:after:content-['']",
-        "**:[[data-cell-selected][data-selection-edge~=top]]:after:border-t-2",
-        "**:[[data-cell-selected][data-selection-edge~=bottom]]:after:border-b-2",
-        "**:[[data-cell-selected][data-selection-edge~=left]]:after:border-l-2",
-        "**:[[data-cell-selected][data-selection-edge~=right]]:after:border-r-2",
       ),
       table_row: "[&>:not(tr,td,th):has(>[data-table-preview])]:contents",
       table_cell: "relative border border-border px-2.25 py-1.75 align-top text-start text-[14px] leading-5",

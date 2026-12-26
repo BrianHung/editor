@@ -8,8 +8,7 @@ import type { Palette } from "@editor-components/extensions/color";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { type CommentHandler, CommentPopover } from "@/registry/styles/claude/comment-composer";
+import type { ComponentProps, ReactNode } from "react";
 import { BlockHandle } from "@/registry/styles/claude/block-handle";
 import { CodeLanguageMenu } from "@/registry/styles/claude/code-language-menu";
 import { EmbedControls } from "@/registry/styles/claude/embed-controls";
@@ -125,15 +124,9 @@ export interface PageEditorProps
    */
   mentions?: MentionSection[] | undefined;
   /**
-   * Comment, in the toolbar and in each block's menu (the block's text selected first), opens a box
-   * under the text (`CommentPopover`), and sending calls this with the text still selected in `view`.
-   * Anchor a thread to it (`comments.add` from `@editor-components/comments`).
-   */
-  onCommentSend?: CommentHandler | undefined;
-  /**
-   * Comment, in the toolbar and in each block's menu, calls this with the text selected in `view`,
-   * to open a composer of your own (a thread in the margin, say) in place of the box under the text.
-   * No Comment when neither this nor `onCommentSend` is set.
+   * Comment, in the toolbar and in each block's menu (the block's text selected first), calls this
+   * with the text selected in `view`: open a comment box there, such as `CommentPopover` from
+   * `@editor/comment-composer` among the `children`, or a thread in the margin. No Comment when unset.
    */
   onComment?: ((view: EditorView) => void) | undefined;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
@@ -170,25 +163,21 @@ function Page({
   "aria-label": label,
   mentions,
   onComment,
-  onCommentSend,
   palette,
   linkSuggestions,
   mediaBreakout,
   children,
   ...props
 }: PageEditorProps) {
-  const [commenting, setCommenting] = useState(false);
-  const comment = onComment ?? (onCommentSend && (() => setCommenting(true)));
   return (
     <Root setup={setup} extensions={extensions} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       <Content className={className} aria-label={label} {...props} />
       <SlashMenu actions palette={palette} />
       {/* Days first, then the people and pages given. */}
       <MentionMenu sections={mentions} dates />
-      <BlockHandle palette={palette} onComment={comment && commentOnBlock(comment)} />
+      <BlockHandle palette={palette} onComment={onComment && commentOnBlock(onComment)} />
       <EmojiMenu />
-      <BubbleToolbar onLink={openLink} onComment={comment} palette={palette} />
-      {!onComment && onCommentSend && <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={onCommentSend} />}
+      <BubbleToolbar onLink={openLink} onComment={onComment} palette={palette} />
       <Controls linkSuggestions={linkSuggestions} mediaBreakout={mediaBreakout} />
       {children}
     </Root>

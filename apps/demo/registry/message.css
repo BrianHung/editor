@@ -1,0 +1,25 @@
+/* A message while it streams. `@editor/message` writes these rules into your CSS file. */
+
+@layer editor-components.base {
+  /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
+  :where([data-slot="message-caret"]) {
+    display: inline-block;
+    inline-size: 0.625em;
+    block-size: 0.625em;
+    margin-inline-start: 0.25em;
+    border-radius: 9999px;
+    background: currentColor;
+    vertical-align: baseline;
+    animation: editor-message-caret 1.2s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="message-caret"]) {
+      animation: none;
+    }
+  }
+  @keyframes editor-message-caret {
+    50% {
+      opacity: 0.25;
+    }
+  }
+}

@@ -25,7 +25,18 @@
     }
   ],
   "css": {
-    "@import \"@editor-components/math/katex.css\"": {}
+    "@import \"@editor-components/math/katex.css\"": {},
+    "@layer editor-components.base": {
+      ":where([data-node=\"math-inline\"]) .katex": {
+        "font-size": "1em !important"
+      },
+      ":where([data-node=\"math-inline\"])": {
+        "position": "relative"
+      },
+      ":where([data-node=\"math-inline\"] .katex-mathml)": {
+        "inset-block-start": "0"
+      }
+    }
   },
   "type": "registry:ui"
 }

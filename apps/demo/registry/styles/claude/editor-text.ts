@@ -1,6 +1,7 @@
 // Claude's text: its copy of registry/editor-text.ts.
 import { contentAttributes, decorationAttributes, markAttributes, nodeAttributes, nodeContext } from "@editor-components/core";
 import type { Mark, Node } from "prosemirror-model";
+import { editorStates } from "@/components/editor-states";
 import { cn } from "@/lib/utils";
 
 // The text's look: the document's classes, then each node's and mark's, and the parts node views
@@ -24,7 +25,7 @@ const document = cn(
   "editor:[&>*+*]:mt-editor-block [&>:first-child]:mt-0",
   "editor:[&.ProseMirror-hideselection]:caret-transparent editor:[&.ProseMirror-hideselection]:selection:bg-transparent",
   "editor:[&[data-column-resizing]]:cursor-col-resize",
-  // a page's typeface and text size (`pageAttrs`); editor.css lays out its grid
+  // a page's typeface and text size (`pageAttrs`); page-editor.css lays out its grid
   "editor:data-[font=serif]:[--font-sans:ui-serif,Georgia,Cambria,serif]",
   "editor:data-[font=mono]:[--font-sans:var(--font-mono)]",
   "editor:data-small-text:[--editor-font-size:0.875rem]",
@@ -149,6 +150,7 @@ const checkbox = cn(
 
 export const editorText = [
   nodeContext(),
+  editorStates,
   contentAttributes.of({ class: document }),
   decorationAttributes.of(Object.fromEntries(Object.entries(decorations).map(([name, c]) => [name, { class: c }]))),
   nodeAttributes.of(
@@ -272,7 +274,7 @@ export const editorText = [
         "*:data-[node=table]:overflow-x-auto *:data-[node=table]:overflow-y-hidden",
         "*:data-[node=table]:[scrollbar-color:auto]",
         "*:data-[node=table]:py-0 [[data-page]>&]:*:data-[node=table]:px-0",
-        "**:[table]:w-full **:[table]:border-collapse **:[table]:table-fixed **:[col]:w-25",
+        "**:[table]:w-0 **:[table]:border-collapse **:[table]:table-fixed **:[col]:w-25",
         "**:[[data-slot=column-resize-handle]]:absolute **:[[data-slot=column-resize-handle]]:-inset-y-px",
         "**:[[data-slot=column-resize-handle]]:-right-[1.5px]",
         "**:[[data-slot=column-resize-handle]]:z-1 **:[[data-slot=column-resize-handle]]:w-0.5",

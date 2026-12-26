@@ -6,8 +6,12 @@
 @import "@editor-components/math/katex.css";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-/* How it looks: the registry's stylesheet, which an app owns. */
-@import "../registry/editor.css";
+/* The rules the registry's items write into an app's CSS file (registry/<item>.css). */
+@import "../registry/init.css";
+@import "../registry/page-editor.css";
+@import "../registry/math-editor.css";
+@import "../registry/embed-controls.css";
+@import "../registry/message.css";
 @import "../registry/blocks/notion-page/notion.css";
 @import "../registry/blocks/linear-issue/linear.css";
 @import "../registry/blocks/slack-composer/slack.css";

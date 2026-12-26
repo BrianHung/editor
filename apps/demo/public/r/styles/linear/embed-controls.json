@@ -21,5 +21,14 @@
       "type": "registry:ui"
     }
   ],
-  "type": "registry:ui"
+  "type": "registry:ui",
+  "css": {
+    "@layer editor-components.base": {
+      "@keyframes editor-embed-spin": {
+        "to": {
+          "rotate": "1turn"
+        }
+      }
+    }
+  }
 }

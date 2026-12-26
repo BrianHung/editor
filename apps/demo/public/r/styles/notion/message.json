@@ -25,5 +25,29 @@
       "type": "registry:component"
     }
   ],
-  "type": "registry:block"
+  "type": "registry:block",
+  "css": {
+    "@layer editor-components.base": {
+      ":where([data-slot=\"message-caret\"])": {
+        "display": "inline-block",
+        "inline-size": "0.625em",
+        "block-size": "0.625em",
+        "margin-inline-start": "0.25em",
+        "border-radius": "9999px",
+        "background": "currentColor",
+        "vertical-align": "baseline",
+        "animation": "editor-message-caret 1.2s ease-in-out infinite"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        ":where([data-slot=\"message-caret\"])": {
+          "animation": "none"
+        }
+      },
+      "@keyframes editor-message-caret": {
+        "50%": {
+          "opacity": "0.25"
+        }
+      }
+    }
+  }
 }

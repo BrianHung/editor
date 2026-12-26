@@ -7,7 +7,7 @@
       "name": "init",
       "type": "registry:style",
       "title": "Init",
-      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, in your CSS the tokens, Tailwind theme and what the text needs to work, components/editor-text.ts, the text's classes (headings, lists, quotes, code, tables), and components/editor.css, what the editor draws that a class can't reach; the editor's layers sit between Tailwind's base and its utilities so a class wins over the editor.",
+      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for; in your CSS file the editor's layers, between Tailwind's base and its utilities so a class wins, its tokens and Tailwind theme, and the rules a class can't write; components/editor-text.ts, the text's classes (headings, lists, quotes, code, tables), and components/editor-states.ts, how the editor's states (a cell selection) are drawn in every look.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
@@ -22,16 +22,39 @@
       "css": {
         "@layer theme, base, components, editor-components, utilities": {},
         "@import \"@editor-components/react/tokens.css\"": {},
-        "@import \"@editor-components/react/theme.css\"": {}
+        "@import \"@editor-components/react/theme.css\"": {},
+        "@layer editor-components.base": {
+          "img.ProseMirror-separator": {
+            "display": "inline",
+            "border": "none",
+            "margin": "0"
+          },
+          ":where(:has(> [data-slot=\"editor-drop-indicator\"]) > .editor-drop-cursor), :where(:has([data-dragging][contenteditable]) > .editor-drop-cursor)": {
+            "display": "none"
+          },
+          ":where(.editor-drop-cursor)": {
+            "border-radius": "9999px",
+            "background": "oklch(from var(--editor-selected) l c h / calc(alpha * 3))"
+          },
+          ":where([contenteditable] [data-drop-target])": {
+            "border-radius": "calc(var(--radius) - 6px)",
+            "background": "color-mix(in oklab, var(--foreground) 4%, transparent)"
+          },
+          ":where([data-side]:has(> [dir=\"rtl\"]))": {
+            "direction": "rtl"
+          },
+          ":where([data-side]:has(> [dir=\"ltr\"]))": {
+            "direction": "ltr"
+          }
+        }
       },
       "files": [
         {
-          "path": "registry/editor.css",
-          "type": "registry:file",
-          "target": "@components/editor.css"
+          "path": "registry/editor-text.ts",
+          "type": "registry:component"
         },
         {
-          "path": "registry/editor-text.ts",
+          "path": "registry/editor-states.ts",
           "type": "registry:component"
         }
       ]
@@ -549,7 +572,18 @@
         "@editor/editor-popover"
       ],
       "css": {
-        "@import \"@editor-components/math/katex.css\"": {}
+        "@import \"@editor-components/math/katex.css\"": {},
+        "@layer editor-components.base": {
+          ":where([data-node=\"math-inline\"]) .katex": {
+            "font-size": "1em !important"
+          },
+          ":where([data-node=\"math-inline\"])": {
+            "position": "relative"
+          },
+          ":where([data-node=\"math-inline\"] .katex-mathml)": {
+            "inset-block-start": "0"
+          }
+        }
       },
       "files": [
         {
@@ -902,7 +936,16 @@
           "path": "registry/embed-controls.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "css": {
+        "@layer editor-components.base": {
+          "@keyframes editor-embed-spin": {
+            "to": {
+              "rotate": "1turn"
+            }
+          }
+        }
+      }
     },
     {
       "name": "paste-menu",
@@ -1202,7 +1245,6 @@
         "@editor/block-handle",
         "@editor/block-menu",
         "@editor/block-menu-sections",
-        "@editor/comment-composer",
         "@editor/code-language-menu",
         "@editor/emoji-menu",
         "@editor/find-bar",
@@ -1246,7 +1288,42 @@
           "path": "registry/page-link-address.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "css": {
+        "@layer editor-components.base": {
+          ":where([data-slot=\"editor-content\"][data-page], [data-slot=\"page-header\"])": {
+            "--editor-page-inset": "max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2)",
+            "--editor-block-gap": "0.375rem",
+            "display": "grid",
+            "grid-template-columns": "[full-start] minmax(var(--editor-page-gutter), 1fr)\n      [wide-start] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))\n      [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))\n      [content-end] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))\n      [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end]",
+            "align-content": "start"
+          },
+          ":where([data-slot=\"editor-content\"][data-page][data-full-width], [data-slot=\"page-header\"][data-full-width])": {
+            "--editor-page-content-width": "100%"
+          },
+          ":where([data-slot=\"editor-content\"][data-page], [data-slot=\"page-header\"]) > :where(*)": {
+            "grid-column": "content",
+            "min-width": "0"
+          },
+          ":where([data-slot=\"editor-content\"][data-page], [data-slot=\"page-header\"]) > :where([data-layout=\"wide\"])": {
+            "grid-column": "wide"
+          },
+          ":where([data-slot=\"editor-content\"][data-page], [data-slot=\"page-header\"]) > :where([data-layout=\"full\"])": {
+            "grid-column": "full"
+          },
+          ":where([data-slot=\"page-cover\"])": {
+            "object-fit": "cover"
+          },
+          ":where([data-slot=\"page-icon\"]) > :where(img)": {
+            "width": "100%",
+            "height": "100%",
+            "object-fit": "cover"
+          },
+          ":where([data-slot=\"block-selection-band\"])": {
+            "background": "color-mix(in oklab, var(--primary, #2563eb) 8%, transparent)"
+          }
+        }
+      }
     },
     {
       "name": "message-composer",
@@ -1345,7 +1422,31 @@
           "path": "registry/message.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "css": {
+        "@layer editor-components.base": {
+          ":where([data-slot=\"message-caret\"])": {
+            "display": "inline-block",
+            "inline-size": "0.625em",
+            "block-size": "0.625em",
+            "margin-inline-start": "0.25em",
+            "border-radius": "9999px",
+            "background": "currentColor",
+            "vertical-align": "baseline",
+            "animation": "editor-message-caret 1.2s ease-in-out infinite"
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            ":where([data-slot=\"message-caret\"])": {
+              "animation": "none"
+            }
+          },
+          "@keyframes editor-message-caret": {
+            "50%": {
+              "opacity": "0.25"
+            }
+          }
+        }
+      }
     },
     {
       "name": "mock-chat-transport",
