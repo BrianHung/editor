@@ -12,7 +12,11 @@ Enter sends, Shift+Enter starts a new line, and ↑ in an empty box edits your l
   <ChatComposerDemo />
 </ComponentPreview>
 
-## Installation
+## Steps
+
+<Steps>
+
+<Step title="Add the parts.">
 
 <TabPanels label="Installation">
 
@@ -28,17 +32,114 @@ If the CLI asks to overwrite a component of yours, such as `dialog.tsx`, answer 
 
 <RegistryInstall items="message-composer,message,formatting-toolbar,mention-menu,autocomplete-menu,emoji-picker,link-dialog,editor-icons,sample-data" />
 
-Then copy the code above into `components/chat-composer.tsx`.
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 </TabPanel>
 
 </TabPanels>
 
-Or install the finished composer, with drafts, scheduling and its own `/` list:
+</Step>
+
+<Step title="Choose what a message can hold.">
+
+`composer()` makes Enter send and Shift+Enter start a line. `message()` gives the text its marks, blocks and mentions, and the same options draw a sent message:
+
+```tsx title="components/chat-composer.tsx"
+import { composer } from "@editor-components/composer";
+import { emojiCompletions } from "@editor-components/emoji";
+import { messageView } from "@/components/message";
+import { message, type MessageOptions } from "@/components/message-composer";
+
+const TEXT: MessageOptions = { inlineSyntax: "chat", blocks: ["list", "quote", "code"] };
+
+export const extension = [
+  composer({ attachments: true }),
+  composer.continueListOnSend(),
+  composer.editLastOnArrowUp(),
+  emojiCompletions({ rank: "shortest" }),
+  message(TEXT),
+];
+
+export const view = messageView(TEXT);
+```
+
+</Step>
+
+<Step title="Arrange the box.">
+
+`MessageComposer` lays out the text, the attachments and a footer. The formatting toolbar folds behind `Aa` until it is asked for:
+
+```tsx title="components/chat-composer.tsx"
+import type { SentMessage } from "@editor-components/composer";
+import { MessageComposer } from "@/components/message-composer";
+import { blobUpload, people } from "@/components/sample-data";
+import { FormattingToolbar, MarkButtons } from "@/components/ui/formatting-toolbar";
+import { LinkDialog } from "@/components/ui/link-dialog";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+export function ChatBox({ onSend }: { onSend: (message: SentMessage) => void }) {
+  return (
+    <MessageComposer placeholder="Message #general" onSend={onSend} upload={blobUpload}>
+      <MessageComposer.Content />
+      <MessageComposer.Attachments />
+      <MessageComposer.Footer>
+        <MessageComposer.Start>
+          <MessageComposer.Attach aria-label="Attach" />
+          <FormattingToolbar collapsible>
+            <MarkButtons marks={["strong", "em", "strike"]} />
+          </FormattingToolbar>
+        </MessageComposer.Start>
+        <MessageComposer.End>
+          <MessageComposer.Send aria-label="Send now" />
+        </MessageComposer.End>
+      </MessageComposer.Footer>
+      <MentionMenu sections={[{ items: people }]} />
+      <LinkDialog />
+    </MessageComposer>
+  );
+}
+```
+
+</Step>
+
+<Step title="Show what was sent.">
+
+Put the box in an `Editor.Root` with the extensions, and draw each sent message with `Message`:
+
+```tsx title="components/chat-composer.tsx"
+import type { SentMessage } from "@editor-components/composer";
+import type { Extension } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { useState } from "react";
+import { Message } from "@/components/message";
+
+declare const extension: Extension, view: Extension; // the second step
+declare function ChatBox(props: { onSend: (message: SentMessage) => void }): React.ReactNode; // the third
+
+export function ChatComposer() {
+  const [sent, setSent] = useState<readonly SentMessage[]>([]);
+  return (
+    <>
+      {sent.map((m, i) => (
+        <Message key={i} extensions={view} content={m.doc} />
+      ))}
+      <Editor.Root extensions={extension}>
+        <ChatBox onSend={(m) => setSent((all) => [...all, m])} />
+      </Editor.Root>
+    </>
+  );
+}
+```
+
+The demo's code above has all of it in one file, with `#` channels, the emoji picker, the full toolbar and ↑ to edit your last message.
+
+</Step>
+
+</Steps>
+
+Or install the finished composer, with drafts, scheduling and its own `/` list. It brings its own look, `slack.css`, scoped to `.style-slack`; the steps above use the neutral look, in your shadcn/ui theme:
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
-
-Set up the stylesheets once, as in [Installation](/docs/installation/). The code above uses the neutral look, in your shadcn/ui theme. The finished composer brings its own look, `slack.css`, scoped to `.style-slack`.
 
 ## What's in it
 

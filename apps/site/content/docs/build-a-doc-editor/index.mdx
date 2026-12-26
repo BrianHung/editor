@@ -12,7 +12,11 @@ Type Markdown or `/` to add blocks, drag a block by its handle, and select text 
   <DocEditorDemo />
 </ComponentPreview>
 
-## Installation
+## Steps
+
+<Steps>
+
+<Step title="Add the parts.">
 
 <TabPanels label="Installation">
 
@@ -26,17 +30,98 @@ Type Markdown or `/` to add blocks, drag a block by its handle, and select text 
 
 <RegistryInstall items="page-editor,page-header,slash-menu,block-handle,formatting-toolbar,link-popover,mention-menu,emoji-menu,comment-composer,comment-threads,sample-data" />
 
-Then copy the code above into `components/doc-editor.tsx`.
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 </TabPanel>
 
 </TabPanels>
 
-Or install the finished page, with a sidebar, top bar and outline:
+</Step>
+
+<Step title="Set up the page.">
+
+`pageSetup` gives the page its blocks and Markdown. Flat lists let any block fold into a toggle. The extensions beside it move the list keys to `⌘⌥4`–`⌘⌥7` and add comments:
+
+```tsx title="components/doc-editor.tsx"
+import { comments } from "@editor-components/comments";
+import { flatList } from "@editor-components/extensions/flat-list";
+import { heading } from "@editor-components/extensions/heading";
+import { pageSetup } from "@/components/page-editor";
+
+const setup = pageSetup({ title: "New page", placeholder: "Press / to insert blocks", lists: "flat" });
+
+const extension = [
+  heading.toggle({ level: 4 }).keys([]),
+  flatList.toggle({ kind: "task" }).keys(["Mod-Alt-4"]),
+  flatList.toggle({ kind: "toggle" }).keys(["Mod-Alt-7"]),
+  comments(),
+];
+```
+
+</Step>
+
+<Step title="Arrange the parts.">
+
+`PageEditor.Root` holds the text and the parts around it: the header, the `/`, `@` and `:` menus, the block handle and the toolbar. Comment, in the toolbar and in each block's menu, opens `CommentPopover` under the selection.
+
+```tsx title="components/doc-editor.tsx"
+import { useState } from "react";
+import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
+import { commentOnBlock, PageEditor } from "@/components/page-editor";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { PageHeader } from "@/components/ui/page-header";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+declare const sendComment: CommentHandler; // the next step
+
+export function DocEditor() {
+  const [commenting, setCommenting] = useState(false);
+  const comment = () => setCommenting(true);
+  return (
+    <PageEditor.Root>
+      <PageHeader />
+      <PageEditor.Content />
+      <SlashMenu actions />
+      <BlockHandle onComment={commentOnBlock(comment)} />
+      <BubbleToolbar onLink={openLink} onComment={comment} />
+      <MentionMenu dates />
+      <EmojiMenu />
+      <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={sendComment} />
+      <PageEditor.Controls />
+    </PageEditor.Root>
+  );
+}
+```
+
+</Step>
+
+<Step title="Keep the threads.">
+
+Sending a comment anchors it to the selected text with `comments.add`, which keeps it on its text through every edit. Your app stores the thread under the same id:
+
+```tsx title="components/doc-editor.tsx"
+import { comments } from "@editor-components/comments";
+import type { CommentHandler } from "@/components/comment-composer";
+
+const sendComment: CommentHandler = (view, message) => {
+  const id = `comment-${crypto.randomUUID()}`;
+  if (comments.add(id)(view.state, view.dispatch)) post({ id, message });
+};
+```
+
+`CommentThreads` shows each thread in the margin, beside its text. The demo's code above has all of it in one file.
+
+</Step>
+
+</Steps>
+
+Or install the finished page, with a sidebar, top bar and outline. It brings its own look, `notion.css`, scoped to `.style-notion`; the steps above use the neutral look, in your shadcn/ui theme:
 
 <PackageManagers dlx="shadcn@latest add @editor/notion-page" />
-
-Set up the stylesheets once, as in [Installation](/docs/installation/). The code above uses the neutral look, in your shadcn/ui theme. The finished page brings its own look, `notion.css`, scoped to `.style-notion`.
 
 ## What's in it
 
