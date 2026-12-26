@@ -481,7 +481,7 @@ try {
           .split("\n")
           .flatMap((line) => /^│ │ ([-+].*)$/.exec(line)?.slice(1) ?? [])
           .filter((line) => !/^(?:---|\+\+\+) [ab]\//.test(line) && line.slice(1).trim());
-        if (theirs.has(file) && changed.every((line) => line.slice(1).trim() === '"use client"')) upstream.add(file);
+        if (theirs.has(file) && changed.length && changed.every((line) => line.slice(1).trim() === '"use client"')) upstream.add(file);
         else asked.push(`${name}: ${file}\n    ${changed.join("\n    ")}`);
       }
     }
