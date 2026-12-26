@@ -247,8 +247,17 @@ export const editorText = [
       "list-marker": ({ attrs }) =>
         cn(
           "absolute start-0 flex justify-center w-6 py-0.75",
-          attrs.kind === "bullet" && "block list-none start-0.5 before:block before:text-center before:content-[counter(list-item,var(--list-bullet))] before:-mt-[0.5px] before:[font:24px/1_Arial,sans-serif]",
-          attrs.kind === "ordered" && "block list-none start-0.5 before:block before:text-center before:content-[counter(editor-list,var(--list-number))_'.'] before:tabular-nums",
+          attrs.kind === "bullet" &&
+            cn(
+              "block list-none start-0.5 before:block before:text-center",
+              "before:content-[counter(list-item,var(--list-bullet))] before:-mt-[0.5px]",
+              "before:[font:24px/1_Arial,sans-serif]",
+            ),
+          attrs.kind === "ordered" &&
+            cn(
+              "block list-none start-0.5 before:block before:text-center",
+              "before:content-[counter(editor-list,var(--list-number))_'.'] before:tabular-nums",
+            ),
           attrs.kind === "task" && "start-0.5 justify-center",
         ),
       // A flat list's item (`flatList`): its marker, then its blocks.

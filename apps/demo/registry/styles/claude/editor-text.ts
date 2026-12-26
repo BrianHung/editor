@@ -191,7 +191,11 @@ export const editorText = [
         cn(
           "absolute start-0 flex justify-center w-(--list-indent,2.5em) marker:tabular-nums",
           attrs.kind === "bullet" && "list-item start-(--list-indent,2.5em) w-0 list-outside list-(--list-bullet)",
-          attrs.kind === "ordered" && "list-item start-(--list-indent,2.5em) w-0 list-outside marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
+          attrs.kind === "ordered" &&
+            cn(
+              "list-item start-(--list-indent,2.5em) w-0 list-outside",
+              "marker:content-[counter(editor-list,var(--list-number,decimal))_'._']",
+            ),
           attrs.kind === "task" && "start-[0.625em] justify-start w-auto",
         ),
       // A flat list's item (`flatList`): its marker, then its blocks.
