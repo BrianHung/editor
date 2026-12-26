@@ -44,7 +44,7 @@
 //
 // The apps are independent, so `--jobs <n>` makes that many at once (3: most of an app's time is
 // waiting on installs and builds, which three share a laptop's cores and a CI runner's four with),
-// the longest first, and every command is bounded by `--step-minutes` (5): one that hangs (a
+// the longest first, and every command is bounded by `--step-minutes` (10): one that hangs (a
 // stalled download, a prompt) fails, naming itself, instead of running out the CI job. What npm
 // answers is kept for the run (`startRegistry`'s `cache`), so each package's metadata and tarball
 // crosses the network once, whichever app and package manager asks. The time each app took is
@@ -70,7 +70,7 @@ const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const shadcnBin = join(root, "node_modules/.bin/shadcn");
 const jobs = Number(option("--jobs") ?? 3);
-const stepMinutes = Number(option("--step-minutes") ?? 5);
+const stepMinutes = Number(option("--step-minutes") ?? 10);
 /** Runs at most `n` of the tasks it is given at once, each as a slot frees. */
 const limit = (n) => {
   let running = 0;
@@ -298,6 +298,8 @@ try {
       if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
     });
+    // Stopped at the limit, a CLI may catch the signal and exit 0 with its work half done (an install cut off).
+    if (Date.now() - started >= timeout) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
     if (!quiet) process.stdout.write(`\n${where}$ ${line} (${((Date.now() - started) / 1000).toFixed(0)}s)\n${stdout}${stderr}`);
     if (/ERESOLVE|Could not resolve dependency|Failed to install|ERR_PNPM|error: .*failed to resolve/i.test(stdout + stderr))
       throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
