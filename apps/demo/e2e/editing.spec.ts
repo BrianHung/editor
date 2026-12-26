@@ -216,15 +216,15 @@ test("the toolbar floats over the selection and toggles bold", { tag: "@landing"
   await page.keyboard.press("ControlOrMeta+b");
   await expect(text.locator("strong")).toHaveCount(0);
 
-  // From the keyboard: Alt+F10 goes into the toolbar, the arrows along it, Escape back to the text.
+  // From the keyboard: Alt+F10 goes into the panel, ↑ and ↓ along it, Escape back to the text.
   const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
   await page.keyboard.press("Alt+F10");
   const turnInto = toolbar.getByRole("button", { name: /^Turn into/ });
   await expect(turnInto).toBeFocused();
   await expect(toolbar.getByRole("group", { name: "Text style" })).toBeVisible();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await expect(toolbar.getByRole("button", { name: "Color" })).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await page.getByRole("menuitemradio", { name: "Heading 2", exact: true }).click();
   await expect(text.locator("h2")).toHaveText("make this bold");

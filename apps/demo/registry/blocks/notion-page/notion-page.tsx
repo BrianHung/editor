@@ -186,7 +186,6 @@ function Page({
         <CommentPopover
           open={commenting}
           onOpenChange={setCommenting}
-          align="center"
           sideOffset={4}
           layout="row"
           leading={<Avatar name={lastEdited().name} size={24} />}

@@ -113,13 +113,35 @@ function EditorMenu({ modal = false, escapeTo, onOpenChange, ...props }: EditorM
  * Your `DropdownMenuTrigger`. One that opens on hover waits for the pointer to move: a browser sends a
  * still pointer a move when what is under it changes, so a toolbar coming up under it would open it.
  */
-function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof DropdownMenuTrigger>) {
+/**
+ * In a toolbar that runs down (a panel), the key that opens a trigger's menu: the arrow across it,
+ * toward where the menu opens. Elsewhere none, and ↓ opens it as Base UI's does.
+ */
+function acrossKey(trigger: HTMLElement): string | null {
+  const toolbar = trigger.closest("[role=toolbar]");
+  if (toolbar?.getAttribute("aria-orientation") !== "vertical") return null;
+  return getComputedStyle(trigger).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+}
+
+function EditorMenuTrigger({ onMouseMove, onKeyDown, ...props }: ComponentProps<typeof DropdownMenuTrigger>) {
   return (
     <DropdownMenuTrigger
       data-slot="editor-menu-trigger"
       onMouseMove={(event) => {
         if (props.openOnHover && !event.movementX && !event.movementY) event.preventBaseUIHandler();
         onMouseMove?.(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        const across = acrossKey(event.currentTarget);
+        if (!across) return;
+        // In a panel ↑ and ↓ move between its rows, which the toolbar does; the arrow across opens the menu, as Enter does.
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") event.preventBaseUIHandler();
+        else if (event.key === across) {
+          event.preventBaseUIHandler();
+          event.preventDefault();
+          event.currentTarget.click();
+        }
       }}
       {...props}
     />

@@ -2,8 +2,8 @@
 
 import { composer, type SentMessage } from "@editor-components/composer";
 import type { Composer } from "@editor-components/composer/react";
-import { type Extension, phrases } from "@editor-components/core";
-import { Editor, rangeAnchor, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
+import { type Extension, isDOMElement, phrases } from "@editor-components/core";
+import { type DocRange, Editor, rangeAnchor, useEditorState, useEditorView, usePhrase, type VirtualAnchor } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useMemo } from "react";
@@ -124,12 +124,34 @@ export interface CommentPopoverProps
 }
 
 /**
+ * The selection's lines from the start of the text column, its top-level block's edge: a box that
+ * lines up with its start sits under the text, as Notion's does, not under wherever the selection began.
+ */
+function columnAnchor(view: EditorView, range: DocRange): VirtualAnchor {
+  const lines = rangeAnchor(view, range);
+  return {
+    contextElement: lines.contextElement,
+    getBoundingClientRect: () => {
+      const rect = lines.getBoundingClientRect();
+      if (view.isDestroyed) return rect;
+      const $from = view.state.doc.resolve(Math.min(range.from, view.state.doc.content.size));
+      const block = $from.depth > 0 ? view.nodeDOM($from.before(1)) : null;
+      if (!isDOMElement(block)) return rect;
+      const column = block.getBoundingClientRect();
+      return getComputedStyle(block).direction === "rtl"
+        ? new DOMRect(rect.left, rect.top, column.right - rect.left, rect.height)
+        : new DOMRect(column.left, rect.top, rect.right - column.left, rect.height);
+    },
+  };
+}
+
+/**
  * A comment box in a popover under the editor's selection. It takes focus as it opens, so what is
  * typed next is the comment, and the selected text is drawn as commented. Enter sends and
  * Shift+Enter starts a line; a send or Escape closes it and puts focus back in the text, and a click
  * away closes it and leaves focus where the click put it. `layout`, `leading`, `actions` and
  * `children` (its menus) are `CommentComposer`'s; the rest go to `EditorPopoverContent`, which lines
- * up with the selection's start (`align`) 8px under it (`sideOffset`), 24rem wide, kept
+ * up with the text column's start (`align`) 8px under the selection (`sideOffset`), 24rem wide, kept
  * inside the text (`collisionBoundary`).
  */
 export function CommentPopover({
@@ -152,7 +174,7 @@ export function CommentPopover({
   const words = useEditorPhrases();
   // In the page's words; the box's editor reads it as it mounts, each time the popover opens.
   const extension = useMemo(() => [composer(), message(), words], [words]);
-  const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
+  const anchor = useMemo(() => (open && view ? columnAnchor(view, view.state.selection) : null), [open, view]);
   // The text the comment is on is drawn as commented while the box is open.
   useEffect(() => {
     if (!open || !view) return;

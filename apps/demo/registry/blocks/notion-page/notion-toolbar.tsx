@@ -403,7 +403,14 @@ export function NotionToolbar({
   const say = usePhrase();
   const panel = useRef<HTMLDivElement>(null);
   return (
-    <BubbleToolbar ref={panel} placement="after" className={cn("w-[192px] flex-col items-stretch gap-0", className)} onComment={onComment} {...props}>
+    <BubbleToolbar
+      ref={panel}
+      placement="after"
+      orientation="vertical"
+      className={cn("w-[192px] flex-col items-stretch gap-0", className)}
+      onComment={onComment}
+      {...props}
+    >
       <Panel.Provider value={panel}>
         <BlockMenu
           label="Turn into"

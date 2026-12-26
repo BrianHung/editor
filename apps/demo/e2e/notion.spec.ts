@@ -258,6 +258,17 @@ test("the selection panel opens after the selection's end", async ({ page }) => 
   const box = await positioned(bar);
   expect(box.x - end.right).toBeCloseTo(16, 0);
   expect(box.y - end.bottom).toBeCloseTo(16, 0);
+  // A panel runs down: ↓ goes to the next row, and → opens Turn into
+  await expect(bar).toHaveAttribute("aria-orientation", "vertical");
+  await page.keyboard.press("Alt+F10");
+  await page.keyboard.press("ArrowDown");
+  await expect(bar.getByRole("button", { name: "Color" })).toBeFocused();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitemradio", { name: /^Text/ })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
   // "More" holds the marks the grid has no room for.
   await bar.getByRole("button", { name: "More formatting" }).click();
   await page.getByRole("menuitem", { name: /^Superscript/ }).click();
@@ -469,6 +480,10 @@ test("a sent comment keeps its thread in the margin", { tag: "@landing" }, async
   // A comment counts in the margin once it is posted, not while it is written.
   const margin = scene.getByRole("group", { name: "Comments in the margin" });
   const count = margin.getByRole("button", { name: "1 comment" });
+  // The box lines up with the text column, not with where the selection starts.
+  const box = (await positioned(page.locator("[data-slot=comment-popover]")))!;
+  const column = (await text.locator("p", { hasText: "worth a word" }).boundingBox())!;
+  expect(box.x).toBeCloseTo(column.x, 0);
   await page.keyboard.type("Which word?");
   await expect(count).toHaveCount(0);
   await page.keyboard.press("Enter");
