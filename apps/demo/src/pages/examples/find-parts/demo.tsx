@@ -1,10 +1,17 @@
 import { basicSetup } from "@editor-components/basic";
+import { decorationAttributes } from "@editor-components/core";
 import { find } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 import { editorText } from "@/components/editor-text";
 
-const extension = [basicSetup(), editorText, find()];
+// The matches, by the names find draws them with.
+const matches = decorationAttributes.of({
+  "search-match": { class: "bg-yellow-100 dark:bg-yellow-900" },
+  "search-match-active": { class: "bg-yellow-300 dark:bg-yellow-700" },
+});
+
+const extension = [basicSetup(), editorText, find(), matches];
 
 const button = "rounded px-1.5 py-0.5 text-xs hover:bg-muted data-selected:bg-foreground data-selected:text-background data-disabled:opacity-40";
 
@@ -44,10 +51,7 @@ export function FindPartsDemo() {
     >
       <div className="flex w-full max-w-xl flex-col gap-2">
         <FindBar />
-        <Editor.Content
-          aria-label="Find parts demo"
-          className="rounded-lg border p-4 [&_.ProseMirror-active-search-match]:bg-yellow-300 [&_.ProseMirror-search-match]:bg-yellow-100 dark:[&_.ProseMirror-active-search-match]:bg-yellow-700 dark:[&_.ProseMirror-search-match]:bg-yellow-900"
-        />
+        <Editor.Content aria-label="Find parts demo" className="rounded-lg border p-4" />
       </div>
     </Editor.Root>
   );

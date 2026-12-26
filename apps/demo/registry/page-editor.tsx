@@ -14,11 +14,10 @@ import { EmbedControls } from "@/components/ui/embed-controls";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { DatePicker } from "@/components/ui/date-picker";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
-import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { FindBar } from "@/components/ui/find-bar";
 import { FilePicker } from "@/components/ui/file-block";
 import { ImageControls } from "@/components/ui/image-controls";
 import { PasteMenu } from "@/components/ui/paste-menu";
-import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion, openLink } from "@/components/ui/link-popover";
 import { LinkPreview } from "@/components/ui/link-preview";
@@ -73,10 +72,10 @@ function Root({ setup = defaultPage, extensions, ...props }: PageEditorRootProps
   return <Editor.Root extensions={extensions ? [setup, extensions] : setup} {...props} />;
 }
 
-/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
-function Content({ className, "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
+/** The page's text, "Page text" to a screen reader unless labelled; its slot is `editor-content`, which the content's styles read. */
+function Content({ "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
   const say = usePhrase();
-  return <Editor.Content aria-label={label ?? say("Page text")} className={cn(findHighlights, className)} {...props} />;
+  return <Editor.Content aria-label={label ?? say("Page text")} {...props} />;
 }
 
 /** Props for `PageEditor.Controls`. */

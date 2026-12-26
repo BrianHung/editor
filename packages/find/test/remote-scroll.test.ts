@@ -21,7 +21,7 @@ test("peer typing doesn't scroll back to the current match", () => {
   requestMeasure.flush(view);
   // The match is far below; the person scrolled away from it on purpose, focus in the find bar.
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    return (this as HTMLElement).classList?.contains("ProseMirror-active-search-match")
+    return (this as HTMLElement).dataset?.searchMatch === "active"
       ? ({ top: 5000, bottom: 5020, left: 0, right: 10 } as DOMRect)
       : ({ top: 0, bottom: 800, left: 0, right: 1000 } as DOMRect);
   });

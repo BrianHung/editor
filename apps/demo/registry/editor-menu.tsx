@@ -27,7 +27,7 @@ export const menuSurface =
 
 /**
  * How a menu opens: a fade, which a style times by `cn-editor-menu-enter`. Opened by the keys
- * (`data-instant`, Base UI's) it fades without growing, as Notion's ⌘/ does; with reduced motion it
+ * (`data-instant`, Base UI's) it fades without growing, so it shows where it opens; with reduced motion it
  * is there at once. It closes at once, as nothing changes as it ends.
  */
 export const menuEnter =

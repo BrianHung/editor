@@ -49,6 +49,8 @@ const decorations: Record<string, string> = {
     "editor:rounded-[max(0px,calc(var(--radius)-6px))] editor:[clip-path:none]",
     "editor:[box-shadow:inset_0_0_0_100vmax_var(--editor-selected)]",
   ),
+  // ProseMirror's drop cursor, for text and files, whose look init.css gives this class
+  "drop-cursor": "editor-drop-cursor",
   "toc-target": "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-primary/12",
   // a search's text and the completion after it, as the text around them
   "autocomplete-query": cn(
@@ -214,26 +216,28 @@ export const editorText = [
             ),
           attrs.kind === "task" && "justify-start w-auto start-[calc(28px-1em-8px)]",
         ),
+      // A flat list's blocks, its `list-content` part, drawn as its item's kind and state.
+      "list-content": ({ attrs }) =>
+        cn(
+          attrs.kind === "plain" && "[&>:not(:first-child)]:ms-7",
+          attrs.kind === "ordered" && "[contain:style]",
+          attrs.checked && "[&>:first-child]:text-muted-foreground [&>:first-child]:line-through",
+          attrs.kind === "toggle" && "[&>:first-child]:relative [&>:first-child+*]:mt-0",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
           "relative ps-7 [[data-slot=list-content]>&]:mt-0.5 [[data-node=list]+&]:mt-0.5",
           "not-data-in:data-after:data-list-kind:mt-0.5",
           "data-[list-kind=plain]:ps-0",
-          "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-7",
           // numbers count from the first of a run, or from the number it starts at
           "data-[list-kind=ordered]:[counter-increment:editor-list]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
           "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
           "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
           "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           // a task's box, and its text struck through once done
           "data-[list-kind=task]:ps-[calc(28px+--spacing(2)-8px)]",
-          "data-list-checked:[&>[data-slot=list-content]>:first-child]:text-muted-foreground",
-          "data-list-checked:[&>[data-slot=list-content]>:first-child]:line-through",
-          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",
-          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child+*]:mt-0",
           // a flat list's item passes its markers on from its content, which holds a list in it
           attrs.kind === "bullet" &&
             cn(

@@ -14,11 +14,14 @@ import {
   transactionListener,
   skipHistory,
   scrollerOf,
+  decorationAttributes,
+  decorationAttributesOf,
+  ViewPlugin,
 } from "@editor-components/core";
 import { findNext, findPrev, search, getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import { isRemoteTransaction } from "@editor-components/core/binding";
-import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
-import type { DecorationSet, EditorView } from "prosemirror-view";
+import { type EditorState, Plugin, PluginKey, type Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
 /** How a query is matched. */
 export interface FindQuery {
@@ -145,37 +148,51 @@ const searchQuery = ({ query, options, replacement }: PluginState) =>
 
 /**
  * Whether `element` is out of view: outside the window, or outside its scroller less that
- * scroller's scroll padding, where a find bar over the text keeps its space. A layout read.
+ * scroller's scroll padding, or under `cover`, a find bar over the text. A layout read.
  */
-function outOfView(element: Element): boolean {
+function outOfView(element: Element, cover: Element | null): boolean {
   const box = element.getBoundingClientRect();
   const doc = element.ownerDocument.documentElement;
   const scroller = scrollerOf(element);
   const port = (scroller ?? doc).getBoundingClientRect();
   const padding = element.ownerDocument.defaultView?.getComputedStyle(scroller ?? doc);
   if (!padding) return false;
-  const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
+  const padded = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
+  const top = cover ? Math.max(padded, cover.getBoundingClientRect().bottom + COVER_GAP) : padded;
   const bottom = Math.min(scroller ? port.bottom : doc.clientHeight, doc.clientHeight) - (Number.parseFloat(padding.scrollPaddingBottom) || 0);
   return box.top < top || box.bottom > bottom || box.left < 0 || box.right > doc.clientWidth;
 }
+
+/** The room kept between a find bar over the text and the match brought into view under it, in pixels. */
+const COVER_GAP = 16;
+
+/** What covers the text while find is open, by editor: a find bar over it (`find.cover`). */
+class Cover {
+  element: Element | null = null;
+  destroy() {}
+}
+const covers = ViewPlugin.define(() => new Cover(), { name: "findCover" });
+
+/** The selected match as drawn, by its `data-search-match`. */
+const selectedMatch = (view: EditorView) => view.dom.querySelector("[data-search-match=active]");
 
 /** In the view's next measure, scroll the selected match into the middle of what scrolls it, unless it is in view there already. */
 const reveal = (view: EditorView) =>
   requestMeasure(view, {
     key: reveal,
     read: (view) => {
-      const match = view.dom.querySelector(".ProseMirror-active-search-match");
-      return match && outOfView(match) ? match : null;
+      const match = selectedMatch(view);
+      return match && outOfView(match, covers.get(view)?.element ?? null) ? match : null;
     },
     write: (match) => match?.scrollIntoView?.({ block: "center", inline: "nearest" }),
   });
 
 /**
- * Whether find is open, and its query and options. The matching, the marks and the replacing are
- * prosemirror-search's `search()` plugin, which `find` adds next to it. A selected match is
- * brought into view below a find bar over the text, which keeps its height as its scroller's scroll
- * padding: while the bar has focus, ProseMirror doesn't scroll to the selection, so this does, and
- * while the text has it (⌘G), this scrolls in ProseMirror's place, which knows no scroll padding.
+ * Whether find is open, and its query and options. The matching and the replacing are
+ * prosemirror-search's `search()` plugin, which `find` adds next to it; the matches are drawn here.
+ * A selected match is brought into view below a find bar over the text (`find.cover`): while the
+ * bar has focus, ProseMirror doesn't scroll to the selection, so this does, and while the text has it
+ * (⌘G), this scrolls in ProseMirror's place, which knows nothing of the bar.
  */
 function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
@@ -188,8 +205,9 @@ function findPlugin(): Plugin<PluginState> {
       },
     },
     props: {
+      decorations: drawnMatches,
       handleScrollToSelection(view) {
-        if (!key.getState(view.state)?.open || !view.dom.querySelector(".ProseMirror-active-search-match")) return false;
+        if (!key.getState(view.state)?.open || !selectedMatch(view)) return false;
         reveal(view);
         return true;
       },
@@ -204,6 +222,39 @@ const revealSelectedMatch = transactionListener.of(({ view, transactions, startS
 });
 
 const matchCache = new WeakMap<DecorationSet, readonly FindMatch[]>();
+
+/**
+ * prosemirror-search's plugin without its drawing, which gives the matches classes of its own: find
+ * draws them instead (`drawnMatches`), by name, for `decorationAttributes` to style.
+ */
+function searching(): Plugin {
+  const { spec } = search();
+  const { decorations: _drawn, ...props } = spec.props ?? {};
+  return new Plugin({ ...spec, props });
+}
+
+const drawnCache = new WeakMap<DecorationSet, { selection: Selection; attrs: object; set: DecorationSet }>();
+
+/**
+ * The matches as find draws them: each a `search-match` decoration, `data-search-match`, and the
+ * selected one `search-match-active`, `data-search-match="active"`. Made again only when the matches,
+ * the selection or the attributes change.
+ */
+function drawnMatches(state: EditorState): DecorationSet {
+  const highlights = getMatchHighlights(state);
+  const attrs = decorationAttributes.get(state);
+  const last = drawnCache.get(highlights);
+  if (last?.selection.eq(state.selection) && last.attrs === attrs) return last.set;
+  const match = decorationAttributesOf(state, "search-match", { "data-search-match": "" });
+  const active = decorationAttributesOf(state, "search-match-active", { "data-search-match": "active" });
+  const { from, to } = state.selection;
+  const set = DecorationSet.create(
+    state.doc,
+    matchesOf(state).map((m) => Decoration.inline(m.from, m.to, m.from === from && m.to === to ? active : match)),
+  );
+  drawnCache.set(highlights, { selection: state.selection, attrs, set });
+  return set;
+}
 
 /** The matches prosemirror-search has marked, in document order. */
 function matchesOf(state: EditorState): readonly FindMatch[] {
@@ -320,15 +371,17 @@ const findNextMatch = Command.define({ name: "findNext", keys: ["Mod-g"], prec: 
 const findPrevMatch = Command.define({ name: "findPrevious", keys: ["Shift-Mod-g"], prec: Prec.default, fallback: findPrev });
 
 /**
- * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
- * (`.ProseMirror-search-match`, and `.ProseMirror-active-search-match` on the selected one), and
+ * Find and replace, on prosemirror-search: whether find is open, the matches drawn in the text (the
+ * decorations `search-match`, `data-search-match`, and `search-match-active`, `data-search-match="active"`
+ * on the selected one, which `decorationAttributes` style), and
  * its keys: ⌘F opens find, ⌘G and ⇧⌘G select the next and previous match, and Escape closes it.
  * Each is a named command: `find.open.keys(["Mod-Shift-f"])` moves one. `listeners` hear find
  * open, close and change its query, with why, and can cancel it.
  */
 export function find(listeners: FindListeners = {}): Extension {
   return [
-    plugin.compute([], () => [findPlugin(), search()]),
+    plugin.compute([], () => [findPlugin(), searching()]),
+    covers,
     findListener(listeners),
     revealSelectedMatch,
     openFind.keyBinding,
@@ -358,6 +411,20 @@ find.listener = findListener;
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 find.close = closeFind;
+
+/**
+ * Keep the matches of `view` brought into view below `element`, a find bar over the text, until the
+ * returned function is called; `Find.Root` does this for its own element. It brings the selected
+ * match out from under the bar now.
+ */
+find.cover = (view: EditorView, element: Element): (() => void) => {
+  const at = covers.get(view);
+  if (at) at.element = element;
+  reveal(view);
+  return () => {
+    if (at?.element === element) at.element = null;
+  };
+};
 
 /**
  * Replace the selected match with find's replacement (`find.setReplacement`), then select the next;

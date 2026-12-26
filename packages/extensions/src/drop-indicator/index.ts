@@ -1,4 +1,15 @@
-import { attributesOf, effectsIn, isDOMElement, plugin, setAttributes, skipHistory, StateEffect, ViewPlugin, type Extension } from "@editor-components/core";
+import {
+  attributesOf,
+  decorationAttributes,
+  effectsIn,
+  isDOMElement,
+  plugin,
+  setAttributes,
+  skipHistory,
+  StateEffect,
+  ViewPlugin,
+  type Extension,
+} from "@editor-components/core";
 import { Fragment, type Node, Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
@@ -237,21 +248,31 @@ const indicators = ViewPlugin.define((view) => new DropIndicator(view), { name: 
 let made: Extension | undefined;
 
 /**
+ * ProseMirror's drop cursor, its class from `decorationAttributes`' `"drop-cursor"` entry: a class is
+ * the one hook prosemirror-dropcursor gives its element, which no attribute can be put on.
+ */
+const dropCursorPlugin = plugin.compute([decorationAttributes], (ctx) =>
+  dropCursor({ color: false, width: 2, class: ctx.facet(decorationAttributes)["drop-cursor"]?.class ?? "" }),
+);
+
+/**
  * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
- * where `blockDrop` puts them, and ProseMirror's drop cursor for text and files.
+ * where `blockDrop` puts them, and ProseMirror's drop cursor for text and files, styled by the
+ * `"drop-cursor"` entry of `decorationAttributes`.
  */
 export function dropIndicator(): Extension {
-  return (made ??= plugin.of([
-    nestTarget,
-    new Plugin({
-      view: indicators.view,
-      props: {
-        // From the blocks as dragged, which the line was decided for, not the `slice` given here,
-        // which `transformPasted` has reshaped as for a paste.
-        handleDrop: (view, _event, _slice, moved) => indicators.get(view)?.drop(view, moved) ?? false,
-      },
-    }),
-    // A class, the one hook prosemirror-dropcursor gives its element: no data-slot can be put on it.
-    dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
-  ]));
+  return (made ??= [
+    plugin.of([
+      nestTarget,
+      new Plugin({
+        view: indicators.view,
+        props: {
+          // From the blocks as dragged, which the line was decided for, not the `slice` given here,
+          // which `transformPasted` has reshaped as for a paste.
+          handleDrop: (view, _event, _slice, moved) => indicators.get(view)?.drop(view, moved) ?? false,
+        },
+      }),
+    ]),
+    dropCursorPlugin,
+  ]);
 }

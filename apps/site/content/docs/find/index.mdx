@@ -70,19 +70,19 @@ Set up the stylesheets once, as [Installation](/docs/installation/) describes.
 import { Editor } from "@editor-components/react";
 import { basicSetup } from "@editor-components/basic";
 import { find } from "@editor-components/find";
-import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { FindBar } from "@/components/ui/find-bar";
 
 const extension = [basicSetup(), find()];
 ```
 
 ```tsx
 <Editor.Root extensions={extension}>
-  <Editor.Content aria-label="Page text" className={findHighlights} />
+  <Editor.Content aria-label="Page text" />
   <FindBar />
 </Editor.Root>
 ```
 
-`findHighlights` colors matches, which have the class `ProseMirror-search-match`; the selected one has `ProseMirror-active-search-match`.
+`FindBar` colors the matches. Each is the decoration `search-match`, with `data-search-match`, and the selected one `search-match-active`, with `data-search-match="active"`: give them a look of your own with `decorationAttributes`. While open, the bar keeps the selected match in view below it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.findKeys} />
 

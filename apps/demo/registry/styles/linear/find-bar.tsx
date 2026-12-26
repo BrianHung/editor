@@ -1,11 +1,11 @@
 // linear's copy of registry/find-bar.tsx, written by `npm run build:styles` from it and registry/styles/linear.ts: edit those.
 "use client";
 
-import { scrollerOf } from "@editor-components/core";
+import { decorationAttributes, scrollerOf } from "@editor-components/core";
 import { Find, useFind } from "@editor-components/find/react";
-import { useEditorView, usePhrase } from "@editor-components/react";
+import { useEditorView, useExtension, usePhrase } from "@editor-components/react";
 import { bubbleMenu } from "@editor-components/toolbar";
-import { useMemo, useState, useLayoutEffect } from "react";
+import { useMemo, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuTrigger } from "@/registry/styles/linear/editor-menu";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
@@ -15,14 +15,13 @@ import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
- * Marks for the matches in the text: put it on `Editor.Content`. Every match gets a tint of the
- * accent; the current one a stronger tint and an outline.
+ * The matches in the text, which the bar brings with it (`decorationAttributes`): every match a
+ * tint of the accent, the current one a stronger tint and an outline.
  */
-export const findHighlights = cn(
-  "cn-find-bar-highlights [&_.ProseMirror-search-match]:rounded-xs [&_.ProseMirror-search-match]:bg-primary/15",
-  "cn-find-bar-highlights-accent [&_.ProseMirror-active-search-match]:rounded-xs [&_.ProseMirror-active-search-match]:bg-primary/25",
-  "cn-find-bar-highlights-2 [&_.ProseMirror-active-search-match]:outline-1 [&_.ProseMirror-active-search-match]:outline-primary/60",
-);
+const matchLook = decorationAttributes.of({
+  "search-match": { class: "cn-find-bar-match rounded-xs bg-primary/15" },
+  "search-match-active": { class: "cn-find-bar-match-active rounded-xs bg-primary/25 outline-1 outline-primary/60" },
+});
 
 const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regexp"; label: string; icon: EditorIcon }[] = [
   { option: "caseSensitive", label: "Match case", icon: EditorIcons.matchCase },
@@ -47,9 +46,8 @@ const input = "h-full px-2 py-0 text-base sm:text-sm md:text-sm [&::-webkit-sear
 /**
  * Find and replace in `EditorPopoverContent` at the top right of the frame the text scrolls in, open
  * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
- * it. It stays open while you click in the text, and Escape closes it. Needs `find()`; put
- * `findHighlights` on `Editor.Content` to see the matches. In shadcn's popover colors,
- * 8px in from the frame's corner.
+ * it. It stays open while you click in the text, and Escape closes it. Needs `find()`, and colors
+ * the matches it finds. In shadcn's popover colors, 8px in from the frame's corner.
  */
 export type FindBarProps = EditorPopoverContentProps & {
   /** Whether it offers Replace and Replace all. Default true. */
@@ -62,8 +60,7 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
   const { anchor } = find;
   const { corner, frame } = useFrameCorner(anchor);
   useQuietToolbar(find);
-  const [popup, setPopup] = useState<HTMLElement | null>(null);
-  useMatchesBelow(find.open ? popup : null, anchor);
+  useExtension(matchLook);
   const say = usePhrase();
   return (
     <Popover
@@ -75,7 +72,6 @@ export function FindBar({ replace = true, className, ...props }: FindBarProps) {
     >
       <EditorPopoverContent
         data-slot="find-bar"
-        ref={setPopup}
         anchor={corner}
         side="bottom"
         align="end"
@@ -154,29 +150,6 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
       if (!view.isDestroyed && selection.from === from && selection.to === to) bubbleMenu.close(view.state, view.dispatch);
     });
   }, [from, to, view]);
-}
-
-/**
- * While the bar is open, what scrolls the text keeps its height as scroll padding, so a match is
- * brought into view below the bar rather than under it.
- */
-function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
-  useLayoutEffect(() => {
-    const scroller = popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
-    if (!popup || !scroller) return;
-    const before = scroller.style.scrollPaddingTop;
-    const fit = () => {
-      scroller.style.scrollPaddingTop = `${popup.offsetHeight + 16}px`;
-      scroller.querySelector(".ProseMirror-active-search-match")?.scrollIntoView({ block: "nearest" });
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(popup);
-    return () => {
-      observer.disconnect();
-      scroller.style.scrollPaddingTop = before;
-    };
-  }, [popup, anchor]);
 }
 
 /**

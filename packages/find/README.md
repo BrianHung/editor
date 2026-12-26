@@ -65,12 +65,18 @@ The current match is the selection. Next and previous select a match, wrap aroun
 
 ## Matches
 
-Each match has the class `ProseMirror-search-match`. The selected one has `ProseMirror-active-search-match` instead.
+Each match is a decoration named `search-match`, with `data-search-match`. The selected one is `search-match-active` instead, with `data-search-match="active"`. Give them their look with `decorationAttributes`:
 
-```css
-.ProseMirror-search-match { background: color-mix(in oklab, Highlight 25%, transparent); }
-.ProseMirror-active-search-match { background: color-mix(in oklab, Highlight 40%, transparent); }
+```ts
+import { decorationAttributes } from "@editor-components/core";
+
+const matches = decorationAttributes.of({
+  "search-match": { class: "bg-yellow-100" },
+  "search-match-active": { class: "bg-yellow-300" },
+});
 ```
+
+A find bar over the text calls `find.cover(view, element)` while it is open, so a match brought into view lands below it. `Find.Root` does this for its own element.
 
 Matches stay within a block.
 

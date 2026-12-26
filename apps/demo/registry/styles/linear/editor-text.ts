@@ -51,6 +51,8 @@ const decorations: Record<string, string> = {
     "editor:rounded-[max(0px,calc(var(--radius)-6px))] editor:[clip-path:none]",
     "editor:[box-shadow:inset_0_0_0_100vmax_var(--editor-selected)]",
   ),
+  // ProseMirror's drop cursor, for text and files, whose look init.css gives this class
+  "drop-cursor": "editor-drop-cursor",
   "toc-target": "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-primary/12",
   // a search's text and the completion after it, as one chip
   // a mention's search sits in the line, where a command's stands out of it
@@ -224,6 +226,14 @@ export const editorText = [
             ),
           attrs.kind === "task" && "justify-start w-auto",
         ),
+      // A flat list's blocks, its `list-content` part, drawn as its item's kind and state.
+      "list-content": ({ attrs }) =>
+        cn(
+          attrs.kind === "plain" && "[&>:not(:first-child)]:ms-6",
+          attrs.kind === "ordered" && "[contain:style]",
+          attrs.checked && "[&>:first-child]:opacity-65",
+          attrs.kind === "toggle" && "[&>:first-child]:relative [&>:first-child+*]:mt-0",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: ({ attrs }) =>
         cn(
@@ -237,20 +247,15 @@ export const editorText = [
           "data-[list-kind=task]:[[data-node=list]:not([data-in],[data-list-kind=task])+&]:mt-4",
           "data-[list-kind=toggle]:[[data-node=list]:not([data-in],[data-list-kind=toggle])+&]:mt-4",
           "data-[list-kind=plain]:ps-0",
-          "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-6",
           // a bullet drawn as text, centered in the indent; a number is the marker's own, outside it
           // numbers count from the first of a run, or from the number it starts at
           "data-[list-kind=ordered]:[counter-increment:editor-list]",
-          "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
           "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
           "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
           "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           "data-list-order:[:not([data-list-kind=ordered])+&]:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
           // a task's box, and its text dimmed once done
           "data-[list-kind=task]:ps-6",
-          "data-list-checked:[&>[data-slot=list-content]>:first-child]:opacity-65",
-          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",
-          "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child+*]:mt-0",
           // a flat list's item passes its markers on from its content, which holds a list in it
           attrs.kind === "bullet" &&
             cn(bullets, "*:[--list-bullet-in-1:var(--list-bullet-1)] *:[--list-bullet-in-2:var(--list-bullet-2)]",

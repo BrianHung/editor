@@ -24,8 +24,8 @@ test("matches are marked; next and previous wrap", () => {
   expect(press("Mod-f")).toBe(true);
   run(find.setQuery("cat"));
   expect(found(view.state)).toEqual({ all: ["cat", "Cat", "cat"], current: "cat" });
-  expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
-  expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
+  expect(view.dom.querySelectorAll("[data-search-match]")).toHaveLength(3);
+  expect(view.dom.querySelector("[data-search-match=active]")?.textContent).toBe("cat");
 
   run(find.previous);
   expect(findOf(view.state).current).toBe(2);
@@ -36,7 +36,7 @@ test("matches are marked; next and previous wrap", () => {
   run(find.next);
   expect(press("Escape")).toBe(true);
   expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("Cat");
-  expect(view.dom.querySelector(".ProseMirror-search-match")).toBeNull();
+  expect(view.dom.querySelector("[data-search-match]")).toBeNull();
   expect(findOf(view.state)).toMatchObject({ open: false, query: "cat", matches: [] });
 });
 

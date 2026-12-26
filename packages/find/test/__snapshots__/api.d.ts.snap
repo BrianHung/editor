@@ -2,6 +2,7 @@
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
 import { ChangeListener, Extension, Command, ChangeSource } from "@editor-components/core";
+import { EditorView } from "prosemirror-view";
 interface FindQuery {
     caseSensitive: boolean;
     wholeWord: boolean;
@@ -33,6 +34,7 @@ declare namespace find {
     var openWith: (query: string, source?: ChangeSource) => Command;
     var listener: ({ onOpenChange, onQueryChange }: FindListeners) => Extension;
     var close: Command.Named;
+    var cover: (view: EditorView, element: Element) => (() => void);
     var replace: prosemirror_state.Command;
     var replaceAll: prosemirror_state.Command;
     var setQuery: (query: string, options?: Partial<FindQuery>) => Command;

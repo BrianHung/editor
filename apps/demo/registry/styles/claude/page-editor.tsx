@@ -15,11 +15,10 @@ import { EmbedControls } from "@/registry/styles/claude/embed-controls";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { DatePicker } from "@/registry/styles/claude/date-picker";
 import { EmojiMenu } from "@/registry/styles/claude/emoji-menu";
-import { FindBar, findHighlights } from "@/registry/styles/claude/find-bar";
+import { FindBar } from "@/registry/styles/claude/find-bar";
 import { FilePicker } from "@/registry/styles/claude/file-block";
 import { ImageControls } from "@/registry/styles/claude/image-controls";
 import { PasteMenu } from "@/registry/styles/claude/paste-menu";
-import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/registry/styles/claude/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion, openLink } from "@/registry/styles/claude/link-popover";
 import { LinkPreview } from "@/registry/styles/claude/link-preview";
@@ -74,10 +73,10 @@ function Root({ setup = defaultPage, extensions, ...props }: PageEditorRootProps
   return <Editor.Root extensions={extensions ? [setup, extensions] : setup} {...props} />;
 }
 
-/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
-function Content({ className, "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
+/** The page's text, "Page text" to a screen reader unless labelled; its slot is `editor-content`, which the content's styles read. */
+function Content({ "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
   const say = usePhrase();
-  return <Editor.Content aria-label={label ?? say("Page text")} className={cn(findHighlights, className)} {...props} />;
+  return <Editor.Content aria-label={label ?? say("Page text")} {...props} />;
 }
 
 /** Props for `PageEditor.Controls`. */

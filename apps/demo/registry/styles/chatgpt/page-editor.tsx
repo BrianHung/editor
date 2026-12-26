@@ -15,11 +15,10 @@ import { EmbedControls } from "@/registry/styles/chatgpt/embed-controls";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { DatePicker } from "@/registry/styles/chatgpt/date-picker";
 import { EmojiMenu } from "@/registry/styles/chatgpt/emoji-menu";
-import { FindBar, findHighlights } from "@/registry/styles/chatgpt/find-bar";
+import { FindBar } from "@/registry/styles/chatgpt/find-bar";
 import { FilePicker } from "@/registry/styles/chatgpt/file-block";
 import { ImageControls } from "@/registry/styles/chatgpt/image-controls";
 import { PasteMenu } from "@/registry/styles/chatgpt/paste-menu";
-import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/registry/styles/chatgpt/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion, openLink } from "@/registry/styles/chatgpt/link-popover";
 import { LinkPreview } from "@/registry/styles/chatgpt/link-preview";
@@ -74,10 +73,10 @@ function Root({ setup = defaultPage, extensions, ...props }: PageEditorRootProps
   return <Editor.Root extensions={extensions ? [setup, extensions] : setup} {...props} />;
 }
 
-/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
-function Content({ className, "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
+/** The page's text, "Page text" to a screen reader unless labelled; its slot is `editor-content`, which the content's styles read. */
+function Content({ "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
   const say = usePhrase();
-  return <Editor.Content aria-label={label ?? say("Page text")} className={cn(findHighlights, className)} {...props} />;
+  return <Editor.Content aria-label={label ?? say("Page text")} {...props} />;
 }
 
 /** Props for `PageEditor.Controls`. */

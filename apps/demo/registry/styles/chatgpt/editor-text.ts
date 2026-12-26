@@ -51,6 +51,8 @@ const decorations: Record<string, string> = {
     "editor:rounded-[max(0px,calc(var(--radius)-6px))] editor:[clip-path:none]",
     "editor:[box-shadow:inset_0_0_0_100vmax_var(--editor-selected)]",
   ),
+  // ProseMirror's drop cursor, for text and files, whose look init.css gives this class
+  "drop-cursor": "editor-drop-cursor",
   "toc-target": "editor:scroll-mt-16 editor:rounded-[4px] editor:bg-primary/12",
   // a search's text and the completion after it, as one chip
   "autocomplete-query": cn(
@@ -186,17 +188,22 @@ export const editorText = [
             ),
           attrs.kind === "task" && "justify-start start-[0.25em] w-auto",
         ),
+      // A flat list's blocks, its `list-content` part, drawn as its item's kind and state.
+      "list-content": ({ attrs }) =>
+        cn(
+          attrs.kind === "plain" && "[&>:not(:first-child)]:ms-(--list-indent,--spacing(8))",
+          attrs.kind === "ordered" && "[contain:style]",
+          attrs.kind === "toggle" && "[&>:first-child]:relative [&>:first-child+*]:mt-0",
+        ),
       // A flat list's item (`flatList`): its marker, then its blocks.
       list: cn(
         // a list in a list, or after one, as far under what is before it as items are apart
         "relative ps-(--list-indent,--spacing(8)) [[data-slot=list-content]>&]:mt-(--list-gap,var(--editor-block-gap))",
         "[[data-node=list]+&]:mt-(--list-gap,var(--editor-block-gap))",
         "data-[list-kind=plain]:ps-0",
-        "data-[list-kind=plain]:[&>[data-slot=list-content]>:not(:first-child)]:ms-(--list-indent,--spacing(8))",
 
         // numbers count from the first of a run, or from the number it starts at
         "data-[list-kind=ordered]:[counter-increment:editor-list]",
-        "data-[list-kind=ordered]:*:[[data-slot=list-content]]:[contain:style]",
         "data-[list-kind=ordered]:first:[counter-reset:editor-list]",
         "data-[list-kind=ordered]:[:not([data-list-kind=ordered])+&]:[counter-reset:editor-list]",
         "data-list-order:first:[counter-set:editor-list_var(--prosemirror-flat-list-order)]",
@@ -205,8 +212,6 @@ export const editorText = [
         // a task's box, and its text struck through once done
         "data-[list-kind=task]:ps-[calc(0.25em+13px+8px)]",
 
-        "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child]:relative",
-        "data-[list-kind=toggle]:[&>[data-slot=list-content]>:first-child+*]:mt-0",
       ),
       toggle_heading: "ps-[1.6em] *:first:relative [&>:not(:first-child)]:ms-0 not-data-in:data-first:*:first:mt-0",
       code_block: cn(

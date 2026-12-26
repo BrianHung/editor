@@ -58,6 +58,7 @@ const STATES = new Set(
     "code-token",
     "collaborator-selection",
     "comment",
+    "search-match",
     "inactive-selection",
     "table-preview",
     "drop-target",

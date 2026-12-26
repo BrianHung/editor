@@ -27,10 +27,31 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { focusField, type UseFind } from "./use-find";
 import { type ValueStore, useStoreSlice, useValueStore } from "@editor-components/react-internal";
 import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
+
+/** While `bar` is open over the text, matches are brought into view below it, as it resizes too. */
+function useCover(view: EditorView | null, bar: Element | null) {
+  useEffect(() => {
+    if (!view || !bar) return;
+    let uncover = search.cover(view, bar);
+    const ResizeObserver = bar.ownerDocument.defaultView?.ResizeObserver;
+    const observer =
+      ResizeObserver &&
+      new ResizeObserver(() => {
+        uncover();
+        uncover = search.cover(view, bar);
+      });
+    observer?.observe(bar);
+    return () => {
+      observer?.disconnect();
+      uncover();
+    };
+  }, [view, bar]);
+}
 
 /** Find, for each part to select its slice of, so it draws again only when that changes. */
 const FindContext = createContext<ValueStore<UseFind> | null>(null);
@@ -130,6 +151,9 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
     return () => clearTimeout(timer);
   }, [count, view]);
 
+  const [bar, setBar] = useState<Element | null>(null);
+  useCover(view, find.open ? bar : null);
+
   const handle = keyHandler({
     Escape: () => find.close({ source: { reason: "keyboard" } }),
     F6: () => view?.focus(),
@@ -139,7 +163,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   });
   const element = usePart({
     render,
-    ref,
+    ref: [ref, setBar],
     state: { open: find.open, empty: !!find.query && !find.total, invalid: !!find.error } satisfies RootState,
     props: {
       role: "search",

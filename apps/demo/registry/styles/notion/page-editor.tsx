@@ -15,11 +15,10 @@ import { EmbedControls } from "@/registry/styles/notion/embed-controls";
 import { ColumnControls } from "@/registry/styles/notion/column-controls";
 import { DatePicker } from "@/registry/styles/notion/date-picker";
 import { EmojiMenu } from "@/registry/styles/notion/emoji-menu";
-import { FindBar, findHighlights } from "@/registry/styles/notion/find-bar";
+import { FindBar } from "@/registry/styles/notion/find-bar";
 import { FilePicker } from "@/registry/styles/notion/file-block";
 import { ImageControls } from "@/registry/styles/notion/image-controls";
 import { PasteMenu } from "@/registry/styles/notion/paste-menu";
-import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/registry/styles/notion/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion, openLink } from "@/registry/styles/notion/link-popover";
 import { LinkPreview } from "@/registry/styles/notion/link-preview";
@@ -74,10 +73,10 @@ function Root({ setup = defaultPage, extensions, ...props }: PageEditorRootProps
   return <Editor.Root extensions={extensions ? [setup, extensions] : setup} {...props} />;
 }
 
-/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted; its slot is `editor-content`, which the content's styles read. */
-function Content({ className, "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
+/** The page's text, "Page text" to a screen reader unless labelled; its slot is `editor-content`, which the content's styles read. */
+function Content({ "aria-label": label, ...props }: ComponentProps<typeof Editor.Content>) {
   const say = usePhrase();
-  return <Editor.Content aria-label={label ?? say("Page text")} className={cn(findHighlights, className)} {...props} />;
+  return <Editor.Content aria-label={label ?? say("Page text")} {...props} />;
 }
 
 /** Props for `PageEditor.Controls`. */

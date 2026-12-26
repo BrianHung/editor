@@ -85,7 +85,7 @@ test("the page find bar sits clear of matches it reveals", async ({ page }) => {
   expect([Math.round(b.y - frame.top), Math.round(frame.right - b.x - b.width)]).toEqual([16, 16]);
 
   // Into the text, on the first match: from there, the keys step on.
-  const match = page.locator(".ProseMirror-active-search-match");
+  const match = page.locator("[data-search-match=active]");
   await match.click();
   const steps: [string, string][] = [
     ["ControlOrMeta+g", "2 of 3"],
