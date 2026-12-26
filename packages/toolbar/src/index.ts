@@ -6,6 +6,7 @@ import {
   Prec,
   type Extension,
   ariaKeyShortcuts,
+  contentAttributes,
   changedMapping,
   flushDOM,
   markSource,
@@ -202,9 +203,9 @@ export function bubbleMenu(): Extension {
           apply,
         },
         view: (view) => new BubbleMenuView(view),
-        props: { attributes: shortcuts },
       }),
     ),
+    contentAttributes.of(shortcuts),
     focusToolbar.keyBinding,
     closeToolbar.keyBinding,
   ];

@@ -6,6 +6,7 @@ import {
   completionKeyHandlers,
   announceList,
   autocompletePlugin,
+  completionAttributes,
   completionOptionId,
   acceptCompletionAt,
   highlightCompletion,
@@ -31,6 +32,7 @@ const completing: Extension = Prec.highest([
   ...Object.values(completionKeys).map((command) => command.keyBinding),
   completionKeyHandlers,
   announceList,
+  completionAttributes,
   // A picked option undoes on its own: the words typed after a mention undo without it.
   ownUndoEvent.of(isPick),
 ]);

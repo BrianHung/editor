@@ -27,9 +27,7 @@ export {
 // What the view draws the editable element, each node and mark with: classes, styles and other
 // attributes, and where each block sits (`nodeContext`), never the document's.
 export {
-  type AttributesFor,
   attributesOf,
-  contentAttributes,
   decorationAttributes,
   decorationAttributesOf,
   markAttributes,
@@ -37,10 +35,9 @@ export {
   nodeAttributes,
   nodeContext,
   nodeParts,
-  resolveAttributes,
   setAttributes,
-  type ViewAttributes,
 } from "./attributes";
+export { type AttributesFor, contentAttributes, resolveAttributes, type ViewAttributes } from "./view-attributes";
 export { type FileDropContext, type FileHandler, type FilePasteContext, fileDropHandler, filePasteHandler } from "./files";
 
 // Commands: named ones every editor has, which extensions add handlers to, commands over types, and

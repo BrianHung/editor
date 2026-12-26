@@ -1,6 +1,7 @@
 import {
   announcement,
   attributesOf,
+  contentAttributes,
   setAttributes,
   StateEffect,
   phrase,
@@ -504,6 +505,21 @@ function endsBlock(state: EditorState, pos: number): boolean {
   return !$pos.parent.textBetween($pos.parentOffset, $pos.parent.content.size, undefined, "\ufffc").trim();
 }
 
+/** The editable's ARIA attributes for the open list. */
+export const completionAttributes: Extension = contentAttributes.of((state) => {
+  const value = key.getState(state);
+  // Only while a list is on screen to point at. The text stays a textbox, which takes neither
+  // `aria-expanded` nor `aria-haspopup`, and its role never changes under the caret.
+  if (!value?.open || !value.list) return {};
+  const attrs: Record<string, string> = { "aria-autocomplete": "list" };
+  // A list that takes its own keys names itself and its active option.
+  if (!value.list.ownKeys) {
+    attrs["aria-controls"] = value.list.id;
+    if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open.path, value.open.highlighted);
+  }
+  return attrs;
+});
+
 /** The plugin, reading its sources and options from each state (from facets). */
 export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocompletionOptions): Plugin<PluginState> {
   const completions = ViewPlugin.define((view) => new CompletionView(view), { name: "completions" });
@@ -519,19 +535,6 @@ export function autocompletePlugin(read: (state: EditorState) => ResolvedAutocom
       handleDOMEvents: {
         // Focus may be passing to the list itself: the view looks once it has settled.
         blur: (view) => void (read(view.state).closeOnBlur && completions.get(view)?.blurred()),
-      },
-      attributes(state): Record<string, string> {
-        const value = key.getState(state);
-        // Only while a list is on screen to point at. The text stays a textbox, which takes neither
-        // `aria-expanded` nor `aria-haspopup`, and its role never changes under the caret.
-        if (!value?.open || !value.list) return {};
-        const attrs: Record<string, string> = { "aria-autocomplete": "list" };
-        // A list that takes its own keys names itself and its active option.
-        if (!value.list.ownKeys) {
-          attrs["aria-controls"] = value.list.id;
-          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open.path, value.open.highlighted);
-        }
-        return attrs;
       },
       decorations(state) {
         const open = key.getState(state)?.open;

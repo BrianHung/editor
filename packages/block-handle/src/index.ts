@@ -10,6 +10,7 @@ import {
   changedMapping,
   effectsIn,
   isDOMElement,
+  setAttributes,
   isDOMNode,
   mapPos,
   mode,
@@ -133,8 +134,7 @@ function dragImage(view: EditorView, block: BlockRange): Element | null {
   if (!isDOMElement(first)) return null;
   const stack = view.dom.ownerDocument.createElement("div");
   stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.getBoundingClientRect().width}px;pointer-events:none;opacity:${DRAG_OPACITY}`;
-  stack.className = view.dom.className;
-  stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
+  setAttributes(stack, { class: view.dom.className, "data-slot": view.dom.getAttribute("data-slot") ?? "" });
   for (let i = block.startIndex, pos = block.from; i < block.endIndex; i++) {
     const dom = view.nodeDOM(pos);
     if (isDOMElement(dom)) stack.append(dom.cloneNode(true));

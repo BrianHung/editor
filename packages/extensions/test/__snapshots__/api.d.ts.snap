@@ -482,12 +482,11 @@ export { type FlatListOptions, type ItemKind, type ListKind, flatList };
 // ./focus-mode
 import * as prosemirror_state from "prosemirror-state";
 import { EditorState } from "prosemirror-state";
-import * as _editor_components_core from "@editor-components/core";
-import { Command } from "@editor-components/core";
+import { Extension, Command } from "@editor-components/core";
 interface FocusModeOptions {
     enabled?: boolean | undefined;
 }
-declare function focusMode({ enabled }?: FocusModeOptions): _editor_components_core.Extension;
+declare function focusMode({ enabled }?: FocusModeOptions): Extension;
 declare namespace focusMode {
     var isEnabled: (state: EditorState) => boolean;
     var set: (on: boolean) => Command;
@@ -730,7 +729,7 @@ declare namespace paragraph {
 export { paragraph };
 
 // ./placeholder
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 interface PlaceholderOptions {
     text: string | ((block: {
@@ -740,7 +739,7 @@ interface PlaceholderOptions {
     show?: "doc" | "block" | undefined;
     markEmptyBlock?: boolean | undefined;
 }
-declare function placeholder({ text, show, markEmptyBlock }: PlaceholderOptions): _editor_components_core.Extension;
+declare function placeholder({ text, show, markEmptyBlock }: PlaceholderOptions): Extension;
 export { type PlaceholderOptions, placeholder };
 
 // ./selection-sync
