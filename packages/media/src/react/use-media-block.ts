@@ -4,7 +4,6 @@ import type { BlockFile } from "./use-media";
 export type { MediaResizeSide };
 import { type StoredSize, mediaPickerOf, mediaUploadAt, optionalNumberAttr, resizeAttrs, resizedSize, resizeKeyStep, spansWidth } from "#internal";
 import { useEditorState, useEditorView, useNodeView } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import { useNodePos, useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
@@ -205,7 +204,7 @@ export function useMediaBlockState({
     return $from.depth > 0 && $from.parent.type === node.type && $from.before() === pos;
   });
   const pickerOpen = useEditorState((state) => mediaPickerOf(state) === pos);
-  const upload = useEditorState((state) => mediaUploadAt(state, pos), shallowEqual);
+  const upload = useEditorState((state) => mediaUploadAt(state, pos));
 
   const frame = useRef<HTMLDivElement | null>(null);
   const frameRef = useCallback((el: HTMLDivElement | null) => {

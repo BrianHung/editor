@@ -42,7 +42,7 @@ function selectionSyncOf(view: EditorView): SelectionReader | null {
 }
 
 /**
- * @internal Read what the browser did to the DOM and its selection into the state now, as prosemirror-view's
+ * Read what the browser did to the DOM and its selection into the state now, as prosemirror-view's
  * keydown does first (`forceFlush(true)`): a click's, a tap's or a double-click's selection before
  * the `selectionchange` that would read it, and the typing it hasn't read yet, which it dispatches
  * as it would have. Call it before dispatching from a DOM event, which draws the state's selection
@@ -83,7 +83,7 @@ function swapped<T extends object, K extends keyof T>(target: T, key: K, value: 
 }
 
 /**
- * @internal The transactions prosemirror-view makes of `mutations`, as its own observer would, held rather
+ * The transactions prosemirror-view makes of `mutations`, as its own observer would, held rather
  * than dispatched, and with the DOM and its selection left as they are (the DOM the edit changed
  * may no longer have the state's offsets). Null when this prosemirror-view can be read neither way:
  * the caller makes the edit another way.

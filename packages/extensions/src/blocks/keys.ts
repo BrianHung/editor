@@ -4,6 +4,7 @@ import { Fragment, type Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
 import { hasTitle } from "../utils/structure";
+import { plainItem } from "../list/shared";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
 const keepFocus: Command = () => true;
@@ -48,10 +49,11 @@ const selectBlockThenAll: Command = (state, dispatch) => {
 
 /**
  * Move the textblock at the selection into the block above it, as its last block: under a list's
- * last item, into a toggle, a toggle heading, a quote or a callout. The first item of a list goes
- * as an item of a list of its kind, joining one that ends the block above. False where the block
- * above holds no blocks (a paragraph, a heading), and in a later item or line of a list, a table
- * cell or code, whose Tab is their own.
+ * last item, into a toggle, a toggle heading, a quote or a callout, and, with flat lists, under a
+ * paragraph, the two made a plain item. The first item of a list goes as an item of a list of its
+ * kind, joining one that ends the block above. False where the block above holds no blocks (a
+ * heading, or a paragraph without flat lists), and in a later item or line of a list, a table cell
+ * or code, whose Tab is their own.
  */
 const nestInBlockAbove: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
@@ -74,6 +76,18 @@ const nestInBlockAbove: Command = (state, dispatch) => {
   const index = $from.index(depth - 1);
   if (index === 0 || parent.type.spec.tableRole) return false;
   let target = parent.child(index - 1);
+  // Under a paragraph, with flat lists, the two become a plain item: the paragraph's line, the block under it.
+  const item =
+    moved === block && target.type === state.schema.topNodeType.contentMatch.defaultType ? plainItem(state.schema, Fragment.from([target, block])) : null;
+  if (item) {
+    if (dispatch) {
+      const start = from - target.nodeSize;
+      const tr = state.tr.replaceWith(start, to, item);
+      const offset = start + 1 + target.nodeSize - from;
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, $from.pos + offset, $to.pos + offset)).scrollIntoView());
+    }
+    return true;
+  }
   let end = $from.before(depth) - 1; // the end of the block above's content
   // Into a list's last item: one level, so a list nested at the end of that item doesn't take it.
   while (target.lastChild?.type.name === "list_item") {
@@ -102,7 +116,7 @@ const nestInBlockAbove: Command = (state, dispatch) => {
 export interface BlockKeysOptions {
   /** Backspace at the start of a heading that is the first block leaves it a heading, rather than turning it into text. */
   keepFirstHeading?: boolean | undefined;
-  /** Tab moves a block into the block above it, under a list's last item or into a toggle or quote, as `indent`'s last handler. */
+  /** Tab moves a block into the block above it, under a list's last item, into a toggle or quote, or, with flat lists, under a paragraph, as `indent`'s last handler. */
   tabNests?: boolean | undefined;
 }
 

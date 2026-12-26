@@ -1,8 +1,8 @@
 // .
-import { Schema, Node, AttributeSpec, NodeType, MarkSpec, NodeSpec, Mark, Attrs, MarkType } from "prosemirror-model";
-import { EditorState, PluginKey, Command as Command$1, Transaction, Plugin, PluginView } from "prosemirror-state";
+import { Schema, Node as Node$1, AttributeSpec, NodeType, MarkSpec, NodeSpec, Mark, Fragment, Attrs, MarkType, DOMOutputSpec, ResolvedPos, Slice } from "prosemirror-model";
+import { EditorState, PluginKey, Command as Command$1, Transaction, Plugin, Selection, PluginView } from "prosemirror-state";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
-import { Mappable } from "prosemirror-transform";
+import { Mappable, Mapping } from "prosemirror-transform";
 import { toggleMark as toggleMark$1 } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 interface ExtensionContext {
@@ -72,9 +72,15 @@ declare namespace StateEffect {
     }
     type Type<T> = StateEffectType<T>;
 }
+declare function effectsIn(tr: Transaction): readonly StateEffect<unknown>[];
+declare const skipHistory: (tr: Transaction) => Transaction;
+declare const skipsHistory: (tr: Transaction) => boolean;
+declare function imeCompositionOf(tr: Transaction): number | null;
 declare const plugin: Facet<Plugin<any> | readonly Plugin<any>[], readonly (Plugin<any> | readonly Plugin<any>[])[]>;
 declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
+declare const rewrite: Facet<(tr: Transaction, state: EditorState) => Transaction, readonly ((tr: Transaction, state: EditorState) => Transaction)[]>;
 declare const correction: Facet<(tr: Transaction, state: EditorState) => void, readonly ((tr: Transaction, state: EditorState) => void)[]>;
+declare const blockMark: Facet<readonly string[], readonly string[]>;
 interface NodeAttrSpec extends AttributeSpec {
     type: string | ((type: NodeType) => boolean);
     attr: string;
@@ -90,8 +96,8 @@ declare class Compartment {
     get(state: EditorState): Extension | undefined;
     reconfigure(extension: Extension): StateEffect<unknown>;
 }
-type Content = Node | Record<string, unknown> | string;
-declare function parseContent(schema: Schema, content: Content): Node;
+type Content = Node$1 | Record<string, unknown> | string;
+declare function parseContent(schema: Schema, content: Content): Node$1;
 interface Reader<T> {
     (state: EditorState): T;
     readonly equal?: ((a: T, b: T) => boolean) | undefined;
@@ -116,19 +122,20 @@ interface Popup<T extends {
 }
 type Phrases = Readonly<Record<string, string>>;
 declare const phrases: Facet<Readonly<Record<string, string>>, readonly Readonly<Record<string, string>>[]>;
+declare function translate(records: readonly Phrases[], english: string, insert: readonly unknown[]): string;
 declare function phrase(state: EditorState, english: string, ...insert: unknown[]): string;
 type ViewAttributes = Readonly<Record<string, string | undefined>>;
 type AttributesFor<T> = ViewAttributes | ((value: T) => ViewAttributes | null | undefined);
 declare const contentAttributes: Facet<AttributesFor<EditorState>>;
 declare function resolveAttributes<T>(list: readonly AttributesFor<T>[] | undefined, value: T): Record<string, string>;
 type ByName<T> = Readonly<Record<string, readonly AttributesFor<T>[]>>;
-declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node>>>, ByName<Node>>;
+declare const nodeAttributes: Facet<Readonly<Record<string, AttributesFor<Node$1>>>, ByName<Node$1>>;
 declare const markAttributes: Facet<Readonly<Record<string, AttributesFor<Mark>>>, ByName<Mark>>;
 declare const decorationAttributes: Facet<Readonly<Record<string, ViewAttributes>>, Readonly<Record<string, Readonly<Record<string, string>>>>>;
 declare const decorationAttributesOf: (state: EditorState, name: string, own?: Readonly<Record<string, string>>) => Record<string, string>;
 declare const nodeContext: () => Extension;
 declare const markAttributesOf: (state: EditorState, mark: Mark) => Record<string, string>;
-declare const attributesOf: (state: EditorState, name: string, node: Node) => Record<string, string>;
+declare const attributesOf: (state: EditorState, name: string, node: Node$1) => Record<string, string>;
 declare const nodeParts: (name: string, parts: readonly string[]) => Extension;
 declare function setAttributes(dom: HTMLElement, attrs: ViewAttributes): void;
 interface FilePasteContext {
@@ -149,9 +156,19 @@ declare const toggleMark: (type: MarkType | string, attrs?: Attrs | null, option
 declare const setBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
 declare const toggleBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
 declare const toggleWrap: (type: NodeType | string, attrs?: Attrs | null) => Command$1;
-declare const insertNode: (type: Node | NodeType | string, attrs?: Attrs | null) => Command$1;
+declare const insertNode: (type: Node$1 | NodeType | string, attrs?: Attrs | null) => Command$1;
+interface InsertParagraphOptions {
+    type?: NodeType | string | undefined;
+    content?: Fragment | undefined;
+}
+declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command$1;
 declare const clearFormatting: Command$1;
+declare function selectedNodes(selection: Selection): readonly {
+    node: Node$1;
+    pos: number;
+}[] | null;
 declare function isActive(state: EditorState, type: NodeType | MarkType | string, attrs?: Attrs): boolean;
+declare function ariaKeyShortcuts(keys: readonly string[]): string;
 declare function define({ name, keys, prec, fallback }: Command.Spec): Command.Named;
 declare function keysOf(state: EditorState, command: Command.Named): readonly string[];
 declare function sequence(...commands: Command[]): Command;
@@ -221,6 +238,7 @@ interface ChangeDetails<Reason extends string = ChangeReason> {
     cancel(): void;
     readonly isCanceled: boolean;
 }
+declare function changeDetails<Reason extends string>({ reason, event }: ChangeSource<Reason>): ChangeDetails<Reason>;
 declare const markSource: (tr: Transaction, source: ChangeSource) => Transaction;
 declare function sourceOf(tr: Transaction, state: EditorState): ChangeSource;
 type ChangeListener<T, Reason extends string = ChangeReason> = (value: T, details: ChangeDetails<Reason>) => void;
@@ -295,6 +313,7 @@ declare class PointerHover<T> {
 }
 declare function allowDocChange(tr: Transaction): Transaction;
 declare function markDirect(tr: Transaction): Transaction;
+declare const isDirectEdit: (tr: Transaction) => boolean;
 type EditorMode = "edit" | "suggest" | "comment" | "view";
 interface ModeOptions {
     mode?: EditorMode | undefined;
@@ -308,6 +327,8 @@ declare namespace mode {
     var set: (mode: EditorMode) => Command$1;
 }
 declare function modeOf(state: EditorState): EditorMode;
+declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
+declare function sameFor<A extends readonly unknown[], T>(make: (...args: A) => T): (...args: A) => T;
 type Named = {
     string: string;
     number: number;
@@ -398,7 +419,56 @@ interface EditorDiagnostic {
     readonly message: string;
 }
 type EditorError = Error & EditorDiagnostic;
-export { type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, PointerHover, type PointerHoverSpec, type PointerPoint, type Popup, Prec, type ProposedChange, type Reader, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, announce, announcement, attributesOf, attrsReader, blockTypeItem, changeListener, clearFormatting, commandItem, contentAttributes, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, effectListener, enter, fileDropHandler, filePasteHandler, indent, inputRule, insertNode, isActive, isChangeCanceled, keymap, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, phrase, phrases, plugin, redo, requestMeasure, resolveAttributes, setAttributes, setBlockType, setContent, sourceOf, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, wrapItem };
+interface EditorErrorOptions {
+    kind?: ErrorConstructor | RangeErrorConstructor | TypeErrorConstructor;
+    cause?: unknown;
+}
+declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
+declare function logWarning(code: DiagnosticCode, message: string): void;
+declare function changedMapping(tr: Transaction): Mapping;
+declare function mapPos(pos: number, mapping: Mappable): number | undefined;
+declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
+declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): readonly Range[];
+type Range = {
+    readonly from: number;
+    readonly to: number;
+};
+declare function changedNodes(doc: Node$1, ranges: readonly {
+    from: number;
+    to: number;
+}[], test: (node: Node$1) => boolean): {
+    node: Node$1;
+    pos: number;
+}[];
+declare function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
+declare const isDOMNode: (value: unknown) => value is Node;
+declare const isDOMElement: (value: unknown) => value is Element;
+declare function watchCompositions(doc: Document): void;
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
+declare const isComposing: (view: EditorView, event: KeyboardEvent) => boolean;
+type Direction = "ltr" | "rtl";
+declare function directionOf(element: Element): Direction;
+type ArrowDirection = "left" | "right" | "up" | "down";
+declare function arrowIsForward(view: EditorView | undefined, dir: ArrowDirection, pos: number): boolean;
+interface ScrollerOptions {
+    overflowing?: boolean | undefined;
+}
+declare function scrollerOf(el: Element, { overflowing }?: ScrollerOptions): HTMLElement | null;
+declare function posAtDOMOrNull(view: EditorView, node: Node, offset: number): number | null;
+declare function coordsAtPosOrNull(view: EditorView, pos: number, side?: number): {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+} | null;
+declare function copyTransaction(tr: Transaction, state: EditorState): Transaction;
+declare const randomId: () => string;
+declare const leafText: (leaf: Node$1) => string;
+declare const isInCode: ($pos: ResolvedPos) => boolean;
+declare function textSlice(schema: Schema, text: string): Slice;
+declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
+declare function formatFileSize(bytes: number | null | undefined): string;
+export { type ArrowDirection, type AttributesFor, type AttrsOf, type ChangeDetails, type ChangeListener, type ChangeListenerOptions, type ChangeReason, type ChangeSource, Command, Compartment, type Content, type CreateStateOptions, type DiagnosticCode, type DiagnosticCodes, type EditorDiagnostic, type EditorError, type EditorErrorOptions, type EditorMode, type Extension, type ExtensionContext, Facet, type FileDropContext, type FileHandler, type FilePasteContext, type InsertParagraphOptions, type KeyBindings, type MeasureRequest, type MenuItem, type MenuItemOptions, type MenuItemState, type ModeOptions, type NodeAttrSpec, type Phrases, PointerHover, type PointerHoverSpec, type PointerPoint, type Popup, Prec, type ProposedChange, type Reader, type ScrollerOptions, StateEffect, type TransactionListener, type TransactionUpdate, type ViewAttributes, ViewPlugin, addAttrs, announce, announcement, ariaKeyShortcuts, arrowIsForward, attributesOf, attrsReader, blockMark, blockTypeItem, changeDetails, changeListener, changedMapping, changedNodes, changedRanges, clearFormatting, commandItem, contentAttributes, coordsAtPosOrNull, copyTransaction, correction, createState, decorationAttributes, decorationAttributesOf, deleteBackward, deleteForward, directionOf, editorError, effectListener, effectsIn, enter, fileDropHandler, filePasteHandler, formatFileSize, imeCompositionOf, indent, inputRule, insertNode, insertParagraph, isActive, isChangeCanceled, isComposing, isComposingKey, isDOMElement, isDOMNode, isDirectEdit, isInCode, keymap, leafText, logWarning, mapPos, mapPosOrNull, markAttributes, markAttributesOf, markItem, markSource, markSpecs, menuItemKeys, menuItemState, mode, modeOf, nodeAttr, nodeAttributes, nodeContext, nodeParts, nodeSpecs, nodeViews, outdent, parseContent, pasteOneLine, phrase, phrases, plugin, posAtDOMOrNull, positionFinderOf, randomId, redo, requestMeasure, resolveAttributes, rewrite, sameFor, scrollerOf, selectedNodes, setAttributes, setBlockType, setContent, skipHistory, skipsHistory, sourceOf, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListener, translate, undo, watchCompositions, wrapItem };
 
 // ./binding
 import { Transaction, Selection, EditorState, Plugin, PluginKey } from "prosemirror-state";
@@ -560,7 +630,9 @@ declare const hasMarkComponents: Facet<boolean, boolean>;
 declare function attributedMarkSpec(mark: Mark, inline: boolean, list: readonly AttributesFor<Mark>[] | undefined): DOMOutputSpec;
 declare const nodePartsOf: (state: EditorState) => PartsByName;
 declare function attributedNodeSpec(node: Node, parts: readonly string[], given: ByName<Node>): DOMOutputSpec;
-export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, attributedMarkSpec, attributedNodeSpec, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, hasMarkComponents, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, nodePartsOf, ownUndoEvent, positionFinder, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
+declare function flushDOM(view: EditorView): void;
+declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
+export { type AppliedDispatch, type ApplyDispatchOptions, type ComponentTypes, type Components, type Direction, type KeptPosition, type MarkComponent, type NodeComponent, type ResolveExtensionOptions, type ResolvedExtension, addTransactionListener, applyDispatch, attributedMarkSpec, attributedNodeSpec, carryOver, componentsOf, copyMeta, correctTransaction, dispatchTransaction, flushDOM, hasMarkComponents, historyTransaction, isHistoryTransaction, isOwnUndoEvent, isRemoteTransaction, keepsBlockMarks, keptPosition, markComponents, nodeComponents, nodeMarksAsAttrs, nodePartsOf, ownUndoEvent, positionFinder, readMutations, rebaseTransaction, recordTransactions, remoteEffect, remoteTransaction, resolveExtension, settle, textDirection, withNodeMarks };
 
 // ./serialize
 import { DOMSerializer, Node } from "prosemirror-model";

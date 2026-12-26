@@ -1,5 +1,5 @@
 import { chainCommands } from "prosemirror-commands";
-import { type AttributeSpec, type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { type AttributeSpec, type Fragment, type Node, NodeRange, type NodeType, type Schema } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
@@ -208,3 +208,13 @@ export const flatListAttrs = {
 } as const satisfies Record<string, AttributeSpec & { splittable?: boolean | undefined }>;
 
 export const flatListAttrsOf = attrsReader(flatListAttrs);
+
+/**
+ * A flat list's plain item of `content`, a line with blocks under it and no marker, as a page's text
+ * holds its children; null in a schema without flat lists, or where `content` can't be one.
+ */
+export function plainItem(schema: Schema, content: Fragment): Node | null {
+  const type = schema.nodes.list;
+  if (!type?.isInGroup("flatList") || !type.validContent(content)) return null;
+  return type.create({ kind: "plain" }, content);
+}

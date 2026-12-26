@@ -41,7 +41,7 @@ export const positionFinder = Facet.define<(tr: Transaction, state: EditorState)
   name: "positionFinder",
 });
 
-/** @internal How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
+/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
 export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
   for (const find of positionFinder.get(state)) {
     const found = find(tr, state);

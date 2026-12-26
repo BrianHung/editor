@@ -6,7 +6,6 @@ import { embedProvider, embed } from "@editor-components/embed";
 import { useMediaToolbar } from "@editor-components/media/react";
 import { useEditorState, useEditorView, usePhrase, usePopup } from "@editor-components/react";
 import { mediaBlock } from "@editor-components/media";
-import { shallowEqual } from "@editor-components/react/utils";
 import { EditorIcons } from "@/lib/editor-icons";
 import {
   MediaAlignMenu,
@@ -32,7 +31,7 @@ export function EmbedPicker({ className, ...props }: Omit<ComponentProps<typeof 
   const picker = usePopup(mediaBlock.picker("embed"));
   const { submit } = mediaPickerActions(useEditorView(), picker);
   // The providers' names; the generic one, which takes any page, as "*".
-  const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)), shallowEqual);
+  const sites = useEditorState((state) => embedProvider.get(state).map((p) => (p === embed.genericProvider ? "*" : p.title)));
   const named = sites.filter((site) => site !== "*");
   const any = named.length < sites.length;
   const say = usePhrase();

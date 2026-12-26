@@ -9,7 +9,9 @@
 //
 // A dependency is an entry in `dependencies` or `peerDependencies`, or an `@editor-components/*`
 // import in `src`. `devDependencies` are free: a package's tests may build an editor from anything.
-// An import in `src` of a package the manifest doesn't list is refused too.
+// An import in `src` of a package the manifest doesn't list is refused too. A private package
+// (react-internal) is the exception: it is never published, so a package that imports it lists it in
+// `devDependencies` only, and its build bundles it.
 //
 // No source or test, here or in the apps, imports a path another package doesn't export: one its
 // `exports` doesn't map, or, without `exports`, one inside its build output. Such a path is the
@@ -31,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import semver from "semver";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const LAYERS = { core: 0, markdown: 1, react: 1, extensions: 2, basic: 4, "test-utils": 5 };
+const LAYERS = { core: 0, "react-internal": 0, markdown: 1, react: 1, extensions: 2, basic: 4, "test-utils": 5 };
 const FEATURE = 3;
 const layerOf = (name) => LAYERS[name] ?? FEATURE;
 const SCOPE = "@editor-components/";
@@ -46,7 +48,12 @@ for (const dir of readdirSync(join(repo, "packages"))) {
       .filter((d) => d.startsWith(SCOPE))
       .map((d) => d.slice(SCOPE.length)),
   );
-  packages.set(dir, { declared, imported: new Map() });
+  const bundled = new Set(
+    Object.keys(manifest.devDependencies ?? {})
+      .filter((d) => d.startsWith(SCOPE))
+      .map((d) => d.slice(SCOPE.length)),
+  );
+  packages.set(dir, { declared, bundled, private: !!manifest.private, imported: new Map() });
 }
 
 const sources = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { cwd: repo, encoding: "utf8" })
@@ -63,12 +70,16 @@ for (const file of sources) {
 }
 
 const problems = [];
-for (const [name, { declared, imported }] of packages) {
+for (const [name, { declared, bundled, imported }] of packages) {
   for (const dep of new Set([...declared, ...imported.keys()])) {
     const where = imported.get(dep) ?? `packages/${name}/package.json`;
     if (layerOf(dep) > layerOf(name) || (layerOf(dep) === layerOf(name) && layerOf(name) !== FEATURE))
       problems.push(`${where}: ${name} (layer ${layerOf(name)}) depends on ${dep} (layer ${layerOf(dep)})`);
-    if (imported.has(dep) && !declared.has(dep)) problems.push(`${where}: imports ${SCOPE}${dep}, which ${name}'s package.json doesn't list`);
+    const hidden = packages.get(dep)?.private && !packages.get(name)?.private;
+    if (hidden && declared.has(dep))
+      problems.push(`packages/${name}/package.json: lists the private ${SCOPE}${dep} as a dependency; it is bundled, so list it in devDependencies`);
+    else if (imported.has(dep) && !(hidden ? bundled.has(dep) : declared.has(dep)))
+      problems.push(`${where}: imports ${SCOPE}${dep}, which ${name}'s package.json doesn't list${hidden ? " in devDependencies" : ""}`);
   }
 }
 

@@ -3,7 +3,7 @@ import { type ApplyDispatchOptions, applyDispatch, rebaseTransaction } from "@ed
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useRef } from "react";
-import { useLatest } from "./hooks";
+import { useLatest } from "@editor-components/react-internal";
 
 /**
  * How a view whose state React keeps applies what it is dispatched: `applyDispatch` on the newest

@@ -7,7 +7,6 @@ import { indent, keymap, Prec } from "@editor-components/core";
 import { linkPopover } from "@editor-components/link-popover";
 import { mentions } from "@editor-components/mentions";
 import { Editor, keepFocus, useEditorView } from "@editor-components/react";
-import { useMergedRef } from "@editor-components/react/utils";
 import { table } from "@editor-components/table/react";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
@@ -53,6 +52,7 @@ import { Button } from "@/components/ui/button";
 import { EditorIcons } from "@/lib/editor-icons";
 import { cn } from "@/lib/utils";
 import "./chatgpt.css";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
@@ -155,7 +155,7 @@ export function ChatGPTComposer({
   ...props
 }: ChatGPTComposerProps) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const boxRef = useMergedRef(setBox, ref);
+  const boxRef = useMergedDOMRefs(setBox ?? null, ref ?? null);
   const { extension, tool, setTool, effort, setEffort } = useChatGPTMessage();
 
   return (

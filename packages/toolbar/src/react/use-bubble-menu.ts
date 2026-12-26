@@ -3,8 +3,9 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { rangeAnchor, useEditorState, useEditorView, useEffectListener, useExtension, type VirtualAnchor } from "@editor-components/react";
-import { shallowEqual, useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react/utils";
 import { type ChangeReason, type Extension, isDOMNode, isDOMElement, plugin, Prec, scrollerOf, coordsAtPosOrNull } from "@editor-components/core";
+import { useIsomorphicLayoutEffect } from "@editor-components/react-internal";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /** Options for `useBubbleMenu`: when it shows, and where. */
 export interface UseBubbleMenuOptions extends BubblePlacementOptions {
@@ -97,7 +98,7 @@ export function useBubbleMenu({ show, placement, offset, dock }: UseBubbleMenuOp
     const { from, to } = state.selection;
     if (!menu) return { open: false, from, to, reason: noReason };
     return { open: bubbleMenuShows(state, { show, toolbarFocused }), from, to, reason: menu.source.reason };
-  }, shallowEqual);
+  });
 
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const onFocus = useCallback(() => {
@@ -145,7 +146,7 @@ export function useBubbleMenu({ show, placement, offset, dock }: UseBubbleMenuOp
     anchor,
     endAnchor,
     position,
-    popupProps: { "data-slot": "bubble-menu", ref: useMergedRef(ref, measure), onFocus, onBlur, onKeyDown },
+    popupProps: { "data-slot": "bubble-menu", ref: useMergedDOMRefs(ref ?? null, measure ?? null), onFocus, onBlur, onKeyDown },
     partProps: useMemo(() => ({ onFocus, onBlur }), [onFocus, onBlur]),
   };
 }

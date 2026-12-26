@@ -1,10 +1,12 @@
-/** How near the window's top or bottom edge a dragged block scrolls the page. */
+import { scrollerOf } from "@editor-components/core";
+
+/** How near the top or bottom of what scrolls the text a dragged block starts scrolling it. */
 export const EDGE_ZONE = 70;
 const SLOWEST = 60;
 const FASTEST = 1500;
 
 /**
- * How fast, in pixels a second, a block dragged `distance` pixels from the window's edge scrolls
+ * How fast, in pixels a second, a block dragged `distance` pixels from the scroller's edge scrolls
  * it: none outside the zone, then faster the deeper in, from a crawl at its inner side to fast at
  * the edge. A square, so the first pixels in are fine control and the edge is a fling.
  */
@@ -14,19 +16,11 @@ export function edgeScrollSpeed(distance: number): number {
   return SLOWEST + (FASTEST - SLOWEST) * depth * depth;
 }
 
-/** What scrolls when the text does: its nearest scrolling ancestor, else the page. */
-export function scrollerOf(dom: HTMLElement): Element {
-  const doc = dom.ownerDocument;
-  for (let at = dom.parentElement; at && at !== doc.body; at = at.parentElement) {
-    const { overflowY } = doc.defaultView?.getComputedStyle(at) ?? { overflowY: "" };
-    if ((overflowY === "auto" || overflowY === "scroll") && at.scrollHeight > at.clientHeight) return at;
-  }
-  return doc.scrollingElement ?? doc.documentElement;
-}
-
 /**
- * Scrolls while a block is dragged near the window's top or bottom: `follow` with each drag move's
- * point, `stop` when the drag ends. One frame loop, which runs only while the pointer is in a zone.
+ * Scrolls what holds the text while a block is dragged near its top or bottom: the nearest
+ * ancestor that scrolls, else the page, its edges where it shows in the window, so an editor in a
+ * box scrolls the box from its own edges. `follow` with each drag move's point, `stop` when the drag
+ * ends. One frame loop, which runs only while the pointer is in a zone.
  */
 export class EdgeScroll {
   private y: number | null = null;
@@ -41,8 +35,10 @@ export class EdgeScroll {
 
   follow(y: number) {
     this.y = y;
-    if (this.frame || this.velocity() === 0) return;
-    this.scroller = scrollerOf(this.dom);
+    if (this.frame) return;
+    const doc = this.dom.ownerDocument;
+    this.scroller = scrollerOf(this.dom, { overflowing: true }) ?? doc.scrollingElement ?? doc.documentElement;
+    if (this.velocity() === 0) return;
     this.last = 0;
     this.frame = this.win.requestAnimationFrame(this.tick);
   }
@@ -55,9 +51,18 @@ export class EdgeScroll {
 
   /** Pixels a second, up (negative) or down, for where the pointer is. */
   private velocity(): number {
-    if (this.y === null) return 0;
-    const up = edgeScrollSpeed(this.y);
-    return up ? -up : edgeScrollSpeed(this.win.innerHeight - this.y);
+    if (this.y === null || !this.scroller) return 0;
+    const { top, bottom } = this.edges(this.scroller);
+    const up = edgeScrollSpeed(this.y - top);
+    return up ? -up : edgeScrollSpeed(bottom - this.y);
+  }
+
+  /** Where `scroller`'s visible part is in the window: the window itself for the page. */
+  private edges(scroller: Element): { top: number; bottom: number } {
+    const height = this.win.innerHeight;
+    if (scroller === scroller.ownerDocument.scrollingElement || scroller === scroller.ownerDocument.documentElement) return { top: 0, bottom: height };
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    return { top: Math.max(0, top), bottom: Math.min(height, top + scroller.clientHeight) };
   }
 
   private tick = (now: number) => {

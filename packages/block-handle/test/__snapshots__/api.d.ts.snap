@@ -45,6 +45,7 @@ interface UseBlockHandle {
     dragging: boolean;
     popupProps: {
         "data-slot": "block-handle";
+        "data-touch": "" | undefined;
         "data-block-handle-part": "";
         onPointerLeave: (e: MouseEvent) => void;
     };

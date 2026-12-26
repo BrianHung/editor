@@ -5,7 +5,6 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { type Command, Prec } from "@editor-components/core";
 import { type Palette, type PickedColor, color, resolveColor } from "@editor-components/extensions/color";
 import { type Phrase, useEditorState, useEditorView, usePhrase } from "@editor-components/react";
-import { shallowEqual } from "@editor-components/react/utils";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { ComponentProps } from "react";
 
@@ -218,7 +217,7 @@ export function ColorGrid({ palette = defaultPalette, text, background, onText, 
 
 /** The selection's text color and background; for `ColorItems`. */
 export function useSelectionColors() {
-  return useEditorState((state) => ({ text: color.textColorOf(state), background: color.backgroundOf(state) }), shallowEqual);
+  return useEditorState((state) => ({ text: color.textColorOf(state), background: color.backgroundOf(state) }));
 }
 
 export interface ColorMenuProps extends Omit<ComponentProps<typeof Toolbar.Button>, "command" | "active"> {

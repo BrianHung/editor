@@ -59,12 +59,19 @@ function draggedOf(view: EditorView): Selection {
   return dragging && "node" in dragging && dragging.node instanceof NodeSelection ? dragging.node : view.state.selection;
 }
 
+/** Whether a drop at `pos` moves the blocks dragged in `view` onto themselves: inside them, or right before or after. */
+function onItself(view: EditorView, pos: number): boolean {
+  if (!view.dragging?.move) return false;
+  const { from, to } = draggedOf(view);
+  return pos >= from && pos <= to;
+}
+
 /** What the blocks dragged in `view` put at `pos`, or null: never inside themselves. */
 function dropAt(view: EditorView, pos: number): Slice | null {
   const { dragging } = view;
   if (!dragging) return null;
   const { from, to } = draggedOf(view);
-  if (dragging.move && pos > from && pos < to) return null;
+  if (pos > from && pos < to) return null;
   return blockDrop(view.state.doc, pos, dragging.slice);
 }
 
@@ -88,29 +95,23 @@ function dropBlocks(view: EditorView, pos: number, dragged: Slice, slice: Slice,
   view.dispatch(tr.setMeta("uiEvent", "drop"));
 }
 
-/** How far in a drop line starts for each block it nests in. */
+/** How far in from the block a drop nests in its line starts. */
 const NEST_INDENT = 32;
 
 /**
- * The block a drop at `pos` nests in, and how many blocks deep: a block that holds others and takes
- * a paragraph (a list item, a quote, a toggle), not a list, which holds only items, nor a cell or a
+ * The position of the block a drop at `pos` nests in: a block that holds others and takes a
+ * paragraph (a list item, a quote, a toggle), not a list, which holds only items, nor a cell or a
  * column, which isolates what it holds. Null at the top, or among a list's items.
  */
-export function nestAt(doc: Node, pos: number): { pos: number; depth: number } | null {
+export function nestAt(doc: Node, pos: number): number | null {
   const $pos = doc.resolve(pos);
-  let depth = 0;
   let target: number | null = null;
   for (let d = 1; d <= $pos.depth; d++) {
     const node = $pos.node(d);
-    if (node.type.spec.isolating) {
-      depth = 0;
-      target = null;
-    } else if (node.type.contentMatch.defaultType?.isTextblock) {
-      depth++;
-      target = $pos.before(d);
-    }
+    if (node.type.spec.isolating) target = null;
+    else if (node.type.contentMatch.defaultType?.isTextblock) target = $pos.before(d);
   }
-  return target === null ? null : { pos: target, depth };
+  return target;
 }
 
 /** Put `line` (in window coordinates) where `element` draws it, inside `parent`, `indent` in from its start. */
@@ -129,11 +130,14 @@ class DropIndicator implements PluginView {
   private readonly shown: PluginView | undefined;
   private line: HTMLElement | null = null;
   private target: { pos: number; doc: Node } | null = null;
+  /** Whether the dragged blocks are held over themselves, where a drop leaves them be. */
+  private itself = false;
   private view: EditorView | null = null;
 
   constructor(view: EditorView) {
     const plugin = createDropIndicatorPlugin({
-      onDrag: ({ view, pos }) => dropAt(view, pos) != null,
+      // Over the blocks themselves the drop is theirs, and shows nothing, rather than the nearest line elsewhere.
+      onDrag: ({ view, pos }) => onItself(view, pos) || dropAt(view, pos) != null,
       onShow: ({ view, pos, line }) => this.show(view, pos, line),
       onHide: () => this.hide(),
     });
@@ -149,8 +153,12 @@ class DropIndicator implements PluginView {
     this.hide();
   }
 
-  /** Drop the dragged blocks where the line is. False with no line, as for text and files, or a line drawn on another document. */
+  /**
+   * Drop the dragged blocks where the line is. False with no line, as for text and files, or a line
+   * drawn on another document; true, doing nothing, for blocks held over themselves.
+   */
   drop(view: EditorView, move: boolean): boolean {
+    if (this.itself) return true;
     const { target } = this;
     const dragged = view.dragging?.slice;
     const slice = target && dragged && target.doc === view.state.doc ? dropAt(view, target.pos) : null;
@@ -160,9 +168,15 @@ class DropIndicator implements PluginView {
   }
 
   private show(view: EditorView, pos: number, at: Line) {
+    if (onItself(view, pos)) {
+      this.hide();
+      this.itself = true;
+      return;
+    }
+    this.itself = false;
     this.target = { pos, doc: view.state.doc };
     const nest = nestAt(view.state.doc, pos);
-    this.mark(view, nest?.pos ?? null);
+    this.mark(view, nest);
     const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
     if (this.line?.parentNode !== parent) {
       this.line?.remove();
@@ -171,16 +185,16 @@ class DropIndicator implements PluginView {
       this.line.style.pointerEvents = "none";
       setAttributes(this.line, attributesOf(view.state, "editor-drop-indicator", view.state.doc));
     }
-    // Nested, the line starts a step in from the outermost block it is in, as deep as it nests,
-    // rather than where that block's own padding puts its content.
-    const outer = nest ? view.nodeDOM(view.state.doc.resolve(pos).before(1)) : null;
-    const start = isDOMElement(outer) ? outer.getBoundingClientRect().left : at.p1.x;
-    const line = nest ? { p1: { x: start, y: at.p1.y }, p2: at.p2 } : at;
-    place(this.line, parent, line, nest ? nest.depth * NEST_INDENT : 0);
+    // Nested, the line starts a step in from the block it nests in, however deep that is, rather
+    // than where that block's own padding puts its content.
+    const into = nest === null ? null : view.nodeDOM(nest);
+    const line = isDOMElement(into) ? { p1: { x: into.getBoundingClientRect().left, y: at.p1.y }, p2: at.p2 } : at;
+    place(this.line, parent, line, isDOMElement(into) ? NEST_INDENT : 0);
   }
 
   private hide() {
     this.target = null;
+    this.itself = false;
     this.line?.remove();
     this.line = null;
     if (this.view && !this.view.isDestroyed) this.mark(this.view, null);

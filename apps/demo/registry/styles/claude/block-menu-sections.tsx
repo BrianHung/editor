@@ -7,10 +7,9 @@ import { Command, StateEffect, modeOf, mode, Prec } from "@editor-components/cor
 import { addTransactionListener } from "@editor-components/core/binding";
 import { type BlockRange, blockActions } from "@editor-components/extensions/block-actions";
 import { type Palette, color } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, usePhrase, useExtension } from "@editor-components/react";
-import { useLatest, shallowEqual } from "@editor-components/react/utils";
+import { useEditorState, useEditorView, usePhrase, useExtension, useCommand } from "@editor-components/react";
 import type { Slice, Node } from "prosemirror-model";
-import { type ComponentProps, type ReactNode, useEffect, useState, createContext, useContext, useMemo, useRef } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState, createContext, useContext, useMemo, useRef, useLayoutEffect } from "react";
 import { type BlockChoice, commandOf, useRunnable, currentChoice, useBlockChoices } from "@/components/ui/block-types";
 import { rememberCodeLanguage } from "@/registry/styles/claude/code-language-menu";
 import { ColorItems } from "@/registry/styles/claude/color-menu";
@@ -209,7 +208,10 @@ export const toggleSuggestEdits = Command.define({ name: "toggleSuggestEdits", k
  */
 export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const view = useEditorView();
-  const latest = useLatest(options);
+  const latest = useRef(options);
+  useLayoutEffect(() => {
+    latest.current = options;
+  });
   const keys = useMemo(
     () => [
       copyBlockLink.keyBinding,
@@ -269,7 +271,7 @@ export function useBlockInfo(block: BlockRange) {
       words: text.split(/\s+/).filter(Boolean).length,
       characters: text.length,
     };
-  }, shallowEqual);
+  });
 }
 
 /** The kinds a block can be turned into, and which it is, for a menu on `block`. */
@@ -283,7 +285,7 @@ export function useBlockKinds(block: BlockRange, open: boolean) {
     const whole = takesBlockColor(selected);
     const colors = whole ? color.blockOf(selected) : { color: color.textColorOf(selected), background: color.backgroundOf(selected) };
     return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colors.color, background: colors.background, whole };
-  }, shallowEqual);
+  });
   return { kinds, current };
 }
 
@@ -327,14 +329,6 @@ export function MenuSearch({ placeholder, className, onKeyDown, ...props }: Menu
       )}
     />
   );
-}
-
-/** Runs a row's command on the editor's current state. */
-export function useRun() {
-  const view = useEditorView();
-  return (command: Command) => {
-    if (view) command(view.state, view.dispatch, view);
-  };
 }
 
 /** Who last changed a block and when, as the host knows it: authorship lives outside the document. */
@@ -400,7 +394,7 @@ export function CodeBlockItems({
   const { submenuProps, focusAfter } = useBlockMenu();
   const view = useEditorView();
   const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="block-menu-code-items" className={cn("contents", className)} {...props}>
@@ -502,7 +496,10 @@ export interface MoveToOptions {
  */
 export function useMoveTo(moveTo: MoveToOptions | undefined) {
   const view = useEditorView();
-  const latest = useLatest(moveTo);
+  const latest = useRef(moveTo);
+  useLayoutEffect(() => {
+    latest.current = moveTo;
+  });
   useEffect(
     () =>
       view
@@ -528,7 +525,7 @@ type RowProps = Omit<ComponentProps<typeof EditorSubmenuTrigger>, "children">;
 export function MoveToSubmenu({ block, destinations, className, ...props }: RowProps & ForBlock & Pick<MoveToOptions, "destinations">) {
   const { query, submenuProps } = useBlockMenu();
   const filter = useMenuFilter();
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const movable = useEditorState((state) => onBlock(block, blockActions.moveOut(""))(state));
   const say = usePhrase();
   if (!movable) return null;
@@ -575,7 +572,7 @@ interface Kinds {
 export function TurnIntoSubmenu({ block, kinds, current, className, ...props }: RowProps & ForBlock & Kinds) {
   const { query, submenuProps } = useBlockMenu();
   const [row, setRow] = useState<HTMLElement | null>(null);
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   const items = (
     <EditorMenuRadioGroup
@@ -627,7 +624,7 @@ export function ColorSubmenu({
   const { query, submenuProps } = useBlockMenu();
   const schema = useEditorState((state) => state.schema);
   const recentColors = useEditorState(color.recentOf);
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   const searching = query.trim() !== "";
   if (!schema.marks.color) return null;
@@ -689,7 +686,7 @@ export function BlockActionItems({
     moveTo?: MoveToOptions | undefined;
   } & Pick<BlockMenuKeysOptions, "linkTo">) {
   const view = useEditorView();
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   return (
     <EditorMenuGroup data-slot="block-menu-action-items" className={cn("contents", className)} {...props}>
@@ -739,7 +736,7 @@ export function ReviewItems({
 }: GroupProps & ForBlock & Pick<BlockMenuKeysOptions, "onComment" | "suggestEdits">) {
   const view = useEditorView();
   const suggesting = useEditorState((state) => (suggestEdits && canSuggest(state) ? modeOf(state) === "suggest" : null));
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   if (!onComment && suggesting === null) return null;
   return (
@@ -797,7 +794,7 @@ function CodeItems({ block, linkTo, className, ...props }: CodeBlockMenuItemsPro
   const view = useEditorView();
   const info = useBlockInfo(block);
   const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
-  const run = useRun();
+  const run = useCommand({ focus: false });
   const say = usePhrase();
   return (
     <MenuPrimitive.List aria-label={say("Code block")} className={cn(blockMenuList, className)} {...props}>

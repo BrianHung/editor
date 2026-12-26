@@ -5,13 +5,14 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import type { Command } from "@editor-components/core";
 import { useEditorView } from "@editor-components/react";
-import { useMergedRef, useTextDirection } from "@editor-components/react/utils";
+import { useTextDirection } from "@editor-components/react/utils";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuSub, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EditorIcons } from "@/lib/editor-icons";
 import { type EditorPlacementProps, EditorPositioner } from "@/components/ui/editor-popover";
 import { ariaKeyShortcuts, useShortcut } from "@/registry/styles/notion/editor-tooltip";
 import { cn } from "@/lib/utils";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /*
  * The editor's menus: your shadcn `dropdown-menu` for the root, trigger, groups and submenus, with a
@@ -478,7 +479,7 @@ function EditorSubmenuTrigger({ className, icon, description, children, onClick,
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="editor-submenu-trigger"
-      ref={useMergedRef(row, ref)}
+      ref={useMergedDOMRefs(row ?? null, ref ?? null)}
       onClick={(event) => {
         // A click from the keys or a touch is Base UI's, which opens and closes on them itself.
         const { nativeEvent } = event;

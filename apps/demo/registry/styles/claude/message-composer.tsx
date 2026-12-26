@@ -2,7 +2,6 @@
 "use client";
 
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
-import { useMergedRef } from "@editor-components/react/utils";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MenuPlacement } from "@/registry/styles/claude/autocomplete-menu";
@@ -12,6 +11,7 @@ import { LinkPopover } from "@/registry/styles/claude/link-popover";
 import { cn } from "@/lib/utils";
 import { Attachment, Attachments, PastedAttachment } from "@/registry/styles/claude/message-composer-attachments";
 import { Attach, Cancel, Send, Stop } from "@/registry/styles/claude/message-composer-buttons";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 export { useComposer };
 export { message, type MessageBlock, type MessageOptions } from "@/registry/styles/claude/message-composer-extension";
@@ -43,7 +43,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
 function Root({ className, menuSide = "top", emoji = true, docked, children, ref, ...props }: MessageComposerProps) {
   // Menus above the text open above the whole box, not over its top edge.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const boxRef = useMergedRef(setBox, ref);
+  const boxRef = useMergedDOMRefs(setBox ?? null, ref ?? null);
   return (
     <ComposerPrimitive.Root
       ref={boxRef}

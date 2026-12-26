@@ -129,7 +129,8 @@
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/core@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -198,7 +199,8 @@
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "@editor-components/autocomplete@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -526,6 +528,7 @@
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2",
         "prosemirror-state@^1.4.4",
         "prosemirror-view@1.45.0"
       ],
@@ -980,6 +983,7 @@
       "description": "Find and replace at the editor's top right, on your Button and InputGroup, with options for case, whole words and regular expressions. Needs find.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
+        "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/find@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
@@ -1339,7 +1343,8 @@
         "@editor-components/emoji@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/mentions@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1655,7 +1660,8 @@
       "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1739,6 +1745,7 @@
         "@editor-components/composer@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2",
         "prosemirror-model@^1.25.13"
       ],
       "registryDependencies": [
@@ -1990,6 +1997,7 @@
         "@editor-components/mentions@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/table@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@4.0.2",
         "prosemirror-state@^1.4.4",
         "prosemirror-view@1.45.0",
         "sf-symbols-lib@^2.0.1"

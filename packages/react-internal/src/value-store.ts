@@ -1,5 +1,5 @@
 import { useRef, useState, useSyncExternalStore } from "react";
-import { useIsomorphicLayoutEffect } from "./hooks";
+import { shallowEqual, useIsomorphicLayoutEffect } from "./hooks";
 
 /**
  * A Root's value, for its parts to select their slice of: a part that selects an equal slice
@@ -59,8 +59,8 @@ class Store<T> implements ValueStore<T> {
   }
 }
 
-/** `select(store.get())`, rendering again only when that isn't `equal` to what it was. */
-export function useStoreSlice<T, S>(store: ValueStore<T>, select: (value: T) => S, equal: (a: S, b: S) => boolean = Object.is): S {
+/** `select(store.get())`, rendering again only when that isn't `equal` to what it was: shallowly, unless given. */
+export function useStoreSlice<T, S>(store: ValueStore<T>, select: (value: T) => S, equal: (a: S, b: S) => boolean = shallowEqual): S {
   const last = useRef<{ value: T; select: (value: T) => S; slice: S } | null>(null);
   const read = () => {
     const value = store.get();

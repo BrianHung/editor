@@ -82,6 +82,7 @@
     "@editor-components/basic": "^1.0.0-alpha.1",
     "@editor-components/core": "^1.0.0-alpha.1",
     "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react-internal": "0.0.0",
     "@editor-components/test-utils": "0.0.0",
     "@handlewithcare/react-prosemirror": "4.0.2",
     "@stylexjs/stylex": "^0.19.2",

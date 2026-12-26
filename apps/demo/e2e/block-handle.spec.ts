@@ -108,6 +108,68 @@ test("a dragged block shows its drop line until the drop", async ({ page }) => {
   await expect.poll(async () => blocks.nth(3).textContent()).toBe(moved);
 });
 
+test("a nested drop's line starts a step in; over itself, none", async ({ page }) => {
+  // a drop into a block draws its line 32 px in from that block; a block held over itself shows nothing and stays
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/");
+  const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = editor.locator(":scope > :not([data-node=title])");
+  const handle = page.getByRole("button", { name: "Block options" });
+  const line = page.locator('[data-slot="editor-drop-indicator"]');
+  const into = editor.locator("[data-drop-target]");
+  const before = await blocks.allTextContents();
+  const first = (await blocks.nth(0).boundingBox())!;
+  await page.mouse.move(first.x + 30, first.y + 8);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - first.y)).toBeLessThan(30);
+  const from = (await handle.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  // The browser sends dragover again while the pointer rests; a last small move stands in for it.
+  const hover = async (index: number, x: number) => {
+    const target = (await blocks.nth(index).boundingBox())!;
+    await page.mouse.move(target.x + x, target.y + target.height - 3, { steps: 6 });
+    await page.mouse.move(target.x + x + 1, target.y + target.height - 3);
+    return target;
+  };
+  // Between blocks, the line starts where the look puts it against the block.
+  const top = await hover(3, 8);
+  await expect(line).toHaveCount(1);
+  const offset = (await line.boundingBox())!.x - top.x;
+  // Over a list item's text, the drop goes into it.
+  await hover(2, 100);
+  await expect(into).toHaveCount(1);
+  const parent = (await into.boundingBox())!;
+  await expect.poll(async () => Math.round((await line.boundingBox())!.x - offset - parent.x)).toBe(32);
+  await hover(0, 200);
+  await expect(line).toHaveCount(0);
+  await expect(into).toHaveCount(0);
+  await page.mouse.up();
+  expect(await blocks.allTextContents()).toEqual(before);
+});
+
+test("a block dragged near its box's edge scrolls the box", async ({ page }) => {
+  // an editor in a scrolling box scrolls from the box's own edges, 70 px in, however far the window's are
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/");
+  const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const scroller = editor.locator("xpath=ancestor::*[contains(@class, 'overflow-y-auto')][1]");
+  const first = (await editor.locator(":scope > :not([data-node=title])").nth(0).boundingBox())!;
+  const handle = page.getByRole("button", { name: "Block options" });
+  await page.mouse.move(first.x + 30, first.y + 8);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - first.y)).toBeLessThan(30);
+  const from = (await handle.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  const box = (await scroller.boundingBox())!;
+  // Outside the zone, nothing scrolls; inside it, the box does.
+  await page.mouse.move(first.x + 40, box.y + box.height - 90, { steps: 8 });
+  await page.waitForTimeout(200);
+  expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.mouse.move(first.x + 40, box.y + box.height - 40, { steps: 4 });
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+  await page.mouse.up();
+});
+
 // Lists as lists of items (`ul > li`) and as items that are blocks of their own (`[data-list-kind]`).
 for (const { lists, url, region } of [
   { lists: "nested", url: "/examples/page-editor/", region: null },

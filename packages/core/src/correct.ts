@@ -36,7 +36,7 @@ export function correctTransaction(state: EditorState, tr: Transaction): Transac
 }
 
 /**
- * @internal `tr`'s steps, selection, stored marks, scroll, effects and the metas `copyMeta` copies,
+ * `tr`'s steps, selection, stored marks, scroll, effects and the metas `copyMeta` copies,
  * on a transaction of `state`'s own: what a rewrite changes in place of `tr`, which it leaves as it is.
  */
 export function copyTransaction(tr: Transaction, state: EditorState): Transaction {

@@ -14,6 +14,7 @@ import { focusMode } from "../src/focus-mode";
 import { link } from "../src/link";
 import { heading } from "../src/heading";
 import { list } from "../src/list";
+import { flatList } from "../src/flat-list";
 import { paragraph } from "../src/paragraph";
 import { placeholder } from "../src/placeholder";
 import { collapsibleHeading } from "../src/collapsible-heading";
@@ -323,6 +324,20 @@ describe("keys", () => {
     select(14);
     press("Tab");
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"), paragraph("b"))))');
+  });
+
+  test("tabNests: Tab nests text under text, with flat lists", () => {
+    // with flat lists, Tab under a paragraph makes the two a plain item, and Shift+Tab undoes it, as a page's text holds its children
+    const flat = [doc(), paragraph(), flatList(), blockKeys({ tabNests: true }), baseKeymap()];
+    const { press, doc: docOf, select, view } = (current = setup(flat, "<p>first</p><p>second</p>"));
+    const before = view.state.doc;
+    select(10);
+    press("Tab");
+    expect(docOf()).toBe('doc(list(paragraph("first"), paragraph("second")))');
+    expect(view.state.doc.firstChild?.attrs.kind).toBe("plain");
+    expect(view.state.selection.$from.parent.textContent).toBe("second");
+    press("Shift-Tab");
+    expect(view.state.doc.eq(before)).toBe(true);
   });
 
   test("tabNests: Tab moves a first item into the toggle above", () => {

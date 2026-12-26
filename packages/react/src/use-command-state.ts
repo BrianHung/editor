@@ -8,11 +8,12 @@ import {
   type MenuItemState,
   menuItemState,
 } from "@editor-components/core";
-import { shallowEqual, useEditorState, useEditorView } from "./hooks";
+import { useEditorState, useEditorView } from "./hooks";
 import { keepFocus } from "./keep-focus";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, type MouseEventHandler, useMemo } from "react";
+import { shallowEqual } from "@editor-components/react-internal";
 
 /** What a button for an item is given: its state as ARIA and `data-*`, a press that keeps focus in the text, and a click that runs it. */
 export interface CommandButtonProps {
@@ -97,7 +98,7 @@ export function useCommandState(target: MenuItem | Command, options?: Partial<Me
   const view = useEditorView();
   // Options given inline are new each render, which only means the item is asked again.
   const item = useMemo(() => asItem(target, options), [target, options]);
-  const flags = useEditorState((state: EditorState) => flagsOf(state, item), shallowEqual);
+  const flags = useEditorState((state: EditorState) => flagsOf(state, item));
   return useMemo(() => commandState(view, item, flags), [view, item, flags]);
 }
 

@@ -1,11 +1,11 @@
 // notion's copy of registry/find-bar.tsx, written by `npm run build:styles` from it and registry/styles/notion.ts: edit those.
 "use client";
 
+import { scrollerOf } from "@editor-components/core";
 import { Find, useFind } from "@editor-components/find/react";
 import { useEditorView, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect } from "@editor-components/react/utils";
 import { bubbleMenu } from "@editor-components/toolbar";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuTrigger } from "@/registry/styles/notion/editor-menu";
 import { type EditorIcon, EditorIcons } from "@/lib/editor-icons";
@@ -13,16 +13,6 @@ import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/i
 import { EditorPopoverContent, type EditorPopoverContentProps, useFinalFocus } from "@/components/ui/editor-popover";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-
-/** The nearest element above `el` that scrolls vertically, or null when only the page does. */
-function scrollerOf(el: Element): HTMLElement | null {
-  const win = el.ownerDocument.defaultView;
-  for (let at = el.parentElement; win && at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
-    const { overflowY } = win.getComputedStyle(at);
-    if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") return at;
-  }
-  return null;
-}
 
 /**
  * Marks for the matches in the text: put it on `Editor.Content`. Every match gets a tint of the
@@ -157,7 +147,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
   const [from, to] = [match?.from, match?.to];
   // After React's commit, as a dispatch during it would flush a render inside this one and be lost,
   // and only while that match is still the selection, so it is the one the toolbar is put away for.
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
@@ -171,7 +161,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
  * brought into view below the bar rather than under it.
  */
 function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const scroller = popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
     if (!popup || !scroller) return;
     const before = scroller.style.scrollPaddingTop;

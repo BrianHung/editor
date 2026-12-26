@@ -75,7 +75,7 @@ function diffRun(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
 
 const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>();
 
-/** @internal `tr.mapping`, with each step that replaces the whole document narrowed to where it differs. */
+/** `tr.mapping`, with each step that replaces the whole document narrowed to where it differs. */
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);
   if (known?.steps === tr.steps.length) return known.mapping;
@@ -95,7 +95,7 @@ export function changedMapping(tr: Transaction): Mapping {
 }
 
 /**
- * @internal Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
+ * Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
  * kept across edits (an open menu's block, an effect's target) follows the node it points at.
  * Pass it as `StateEffect.define`'s `map`.
  */
@@ -104,7 +104,7 @@ export function mapPos(pos: number, mapping: Mappable): number | undefined {
   return moved.deletedAfter ? undefined : moved.pos;
 }
 
-/** @internal `mapPos` for a position that may be null (nothing open), which stays null. */
+/** `mapPos` for a position that may be null (nothing open), which stays null. */
 export const mapPosOrNull = (pos: number | null, mapping: Mappable): number | null | undefined => (pos === null ? null : mapPos(pos, mapping));
 
 /** Whether a step map moves or replaces anything. */
@@ -115,7 +115,7 @@ function maps(map: StepMap): boolean {
 }
 
 /**
- * @internal The ranges of the last document that `transactions` wrote. With `include`, only the transactions
+ * The ranges of the last document that `transactions` wrote. With `include`, only the transactions
  * it passes write; the rest still move the ranges.
  *
  * What a step wrote is its step map, as prosemirror-changeset reads it. A step that changes content
@@ -162,7 +162,7 @@ function rangesOf(transactions: readonly Transaction[], include?: (tr: Transacti
 }
 
 /**
- * @internal The nodes `test` picks in `ranges` of `doc` (`changedRanges`) or just beside them, each once: the
+ * The nodes `test` picks in `ranges` of `doc` (`changedRanges`) or just beside them, each once: the
  * nodes a change can have made, moved or touched, for a plugin that looks only at those.
  */
 export function changedNodes(doc: Node, ranges: readonly { from: number; to: number }[], test: (node: Node) => boolean): { node: Node; pos: number }[] {

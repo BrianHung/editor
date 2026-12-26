@@ -122,7 +122,7 @@ The color commands fail when nothing would change. The `color-menu` component li
 
 <DefList rows={api.parts} />
 
-`useEditorState` re-renders only when its selected value changes. Pass `equal`, such as `shallowEqual` from `@editor-components/react/utils`, when `select` returns a new object each time.
+`useEditorState` re-renders only when its selected value changes. A new object or list with the same fields or items counts as the same value; pass `equal` to compare otherwise.
 
 <DefList rows={api.hooks} />
 

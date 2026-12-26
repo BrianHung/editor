@@ -5,7 +5,6 @@ import { linkPopover, linkPopoverOf } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
 import { isComposingKey, keepFocus, useEditorState, useExtension, usePhrase } from "@editor-components/react";
-import { useLatest } from "@editor-components/react/utils";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ReactNode, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -270,7 +269,6 @@ function EditWithSuggestions({
   const [picked, setPicked] = useState({ query, index: 0 });
   const active = picked.query === query ? picked.index : 0;
   const highlight = (index: number) => setPicked({ query, index });
-  const latest = useLatest({ shown, active });
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
     <div data-slot="link-popover-suggestions" className="flex min-w-0 flex-1 flex-col">
@@ -284,16 +282,12 @@ function EditWithSuggestions({
           aria-expanded={shown.length > 0}
           aria-controls={shown.length > 0 ? `${id}-list` : undefined}
           aria-activedescendant={highlighted ? `${id}-${shown.indexOf(highlighted)}` : undefined}
-          enterHref={() => {
-            const { shown, active } = latest.current;
-            const row = shown[Math.min(active, shown.length - 1)];
-            // The typed address goes as it was typed, through the field's own check.
-            return row && !("web" in row) ? row.href : undefined;
-          }}
+          // The typed address goes as it was typed, through the field's own check.
+          enterHref={() => (highlighted && !("web" in highlighted) ? highlighted.href : undefined)}
           onKeyDown={(e) => {
             // An IME's arrows pick its candidates, not a suggestion.
             if (isComposingKey(e.nativeEvent)) return;
-            const count = latest.current.shown.length;
+            const count = shown.length;
             if (!count || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
             e.preventDefault();
             highlight((Math.min(active, count - 1) + (e.key === "ArrowDown" ? 1 : count - 1)) % count);

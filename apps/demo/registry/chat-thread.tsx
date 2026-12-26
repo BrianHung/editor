@@ -3,11 +3,11 @@
 import type { SentAttachment, SentMessage } from "@editor-components/composer";
 import type { Extension } from "@editor-components/core";
 import { usePhrase } from "@editor-components/react";
-import { useMergedRef } from "@editor-components/react/utils";
 import type { Node } from "prosemirror-model";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Message } from "@/components/message";
 import { cn } from "@/lib/utils";
+import { useMergedDOMRefs } from "@handlewithcare/react-prosemirror";
 
 /**
  * A message of a conversation: yours as the box's document and the files sent with it, or Markdown,
@@ -121,7 +121,7 @@ export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children">
  */
 export function ChatThread({ messages, extensions, files, replyFooter, className, ref, ...props }: ChatThreadProps) {
   const list = useRef<HTMLDivElement>(null);
-  const listRef = useMergedRef(list, ref);
+  const listRef = useMergedDOMRefs(list ?? null, ref ?? null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });

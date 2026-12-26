@@ -38,7 +38,10 @@ export const entryPoints: string[][] = [
     "`@editor-components/react`",
     "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `usePopup`, `useEffectListener`, `useKeymap`, `useNodeView`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`",
   ],
-  ["`@editor-components/react/utils`", "`defaultAction`, `shallowEqual`, `useIsomorphicLayoutEffect`, `useLatest`, `useMergedRef`, `SetRef`"],
+  [
+    "`@editor-components/react/utils`",
+    "`usePart`, `mergePartProps`, `slotAttribute`, `defaultAction`, `useTextDirection`, `usePortalContainer`, `useEditorDispatch`",
+  ],
   ["`@editor-components/toolbar`", "`bubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   [

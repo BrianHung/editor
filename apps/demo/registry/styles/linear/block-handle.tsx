@@ -8,8 +8,18 @@ import { contentAttributes, transactionListener } from "@editor-components/core"
 import { blockActions } from "@editor-components/extensions/block-actions";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, usePhrase } from "@editor-components/react";
-import { useIsomorphicLayoutEffect, useTextDirection } from "@editor-components/react/utils";
-import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useSyncExternalStore } from "react";
+import { useTextDirection } from "@editor-components/react/utils";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  useLayoutEffect,
+} from "react";
 import { BlockMenuItems, BlockMenuContent, type BlockMenuItemsProps } from "@/registry/styles/linear/block-menu";
 import {
   BlockMenuFilter,
@@ -42,8 +52,13 @@ const fadeInDropped = transactionListener.of(({ view, transactions, state }) => 
 // only line drawn, not text's drop cursor before it.
 const extension = [blockHandle(), contentAttributes.of((state) => (blockHandleOf(state)?.dragging ? { "data-dragging": "" } : null)), fadeInDropped];
 
-const handleButton =
-  "flex h-6 items-center justify-center text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in focus-visible:editor-focus-ring rounded-[9999px] hover:bg-muted data-popup-open:bg-muted cn-block-handle";
+// Shown by a finger, above the line, each button takes a tap 44 px square: up from the line and out
+// from the pair, never over the text below.
+const handleButton = cn(
+  "relative flex h-6 items-center justify-center text-muted-foreground outline-none transition-[background] duration-[20ms] ease-in focus-visible:editor-focus-ring rounded-[9999px] hover:bg-muted data-popup-open:bg-muted cn-block-handle",
+  "in-data-touch:after:absolute in-data-touch:after:inset-x-0 in-data-touch:after:-top-5 in-data-touch:after:bottom-0 in-data-touch:after:content-['']",
+  "in-data-touch:first:after:-start-6 in-data-touch:last:after:-end-6",
+);
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 
@@ -170,7 +185,7 @@ function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement |
   const from = block?.from ?? null;
   const shownFrom = useRef(from);
   const copies = useRef(new Set<HTMLElement>());
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const el = popup.current;
     const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
     shownFrom.current = from;

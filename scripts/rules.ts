@@ -387,22 +387,18 @@ const reads = (body: ts.Node, name: string): boolean => {
 };
 
 /**
- * Each public way out of core's view-internals module, the one place that reaches into
- * prosemirror-view's private parts: a re-export of it anywhere but core's index, one there
- * without `@internal`, and a declaration of its own without `@internal` in its doc comment.
+ * Each way out of core's view-internals module, the one place that reaches into prosemirror-view's
+ * private parts: a re-export of it anywhere but core's `binding.ts`, the entry for code that binds a
+ * view to a state, which publishes what it re-exports (no `@internal` there). The module's own
+ * declarations, each checking the private shape it reads, stay core's when marked `@internal`.
  */
 export function publicInternals(file: string, text: string): Found[] {
   const found: Found[] = [];
   const lines = text.split("\n");
-  const internalsFile = /packages\/core\/src\/view-internals\.ts$/.test(file);
+  const binding = /packages\/core\/src\/binding\.ts$/.test(file);
   lines.forEach((line, i) => {
-    const before = lines.slice(Math.max(0, i - 12), i).join("\n");
-    const docOf = before.slice(before.lastIndexOf("/**"));
-    if (internalsFile && /^export (?:function|const|class|interface|type) /.test(line) && !(before.trimEnd().endsWith("*/") && /@internal\b/.test(docOf)))
-      found.push({ line: i + 1, code: line.trim().slice(0, 80) });
     if (!/^export\b.*\bfrom "[^"]*view-internals"/.test(line)) return;
-    if (!/packages\/core\/src\/index\.ts$/.test(file) || !/\/\*\* @internal \*\/\s*$/.test(lines[i - 1] ?? ""))
-      found.push({ line: i + 1, code: line.trim().slice(0, 80) });
+    if (!binding || /\/\*\* @internal \*\/\s*$/.test(lines[i - 1] ?? "")) found.push({ line: i + 1, code: line.trim().slice(0, 80) });
   });
   return found;
 }

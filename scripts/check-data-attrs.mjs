@@ -50,6 +50,8 @@ const STATES = new Set(
     "streaming",
     "stuck",
     "submenu",
+    // Shown by a finger: the block handle, whose buttons then take a finger's target.
+    "touch",
     "unsupported",
     "wrap",
     // Decorations, which mark a range of the text rather than draw an element of their own.

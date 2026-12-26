@@ -36,7 +36,7 @@ export function markDirect(tr: Transaction): Transaction {
   return addEffects(tr, direct.of(true));
 }
 
-/** @internal Whether `tr` is marked with `markDirect`. */
+/** Whether `tr` is marked with `markDirect`. */
 export const isDirectEdit = (tr: Transaction): boolean => effectValues(tr, direct).length > 0;
 
 /**

@@ -30,7 +30,7 @@ export interface ChangeDetails<Reason extends string = ChangeReason> {
   readonly isCanceled: boolean;
 }
 
-/** @internal Details for a change from `source`, not yet canceled. */
+/** Details for a change from `source`, not yet canceled. */
 export function changeDetails<Reason extends string>({ reason, event }: ChangeSource<Reason>): ChangeDetails<Reason> {
   let canceled = false;
   return {

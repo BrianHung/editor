@@ -1,5 +1,6 @@
 export * as Editor from "./index.parts";
 export {
+  type UseCommandOptions,
   type UseExtensionOptions,
   type UseKeymapOptions,
   useCommand,
