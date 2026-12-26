@@ -288,7 +288,12 @@ try {
     const where = cwd === work ? "" : `[${basename(cwd)}] `;
     const timeout = stepMinutes * 60_000;
     const started = Date.now();
-    const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, env: tmp ? { ...env(pm), TMPDIR: tmp } : env(pm), maxBuffer: 1 << 26, timeout }).catch((error) => {
+    const { stdout, stderr } = await promisify(execFile)(cmd, args, {
+      cwd,
+      env: tmp ? { ...env(pm), TMPDIR: tmp } : env(pm),
+      maxBuffer: 1 << 26,
+      timeout,
+    }).catch((error) => {
       console.error(`\n${where}$ ${line}\n`, error.stdout, error.stderr);
       if (error.killed) throw new Error(`${where}${line}: still running after ${stepMinutes} minutes, so stopped`);
       throw error;
